@@ -1,0 +1,84 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "mce-compat",
+  "facts": [
+    {
+      "id": "mce.ns",
+      "kind": "namespace",
+      "subject": "Markup Compatibility and Extensibility",
+      "value": {
+        "uri": "http://schemas.openxmlformats.org/markup-compatibility/2006",
+        "prefix": "mc",
+        "scope": "applies across WordprocessingML, SpreadsheetML, PresentationML, and DrawingML XML parts"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 3 §7 Markup Compatibility Namespace" },
+        { "spec": "corpus", "ref": "t28-mc-alternate-content" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "mce.alternateContent",
+      "kind": "content-model",
+      "subject": ["mc:AlternateContent", "mc:Choice", "mc:Fallback"],
+      "value": "container holds one or more ordered mc:Choice branches followed by at most one optional mc:Fallback branch; preprocessors select strictly the first matching branch and never merge siblings",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 3 §10.2 AlternateContent" },
+        { "spec": "corpus", "ref": "alloy-dup-fallback.docx" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "mce.choice.requires",
+      "kind": "attributes",
+      "subject": ["mc:Choice/@Requires", "supported extension prefixes"],
+      "value": "Requires holds a whitespace-delimited list of namespace prefixes; a Choice matches only when every listed prefix binds to an understood extension namespace",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 3 §10.2.2 Choice Element" },
+        { "spec": "corpus", "ref": "t28-mc-alternate-content" },
+        { "spec": "observation", "ref": "LibreOffice 24.2 Writer MCE importer accepts w14/wps extension prefixes cleanly" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "mce.fallback",
+      "kind": "behavior",
+      "subject": "mc:Fallback",
+      "value": "selected only when every preceding mc:Choice/@Requires fails the viewer's understood namespace set; absence of both matching Choice and Fallback emits nothing",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 3 §10.2.3 Fallback Element" },
+        { "spec": "corpus", "ref": "t28-mc-alternate-content" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "mce.ignorable",
+      "kind": "attributes",
+      "subject": ["mc:Ignorable", "unknown namespace prefixes"],
+      "value": "space-separated list of ignorable extension namespace prefixes whose elements and attributes may be stripped when not understood instead of rejecting the XML part",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 3 §10.1.1 Ignorable Attribute" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "mce.processContent",
+      "kind": "attributes",
+      "subject": ["mc:ProcessContent", "mc:MustUnderstand"],
+      "value": "ProcessContent names element QNames inside Ignorable namespaces whose child nodes unwrap into the parent when the outer wrapper is stripped, whereas MustUnderstand fails load if unsupported",
+      "needs": "confirm mc:ProcessContent unwrap order around nested DrawingML shape wrappers in Microsoft Word",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 3 §10.1.2 ProcessContent, §10.1.4 MustUnderstand" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "mce.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "evaluate mc:AlternateContent in document order and keep strictly the first Choice where all Requires tokens are supported",
+        "fall back to mc:Fallback cleanly when no Choice matches without double-rendering both Choice and Fallback text",
+        "ignore unconsumed mc:Ignorable attributes/elements instead of throwing parse failures"
+      ],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 3 §10 MCE Processing Model" }],
+      "confidence": "inferred"
+    }
+  ]
+}

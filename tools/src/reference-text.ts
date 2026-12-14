@@ -22,13 +22,42 @@ export const R_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/rela
 export const REL_NS = "{http://schemas.openxmlformats.org/package/2006/relationships}";
 export const M_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/math}";
 export const MATH_NS = "{http://www.w3.org/1998/Math/MathML}";
+export const MC_NS = "{http://schemas.openxmlformats.org/markup-compatibility/2006}";
+
+const DEFAULT_MCE_SUPPORTED = new Set(["w14", "w15", "wps", "wpg", "wp14", "v"]);
 
 export function normalizeWs(text: string): string {
   return text.replace(/\ufeff/g, "").replace(/\s+/g, " ").trim();
 }
 
-function walkWmlParagraph(el: XmlElement, fieldStack: string[], out: string[]): void {
+function walkWmlParagraph(
+  el: XmlElement,
+  fieldStack: string[],
+  out: string[],
+  supportedPrefixes: Set<string> = DEFAULT_MCE_SUPPORTED
+): void {
   const tag = el.tag;
+  if (tag === `${MC_NS}AlternateContent`) {
+    let selected: XmlElement | null = null;
+    for (const ch of el.children) {
+      if (ch.tag === `${MC_NS}Choice`) {
+        const reqs = ch.get("Requires").trim().split(/\s+/).filter(Boolean);
+        if (reqs.every((r) => supportedPrefixes.has(r))) {
+          selected = ch;
+          break;
+        }
+      }
+    }
+    if (!selected) {
+      selected = el.find(`${MC_NS}Fallback`);
+    }
+    if (selected) {
+      for (const ch of selected.children) {
+        walkWmlParagraph(ch, fieldStack, out, supportedPrefixes);
+      }
+    }
+    return;
+  }
   if (
     tag === `${W_NS}pPr` ||
     tag === `${W_NS}rPr` ||
@@ -59,7 +88,7 @@ function walkWmlParagraph(el: XmlElement, fieldStack: string[], out: string[]): 
     return;
   }
   for (const child of el.children) {
-    walkWmlParagraph(child, fieldStack, out);
+    walkWmlParagraph(child, fieldStack, out, supportedPrefixes);
   }
 }
 
@@ -103,7 +132,8 @@ function walkOdfInline(
       ctag === `${TEXT_NS}note` ||
       ctag === `${DRAW_NS}frame` ||
       ctag === `${OFFICE_NS}annotation` ||
-      ctag === `${TEXT_NS}tracked-changes`
+      ctag === `${TEXT_NS}tracked-changes` ||
+      child.get(`${OFFICE_NS}process-content`) === "false"
     ) {
       if (child.tail && activeDeletions.length === 0) out.push(child.tail);
       continue;
@@ -139,7 +169,8 @@ function iterBodyParagraphs(el: XmlElement): XmlElement[] {
       child.tag === `${TEXT_NS}note-body` ||
       child.tag === `${DRAW_NS}frame` ||
       child.tag === `${OFFICE_NS}annotation` ||
-      child.tag === `${TEXT_NS}tracked-changes`
+      child.tag === `${TEXT_NS}tracked-changes` ||
+      child.get(`${OFFICE_NS}process-content`) === "false"
     ) {
       continue;
     }

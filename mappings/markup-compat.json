@@ -1,0 +1,36 @@
+{
+  "mapping": "markup-compat",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "mc:AlternateContent/(mc:Choice[@Requires], mc:Fallback)",
+      "odf": "draw:frame ordered child representations (draw:object, draw:image, draw:text-box)",
+      "rule": "select first supported representation branch by capability list in document order",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "OOXML AlternateContent can appear anywhere in XML while ODF ordered multi-child fallback applies primarily inside draw:frame"
+    },
+    {
+      "ooxml": "mc:Ignorable + mc:ProcessContent='ns:elem'",
+      "odf": "foreign element with office:process-content='true'",
+      "rule": "strip outer unknown wrapper while preserving child text and ODF/OOXML elements inline",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "mc:Ignorable element without mc:ProcessContent",
+      "odf": "foreign element with office:process-content='false'",
+      "rule": "drop unknown subtree completely without surfacing nested fallback characters",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "mc:MustUnderstand/@QNames",
+      "odf": "strict unsupported mimetype / alien root check",
+      "rule": "reject loading when a required namespace capability declared in MustUnderstand is unsupported",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "ODF has no element-level MustUnderstand token attribute parallel to OOXML Part 3"
+    }
+  ]
+}

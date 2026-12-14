@@ -24,6 +24,7 @@ import OfficeFormatFacts.Charts
 import OfficeFormatFacts.MathEquations
 import OfficeFormatFacts.SecurityPackaging
 import OfficeFormatFacts.ThemeColors
+import OfficeFormatFacts.MarkupCompat
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -51,6 +52,7 @@ open OfficeFormatFacts.Charts
 open OfficeFormatFacts.MathEquations
 open OfficeFormatFacts.SecurityPackaging
 open OfficeFormatFacts.ThemeColors
+open OfficeFormatFacts.MarkupCompat
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -518,6 +520,28 @@ def themeColorsCases : String :=
   "    {\"id\":\"grad-stop-neg-clamp\",\"input\":{\"gradPos\":-25},\"expected\":{\"pos\":" ++ toString gNeg ++ "}},\n" ++
   "    {\"id\":\"grad-stop-upper-clamp\",\"input\":{\"gradPos\":150000},\"expected\":{\"pos\":" ++ toString gHigh ++ "}}\n"
 
+def markupCompatCases : String :=
+  let mEmpty := choiceMatches ["w14", "wps"] []
+  let mHit := choiceMatches ["w14", "wps"] ["wps"]
+  let mMiss := choiceMatches ["w14", "wps"] ["w14", "ext99"]
+  let bFirst := selectAlternateBranch ["w14", "wps"] [(["ext99"], "Alt0"), (["wps"], "Alt1"), (["w14"], "Alt2")] (some "Fb")
+  let bFallback := selectAlternateBranch ["w14"] [(["ext99"], "Alt0")] (some "Fb")
+  let bNone := selectAlternateBranch ["w14"] [(["ext99"], "Alt0")] none
+  let pFalse := odfProcessContentEffective true (some false)
+  let pTextDef := odfProcessContentEffective true none
+  let frObj := selectFirstSupportedFrame ["draw:object", "draw:image"] ["draw:text-box", "draw:object", "draw:image"]
+  let frMiss := selectFirstSupportedFrame ["draw:object"] ["svg:svg"]
+  "    {\"id\":\"mce-empty-reqs-matches\",\"input\":{\"supported\":[\"w14\",\"wps\"],\"reqs\":[]},\"expected\":{\"matches\":" ++ jsonBool mEmpty ++ "}},\n" ++
+  "    {\"id\":\"mce-wps-matches\",\"input\":{\"supported\":[\"w14\",\"wps\"],\"reqs\":[\"wps\"]},\"expected\":{\"matches\":" ++ jsonBool mHit ++ "}},\n" ++
+  "    {\"id\":\"mce-partial-miss\",\"input\":{\"supported\":[\"w14\",\"wps\"],\"reqs\":[\"w14\",\"ext99\"]},\"expected\":{\"matches\":" ++ jsonBool mMiss ++ "}},\n" ++
+  "    {\"id\":\"mce-first-choice-wins\",\"input\":{\"supported\":[\"w14\",\"wps\"],\"choices\":[{\"reqs\":[\"ext99\"],\"body\":\"Alt0\"},{\"reqs\":[\"wps\"],\"body\":\"Alt1\"},{\"reqs\":[\"w14\"],\"body\":\"Alt2\"}],\"fallback\":\"Fb\"},\"expected\":{\"branch\":" ++ jsonOptStr bFirst ++ "}},\n" ++
+  "    {\"id\":\"mce-fallback-selected\",\"input\":{\"supported\":[\"w14\"],\"choices\":[{\"reqs\":[\"ext99\"],\"body\":\"Alt0\"}],\"fallback\":\"Fb\"},\"expected\":{\"branch\":" ++ jsonOptStr bFallback ++ "}},\n" ++
+  "    {\"id\":\"mce-no-match-no-fallback\",\"input\":{\"supported\":[\"w14\"],\"choices\":[{\"reqs\":[\"ext99\"],\"body\":\"Alt0\"}],\"fallback\":null},\"expected\":{\"branch\":" ++ jsonOptStr bNone ++ "}},\n" ++
+  "    {\"id\":\"odf-process-content-false\",\"input\":{\"inTextContext\":true,\"processAttr\":false},\"expected\":{\"process\":" ++ jsonBool pFalse ++ "}},\n" ++
+  "    {\"id\":\"odf-process-content-text-default\",\"input\":{\"inTextContext\":true,\"processAttr\":null},\"expected\":{\"process\":" ++ jsonBool pTextDef ++ "}},\n" ++
+  "    {\"id\":\"odf-frame-first-supported\",\"input\":{\"frameSupported\":[\"draw:object\",\"draw:image\"],\"children\":[\"draw:text-box\",\"draw:object\",\"draw:image\"]},\"expected\":{\"index\":" ++ jsonOptNat frObj ++ "}},\n" ++
+  "    {\"id\":\"odf-frame-none-supported\",\"input\":{\"frameSupported\":[\"draw:object\"],\"children\":[\"svg:svg\"]},\"expected\":{\"index\":" ++ jsonOptNat frMiss ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -546,4 +570,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "math-equations.json") (header "math-equations" ++ mathEquationsCases ++ footer)
   IO.FS.writeFile (root / "security-packaging.json") (header "security-packaging" ++ securityPackagingCases ++ footer)
   IO.FS.writeFile (root / "theme-colors.json") (header "theme-colors" ++ themeColorsCases ++ footer)
+  IO.FS.writeFile (root / "markup-compat.json") (header "markup-compat" ++ markupCompatCases ++ footer)
   IO.println "wrote conformance/*.json"

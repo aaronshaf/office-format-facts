@@ -43,6 +43,7 @@ pub const SUITE_FILES: &[&str] = &[
     "math-equations.json",
     "security-packaging.json",
     "theme-colors.json",
+    "markup-compat.json",
 ];
 
 pub trait ViewerOracle {
@@ -1009,6 +1010,51 @@ fn eval_theme_colors(input: &Value) -> Value {
     panic!("theme-colors input {:?}", input);
 }
 
+fn eval_markup_compat(input: &Value) -> Value {
+    if let Some(reqs) = input.get("reqs").and_then(|v| v.as_array()) {
+        let sup: Vec<&str> = input["supported"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|x| x.as_str())
+            .collect();
+        let matches = reqs
+            .iter()
+            .all(|r| r.as_str().map(|s| sup.contains(&s)).unwrap_or(false));
+        return json!({ "matches": matches });
+    }
+    if let Some(choices) = input.get("choices").and_then(|v| v.as_array()) {
+        let sup: Vec<&str> = input["supported"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|x| x.as_str())
+            .collect();
+        let mut branch = input.get("fallback").and_then(|v| v.as_str()).map(|s| s.to_string());
+        for ch in choices {
+            let reqs = ch["reqs"].as_array().unwrap();
+            if reqs.iter().all(|r| r.as_str().map(|s| sup.contains(&s)).unwrap_or(false)) {
+                branch = ch["body"].as_str().map(|s| s.to_string());
+                break;
+            }
+        }
+        return json!({ "branch": branch });
+    }
+    if let Some(ctx) = input.get("inTextContext").and_then(|v| v.as_bool()) {
+        let proc_val = input["processAttr"].as_bool().unwrap_or(ctx);
+        return json!({ "process": proc_val });
+    }
+    if let Some(fsup) = input.get("frameSupported").and_then(|v| v.as_array()) {
+        let sup: Vec<&str> = fsup.iter().filter_map(|x| x.as_str()).collect();
+        let children = input["children"].as_array().unwrap();
+        let idx = children
+            .iter()
+            .position(|c| c.as_str().map(|s| sup.contains(&s)).unwrap_or(false));
+        return json!({ "index": idx });
+    }
+    panic!("markup-compat input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -1036,6 +1082,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "math-equations" => eval_math_equations(input),
         "security-packaging" => eval_security_packaging(input),
         "theme-colors" => eval_theme_colors(input),
+        "markup-compat" => eval_markup_compat(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1314,6 +1361,17 @@ mod tests {
             &reference_evaluate("theme-colors", &json!({ "channel": 100, "tint100k": 50000 })),
             &json!({ "channel": 177 })
         ));
+        assert!(values_equal(
+            &reference_evaluate(
+                "markup-compat",
+                &json!({
+                    "supported": ["wps"],
+                    "choices": [{ "reqs": ["ext"], "body": "no" }, { "reqs": ["wps"], "body": "yes" }],
+                    "fallback": "fb"
+                })
+            ),
+            &json!({ "branch": "yes" })
+        ));
     }
 
     fn sha256_hex(input: &[u8]) -> String {
@@ -1489,6 +1547,21 @@ mod tests {
 
             let bad_path = format!("dir{}/../secret{}.xml", r % 10, r % 99);
             assert_eq!(reference_evaluate("security-packaging", &json!({ "zipPath": bad_path }))["safe"], false);
+
+            let idx_val = reference_evaluate(
+                "markup-compat",
+                &json!({
+                    "frameSupported": ["draw:object"],
+                    "children": [
+                        if (r & 4) == 0 { "draw:text-box" } else { "draw:object" },
+                        "draw:object",
+                        "draw:image"
+                    ]
+                })
+            )["index"]
+                .as_u64()
+                .unwrap();
+            assert!(idx_val < 3);
         }
     }
 }
