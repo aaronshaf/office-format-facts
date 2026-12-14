@@ -537,6 +537,24 @@ fn eval_paragraph_layout(input: &Value) -> Value {
         };
         return json!({ "align": align });
     }
+    if let Some(lr) = input.get("checkLineRule").and_then(|v| v.as_str()) {
+        return json!({ "valid": matches!(lr, "auto" | "exact" | "atLeast") });
+    }
+    if input.get("widowControl").is_some() {
+        let en = input.get("widowControl").and_then(|v| v.as_bool()).unwrap_or(true);
+        return json!({ "enabled": en });
+    }
+    if let Some(hr) = input.get("heightRule").and_then(|v| v.as_str()) {
+        let lv = input["lineVal"].as_u64().unwrap();
+        let ct = input["contentTwips"].as_u64().unwrap();
+        let h = match hr {
+            "exact" => lv,
+            "atLeast" => lv.max(ct),
+            "auto" => (ct * lv) / 240,
+            _ => ct,
+        };
+        return json!({ "heightTwips": h });
+    }
     panic!("paragraph-layout input {:?}", input);
 }
 
@@ -742,6 +760,46 @@ fn eval_decorations_borders(input: &Value) -> Value {
             _ => None,
         };
         return json!({ "odfTextPosition": odf });
+    }
+    if let Some(ul) = input.get("underlineStyle").and_then(|v| v.as_str()) {
+        let valid = matches!(
+            ul,
+            "single"
+                | "words"
+                | "double"
+                | "thick"
+                | "dotted"
+                | "dottedHeavy"
+                | "dash"
+                | "dashedHeavy"
+                | "dashLong"
+                | "dashLongHeavy"
+                | "dotDash"
+                | "dashDotHeavy"
+                | "dotDotDash"
+                | "dashDotDotHeavy"
+                | "wave"
+                | "wavyHeavy"
+                | "wavyDouble"
+                | "none"
+        );
+        return json!({ "valid": valid });
+    }
+    if let Some(sv) = input.get("shdVal").and_then(|v| v.as_str()) {
+        let css = if sv == "nil" {
+            None
+        } else if sv == "solid" {
+            input
+                .get("shdColorHex")
+                .and_then(|v| v.as_str())
+                .and_then(normalize_ooxml_color)
+        } else {
+            input
+                .get("shdFillHex")
+                .and_then(|v| v.as_str())
+                .and_then(normalize_ooxml_color)
+        };
+        return json!({ "css": css });
     }
     panic!("decorations-borders input {:?}", input);
 }
@@ -1050,6 +1108,24 @@ fn eval_spreadsheet_cells(input: &Value) -> Value {
         let val = sst.get(idx as usize).and_then(|v| v.as_str());
         return json!({ "value": val });
     }
+    if let Some(ct) = input.get("cellType").and_then(|v| v.as_str()) {
+        let valid = matches!(ct, "b" | "d" | "e" | "inlineStr" | "n" | "s" | "str");
+        return json!({ "valid": valid });
+    }
+    if input.get("sheetState").is_some() {
+        let st = input
+            .get("sheetState")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.is_empty())
+            .unwrap_or("visible");
+        return json!({ "state": st });
+    }
+    if let (Some(col), Some(row)) = (
+        input.get("gridCol").and_then(|v| v.as_u64()),
+        input.get("gridRow").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "inBounds": (1..=16_384).contains(&col) && (1..=1_048_576).contains(&row) });
+    }
     panic!("spreadsheet-cells input {:?}", input);
 }
 
@@ -1155,6 +1231,21 @@ fn eval_tables_advanced(input: &Value) -> Value {
         };
         return json!({ "band": band });
     }
+    if let Some(tl) = input.get("tblLayout").and_then(|v| v.as_str()) {
+        return json!({ "valid": matches!(tl, "fixed" | "autofit") });
+    }
+    if input.get("defaultMarginTwips").is_some() {
+        let mar = input
+            .get("cellMarginTwips")
+            .and_then(|v| v.as_u64())
+            .or_else(|| input.get("tblMarginTwips").and_then(|v| v.as_u64()))
+            .unwrap_or_else(|| input["defaultMarginTwips"].as_u64().unwrap());
+        return json!({ "marginTwips": mar });
+    }
+    if input.get("cantSplit").is_some() {
+        let cs = input.get("cantSplit").and_then(|v| v.as_bool()).unwrap_or(false);
+        return json!({ "cantSplit": cs });
+    }
     panic!("tables-advanced input {:?}", input);
 }
 
@@ -1174,6 +1265,14 @@ fn eval_settings_metadata(input: &Value) -> Value {
     }
     if let Some(z) = input.get("zoom").and_then(|v| v.as_u64()) {
         return json!({ "percent": z.max(10).min(500) });
+    }
+    if let Some(vm) = input.get("viewMode").and_then(|v| v.as_str()) {
+        let valid = matches!(vm, "none" | "print" | "outline" | "masterPages" | "normal" | "web");
+        return json!({ "valid": valid });
+    }
+    if input.get("trackRevisions").is_some() {
+        let en = input.get("trackRevisions").and_then(|v| v.as_bool()).unwrap_or(false);
+        return json!({ "enabled": en });
     }
     panic!("settings-metadata input {:?}", input);
 }
@@ -1265,6 +1364,27 @@ fn eval_drawing_transforms(input: &Value) -> Value {
         };
         return json!({ "size": size });
     }
+    if let Some(r) = input.get("rotToDeg").and_then(|v| v.as_i64()) {
+        return json!({ "degrees": r.rem_euclid(21_600_000) / 60_000 });
+    }
+    if let Some(prst) = input.get("presetGeom").and_then(|v| v.as_str()) {
+        let valid = matches!(
+            prst,
+            "rect"
+                | "roundRect"
+                | "ellipse"
+                | "triangle"
+                | "rightArrow"
+                | "line"
+                | "straightConnector1"
+                | "bentConnector3"
+        );
+        return json!({ "valid": valid });
+    }
+    if let Some(deg) = input.get("odfDegCCW").and_then(|v| v.as_i64()) {
+        let cw = ((360 - deg.rem_euclid(360)) * 60_000).rem_euclid(21_600_000);
+        return json!({ "dmlCW": cw });
+    }
     panic!("drawing-transforms input {:?}", input);
 }
 
@@ -1353,6 +1473,17 @@ fn eval_math_equations(input: &Value) -> Value {
             }
         }
         return json!({ "balanced": ok && depth == 0 });
+    }
+    if let Some(ll) = input.get("checkLimLoc").and_then(|v| v.as_str()) {
+        return json!({ "valid": matches!(ll, "undOvr" | "subSup") });
+    }
+    if let Some(raw) = input.get("rawLimLoc") {
+        let out = raw.as_str().filter(|s| !s.is_empty()).unwrap_or("undOvr");
+        return json!({ "limLoc": out });
+    }
+    if let Some(raw) = input.get("rawMatrixAlign") {
+        let out = raw.as_str().filter(|s| !s.is_empty()).unwrap_or("center");
+        return json!({ "align": out });
     }
     panic!("math-equations input {:?}", input);
 }

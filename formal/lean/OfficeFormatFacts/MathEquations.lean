@@ -97,4 +97,21 @@ theorem scanParens_balanced_concat (a b : List Char)
   rw [scanParens_append a b 0 0 ha]
   exact hb
 
+/-- OMML `ST_LimLoc` values on `m:naryPr/m:limLoc/@m:val` (default `"undOvr"`). -/
+def isValidOmmlLimLoc (s : String) : Bool :=
+  ["undOvr", "subSup"].contains s
+
+def effectiveOmmlLimLoc : Option String → String
+  | none => "undOvr"
+  | some "" => "undOvr"
+  | some s => s
+
+theorem limLoc_default_undOvr : effectiveOmmlLimLoc none = "undOvr" := rfl
+
+/-- OMML matrix vertical alignment default (`m:mPr/m:baseJc/@m:val` defaults to `"center"`). -/
+def effectiveMatrixAlign : Option String → String
+  | none => "center"
+  | some "" => "center"
+  | some s => s
+
 end OfficeFormatFacts.MathEquations

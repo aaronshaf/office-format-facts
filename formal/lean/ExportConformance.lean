@@ -296,6 +296,9 @@ def paragraphLayoutCases : String :=
   let gCtx := ooxmlParaGapTwips 240 120 true
   let gOdf := odfParaGapTwips 240 120 false
   let jcBoth := (wmlJcToAlign "both").map alignName
+  let lrValid := isValidLineRule "atLeast"
+  let wcDef := effectiveWidowControl none
+  let lhAtLeast := effectiveLineHeightTwips "atLeast" 240 300
   "    {\"id\":\"indent-first-line\",\"input\":{\"left\":720,\"firstLine\":360,\"hanging\":0},\"expected\":{\"firstLineX\":" ++ toString iFirst ++ "}},\n" ++
   "    {\"id\":\"indent-hanging\",\"input\":{\"left\":720,\"firstLine\":0,\"hanging\":360},\"expected\":{\"firstLineX\":" ++ toString iHang ++ "}},\n" ++
   "    {\"id\":\"indent-hanging-beats-firstline\",\"input\":{\"left\":720,\"firstLine\":400,\"hanging\":360},\"expected\":{\"firstLineX\":" ++ toString iBeats ++ "}},\n" ++
@@ -304,7 +307,10 @@ def paragraphLayoutCases : String :=
   "    {\"id\":\"gap-ooxml-collapse\",\"input\":{\"model\":\"ooxml\",\"afterPrev\":240,\"beforeCurr\":120,\"contextual\":false},\"expected\":{\"gapTwips\":" ++ toString gCollapse ++ "}},\n" ++
   "    {\"id\":\"gap-contextual-zero\",\"input\":{\"model\":\"ooxml\",\"afterPrev\":240,\"beforeCurr\":120,\"contextual\":true},\"expected\":{\"gapTwips\":" ++ toString gCtx ++ "}},\n" ++
   "    {\"id\":\"gap-odf-additive\",\"input\":{\"model\":\"odf\",\"afterPrev\":240,\"beforeCurr\":120,\"contextual\":false},\"expected\":{\"gapTwips\":" ++ toString gOdf ++ "}},\n" ++
-  "    {\"id\":\"jc-both-to-justify\",\"input\":{\"wmlJc\":\"both\"},\"expected\":{\"align\":" ++ jsonOptStr jcBoth ++ "}}\n"
+  "    {\"id\":\"jc-both-to-justify\",\"input\":{\"wmlJc\":\"both\"},\"expected\":{\"align\":" ++ jsonOptStr jcBoth ++ "}},\n" ++
+  "    {\"id\":\"line-rule-atLeast-valid\",\"input\":{\"checkLineRule\":\"atLeast\"},\"expected\":{\"valid\":" ++ jsonBool lrValid ++ "}},\n" ++
+  "    {\"id\":\"widow-control-default-true\",\"input\":{\"widowControl\":null},\"expected\":{\"enabled\":" ++ jsonBool wcDef ++ "}},\n" ++
+  "    {\"id\":\"line-height-atLeast-grows\",\"input\":{\"heightRule\":\"atLeast\",\"lineVal\":240,\"contentTwips\":300},\"expected\":{\"heightTwips\":" ++ toString lhAtLeast ++ "}}\n"
 
 def linksNotesCases : String :=
   let extOnly := resolveHyperlink (some "https://example.org/docs") none
@@ -362,6 +368,9 @@ def decorationsBordersCases : String :=
   let bg := resolveRunBg (some "yellow") (some "cccccc")
   let bNil := resolveBorderEdge (some "single") (some "nil")
   let vSup := wmlVertAlignToOdf "superscript"
+  let ulOk := isValidUnderlineStyle "wavyDouble"
+  let shdSolid := shdEffectiveFill "solid" (some "EEEEEE") (some "112233")
+  let shdNil := shdEffectiveFill "nil" (some "EEEEEE") (some "112233")
   "    {\"id\":\"border-clamp-zero\",\"input\":{\"borderEighths\":0},\"expected\":{\"eighths\":" ++ toString c0 ++ "}},\n" ++
   "    {\"id\":\"border-clamp-low\",\"input\":{\"borderEighths\":1},\"expected\":{\"eighths\":" ++ toString cLow ++ "}},\n" ++
   "    {\"id\":\"border-clamp-high\",\"input\":{\"borderEighths\":120},\"expected\":{\"eighths\":" ++ toString cHigh ++ "}},\n" ++
@@ -370,7 +379,10 @@ def decorationsBordersCases : String :=
   "    {\"id\":\"color-hex-upper\",\"input\":{\"ooxmlColor\":\"a1b2c3\"},\"expected\":{\"css\":" ++ jsonOptStr colHex ++ "}},\n" ++
   "    {\"id\":\"bg-highlight-beats-shd\",\"input\":{\"highlight\":\"yellow\",\"shdFill\":\"cccccc\"},\"expected\":{\"bg\":" ++ jsonOptStr bg ++ "}},\n" ++
   "    {\"id\":\"border-nil-overrides\",\"input\":{\"inheritedBorder\":\"single\",\"directBorder\":\"nil\"},\"expected\":{\"border\":" ++ jsonOptStr bNil ++ "}},\n" ++
-  "    {\"id\":\"vertalign-super\",\"input\":{\"wmlVertAlign\":\"superscript\"},\"expected\":{\"odfTextPosition\":" ++ jsonOptStr vSup ++ "}}\n"
+  "    {\"id\":\"vertalign-super\",\"input\":{\"wmlVertAlign\":\"superscript\"},\"expected\":{\"odfTextPosition\":" ++ jsonOptStr vSup ++ "}},\n" ++
+  "    {\"id\":\"underline-wavyDouble-valid\",\"input\":{\"underlineStyle\":\"wavyDouble\"},\"expected\":{\"valid\":" ++ jsonBool ulOk ++ "}},\n" ++
+  "    {\"id\":\"shd-solid-uses-color\",\"input\":{\"shdVal\":\"solid\",\"shdFillHex\":\"EEEEEE\",\"shdColorHex\":\"112233\"},\"expected\":{\"css\":" ++ jsonOptStr shdSolid ++ "}},\n" ++
+  "    {\"id\":\"shd-nil-clears\",\"input\":{\"shdVal\":\"nil\",\"shdFillHex\":\"EEEEEE\",\"shdColorHex\":\"112233\"},\"expected\":{\"css\":" ++ jsonOptStr shdNil ++ "}}\n"
 
 def revisionsCommentsCases : String :=
   let sample : List RevisionPiece := [.plain "Keep ", .del "old ", .ins "new"]
@@ -487,6 +499,9 @@ def spreadsheetCellsCases : String :=
   let s1900 := serial1904To1900 100
   let fl := isFake1900LeapSerial false 60
   let sst := resolveSharedString ["Alpha", "Beta"] 1
+  let ctDate := isValidCellType "d"
+  let shVis := effectiveSheetState none
+  let inGrid := isWithinXlsxGrid 16384 1048576
   "    {\"id\":\"col-name-A\",\"input\":{\"colName\":\"A\"},\"expected\":{\"colIndex\":" ++ jsonOptNat ca ++ "}},\n" ++
   "    {\"id\":\"col-name-AA\",\"input\":{\"colName\":\"AA\"},\"expected\":{\"colIndex\":" ++ jsonOptNat caa ++ "}},\n" ++
   "    {\"id\":\"col-name-XFD\",\"input\":{\"colName\":\"XFD\"},\"expected\":{\"colIndex\":" ++ jsonOptNat cxfd ++ "}},\n" ++
@@ -494,7 +509,10 @@ def spreadsheetCellsCases : String :=
   "    {\"id\":\"col-index-zero-none\",\"input\":{\"colIndex\":0},\"expected\":{\"colName\":" ++ jsonOptStr i0 ++ "}},\n" ++
   "    {\"id\":\"date-1904-to-1900\",\"input\":{\"serial1904\":100},\"expected\":{\"serial1900\":" ++ toString s1900 ++ "}},\n" ++
   "    {\"id\":\"date-1900-fake-leap-60\",\"input\":{\"date1904\":false,\"serial\":60},\"expected\":{\"fakeLeap\":" ++ jsonBool fl ++ "}},\n" ++
-  "    {\"id\":\"sst-lookup-ok\",\"input\":{\"sst\":[\"Alpha\",\"Beta\"],\"idx\":1},\"expected\":{\"value\":" ++ jsonOptStr sst ++ "}}\n"
+  "    {\"id\":\"sst-lookup-ok\",\"input\":{\"sst\":[\"Alpha\",\"Beta\"],\"idx\":1},\"expected\":{\"value\":" ++ jsonOptStr sst ++ "}},\n" ++
+  "    {\"id\":\"cell-type-iso-date-valid\",\"input\":{\"cellType\":\"d\"},\"expected\":{\"valid\":" ++ jsonBool ctDate ++ "}},\n" ++
+  "    {\"id\":\"sheet-state-default-visible\",\"input\":{\"sheetState\":null},\"expected\":{\"state\":" ++ jsonStr shVis ++ "}},\n" ++
+  "    {\"id\":\"xlsx-grid-xfd-max-row\",\"input\":{\"gridCol\":16384,\"gridRow\":1048576},\"expected\":{\"inBounds\":" ++ jsonBool inGrid ++ "}}\n"
 
 def presentationSlidesCases : String :=
   let sz := hundredthPtToPtFloor 2400
@@ -530,6 +548,9 @@ def tablesAdvancedCases : String :=
   let hdrLead := leadingHeaderCount [true, true, false, true]
   let hdrNonLead := leadingHeaderCount [false, true]
   let band := resolveLookBandPriority false true false true false true
+  let layFixed := isValidTblLayout "fixed"
+  let marCell := effectiveCellMarginTwips (some 144) (some 108) 108
+  let csDef := effectiveCantSplit none
   "    {\"id\":\"border-direct-wins\",\"input\":{\"cellBorder\":\"double\",\"tableBorder\":\"single\"},\"expected\":{\"resolved\":" ++ jsonOptStr bd ++ "}},\n" ++
   "    {\"id\":\"border-nil-clears\",\"input\":{\"cellBorder\":\"nil\",\"tableBorder\":\"single\"},\"expected\":{\"resolved\":" ++ jsonOptStr bn ++ "}},\n" ++
   "    {\"id\":\"border-table-fallback\",\"input\":{\"cellBorder\":null,\"tableBorder\":\"single\"},\"expected\":{\"resolved\":" ++ jsonOptStr bf ++ "}},\n" ++
@@ -538,7 +559,10 @@ def tablesAdvancedCases : String :=
   "    {\"id\":\"row-height-auto\",\"input\":{\"hRule\":\"auto\",\"specTwips\":720,\"contentTwips\":1200},\"expected\":{\"heightTwips\":" ++ toString rhAuto ++ "}},\n" ++
   "    {\"id\":\"header-contiguous-prefix\",\"input\":{\"headerFlags\":[true,true,false,true]},\"expected\":{\"repeatCount\":" ++ toString hdrLead ++ "}},\n" ++
   "    {\"id\":\"header-nonleading-ignored\",\"input\":{\"headerFlags\":[false,true]},\"expected\":{\"repeatCount\":" ++ toString hdrNonLead ++ "}},\n" ++
-  "    {\"id\":\"look-firstRow-band\",\"input\":{\"hasDirect\":false,\"hasFirstRow\":true,\"hasLastRow\":false,\"hasFirstCol\":true,\"hasLastCol\":false,\"hasBand\":true},\"expected\":{\"band\":" ++ jsonStr band ++ "}}\n"
+  "    {\"id\":\"look-firstRow-band\",\"input\":{\"hasDirect\":false,\"hasFirstRow\":true,\"hasLastRow\":false,\"hasFirstCol\":true,\"hasLastCol\":false,\"hasBand\":true},\"expected\":{\"band\":" ++ jsonStr band ++ "}},\n" ++
+  "    {\"id\":\"tbl-layout-fixed-valid\",\"input\":{\"tblLayout\":\"fixed\"},\"expected\":{\"valid\":" ++ jsonBool layFixed ++ "}},\n" ++
+  "    {\"id\":\"cell-margin-overrides-tbl\",\"input\":{\"cellMarginTwips\":144,\"tblMarginTwips\":108,\"defaultMarginTwips\":108},\"expected\":{\"marginTwips\":" ++ toString marCell ++ "}},\n" ++
+  "    {\"id\":\"cantSplit-default-false\",\"input\":{\"cantSplit\":null},\"expected\":{\"cantSplit\":" ++ jsonBool csDef ++ "}}\n"
 
 def settingsMetadataCases : String :=
   let cDirect := resolveCascadeWithDefaults (some "Arial") (some "Times") (some "Courier") (some "Georgia") (some "Calibri")
@@ -550,6 +574,9 @@ def settingsMetadataCases : String :=
   let cm12 := compatModeAtLeast15 12
   let zLow := zoomPercentClamped 2
   let zHigh := zoomPercentClamped 800
+  let vmPrint := isValidViewMode "print"
+  let vmBad := isValidViewMode "slides"
+  let trDef := effectiveTrackRevisions none
   "    {\"id\":\"cascade-direct-wins\",\"input\":{\"direct\":\"Arial\",\"runStyle\":\"Times\",\"paraStyle\":\"Courier\",\"tblStyle\":\"Georgia\",\"docDefault\":\"Calibri\"},\"expected\":{\"resolved\":" ++ jsonOptStr cDirect ++ "}},\n" ++
   "    {\"id\":\"cascade-docDefault-fallback\",\"input\":{\"direct\":null,\"runStyle\":null,\"paraStyle\":null,\"tblStyle\":null,\"docDefault\":\"Calibri\"},\"expected\":{\"resolved\":" ++ jsonOptStr cDefault ++ "}},\n" ++
   "    {\"id\":\"tabstop-unset-720\",\"input\":{\"defaultTabStop\":null},\"expected\":{\"twips\":" ++ toString tsUnset ++ "}},\n" ++
@@ -558,7 +585,10 @@ def settingsMetadataCases : String :=
   "    {\"id\":\"compat-mode-15-modern\",\"input\":{\"compatMode\":15},\"expected\":{\"modern\":" ++ jsonBool cm15 ++ "}},\n" ++
   "    {\"id\":\"compat-mode-12-legacy\",\"input\":{\"compatMode\":12},\"expected\":{\"modern\":" ++ jsonBool cm12 ++ "}},\n" ++
   "    {\"id\":\"zoom-clamp-low\",\"input\":{\"zoom\":2},\"expected\":{\"percent\":" ++ toString zLow ++ "}},\n" ++
-  "    {\"id\":\"zoom-clamp-high\",\"input\":{\"zoom\":800},\"expected\":{\"percent\":" ++ toString zHigh ++ "}}\n"
+  "    {\"id\":\"zoom-clamp-high\",\"input\":{\"zoom\":800},\"expected\":{\"percent\":" ++ toString zHigh ++ "}},\n" ++
+  "    {\"id\":\"view-mode-print-valid\",\"input\":{\"viewMode\":\"print\"},\"expected\":{\"valid\":" ++ jsonBool vmPrint ++ "}},\n" ++
+  "    {\"id\":\"view-mode-slides-invalid\",\"input\":{\"viewMode\":\"slides\"},\"expected\":{\"valid\":" ++ jsonBool vmBad ++ "}},\n" ++
+  "    {\"id\":\"track-revisions-default-false\",\"input\":{\"trackRevisions\":null},\"expected\":{\"enabled\":" ++ jsonBool trDef ++ "}}\n"
 
 def spreadsheetFormatsCases : String :=
   let nf0 := classifyBuiltinNumFmt 0
@@ -595,6 +625,9 @@ def drawingTransformsCases : String :=
   let gcScale := mapGroupCoord 1000 2000 0 1000 250
   let gcZero := mapGroupCoord 1000 2000 0 0 250
   let geScale := mapGroupExt 2000 1000 400
+  let deg90 := dmlAngleToDeg 5400000
+  let geomOk := isValidPresetGeom "roundRect"
+  let ccw90 := odfDegCCWToDmlCW 90
   "    {\"id\":\"angle-wrap-360\",\"input\":{\"rot\":21600000},\"expected\":{\"angle\":" ++ toString aWrap ++ "}},\n" ++
   "    {\"id\":\"angle-neg-90\",\"input\":{\"rot\":-5400000},\"expected\":{\"angle\":" ++ toString aNeg ++ "}},\n" ++
   "    {\"id\":\"angle-45deg\",\"input\":{\"rot\":2700000},\"expected\":{\"angle\":" ++ toString a45 ++ "}},\n" ++
@@ -602,7 +635,10 @@ def drawingTransformsCases : String :=
   "    {\"id\":\"flip-apply\",\"input\":{\"base\":false,\"flip\":true},\"expected\":{\"flipped\":" ++ jsonBool flApply ++ "}},\n" ++
   "    {\"id\":\"group-coord-scale\",\"input\":{\"off\":1000,\"ext\":2000,\"chOff\":0,\"chExt\":1000,\"coord\":250},\"expected\":{\"pos\":" ++ toString gcScale ++ "}},\n" ++
   "    {\"id\":\"group-coord-zero-chext\",\"input\":{\"off\":1000,\"ext\":2000,\"chOff\":0,\"chExt\":0,\"coord\":250},\"expected\":{\"pos\":" ++ toString gcZero ++ "}},\n" ++
-  "    {\"id\":\"group-ext-scale\",\"input\":{\"ext\":2000,\"chExt\":1000,\"childExt\":400},\"expected\":{\"size\":" ++ toString geScale ++ "}}\n"
+  "    {\"id\":\"group-ext-scale\",\"input\":{\"ext\":2000,\"chExt\":1000,\"childExt\":400},\"expected\":{\"size\":" ++ toString geScale ++ "}},\n" ++
+  "    {\"id\":\"dml-angle-to-deg-90\",\"input\":{\"rotToDeg\":5400000},\"expected\":{\"degrees\":" ++ toString deg90 ++ "}},\n" ++
+  "    {\"id\":\"preset-geom-roundRect\",\"input\":{\"presetGeom\":\"roundRect\"},\"expected\":{\"valid\":" ++ jsonBool geomOk ++ "}},\n" ++
+  "    {\"id\":\"odf-ccw90-to-dml-cw270\",\"input\":{\"odfDegCCW\":90},\"expected\":{\"dmlCW\":" ++ toString ccw90 ++ "}}\n"
 
 def chartsCases : String :=
   let cCached := resolveSeriesValue (some "42.5") false (some "99")
@@ -637,6 +673,9 @@ def mathEquationsCases : String :=
   let balOk := isParensBalanced "((a+b)/2)"
   let balMiss := isParensBalanced "(a+b"
   let balCloseFirst := isParensBalanced ")a("
+  let limValid := isValidOmmlLimLoc "subSup"
+  let limDef := effectiveOmmlLimLoc none
+  let matDef := effectiveMatrixAlign none
   "    {\"id\":\"omml-f-to-mfrac\",\"input\":{\"ommlTag\":\"f\"},\"expected\":{\"mathMlTag\":" ++ jsonOptStr o2mFrac ++ "}},\n" ++
   "    {\"id\":\"omml-ssup-to-msup\",\"input\":{\"ommlTag\":\"sSup\"},\"expected\":{\"mathMlTag\":" ++ jsonOptStr o2mSup ++ "}},\n" ++
   "    {\"id\":\"mathml-mfrac-to-f\",\"input\":{\"mathMlTag\":\"mfrac\"},\"expected\":{\"ommlTag\":" ++ jsonOptStr m2oFrac ++ "}},\n" ++
@@ -644,7 +683,10 @@ def mathEquationsCases : String :=
   "    {\"id\":\"frac-explicit-skw\",\"input\":{\"rawFracType\":\"skw\"},\"expected\":{\"fracType\":" ++ jsonStr fSkw ++ "}},\n" ++
   "    {\"id\":\"parens-balanced-nested\",\"input\":{\"expr\":\"((a+b)/2)\"},\"expected\":{\"balanced\":" ++ jsonBool balOk ++ "}},\n" ++
   "    {\"id\":\"parens-unclosed-open\",\"input\":{\"expr\":\"(a+b\"},\"expected\":{\"balanced\":" ++ jsonBool balMiss ++ "}},\n" ++
-  "    {\"id\":\"parens-leading-close\",\"input\":{\"expr\":\")a(\"},\"expected\":{\"balanced\":" ++ jsonBool balCloseFirst ++ "}}\n"
+  "    {\"id\":\"parens-leading-close\",\"input\":{\"expr\":\")a(\"},\"expected\":{\"balanced\":" ++ jsonBool balCloseFirst ++ "}},\n" ++
+  "    {\"id\":\"omml-limloc-subSup-valid\",\"input\":{\"checkLimLoc\":\"subSup\"},\"expected\":{\"valid\":" ++ jsonBool limValid ++ "}},\n" ++
+  "    {\"id\":\"omml-limloc-default-undOvr\",\"input\":{\"rawLimLoc\":null},\"expected\":{\"limLoc\":" ++ jsonStr limDef ++ "}},\n" ++
+  "    {\"id\":\"omml-matrix-align-default-center\",\"input\":{\"rawMatrixAlign\":null},\"expected\":{\"align\":" ++ jsonStr matDef ++ "}}\n"
 
 def securityPackagingCases : String :=
   let cOle := classifyContainerEncryption true false

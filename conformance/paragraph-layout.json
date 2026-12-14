@@ -10,6 +10,9 @@
     {"id":"gap-ooxml-collapse","input":{"model":"ooxml","afterPrev":240,"beforeCurr":120,"contextual":false},"expected":{"gapTwips":240}},
     {"id":"gap-contextual-zero","input":{"model":"ooxml","afterPrev":240,"beforeCurr":120,"contextual":true},"expected":{"gapTwips":0}},
     {"id":"gap-odf-additive","input":{"model":"odf","afterPrev":240,"beforeCurr":120,"contextual":false},"expected":{"gapTwips":360}},
-    {"id":"jc-both-to-justify","input":{"wmlJc":"both"},"expected":{"align":"justify"}}
+    {"id":"jc-both-to-justify","input":{"wmlJc":"both"},"expected":{"align":"justify"}},
+    {"id":"line-rule-atLeast-valid","input":{"checkLineRule":"atLeast"},"expected":{"valid":true}},
+    {"id":"widow-control-default-true","input":{"widowControl":null},"expected":{"enabled":true}},
+    {"id":"line-height-atLeast-grows","input":{"heightRule":"atLeast","lineVal":240,"contentTwips":300},"expected":{"heightTwips":300}}
   ]
 }

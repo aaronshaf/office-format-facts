@@ -11,10 +11,10 @@ facts-digest: 21c4d07315b4
 | Mappings | 36 |
 | Pages | 74 |
 | Conformance suites | 37 |
-| Conformance cases | 397 |
-| Alloy models | 25 |
+| Conformance cases | 418 |
+| Alloy models | 27 |
 | Corpus fixtures (paired) | 96 |
-| Corpus fixtures (Alloy) | 25 |
+| Corpus fixtures (Alloy) | 27 |
 | Word-pending facts | 35 |
 
 ## Fact sets

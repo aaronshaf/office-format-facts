@@ -46,4 +46,17 @@ theorem zoomPercent_bounds (z : Nat) :
   unfold zoomPercentClamped
   exact ⟨Nat.le_min.mpr ⟨Nat.le_max_right z 10, by decide⟩, Nat.min_le_right _ _⟩
 
+/-- ECMA-376 `ST_View` values on `w:settings/w:view/@w:val`. -/
+def isValidViewMode (v : String) : Bool :=
+  ["none", "print", "outline", "masterPages", "normal", "web"].contains v
+
+theorem viewMode_print_valid : isValidViewMode "print" = true := by native_decide
+
+/-- `w:trackRevisions` defaults to `false` when omitted in `word/settings.xml`. -/
+def effectiveTrackRevisions : Option Bool → Bool
+  | none => false
+  | some b => b
+
+theorem trackRevisions_default_false : effectiveTrackRevisions none = false := rfl
+
 end OfficeFormatFacts.SettingsMetadata

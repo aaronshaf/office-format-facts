@@ -45,4 +45,24 @@ theorem mapGroupExt_identity (scale childExt : Nat) (h : scale > 0) :
   have hnz : scale ≠ 0 := by omega
   simp [hnz, Nat.mul_div_cancel childExt h]
 
+/-- DrawingML angle (60,000ths of a degree) normalized to integer degrees in `[0, 359]`. -/
+def dmlAngleToDeg (rot : Int) : Nat :=
+  normDmlAngle rot / 60000
+
+theorem dmlAngleToDeg_lt_360 (rot : Int) : dmlAngleToDeg rot < 360 := by
+  unfold dmlAngleToDeg
+  have h := normDmlAngle_lt rot
+  unfold FULL_TURN_ANGLE at h
+  omega
+
+/-- Common DrawingML `ST_ShapeType` preset geometry names. -/
+def isValidPresetGeom (prst : String) : Bool :=
+  ["rect", "roundRect", "ellipse", "triangle", "rightArrow", "line", "straightConnector1", "bentConnector3"].contains prst
+
+/-- Convert ODF counter-clockwise degrees to DrawingML clockwise 60,000ths of a degree. -/
+def odfDegCCWToDmlCW (degCCW : Int) : Nat :=
+  normDmlAngle ((360 - (degCCW.emod 360)) * 60000)
+
+theorem odfDegCCW_90_is_270CW : odfDegCCWToDmlCW 90 = 16200000 := by decide
+
 end OfficeFormatFacts.DrawingTransforms

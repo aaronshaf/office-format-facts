@@ -1,6 +1,6 @@
 # Coverage Matrix
 
-Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**73 fact sets / 922 facts / 36 mappings / 74 pages / 37 conformance suites (397 cases) / 25 Alloy models / 96 paired corpus fixtures + 25 Alloy fixtures**).
+Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**73 fact sets / 922 facts / 36 mappings / 74 pages / 37 conformance suites (418 cases) / 27 Alloy models / 96 paired corpus fixtures + 27 Alloy fixtures**).
 
 ## Domain matrix
 
@@ -8,7 +8,7 @@ Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (
 |---|---|---|---|---|---|---|
 | Foundations: packaging & units | `opc-packaging`, `units-measures` | `opc-packaging`, `units-measures` | `opc-packaging` | `Units.lean` (`units.json`), `OPC.lean` (`opc.json`) | `packaging.als` | `t01`, `t03`, `t04`, `alloy-dup-relids.docx` |
 | Styles & basic runs | `style-resolution`, `wml-paragraph-run` | `odf-text-p-span` | `run-formatting` | `StyleResolution.lean` (`style-resolution.json`), `Mapping.lean` | `styles.als` | `t01`–`t05`, `alloy-dangling-basedon.docx` |
-| Word tables (core) | `wml-tables` | `odf-tables` | `tables` | `Tables.lean` (`tables.json`) | — | `t06`, `t07`, `t11` |
+| Word tables (core) | `wml-tables` | `odf-tables` | `tables` | `Tables.lean` (`tables.json`) | `word_tables.als` | `t06`, `t07`, `t11`, `alloy-table-grid-overflow.docx` |
 | Word tables (advanced) | `wml-tables-advanced` | `odf-tables-advanced` | `tables-advanced` | `AdvancedTables.lean` (`tables-advanced.json`) | — | `t25` |
 | Settings, metadata & defaults | `wml-settings-metadata` | `odf-settings-metadata` | `settings-metadata` | `SettingsMetadata.lean` (`settings-metadata.json`) | — | `t26` |
 | Word fields | `wml-fields` | `odf-fields` | `fields` | `Fields.lean` (`fields.json`) | — | `t08`, `t10` |
@@ -25,7 +25,7 @@ Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (
 | Forms, `ffData` & SDT content controls | `wml-forms-controls` | `odf-forms-controls` | `forms-controls` | `FormControls.lean` (`form-controls.json`) | `sdt_controls.als` | `t29`, `alloy-dup-sdt-id.docx` |
 | Spreadsheets: workbook & cells | `sml-workbook-cells` | `odf-spreadsheet-cells` | `spreadsheet-cells` | `Spreadsheets.lean` (`spreadsheet-cells.json`) | `spreadsheets.als`, `sheet_merges.als` | `s01`, `s02`, `alloy-bad-sst-index.xlsx`, `alloy-overlapping-merges.xlsx` |
 | Spreadsheets: formats, formulas & panes | `sml-formats-formulas` | `odf-spreadsheet-formats` | `spreadsheet-formats` | `SpreadsheetFormats.lean` (`spreadsheet-formats.json`) | `sheet_styles.als` | `s03`, `s04`, `alloy-bad-cellxf-index.xlsx` |
-| Spreadsheets: tables, filters, CF & print | `sml-tables-filters-print` | `odf-spreadsheet-tables-filters` | `spreadsheet-tables-filters` | `SpreadsheetTablesFilters.lean` (`spreadsheet-tables-filters.json`) | — | `s05` |
+| Spreadsheets: tables, filters, CF & print | `sml-tables-filters-print` | `odf-spreadsheet-tables-filters` | `spreadsheet-tables-filters` | `SpreadsheetTablesFilters.lean` (`spreadsheet-tables-filters.json`) | `sheet_tables.als` | `s05`, `alloy-dup-table-column-id.xlsx` |
 | Spreadsheets: OpenFormula errors, arrays & 1904 | `sml-formulas-errors-arrays` | `odf-openformula-errors-arrays` | `formulas-errors-arrays` | `FormulaSemantics.lean` (`formula-semantics.json`) | — | `s06` |
 | Spreadsheets: comments, validation, protection & links | `sml-comments-validation` | `odf-spreadsheet-annotations-validation` | `spreadsheet-validation-comments` | `SpreadsheetValidation.lean` (`spreadsheet-validation.json`) | `sheet_comments.als` | `s07`, `alloy-bad-comment-author.xlsx` |
 | Spreadsheets: PivotTables & DataPilot | `sml-pivottables` | `odf-datapilot` | `spreadsheet-pivottables` | `PivotTables.lean` (`spreadsheet-pivottables.json`) | `pivot_caches.als` | `s08`, `alloy-missing-pivot-cache.xlsx` |

@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "f15d71b9bca642494bdd5a959e377fff19ab7b878691b13448b6b6449df442cd",
+  "sources_sha256": "4f553743983506b9ac02fccd2a9baffeef39085e4bbdc5a896dd1f9a2f5c52c7",
   "counts": {
     "fact_sets": 73,
     "facts": 922,
     "mappings": 36,
     "conformance_suites": 37,
-    "conformance_cases": 397
+    "conformance_cases": 418
   },
   "facts": {
     "dml-charts": {
@@ -26136,6 +26136,37 @@
           "expected": {
             "odfTextPosition": "super 58%"
           }
+        },
+        {
+          "id": "underline-wavyDouble-valid",
+          "input": {
+            "underlineStyle": "wavyDouble"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "shd-solid-uses-color",
+          "input": {
+            "shdVal": "solid",
+            "shdFillHex": "EEEEEE",
+            "shdColorHex": "112233"
+          },
+          "expected": {
+            "css": "#112233"
+          }
+        },
+        {
+          "id": "shd-nil-clears",
+          "input": {
+            "shdVal": "nil",
+            "shdFillHex": "EEEEEE",
+            "shdColorHex": "112233"
+          },
+          "expected": {
+            "css": null
+          }
         }
       ]
     },
@@ -26225,6 +26256,33 @@
           },
           "expected": {
             "size": 800
+          }
+        },
+        {
+          "id": "dml-angle-to-deg-90",
+          "input": {
+            "rotToDeg": 5400000
+          },
+          "expected": {
+            "degrees": 90
+          }
+        },
+        {
+          "id": "preset-geom-roundRect",
+          "input": {
+            "presetGeom": "roundRect"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "odf-ccw90-to-dml-cw270",
+          "input": {
+            "odfDegCCW": 90
+          },
+          "expected": {
+            "dmlCW": 16200000
           }
         }
       ]
@@ -27297,6 +27355,33 @@
           "expected": {
             "balanced": false
           }
+        },
+        {
+          "id": "omml-limloc-subSup-valid",
+          "input": {
+            "checkLimLoc": "subSup"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "omml-limloc-default-undOvr",
+          "input": {
+            "rawLimLoc": null
+          },
+          "expected": {
+            "limLoc": "undOvr"
+          }
+        },
+        {
+          "id": "omml-matrix-align-default-center",
+          "input": {
+            "rawMatrixAlign": null
+          },
+          "expected": {
+            "align": "center"
+          }
         }
       ]
     },
@@ -27791,6 +27876,35 @@
           },
           "expected": {
             "align": "justify"
+          }
+        },
+        {
+          "id": "line-rule-atLeast-valid",
+          "input": {
+            "checkLineRule": "atLeast"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "widow-control-default-true",
+          "input": {
+            "widowControl": null
+          },
+          "expected": {
+            "enabled": true
+          }
+        },
+        {
+          "id": "line-height-atLeast-grows",
+          "input": {
+            "heightRule": "atLeast",
+            "lineVal": 240,
+            "contentTwips": 300
+          },
+          "expected": {
+            "heightTwips": 300
           }
         }
       ]
@@ -28678,6 +28792,33 @@
           "expected": {
             "percent": 500
           }
+        },
+        {
+          "id": "view-mode-print-valid",
+          "input": {
+            "viewMode": "print"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "view-mode-slides-invalid",
+          "input": {
+            "viewMode": "slides"
+          },
+          "expected": {
+            "valid": false
+          }
+        },
+        {
+          "id": "track-revisions-default-false",
+          "input": {
+            "trackRevisions": null
+          },
+          "expected": {
+            "enabled": false
+          }
         }
       ]
     },
@@ -28760,6 +28901,34 @@
           },
           "expected": {
             "value": "Beta"
+          }
+        },
+        {
+          "id": "cell-type-iso-date-valid",
+          "input": {
+            "cellType": "d"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "sheet-state-default-visible",
+          "input": {
+            "sheetState": null
+          },
+          "expected": {
+            "state": "visible"
+          }
+        },
+        {
+          "id": "xlsx-grid-xfd-max-row",
+          "input": {
+            "gridCol": 16384,
+            "gridRow": 1048576
+          },
+          "expected": {
+            "inBounds": true
           }
         }
       ]
@@ -29737,6 +29906,35 @@
           },
           "expected": {
             "band": "firstRow"
+          }
+        },
+        {
+          "id": "tbl-layout-fixed-valid",
+          "input": {
+            "tblLayout": "fixed"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "cell-margin-overrides-tbl",
+          "input": {
+            "cellMarginTwips": 144,
+            "tblMarginTwips": 108,
+            "defaultMarginTwips": 108
+          },
+          "expected": {
+            "marginTwips": 144
+          }
+        },
+        {
+          "id": "cantSplit-default-false",
+          "input": {
+            "cantSplit": null
+          },
+          "expected": {
+            "cantSplit": false
           }
         }
       ]
