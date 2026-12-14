@@ -648,6 +648,16 @@ function verifyPresentationPair(
         stem
       );
     }
+  } else if (stem === "p09-fmtscheme-sysclr-geom") {
+    assertEq(pptxSlides.length, 1, stem);
+    assertEq(
+      pptxSlides[0].shapes.map((s) => [s.fillType, s.textLines]),
+      [
+        ["solid", ["FmtFill2"]],
+        ["solid", ["BgFill1001"]],
+      ],
+      `${stem} slide 0 shapes`
+    );
   } else {
     throw new Error(`unexpected presentation fixture ${stem}`);
   }

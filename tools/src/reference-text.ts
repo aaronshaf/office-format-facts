@@ -1389,6 +1389,20 @@ export function extractPptxSlides(path: string): SlideData[] {
     }
   }
 
+  const fillStyleKinds: string[] = [];
+  const bgFillStyleKinds: string[] = [];
+  const themeBuf = entries.get("ppt/theme/theme1.xml");
+  if (themeBuf) {
+    const themeRoot = parseXml(themeBuf.toString("utf8"));
+    const fmt = themeRoot.find(`.//${A_NS}fmtScheme`);
+    const classifyFillEl = (el: XmlElement): string =>
+      el.tag === `${A_NS}gradFill` ? "gradient" : el.tag === `${A_NS}solidFill` ? "solid" : "";
+    const fl = fmt?.find(`${A_NS}fillStyleLst`);
+    if (fl) for (const ch of fl.children) fillStyleKinds.push(classifyFillEl(ch));
+    const bfl = fmt?.find(`${A_NS}bgFillStyleLst`);
+    if (bfl) for (const ch of bfl.children) bgFillStyleKinds.push(classifyFillEl(ch));
+  }
+
   const slides: SlideData[] = [];
   const sldList = presRoot.find(`${PML_NS}sldIdLst`);
   if (!sldList) return slides;
@@ -1433,7 +1447,15 @@ export function extractPptxSlides(path: string): SlideData[] {
         return;
       }
       const spPr = sp.find(`${PML_NS}spPr`);
-      const fillType = spPr?.find(`${A_NS}gradFill`) ? "gradient" : spPr?.find(`${A_NS}solidFill`) ? "solid" : "";
+      let fillType = spPr?.find(`${A_NS}gradFill`) ? "gradient" : spPr?.find(`${A_NS}solidFill`) ? "solid" : "";
+      if (!fillType && !spPr?.find(`${A_NS}noFill`)) {
+        const fillRef = sp.find(`${PML_NS}style`)?.find(`${A_NS}fillRef`);
+        if (fillRef) {
+          const idx = parseInt(fillRef.get("idx", "0"), 10) || 0;
+          if (idx >= 1 && idx <= 999) fillType = fillStyleKinds[idx - 1] ?? "";
+          else if (idx >= 1001) fillType = bgFillStyleKinds[idx - 1001] ?? "";
+        }
+      }
       shapes.push({ name, placeholder: role, fillType, textLines: lines, bulletItems });
     };
     const walkSpTree = (node: XmlElement) => {
@@ -1565,8 +1587,8 @@ function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement):
     let seq = 0;
     const walkDrawContainer = (container: XmlElement) => {
       for (const ch of container.children) {
-        if (ch.tag === `${DRAW_NS}frame`) {
-          const tbl = ch.find(`${TABLE_NS}table`);
+        if (ch.tag === `${DRAW_NS}frame` || ch.tag === `${DRAW_NS}custom-shape`) {
+          const tbl = ch.tag === `${DRAW_NS}frame` ? ch.find(`${TABLE_NS}table`) : undefined;
           if (tbl) {
             const rows: string[][] = [];
             for (const tr of tbl.findall(`${TABLE_NS}table-row`)) {
@@ -1606,6 +1628,7 @@ function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement):
           };
           const tb = ch.find(`${DRAW_NS}text-box`);
           if (tb) walkTextBox(tb, 0);
+          else if (ch.tag === `${DRAW_NS}custom-shape`) walkTextBox(ch, 0);
           indexed.push([zVal, seq, { name, placeholder: role, fillType, textLines: lines, bulletItems }]);
           seq += 1;
         } else if (ch.tag === `${DRAW_NS}g`) {
