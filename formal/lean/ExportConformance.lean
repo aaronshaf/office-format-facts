@@ -7,6 +7,8 @@ import OfficeFormatFacts.Fields
 import OfficeFormatFacts.Numbering
 import OfficeFormatFacts.PageLayout
 import OfficeFormatFacts.ParagraphLayout
+import OfficeFormatFacts.LinksNotes
+import OfficeFormatFacts.Drawings
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -17,6 +19,8 @@ open OfficeFormatFacts.Fields
 open OfficeFormatFacts.Numbering
 open OfficeFormatFacts.PageLayout
 open OfficeFormatFacts.ParagraphLayout
+open OfficeFormatFacts.LinksNotes
+open OfficeFormatFacts.Drawings
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -180,6 +184,36 @@ def paragraphLayoutCases : String :=
   "    {\"id\":\"gap-odf-additive\",\"input\":{\"model\":\"odf\",\"afterPrev\":240,\"beforeCurr\":120,\"contextual\":false},\"expected\":{\"gapTwips\":" ++ toString gOdf ++ "}},\n" ++
   "    {\"id\":\"jc-both-to-justify\",\"input\":{\"wmlJc\":\"both\"},\"expected\":{\"align\":" ++ jsonOptStr jcBoth ++ "}}\n"
 
+def linksNotesCases : String :=
+  let extOnly := resolveHyperlink (some "https://example.org/docs") none
+  let anchOnly := resolveHyperlink none (some "TargetSection")
+  let extAndAnch := resolveHyperlink (some "https://example.org/docs") (some "TargetSection")
+  let internalBm := isInternalBookmark "_GoBack"
+  let sepNote := isRealNote (some "separator")
+  let normNote := isRealNote none
+  let nextPage := nextNoteNumber .eachPage true false 1 4
+  "    {\"id\":\"link-external-only\",\"input\":{\"relTarget\":\"https://example.org/docs\",\"anchor\":null},\"expected\":{\"href\":" ++ jsonOptStr extOnly ++ "}},\n" ++
+  "    {\"id\":\"link-anchor-only\",\"input\":{\"relTarget\":null,\"anchor\":\"TargetSection\"},\"expected\":{\"href\":" ++ jsonOptStr anchOnly ++ "}},\n" ++
+  "    {\"id\":\"link-external-and-anchor\",\"input\":{\"relTarget\":\"https://example.org/docs\",\"anchor\":\"TargetSection\"},\"expected\":{\"href\":" ++ jsonOptStr extAndAnch ++ "}},\n" ++
+  "    {\"id\":\"bookmark-internal-underscore\",\"input\":{\"bookmarkName\":\"_GoBack\"},\"expected\":{\"internal\":" ++ jsonBool internalBm ++ "}},\n" ++
+  "    {\"id\":\"note-separator-filtered\",\"input\":{\"noteType\":\"separator\"},\"expected\":{\"visible\":" ++ jsonBool sepNote ++ "}},\n" ++
+  "    {\"id\":\"note-normal-included\",\"input\":{\"noteType\":null},\"expected\":{\"visible\":" ++ jsonBool normNote ++ "}},\n" ++
+  "    {\"id\":\"note-restart-each-page\",\"input\":{\"restart\":\"eachPage\",\"newPage\":true,\"newSect\":false,\"startAt\":1,\"current\":4},\"expected\":{\"next\":" ++ toString nextPage ++ "}}\n"
+
+def drawingsCases : String :=
+  let pxInch := emuToPxFloor OfficeFormatFacts.Drawings.EMU_PER_INCH 96
+  let pxHalf := emuToPxFloor 457200 96
+  let crop25 := croppedExtent 1000 25000 0
+  let cropClamp := croppedExtent 1000 60000 50000
+  let wrapOdf := wmlWrapToOdf "wrapSquare"
+  let anchOdf := wmlDrawingAnchorToOdf "inline"
+  "    {\"id\":\"emu-inch-96dpi\",\"input\":{\"emu\":914400,\"dpi\":96},\"expected\":{\"px\":" ++ toString pxInch ++ "}},\n" ++
+  "    {\"id\":\"emu-half-inch-96dpi\",\"input\":{\"emu\":457200,\"dpi\":96},\"expected\":{\"px\":" ++ toString pxHalf ++ "}},\n" ++
+  "    {\"id\":\"crop-left-25pct\",\"input\":{\"total\":1000,\"leftPct1000\":25000,\"rightPct1000\":0},\"expected\":{\"extent\":" ++ toString crop25 ++ "}},\n" ++
+  "    {\"id\":\"crop-over-100pct-clamped\",\"input\":{\"total\":1000,\"leftPct1000\":60000,\"rightPct1000\":50000},\"expected\":{\"extent\":" ++ toString cropClamp ++ "}},\n" ++
+  "    {\"id\":\"wrap-square-to-parallel\",\"input\":{\"wmlWrap\":\"wrapSquare\"},\"expected\":{\"odfWrap\":" ++ jsonOptStr wrapOdf ++ "}},\n" ++
+  "    {\"id\":\"anchor-inline-to-as-char\",\"input\":{\"wmlAnchor\":\"inline\"},\"expected\":{\"odfAnchor\":" ++ jsonOptStr anchOdf ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -191,4 +225,6 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "numbering.json") (header "numbering" ++ numberingCases ++ footer)
   IO.FS.writeFile (root / "page-layout.json") (header "page-layout" ++ pageLayoutCases ++ footer)
   IO.FS.writeFile (root / "paragraph-layout.json") (header "paragraph-layout" ++ paragraphLayoutCases ++ footer)
+  IO.FS.writeFile (root / "links-notes.json") (header "links-notes" ++ linksNotesCases ++ footer)
+  IO.FS.writeFile (root / "drawings.json") (header "drawings" ++ drawingsCases ++ footer)
   IO.println "wrote conformance/*.json"

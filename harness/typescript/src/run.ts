@@ -14,6 +14,8 @@ const SUITE_FILES = [
   "numbering.json",
   "page-layout.json",
   "paragraph-layout.json",
+  "links-notes.json",
+  "drawings.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -235,6 +237,63 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           end: "end",
         };
         return { align: map[String(input.wmlJc)] ?? null };
+      }
+      break;
+    }
+    case "links-notes": {
+      if ("relTarget" in input || "anchor" in input) {
+        const rel = input.relTarget;
+        const anchor = input.anchor;
+        if (rel !== null && rel !== undefined && anchor !== null && anchor !== undefined) {
+          return { href: `${String(rel)}#${String(anchor)}` };
+        }
+        if (rel !== null && rel !== undefined) return { href: String(rel) };
+        if (anchor !== null && anchor !== undefined) return { href: `#${String(anchor)}` };
+        return { href: null };
+      }
+      if ("bookmarkName" in input) {
+        return { internal: String(input.bookmarkName).startsWith("_") };
+      }
+      if ("noteType" in input) {
+        const nt = input.noteType;
+        return { visible: nt !== "separator" && nt !== "continuationSeparator" && nt !== "continuationNotice" };
+      }
+      if ("restart" in input) {
+        const restart = String(input.restart);
+        const startAt = Number(input.startAt);
+        const current = Number(input.current);
+        const newPage = Boolean(input.newPage);
+        const newSect = Boolean(input.newSect);
+        let next = current + 1;
+        if (restart === "eachSect" && newSect) next = startAt;
+        else if (restart === "eachPage" && (newPage || newSect)) next = startAt;
+        return { next };
+      }
+      break;
+    }
+    case "drawings": {
+      if ("emu" in input) {
+        return { px: Math.floor((Number(input.emu) * Number(input.dpi)) / 914400) };
+      }
+      if ("total" in input) {
+        const total = Number(input.total);
+        const crop = Number(input.leftPct1000) + Number(input.rightPct1000);
+        if (crop >= 100000) return { extent: 0 };
+        return { extent: Math.floor((total * (100000 - crop)) / 100000) };
+      }
+      if ("wmlWrap" in input) {
+        const map: Record<string, string> = {
+          wrapNone: "run-through",
+          wrapSquare: "parallel",
+          wrapTopAndBottom: "none",
+          wrapTight: "dynamic",
+          wrapThrough: "dynamic",
+        };
+        return { odfWrap: map[String(input.wmlWrap)] ?? null };
+      }
+      if ("wmlAnchor" in input) {
+        const map: Record<string, string> = { inline: "as-char", anchor: "paragraph" };
+        return { odfAnchor: map[String(input.wmlAnchor)] ?? null };
       }
       break;
     }

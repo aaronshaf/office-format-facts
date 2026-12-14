@@ -7,4 +7,6 @@ import OfficeFormatFacts.Fields
 import OfficeFormatFacts.Numbering
 import OfficeFormatFacts.PageLayout
 import OfficeFormatFacts.ParagraphLayout
+import OfficeFormatFacts.LinksNotes
+import OfficeFormatFacts.Drawings
 import OfficeFormatFacts.FactsGenerated
