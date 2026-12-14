@@ -36,11 +36,17 @@ echo "OK  SanityMustFail rejected as expected"
 log "conformance vectors"
 python3 tools/run_conformance_check.py
 
+log "harness stubs (optional rust/node)"
+bash tools/run_harness_stubs.sh
+
 log "Alloy structural checks"
 bash tools/run_alloy.sh
 
 log "Alloy counterexamples -> corpus DOCX"
 python3 tools/alloy_to_corpus.py
+
+log "extended corpus fixtures"
+python3 tools/build_corpus_extended.py
 
 log "LibreOffice differential (optional when soffice present)"
 python3 tools/libreoffice_differential.py

@@ -1,4 +1,4 @@
-use office_format_facts_harness::run_suite;
+use office_format_facts_harness::{run_suite, SUITE_FILES};
 use std::path::PathBuf;
 
 fn main() {
@@ -6,7 +6,7 @@ fn main() {
         .join("../..")
         .join("conformance");
     let mut total = 0usize;
-    for name in ["units.json", "opc.json", "style-resolution.json"] {
+    for name in SUITE_FILES {
         let path = root.join(name);
         match run_suite(&path) {
             Ok(n) => total += n,
@@ -17,7 +17,8 @@ fn main() {
         }
     }
     if total > 0 {
-        eprintln!("{total} failures (expected with stub — wire your viewer here)");
+        eprintln!("{total} conformance failures");
         std::process::exit(1);
     }
+    println!("harness: all reference conformance cases passed");
 }

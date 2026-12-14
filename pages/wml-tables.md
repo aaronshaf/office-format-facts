@@ -4,6 +4,7 @@ title: "Word tables (w:tbl)"
 format: "OOXML WordprocessingML"
 elements: ["w:tbl","w:tr","w:tc","w:tblGrid"]
 facts: ["wml.tbl.children","wml.gridCol.w","wml.tc.gridSpan","wml.tc.vMerge","wml.tc.tcW"]
+tests: ["corpus/docx/t06-simple-table.docx","corpus/docx/t07-merge-span.docx"]
 license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---

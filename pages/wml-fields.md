@@ -4,6 +4,7 @@ title: "Word fields"
 format: "OOXML WordprocessingML"
 elements: ["w:fldSimple","w:fldChar","w:instrText"]
 facts: ["wml.fldSimple","wml.complexField.shape","wml.field.nesting"]
+tests: ["corpus/docx/t08-fldSimple.docx"]
 license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---

@@ -5,9 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import sys
 import zipfile
-from io import BytesIO
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 ALLOY_DIR = os.path.join(ROOT, "formal", "alloy")
@@ -75,34 +73,27 @@ def build_lonely_bookmark() -> str:
 
 
 def alloy_command_sat(als: str, command: str) -> bool:
+    """Return whether an Alloy run command is satisfiable (reads receipt.json)."""
     if not os.path.isfile(JAR):
         return False
     stem = als.replace(".als", "")
     out_dir = os.path.join(ALLOY_DIR, stem)
-    subprocess.run(
-        [
-            "java",
-            "-jar",
-            JAR,
-            "exec",
-            "-f",
-            "-q",
-            "-c",
-            command,
-            os.path.join(ALLOY_DIR, als),
-        ],
+    als_path = os.path.join(ALLOY_DIR, als)
+    proc = subprocess.run(
+        ["java", "-jar", JAR, "exec", "-f", "-q", "-c", command, als_path],
         check=False,
         cwd=ALLOY_DIR,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
     )
     receipt_path = os.path.join(out_dir, "receipt.json")
-    if not os.path.isfile(receipt_path):
-        return False
-    receipt = json.load(open(receipt_path, encoding="utf-8"))
-    cmd = receipt.get("commands", {}).get(command.replace("run ", ""), {})
-    solutions = cmd.get("solution") or []
-    return bool(solutions)
+    if os.path.isfile(receipt_path):
+        receipt = json.load(open(receipt_path, encoding="utf-8"))
+        cmd = receipt.get("commands", {}).get(command, {})
+        if cmd.get("solution"):
+            return True
+    # Fallback: Alloy prints "SAT" on stdout for satisfiable runs.
+    return "SAT" in (proc.stdout or "")
 
 
 BUILDERS = [
@@ -114,7 +105,7 @@ BUILDERS = [
 def main() -> int:
     written: list[str] = []
     for als, command, builder in BUILDERS:
-        sat = alloy_command_sat(als, f"run {command}")
+        sat = alloy_command_sat(als, command)
         path = builder()
         written.append(path)
         status = "SAT" if sat else "static"

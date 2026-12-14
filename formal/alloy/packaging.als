@@ -2,29 +2,21 @@ module packaging
 
 /** Package relationship identifiers must be unique within a rels part. CC0 */
 
+abstract sig RelTarget {}
+one sig WordMain extends RelTarget {}
+one sig OtherPart extends RelTarget {}
+
 sig Relationship {
-  id: one ID,
-  source: one String,
-  target: one String
-}
-
-abstract sig ID {}
-one sig RId1 extends ID {}
-one sig RId2 extends ID {}
-one sig RId3 extends ID {}
-
-fun idText: ID -> one String {
-  RId1 -> "rId1" +
-  RId2 -> "rId2" +
-  RId3 -> "rId3"
+  relId: one Int,
+  target: one RelTarget
 }
 
 assert UniqueRelIds {
-  all disj a, b: Relationship | a.id = b.id implies a = b
+  all disj a, b: Relationship | a.relId = b.relId implies a = b
 }
 
 pred docxMainTarget {
-  some r: Relationship | r.target = "/word/document.xml"
+  some r: Relationship | r.target = WordMain
 }
 
 run docxMainTarget for 3 Relationship
@@ -32,6 +24,6 @@ check UniqueRelIds for 8 Relationship
 
 /** Corpus fixture: duplicate relationship ids (violates UniqueRelIds). */
 pred corpus_duplicateRelIds {
-  some disj a, b: Relationship | a.id = b.id
+  some disj a, b: Relationship | a.relId = b.relId
 }
 run corpus_duplicateRelIds for 3 Relationship

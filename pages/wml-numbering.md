@@ -4,6 +4,7 @@ title: "Word list numbering"
 format: "OOXML WordprocessingML"
 elements: ["w:numPr","w:abstractNum","w:num"]
 facts: ["wml.p.numPr","wml.lvlOverride","wml.lvlRestart","wml.numRestart"]
+tests: ["corpus/docx/t09-numbered-list.docx"]
 license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
