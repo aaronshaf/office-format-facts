@@ -17,6 +17,7 @@ import OfficeFormatFacts.ColumnsBidiSdt
 import OfficeFormatFacts.Spreadsheets
 import OfficeFormatFacts.Presentations
 import OfficeFormatFacts.AdvancedTables
+import OfficeFormatFacts.SettingsMetadata
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -37,6 +38,7 @@ open OfficeFormatFacts.ColumnsBidiSdt
 open OfficeFormatFacts.Spreadsheets
 open OfficeFormatFacts.Presentations
 open OfficeFormatFacts.AdvancedTables
+open OfficeFormatFacts.SettingsMetadata
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -362,6 +364,26 @@ def tablesAdvancedCases : String :=
   "    {\"id\":\"header-nonleading-ignored\",\"input\":{\"headerFlags\":[false,true]},\"expected\":{\"repeatCount\":" ++ toString hdrNonLead ++ "}},\n" ++
   "    {\"id\":\"look-firstRow-band\",\"input\":{\"hasDirect\":false,\"hasFirstRow\":true,\"hasLastRow\":false,\"hasFirstCol\":true,\"hasLastCol\":false,\"hasBand\":true},\"expected\":{\"band\":" ++ jsonStr band ++ "}}\n"
 
+def settingsMetadataCases : String :=
+  let cDirect := resolveCascadeWithDefaults (some "Arial") (some "Times") (some "Courier") (some "Georgia") (some "Calibri")
+  let cDefault := resolveCascadeWithDefaults none none none none (some "Calibri")
+  let tsUnset := effectiveTabStopDefault none
+  let tsZero := effectiveTabStopDefault (some 0)
+  let tsCustom := effectiveTabStopDefault (some 1440)
+  let cm15 := compatModeAtLeast15 15
+  let cm12 := compatModeAtLeast15 12
+  let zLow := zoomPercentClamped 2
+  let zHigh := zoomPercentClamped 800
+  "    {\"id\":\"cascade-direct-wins\",\"input\":{\"direct\":\"Arial\",\"runStyle\":\"Times\",\"paraStyle\":\"Courier\",\"tblStyle\":\"Georgia\",\"docDefault\":\"Calibri\"},\"expected\":{\"resolved\":" ++ jsonOptStr cDirect ++ "}},\n" ++
+  "    {\"id\":\"cascade-docDefault-fallback\",\"input\":{\"direct\":null,\"runStyle\":null,\"paraStyle\":null,\"tblStyle\":null,\"docDefault\":\"Calibri\"},\"expected\":{\"resolved\":" ++ jsonOptStr cDefault ++ "}},\n" ++
+  "    {\"id\":\"tabstop-unset-720\",\"input\":{\"defaultTabStop\":null},\"expected\":{\"twips\":" ++ toString tsUnset ++ "}},\n" ++
+  "    {\"id\":\"tabstop-zero-720\",\"input\":{\"defaultTabStop\":0},\"expected\":{\"twips\":" ++ toString tsZero ++ "}},\n" ++
+  "    {\"id\":\"tabstop-custom-1440\",\"input\":{\"defaultTabStop\":1440},\"expected\":{\"twips\":" ++ toString tsCustom ++ "}},\n" ++
+  "    {\"id\":\"compat-mode-15-modern\",\"input\":{\"compatMode\":15},\"expected\":{\"modern\":" ++ jsonBool cm15 ++ "}},\n" ++
+  "    {\"id\":\"compat-mode-12-legacy\",\"input\":{\"compatMode\":12},\"expected\":{\"modern\":" ++ jsonBool cm12 ++ "}},\n" ++
+  "    {\"id\":\"zoom-clamp-low\",\"input\":{\"zoom\":2},\"expected\":{\"percent\":" ++ toString zLow ++ "}},\n" ++
+  "    {\"id\":\"zoom-clamp-high\",\"input\":{\"zoom\":800},\"expected\":{\"percent\":" ++ toString zHigh ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -383,4 +405,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "spreadsheet-cells.json") (header "spreadsheet-cells" ++ spreadsheetCellsCases ++ footer)
   IO.FS.writeFile (root / "presentation-slides.json") (header "presentation-slides" ++ presentationSlidesCases ++ footer)
   IO.FS.writeFile (root / "tables-advanced.json") (header "tables-advanced" ++ tablesAdvancedCases ++ footer)
+  IO.FS.writeFile (root / "settings-metadata.json") (header "settings-metadata" ++ settingsMetadataCases ++ footer)
   IO.println "wrote conformance/*.json"

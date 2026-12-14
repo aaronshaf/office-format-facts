@@ -335,6 +335,13 @@ def verify_fixture(name: str, kind: str, ref_paras: list[str], doc: FodtDoc) -> 
         assert outer.rows[1][0].text == "BodyA" and outer.rows[1][1].text == "AfterNested", outer.rows[1]
         assert inner.rows[0][0].text == "Nested1", inner.rows
 
+    elif stem == "t26-doc-defaults-meta":
+        assert doc.paragraphs == ["Default sized line", "Override ten"], doc.paragraphs
+        assert _find_run(doc.styled_runs[0], "Default sized line").font_size == "14pt", doc.styled_runs[0]
+        assert _find_run(doc.styled_runs[1], "Override ten").font_size == "10pt", doc.styled_runs[1]
+        assert doc.meta_title == "Viewer Metadata Spec", doc.meta_title
+        assert doc.meta_creator == "Author", doc.meta_creator
+
     else:
         raise AssertionError(f"unexpected fixture {name}")
 

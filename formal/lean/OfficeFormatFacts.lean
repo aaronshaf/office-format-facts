@@ -17,4 +17,5 @@ import OfficeFormatFacts.ColumnsBidiSdt
 import OfficeFormatFacts.Spreadsheets
 import OfficeFormatFacts.Presentations
 import OfficeFormatFacts.AdvancedTables
+import OfficeFormatFacts.SettingsMetadata
 import OfficeFormatFacts.FactsGenerated

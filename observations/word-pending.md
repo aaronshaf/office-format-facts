@@ -17,5 +17,6 @@ Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
 | `wml.toggle.xor` | `wml-paragraph-run-basic` | `w:b, w:i` | confirm in Microsoft Word | `corpus/docx/t02-bold-italic.docx`, `corpus/docx/t03-onoff-values.docx`, `corpus/docx/t04-sizes.docx`, `corpus/docx/t05-toggle-styles.docx` |  |  |
 | `wml.del.paraBreak` | `wml-revisions-comments` | `w:pPr/w:rPr/w:del` | confirm deleted paragraph-mark merge rendering in Microsoft Word | `corpus/docx/t21-revisions-comments.docx` |  |  |
 | `wml.headerFooter.inherit` | `wml-sections-pages` | `w:headerReference, w:footerReference` | confirm empty-header inheritance break in Microsoft Word | `corpus/docx/t13-page-layout-landscape.docx`, `corpus/docx/t14-headers-footers-titlepg.docx` |  |  |
+| `wml.compat.mode` | `wml-settings-metadata` | `w:compat/w:compatSetting[@w:name='compatibilityMode']` | confirm compatibilityMode 11 vs 12 vs 15 edge behavior in Microsoft Word | `corpus/docx/t26-doc-defaults-meta.docx` |  |  |
 | `wml.trPr.tblHeader` | `wml-tables-advanced` | `w:trPr/w:tblHeader` | confirm non-contiguous tblHeader handling in Microsoft Word | `corpus/docx/t25-advanced-tables.docx` |  |  |
 | `wml.sym` | `wml-tabs-breaks` | `w:sym` | confirm Private Use Area F0xx remapping for Symbol/Wingdings in Microsoft Word | `corpus/docx/t22-tabs-breaks-spaces.docx` |  |  |
