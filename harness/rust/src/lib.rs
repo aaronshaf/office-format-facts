@@ -39,6 +39,7 @@ pub const SUITE_FILES: &[&str] = &[
     "settings-metadata.json",
     "spreadsheet-formats.json",
     "drawing-transforms.json",
+    "charts.json",
 ];
 
 pub trait ViewerOracle {
@@ -883,6 +884,29 @@ fn eval_drawing_transforms(input: &Value) -> Value {
     panic!("drawing-transforms input {:?}", input);
 }
 
+fn eval_charts(input: &Value) -> Value {
+    if let Some(is_lit) = input.get("isLit").and_then(|v| v.as_bool()) {
+        let cached = input.get("cachedVal").and_then(|v| v.as_str());
+        let lit = input.get("litVal").and_then(|v| v.as_str());
+        let val = if is_lit { lit.or(cached) } else { cached.or(lit) };
+        return json!({ "value": val });
+    }
+    if let Some(orient) = input.get("orient").and_then(|v| v.as_str()) {
+        return json!({ "reversed": orient == "maxMin" });
+    }
+    if let Some(orient) = input.get("flipOrient").and_then(|v| v.as_str()) {
+        let out = if orient == "maxMin" { "minMax" } else { "maxMin" };
+        return json!({ "orient": out });
+    }
+    if let Some(deg) = input.get("pieDeg").and_then(|v| v.as_i64()) {
+        return json!({ "angle": deg.rem_euclid(360) });
+    }
+    if let Some(deg) = input.get("cw12Deg").and_then(|v| v.as_i64()) {
+        return json!({ "ccw3Angle": (90 - deg).rem_euclid(360) });
+    }
+    panic!("charts input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -906,6 +930,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "settings-metadata" => eval_settings_metadata(input),
         "spreadsheet-formats" => eval_spreadsheet_formats(input),
         "drawing-transforms" => eval_drawing_transforms(input),
+        "charts" => eval_charts(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1167,6 +1192,10 @@ mod tests {
         assert!(values_equal(
             &reference_evaluate("drawing-transforms", &json!({ "rot": -5400000 })),
             &json!({ "angle": 16200000 })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("charts", &json!({ "cw12Deg": 180 })),
+            &json!({ "ccw3Angle": 270 })
         ));
     }
 }

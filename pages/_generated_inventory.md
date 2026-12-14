@@ -1,27 +1,29 @@
 # Generated inventory (do not edit)
 
-facts-digest: 61d1a79e48b9
+facts-digest: 748460ddd9bd
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 41 |
-| Unique facts | 331 |
-| Mappings | 20 |
-| Pages | 42 |
-| Conformance suites | 21 |
-| Conformance cases | 149 |
-| Alloy models | 8 |
+| Fact sets | 43 |
+| Unique facts | 342 |
+| Mappings | 21 |
+| Pages | 44 |
+| Conformance suites | 22 |
+| Conformance cases | 157 |
+| Alloy models | 9 |
 | Corpus fixtures (paired) | 66 |
-| Corpus fixtures (Alloy) | 8 |
-| Word-pending facts | 18 |
+| Corpus fixtures (Alloy) | 9 |
+| Word-pending facts | 19 |
 
 ## Fact sets
 
 | fact_set | facts | spec-stated | observed | inferred | word-pending |
 |---|---:|---:|---:|---:|---:|
+| dml-charts | 6 | 5 | 0 | 1 | 1 |
 | dml-shapes-transforms | 6 | 5 | 0 | 1 | 0 |
+| odf-charts | 5 | 4 | 0 | 1 | 0 |
 | odf-columns-bidi-sections | 7 | 6 | 0 | 1 | 0 |
 | odf-decorations-borders | 8 | 7 | 0 | 1 | 0 |
 | odf-draw-shapes-tables | 5 | 4 | 0 | 1 | 1 |

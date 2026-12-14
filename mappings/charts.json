@@ -1,0 +1,35 @@
+{
+  "mapping": "charts",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "/xl/charts/chartN.xml referenced via drawing rels + c:chart/@r:id",
+      "odf": "Object N/content.xml office:chart/chart:chart via draw:object/@xlink:href",
+      "rule": "map external OOXML chart parts and drawing relationships onto embedded ODF chart subdocuments",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "c:ser strCache / numCache and c:f formula ref",
+      "odf": "chart:series/@chart:values-cell-range-address + local table:table fallback",
+      "rule": "preserve range links alongside cached category/value series points inside ODF chart fallback tables",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "multi-level category hierarchy caches flatten into single local table rows in ODF"
+    },
+    {
+      "ooxml": "c:scaling/c:orientation ('minMax' | 'maxMin')",
+      "odf": "style:chart-properties/@chart:reverse-direction ('false' | 'true')",
+      "rule": "map maxMin directly to reverse-direction=true and minMax to reverse-direction=false",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "c:firstSliceAng/@val (deg CW from 12 o'clock)",
+      "odf": "style:chart-properties/@chart:angle-offset (deg CCW from 3 o'clock)",
+      "rule": "convert angles via (90 - angle) mod 360 in both directions",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    }
+  ]
+}

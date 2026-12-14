@@ -519,6 +519,92 @@ function buildDanglingSlideFromInstance(inst: Instance): string {
   return outPath;
 }
 
+const CHART_PARTS: Record<string, string> = { Chart1: "chart1.xml", Chart2: "chart2.xml" };
+
+function buildDanglingChartFromInstance(inst: Instance): string {
+  const present = new Set((inst.fields.get("parts") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1])));
+  const refs = [...(inst.atoms.get("ChartRef") ?? [])].sort(cmpAscii).map((atom) => ({
+    ridNum: parseInt(inst.lookup("refId", atom), 10),
+    target: base(inst.lookup("target", atom)),
+  }));
+  if (!refs.some((r) => !present.has(r.target))) {
+    throw new Error(`expected dangling chart target: refs=${JSON.stringify(refs)}`);
+  }
+  const ctLines = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">',
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+    '  <Default Extension="xml" ContentType="application/xml"/>',
+    '  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>',
+    '  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
+    '  <Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>',
+  ];
+  const drawRels = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+  ];
+  const chartAnchors: string[] = [];
+  refs.forEach((entry, idx) => {
+    const rid = `rId${idx + 1}`;
+    const part = CHART_PARTS[entry.target];
+    drawRels.push(
+      `  <Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/${part}"/>`
+    );
+    chartAnchors.push(
+      `  <xdr:twoCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:row>0</xdr:row></xdr:from><xdr:to><xdr:col>4</xdr:col><xdr:row>8</xdr:row></xdr:to>` +
+      `<xdr:graphicFrame><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">` +
+      `<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="${rid}"/>` +
+      `</a:graphicData></a:graphic></xdr:graphicFrame></xdr:twoCellAnchor>`
+    );
+  });
+  drawRels.push("</Relationships>");
+  const pkg: Record<string, string> = {};
+  for (const target of Array.from(present).sort(cmpAscii)) {
+    const part = CHART_PARTS[target];
+    ctLines.push(
+      `  <Override PartName="/xl/charts/${part}" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`
+    );
+    pkg[`xl/charts/${part}`] =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:plotArea/></c:chart></c:chartSpace>';
+  }
+  ctLines.push("</Types>");
+  pkg["[Content_Types].xml"] = ctLines.join("\n");
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/_rels/workbook.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/workbook.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>\n' +
+    "</workbook>";
+  pkg["xl/worksheets/sheet1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <sheetData/><drawing r:id="rId1"/>\n' +
+    "</worksheet>";
+  pkg["xl/worksheets/_rels/sheet1.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/drawings/drawing1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">\n' +
+    `${chartAnchors.join("\n")}\n</xdr:wsDr>`;
+  pkg["xl/drawings/_rels/drawing1.xml.rels"] = drawRels.join("\n");
+  const outPath = join(XLSX_OUT_DIR, "alloy-dangling-chart.xlsx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -528,6 +614,7 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["fonts.als", "corpus_missingThemePart", buildMissingThemeFromInstance],
   ["spreadsheets.als", "corpus_badSharedStringIndex", buildBadSstIndexFromInstance],
   ["presentations.als", "corpus_danglingSlideTarget", buildDanglingSlideFromInstance],
+  ["charts.als", "corpus_danglingChartPart", buildDanglingChartFromInstance],
 ];
 
 async function main(): Promise<number> {

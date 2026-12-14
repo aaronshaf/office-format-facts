@@ -29,6 +29,7 @@ JSON files list `{ id, input, expected }` cases for:
 | `settings-metadata.json` | Cascade with `docDefaults`, default tab stop positive fallback (720), compatibility mode >= 15 gating, zoom `[10, 500]` clamping |
 | `spreadsheet-formats.json` | Built-in vs custom `numFmtId`, 4-section positive/negative/zero/text selector, relative vs `$`-anchored shared formula shifts, workbook vs local sheet name scoping, freeze split clamping |
 | `drawing-transforms.json` | Modular 60,000ths-degree rotation wrapping (`21600000`), `flipH`/`flipV` XOR involution, group `(off, ext, chOff, chExt)` scaling with zero-extent fallback |
+| `charts.json` | Cached `strCache`/`numCache` literal priority, `minMax`/`maxMin` reverse axis boolean mapping & involution, pie `firstSliceAng` modulo 360 and `(90 - deg) mod 360` conversion |
 
 They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). Both the Rust and TypeScript conformance harnesses (`bash tools/run_harness_stubs.sh` / `make conformance`) mirror the Lean semantics for local verification.
 
