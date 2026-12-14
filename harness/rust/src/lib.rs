@@ -206,6 +206,30 @@ fn eval_units(input: &Value) -> Value {
         let points = t as f64 / 20.0;
         return json!({ "points": points });
     }
+    if let Some(a) = input.get("dmlAngle").and_then(|v| v.as_u64()) {
+        return json!({ "degrees": a / 60_000 });
+    }
+    if let Some(v) = input.get("dmlFixedPct").and_then(|v| v.as_u64()) {
+        return json!({ "percent": v.min(100_000) / 1000 });
+    }
+    if let (Some(wt), Some(w)) = (
+        input.get("wmlTblWidthType").and_then(|v| v.as_str()),
+        input.get("wmlTblW").and_then(|v| v.as_u64()),
+    ) {
+        return match wt {
+            "pct" => json!({ "unit": "percent", "value": w / 50 }),
+            "dxa" => json!({ "unit": "points", "value": w as f64 / 20.0 }),
+            "nil" => json!({ "unit": "points", "value": 0 }),
+            _ => json!({ "unit": "auto", "value": 0 }),
+        };
+    }
+    if let (Some(w), Some(tot)) = (
+        input.get("starWeight").and_then(|v| v.as_u64()),
+        input.get("starTotal").and_then(|v| v.as_u64()),
+    ) {
+        let pct = if tot == 0 { 0 } else { (w * 100) / tot };
+        return json!({ "percent": pct });
+    }
     panic!("units input {:?}", input);
 }
 
@@ -969,6 +993,26 @@ fn eval_charts(input: &Value) -> Value {
     if let Some(deg) = input.get("cw12Deg").and_then(|v| v.as_i64()) {
         return json!({ "ccw3Angle": (90 - deg).rem_euclid(360) });
     }
+    if let Some(mode) = input.get("dispBlanksAs").and_then(|v| v.as_str()) {
+        let odf = match mode {
+            "gap" => "leave-gap",
+            "span" => "ignore",
+            _ => "use-zero",
+        };
+        return json!({ "odfEmptyCells": odf });
+    }
+    if let Some(mode) = input.get("odfEmptyCells").and_then(|v| v.as_str()) {
+        let ooxml = match mode {
+            "leave-gap" => "gap",
+            "ignore" => "span",
+            "use-zero" => "zero",
+            _ => "gap",
+        };
+        return json!({ "dispBlanksAs": ooxml });
+    }
+    if let Some(b) = input.get("logBase").and_then(|v| v.as_u64()) {
+        return json!({ "valid": (2..=1000).contains(&b) });
+    }
     panic!("charts input {:?}", input);
 }
 
@@ -1041,6 +1085,25 @@ fn eval_security_packaging(input: &Value) -> Value {
             && zp.split('/').all(|s| !s.is_empty() && s != "." && s != "..");
         return json!({ "safe": safe });
     }
+    if let Some(hex) = input.get("magicHex").and_then(|v| v.as_str()) {
+        return json!({ "cfbfEncrypted": hex.eq_ignore_ascii_case("D0CF11E0A1B11AE1") });
+    }
+    if let (Some(mode), Some(enf)) = (
+        input.get("wmlEditMode").and_then(|v| v.as_str()),
+        input.get("enforcement").and_then(|v| v.as_bool()),
+    ) {
+        return json!({ "allowRender": true, "advisoryActive": enf && mode != "none" });
+    }
+    if let Some(ct) = input.get("macroContentType").and_then(|v| v.as_str()) {
+        let action = match ct {
+            "application/vnd.ms-office.vbaProject" => "vba-project-skip",
+            "application/vnd.ms-word.document.macroEnabled.main+xml"
+            | "application/vnd.ms-excel.sheet.macroEnabled.main+xml"
+            | "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml" => "macro-main-render",
+            _ => "standard",
+        };
+        return json!({ "action": action });
+    }
     panic!("security-packaging input {:?}", input);
 }
 
@@ -1067,6 +1130,26 @@ fn eval_theme_colors(input: &Value) -> Value {
     }
     if let Some(pos) = input.get("gradPos").and_then(|v| v.as_i64()) {
         return json!({ "pos": pos.max(0).min(100_000) });
+    }
+    if let Some(idx) = input.get("fmtSchemeIdx").and_then(|v| v.as_u64()) {
+        return if idx == 0 || idx == 1000 {
+            json!({ "list": "none", "index": 0 })
+        } else if idx < 1000 {
+            json!({ "list": "fillStyleLst", "index": idx })
+        } else {
+            json!({ "list": "bgFillStyleLst", "index": idx - 1000 })
+        };
+    }
+    if let Some(val) = input.get("sysClrVal").and_then(|v| v.as_str()) {
+        if let Some(last) = input.get("lastClr").and_then(|v| v.as_str()) {
+            return json!({ "rgb": last });
+        }
+        let rgb = match val {
+            "windowText" => Some("000000"),
+            "window" => Some("FFFFFF"),
+            _ => None,
+        };
+        return json!({ "rgb": rgb });
     }
     panic!("theme-colors input {:?}", input);
 }
@@ -1112,6 +1195,30 @@ fn eval_markup_compat(input: &Value) -> Value {
             .iter()
             .position(|c| c.as_str().map(|s| sup.contains(&s)).unwrap_or(false));
         return json!({ "index": idx });
+    }
+    if let (Some(understood), Some(active)) = (
+        input.get("understood").and_then(|v| v.as_array()),
+        input.get("activeMustUnderstand").and_then(|v| v.as_array()),
+    ) {
+        let u: Vec<&str> = understood.iter().filter_map(|x| x.as_str()).collect();
+        let abort = active
+            .iter()
+            .any(|ns| ns.as_str().map(|s| !u.contains(&s)).unwrap_or(false));
+        return json!({ "abort": abort });
+    }
+    if let (Some(ign), Some(pats), Some(p), Some(l)) = (
+        input.get("ignorable").and_then(|v| v.as_array()),
+        input.get("processPatterns").and_then(|v| v.as_array()),
+        input.get("elemPrefix").and_then(|v| v.as_str()),
+        input.get("elemLocal").and_then(|v| v.as_str()),
+    ) {
+        let ign_ok = ign.iter().any(|x| x.as_str() == Some(p));
+        let wild = format!("{p}:*");
+        let qname = format!("{p}:{l}");
+        let pat_ok = pats
+            .iter()
+            .any(|x| x.as_str() == Some(wild.as_str()) || x.as_str() == Some(qname.as_str()));
+        return json!({ "unwrap": ign_ok && pat_ok });
     }
     panic!("markup-compat input {:?}", input);
 }

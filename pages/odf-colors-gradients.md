@@ -4,7 +4,7 @@ title: "ODF baked hex colors, opacity percentages, and named draw:gradient style
 format: "ODF 1.4 Drawing"
 elements: ["draw:fill-color","draw:opacity","draw:gradient","draw:fill-gradient-name"]
 facts: ["odf.color.hexLiterals","odf.color.drawOpacity","odf.gradient.decl","odf.themeColors.viewer","odf.color.drawFillEnum","odf.color.hatchAndFillImage","odf.color.opacityGradient","odf.gradient.geometryAndIntensity","odf.gradient.multiStop","odf.color.loextTheme","odf.gradient.stepCount"]
-tests: ["corpus/odp/p04-theme-colors-gradients.odp"]
+tests: ["corpus/odp/p04-theme-colors-gradients.odp","corpus/odp/p09-fmtscheme-sysclr-geom.odp"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

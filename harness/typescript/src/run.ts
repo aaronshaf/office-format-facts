@@ -174,6 +174,20 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("halfPoints" in input) return { points: (input.halfPoints as number) / 2 };
       if ("token" in input) return { bool: parseOnoff(String(input.token)) };
       if ("twips" in input) return { points: (input.twips as number) / 20 };
+      if ("dmlAngle" in input) return { degrees: Math.floor(Number(input.dmlAngle) / 60000) };
+      if ("dmlFixedPct" in input) return { percent: Math.floor(Math.min(100000, Number(input.dmlFixedPct)) / 1000) };
+      if ("wmlTblWidthType" in input && "wmlTblW" in input) {
+        const wt = String(input.wmlTblWidthType);
+        const w = Number(input.wmlTblW);
+        if (wt === "pct") return { unit: "percent", value: Math.floor(w / 50) };
+        if (wt === "dxa") return { unit: "points", value: w / 20 };
+        if (wt === "nil") return { unit: "points", value: 0 };
+        return { unit: "auto", value: 0 };
+      }
+      if ("starWeight" in input && "starTotal" in input) {
+        const total = Number(input.starTotal);
+        return { percent: total === 0 ? 0 : Math.floor((Number(input.starWeight) * 100) / total) };
+      }
       break;
     }
     case "opc": {
@@ -699,6 +713,18 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const d = 90 - Number(input.cw12Deg);
         return { ccw3Angle: ((d % 360) + 360) % 360 };
       }
+      if ("dispBlanksAs" in input) {
+        const m = String(input.dispBlanksAs);
+        return { odfEmptyCells: m === "gap" ? "leave-gap" : m === "span" ? "ignore" : "use-zero" };
+      }
+      if ("odfEmptyCells" in input) {
+        const m = String(input.odfEmptyCells);
+        return { dispBlanksAs: m === "leave-gap" ? "gap" : m === "ignore" ? "span" : m === "use-zero" ? "zero" : "gap" };
+      }
+      if ("logBase" in input) {
+        const b = Number(input.logBase);
+        return { valid: Number.isInteger(b) && b >= 2 && b <= 1000 };
+      }
       break;
     }
     case "math-equations": {
@@ -751,6 +777,27 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           zp.split("/").every((s) => s.length > 0 && s !== "." && s !== "..");
         return { safe };
       }
+      if ("magicHex" in input) {
+        return { cfbfEncrypted: String(input.magicHex).toUpperCase() === "D0CF11E0A1B11AE1" };
+      }
+      if ("wmlEditMode" in input && "enforcement" in input) {
+        return {
+          allowRender: true,
+          advisoryActive: Boolean(input.enforcement) && String(input.wmlEditMode) !== "none",
+        };
+      }
+      if ("macroContentType" in input) {
+        const ct = String(input.macroContentType);
+        const action =
+          ct === "application/vnd.ms-office.vbaProject"
+            ? "vba-project-skip"
+            : ct === "application/vnd.ms-word.document.macroEnabled.main+xml" ||
+                ct === "application/vnd.ms-excel.sheet.macroEnabled.main+xml" ||
+                ct === "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml"
+              ? "macro-main-render"
+              : "standard";
+        return { action };
+      }
       break;
     }
     case "theme-colors": {
@@ -771,6 +818,18 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       }
       if ("gradPos" in input) {
         return { pos: Math.max(0, Math.min(100000, Number(input.gradPos))) };
+      }
+      if ("fmtSchemeIdx" in input) {
+        const idx = Number(input.fmtSchemeIdx);
+        if (idx === 0 || idx === 1000) return { list: "none", index: 0 };
+        if (idx < 1000) return { list: "fillStyleLst", index: idx };
+        return { list: "bgFillStyleLst", index: idx - 1000 };
+      }
+      if ("sysClrVal" in input && "lastClr" in input) {
+        const lastClr = input.lastClr;
+        if (typeof lastClr === "string") return { rgb: lastClr };
+        const v = String(input.sysClrVal);
+        return { rgb: v === "windowText" ? "000000" : v === "window" ? "FFFFFF" : null };
       }
       break;
     }
@@ -801,6 +860,18 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const children = (input.children as string[]) ?? [];
         const idx = children.findIndex((c) => sup.has(c));
         return { index: idx >= 0 ? idx : null };
+      }
+      if ("understood" in input && "activeMustUnderstand" in input) {
+        const understood = new Set((input.understood as string[]) ?? []);
+        const active = (input.activeMustUnderstand as string[]) ?? [];
+        return { abort: active.some((ns) => !understood.has(ns)) };
+      }
+      if ("ignorable" in input && "processPatterns" in input && "elemPrefix" in input && "elemLocal" in input) {
+        const ign = new Set((input.ignorable as string[]) ?? []);
+        const pats = new Set((input.processPatterns as string[]) ?? []);
+        const p = String(input.elemPrefix);
+        const l = String(input.elemLocal);
+        return { unwrap: ign.has(p) && (pats.has(`${p}:*`) || pats.has(`${p}:${l}`)) };
       }
       break;
     }

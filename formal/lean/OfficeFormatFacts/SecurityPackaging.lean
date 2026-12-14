@@ -55,4 +55,30 @@ theorem safeZip_backslash_rejected : isSafeZipEntryPath "word\\document.xml" = f
 theorem safeZip_parent_traversal_rejected : isSafeZipEntryPath "word/../escape.xml" = false := by decide
 theorem safeZip_valid_part : isSafeZipEntryPath "word/document.xml" = true := by decide
 
+def isCfbfMagic (magicHex : String) : Bool :=
+  magicHex == "D0CF11E0A1B11AE1"
+
+theorem cfbf_magic_valid : isCfbfMagic "D0CF11E0A1B11AE1" = true := rfl
+theorem cfbf_zip_magic_false : isCfbfMagic "504B0304" = false := rfl
+
+def wmlProtectionStatus (editMode : String) (enforcement : Bool) : Bool × Bool :=
+  (true, enforcement && editMode != "none")
+
+theorem wmlProtection_never_blocks_render (m : String) (e : Bool) :
+    (wmlProtectionStatus m e).1 = true := rfl
+
+def classifyMacroContentType (contentType : String) : String :=
+  if contentType == "application/vnd.ms-office.vbaProject" then "vba-project-skip"
+  else if contentType == "application/vnd.ms-word.document.macroEnabled.main+xml" ||
+          contentType == "application/vnd.ms-excel.sheet.macroEnabled.main+xml" ||
+          contentType == "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml" then
+    "macro-main-render"
+  else "standard"
+
+theorem macro_vba_skipped :
+    classifyMacroContentType "application/vnd.ms-office.vbaProject" = "vba-project-skip" := rfl
+
+theorem macro_docm_rendered :
+    classifyMacroContentType "application/vnd.ms-word.document.macroEnabled.main+xml" = "macro-main-render" := rfl
+
 end OfficeFormatFacts.SecurityPackaging

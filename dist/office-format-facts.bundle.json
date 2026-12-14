@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "ef33656eaa285d00f2d1d641a582dc974d3083167648c0f8b045ef31d9c5133c",
+  "sources_sha256": "ce66b366f72911f6a4f7bf3e670927e5ffa1b68061147f1c3e05523e8bab00a6",
   "counts": {
     "fact_sets": 73,
     "facts": 909,
     "mappings": 36,
     "conformance_suites": 37,
-    "conformance_cases": 310
+    "conformance_cases": 337
   },
   "facts": {
     "dml-charts": {
@@ -25401,6 +25401,60 @@
           "expected": {
             "ccw3Angle": 0
           }
+        },
+        {
+          "id": "blanks-ooxml-gap-to-odf",
+          "input": {
+            "dispBlanksAs": "gap"
+          },
+          "expected": {
+            "odfEmptyCells": "leave-gap"
+          }
+        },
+        {
+          "id": "blanks-ooxml-span-to-odf",
+          "input": {
+            "dispBlanksAs": "span"
+          },
+          "expected": {
+            "odfEmptyCells": "ignore"
+          }
+        },
+        {
+          "id": "blanks-odf-usezero-to-ooxml",
+          "input": {
+            "odfEmptyCells": "use-zero"
+          },
+          "expected": {
+            "dispBlanksAs": "zero"
+          }
+        },
+        {
+          "id": "logbase-10-valid",
+          "input": {
+            "logBase": 10
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "logbase-1-invalid",
+          "input": {
+            "logBase": 1
+          },
+          "expected": {
+            "valid": false
+          }
+        },
+        {
+          "id": "logbase-1001-invalid",
+          "input": {
+            "logBase": 1001
+          },
+          "expected": {
+            "valid": false
+          }
         }
       ]
     },
@@ -26455,6 +26509,70 @@
           },
           "expected": {
             "index": null
+          }
+        },
+        {
+          "id": "mce-must-understand-active-abort",
+          "input": {
+            "understood": [
+              "w",
+              "mc"
+            ],
+            "activeMustUnderstand": [
+              "ext99"
+            ],
+            "unselectedMustUnderstand": []
+          },
+          "expected": {
+            "abort": true
+          }
+        },
+        {
+          "id": "mce-must-understand-unselected-exempt",
+          "input": {
+            "understood": [
+              "w",
+              "mc"
+            ],
+            "activeMustUnderstand": [],
+            "unselectedMustUnderstand": [
+              "ext99"
+            ]
+          },
+          "expected": {
+            "abort": false
+          }
+        },
+        {
+          "id": "mce-process-content-wildcard",
+          "input": {
+            "ignorable": [
+              "ext"
+            ],
+            "processPatterns": [
+              "ext:*"
+            ],
+            "elemPrefix": "ext",
+            "elemLocal": "custom"
+          },
+          "expected": {
+            "unwrap": true
+          }
+        },
+        {
+          "id": "mce-process-content-non-ignorable",
+          "input": {
+            "ignorable": [
+              "w14"
+            ],
+            "processPatterns": [
+              "ext:*"
+            ],
+            "elemPrefix": "ext",
+            "elemLocal": "custom"
+          },
+          "expected": {
+            "unwrap": false
           }
         }
       ]
@@ -27580,6 +27698,64 @@
           },
           "expected": {
             "safe": false
+          }
+        },
+        {
+          "id": "cfbf-magic-detected",
+          "input": {
+            "magicHex": "D0CF11E0A1B11AE1"
+          },
+          "expected": {
+            "cfbfEncrypted": true
+          }
+        },
+        {
+          "id": "cfbf-zip-magic-false",
+          "input": {
+            "magicHex": "504B0304"
+          },
+          "expected": {
+            "cfbfEncrypted": false
+          }
+        },
+        {
+          "id": "wml-protection-enforced-advisory",
+          "input": {
+            "wmlEditMode": "readOnly",
+            "enforcement": true
+          },
+          "expected": {
+            "allowRender": true,
+            "advisoryActive": true
+          }
+        },
+        {
+          "id": "wml-protection-unenforced",
+          "input": {
+            "wmlEditMode": "readOnly",
+            "enforcement": false
+          },
+          "expected": {
+            "allowRender": true,
+            "advisoryActive": false
+          }
+        },
+        {
+          "id": "macro-docm-main-render",
+          "input": {
+            "macroContentType": "application/vnd.ms-word.document.macroEnabled.main+xml"
+          },
+          "expected": {
+            "action": "macro-main-render"
+          }
+        },
+        {
+          "id": "macro-vba-project-skip",
+          "input": {
+            "macroContentType": "application/vnd.ms-office.vbaProject"
+          },
+          "expected": {
+            "action": "vba-project-skip"
           }
         }
       ]
@@ -28932,6 +29108,66 @@
           "expected": {
             "pos": 100000
           }
+        },
+        {
+          "id": "fmtscheme-idx-0-none",
+          "input": {
+            "fmtSchemeIdx": 0
+          },
+          "expected": {
+            "list": "none",
+            "index": 0
+          }
+        },
+        {
+          "id": "fmtscheme-idx-2-fill",
+          "input": {
+            "fmtSchemeIdx": 2
+          },
+          "expected": {
+            "list": "fillStyleLst",
+            "index": 2
+          }
+        },
+        {
+          "id": "fmtscheme-idx-1001-bgfill",
+          "input": {
+            "fmtSchemeIdx": 1001
+          },
+          "expected": {
+            "list": "bgFillStyleLst",
+            "index": 1
+          }
+        },
+        {
+          "id": "sysclr-windowtext-fallback",
+          "input": {
+            "sysClrVal": "windowText",
+            "lastClr": null
+          },
+          "expected": {
+            "rgb": "000000"
+          }
+        },
+        {
+          "id": "sysclr-window-fallback",
+          "input": {
+            "sysClrVal": "window",
+            "lastClr": null
+          },
+          "expected": {
+            "rgb": "FFFFFF"
+          }
+        },
+        {
+          "id": "sysclr-lastclr-override",
+          "input": {
+            "sysClrVal": "windowText",
+            "lastClr": "112233"
+          },
+          "expected": {
+            "rgb": "112233"
+          }
         }
       ]
     },
@@ -29000,6 +29236,56 @@
           },
           "expected": {
             "bool": null
+          }
+        },
+        {
+          "id": "dml-angle-90deg",
+          "input": {
+            "dmlAngle": 5400000
+          },
+          "expected": {
+            "degrees": 90
+          }
+        },
+        {
+          "id": "dml-fixed-pct-50",
+          "input": {
+            "dmlFixedPct": 50000
+          },
+          "expected": {
+            "percent": 50
+          }
+        },
+        {
+          "id": "wml-tbl-width-pct-5000",
+          "input": {
+            "wmlTblWidthType": "pct",
+            "wmlTblW": 5000
+          },
+          "expected": {
+            "unit": "percent",
+            "value": 100
+          }
+        },
+        {
+          "id": "wml-tbl-width-dxa-240",
+          "input": {
+            "wmlTblWidthType": "dxa",
+            "wmlTblW": 240
+          },
+          "expected": {
+            "unit": "points",
+            "value": 12
+          }
+        },
+        {
+          "id": "odf-rel-star-1-of-4",
+          "input": {
+            "starWeight": 1,
+            "starTotal": 4
+          },
+          "expected": {
+            "percent": 25
           }
         }
       ]

@@ -53,4 +53,26 @@ theorem cw12_ccw3_roundtrip (deg : Nat) (h : deg < 360) :
   unfold cw12ToCcw3
   omega
 
+def ooxmlDispBlanksToOdf (mode : String) : String :=
+  if mode == "gap" then "leave-gap"
+  else if mode == "span" then "ignore"
+  else "use-zero"
+
+def odfEmptyCellsToOoxml (mode : String) : String :=
+  if mode == "leave-gap" then "gap"
+  else if mode == "ignore" then "span"
+  else if mode == "use-zero" then "zero"
+  else "gap"
+
+theorem blanks_roundtrip_gap : odfEmptyCellsToOoxml (ooxmlDispBlanksToOdf "gap") = "gap" := rfl
+theorem blanks_roundtrip_span : odfEmptyCellsToOoxml (ooxmlDispBlanksToOdf "span") = "span" := rfl
+theorem blanks_roundtrip_zero : odfEmptyCellsToOoxml (ooxmlDispBlanksToOdf "zero") = "zero" := rfl
+
+def isValidLogBase (base : Nat) : Bool :=
+  2 ≤ base && base ≤ 1000
+
+theorem logBase_10_valid : isValidLogBase 10 = true := rfl
+theorem logBase_1_invalid : isValidLogBase 1 = false := rfl
+theorem logBase_1001_invalid : isValidLogBase 1001 = false := rfl
+
 end OfficeFormatFacts.Charts

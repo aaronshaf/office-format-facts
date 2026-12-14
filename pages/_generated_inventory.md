@@ -11,9 +11,9 @@ facts-digest: 89359adfdccd
 | Mappings | 36 |
 | Pages | 74 |
 | Conformance suites | 37 |
-| Conformance cases | 310 |
+| Conformance cases | 337 |
 | Alloy models | 20 |
-| Corpus fixtures (paired) | 94 |
+| Corpus fixtures (paired) | 96 |
 | Corpus fixtures (Alloy) | 20 |
 | Word-pending facts | 35 |
 

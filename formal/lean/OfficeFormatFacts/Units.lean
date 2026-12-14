@@ -105,4 +105,30 @@ example : twipsToDecimalStr 15 = "0.75" := by native_decide
 theorem twips_decimal_240 : twipsToDecimalStr 240 = "12" := rfl
 theorem twips_decimal_30 : twipsToDecimalStr 30 = "1.5" := rfl
 
+def DML_ANGLE_PER_DEG : Nat := 60000
+def dmlAngleToDegFloor (a : Nat) : Nat := a / DML_ANGLE_PER_DEG
+
+theorem dml_angle_quarter_turn : dmlAngleToDegFloor 5400000 = 90 := rfl
+theorem dml_angle_full_turn : dmlAngleToDegFloor 21600000 = 360 := rfl
+
+def dmlFixedPctToPctFloor (v : Nat) : Nat := (v.min 100000) / 1000
+
+theorem dml_fixed_pct_half : dmlFixedPctToPctFloor 50000 = 50 := rfl
+theorem dml_fixed_pct_full : dmlFixedPctToPctFloor 100000 = 100 := rfl
+
+def wmlTblWidthResolve (widthType : String) (w : Nat) : String × String :=
+  if widthType == "pct" then ("percent", toString (w / 50))
+  else if widthType == "dxa" then ("points", twipsToDecimalStr w)
+  else if widthType == "nil" then ("points", "0")
+  else ("auto", "0")
+
+theorem wml_tbl_width_pct_5000 : wmlTblWidthResolve "pct" 5000 = ("percent", "100") := rfl
+theorem wml_tbl_width_dxa_240 : wmlTblWidthResolve "dxa" 240 = ("points", "12") := rfl
+
+def odfStarSharePct (weight totalWeight : Nat) : Nat :=
+  if totalWeight == 0 then 0 else (weight * 100) / totalWeight
+
+theorem odf_star_equal_split : odfStarSharePct 1 4 = 25 := rfl
+theorem odf_star_3_of_4 : odfStarSharePct 3 4 = 75 := rfl
+
 end OfficeFormatFacts.Units

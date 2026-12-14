@@ -65,4 +65,29 @@ theorem selectFirstSupportedFrame_lt (sup children : List String) (k : Nat)
     k < children.length := by
   simpa using (selectFirstSupportedFrameAux_bounds 0 sup children k h).2
 
+def mustUnderstandAborts (understood activeMustUnderstand _unselectedMustUnderstand : List String) : Bool :=
+  activeMustUnderstand.any (fun ns => !understood.contains ns)
+
+theorem mustUnderstand_unselected_exempt (u unsel : List String) :
+    mustUnderstandAborts u [] unsel = false := rfl
+
+theorem mustUnderstand_unknown_active_aborts
+    (u : List String) (ns : String) (unsel : List String)
+    (h : u.contains ns = false) :
+    mustUnderstandAborts u [ns] unsel = true := by
+  simp only [mustUnderstandAborts, List.any_cons, List.any_nil, Bool.or_false, h, Bool.not_false]
+
+def processContentMatches (ignorable patterns : List String) (elemPrefix elemLocal : String) : Bool :=
+  ignorable.contains elemPrefix &&
+    (patterns.contains (elemPrefix ++ ":*") || patterns.contains (elemPrefix ++ ":" ++ elemLocal))
+
+theorem processContent_requires_non_ignorable_false (pats : List String) (p l : String) :
+    processContentMatches [] pats p l = false := by
+  simp [processContentMatches]
+
+theorem processContent_wildcard_matches
+    (ign : List String) (p l : String) (h : ign.contains p = true) :
+    processContentMatches ign [p ++ ":*"] p l = true := by
+  simp only [processContentMatches, h, List.contains_cons, beq_self_eq_true, Bool.true_or, Bool.and_self]
+
 end OfficeFormatFacts.MarkupCompat

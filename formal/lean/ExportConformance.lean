@@ -135,7 +135,12 @@ def unitsCases : String :=
   "    {\"id\":\"twips-30\",\"input\":{\"twips\":30},\"expected\":{\"points\":" ++ tw30 ++ "}},\n" ++
   "    {\"id\":\"onoff-true\",\"input\":{\"token\":" ++ jsonStr "on" ++ "},\"expected\":{\"bool\":" ++ jsonBool (Option.get! (parseOnOff "on")) ++ "}},\n" ++
   "    {\"id\":\"onoff-false\",\"input\":{\"token\":" ++ jsonStr "off" ++ "},\"expected\":{\"bool\":" ++ jsonBool (Option.get! (parseOnOff "off")) ++ "}},\n" ++
-  "    {\"id\":\"onoff-invalid\",\"input\":{\"token\":" ++ jsonStr "maybe" ++ "},\"expected\":{\"bool\":" ++ jsonOptBool (parseOnOff "maybe") ++ "}}\n"
+  "    {\"id\":\"onoff-invalid\",\"input\":{\"token\":" ++ jsonStr "maybe" ++ "},\"expected\":{\"bool\":" ++ jsonOptBool (parseOnOff "maybe") ++ "}},\n" ++
+  "    {\"id\":\"dml-angle-90deg\",\"input\":{\"dmlAngle\":5400000},\"expected\":{\"degrees\":" ++ toString (dmlAngleToDegFloor 5400000) ++ "}},\n" ++
+  "    {\"id\":\"dml-fixed-pct-50\",\"input\":{\"dmlFixedPct\":50000},\"expected\":{\"percent\":" ++ toString (dmlFixedPctToPctFloor 50000) ++ "}},\n" ++
+  "    {\"id\":\"wml-tbl-width-pct-5000\",\"input\":{\"wmlTblWidthType\":\"pct\",\"wmlTblW\":5000},\"expected\":{\"unit\":" ++ jsonStr (wmlTblWidthResolve "pct" 5000).1 ++ ",\"value\":" ++ (wmlTblWidthResolve "pct" 5000).2 ++ "}},\n" ++
+  "    {\"id\":\"wml-tbl-width-dxa-240\",\"input\":{\"wmlTblWidthType\":\"dxa\",\"wmlTblW\":240},\"expected\":{\"unit\":" ++ jsonStr (wmlTblWidthResolve "dxa" 240).1 ++ ",\"value\":" ++ (wmlTblWidthResolve "dxa" 240).2 ++ "}},\n" ++
+  "    {\"id\":\"odf-rel-star-1-of-4\",\"input\":{\"starWeight\":1,\"starTotal\":4},\"expected\":{\"percent\":" ++ toString (odfStarSharePct 1 4) ++ "}}\n"
 
 def opcCases : String :=
   let equiv := partNamesEquivalent "/Word/Document.xml" "/word/document.xml"
@@ -495,7 +500,13 @@ def chartsCases : String :=
   "    {\"id\":\"axis-flip-orientation\",\"input\":{\"flipOrient\":\"minMax\"},\"expected\":{\"orient\":" ++ jsonStr fFlip ++ "}},\n" ++
   "    {\"id\":\"pie-deg-wrap-neg\",\"input\":{\"pieDeg\":-45},\"expected\":{\"angle\":" ++ toString pNorm ++ "}},\n" ++
   "    {\"id\":\"pie-cw12-0-to-ccw3\",\"input\":{\"cw12Deg\":0},\"expected\":{\"ccw3Angle\":" ++ toString pCcw0 ++ "}},\n" ++
-  "    {\"id\":\"pie-cw12-90-to-ccw3\",\"input\":{\"cw12Deg\":90},\"expected\":{\"ccw3Angle\":" ++ toString pCcw90 ++ "}}\n"
+  "    {\"id\":\"pie-cw12-90-to-ccw3\",\"input\":{\"cw12Deg\":90},\"expected\":{\"ccw3Angle\":" ++ toString pCcw90 ++ "}},\n" ++
+  "    {\"id\":\"blanks-ooxml-gap-to-odf\",\"input\":{\"dispBlanksAs\":\"gap\"},\"expected\":{\"odfEmptyCells\":" ++ jsonStr (ooxmlDispBlanksToOdf "gap") ++ "}},\n" ++
+  "    {\"id\":\"blanks-ooxml-span-to-odf\",\"input\":{\"dispBlanksAs\":\"span\"},\"expected\":{\"odfEmptyCells\":" ++ jsonStr (ooxmlDispBlanksToOdf "span") ++ "}},\n" ++
+  "    {\"id\":\"blanks-odf-usezero-to-ooxml\",\"input\":{\"odfEmptyCells\":\"use-zero\"},\"expected\":{\"dispBlanksAs\":" ++ jsonStr (odfEmptyCellsToOoxml "use-zero") ++ "}},\n" ++
+  "    {\"id\":\"logbase-10-valid\",\"input\":{\"logBase\":10},\"expected\":{\"valid\":" ++ jsonBool (isValidLogBase 10) ++ "}},\n" ++
+  "    {\"id\":\"logbase-1-invalid\",\"input\":{\"logBase\":1},\"expected\":{\"valid\":" ++ jsonBool (isValidLogBase 1) ++ "}},\n" ++
+  "    {\"id\":\"logbase-1001-invalid\",\"input\":{\"logBase\":1001},\"expected\":{\"valid\":" ++ jsonBool (isValidLogBase 1001) ++ "}}\n"
 
 def mathEquationsCases : String :=
   let o2mFrac := ommlToMathMl "f"
@@ -535,7 +546,13 @@ def securityPackagingCases : String :=
   "    {\"id\":\"zip-valid-part\",\"input\":{\"zipPath\":" ++ jsonStr "word/document.xml" ++ "},\"expected\":{\"safe\":" ++ jsonBool pValid ++ "}},\n" ++
   "    {\"id\":\"zip-parent-traversal\",\"input\":{\"zipPath\":" ++ jsonStr "word/../escape.xml" ++ "},\"expected\":{\"safe\":" ++ jsonBool pTrav ++ "}},\n" ++
   "    {\"id\":\"zip-backslash-rejected\",\"input\":{\"zipPath\":" ++ jsonStr "word\\escape.xml" ++ "},\"expected\":{\"safe\":" ++ jsonBool pBack ++ "}},\n" ++
-  "    {\"id\":\"zip-leading-slash-rejected\",\"input\":{\"zipPath\":" ++ jsonStr "/word/document.xml" ++ "},\"expected\":{\"safe\":" ++ jsonBool pSlash ++ "}}\n"
+  "    {\"id\":\"zip-leading-slash-rejected\",\"input\":{\"zipPath\":" ++ jsonStr "/word/document.xml" ++ "},\"expected\":{\"safe\":" ++ jsonBool pSlash ++ "}},\n" ++
+  "    {\"id\":\"cfbf-magic-detected\",\"input\":{\"magicHex\":\"D0CF11E0A1B11AE1\"},\"expected\":{\"cfbfEncrypted\":" ++ jsonBool (isCfbfMagic "D0CF11E0A1B11AE1") ++ "}},\n" ++
+  "    {\"id\":\"cfbf-zip-magic-false\",\"input\":{\"magicHex\":\"504B0304\"},\"expected\":{\"cfbfEncrypted\":" ++ jsonBool (isCfbfMagic "504B0304") ++ "}},\n" ++
+  "    {\"id\":\"wml-protection-enforced-advisory\",\"input\":{\"wmlEditMode\":\"readOnly\",\"enforcement\":true},\"expected\":{\"allowRender\":" ++ jsonBool (wmlProtectionStatus "readOnly" true).1 ++ ",\"advisoryActive\":" ++ jsonBool (wmlProtectionStatus "readOnly" true).2 ++ "}},\n" ++
+  "    {\"id\":\"wml-protection-unenforced\",\"input\":{\"wmlEditMode\":\"readOnly\",\"enforcement\":false},\"expected\":{\"allowRender\":" ++ jsonBool (wmlProtectionStatus "readOnly" false).1 ++ ",\"advisoryActive\":" ++ jsonBool (wmlProtectionStatus "readOnly" false).2 ++ "}},\n" ++
+  "    {\"id\":\"macro-docm-main-render\",\"input\":{\"macroContentType\":\"application/vnd.ms-word.document.macroEnabled.main+xml\"},\"expected\":{\"action\":" ++ jsonStr (classifyMacroContentType "application/vnd.ms-word.document.macroEnabled.main+xml") ++ "}},\n" ++
+  "    {\"id\":\"macro-vba-project-skip\",\"input\":{\"macroContentType\":\"application/vnd.ms-office.vbaProject\"},\"expected\":{\"action\":" ++ jsonStr (classifyMacroContentType "application/vnd.ms-office.vbaProject") ++ "}}\n"
 
 def themeColorsCases : String :=
   let cmBg1 := resolveClrMapSlot "bg1"
@@ -555,7 +572,13 @@ def themeColorsCases : String :=
   "    {\"id\":\"shade-full-identity\",\"input\":{\"channel\":180,\"shade100k\":100000},\"expected\":{\"channel\":" ++ toString sFull ++ "}},\n" ++
   "    {\"id\":\"shade-50pct\",\"input\":{\"channel\":200,\"shade100k\":50000},\"expected\":{\"channel\":" ++ toString sHalf ++ "}},\n" ++
   "    {\"id\":\"grad-stop-neg-clamp\",\"input\":{\"gradPos\":-25},\"expected\":{\"pos\":" ++ toString gNeg ++ "}},\n" ++
-  "    {\"id\":\"grad-stop-upper-clamp\",\"input\":{\"gradPos\":150000},\"expected\":{\"pos\":" ++ toString gHigh ++ "}}\n"
+  "    {\"id\":\"grad-stop-upper-clamp\",\"input\":{\"gradPos\":150000},\"expected\":{\"pos\":" ++ toString gHigh ++ "}},\n" ++
+  "    {\"id\":\"fmtscheme-idx-0-none\",\"input\":{\"fmtSchemeIdx\":0},\"expected\":{\"list\":" ++ jsonStr (resolveFmtSchemeFill 0).1 ++ ",\"index\":" ++ toString (resolveFmtSchemeFill 0).2 ++ "}},\n" ++
+  "    {\"id\":\"fmtscheme-idx-2-fill\",\"input\":{\"fmtSchemeIdx\":2},\"expected\":{\"list\":" ++ jsonStr (resolveFmtSchemeFill 2).1 ++ ",\"index\":" ++ toString (resolveFmtSchemeFill 2).2 ++ "}},\n" ++
+  "    {\"id\":\"fmtscheme-idx-1001-bgfill\",\"input\":{\"fmtSchemeIdx\":1001},\"expected\":{\"list\":" ++ jsonStr (resolveFmtSchemeFill 1001).1 ++ ",\"index\":" ++ toString (resolveFmtSchemeFill 1001).2 ++ "}},\n" ++
+  "    {\"id\":\"sysclr-windowtext-fallback\",\"input\":{\"sysClrVal\":\"windowText\",\"lastClr\":null},\"expected\":{\"rgb\":" ++ jsonOptStr (resolveSysClrFallback "windowText" none) ++ "}},\n" ++
+  "    {\"id\":\"sysclr-window-fallback\",\"input\":{\"sysClrVal\":\"window\",\"lastClr\":null},\"expected\":{\"rgb\":" ++ jsonOptStr (resolveSysClrFallback "window" none) ++ "}},\n" ++
+  "    {\"id\":\"sysclr-lastclr-override\",\"input\":{\"sysClrVal\":\"windowText\",\"lastClr\":\"112233\"},\"expected\":{\"rgb\":" ++ jsonOptStr (resolveSysClrFallback "windowText" (some "112233")) ++ "}}\n"
 
 def markupCompatCases : String :=
   let mEmpty := choiceMatches ["w14", "wps"] []
@@ -577,7 +600,11 @@ def markupCompatCases : String :=
   "    {\"id\":\"odf-process-content-false\",\"input\":{\"inTextContext\":true,\"processAttr\":false},\"expected\":{\"process\":" ++ jsonBool pFalse ++ "}},\n" ++
   "    {\"id\":\"odf-process-content-text-default\",\"input\":{\"inTextContext\":true,\"processAttr\":null},\"expected\":{\"process\":" ++ jsonBool pTextDef ++ "}},\n" ++
   "    {\"id\":\"odf-frame-first-supported\",\"input\":{\"frameSupported\":[\"draw:object\",\"draw:image\"],\"children\":[\"draw:text-box\",\"draw:object\",\"draw:image\"]},\"expected\":{\"index\":" ++ jsonOptNat frObj ++ "}},\n" ++
-  "    {\"id\":\"odf-frame-none-supported\",\"input\":{\"frameSupported\":[\"draw:object\"],\"children\":[\"svg:svg\"]},\"expected\":{\"index\":" ++ jsonOptNat frMiss ++ "}}\n"
+  "    {\"id\":\"odf-frame-none-supported\",\"input\":{\"frameSupported\":[\"draw:object\"],\"children\":[\"svg:svg\"]},\"expected\":{\"index\":" ++ jsonOptNat frMiss ++ "}},\n" ++
+  "    {\"id\":\"mce-must-understand-active-abort\",\"input\":{\"understood\":[\"w\",\"mc\"],\"activeMustUnderstand\":[\"ext99\"],\"unselectedMustUnderstand\":[]},\"expected\":{\"abort\":" ++ jsonBool (mustUnderstandAborts ["w", "mc"] ["ext99"] []) ++ "}},\n" ++
+  "    {\"id\":\"mce-must-understand-unselected-exempt\",\"input\":{\"understood\":[\"w\",\"mc\"],\"activeMustUnderstand\":[],\"unselectedMustUnderstand\":[\"ext99\"]},\"expected\":{\"abort\":" ++ jsonBool (mustUnderstandAborts ["w", "mc"] [] ["ext99"]) ++ "}},\n" ++
+  "    {\"id\":\"mce-process-content-wildcard\",\"input\":{\"ignorable\":[\"ext\"],\"processPatterns\":[\"ext:*\"],\"elemPrefix\":\"ext\",\"elemLocal\":\"custom\"},\"expected\":{\"unwrap\":" ++ jsonBool (processContentMatches ["ext"] ["ext:*"] "ext" "custom") ++ "}},\n" ++
+  "    {\"id\":\"mce-process-content-non-ignorable\",\"input\":{\"ignorable\":[\"w14\"],\"processPatterns\":[\"ext:*\"],\"elemPrefix\":\"ext\",\"elemLocal\":\"custom\"},\"expected\":{\"unwrap\":" ++ jsonBool (processContentMatches ["w14"] ["ext:*"] "ext" "custom") ++ "}}\n"
 
 def spreadsheetTablesFiltersCases : String :=
   let vDef := isRowVisible none false

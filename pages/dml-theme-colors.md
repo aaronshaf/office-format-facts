@@ -4,7 +4,7 @@ title: "DrawingML theme color slots, clrMap, tint/shade math, and gradient fills
 format: "OOXML DrawingML"
 elements: ["a:clrScheme","p:clrMap","a:schemeClr","a:tint","a:gradFill"]
 facts: ["dml.color.schemeSlots","dml.color.tintShade","dml.color.sysAndAlpha","dml.fill.gradFill","dml.themeColors.viewer","dml.color.altColorSpaces","dml.color.sysClrAndPhClr","dml.color.modifierPipeline","dml.fill.variants","dml.fill.pathGradientAndTile","dml.theme.fmtSchemeIndices","dml.color.clrMapOverride"]
-tests: ["corpus/pptx/p04-theme-colors-gradients.pptx"]
+tests: ["corpus/pptx/p04-theme-colors-gradients.pptx","corpus/pptx/p09-fmtscheme-sysclr-geom.pptx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 
