@@ -1,0 +1,92 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-formulas-errors-arrays",
+  "facts": [
+    {
+      "id": "sml.formula.errorTokens",
+      "kind": "value-space",
+      "subject": ["c/@t='e'", "formula error literals"],
+      "value": {
+        "tokens": ["#NULL!", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#NUM!", "#N/A"],
+        "count": 7
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.18.11 ST_CellType" },
+        { "spec": "corpus", "ref": "s06-errors-arrays-1904" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.arraySpill",
+      "kind": "content-model",
+      "subject": ["f/@t='array'", "f/@ref"],
+      "value": "Matrix formulas store f/@t='array' and bounding coordinates f/@ref on the top-left origin cell while dependent target cells store their evaluated results.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.40 f" },
+        { "spec": "corpus", "ref": "s06-errors-arrays-1904" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.sheetRefQuoting",
+      "kind": "behavior",
+      "subject": ["sheet name quoting", "Sheet1!A1"],
+      "value": "Cross-sheet references enclose worksheet names in single quotes whenever the title begins outside letters or underscore, includes spaces or punctuation, or could clash with A1 names.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.2.3 Cell References" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.rangeOperators",
+      "kind": "value-space",
+      "subject": ["reference operators", ":", ",", "space"],
+      "value": {
+        "range": ":",
+        "intersection": " ",
+        "union": ","
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.2.2 Operators" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.errorPropagation",
+      "kind": "behavior",
+      "subject": ["left-to-right error precedence", "IF/IFERROR suppression"],
+      "value": "Strict operators surface the leftmost error operand encountered during evaluation whereas conditional branching functions suppress untaken argument errors.",
+      "needs": "confirm short-circuit IFERROR and volatile evaluation order against circular references in Microsoft Excel",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.7 Functions" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.date1904Workbook",
+      "kind": "attributes",
+      "subject": ["workbookPr/@date1904", "1904 epoch serial"],
+      "value": "Setting workbookPr/@date1904='1' shifts date serial 0 to 1904-01-01 and bypasses the synthetic 1900 leap day.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.28 workbookPr" },
+        { "spec": "corpus", "ref": "s06-errors-arrays-1904" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formulasErrorsArrays.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "interpret c/@t='e' as a typed error token rather than plain string text",
+        "check workbookPr/@date1904 before resolving any date-formatted serial cell",
+        "read f/@ref array extent on the origin cell without failing on trailing cached results",
+        "quote non-simple worksheet names cleanly when formatting cross-sheet citations"
+      ],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2, §18.3, §18.17" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "mapping": "formulas-errors-arrays",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "c[@t='e']/v (#DIV/0!, #N/A, ...)",
+      "odf": "table:table-cell[@table:formula]/text:p (#DIV/0!, #N/A, ...)",
+      "rule": "normalize the 7 shared spreadsheet error literals cleanly across XML encodings",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "c/f[@t='array', @ref]",
+      "odf": "table:table-cell[@table:number-matrix-rows-spanned, @table:number-matrix-columns-spanned]",
+      "rule": "map rectangular matrix formula bounding span from origin cell across both formats",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "SheetName!A1 / 'Sheet Name'!A1",
+      "odf": "[.A1] / ['Sheet Name'.A1]",
+      "rule": "translate between bare/single-quoted OOXML sheet prefixes and OpenFormula bracketed dot locators",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "Reference operators (: range, space intersect, , union)",
+      "odf": "OpenFormula operators (: range, ! intersect, ~ union)",
+      "rule": "rewrite whitespace intersection and comma union into OpenFormula exclamation and tilde operators",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "workbookPr/@date1904='1'",
+      "odf": "table:calculation-settings/table:null-date[@table:date-value='1904-01-01']",
+      "rule": "align 1904 workbook serial epoch across XLSX serials and ODS null-date/ISO dates",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "OOXML 1900 epoch retains synthetic serial 60 leap day whereas ODF null-date uses standard proleptic Gregorian offsets"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-openformula-errors-arrays",
+  "facts": [
+    {
+      "id": "odf.of.prefixAndErrorTokens",
+      "kind": "value-space",
+      "subject": ["table:formula/@of:", "OpenFormula error literals"],
+      "value": {
+        "default_prefix": "of:=",
+        "canonical_errors": ["#NULL!", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#NUM!", "#N/A"]
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 4 §4.6 Error, Part 3 §19.644 table:formula" },
+        { "spec": "corpus", "ref": "s06-errors-arrays-1904" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.matrixArrayAttrs",
+      "kind": "attributes",
+      "subject": ["table:number-matrix-rows-spanned", "table:number-matrix-columns-spanned"],
+      "value": "Array expressions record row and column matrix span integers on the origin table:table-cell covering evaluated neighbor slots.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §19.676 table:number-matrix-columns-spanned, §19.677 table:number-matrix-rows-spanned" },
+        { "spec": "corpus", "ref": "s06-errors-arrays-1904" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.sheetRefBrackets",
+      "kind": "behavior",
+      "subject": ["[.A1]", "['My Sheet'.B2]"],
+      "value": "OpenFormula wraps coordinates in square brackets with a dot before the column-row locator and single-quotes sheet names containing spaces or special punctuation.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 4 §5.8 References" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.rangeOperators",
+      "kind": "value-space",
+      "subject": ["OpenFormula reference operators", ":", "!", "~"],
+      "value": {
+        "range": ":",
+        "intersection": "!",
+        "union": "~"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 4 §5.6 Reference Operators" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.nullDateEpoch",
+      "kind": "element-type",
+      "subject": ["table:calculation-settings", "table:null-date"],
+      "value": "table:null-date/@table:date-value sets serial zero for workbook calculations (for example 1904-01-01) while individual cells store ISO strings in office:date-value.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §9.4.3 table:null-date" },
+        { "spec": "corpus", "ref": "s06-errors-arrays-1904" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openFormulaErrorsArrays.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "classify canonical # error text inside formula-evaluated table-cell entries as error values",
+        "read matrix row and column span attributes from the formula anchor cell",
+        "map OpenFormula exclamation/tilde operators onto OOXML intersection space and union comma",
+        "use explicit ISO office:date-value on ODF cells and record table:null-date for serial formulas"
+      ],
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §9, Part 4 §4-5" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}

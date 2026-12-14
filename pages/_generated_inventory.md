@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: 0e4de86ef1f9
+facts-digest: 058cc30b6250
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 53 |
-| Unique facts | 397 |
-| Mappings | 26 |
-| Pages | 54 |
-| Conformance suites | 27 |
-| Conformance cases | 210 |
+| Fact sets | 55 |
+| Unique facts | 410 |
+| Mappings | 27 |
+| Pages | 56 |
+| Conformance suites | 28 |
+| Conformance cases | 220 |
 | Alloy models | 11 |
-| Corpus fixtures (paired) | 74 |
+| Corpus fixtures (paired) | 76 |
 | Corpus fixtures (Alloy) | 11 |
-| Word-pending facts | 24 |
+| Word-pending facts | 25 |
 
 ## Fact sets
 
@@ -37,6 +37,7 @@ facts-digest: 0e4de86ef1f9
 | odf-links-notes | 8 | 7 | 0 | 1 | 0 |
 | odf-math | 5 | 3 | 1 | 1 | 1 |
 | odf-numbering-basic | 6 | 5 | 0 | 1 | 0 |
+| odf-openformula-errors-arrays | 6 | 5 | 0 | 1 | 0 |
 | odf-page-layout | 8 | 7 | 0 | 1 | 0 |
 | odf-paragraph-layout | 8 | 7 | 0 | 1 | 0 |
 | odf-presentation-slides | 7 | 6 | 0 | 1 | 0 |
@@ -55,6 +56,7 @@ facts-digest: 0e4de86ef1f9
 | opc-security-encryption | 5 | 4 | 0 | 1 | 1 |
 | pml-slides-placeholders | 9 | 8 | 0 | 1 | 0 |
 | sml-formats-formulas | 6 | 5 | 0 | 1 | 1 |
+| sml-formulas-errors-arrays | 7 | 6 | 0 | 1 | 1 |
 | sml-tables-filters-print | 7 | 6 | 0 | 1 | 1 |
 | sml-workbook-cells | 10 | 8 | 0 | 2 | 1 |
 | style-resolution | 5 | 3 | 1 | 1 | 0 |

@@ -26,6 +26,7 @@ import OfficeFormatFacts.SecurityPackaging
 import OfficeFormatFacts.ThemeColors
 import OfficeFormatFacts.MarkupCompat
 import OfficeFormatFacts.SpreadsheetTablesFilters
+import OfficeFormatFacts.FormulaSemantics
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -55,6 +56,7 @@ open OfficeFormatFacts.SecurityPackaging
 open OfficeFormatFacts.ThemeColors
 open OfficeFormatFacts.MarkupCompat
 open OfficeFormatFacts.SpreadsheetTablesFilters
+open OfficeFormatFacts.FormulaSemantics
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -587,6 +589,28 @@ def spreadsheetTablesFiltersCases : String :=
   "    {\"id\":\"print-scale-clamped-low\",\"input\":{\"fitToPage\":false,\"rawScale\":5,\"fitScalePct\":75},\"expected\":{\"scale\":" ++ toString scLow ++ "}},\n" ++
   "    {\"id\":\"print-scale-fit-to-page-clamped-high\",\"input\":{\"fitToPage\":true,\"rawScale\":100,\"fitScalePct\":500},\"expected\":{\"scale\":" ++ toString scHigh ++ "}}\n"
 
+def formulaSemanticsCases : String :=
+  let eDiv := isCanonicalError "#DIV/0!"
+  let eNa := isCanonicalError "#N/A"
+  let eBad := isCanonicalError "Err:502"
+  let cLeft := combineError (some "#DIV/0!") (some "#REF!")
+  let cRight := combineError none (some "#NAME?")
+  let aCnt := arrayCellCount 2 3
+  let qSimple := needsSheetQuoting "Sales_2024"
+  let qSpace := needsSheetQuoting "Sales Data"
+  let qDigit := needsSheetQuoting "2024Q1"
+  let off1904 := excelSerialToOffsetDays true 0
+  "    {\"id\":\"error-div0-valid\",\"input\":{\"token\":" ++ jsonStr "#DIV/0!" ++ "},\"expected\":{\"canonical\":" ++ jsonBool eDiv ++ "}},\n" ++
+  "    {\"id\":\"error-na-valid\",\"input\":{\"token\":" ++ jsonStr "#N/A" ++ "},\"expected\":{\"canonical\":" ++ jsonBool eNa ++ "}},\n" ++
+  "    {\"id\":\"error-unknown-token\",\"input\":{\"token\":" ++ jsonStr "Err:502" ++ "},\"expected\":{\"canonical\":" ++ jsonBool eBad ++ "}},\n" ++
+  "    {\"id\":\"combine-left-error-wins\",\"input\":{\"leftError\":" ++ jsonStr "#DIV/0!" ++ ",\"rightError\":" ++ jsonStr "#REF!" ++ "},\"expected\":{\"error\":" ++ jsonOptStr cLeft ++ "}},\n" ++
+  "    {\"id\":\"combine-none-takes-right\",\"input\":{\"leftError\":null,\"rightError\":" ++ jsonStr "#NAME?" ++ "},\"expected\":{\"error\":" ++ jsonOptStr cRight ++ "}},\n" ++
+  "    {\"id\":\"array-cell-count-2x3\",\"input\":{\"rows\":2,\"cols\":3},\"expected\":{\"cells\":" ++ toString aCnt ++ "}},\n" ++
+  "    {\"id\":\"sheet-quote-simple\",\"input\":{\"sheetName\":" ++ jsonStr "Sales_2024" ++ "},\"expected\":{\"quoted\":" ++ jsonBool qSimple ++ "}},\n" ++
+  "    {\"id\":\"sheet-quote-space\",\"input\":{\"sheetName\":" ++ jsonStr "Sales Data" ++ "},\"expected\":{\"quoted\":" ++ jsonBool qSpace ++ "}},\n" ++
+  "    {\"id\":\"sheet-quote-digit-start\",\"input\":{\"sheetName\":" ++ jsonStr "2024Q1" ++ "},\"expected\":{\"quoted\":" ++ jsonBool qDigit ++ "}},\n" ++
+  "    {\"id\":\"epoch-1904-offset-zero\",\"input\":{\"date1904\":true,\"serial\":0},\"expected\":{\"offsetDays\":" ++ toString off1904 ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -617,4 +641,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "theme-colors.json") (header "theme-colors" ++ themeColorsCases ++ footer)
   IO.FS.writeFile (root / "markup-compat.json") (header "markup-compat" ++ markupCompatCases ++ footer)
   IO.FS.writeFile (root / "spreadsheet-tables-filters.json") (header "spreadsheet-tables-filters" ++ spreadsheetTablesFiltersCases ++ footer)
+  IO.FS.writeFile (root / "formula-semantics.json") (header "formula-semantics" ++ formulaSemanticsCases ++ footer)
   IO.println "wrote conformance/*.json"

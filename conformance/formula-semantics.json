@@ -1,0 +1,16 @@
+{
+  "suite": "formula-semantics",
+  "source": "formal/lean reference model",
+  "cases": [
+    {"id":"error-div0-valid","input":{"token":"#DIV/0!"},"expected":{"canonical":true}},
+    {"id":"error-na-valid","input":{"token":"#N/A"},"expected":{"canonical":true}},
+    {"id":"error-unknown-token","input":{"token":"Err:502"},"expected":{"canonical":false}},
+    {"id":"combine-left-error-wins","input":{"leftError":"#DIV/0!","rightError":"#REF!"},"expected":{"error":"#DIV/0!"}},
+    {"id":"combine-none-takes-right","input":{"leftError":null,"rightError":"#NAME?"},"expected":{"error":"#NAME?"}},
+    {"id":"array-cell-count-2x3","input":{"rows":2,"cols":3},"expected":{"cells":6}},
+    {"id":"sheet-quote-simple","input":{"sheetName":"Sales_2024"},"expected":{"quoted":false}},
+    {"id":"sheet-quote-space","input":{"sheetName":"Sales Data"},"expected":{"quoted":true}},
+    {"id":"sheet-quote-digit-start","input":{"sheetName":"2024Q1"},"expected":{"quoted":true}},
+    {"id":"epoch-1904-offset-zero","input":{"date1904":true,"serial":0},"expected":{"offsetDays":1462}}
+  ]
+}

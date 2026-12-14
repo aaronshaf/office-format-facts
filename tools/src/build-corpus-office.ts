@@ -852,6 +852,80 @@ function buildS05(): void {
   );
 }
 
+function buildS06(): void {
+  const ct = `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+  const serial1904 = Math.round((Date.UTC(2024, 2, 15) - Date.UTC(1904, 0, 1)) / 86400_000);
+  const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <workbookPr date1904="1"/>
+  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`;
+  const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>
+    <row r="1"><c r="A1" s="1"><v>${serial1904}</v></c><c r="B1"><f t="array" ref="B1:B2">{10;20}</f><v>10</v></c></row>
+    <row r="2"><c r="A2" t="e"><f>1/0</f><v>#DIV/0!</v></c><c r="B2"><v>20</v></c></row>
+  </sheetData>
+</worksheet>`;
+  writeDeterministicPkg(
+    join(XLSX_DIR, "s06-errors-arrays-1904.xlsx"),
+    {
+      "[Content_Types].xml": ct,
+      "_rels/.rels": rootRels,
+      "xl/_rels/workbook.xml.rels": wbRels,
+      "xl/workbook.xml": wb,
+      "xl/styles.xml": xlsxStylesDefault(),
+      "xl/worksheets/sheet1.xml": sheet1,
+    },
+    FIXED_DT
+  );
+
+  const odsContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:body><office:spreadsheet>
+    <table:calculation-settings>
+      <table:null-date table:date-value="1904-01-01"/>
+    </table:calculation-settings>
+    <table:table table:name="Sheet1">
+      <table:table-row>
+        <table:table-cell office:value-type="date" office:date-value="2024-03-15"><text:p>2024-03-15</text:p></table:table-cell>
+        <table:table-cell table:formula="of:={10;20}" table:number-matrix-rows-spanned="2" table:number-matrix-columns-spanned="1" office:value-type="float" office:value="10"><text:p>10</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell table:formula="of:=1/0" office:value-type="string"><text:p>#DIV/0!</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="20"><text:p>20</text:p></table:table-cell>
+      </table:table-row>
+    </table:table>
+  </office:spreadsheet></office:body>
+</office:document-content>`;
+  writeOdfPkg(
+    ODS_DIR,
+    "s06-errors-arrays-1904.ods",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    { "content.xml": { payload: odsContent, mime: "text/xml" } },
+    FIXED_DT
+  );
+}
+
 function buildP03(): void {
   const parts = pptxCommonParts(false);
   parts["ppt/slides/_rels/slide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
@@ -1026,8 +1100,9 @@ buildS02();
 buildS03();
 buildS04();
 buildS05();
+buildS06();
 buildP01();
 buildP02();
 buildP03();
 buildP04();
-console.log("wrote s01..s05 XLSX+ODS and p01..p04 PPTX+ODP fixtures");
+console.log("wrote s01..s06 XLSX+ODS and p01..p04 PPTX+ODP fixtures");

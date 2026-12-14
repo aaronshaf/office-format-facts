@@ -45,6 +45,7 @@ pub const SUITE_FILES: &[&str] = &[
     "theme-colors.json",
     "markup-compat.json",
     "spreadsheet-tables-filters.json",
+    "formula-semantics.json",
 ];
 
 pub trait ViewerOracle {
@@ -1162,6 +1163,42 @@ fn eval_spreadsheet_tables_filters(input: &Value) -> Value {
     panic!("spreadsheet-tables-filters input {:?}", input);
 }
 
+fn eval_formula_semantics(input: &Value) -> Value {
+    const ERRORS: [&str; 7] = ["#NULL!", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#NUM!", "#N/A"];
+    if let Some(tok) = input.get("token").and_then(|v| v.as_str()) {
+        return json!({ "canonical": ERRORS.contains(&tok) });
+    }
+    if input.get("leftError").is_some() {
+        let err = input["leftError"]
+            .as_str()
+            .or_else(|| input["rightError"].as_str())
+            .map(|s| s.to_string());
+        return json!({ "error": err });
+    }
+    if let (Some(rows), Some(cols)) = (
+        input.get("rows").and_then(|v| v.as_u64()),
+        input.get("cols").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "cells": rows * cols });
+    }
+    if let Some(name) = input.get("sheetName").and_then(|v| v.as_str()) {
+        let mut chars = name.chars();
+        let simple = match chars.next() {
+            Some(c) if c.is_alphabetic() || c == '_' => chars.all(|c| c.is_alphanumeric() || c == '_'),
+            _ => false,
+        };
+        return json!({ "quoted": !simple });
+    }
+    if let (Some(date1904), Some(serial)) = (
+        input.get("date1904").and_then(|v| v.as_bool()),
+        input.get("serial").and_then(|v| v.as_u64()),
+    ) {
+        let off = if date1904 { serial + 1462 } else { serial };
+        return json!({ "offsetDays": off });
+    }
+    panic!("formula-semantics input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -1191,6 +1228,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "theme-colors" => eval_theme_colors(input),
         "markup-compat" => eval_markup_compat(input),
         "spreadsheet-tables-filters" => eval_spreadsheet_tables_filters(input),
+        "formula-semantics" => eval_formula_semantics(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1502,6 +1540,10 @@ mod tests {
             ),
             &json!({ "contentType": "main/xml" })
         ));
+        assert!(values_equal(
+            &reference_evaluate("formula-semantics", &json!({ "token": "#DIV/0!" })),
+            &json!({ "canonical": true })
+        ));
     }
 
     fn sha256_hex(input: &[u8]) -> String {
@@ -1728,6 +1770,19 @@ mod tests {
                     })
                 )["contentType"],
                 "override/type"
+            );
+
+            let d_serial = r % 50_000;
+            let off_1904 = reference_evaluate("formula-semantics", &json!({ "date1904": true, "serial": d_serial }))["offsetDays"]
+                .as_u64()
+                .unwrap();
+            let off_1900 = reference_evaluate("formula-semantics", &json!({ "date1904": false, "serial": d_serial + 1462 }))["offsetDays"]
+                .as_u64()
+                .unwrap();
+            assert_eq!(off_1904, off_1900);
+            assert_eq!(
+                reference_evaluate("formula-semantics", &json!({ "leftError": "#REF!", "rightError": "#N/A" }))["error"],
+                "#REF!"
             );
         }
     }

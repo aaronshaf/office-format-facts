@@ -26,4 +26,5 @@ import OfficeFormatFacts.SecurityPackaging
 import OfficeFormatFacts.ThemeColors
 import OfficeFormatFacts.MarkupCompat
 import OfficeFormatFacts.SpreadsheetTablesFilters
+import OfficeFormatFacts.FormulaSemantics
 import OfficeFormatFacts.FactsGenerated
