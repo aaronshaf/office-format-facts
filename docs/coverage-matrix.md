@@ -1,6 +1,6 @@
 # Coverage Matrix
 
-Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**39 fact sets / 320 facts / 19 mappings / 40 pages / 20 conformance suites (141 cases) / 8 Alloy models / 64 paired corpus fixtures + 8 Alloy fixtures**).
+Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**41 fact sets / 331 facts / 20 mappings / 42 pages / 21 conformance suites (149 cases) / 8 Alloy models / 66 paired corpus fixtures + 8 Alloy fixtures**).
 
 ## Domain matrix
 
@@ -25,10 +25,11 @@ Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (
 | Spreadsheets: workbook & cells | `sml-workbook-cells` | `odf-spreadsheet-cells` | `spreadsheet-cells` | `Spreadsheets.lean` (`spreadsheet-cells.json`) | `spreadsheets.als` | `s01`, `s02`, `alloy-bad-sst-index.xlsx` |
 | Spreadsheets: formats, formulas & panes | `sml-formats-formulas` | `odf-spreadsheet-formats` | `spreadsheet-formats` | `SpreadsheetFormats.lean` (`spreadsheet-formats.json`) | — | `s03`, `s04` |
 | Presentations: slides & placeholders | `pml-slides-placeholders` | `odf-presentation-slides` | `presentation-slides` | `Presentations.lean` (`presentation-slides.json`) | `presentations.als` | `p01`, `p02`, `alloy-dangling-slide.pptx` |
+| Presentations: transforms, groups & slide tables | `dml-shapes-transforms` | `odf-draw-shapes-tables` | `drawing-transforms` | `DrawingTransforms.lean` (`drawing-transforms.json`) | — | `p03` |
 
 ## Cross-check automation
 
 - **Schema & referential integrity**: `node tools/dist/validate-facts.js` (`make validate-json`) validates every JSON/mapping/frontmatter file and checks zero orphaned facts or corpus files.
 - **Lean proofs**: `cd formal/lean && lake build` compiles all Lean modules plus checks `SanityMustFail.lean` rejection.
 - **Harnesses**: Rust (`cargo test` + `cargo run`) and TypeScript (`tsc` + `node --test` + `npm run check`) both dynamically load every suite in `conformance/*.json`.
-- **Differential verification**: `node tools/dist/libreoffice-differential.js` verifies `t01`–`t26` (`docx` + `odt`) against headless LibreOffice Writer (`fodt`), cross-verifies paired `s01`–`s04` (`xlsx` ↔ `ods`) and `p01`–`p02` (`pptx` ↔ `odp`), and optionally checks `fods`/`fodp` when LibreOffice Calc/Impress are installed.
+- **Differential verification**: `node tools/dist/libreoffice-differential.js` verifies `t01`–`t26` (`docx` + `odt`) against headless LibreOffice Writer (`fodt`), cross-verifies paired `s01`–`s04` (`xlsx` ↔ `ods`) and `p01`–`p03` (`pptx` ↔ `odp`), and optionally checks `fods`/`fodp` when LibreOffice Calc/Impress are installed.

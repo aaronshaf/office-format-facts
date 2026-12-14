@@ -383,6 +383,8 @@ function verifyPresentationPair(
     const os = odpSlides[idx];
     assertEq([ps.widthEmu, ps.heightEmu], [os.widthEmu, os.heightEmu], `${stem} slide ${idx} size`);
     assertEq(ps.notes, os.notes, `${stem} slide ${idx} notes`);
+    assertEq(ps.groupCount, os.groupCount, `${stem} slide ${idx} groupCount`);
+    assertEq(ps.tables, os.tables, `${stem} slide ${idx} tables`);
     assertEq(
       ps.shapes.map((s) => [s.placeholder, s.textLines]),
       os.shapes.map((s) => [s.placeholder, s.textLines]),
@@ -406,6 +408,10 @@ function verifyPresentationPair(
   } else if (stem === "p02-notes-zorder") {
     assertEq(pptxSlides[0].shapes.map((s) => s.textLines), [["Back"], ["Front"]], stem);
     assertEq(pptxSlides[0].notes, ["Presenter note"], stem);
+  } else if (stem === "p03-shapes-group-table") {
+    assertEq(pptxSlides[0].groupCount, 1, stem);
+    assertEq(pptxSlides[0].shapes.map((s) => s.textLines), [["BoxOne"], ["BoxTwo"]], stem);
+    assertEq(pptxSlides[0].tables, [[["Metric", "Value"], ["Score", "98"]]], stem);
   } else {
     throw new Error(`unexpected presentation fixture ${stem}`);
   }

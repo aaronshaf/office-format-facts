@@ -1,0 +1,37 @@
+{
+  "mapping": "drawing-transforms",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "a:xfrm/@rot (60000ths deg CW) + @flipH / @flipV",
+      "odf": "draw:transform rotate(<rad> CCW) / matrix / scale",
+      "rule": "convert CW integer angles (modulo 21600000) to CCW radians (-rot / 60000 * pi / 180) and fold flip flags into scale matrices",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "combined non-uniform scale and rotation in matrix transforms can introduce small floating-point rounding drift"
+    },
+    {
+      "ooxml": "p:grpSp + a:xfrm/(a:off, a:ext, a:chOff, a:chExt)",
+      "odf": "draw:g containing child shapes and groups",
+      "rule": "map child coordinates through group (off, ext, chOff, chExt) into parent coordinates when exporting to flat ODF draw:g coordinates",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "ODF draw:g does not separate independent child coordinate bounds chOff/chExt without baking transform coordinates"
+    },
+    {
+      "ooxml": "a:prstGeom[@prst] + a:avLst/a:gd",
+      "odf": "draw:custom-shape + draw:enhanced-geometry[@draw:type][@draw:modifiers]",
+      "rule": "translate named DrawingML presets and guide ratios onto matching ODF enhanced-geometry shape types and modifier numbers",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "preset names and guide handle scaling domains differ between OOXML prst and ODF custom-shape equations"
+    },
+    {
+      "ooxml": "p:graphicFrame/a:graphic//a:tbl",
+      "odf": "draw:frame/table:table",
+      "rule": "convert positioned p:graphicFrame bounding box and a:tbl rows/cells directly into draw:frame wrapping table:table",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    }
+  ]
+}
