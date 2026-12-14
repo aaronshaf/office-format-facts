@@ -217,6 +217,7 @@ class FodtTableCell:
 class FodtTable:
     num_cols: int
     rows: list[list[FodtTableCell]]
+    header_row_count: int = 0
 
 
 @dataclass
@@ -518,10 +519,15 @@ def _parse_fodt_tables(body: ET.Element) -> list[FodtTable]:
 
         rows: list[list[FodtTableCell]] = []
         row_els: list[ET.Element] = []
+        header_row_count = 0
         for child in tbl:
             if child.tag == f"{TABLE_NS}table-row":
                 row_els.append(child)
-            elif child.tag in (f"{TABLE_NS}table-header-rows", f"{TABLE_NS}table-rows"):
+            elif child.tag == f"{TABLE_NS}table-header-rows":
+                hrows = child.findall(f"{TABLE_NS}table-row")
+                header_row_count += len(hrows)
+                row_els.extend(hrows)
+            elif child.tag == f"{TABLE_NS}table-rows":
                 row_els.extend(child.findall(f"{TABLE_NS}table-row"))
 
         for row_el in row_els:
@@ -553,7 +559,7 @@ def _parse_fodt_tables(body: ET.Element) -> list[FodtTable]:
                     for _ in range(rep):
                         row_cells.append(cell)
             rows.append(row_cells)
-        tables.append(FodtTable(num_cols=num_cols, rows=rows))
+        tables.append(FodtTable(num_cols=num_cols, rows=rows, header_row_count=header_row_count))
     return tables
 
 

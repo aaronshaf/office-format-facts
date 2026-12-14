@@ -1,0 +1,36 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "tables-advanced",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:trPr/w:tblHeader on contiguous leading rows starting at index 0",
+      "odf": "<table:table-header-rows> wrapper grouping leading rows",
+      "rule": "Collect the maximal leading prefix of rows with tblHeader=true and wrap them inside table:table-header-rows.",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:trPr/w:cantSplit",
+      "odf": "style:table-row-properties/@fo:keep-together='always'",
+      "rule": "Map on/off cantSplit directly to fo:keep-together 'always' or 'auto'.",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:trPr/w:trHeight/@w:hRule ('exact' | 'atLeast' | 'auto')",
+      "odf": "style:row-height (exact) vs style:min-row-height (atLeast)",
+      "rule": "Emit style:row-height for exact height, style:min-row-height for atLeast, and omit both for auto.",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:tblBorders + conditional w:tblLook style bands overridden by w:tcBorders",
+      "odf": "Resolved per-cell fo:border on automatic cell styles with table:border-model",
+      "rule": "Materialize tblLook conditional bands and table outer/inside borders onto concrete cell styles.",
+      "fidelity": "structural-loss",
+      "loss_detail": "Dynamic table style band selectors collapse into explicit per-cell automatic border styles.",
+      "viewer_impact": "layout"
+    }
+  ]
+}

@@ -35,6 +35,7 @@ pub const SUITE_FILES: &[&str] = &[
     "columns-bidi-sdt.json",
     "spreadsheet-cells.json",
     "presentation-slides.json",
+    "tables-advanced.json",
 ];
 
 pub trait ViewerOracle {
@@ -715,6 +716,60 @@ fn eval_presentation_slides(input: &Value) -> Value {
     panic!("presentation-slides input {:?}", input);
 }
 
+fn eval_tables_advanced(input: &Value) -> Value {
+    if input.get("cellBorder").is_some() && input.get("tableBorder").is_some() {
+        let cb = input.get("cellBorder").and_then(|v| v.as_str());
+        let tb = input.get("tableBorder").and_then(|v| v.as_str());
+        let resolved = match cb {
+            Some("nil") => None,
+            Some(b) => Some(b),
+            None => tb,
+        };
+        return json!({ "resolved": resolved });
+    }
+    if let Some(h_rule) = input.get("hRule").and_then(|v| v.as_str()) {
+        let spec = input.get("specTwips").and_then(|v| v.as_u64()).unwrap_or(0);
+        let content = input.get("contentTwips").and_then(|v| v.as_u64()).unwrap_or(0);
+        let height = match h_rule {
+            "exact" => spec,
+            "atLeast" => spec.max(content),
+            _ => content,
+        };
+        return json!({ "heightTwips": height });
+    }
+    if let Some(flags) = input.get("headerFlags").and_then(|v| v.as_array()) {
+        let mut count: u64 = 0;
+        for f in flags {
+            if f.as_bool() == Some(true) {
+                count += 1;
+            } else {
+                break;
+            }
+        }
+        return json!({ "repeatCount": count });
+    }
+    if input.get("hasDirect").is_some() {
+        let g = |k: &str| input.get(k).and_then(|v| v.as_bool()).unwrap_or(false);
+        let band = if g("hasDirect") {
+            "direct"
+        } else if g("hasFirstRow") {
+            "firstRow"
+        } else if g("hasLastRow") {
+            "lastRow"
+        } else if g("hasFirstCol") {
+            "firstColumn"
+        } else if g("hasLastCol") {
+            "lastColumn"
+        } else if g("hasBand") {
+            "band"
+        } else {
+            "table"
+        };
+        return json!({ "band": band });
+    }
+    panic!("tables-advanced input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -734,6 +789,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "columns-bidi-sdt" => eval_columns_bidi_sdt(input),
         "spreadsheet-cells" => eval_spreadsheet_cells(input),
         "presentation-slides" => eval_presentation_slides(input),
+        "tables-advanced" => eval_tables_advanced(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -979,6 +1035,10 @@ mod tests {
         assert!(values_equal(
             &reference_evaluate("presentation-slides", &json!({ "hundredthPt": 2400 })),
             &json!({ "points": 24 })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("tables-advanced", &json!({ "hRule": "atLeast", "specTwips": 720, "contentTwips": 1200 })),
+            &json!({ "heightTwips": 1200 })
         ));
     }
 }

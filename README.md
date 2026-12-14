@@ -101,6 +101,7 @@ Proved in `formal/lean/`:
 - Equal column widths, BiDi section direction, and SDT wrappers (`ColumnsBidiSdt.lean`)
 - Bijective A1 cell coordinates and 1900/1904 spreadsheet epoch conversions (`Spreadsheets.lean`)
 - DrawingML hundredth-point conversions and slide/layout/master inheritance (`Presentations.lean`)
+- Table edge border conflict resolution, exact/atLeast row heights, leading repeating header counts, and `tblLook` band priority (`AdvancedTables.lean`)
 - ODF/OOXML neutral mapping round-trips and formatting preservation (`Mapping.lean`)
 - Generated on/off lexical counts, default tab stops, and spreadsheet/presentation constants match `facts/` JSON (`FactsGenerated.lean`)
 
@@ -108,7 +109,7 @@ Proved in `formal/lean/`:
 
 ## Conformance vectors
 
-`conformance/*.json` (17 suites across Wordprocessing, Spreadsheets, and Presentations — see [docs/viewer-integration.md](docs/viewer-integration.md) and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
+`conformance/*.json` (18 suites across Wordprocessing, Spreadsheets, and Presentations — see [docs/viewer-integration.md](docs/viewer-integration.md) and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 

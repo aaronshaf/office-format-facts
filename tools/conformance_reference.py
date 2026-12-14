@@ -25,6 +25,7 @@ CONFORMANCE_FILES = (
     "columns-bidi-sdt.json",
     "spreadsheet-cells.json",
     "presentation-slides.json",
+    "tables-advanced.json",
 )
 
 
@@ -545,6 +546,49 @@ def eval_presentation_slides(case: dict) -> dict:
     raise ValueError(inp)
 
 
+def eval_tables_advanced(case: dict) -> dict:
+    inp = case["input"]
+    if "cellBorder" in inp and "tableBorder" in inp:
+        cb, tb = inp["cellBorder"], inp["tableBorder"]
+        if cb == "nil":
+            return {"resolved": None}
+        if cb is not None:
+            return {"resolved": cb}
+        return {"resolved": tb}
+    if "hRule" in inp:
+        rule = str(inp["hRule"])
+        spec, content = int(inp["specTwips"]), int(inp["contentTwips"])
+        if rule == "exact":
+            return {"heightTwips": spec}
+        if rule == "atLeast":
+            return {"heightTwips": max(spec, content)}
+        return {"heightTwips": content}
+    if "headerFlags" in inp:
+        count = 0
+        for flag in inp["headerFlags"]:
+            if not flag:
+                break
+            count += 1
+        return {"repeatCount": count}
+    if "hasDirect" in inp:
+        if inp["hasDirect"]:
+            band = "direct"
+        elif inp["hasFirstRow"]:
+            band = "firstRow"
+        elif inp["hasLastRow"]:
+            band = "lastRow"
+        elif inp["hasFirstCol"]:
+            band = "firstColumn"
+        elif inp["hasLastCol"]:
+            band = "lastColumn"
+        elif inp["hasBand"]:
+            band = "band"
+        else:
+            band = "table"
+        return {"band": band}
+    raise ValueError(inp)
+
+
 _EVALUATORS = {
     "units": eval_units,
     "opc": eval_opc,
@@ -563,6 +607,7 @@ _EVALUATORS = {
     "columns-bidi-sdt": eval_columns_bidi_sdt,
     "spreadsheet-cells": eval_spreadsheet_cells,
     "presentation-slides": eval_presentation_slides,
+    "tables-advanced": eval_tables_advanced,
 }
 
 
