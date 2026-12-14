@@ -11,6 +11,9 @@ JSON files list `{ id, input, expected }` cases for:
 | `units.json` | Half-points, twips, on/off lexical tokens |
 | `opc.json` | Part-name validity, relationship id uniqueness |
 | `style-resolution.json` | Toggle XOR and direct formatting |
+| `tables.json` | Grid span slots and vertical-merge visibility |
+| `fields.json` | Simple/complex field display text |
+| `numbering.json` | Start overrides and list level indexing |
 
 They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). The Python checker `tools/run_conformance_check.py` mirrors the Lean semantics for local verification.
 
@@ -31,7 +34,7 @@ They are emitted from the Lean reference model (`make generate` / `lake exe expo
 
 ### Alloy counterexamples → corpus
 
-When `formal/alloy/` finds a violating instance, `tools/alloy_to_corpus.py` (future) should materialize minimal packages under `corpus/`. Today’s models live beside hand-authored `corpus/docx` and `corpus/odt` files. Both viewers should add regression tests that open those packages and assert the same observable layout/text.
+When `formal/alloy/` finds a violating instance (or a `corpus_*` run), `tools/alloy_to_corpus.py` materializes minimal packages under `corpus/docx/`. `make check-all` runs it after Alloy. Today’s models live beside hand-authored `corpus/docx` and `corpus/odt` files. Both viewers should add regression tests that open those packages and assert the same observable layout/text.
 
 ## Clean boundary
 

@@ -16,7 +16,7 @@ export PATH="${HOME}/.elan/bin:${PATH}"
 ( cd formal/lean && lake exe exportConformance )
 
 log "staleness check (working tree must match generators)"
-STALE_PATHS=(pages/_generated_inventory.md formal/lean/OfficeFormatFacts/FactsGenerated.lean conformance/units.json conformance/opc.json conformance/style-resolution.json)
+STALE_PATHS=(pages/_generated_inventory.md formal/lean/OfficeFormatFacts/FactsGenerated.lean conformance/units.json conformance/opc.json conformance/style-resolution.json conformance/tables.json conformance/fields.json conformance/numbering.json)
 if ! git diff --quiet -- "${STALE_PATHS[@]}"; then
   echo "FAIL: generated files differ from committed copies; run: make generate && git add" >&2
   git diff --stat -- "${STALE_PATHS[@]}" || true
@@ -38,6 +38,12 @@ python3 tools/run_conformance_check.py
 
 log "Alloy structural checks"
 bash tools/run_alloy.sh
+
+log "Alloy counterexamples -> corpus DOCX"
+python3 tools/alloy_to_corpus.py
+
+log "LibreOffice differential (optional when soffice present)"
+python3 tools/libreoffice_differential.py
 
 log "fetch specs + similarity gate"
 python3 tools/fetch_specs.py

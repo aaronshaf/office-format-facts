@@ -4,24 +4,34 @@ module bookmarks
 
 sig Marker {
   kind: one Kind,
-  name: one String,
+  name: one Name,
   pos: one Int
 }
+
+abstract sig Name {}
+one sig N1 extends Name {}
+one sig N2 extends Name {}
 
 abstract sig Kind {}
 one sig Start extends Kind {}
 one sig End extends Kind {}
 
-pred paired[n: String] {
+pred paired[n: Name] {
   one m: Marker | m.name = n and m.kind = Start &&
   one m2: Marker | m2.name = n and m2.kind = End &&
   m2.pos > m.pos
 }
 
 assert MarkersPaired {
-  all n: Marker.name | paired[n]
+  all n: Name | some m: Marker | m.name = n implies paired[n]
 }
 
-pred hasPair { some n: Marker.name | paired[n] }
+pred hasPair { some n: Name | paired[n] }
 run hasPair for 4 Marker
 check MarkersPaired for 6 Marker
+
+/** Corpus fixture: bookmark start without a matching end name. */
+pred corpus_lonelyStart {
+  some m: Marker | m.kind = Start && no m2: Marker | m2.kind = End && m2.name = m.name
+}
+run corpus_lonelyStart for 2 Marker
