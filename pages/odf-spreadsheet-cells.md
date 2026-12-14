@@ -4,7 +4,7 @@ title: "ODF spreadsheets, typed values, repeats, and merges"
 format: "OpenDocument Spreadsheet"
 elements: ["office:spreadsheet","table:table","table:table-row","table:table-cell","table:covered-table-cell","table:null-date"]
 facts: ["odf.calc.container","odf.calc.cellTypes","odf.calc.displayText","odf.calc.repeats","odf.calc.formula","odf.calc.merges","odf.calc.dateEpoch","odf.calc.viewer"]
-tests: []
+tests: ["corpus/ods/s01-cells-strings-formulas.ods", "corpus/ods/s02-dates-booleans-merges.ods"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

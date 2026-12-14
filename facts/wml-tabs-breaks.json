@@ -14,7 +14,10 @@
           "w:leader": ["none", "dot", "hyphen", "underscore", "heavy", "middleDot"]
         }
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.3.1.38 CT_Tabs" }],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.3.1.38 CT_Tabs" },
+        { "spec": "corpus", "ref": "t22-tabs-breaks-spaces" }
+      ],
       "confidence": "spec-stated"
     },
     {

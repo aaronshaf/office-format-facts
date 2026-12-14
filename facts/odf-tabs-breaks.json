@@ -16,7 +16,10 @@
           "style:leader-text": "single fill glyph such as '.' or '_'"
         }
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.8, §17.9 tab stops" }],
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.8, §17.9 tab stops" },
+        { "spec": "corpus", "ref": "t22-tabs-breaks-spaces" }
+      ],
       "confidence": "spec-stated"
     },
     {

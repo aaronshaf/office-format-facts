@@ -4,7 +4,7 @@ title: "SpreadsheetML workbooks, sheets, cells, shared strings, and dates"
 format: "OOXML SpreadsheetML"
 elements: ["sheets","sheet","c","f","v","is","si","mergeCell","xf"]
 facts: ["sml.ns","sml.workbook.sheets","sml.cell.ref","sml.cell.types","sml.sharedStrings","sml.formula.cached","sml.dates.epoch","sml.mergeCells","sml.styles.xf","sml.viewer"]
-tests: []
+tests: ["corpus/xlsx/s01-cells-strings-formulas.xlsx", "corpus/xlsx/s02-dates-booleans-merges.xlsx", "corpus/xlsx/alloy-bad-sst-index.xlsx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

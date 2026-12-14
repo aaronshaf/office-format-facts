@@ -4,7 +4,7 @@ title: "ODF font declarations and script slots"
 format: "OpenDocument Text"
 elements: ["office:font-face-decls","style:font-face","style:text-properties"]
 facts: ["odf.fontFaceDecls","odf.font.latin","odf.font.asian","odf.font.complex","odf.font.genericFallback","odf.font.charsetQuote","odf.fonts.viewer"]
-tests: []
+tests: ["corpus/odt/t23-fonts-scripts.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

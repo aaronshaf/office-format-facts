@@ -21,6 +21,7 @@ generate:
 	python3 tools/alloy_to_corpus.py
 	python3 tools/build_corpus_table.py
 	python3 tools/build_corpus_extended.py
+	python3 tools/build_corpus_office.py
 	python3 tools/facts_to_pages.py
 
 fetch-specs:

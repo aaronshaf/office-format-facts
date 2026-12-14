@@ -4,7 +4,7 @@ title: "ODF presentations, master pages, placeholders, and frames"
 format: "OpenDocument Presentation"
 elements: ["office:presentation","draw:page","draw:frame","draw:text-box","presentation:notes"]
 facts: ["odf.impress.container","odf.impress.pageGeometry","odf.impress.placeholders","odf.impress.textBox","odf.impress.zOrder","odf.impress.notes","odf.impress.viewer"]
-tests: []
+tests: ["corpus/odp/p01-title-body-slide.odp", "corpus/odp/p02-notes-zorder.odp"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

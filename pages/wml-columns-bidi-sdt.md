@@ -4,7 +4,7 @@ title: "Word columns, bidirectional text, outline levels, and SDTs"
 format: "OOXML WordprocessingML"
 elements: ["w:cols","w:bidi","w:rtl","w:outlineLvl","w:sdt","w:sdtContent","mc:AlternateContent","w:txbxContent"]
 facts: ["wml.sectPr.cols","wml.sectPr.vAlign","wml.sectPr.bidi","wml.rPr.rtl","wml.pPr.outlineLvl","wml.sdt","wml.mc.alternateContent","wml.txbxContent","wml.columnsBidiSdt.viewer"]
-tests: []
+tests: ["corpus/docx/t24-columns-bidi-sdt.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

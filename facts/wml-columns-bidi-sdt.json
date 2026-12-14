@@ -16,7 +16,10 @@
         },
         "children": "optional custom w:col elements specifying explicit w:w and w:space when equalWidth is off"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.6.4 CT_Columns" }],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.6.4 CT_Columns" },
+        { "spec": "corpus", "ref": "t24-columns-bidi-sdt" }
+      ],
       "confidence": "spec-stated"
     },
     {

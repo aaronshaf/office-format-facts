@@ -10,7 +10,10 @@
         "literal_slots": ["w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"],
         "w:hint": ["default", "eastAsia", "cs"]
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.3.2.26 CT_Fonts" }],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.3.2.26 CT_Fonts" },
+        { "spec": "corpus", "ref": "t23-fonts-scripts" }
+      ],
       "confidence": "spec-stated"
     },
     {
@@ -51,7 +54,10 @@
           "a:cs/@typeface": "bidi/cs themes"
         }
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.4.1.18 CT_FontScheme" }],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.4.1.18 CT_FontScheme" },
+        { "spec": "corpus", "ref": "alloy-missing-theme.docx" }
+      ],
       "confidence": "spec-stated"
     },
     {

@@ -4,7 +4,7 @@ title: "ODF tab stops, inline spaces, and line breaks"
 format: "OpenDocument Text"
 elements: ["style:tab-stops","style:tab-stop","text:tab","text:line-break","text:s","text:soft-page-break"]
 facts: ["odf.tabStops","odf.tabStopDistance","odf.tab.inline","odf.lineBreak","odf.spaces.repeated","odf.softPageBreak","odf.tabsBreaks.viewer"]
-tests: []
+tests: ["corpus/odt/t22-tabs-breaks-spaces.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

@@ -45,7 +45,10 @@
       "kind": "attributes",
       "subject": "table:formula",
       "value": "stores cell formulas prefixed by namespace such as 'of:=...'; read-only viewers display cached office:value and text:p",
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.644 table:formula; Part 4 OpenFormula" }],
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.644 table:formula; Part 4 OpenFormula" },
+        { "spec": "corpus", "ref": "s01-cells-strings-formulas" }
+      ],
       "confidence": "spec-stated"
     },
     {
@@ -53,7 +56,10 @@
       "kind": "content-model",
       "subject": ["table:number-columns-spanned", "table:number-rows-spanned", "table:covered-table-cell"],
       "value": "top-left cell carries row/column span counts while spanned positions use explicit table:covered-table-cell elements",
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.5, §19.677, §19.681" }],
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.5, §19.677, §19.681" },
+        { "spec": "corpus", "ref": "s02-dates-booleans-merges" }
+      ],
       "confidence": "spec-stated"
     },
     {

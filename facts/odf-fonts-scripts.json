@@ -14,7 +14,10 @@
           "style:font-pitch": ["fixed", "variable"]
         }
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.14, §16.23 style:font-face" }],
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.14, §16.23 style:font-face" },
+        { "spec": "corpus", "ref": "t23-fonts-scripts" }
+      ],
       "confidence": "spec-stated"
     },
     {

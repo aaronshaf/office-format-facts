@@ -4,7 +4,7 @@ title: "ODF columns, writing modes, outline levels, and sections"
 format: "OpenDocument Text"
 elements: ["style:columns","style:writing-mode","text:h","text:section","text:table-of-content"]
 facts: ["odf.columns","odf.writingMode","odf.language","odf.heading.outline","odf.text.section","odf.toc","odf.columnsBidi.viewer"]
-tests: []
+tests: ["corpus/odt/t24-columns-bidi-sdt.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

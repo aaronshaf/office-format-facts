@@ -4,7 +4,7 @@ title: "PresentationML slides, master/layout inheritance, and placeholders"
 format: "OOXML PresentationML"
 elements: ["p:sldIdLst","p:sldSz","p:sld","p:sldLayout","p:sldMaster","p:ph","p:spTree","p:txBody"]
 facts: ["pml.ns","pml.slideList","pml.slideSize","pml.hierarchy","pml.placeholder","pml.shapeTree","pml.textBody","pml.notes","pml.viewer"]
-tests: []
+tests: ["corpus/pptx/p01-title-body-slide.pptx", "corpus/pptx/p02-notes-zorder.pptx", "corpus/pptx/alloy-dangling-slide.pptx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

@@ -4,7 +4,7 @@ title: "Word font slots, themes, and script selection"
 format: "OOXML WordprocessingML"
 elements: ["w:rFonts","w:cs","w:rtl","w:font"]
 facts: ["wml.rFonts.slots","wml.rFonts.theme","wml.rFonts.themePrecedence","wml.theme.fontScheme","wml.fontTable.part","wml.script.routing","wml.rPr.csFlag","wml.fonts.fallback","wml.fonts.viewer"]
-tests: []
+tests: ["corpus/docx/t23-fonts-scripts.docx", "corpus/docx/alloy-missing-theme.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

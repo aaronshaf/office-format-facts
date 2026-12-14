@@ -4,7 +4,7 @@ title: "Word tab stops, breaks, hyphens, and symbols"
 format: "OOXML WordprocessingML"
 elements: ["w:tabs","w:tab","w:br","w:cr","w:noBreakHyphen","w:softHyphen","w:sym"]
 facts: ["wml.tabs.custom","wml.tabs.clear","wml.tabs.default","wml.tab.inline","wml.br","wml.cr","wml.inline.hyphens","wml.sym","wml.tabsBreaks.viewer"]
-tests: []
+tests: ["corpus/docx/t22-tabs-breaks-spaces.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

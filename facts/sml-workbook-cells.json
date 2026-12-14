@@ -60,7 +60,11 @@
         "root": "sst",
         "entry": "zero-based si children indexed by numeric v when cell c/@t='s'; each si contains plain t or formatted r runs"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.15, §18.4.8 si" }],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.15, §18.4.8 si" },
+        { "spec": "corpus", "ref": "s01-cells-strings-formulas" },
+        { "spec": "corpus", "ref": "alloy-bad-sst-index.xlsx" }
+      ],
       "confidence": "spec-stated"
     },
     {
@@ -89,7 +93,10 @@
       "kind": "content-model",
       "subject": ["mergeCells", "mergeCell"],
       "value": "each mergeCell/@ref specifies an A1:B2 range whose top-left cell holds displayed content while spanned slots render empty",
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.55 CT_MergeCell" }],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.55 CT_MergeCell" },
+        { "spec": "corpus", "ref": "s02-dates-booleans-merges" }
+      ],
       "confidence": "spec-stated"
     },
     {

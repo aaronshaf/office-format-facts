@@ -29,7 +29,10 @@
         "classes": ["title", "subtitle", "outline", "notes", "page-number", "date-time", "footer", "graphic", "table"],
         "placeholder_flag": "presentation:placeholder='true' marks empty template prompt frames vs populated text boxes"
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.392, §19.406" }],
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.392, §19.406" },
+        { "spec": "corpus", "ref": "p01-title-body-slide" }
+      ],
       "confidence": "spec-stated"
     },
     {
@@ -45,7 +48,10 @@
       "kind": "attributes",
       "subject": "draw:z-index",
       "value": "explicit integer draw:z-index sorts paint layers back-to-front; equal or omitted z-indices follow document order",
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.231 draw:z-index" }],
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.231 draw:z-index" },
+        { "spec": "corpus", "ref": "p02-notes-zorder" }
+      ],
       "confidence": "spec-stated"
     },
     {

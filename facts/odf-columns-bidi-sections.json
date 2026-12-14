@@ -14,7 +14,10 @@
           "style:rel-width": "proportional column widths inside style:column children"
         }
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.12, §17.13 columns" }],
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.12, §17.13 columns" },
+        { "spec": "corpus", "ref": "t24-columns-bidi-sdt" }
+      ],
       "confidence": "spec-stated"
     },
     {
