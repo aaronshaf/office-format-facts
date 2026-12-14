@@ -41,6 +41,7 @@ export const SUITE_FILES = [
   "form-controls.json",
   "spreadsheet-views-outlines.json",
   "presentation-comments-shows.json",
+  "spreadsheet-page-setup.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -1141,6 +1142,73 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const slides: number[] = [];
         for (let i = s; i <= e; i++) slides.push(i);
         return { slides };
+      }
+      break;
+    }
+    case "spreadsheet-page-setup": {
+      if (typeof input.ooxmlBreakAfter === "number") {
+        return { odfBreakBefore: input.ooxmlBreakAfter + 1 };
+      }
+      if (typeof input.odfBreakBefore === "number") {
+        return { ooxmlBreakAfter: input.odfBreakBefore >= 2 ? input.odfBreakBefore - 1 : null };
+      }
+      if (typeof input.ooxmlPageOrder === "string") {
+        const map: Record<string, string> = { downThenOver: "ttb", overThenDown: "ltr" };
+        return { odfPageOrder: map[input.ooxmlPageOrder] ?? null };
+      }
+      if (typeof input.odfPageOrder === "string") {
+        const map: Record<string, string> = { ttb: "downThenOver", ltr: "overThenDown" };
+        return { ooxmlPageOrder: map[input.odfPageOrder] ?? null };
+      }
+      if (typeof input.paperSize === "number") {
+        const map: Record<number, string> = { 1: "letter", 5: "legal", 8: "a3", 9: "a4", 11: "a5" };
+        return { name: map[input.paperSize] ?? null };
+      }
+      if (typeof input.useFirstPageNumber === "boolean") {
+        const fp = input.useFirstPageNumber
+          ? typeof input.firstPageNumber === "number"
+            ? input.firstPageNumber
+            : 1
+          : null;
+        return { firstPage: fp };
+      }
+      if (typeof input.headerRaw === "string") {
+        let left = "";
+        let center = "";
+        let right = "";
+        let sec = 1;
+        const raw = input.headerRaw;
+        for (let i = 0; i < raw.length; i++) {
+          if (raw[i] === "&" && i + 1 < raw.length) {
+            const nxt = raw[i + 1];
+            if (nxt === "L") {
+              sec = 0;
+              i++;
+              continue;
+            }
+            if (nxt === "C") {
+              sec = 1;
+              i++;
+              continue;
+            }
+            if (nxt === "R") {
+              sec = 2;
+              i++;
+              continue;
+            }
+            if (nxt === "&") {
+              if (sec === 0) left += "&";
+              else if (sec === 2) right += "&";
+              else center += "&";
+              i++;
+              continue;
+            }
+          }
+          if (sec === 0) left += raw[i];
+          else if (sec === 2) right += raw[i];
+          else center += raw[i];
+        }
+        return { left, center, right };
       }
       break;
     }

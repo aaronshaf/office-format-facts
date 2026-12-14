@@ -13,6 +13,7 @@ import {
   extractOdsCharts,
   extractOdsDataPilots,
   extractOdsNamedExpressions,
+  extractOdsPageSetup,
   extractOdsSheets,
   extractOdtFormControls,
   extractOdtMathExprs,
@@ -21,6 +22,7 @@ import {
   extractPptxShowInfo,
   extractXlsxCharts,
   extractXlsxDefinedNames,
+  extractXlsxPageSetup,
   extractXlsxPivotTables,
   extractXlsxSheets,
   normalizeWs,
@@ -475,6 +477,28 @@ function verifySpreadsheetPair(
             ],
           },
         ],
+        stem
+      );
+    }
+  } else if (stem === "s10-page-setup-breaks") {
+    assertEq(xNames, ["Sheet1"], stem);
+    const s = xlsxSheets.get("Sheet1")!;
+    assertEq(s.cells.get("1,1")?.value, "Item", `${stem}: A1`);
+    assertEq(s.cells.get("3,1")?.value, "Beta", `${stem}: A3`);
+    assertEq(s.cells.get("4,2")?.value, "30", `${stem}: B4`);
+    if (xlsxPath && odsPath) {
+      const xp = extractXlsxPageSetup(xlsxPath);
+      const op = extractOdsPageSetup(odsPath);
+      assertEq(xp.get("Sheet1"), op.get("Sheet1"), `${stem}: pageSetup parity`);
+      assertEq(
+        xp.get("Sheet1"),
+        {
+          orientation: "landscape",
+          pageOrder: "ltr",
+          repeatHeaderRows: [1],
+          breakBeforeRows: [3],
+          header: { left: "Confidential", center: "{sheet}", right: "Page {page} of {pages}" },
+        },
         stem
       );
     }

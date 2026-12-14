@@ -1,0 +1,16 @@
+{
+  "suite": "spreadsheet-page-setup",
+  "source": "formal/lean reference model",
+  "cases": [
+    {"id":"break-after-2-is-before-3","input":{"ooxmlBreakAfter":2},"expected":{"odfBreakBefore":3}},
+    {"id":"break-before-3-is-after-2","input":{"odfBreakBefore":3},"expected":{"ooxmlBreakAfter":2}},
+    {"id":"break-before-1-invalid-none","input":{"odfBreakBefore":1},"expected":{"ooxmlBreakAfter":null}},
+    {"id":"page-order-overThenDown-to-ltr","input":{"ooxmlPageOrder":"overThenDown"},"expected":{"odfPageOrder":"ltr"}},
+    {"id":"page-order-ttb-to-downThenOver","input":{"odfPageOrder":"ttb"},"expected":{"ooxmlPageOrder":"downThenOver"}},
+    {"id":"paper-size-9-a4","input":{"paperSize":9},"expected":{"name":"a4"}},
+    {"id":"first-page-disabled-none","input":{"useFirstPageNumber":false,"firstPageNumber":5},"expected":{"firstPage":null}},
+    {"id":"first-page-enabled-default-1","input":{"useFirstPageNumber":true,"firstPageNumber":null},"expected":{"firstPage":1}},
+    {"id":"header-lcr-split","input":{"headerRaw":"&LConfidential&C&A&RPage &P of &N"},"expected":{"left":"Confidential","center":"&A","right":"Page &P of &N"}},
+    {"id":"header-amp-escape-and-default-center","input":{"headerRaw":"R&&D Summary"},"expected":{"left":"","center":"R&D Summary","right":""}}
+  ]
+}

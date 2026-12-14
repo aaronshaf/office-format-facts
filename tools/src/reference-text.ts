@@ -2175,3 +2175,273 @@ export function extractOdpShowInfo(path: string): PresentationShowInfo {
   customShows.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   return { activeShow, loop, customShows };
 }
+
+export interface SheetPageSetupSummary {
+  orientation: string;
+  pageOrder: string;
+  repeatHeaderRows: number[];
+  breakBeforeRows: number[];
+  header: { left: string; center: string; right: string };
+}
+
+function parseAndNormalizeSmlHeader(raw: string): { left: string; center: string; right: string } {
+  let left = "";
+  let center = "";
+  let right = "";
+  let sec = 1;
+  const append = (txt: string) => {
+    if (sec === 0) left += txt;
+    else if (sec === 2) right += txt;
+    else center += txt;
+  };
+  for (let i = 0; i < raw.length; i++) {
+    if (raw[i] === "&" && i + 1 < raw.length) {
+      const nxt = raw[i + 1];
+      if (nxt === "L") {
+        sec = 0;
+        i++;
+        continue;
+      }
+      if (nxt === "C") {
+        sec = 1;
+        i++;
+        continue;
+      }
+      if (nxt === "R") {
+        sec = 2;
+        i++;
+        continue;
+      }
+      if (nxt === "&") {
+        append("&");
+        i++;
+        continue;
+      }
+      if (nxt === "A") {
+        append("{sheet}");
+        i++;
+        continue;
+      }
+      if (nxt === "P") {
+        append("{page}");
+        i++;
+        continue;
+      }
+      if (nxt === "N") {
+        append("{pages}");
+        i++;
+        continue;
+      }
+      if (nxt === "F") {
+        append("{title}");
+        i++;
+        continue;
+      }
+    }
+    append(raw[i]);
+  }
+  return { left, center, right };
+}
+
+export function extractXlsxPageSetup(path: string): Map<string, SheetPageSetupSummary> {
+  const entries = readZip(path);
+  const wbRoot = parseXml(entries.get("xl/workbook.xml")!.toString("utf8"));
+  const wbRels = readRels(entries, "xl/_rels/workbook.xml.rels");
+
+  const repeatRowsBySheetIdx = new Map<number, number[]>();
+  const defWrap = wbRoot.find(`${SML_NS}definedNames`);
+  if (defWrap) {
+    for (const dn of defWrap.findall(`${SML_NS}definedName`)) {
+      if (dn.get("name") !== "_xlnm.Print_Titles" || dn.attrib.localSheetId === undefined) continue;
+      const localIdx = parseInt(dn.get("localSheetId"), 10);
+      const rows = new Set<number>(repeatRowsBySheetIdx.get(localIdx) ?? []);
+      const expr = normalizeWs(dn.iterTextJoined());
+      for (const seg of expr.split(",")) {
+        const m = /!\$?(\d+):\$?(\d+)$/.exec(seg.trim());
+        if (m) {
+          const s = parseInt(m[1], 10);
+          const e = parseInt(m[2], 10);
+          for (let r = Math.min(s, e); r <= Math.max(s, e); r++) rows.add(r);
+        }
+      }
+      repeatRowsBySheetIdx.set(localIdx, Array.from(rows).sort((a, b) => a - b));
+    }
+  }
+
+  const out = new Map<string, SheetPageSetupSummary>();
+  const sheetsEl = wbRoot.find(`${SML_NS}sheets`);
+  if (!sheetsEl) return out;
+
+  const sheetList = sheetsEl.findall(`${SML_NS}sheet`);
+  for (let sheetIdx = 0; sheetIdx < sheetList.length; sheetIdx++) {
+    const sh = sheetList[sheetIdx];
+    const name = sh.get("name");
+    const rel = wbRels.get(sh.get(`${R_NS}id`));
+    if (!rel) continue;
+    const wsPart = resolveRelTarget("xl/workbook.xml", rel[1]);
+    const wsRoot = parseXml(entries.get(wsPart)!.toString("utf8"));
+
+    const psEl = wsRoot.find(`${SML_NS}pageSetup`);
+    const rawOrient = psEl?.get("orientation", "default") ?? "default";
+    const orientation = rawOrient === "landscape" ? "landscape" : "portrait";
+    const rawOrder = psEl?.get("pageOrder", "downThenOver") ?? "downThenOver";
+    const pageOrder = rawOrder === "overThenDown" ? "ltr" : "ttb";
+
+    const brkSet = new Set<number>();
+    const rbEl = wsRoot.find(`${SML_NS}rowBreaks`);
+    if (rbEl) {
+      for (const brk of rbEl.findall(`${SML_NS}brk`)) {
+        const id = parseInt(brk.get("id", "0"), 10);
+        if (id >= 1) brkSet.add(id + 1);
+      }
+    }
+    const breakBeforeRows = Array.from(brkSet).sort((a, b) => a - b);
+
+    const oddHdr = wsRoot.find(`${SML_NS}headerFooter`)?.find(`${SML_NS}oddHeader`)?.iterTextJoined() ?? "";
+    const header = parseAndNormalizeSmlHeader(oddHdr);
+
+    out.set(name, {
+      orientation,
+      pageOrder,
+      repeatHeaderRows: repeatRowsBySheetIdx.get(sheetIdx) ?? [],
+      breakBeforeRows,
+      header,
+    });
+  }
+  return out;
+}
+
+export function extractOdsPageSetup(path: string): Map<string, SheetPageSetupSummary> {
+  const entries = readZip(path);
+  const cRoot = parseXml(entries.get("content.xml")!.toString("utf8"));
+  const sBuf = entries.get("styles.xml");
+  const sRoot = sBuf ? parseXml(sBuf.toString("utf8")) : null;
+
+  const walkOdfHdrNode = (el: XmlElement): string => {
+    if (el.tag === `${TEXT_NS}sheet-name`) return "{sheet}";
+    if (el.tag === `${TEXT_NS}page-number`) return "{page}";
+    if (el.tag === `${TEXT_NS}page-count`) return "{pages}";
+    if (el.tag === `${TEXT_NS}title`) return "{title}";
+    let txt = el.text ?? "";
+    for (const ch of el.children) {
+      txt += walkOdfHdrNode(ch);
+      if (ch.tail) txt += ch.tail;
+    }
+    return txt;
+  };
+  const readRegionText = (regEl: XmlElement | null): string => {
+    if (!regEl) return "";
+    return regEl
+      .findall(`${TEXT_NS}p`)
+      .map((p) => walkOdfHdrNode(p))
+      .join(" ");
+  };
+
+  const pageLayoutProps = new Map<string, { orientation: string; pageOrder: string }>();
+  const masterInfo = new Map<string, { pageLayoutName: string; header: { left: string; center: string; right: string } }>();
+
+  for (const r of [sRoot, cRoot]) {
+    if (!r) continue;
+    const autoSt = r.find(`${OFFICE_NS}automatic-styles`);
+    if (autoSt) {
+      for (const pl of autoSt.findall(`${STYLE_NS}page-layout`)) {
+        const plName = pl.get(`${STYLE_NS}name`);
+        const plp = pl.find(`${STYLE_NS}page-layout-properties`);
+        const orient = plp?.get(`${STYLE_NS}print-orientation`, "portrait") || "portrait";
+        const order = plp?.get(`${STYLE_NS}print-page-order`, "ttb") || "ttb";
+        if (plName) pageLayoutProps.set(plName, { orientation: orient, pageOrder: order });
+      }
+    }
+    const msWrap = r.find(`${OFFICE_NS}master-styles`);
+    if (msWrap) {
+      for (const mp of msWrap.findall(`${STYLE_NS}master-page`)) {
+        const mpName = mp.get(`${STYLE_NS}name`);
+        const plName = mp.get(`${STYLE_NS}page-layout-name`);
+        const hdrEl = mp.find(`${STYLE_NS}header`);
+        let left = "";
+        let center = "";
+        let right = "";
+        if (hdrEl) {
+          left = readRegionText(hdrEl.find(`${STYLE_NS}region-left`));
+          center = readRegionText(hdrEl.find(`${STYLE_NS}region-center`));
+          right = readRegionText(hdrEl.find(`${STYLE_NS}region-right`));
+          if (!hdrEl.find(`${STYLE_NS}region-left`) && !hdrEl.find(`${STYLE_NS}region-center`) && !hdrEl.find(`${STYLE_NS}region-right`)) {
+            center = readRegionText(hdrEl);
+          }
+        }
+        if (mpName) masterInfo.set(mpName, { pageLayoutName: plName, header: { left, center, right } });
+      }
+    }
+  }
+
+  const tableMasterPage = new Map<string, string>();
+  const breakBeforeRowStyles = new Set<string>();
+  const cAuto = cRoot.find(`${OFFICE_NS}automatic-styles`);
+  if (cAuto) {
+    for (const st of cAuto.findall(`${STYLE_NS}style`)) {
+      const fam = st.get(`${STYLE_NS}family`);
+      const sName = st.get(`${STYLE_NS}name`);
+      if (!sName) continue;
+      if (fam === "table") {
+        const mpName = st.get(`${STYLE_NS}master-page-name`);
+        if (mpName) tableMasterPage.set(sName, mpName);
+      } else if (fam === "table-row") {
+        const trp = st.find(`${STYLE_NS}table-row-properties`);
+        if (trp?.get(`${FO_NS}break-before`) === "page") {
+          breakBeforeRowStyles.add(sName);
+        }
+      }
+    }
+  }
+
+  const sp = cRoot.find(`${OFFICE_NS}body`)?.find(`${OFFICE_NS}spreadsheet`);
+  const out = new Map<string, SheetPageSetupSummary>();
+  if (!sp) return out;
+
+  for (const tbl of sp.findall(`${TABLE_NS}table`)) {
+    const name = tbl.get(`${TABLE_NS}name`);
+    const tblStyle = tbl.get(`${TABLE_NS}style-name`, "");
+    const mpName = tableMasterPage.get(tblStyle) ?? "Default";
+    const mp = masterInfo.get(mpName);
+    const pl = mp ? pageLayoutProps.get(mp.pageLayoutName) : undefined;
+    const orientation = pl?.orientation ?? "portrait";
+    const pageOrder = pl?.pageOrder ?? "ttb";
+    const header = mp?.header ?? { left: "", center: "", right: "" };
+
+    const repeatHeaderRows: number[] = [];
+    const breakBeforeRows: number[] = [];
+    let rIdx = 0;
+    const walkRows = (container: XmlElement, inHeader: boolean): void => {
+      for (const ch of container.children) {
+        if (ch.tag === `${TABLE_NS}table-row-group`) {
+          walkRows(ch, inHeader);
+          continue;
+        }
+        if (ch.tag === `${TABLE_NS}table-header-rows`) {
+          walkRows(ch, true);
+          continue;
+        }
+        if (ch.tag !== `${TABLE_NS}table-row`) continue;
+        const rep = parseInt(ch.get(`${TABLE_NS}number-rows-repeated`, "1"), 10);
+        const rStyle = ch.get(`${TABLE_NS}style-name`, "");
+        const hasBreak = breakBeforeRowStyles.has(rStyle);
+        for (let off = 0; off < Math.min(rep, 1000); off++) {
+          const rowNum = rIdx + 1 + off;
+          if (inHeader) repeatHeaderRows.push(rowNum);
+          if (hasBreak && off === 0) breakBeforeRows.push(rowNum);
+        }
+        rIdx += rep;
+      }
+    };
+    walkRows(tbl, false);
+
+    out.set(name, {
+      orientation,
+      pageOrder,
+      repeatHeaderRows,
+      breakBeforeRows,
+      header,
+    });
+  }
+  return out;
+}

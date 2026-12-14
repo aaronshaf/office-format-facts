@@ -20,6 +20,7 @@ formal/alloy/pivot_caches/
 formal/alloy/sdt_controls/
 formal/alloy/sheet_outlines/
 formal/alloy/slide_comments/
+formal/alloy/sheet_breaks/
 formal/alloy/p/
 tools/.cache/
 tools/dist/

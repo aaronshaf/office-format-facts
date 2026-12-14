@@ -1,0 +1,42 @@
+{
+  "mapping": "spreadsheet-page-setup-breaks",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "pageSetup[@orientation, @pageOrder ('downThenOver'|'overThenDown')]",
+      "odf": "style:page-layout-properties[@style:print-orientation, @style:print-page-order ('ttb'|'ltr')]",
+      "rule": "pair portrait/landscape print orientation and ttb<->downThenOver, ltr<->overThenDown pagination order tokens",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "pageSetup/@paperSize (numeric DMPAPER enum)",
+      "odf": "style:page-layout-properties[@fo:page-width, @fo:page-height]",
+      "rule": "resolve standard paper enum codes (Letter=1, A4=9) onto explicit physical page dimensions",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "unmapped custom paperSize codes require fallback lookup tables when converting OOXML to physical ODF lengths"
+    },
+    {
+      "ooxml": "pageMargins[@left, @right, @top, @bottom, @header, @footer] (inches)",
+      "odf": "style:page-layout-properties/@fo:margin-* + header-footer-properties",
+      "rule": "convert decimal inch spreadsheet margins to CSS/FO physical page-layout margins",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "headerFooter/oddHeader (&L/&C/&R encoded strings)",
+      "odf": "style:header/{style:region-left, style:region-center, style:region-right}",
+      "rule": "split &L/&C/&R sections and dynamic field tokens (&A, &P, &N) into explicit ODF XML region children and text field elements",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "rowBreaks/brk/@id (break AFTER 1-based row index)",
+      "odf": "style:table-row-properties/@fo:break-before='page' on row id + 1",
+      "rule": "shift manual page break coordinates by +1 when converting break-after indices to break-before row styles",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    }
+  ]
+}

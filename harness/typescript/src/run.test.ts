@@ -139,6 +139,11 @@ test("referenceOracle handles key edge cases across suites", () => {
     }),
     { author: "Ada" }
   );
+  assert.deepEqual(referenceOracle.evaluate("spreadsheet-page-setup", { headerRaw: "CenterOnly" }), {
+    left: "",
+    center: "CenterOnly",
+    right: "",
+  });
 });
 
 test("runAllSuites passes all conformance suites", () => {
@@ -409,5 +414,32 @@ test("deterministic PRNG property sweeps preserve formal invariants", () => {
     ).slides;
     assert.ok(rangeSlides.length <= totalSlides);
     for (const n of rangeSlides) assert.ok(n >= 1 && n <= totalSlides);
+
+    const brRow = 1 + (r % 200);
+    const odfBr = (
+      referenceOracle.evaluate("spreadsheet-page-setup", { ooxmlBreakAfter: brRow }) as { odfBreakBefore: number }
+    ).odfBreakBefore;
+    assert.equal(odfBr, brRow + 1);
+    assert.deepEqual(referenceOracle.evaluate("spreadsheet-page-setup", { odfBreakBefore: odfBr }), {
+      ooxmlBreakAfter: brRow,
+    });
+    const po = (r & 1) === 0 ? "downThenOver" : "overThenDown";
+    const odfPo = (
+      referenceOracle.evaluate("spreadsheet-page-setup", { ooxmlPageOrder: po }) as { odfPageOrder: string }
+    ).odfPageOrder;
+    assert.deepEqual(referenceOracle.evaluate("spreadsheet-page-setup", { odfPageOrder: odfPo }), {
+      ooxmlPageOrder: po,
+    });
+    assert.deepEqual(
+      referenceOracle.evaluate("spreadsheet-page-setup", {
+        useFirstPageNumber: false,
+        firstPageNumber: 1 + (r % 99),
+      }),
+      { firstPage: null }
+    );
+    assert.deepEqual(
+      referenceOracle.evaluate("spreadsheet-page-setup", { headerRaw: `&LL${r}&CC${r}&RR${r}` }),
+      { left: `L${r}`, center: `C${r}`, right: `R${r}` }
+    );
   }
 });
