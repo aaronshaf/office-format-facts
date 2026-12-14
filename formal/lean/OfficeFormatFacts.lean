@@ -27,4 +27,5 @@ import OfficeFormatFacts.ThemeColors
 import OfficeFormatFacts.MarkupCompat
 import OfficeFormatFacts.SpreadsheetTablesFilters
 import OfficeFormatFacts.FormulaSemantics
+import OfficeFormatFacts.PresentationTransitions
 import OfficeFormatFacts.FactsGenerated

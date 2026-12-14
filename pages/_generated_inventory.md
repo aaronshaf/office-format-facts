@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: 058cc30b6250
+facts-digest: be24ceabf928
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 55 |
-| Unique facts | 410 |
-| Mappings | 27 |
-| Pages | 56 |
-| Conformance suites | 28 |
-| Conformance cases | 220 |
-| Alloy models | 11 |
-| Corpus fixtures (paired) | 76 |
-| Corpus fixtures (Alloy) | 11 |
-| Word-pending facts | 25 |
+| Fact sets | 57 |
+| Unique facts | 423 |
+| Mappings | 28 |
+| Pages | 58 |
+| Conformance suites | 29 |
+| Conformance cases | 230 |
+| Alloy models | 12 |
+| Corpus fixtures (paired) | 78 |
+| Corpus fixtures (Alloy) | 12 |
+| Word-pending facts | 26 |
 
 ## Fact sets
 
@@ -41,6 +41,7 @@ facts-digest: 058cc30b6250
 | odf-page-layout | 8 | 7 | 0 | 1 | 0 |
 | odf-paragraph-layout | 8 | 7 | 0 | 1 | 0 |
 | odf-presentation-slides | 7 | 6 | 0 | 1 | 0 |
+| odf-presentation-transitions | 6 | 5 | 0 | 1 | 0 |
 | odf-revisions-comments | 7 | 6 | 0 | 1 | 0 |
 | odf-security-encryption | 4 | 3 | 0 | 1 | 0 |
 | odf-settings-metadata | 6 | 4 | 1 | 1 | 0 |
@@ -55,6 +56,7 @@ facts-digest: 058cc30b6250
 | opc-packaging | 7 | 7 | 0 | 0 | 0 |
 | opc-security-encryption | 5 | 4 | 0 | 1 | 1 |
 | pml-slides-placeholders | 9 | 8 | 0 | 1 | 0 |
+| pml-transitions-timing | 7 | 6 | 0 | 1 | 1 |
 | sml-formats-formulas | 6 | 5 | 0 | 1 | 1 |
 | sml-formulas-errors-arrays | 7 | 6 | 0 | 1 | 1 |
 | sml-tables-filters-print | 7 | 6 | 0 | 1 | 1 |

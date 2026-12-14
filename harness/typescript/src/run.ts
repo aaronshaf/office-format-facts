@@ -34,6 +34,7 @@ export const SUITE_FILES = [
   "markup-compat.json",
   "spreadsheet-tables-filters.json",
   "formula-semantics.json",
+  "presentation-transitions.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -848,6 +849,52 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("date1904" in input && "serial" in input) {
         const serial = Number(input.serial);
         return { offsetDays: input.date1904 ? serial + 1462 : serial };
+      }
+      break;
+    }
+    case "presentation-transitions": {
+      if ("speed" in input) {
+        const spd = String(input.speed);
+        return { ms: spd === "fast" ? 500 : spd === "slow" ? 1000 : 750 };
+      }
+      if ("cx" in input && "cy" in input) {
+        const cx = Number(input.cx);
+        const cy = Number(input.cy);
+        const aspect =
+          cx === 0 || cy === 0
+            ? "custom"
+            : cx * 9 === cy * 16
+              ? "16:9"
+              : cx * 3 === cy * 4
+                ? "4:3"
+                : "custom";
+        return { aspect };
+      }
+      if ("clicks" in input && "steps" in input) {
+        let rem = Number(input.clicks);
+        const steps = (input.steps as string[]) ?? [];
+        let revealed = 0;
+        for (const st of steps) {
+          if (st === "onClick") {
+            if (rem === 0) break;
+            rem -= 1;
+          }
+          revealed += 1;
+        }
+        return { revealed };
+      }
+      if ("slideCount" in input && "currentIdx" in input && "action" in input) {
+        const cnt = Number(input.slideCount);
+        const cur = Number(input.currentIdx);
+        const act = String(input.action);
+        let targetIdx: number | null = null;
+        if (cnt > 0) {
+          if (act === "first") targetIdx = 0;
+          else if (act === "last") targetIdx = cnt - 1;
+          else if (act === "next" && cur + 1 < cnt) targetIdx = cur + 1;
+          else if (act === "prev" && cur > 0 && cur - 1 < cnt) targetIdx = cur - 1;
+        }
+        return { targetIdx };
       }
       break;
     }

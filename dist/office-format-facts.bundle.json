@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "090e5f4e1b43800f6679656ffbe04f492ad96636ffe938ac3654bcfdc961a28f",
+  "sources_sha256": "b8f825945d5b65a0a87687bc63e83a52f819b2dac230068d24710aacfebd8ef7",
   "counts": {
-    "fact_sets": 55,
-    "facts": 410,
-    "mappings": 27,
-    "conformance_suites": 28,
-    "conformance_cases": 220
+    "fact_sets": 57,
+    "facts": 423,
+    "mappings": 28,
+    "conformance_suites": 29,
+    "conformance_cases": 230
   },
   "facts": {
     "dml-charts": {
@@ -2650,6 +2650,125 @@
         }
       ]
     },
+    "odf-presentation-transitions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-presentation-transitions",
+      "facts": [
+        {
+          "id": "odf.pres.pageDimensions",
+          "kind": "attributes",
+          "subject": [
+            "style:page-layout-properties/@fo:page-width",
+            "@fo:page-height"
+          ],
+          "value": "Presentation master layouts express slide aspect dimensions via fo:page-width and fo:page-height lengths (e.g. 33.866667cm by 19.05cm matching 16:9 widescreen).",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §17.2 style:page-layout-properties"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p05-transitions-size-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.pres.transitionAttrs",
+          "kind": "attributes",
+          "subject": [
+            "style:drawing-page-properties/@smil:type",
+            "@presentation:transition-speed",
+            "@presentation:duration"
+          ],
+          "value": "Drawing-page automatic styles carry smil:type (such as fade), presentation:transition-speed (slow, medium, fast), and optional ISO presentation:duration.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §17.22 style:drawing-page-properties, §20.228 transition-speed"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p05-transitions-size-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.pres.smilAnim",
+          "kind": "content-model",
+          "subject": [
+            "anim:par",
+            "anim:seq",
+            "anim:animate"
+          ],
+          "value": "ODF slide animations sit inside draw:page using SMIL containers anim:par and anim:seq to orchestrate target shapes and property animations.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §15 Animations"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.pres.clickGroups",
+          "kind": "attributes",
+          "subject": [
+            "presentation:node-type",
+            "on-click",
+            "with-previous",
+            "after-previous"
+          ],
+          "value": "Timing nodes declare presentation:node-type values on-click, with-previous, or after-previous to separate user clicks from chained steps.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §20.225 presentation:node-type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.pres.eventJump",
+          "kind": "element-type",
+          "subject": [
+            "presentation:event-listener",
+            "xlink:href"
+          ],
+          "value": "Interactive slide navigation uses draw:a links or presentation:event-listener actions targeting page fragment anchors.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §10.9.3 presentation:event-listener"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p05-transitions-size-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.presTransitions.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "convert fo:page-width and fo:page-height into EMUs consistently for aspect classification",
+            "read drawing-page automatic styles on each draw:page to obtain smil:type transition names",
+            "partition anim:par children cleanly at presentation:node-type='on-click' boundaries"
+          ],
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §15, §17, §20"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "odf-revisions-comments": {
       "$schema": "./facts.schema.json",
       "fact_set": "odf-revisions-comments",
@@ -4565,6 +4684,161 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §19.2, §19.3, §21.1"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "pml-transitions-timing": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pml-transitions-timing",
+      "facts": [
+        {
+          "id": "pml.slideSize.presets",
+          "kind": "unit",
+          "subject": [
+            "p:sldSz/@cx",
+            "p:sldSz/@cy",
+            "p:sldSz/@type"
+          ],
+          "value": {
+            "widescreen_16_9_cx_emu": 12192000,
+            "standard_4_3_cx_emu": 9144000,
+            "standard_cy_emu": 6858000
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.2.1.34 p:sldSz"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p05-transitions-size-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.transition.basic",
+          "kind": "content-model",
+          "subject": [
+            "p:transition",
+            "p:transition/@spd",
+            "p:fade"
+          ],
+          "value": "Slide entry effects sit inside p:sld/p:transition naming a single child transition element such as p:fade along with optional speed preset fast, med, or slow.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.5.1 transition"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p05-transitions-size-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.timing.smilTree",
+          "kind": "content-model",
+          "subject": [
+            "p:timing",
+            "p:tnLst",
+            "p:par",
+            "p:cTn"
+          ],
+          "value": "Slide animation timelines nest p:par, p:seq, and property set behaviors beneath p:timing/p:tnLst/p:par/p:cTn with integer node ids and timing conditions.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.5.2 cTn, §19.5.53 par, §19.5.87 timing"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.timing.clickGroups",
+          "kind": "attributes",
+          "subject": [
+            "p:cTn/@nodeType",
+            "clickEffect",
+            "withEffect",
+            "afterEffect"
+          ],
+          "value": "Sequential build steps advance on user clicks whenever a timing node marks an interactive click trigger, whereas withEffect and afterEffect steps follow the preceding trigger automatically.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.7.46 ST_TLTimeNodeType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.hlinkClick.slideJump",
+          "kind": "mapping",
+          "subject": [
+            "a:hlinkClick",
+            "ppaction://hlinksldjump",
+            "r:id"
+          ],
+          "value": "Internal slide-jump actions combine a:hlinkClick/@action='ppaction://hlinksldjump' with an explicit slide relationship id in slideN.xml.rels that must resolve to an existing presentation slide part.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.2.2.23 a:hlinkClick"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p05-transitions-size-links"
+            },
+            {
+              "spec": "corpus",
+              "ref": "alloy-dangling-slide-jump.pptx"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.transition.advTm",
+          "kind": "attributes",
+          "subject": [
+            "p:transition/@advTm",
+            "p:transition/@advClick"
+          ],
+          "value": "advTm declares automatic slide advance latency in milliseconds while advClick toggles whether pointer advance remains active.",
+          "needs": "confirm interaction between p:transition/@advTm and manual click override in Microsoft PowerPoint",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.5.1 CT_SlideTransition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.transitionsTiming.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "apply p:sldSz dimensions uniformly across all slides in the presentation deck",
+            "extract child transition kind and speed from p:transition when rendering deck progression",
+            "bound slide jump actions cleanly within [0, slideCount) and reject dangling slide rels",
+            "advance click groups step-by-step without revealing future on-click elements prematurely"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.2, §19.5, §20.1"
             }
           ],
           "confidence": "inferred"
@@ -9388,6 +9662,48 @@
         }
       ]
     },
+    "presentation-transitions": {
+      "mapping": "presentation-transitions",
+      "direction": "both",
+      "rows": [
+        {
+          "ooxml": "p:presentation/p:sldSz[@cx, @cy]",
+          "odf": "style:page-layout-properties[@fo:page-width, @fo:page-height]",
+          "rule": "convert canvas EMUs and ODF physical lengths consistently for 4:3 and 16:9 slide geometry",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "p:sld/p:transition[@spd, p:fade]",
+          "odf": "style:drawing-page-properties[@smil:type, @presentation:transition-speed, @presentation:duration]",
+          "rule": "map named entry transitions and speed categories (fast/med/slow)",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "p:timing/p:tnLst/(p:par, p:seq)",
+          "odf": "draw:page/(anim:par, anim:seq, anim:animate)",
+          "rule": "translate hierarchical SMIL parallel and sequential timing containers cleanly",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "Complex OOXML trigger condition trees and iterative repeats may simplify across ODF SMIL attributes"
+        },
+        {
+          "ooxml": "p:cTn/@nodeType (clickEffect / withEffect / afterEffect)",
+          "odf": "presentation:node-type (on-click / with-previous / after-previous)",
+          "rule": "pair interactive click boundaries and automatic sibling effect continuation",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        },
+        {
+          "ooxml": "a:hlinkClick[@action='ppaction://hlinksldjump', @r:id]",
+          "odf": "draw:a[@xlink:href='#page2'] / presentation:event-listener",
+          "rule": "resolve internal slide jump action targets within deck slide bounds",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        }
+      ]
+    },
     "revisions-comments": {
       "mapping": "revisions-comments",
       "direction": "both",
@@ -11317,6 +11633,120 @@
           },
           "expected": {
             "odfClass": "outline"
+          }
+        }
+      ]
+    },
+    "presentation-transitions": {
+      "suite": "presentation-transitions",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "speed-fast",
+          "input": {
+            "speed": "fast"
+          },
+          "expected": {
+            "ms": 500
+          }
+        },
+        {
+          "id": "speed-default-med",
+          "input": {
+            "speed": "med"
+          },
+          "expected": {
+            "ms": 750
+          }
+        },
+        {
+          "id": "speed-slow",
+          "input": {
+            "speed": "slow"
+          },
+          "expected": {
+            "ms": 1000
+          }
+        },
+        {
+          "id": "aspect-16-9",
+          "input": {
+            "cx": 12192000,
+            "cy": 6858000
+          },
+          "expected": {
+            "aspect": "16:9"
+          }
+        },
+        {
+          "id": "aspect-4-3",
+          "input": {
+            "cx": 9144000,
+            "cy": 6858000
+          },
+          "expected": {
+            "aspect": "4:3"
+          }
+        },
+        {
+          "id": "aspect-custom",
+          "input": {
+            "cx": 10000000,
+            "cy": 5000000
+          },
+          "expected": {
+            "aspect": "custom"
+          }
+        },
+        {
+          "id": "clicks-zero-with-prev",
+          "input": {
+            "clicks": 0,
+            "steps": [
+              "withPrev",
+              "onClick",
+              "afterPrev"
+            ]
+          },
+          "expected": {
+            "revealed": 1
+          }
+        },
+        {
+          "id": "clicks-one-reveals-group",
+          "input": {
+            "clicks": 1,
+            "steps": [
+              "withPrev",
+              "onClick",
+              "afterPrev",
+              "onClick"
+            ]
+          },
+          "expected": {
+            "revealed": 3
+          }
+        },
+        {
+          "id": "jump-next-valid",
+          "input": {
+            "slideCount": 5,
+            "currentIdx": 2,
+            "action": "next"
+          },
+          "expected": {
+            "targetIdx": 3
+          }
+        },
+        {
+          "id": "jump-prev-at-start",
+          "input": {
+            "slideCount": 5,
+            "currentIdx": 0,
+            "action": "prev"
+          },
+          "expected": {
+            "targetIdx": null
           }
         }
       ]

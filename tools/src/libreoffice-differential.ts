@@ -410,6 +410,7 @@ function verifyPresentationPair(
     assertEq(ps.notes, os.notes, `${stem} slide ${idx} notes`);
     assertEq(ps.groupCount, os.groupCount, `${stem} slide ${idx} groupCount`);
     assertEq(ps.tables, os.tables, `${stem} slide ${idx} tables`);
+    assertEq(ps.transition, os.transition, `${stem} slide ${idx} transition`);
     assertEq(
       ps.shapes.map((s) => [s.placeholder, s.fillType, s.textLines]),
       os.shapes.map((s) => [s.placeholder, s.fillType, s.textLines]),
@@ -446,6 +447,13 @@ function verifyPresentationPair(
       ],
       stem
     );
+  } else if (stem === "p05-transitions-size-links") {
+    assertEq(pptxSlides.length, 2, stem);
+    assertEq([pptxSlides[0].widthEmu, pptxSlides[0].heightEmu], [12192000, 6858000], stem);
+    assertEq(pptxSlides[0].transition, "fade", stem);
+    assertEq(pptxSlides[1].transition, "", stem);
+    assertEq(pptxSlides[0].shapes.map((s) => s.textLines), [["Overview"]], stem);
+    assertEq(pptxSlides[1].shapes.map((s) => s.textLines), [["Details"]], stem);
   } else {
     throw new Error(`unexpected presentation fixture ${stem}`);
   }
