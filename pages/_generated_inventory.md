@@ -1,17 +1,17 @@
 # Generated inventory (do not edit)
 
-facts-digest: 89359adfdccd
+facts-digest: 21c4d07315b4
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 73 |
-| Unique facts | 909 |
+| Unique facts | 922 |
 | Mappings | 36 |
 | Pages | 74 |
 | Conformance suites | 37 |
-| Conformance cases | 391 |
+| Conformance cases | 397 |
 | Alloy models | 25 |
 | Corpus fixtures (paired) | 96 |
 | Corpus fixtures (Alloy) | 25 |
@@ -34,7 +34,7 @@ facts-digest: 89359adfdccd
 | odf-draw-connectors-lines | 12 | 11 | 0 | 1 | 0 |
 | odf-draw-shapes-tables | 11 | 10 | 0 | 1 | 1 |
 | odf-fields-basic | 12 | 10 | 0 | 2 | 0 |
-| odf-fonts-scripts | 12 | 11 | 0 | 1 | 0 |
+| odf-fonts-scripts | 16 | 14 | 1 | 1 | 0 |
 | odf-foreign-fallback | 13 | 10 | 2 | 1 | 0 |
 | odf-forms-controls | 12 | 11 | 0 | 1 | 0 |
 | odf-frames-images | 12 | 11 | 0 | 1 | 0 |
@@ -65,11 +65,11 @@ facts-digest: 89359adfdccd
 | opc-packaging | 15 | 15 | 0 | 0 | 0 |
 | opc-security-encryption | 12 | 11 | 0 | 1 | 1 |
 | pml-comments-shows | 12 | 11 | 0 | 1 | 1 |
-| pml-layout-text-hf | 13 | 12 | 0 | 1 | 1 |
+| pml-layout-text-hf | 15 | 14 | 0 | 1 | 1 |
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |
 | pml-transitions-timing | 13 | 12 | 0 | 1 | 1 |
 | sml-comments-validation | 12 | 11 | 0 | 1 | 1 |
-| sml-formats-formulas | 13 | 12 | 0 | 1 | 2 |
+| sml-formats-formulas | 15 | 14 | 0 | 1 | 2 |
 | sml-formulas-errors-arrays | 13 | 12 | 0 | 1 | 1 |
 | sml-page-setup-breaks | 13 | 12 | 0 | 1 | 1 |
 | sml-pivottables | 13 | 12 | 0 | 1 | 1 |
@@ -82,7 +82,7 @@ facts-digest: 89359adfdccd
 | wml-decorations-borders | 14 | 13 | 0 | 1 | 0 |
 | wml-drawings-images | 12 | 11 | 0 | 1 | 1 |
 | wml-fields-basic | 13 | 11 | 0 | 2 | 1 |
-| wml-fonts-scripts | 13 | 10 | 0 | 3 | 1 |
+| wml-fonts-scripts | 18 | 15 | 0 | 3 | 1 |
 | wml-forms-controls | 12 | 11 | 0 | 1 | 1 |
 | wml-links-notes | 12 | 11 | 0 | 1 | 1 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |

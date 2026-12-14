@@ -59,4 +59,49 @@ def odfScriptAttrSuffix : String → String
 
 theorem odf_cs_suffix : odfScriptAttrSuffix "cs" = "-complex" := rfl
 
+/-- Resolve DrawingML `a:latin`/`a:ea`/`a:cs/@typeface` theme tokens (`+mj-*`/`+mn-*`). -/
+def resolveDmlThemeToken (typeface majorLt minorLt majorEa minorEa majorCs minorCs : String) : String :=
+  match typeface with
+  | "+mj-lt" => majorLt
+  | "+mn-lt" => minorLt
+  | "+mj-ea" => majorEa
+  | "+mn-ea" => minorEa
+  | "+mj-cs" => majorCs
+  | "+mn-cs" => minorCs
+  | lit      => lit
+
+theorem dmlTheme_mj_lt (a b c d e f : String) :
+    resolveDmlThemeToken "+mj-lt" a b c d e f = a := rfl
+
+theorem dmlTheme_literal (a b c d e f : String) :
+    resolveDmlThemeToken "Georgia" a b c d e f = "Georgia" := rfl
+
+/-- `w:rFonts` per-slot cascade merge: a closer literal clears an inherited theme binding
+    unless the closer element also supplies a theme binding. -/
+def mergeWmlFontSlot
+    (childTheme? childLit? parentTheme? parentLit? : Option String) : Option String × Option String :=
+  match childTheme?, childLit? with
+  | some ct, _       => (some ct, childLit? <|> parentLit?)
+  | none,    some cl => (none, some cl)
+  | none,    none    => (parentTheme?, parentLit?)
+
+theorem literal_clears_inherited_theme (cl pt pl : String) :
+    mergeWmlFontSlot none (some cl) (some pt) (some pl) = (none, some cl) := rfl
+
+/-- ODTTF GUID XOR header byte-index mapping: bytes 0..15 and 16..31 XOR with reversed 16-byte GUID;
+    bytes >= 32 are unmodified (`none`). -/
+def odttfXorKeyIndex (bytePos : Nat) : Option Nat :=
+  if bytePos < 32 then some (15 - (bytePos % 16)) else none
+
+theorem odttf_byte0_uses_key15 : odttfXorKeyIndex 0 = some 15 := rfl
+theorem odttf_byte16_uses_key15 : odttfXorKeyIndex 16 = some 15 := rfl
+theorem odttf_byte32_unmodified : odttfXorKeyIndex 32 = none := rfl
+
+/-- OOXML `w:kern`: pairwise kerning activates when threshold > 0 and font size >= threshold (half-points). -/
+def kerningEnabled (fontHalfPts kernMinHalfPts : Nat) : Bool :=
+  kernMinHalfPts > 0 && fontHalfPts ≥ kernMinHalfPts
+
+theorem kern_zero_disabled (sz : Nat) : kerningEnabled sz 0 = false := by
+  simp [kerningEnabled]
+
 end OfficeFormatFacts.FontsScripts

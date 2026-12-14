@@ -432,6 +432,12 @@ def fontsScriptsCases : String :=
   let hintAmbig := resolveHintScriptSlot true "eastAsia" "ascii"
   let hintFixed := resolveHintScriptSlot false "eastAsia" "ascii"
   let csSuffix := odfScriptAttrSuffix "cs"
+  let dmlMjLt := resolveDmlThemeToken "+mj-lt" "Calibri Light" "Calibri" "Yu Gothic" "Yu Mincho" "Arial" "Times New Roman"
+  let dmlLit := resolveDmlThemeToken "Georgia" "Calibri Light" "Calibri" "Yu Gothic" "Yu Mincho" "Arial" "Times New Roman"
+  let (mTheme, mLit) := mergeWmlFontSlot none (some "Arial") (some "minorHAnsi") (some "Calibri")
+  let odttf0 := odttfXorKeyIndex 0
+  let odttf32 := odttfXorKeyIndex 32
+  let kernOn := kerningEnabled 24 24
   "    {\"id\":\"script-ascii-a\",\"input\":{\"codePoint\":65},\"expected\":{\"slot\":" ++ jsonStr sa ++ "}},\n" ++
   "    {\"id\":\"script-hansi-eacute\",\"input\":{\"codePoint\":233},\"expected\":{\"slot\":" ++ jsonStr sh ++ "}},\n" ++
   "    {\"id\":\"script-eastasia-cjk\",\"input\":{\"codePoint\":20013},\"expected\":{\"slot\":" ++ jsonStr se ++ "}},\n" ++
@@ -442,7 +448,13 @@ def fontsScriptsCases : String :=
   "    {\"id\":\"font-pitch-fixed-valid\",\"input\":{\"fontPitch\":\"fixed\"},\"expected\":{\"valid\":" ++ jsonBool pitchFixed ++ "}},\n" ++
   "    {\"id\":\"hint-overrides-ambiguous\",\"input\":{\"isAmbiguous\":true,\"hintSlot\":\"eastAsia\",\"baseSlot\":\"ascii\"},\"expected\":{\"slot\":" ++ jsonStr hintAmbig ++ "}},\n" ++
   "    {\"id\":\"hint-ignored-non-ambiguous\",\"input\":{\"isAmbiguous\":false,\"hintSlot\":\"eastAsia\",\"baseSlot\":\"ascii\"},\"expected\":{\"slot\":" ++ jsonStr hintFixed ++ "}},\n" ++
-  "    {\"id\":\"odf-script-suffix-cs\",\"input\":{\"scriptSlot\":\"cs\"},\"expected\":{\"suffix\":" ++ jsonStr csSuffix ++ "}}\n"
+  "    {\"id\":\"odf-script-suffix-cs\",\"input\":{\"scriptSlot\":\"cs\"},\"expected\":{\"suffix\":" ++ jsonStr csSuffix ++ "}},\n" ++
+  "    {\"id\":\"dml-theme-token-mj-lt\",\"input\":{\"dmlTypeface\":\"+mj-lt\",\"majorLt\":\"Calibri Light\",\"minorLt\":\"Calibri\",\"majorEa\":\"Yu Gothic\",\"minorEa\":\"Yu Mincho\",\"majorCs\":\"Arial\",\"minorCs\":\"Times New Roman\"},\"expected\":{\"typeface\":" ++ jsonStr dmlMjLt ++ "}},\n" ++
+  "    {\"id\":\"dml-theme-token-literal\",\"input\":{\"dmlTypeface\":\"Georgia\",\"majorLt\":\"Calibri Light\",\"minorLt\":\"Calibri\",\"majorEa\":\"Yu Gothic\",\"minorEa\":\"Yu Mincho\",\"majorCs\":\"Arial\",\"minorCs\":\"Times New Roman\"},\"expected\":{\"typeface\":" ++ jsonStr dmlLit ++ "}},\n" ++
+  "    {\"id\":\"wml-rfonts-literal-clears-theme\",\"input\":{\"childTheme\":null,\"childLit\":\"Arial\",\"parentTheme\":\"minorHAnsi\",\"parentLit\":\"Calibri\"},\"expected\":{\"theme\":" ++ jsonOptStr mTheme ++ ",\"literal\":" ++ jsonOptStr mLit ++ "}},\n" ++
+  "    {\"id\":\"odttf-xor-key-byte-0\",\"input\":{\"odttfBytePos\":0},\"expected\":{\"keyIndex\":" ++ jsonOptNat odttf0 ++ "}},\n" ++
+  "    {\"id\":\"odttf-xor-key-byte-32-none\",\"input\":{\"odttfBytePos\":32},\"expected\":{\"keyIndex\":" ++ jsonOptNat odttf32 ++ "}},\n" ++
+  "    {\"id\":\"wml-kern-threshold-met\",\"input\":{\"fontHalfPts\":24,\"kernMinHalfPts\":24},\"expected\":{\"enabled\":" ++ jsonBool kernOn ++ "}}\n"
 
 def columnsBidiSdtCases : String :=
   let c2 := equalColumnWidthTwips 9360 2 720

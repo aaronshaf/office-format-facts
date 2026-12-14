@@ -180,6 +180,26 @@
       "confidence": "spec-stated"
     },
     {
+      "id": "sml.styles.fontsTable",
+      "kind": "content-model",
+      "subject": ["styleSheet/fonts/font", "cellXfs/xf/@fontId"],
+      "value": {
+        "children": ["name", "sz", "b", "i", "u", "strike", "color", "family", "charset", "scheme", "vertAlign", "condense", "extend", "outline", "shadow"],
+        "scheme_values": ["major", "minor", "none"],
+        "normal_font_mdw": "fontId=0 defines the workbook Normal font whose maximum digit width (0..9) scales worksheet col/@width character units"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.8.22 font, §18.8.23 fonts, §18.8.35 scheme" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.richText.rFont",
+      "kind": "attributes",
+      "subject": ["si/r/rPr/rFont", "is/r/rPr/rFont"],
+      "value": "rich-text runs inside sharedStrings.xml (si/r/rPr) and inline strings (is/r/rPr) name their typeface via child rFont/@val instead of the name/@val element used inside styles.xml fonts/font",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.4.5 rFont, §18.4.7 rPr, §18.8.22 font" }],
+      "confidence": "spec-stated"
+    },
+    {
       "id": "sml.formatsFormulas.viewer",
       "kind": "invariant",
       "subject": "viewer checklist",
