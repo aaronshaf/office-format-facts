@@ -1,0 +1,42 @@
+{
+  "mapping": "spreadsheet-validation-comments",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "xl/comments*.xml (authors/author + comment[@ref, @authorId])",
+      "odf": "table:table-cell/office:annotation/(dc:creator, text:p)",
+      "rule": "map per-cell note text and author name between external indexed author list and inline ODF annotation",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "dataValidations/dataValidation[@type, @operator, formula1, formula2]",
+      "odf": "table:content-validation[@table:condition, @table:allow-empty-cell]",
+      "rule": "translate numeric, list, date, and formula rules between OOXML operator bounds and ODF condition expressions",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "OOXML inline list quotes and custom formulas differ syntactically from OpenFormula condition expressions"
+    },
+    {
+      "ooxml": "sheetProtection/@sheet + xf/protection/@locked",
+      "odf": "table:table/@table:protected + style:cell-protect",
+      "rule": "pair worksheet lock toggle with cell lock/formula-hidden flags (note ODF defaults unlocked unless styled vs OOXML locked default)",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "hyperlinks/hyperlink[@ref, @r:id, @location]",
+      "odf": "table:table-cell/text:p/text:a[@xlink:href]",
+      "rule": "resolve external relationship targets and cell coordinates to inline hyperlink targets",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "dataValidation/@errorStyle (stop, warning, information)",
+      "odf": "table:error-message/@table:message-type (stop, warning, information)",
+      "rule": "align validation alert severity categories identically across formats",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    }
+  ]
+}

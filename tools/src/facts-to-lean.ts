@@ -57,6 +57,8 @@ function main(): void {
         unitNums.slide_16_9_cx_emu = Number(f.value.widescreen_16_9_cx_emu);
         unitNums.slide_4_3_cx_emu = Number(f.value.standard_4_3_cx_emu);
         unitNums.slide_std_cy_emu = Number(f.value.standard_cy_emu);
+      } else if (f.id === "sml.validation.types") {
+        unitNums.validation_type_count = Number(f.value.count);
       }
     }
   }
@@ -77,6 +79,7 @@ import OfficeFormatFacts.ThemeColors
 import OfficeFormatFacts.SpreadsheetTablesFilters
 import OfficeFormatFacts.FormulaSemantics
 import OfficeFormatFacts.PresentationTransitions
+import OfficeFormatFacts.SpreadsheetValidation
 
 namespace OfficeFormatFacts.FactsGenerated
 
@@ -90,6 +93,7 @@ open OfficeFormatFacts.ThemeColors
 open OfficeFormatFacts.SpreadsheetTablesFilters
 open OfficeFormatFacts.FormulaSemantics
 open OfficeFormatFacts.PresentationTransitions
+open OfficeFormatFacts.SpreadsheetValidation
 
 def factIds : List String := ${fmtList(factIds)}
 
@@ -127,6 +131,7 @@ theorem fact_canonical_error_count : CANONICAL_ERROR_COUNT = ${unitNums.canonica
 theorem fact_slide_4_3_cx_emu : SLIDE_4_3_CX_EMU = ${unitNums.slide_4_3_cx_emu} := by decide
 theorem fact_slide_16_9_cx_emu : SLIDE_16_9_CX_EMU = ${unitNums.slide_16_9_cx_emu} := by decide
 theorem fact_slide_std_cy_emu : SLIDE_STD_CY_EMU = ${unitNums.slide_std_cy_emu} := by decide
+theorem fact_validation_type_count : VALIDATION_TYPE_COUNT = ${unitNums.validation_type_count} := by decide
 
 end OfficeFormatFacts.FactsGenerated
 `;

@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "b8f825945d5b65a0a87687bc63e83a52f819b2dac230068d24710aacfebd8ef7",
+  "sources_sha256": "6df2834984c1895aa296997ba05f47ad5f3c300303d21996b6796badaae2120f",
   "counts": {
-    "fact_sets": 57,
-    "facts": 423,
-    "mappings": 28,
-    "conformance_suites": 29,
-    "conformance_cases": 230
+    "fact_sets": 59,
+    "facts": 436,
+    "mappings": 29,
+    "conformance_suites": 30,
+    "conformance_cases": 240
   },
   "facts": {
     "dml-charts": {
@@ -3086,6 +3086,128 @@
         }
       ]
     },
+    "odf-spreadsheet-annotations-validation": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-spreadsheet-annotations-validation",
+      "facts": [
+        {
+          "id": "odf.calc.annotation",
+          "kind": "element-type",
+          "subject": [
+            "table:table-cell/office:annotation",
+            "dc:creator",
+            "dc:date",
+            "text:p"
+          ],
+          "value": "Calc cell notes embed office:annotation directly within table:table-cell using Dublin Core author/date metadata and text:p note paragraphs.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §14.1 office:annotation"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s07-comments-validation-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.contentValidations",
+          "kind": "content-model",
+          "subject": [
+            "table:content-validations",
+            "table:content-validation",
+            "@table:content-validation-name"
+          ],
+          "value": "Validation rules declare named conditions under table:content-validations and attach to cells by @table:content-validation-name with @table:allow-empty-cell control.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §9.4.5 content-validations, §9.4.6 content-validation"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s07-comments-validation-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.sheetProtection",
+          "kind": "attributes",
+          "subject": [
+            "table:table/@table:protected",
+            "style:cell-protect"
+          ],
+          "value": "Worksheet locking sets table:protected='true' on table:table while cell-style style:cell-protect uses none, protected, formula-hidden, or hidden-and-protected.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §19.699 table:protected, §20.244 style:cell-protect"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s07-comments-validation-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.cellHyperlink",
+          "kind": "element-type",
+          "subject": [
+            "table:table-cell/text:p/text:a",
+            "@xlink:href"
+          ],
+          "value": "Hyperlinks in spreadsheet cells attach xlink:href inline via text:a anchors inside cell text paragraphs.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §6.1.8 text:a"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s07-comments-validation-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.validationErrorDisplay",
+          "kind": "attributes",
+          "subject": [
+            "table:error-message/@table:message-type",
+            "table:help-message"
+          ],
+          "value": "Validation prompts distinguish stop, warning, and information alert modes on table:error-message alongside optional input tooltip text in table:help-message.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §9.4.7 table:help-message, §9.4.8 table:error-message, §19.671 table:message-type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calcAnnotationsValidation.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "collect office:annotation author and paragraph body separately from cell display value",
+            "require both table:protected='true' and non-none style:cell-protect before locking cell edits",
+            "extract text:a/@xlink:href per cell coordinate so external targets align with OOXML hyperlinks"
+          ],
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §6, §9, §14, §19-20"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "odf-spreadsheet-cells": {
       "$schema": "./facts.schema.json",
       "fact_set": "odf-spreadsheet-cells",
@@ -4839,6 +4961,186 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §19.2, §19.5, §20.1"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "sml-comments-validation": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-comments-validation",
+      "facts": [
+        {
+          "id": "sml.comments.part",
+          "kind": "packaging",
+          "subject": [
+            "xl/comments1.xml",
+            "authors/author",
+            "commentList/comment/@ref/@authorId"
+          ],
+          "value": "Worksheet comments reside in a linked comments part referenced from sheetN.xml.rels; each comment binds to a cell reference and zero-based authorId indexing into the authors list.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.7 Comments"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s07-comments-validation-links"
+            },
+            {
+              "spec": "corpus",
+              "ref": "alloy-bad-comment-author.xlsx"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.validation.types",
+          "kind": "value-space",
+          "subject": [
+            "dataValidations",
+            "dataValidation/@type"
+          ],
+          "value": {
+            "types": [
+              "none",
+              "whole",
+              "decimal",
+              "list",
+              "date",
+              "time",
+              "textLength",
+              "custom"
+            ],
+            "count": 8
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.18.21 ST_DataValidationType"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s07-comments-validation-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.validation.operators",
+          "kind": "value-space",
+          "subject": [
+            "dataValidation/@operator",
+            "formula1",
+            "formula2"
+          ],
+          "value": {
+            "operators": [
+              "between",
+              "notBetween",
+              "equal",
+              "notEqual",
+              "lessThan",
+              "lessThanOrEqual",
+              "greaterThan",
+              "greaterThanOrEqual"
+            ],
+            "two_bound_operators": [
+              "between",
+              "notBetween"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.18.20 ST_DataValidationOperator, §18.3.1.32 dataValidation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.protection.cellLockDefault",
+          "kind": "behavior",
+          "subject": [
+            "sheetProtection/@sheet",
+            "xf/protection/@locked"
+          ],
+          "value": "Cell locking only takes effect when worksheet sheetProtection/@sheet is enabled; omitted xf/protection/@locked defaults to true so styles must opt out explicitly to allow editing.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.85 sheetProtection, §18.8.33 protection"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s07-comments-validation-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.hyperlinks.sheetRels",
+          "kind": "mapping",
+          "subject": [
+            "worksheet/hyperlinks/hyperlink",
+            "@ref",
+            "@r:id",
+            "@location",
+            "@display"
+          ],
+          "value": "Worksheet hyperlinks bind @ref ranges to optional external relationship targets via @r:id and optional internal cell/sheet anchors via @location.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.47 hyperlink"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s07-comments-validation-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.validation.listFormula",
+          "kind": "behavior",
+          "subject": [
+            "dataValidation[@type='list']/formula1",
+            "quoted list vs range"
+          ],
+          "value": "List validations encode inline choices as a single quoted comma-separated literal inside formula1 whereas unquoted values denote formula ranges or defined names.",
+          "needs": "confirm comma vs locale list separator handling in dataValidation formula1 in Microsoft Excel",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.32 dataValidation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.commentsValidation.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "reject or guard comment authorId lookups when index falls outside comments/authors bounds",
+            "treat cells as unlocked whenever sheetProtection/@sheet is false or absent",
+            "resolve hyperlink @r:id targets from worksheet .rels and preserve @location fragments",
+            "strip outer quotes cleanly when splitting inline list dataValidation formula1 choices"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3, §18.7, §18.8"
             }
           ],
           "confidence": "inferred"
@@ -10015,6 +10317,48 @@
         }
       ]
     },
+    "spreadsheet-validation-comments": {
+      "mapping": "spreadsheet-validation-comments",
+      "direction": "both",
+      "rows": [
+        {
+          "ooxml": "xl/comments*.xml (authors/author + comment[@ref, @authorId])",
+          "odf": "table:table-cell/office:annotation/(dc:creator, text:p)",
+          "rule": "map per-cell note text and author name between external indexed author list and inline ODF annotation",
+          "fidelity": "lossless",
+          "viewer_impact": "text"
+        },
+        {
+          "ooxml": "dataValidations/dataValidation[@type, @operator, formula1, formula2]",
+          "odf": "table:content-validation[@table:condition, @table:allow-empty-cell]",
+          "rule": "translate numeric, list, date, and formula rules between OOXML operator bounds and ODF condition expressions",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "OOXML inline list quotes and custom formulas differ syntactically from OpenFormula condition expressions"
+        },
+        {
+          "ooxml": "sheetProtection/@sheet + xf/protection/@locked",
+          "odf": "table:table/@table:protected + style:cell-protect",
+          "rule": "pair worksheet lock toggle with cell lock/formula-hidden flags (note ODF defaults unlocked unless styled vs OOXML locked default)",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        },
+        {
+          "ooxml": "hyperlinks/hyperlink[@ref, @r:id, @location]",
+          "odf": "table:table-cell/text:p/text:a[@xlink:href]",
+          "rule": "resolve external relationship targets and cell coordinates to inline hyperlink targets",
+          "fidelity": "lossless",
+          "viewer_impact": "text"
+        },
+        {
+          "ooxml": "dataValidation/@errorStyle (stop, warning, information)",
+          "odf": "table:error-message/@table:message-type (stop, warning, information)",
+          "rule": "align validation alert severity categories identically across formats",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        }
+      ]
+    },
     "tables-advanced": {
       "$schema": "./mappings.schema.json",
       "mapping": "tables-advanced",
@@ -12429,6 +12773,124 @@
           },
           "expected": {
             "scale": 400
+          }
+        }
+      ]
+    },
+    "spreadsheet-validation": {
+      "suite": "spreadsheet-validation",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "lock-unprotected-sheet",
+          "input": {
+            "sheetProtected": false,
+            "cellLockedAttr": true
+          },
+          "expected": {
+            "locked": false
+          }
+        },
+        {
+          "id": "lock-protected-default-true",
+          "input": {
+            "sheetProtected": true,
+            "cellLockedAttr": null
+          },
+          "expected": {
+            "locked": true
+          }
+        },
+        {
+          "id": "lock-protected-explicit-false",
+          "input": {
+            "sheetProtected": true,
+            "cellLockedAttr": false
+          },
+          "expected": {
+            "locked": false
+          }
+        },
+        {
+          "id": "odf-protect-none",
+          "input": {
+            "sheetProtected": true,
+            "odfProtect": "none"
+          },
+          "expected": {
+            "locked": false
+          }
+        },
+        {
+          "id": "odf-protect-formula-hidden",
+          "input": {
+            "sheetProtected": true,
+            "odfProtect": "formula-hidden"
+          },
+          "expected": {
+            "locked": true
+          }
+        },
+        {
+          "id": "range-between-inclusive",
+          "input": {
+            "op": "between",
+            "val": 10,
+            "lo": 10,
+            "hi": 20
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "range-not-between-outside",
+          "input": {
+            "op": "notBetween",
+            "val": 25,
+            "lo": 10,
+            "hi": 20
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "author-in-bounds",
+          "input": {
+            "authors": [
+              "Alice",
+              "Bob"
+            ],
+            "authorId": 1
+          },
+          "expected": {
+            "author": "Bob"
+          }
+        },
+        {
+          "id": "author-out-of-bounds",
+          "input": {
+            "authors": [
+              "Alice"
+            ],
+            "authorId": 2
+          },
+          "expected": {
+            "author": null
+          }
+        },
+        {
+          "id": "list-items-quoted",
+          "input": {
+            "listRaw": "\"Open, Closed, Hold\""
+          },
+          "expected": {
+            "items": [
+              "Open",
+              "Closed",
+              "Hold"
+            ]
           }
         }
       ]

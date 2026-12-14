@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: be24ceabf928
+facts-digest: 1b209a43ee46
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 57 |
-| Unique facts | 423 |
-| Mappings | 28 |
-| Pages | 58 |
-| Conformance suites | 29 |
-| Conformance cases | 230 |
-| Alloy models | 12 |
-| Corpus fixtures (paired) | 78 |
-| Corpus fixtures (Alloy) | 12 |
-| Word-pending facts | 26 |
+| Fact sets | 59 |
+| Unique facts | 436 |
+| Mappings | 29 |
+| Pages | 60 |
+| Conformance suites | 30 |
+| Conformance cases | 240 |
+| Alloy models | 13 |
+| Corpus fixtures (paired) | 80 |
+| Corpus fixtures (Alloy) | 13 |
+| Word-pending facts | 27 |
 
 ## Fact sets
 
@@ -45,6 +45,7 @@ facts-digest: be24ceabf928
 | odf-revisions-comments | 7 | 6 | 0 | 1 | 0 |
 | odf-security-encryption | 4 | 3 | 0 | 1 | 0 |
 | odf-settings-metadata | 6 | 4 | 1 | 1 | 0 |
+| odf-spreadsheet-annotations-validation | 6 | 5 | 0 | 1 | 0 |
 | odf-spreadsheet-cells | 8 | 7 | 0 | 1 | 0 |
 | odf-spreadsheet-formats | 6 | 4 | 1 | 1 | 0 |
 | odf-spreadsheet-tables-filters | 6 | 5 | 0 | 1 | 0 |
@@ -57,6 +58,7 @@ facts-digest: be24ceabf928
 | opc-security-encryption | 5 | 4 | 0 | 1 | 1 |
 | pml-slides-placeholders | 9 | 8 | 0 | 1 | 0 |
 | pml-transitions-timing | 7 | 6 | 0 | 1 | 1 |
+| sml-comments-validation | 7 | 6 | 0 | 1 | 1 |
 | sml-formats-formulas | 6 | 5 | 0 | 1 | 1 |
 | sml-formulas-errors-arrays | 7 | 6 | 0 | 1 | 1 |
 | sml-tables-filters-print | 7 | 6 | 0 | 1 | 1 |

@@ -35,6 +35,7 @@ export const SUITE_FILES = [
   "spreadsheet-tables-filters.json",
   "formula-semantics.json",
   "presentation-transitions.json",
+  "spreadsheet-validation.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -895,6 +896,48 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           else if (act === "prev" && cur > 0 && cur - 1 < cnt) targetIdx = cur - 1;
         }
         return { targetIdx };
+      }
+      break;
+    }
+    case "spreadsheet-validation": {
+      if ("sheetProtected" in input) {
+        const sp = Boolean(input.sheetProtected);
+        if ("odfProtect" in input) {
+          const tok = String(input.odfProtect);
+          return {
+            locked: sp && (tok === "protected" || tok === "formula-hidden" || tok === "hidden-and-protected"),
+          };
+        }
+        const cellLocked = typeof input.cellLockedAttr === "boolean" ? input.cellLockedAttr : true;
+        return { locked: sp && cellLocked };
+      }
+      if ("op" in input) {
+        const op = String(input.op);
+        const val = Number(input.val);
+        const lo = Number(input.lo);
+        const hi = Number(input.hi);
+        const ops: Record<string, boolean> = {
+          between: lo <= val && val <= hi,
+          notBetween: !(lo <= val && val <= hi),
+          equal: val === lo,
+          notEqual: val !== lo,
+          lessThan: val < lo,
+          lessThanOrEqual: val <= lo,
+          greaterThan: val > lo,
+          greaterThanOrEqual: val >= lo,
+        };
+        return { valid: ops[op] ?? false };
+      }
+      if ("authors" in input && "authorId" in input) {
+        const authors = (input.authors as string[]) ?? [];
+        const aid = Number(input.authorId);
+        return { author: aid >= 0 && aid < authors.length ? authors[aid] : null };
+      }
+      if ("listRaw" in input) {
+        let s = String(input.listRaw);
+        if (s.startsWith('"')) s = s.slice(1);
+        if (s.endsWith('"')) s = s.slice(0, -1);
+        return { items: s.split(",").map((x) => x.trim()) };
       }
       break;
     }

@@ -105,6 +105,7 @@ Proved in `formal/lean/`:
 - Built-in vs custom number formats, 4-section format selectors, shared formula A1 coordinate round-trips, defined name scope visibility, and freeze split bounds (`SpreadsheetFormats.lean`)
 - Spreadsheet structured table row slicing, filtered/collapsed row visibility, `stopIfTrue` CF rule chains, and clamped print scale (`SpreadsheetTablesFilters.lean`)
 - Formula error literal membership, left-to-right error precedence, matrix array counts, worksheet quoting, and 1904/1900 epoch alignment (`FormulaSemantics.lean`)
+- Data validation type counts, list formula token parsing, inclusive/exclusive numeric range complementation, cell lock/protection defaults, and bounded comment author lookup (`SpreadsheetValidation.lean`)
 - Presentation transition speed bounds, 4:3/16:9 aspect classification, click-group reveals, and slide-jump target bounds (`PresentationTransitions.lean`)
 - DrawingML hundredth-point conversions and slide/layout/master inheritance (`Presentations.lean`)
 - DrawingML modular angle wrapping, flip involution, and group coordinate transforms (`DrawingTransforms.lean`)
@@ -122,7 +123,7 @@ Proved in `formal/lean/`:
 
 ## Conformance vectors
 
-`conformance/*.json` (29 suites, 230 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, Themes, Compatibility, Formula semantics, and Slide transitions — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
+`conformance/*.json` (30 suites, 240 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, Themes, Compatibility, Formula semantics, Data validation/comments, and Slide transitions — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 

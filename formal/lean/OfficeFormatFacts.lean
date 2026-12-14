@@ -28,4 +28,5 @@ import OfficeFormatFacts.MarkupCompat
 import OfficeFormatFacts.SpreadsheetTablesFilters
 import OfficeFormatFacts.FormulaSemantics
 import OfficeFormatFacts.PresentationTransitions
+import OfficeFormatFacts.SpreadsheetValidation
 import OfficeFormatFacts.FactsGenerated

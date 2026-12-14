@@ -1,0 +1,16 @@
+{
+  "suite": "spreadsheet-validation",
+  "source": "formal/lean reference model",
+  "cases": [
+    {"id":"lock-unprotected-sheet","input":{"sheetProtected":false,"cellLockedAttr":true},"expected":{"locked":false}},
+    {"id":"lock-protected-default-true","input":{"sheetProtected":true,"cellLockedAttr":null},"expected":{"locked":true}},
+    {"id":"lock-protected-explicit-false","input":{"sheetProtected":true,"cellLockedAttr":false},"expected":{"locked":false}},
+    {"id":"odf-protect-none","input":{"sheetProtected":true,"odfProtect":"none"},"expected":{"locked":false}},
+    {"id":"odf-protect-formula-hidden","input":{"sheetProtected":true,"odfProtect":"formula-hidden"},"expected":{"locked":true}},
+    {"id":"range-between-inclusive","input":{"op":"between","val":10,"lo":10,"hi":20},"expected":{"valid":true}},
+    {"id":"range-not-between-outside","input":{"op":"notBetween","val":25,"lo":10,"hi":20},"expected":{"valid":true}},
+    {"id":"author-in-bounds","input":{"authors":["Alice","Bob"],"authorId":1},"expected":{"author":"Bob"}},
+    {"id":"author-out-of-bounds","input":{"authors":["Alice"],"authorId":2},"expected":{"author":null}},
+    {"id":"list-items-quoted","input":{"listRaw":"\"Open, Closed, Hold\""},"expected":{"items":["Open","Closed","Hold"]}}
+  ]
+}

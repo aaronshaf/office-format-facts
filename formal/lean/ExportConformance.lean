@@ -28,6 +28,7 @@ import OfficeFormatFacts.MarkupCompat
 import OfficeFormatFacts.SpreadsheetTablesFilters
 import OfficeFormatFacts.FormulaSemantics
 import OfficeFormatFacts.PresentationTransitions
+import OfficeFormatFacts.SpreadsheetValidation
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -59,6 +60,7 @@ open OfficeFormatFacts.MarkupCompat
 open OfficeFormatFacts.SpreadsheetTablesFilters
 open OfficeFormatFacts.FormulaSemantics
 open OfficeFormatFacts.PresentationTransitions
+open OfficeFormatFacts.SpreadsheetValidation
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -635,6 +637,28 @@ def presentationTransitionsCases : String :=
   "    {\"id\":\"jump-next-valid\",\"input\":{\"slideCount\":5,\"currentIdx\":2,\"action\":" ++ jsonStr "next" ++ "},\"expected\":{\"targetIdx\":" ++ jsonOptNat jmpNext ++ "}},\n" ++
   "    {\"id\":\"jump-prev-at-start\",\"input\":{\"slideCount\":5,\"currentIdx\":0,\"action\":" ++ jsonStr "prev" ++ "},\"expected\":{\"targetIdx\":" ++ jsonOptNat jmpPrev0 ++ "}}\n"
 
+def spreadsheetValidationCases : String :=
+  let lUnprot := isCellLocked false (some true)
+  let lProtDef := isCellLocked true none
+  let lProtFalse := isCellLocked true (some false)
+  let odfNone := isOdfCellProtected true "none"
+  let odfFh := isOdfCellProtected true "formula-hidden"
+  let rBet := validateRangeBounds "between" 10 10 20
+  let rNotBet := validateRangeBounds "notBetween" 25 10 20
+  let aHit := resolveCommentAuthor ["Alice", "Bob"] 1
+  let aOob := resolveCommentAuthor ["Alice"] 2
+  let listItems := parseListValidationItems "\"Open, Closed, Hold\""
+  "    {\"id\":\"lock-unprotected-sheet\",\"input\":{\"sheetProtected\":false,\"cellLockedAttr\":true},\"expected\":{\"locked\":" ++ jsonBool lUnprot ++ "}},\n" ++
+  "    {\"id\":\"lock-protected-default-true\",\"input\":{\"sheetProtected\":true,\"cellLockedAttr\":null},\"expected\":{\"locked\":" ++ jsonBool lProtDef ++ "}},\n" ++
+  "    {\"id\":\"lock-protected-explicit-false\",\"input\":{\"sheetProtected\":true,\"cellLockedAttr\":false},\"expected\":{\"locked\":" ++ jsonBool lProtFalse ++ "}},\n" ++
+  "    {\"id\":\"odf-protect-none\",\"input\":{\"sheetProtected\":true,\"odfProtect\":" ++ jsonStr "none" ++ "},\"expected\":{\"locked\":" ++ jsonBool odfNone ++ "}},\n" ++
+  "    {\"id\":\"odf-protect-formula-hidden\",\"input\":{\"sheetProtected\":true,\"odfProtect\":" ++ jsonStr "formula-hidden" ++ "},\"expected\":{\"locked\":" ++ jsonBool odfFh ++ "}},\n" ++
+  "    {\"id\":\"range-between-inclusive\",\"input\":{\"op\":" ++ jsonStr "between" ++ ",\"val\":10,\"lo\":10,\"hi\":20},\"expected\":{\"valid\":" ++ jsonBool rBet ++ "}},\n" ++
+  "    {\"id\":\"range-not-between-outside\",\"input\":{\"op\":" ++ jsonStr "notBetween" ++ ",\"val\":25,\"lo\":10,\"hi\":20},\"expected\":{\"valid\":" ++ jsonBool rNotBet ++ "}},\n" ++
+  "    {\"id\":\"author-in-bounds\",\"input\":{\"authors\":[\"Alice\",\"Bob\"],\"authorId\":1},\"expected\":{\"author\":" ++ jsonOptStr aHit ++ "}},\n" ++
+  "    {\"id\":\"author-out-of-bounds\",\"input\":{\"authors\":[\"Alice\"],\"authorId\":2},\"expected\":{\"author\":" ++ jsonOptStr aOob ++ "}},\n" ++
+  "    {\"id\":\"list-items-quoted\",\"input\":{\"listRaw\":" ++ jsonStr "\"Open, Closed, Hold\"" ++ "},\"expected\":{\"items\":" ++ jsonStrList listItems ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -667,4 +691,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "spreadsheet-tables-filters.json") (header "spreadsheet-tables-filters" ++ spreadsheetTablesFiltersCases ++ footer)
   IO.FS.writeFile (root / "formula-semantics.json") (header "formula-semantics" ++ formulaSemanticsCases ++ footer)
   IO.FS.writeFile (root / "presentation-transitions.json") (header "presentation-transitions" ++ presentationTransitionsCases ++ footer)
+  IO.FS.writeFile (root / "spreadsheet-validation.json") (header "spreadsheet-validation" ++ spreadsheetValidationCases ++ footer)
   IO.println "wrote conformance/*.json"

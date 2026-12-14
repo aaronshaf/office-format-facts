@@ -119,6 +119,9 @@ test("referenceOracle handles key edge cases across suites", () => {
   );
   assert.deepEqual(referenceOracle.evaluate("formula-semantics", { token: "#VALUE!" }), { canonical: true });
   assert.deepEqual(referenceOracle.evaluate("presentation-transitions", { cx: 12192000, cy: 6858000 }), { aspect: "16:9" });
+  assert.deepEqual(referenceOracle.evaluate("spreadsheet-validation", { sheetProtected: true, cellLockedAttr: null }), {
+    locked: true,
+  });
 });
 
 test("runAllSuites passes all conformance suites", () => {
@@ -275,5 +278,15 @@ test("deterministic PRNG property sweeps preserve formal invariants", () => {
       }) as { revealed: number }
     ).revealed;
     assert.ok(revealedCount >= 0 && revealedCount <= 4);
+
+    const v = r % 100;
+    const lo = (r >>> 8) % 50;
+    const hi = lo + ((r >>> 16) % 40);
+    const bet = (referenceOracle.evaluate("spreadsheet-validation", { op: "between", val: v, lo, hi }) as { valid: boolean }).valid;
+    const nbet = (referenceOracle.evaluate("spreadsheet-validation", { op: "notBetween", val: v, lo, hi }) as { valid: boolean }).valid;
+    assert.equal(nbet, !bet);
+    assert.deepEqual(referenceOracle.evaluate("spreadsheet-validation", { authors: ["A", "B"], authorId: 2 + (r % 5) }), {
+      author: null,
+    });
   }
 });
