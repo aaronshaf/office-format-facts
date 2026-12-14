@@ -271,13 +271,21 @@ def pageLayoutCases : String :=
   let sEven := headerSlotName (selectHeaderSlot true true false true)
   let sNoEven := headerSlotName (selectHeaderSlot false false false true)
   let inherited := resolveSectionHeader [{ hasDefault := true }, { hasFirst := true }] 1 .default
+  let puMirrored := odfPageUsageAllowsSide "mirrored" false
+  let puLeftRight := odfPageUsageAllowsSide "left" true
+  let effLeft := effectiveLeftMargin true true 1440 1080
+  let breakCont := sectionForcesBreak "continuous"
   "    {\"id\":\"content-box-letter\",\"input\":{\"widthTwips\":12240,\"heightTwips\":15840,\"marginLeft\":1440,\"marginRight\":1440,\"marginTop\":1440,\"marginBottom\":1440},\"expected\":{\"widthTwips\":" ++ toString (contentWidth letter) ++ ",\"heightTwips\":" ++ toString (contentHeight letter) ++ "}},\n" ++
   "    {\"id\":\"content-box-landscape\",\"input\":{\"widthTwips\":15840,\"heightTwips\":12240,\"marginLeft\":1080,\"marginRight\":1080,\"marginTop\":1440,\"marginBottom\":1440},\"expected\":{\"widthTwips\":" ++ toString (contentWidth land) ++ ",\"heightTwips\":" ++ toString (contentHeight land) ++ "}},\n" ++
   "    {\"id\":\"content-box-clamped\",\"input\":{\"widthTwips\":2000,\"heightTwips\":2000,\"marginLeft\":1500,\"marginRight\":1500,\"marginTop\":1000,\"marginBottom\":1000},\"expected\":{\"widthTwips\":" ++ toString (contentWidth clamped) ++ ",\"heightTwips\":" ++ toString (contentHeight clamped) ++ "}},\n" ++
   "    {\"id\":\"slot-titlepg-first\",\"input\":{\"evenAndOdd\":true,\"titlePg\":true,\"isFirstPage\":true,\"isEvenPage\":false},\"expected\":{\"slot\":" ++ jsonStr sFirst ++ "}},\n" ++
   "    {\"id\":\"slot-even-active\",\"input\":{\"evenAndOdd\":true,\"titlePg\":true,\"isFirstPage\":false,\"isEvenPage\":true},\"expected\":{\"slot\":" ++ jsonStr sEven ++ "}},\n" ++
   "    {\"id\":\"slot-even-disabled\",\"input\":{\"evenAndOdd\":false,\"titlePg\":false,\"isFirstPage\":false,\"isEvenPage\":true},\"expected\":{\"slot\":" ++ jsonStr sNoEven ++ "}},\n" ++
-  "    {\"id\":\"header-inherit-prev\",\"input\":{\"sections\":[{\"hasDefault\":true},{\"hasFirst\":true}],\"sectionIndex\":1,\"slot\":\"default\"},\"expected\":{\"ownerSection\":" ++ jsonOptNat inherited ++ "}}\n"
+  "    {\"id\":\"header-inherit-prev\",\"input\":{\"sections\":[{\"hasDefault\":true},{\"hasFirst\":true}],\"sectionIndex\":1,\"slot\":\"default\"},\"expected\":{\"ownerSection\":" ++ jsonOptNat inherited ++ "}},\n" ++
+  "    {\"id\":\"odf-page-usage-mirrored\",\"input\":{\"pageUsage\":\"mirrored\",\"isRightPage\":false},\"expected\":{\"allowed\":" ++ jsonBool puMirrored ++ "}},\n" ++
+  "    {\"id\":\"odf-page-usage-left-blocks-right\",\"input\":{\"pageUsage\":\"left\",\"isRightPage\":true},\"expected\":{\"allowed\":" ++ jsonBool puLeftRight ++ "}},\n" ++
+  "    {\"id\":\"mirror-margins-even-swaps\",\"input\":{\"mirrorMargins\":true,\"isEvenPage\":true,\"marginLeft\":1440,\"marginRight\":1080},\"expected\":{\"effectiveLeftTwips\":" ++ toString effLeft ++ "}},\n" ++
+  "    {\"id\":\"section-continuous-no-break\",\"input\":{\"sectionType\":\"continuous\"},\"expected\":{\"forcesBreak\":" ++ jsonBool breakCont ++ "}}\n"
 
 def paragraphLayoutCases : String :=
   let iFirst := firstLineOffsetTwips 720 360 0
@@ -306,13 +314,21 @@ def linksNotesCases : String :=
   let sepNote := isRealNote (some "separator")
   let normNote := isRealNote none
   let nextPage := nextNoteNumber .eachPage true false 1 4
+  let odfChap := odfNoteRestartToWml "chapter"
+  let customMark := noteUsesCustomMark (some "*")
+  let posValid := isValidFootnotePos "beneathText"
+  let posInvalid := isValidFootnotePos "margin"
   "    {\"id\":\"link-external-only\",\"input\":{\"relTarget\":\"https://example.org/docs\",\"anchor\":null},\"expected\":{\"href\":" ++ jsonOptStr extOnly ++ "}},\n" ++
   "    {\"id\":\"link-anchor-only\",\"input\":{\"relTarget\":null,\"anchor\":\"TargetSection\"},\"expected\":{\"href\":" ++ jsonOptStr anchOnly ++ "}},\n" ++
   "    {\"id\":\"link-external-and-anchor\",\"input\":{\"relTarget\":\"https://example.org/docs\",\"anchor\":\"TargetSection\"},\"expected\":{\"href\":" ++ jsonOptStr extAndAnch ++ "}},\n" ++
   "    {\"id\":\"bookmark-internal-underscore\",\"input\":{\"bookmarkName\":\"_GoBack\"},\"expected\":{\"internal\":" ++ jsonBool internalBm ++ "}},\n" ++
   "    {\"id\":\"note-separator-filtered\",\"input\":{\"noteType\":\"separator\"},\"expected\":{\"visible\":" ++ jsonBool sepNote ++ "}},\n" ++
   "    {\"id\":\"note-normal-included\",\"input\":{\"noteType\":null},\"expected\":{\"visible\":" ++ jsonBool normNote ++ "}},\n" ++
-  "    {\"id\":\"note-restart-each-page\",\"input\":{\"restart\":\"eachPage\",\"newPage\":true,\"newSect\":false,\"startAt\":1,\"current\":4},\"expected\":{\"next\":" ++ toString nextPage ++ "}}\n"
+  "    {\"id\":\"note-restart-each-page\",\"input\":{\"restart\":\"eachPage\",\"newPage\":true,\"newSect\":false,\"startAt\":1,\"current\":4},\"expected\":{\"next\":" ++ toString nextPage ++ "}},\n" ++
+  "    {\"id\":\"odf-note-restart-chapter\",\"input\":{\"odfRestart\":\"chapter\"},\"expected\":{\"wmlRestart\":" ++ jsonOptStr odfChap ++ "}},\n" ++
+  "    {\"id\":\"note-custom-mark-star\",\"input\":{\"customMark\":\"*\"},\"expected\":{\"custom\":" ++ jsonBool customMark ++ "}},\n" ++
+  "    {\"id\":\"footnote-pos-beneathText-valid\",\"input\":{\"footnotePos\":\"beneathText\"},\"expected\":{\"valid\":" ++ jsonBool posValid ++ "}},\n" ++
+  "    {\"id\":\"footnote-pos-margin-invalid\",\"input\":{\"footnotePos\":\"margin\"},\"expected\":{\"valid\":" ++ jsonBool posInvalid ++ "}}\n"
 
 def drawingsCases : String :=
   let pxInch := emuToPxFloor OfficeFormatFacts.Drawings.EMU_PER_INCH 96
@@ -321,12 +337,20 @@ def drawingsCases : String :=
   let cropClamp := croppedExtent 1000 60000 50000
   let wrapOdf := wmlWrapToOdf "wrapSquare"
   let anchOdf := wmlDrawingAnchorToOdf "inline"
+  let wrapBig := odfWrapAllowsSideText "biggest"
+  let layerBehind := wmlAnchorLayer true
+  let fbOle := odfFrameFallbackKind false true true
+  let fbImg := odfFrameFallbackKind false false true
   "    {\"id\":\"emu-inch-96dpi\",\"input\":{\"emu\":914400,\"dpi\":96},\"expected\":{\"px\":" ++ toString pxInch ++ "}},\n" ++
   "    {\"id\":\"emu-half-inch-96dpi\",\"input\":{\"emu\":457200,\"dpi\":96},\"expected\":{\"px\":" ++ toString pxHalf ++ "}},\n" ++
   "    {\"id\":\"crop-left-25pct\",\"input\":{\"total\":1000,\"leftPct1000\":25000,\"rightPct1000\":0},\"expected\":{\"extent\":" ++ toString crop25 ++ "}},\n" ++
   "    {\"id\":\"crop-over-100pct-clamped\",\"input\":{\"total\":1000,\"leftPct1000\":60000,\"rightPct1000\":50000},\"expected\":{\"extent\":" ++ toString cropClamp ++ "}},\n" ++
   "    {\"id\":\"wrap-square-to-parallel\",\"input\":{\"wmlWrap\":\"wrapSquare\"},\"expected\":{\"odfWrap\":" ++ jsonOptStr wrapOdf ++ "}},\n" ++
-  "    {\"id\":\"anchor-inline-to-as-char\",\"input\":{\"wmlAnchor\":\"inline\"},\"expected\":{\"odfAnchor\":" ++ jsonOptStr anchOdf ++ "}}\n"
+  "    {\"id\":\"anchor-inline-to-as-char\",\"input\":{\"wmlAnchor\":\"inline\"},\"expected\":{\"odfAnchor\":" ++ jsonOptStr anchOdf ++ "}},\n" ++
+  "    {\"id\":\"odf-wrap-biggest-side-text\",\"input\":{\"odfWrapMode\":\"biggest\"},\"expected\":{\"allowsSideText\":" ++ jsonBool wrapBig ++ "}},\n" ++
+  "    {\"id\":\"wml-anchor-behind-doc\",\"input\":{\"behindDoc\":true},\"expected\":{\"layer\":" ++ jsonStr layerBehind ++ "}},\n" ++
+  "    {\"id\":\"odf-frame-fallback-ole\",\"input\":{\"hasObj\":false,\"hasOle\":true,\"hasImage\":true},\"expected\":{\"kind\":" ++ jsonStr fbOle ++ "}},\n" ++
+  "    {\"id\":\"odf-frame-fallback-image\",\"input\":{\"hasObj\":false,\"hasOle\":false,\"hasImage\":true},\"expected\":{\"kind\":" ++ jsonStr fbImg ++ "}}\n"
 
 def decorationsBordersCases : String :=
   let c0 := clampBorderEighths 0
@@ -380,13 +404,21 @@ def tabsBreaksCases : String :=
   let s0 := odfSpaceCount none
   let s3 := odfSpaceCount (some 3)
   let bk := wmlBreakKind none
+  let skipBar := tabStopSkipsBar "bar"
+  let ldrOk := isValidTabLeader "middleDot"
+  let ldrBad := isValidTabLeader "wave"
+  let clrDef := wmlClearDefault none
   "    {\"id\":\"tab-custom-hit\",\"input\":{\"inherited\":[720],\"cleared\":[],\"custom\":[1440],\"defaultStep\":720,\"currentX\":800},\"expected\":{\"nextX\":" ++ toString t1 ++ "}},\n" ++
   "    {\"id\":\"tab-cleared-falls-to-custom\",\"input\":{\"inherited\":[720],\"cleared\":[720],\"custom\":[1800],\"defaultStep\":720,\"currentX\":500},\"expected\":{\"nextX\":" ++ toString t2 ++ "}},\n" ++
   "    {\"id\":\"tab-default-grid\",\"input\":{\"inherited\":[],\"cleared\":[],\"custom\":[],\"defaultStep\":720,\"currentX\":800},\"expected\":{\"nextX\":" ++ toString t3 ++ "}},\n" ++
   "    {\"id\":\"tab-exact-boundary-advances\",\"input\":{\"inherited\":[720],\"cleared\":[],\"custom\":[],\"defaultStep\":720,\"currentX\":720},\"expected\":{\"nextX\":" ++ toString t4 ++ "}},\n" ++
   "    {\"id\":\"odf-space-omitted\",\"input\":{\"odfSpaceAttr\":null},\"expected\":{\"spaces\":" ++ toString s0 ++ "}},\n" ++
   "    {\"id\":\"odf-space-count-3\",\"input\":{\"odfSpaceAttr\":3},\"expected\":{\"spaces\":" ++ toString s3 ++ "}},\n" ++
-  "    {\"id\":\"wml-br-default-type\",\"input\":{\"wmlBreakType\":null},\"expected\":{\"kind\":" ++ jsonStr bk ++ "}}\n"
+  "    {\"id\":\"wml-br-default-type\",\"input\":{\"wmlBreakType\":null},\"expected\":{\"kind\":" ++ jsonStr bk ++ "}},\n" ++
+  "    {\"id\":\"tab-bar-skipped\",\"input\":{\"tabVal\":\"bar\"},\"expected\":{\"skipped\":" ++ jsonBool skipBar ++ "}},\n" ++
+  "    {\"id\":\"tab-leader-middleDot-valid\",\"input\":{\"tabLeader\":\"middleDot\"},\"expected\":{\"valid\":" ++ jsonBool ldrOk ++ "}},\n" ++
+  "    {\"id\":\"tab-leader-wave-invalid\",\"input\":{\"tabLeader\":\"wave\"},\"expected\":{\"valid\":" ++ jsonBool ldrBad ++ "}},\n" ++
+  "    {\"id\":\"wml-clear-omitted-none\",\"input\":{\"wmlClear\":null},\"expected\":{\"clear\":" ++ jsonStr clrDef ++ "}}\n"
 
 def fontsScriptsCases : String :=
   let sa := scriptSlotName (classifyCodePoint 65)
@@ -396,13 +428,21 @@ def fontsScriptsCases : String :=
   let f1 := resolveFontSlot (some "Calibri") (some "Arial") (some "Liberation Sans")
   let f2 := resolveFontSlot none (some "Arial") (some "Liberation Sans")
   let fg := wmlFamilyToOdfGeneric "auto"
+  let pitchFixed := isValidFontPitch "fixed"
+  let hintAmbig := resolveHintScriptSlot true "eastAsia" "ascii"
+  let hintFixed := resolveHintScriptSlot false "eastAsia" "ascii"
+  let csSuffix := odfScriptAttrSuffix "cs"
   "    {\"id\":\"script-ascii-a\",\"input\":{\"codePoint\":65},\"expected\":{\"slot\":" ++ jsonStr sa ++ "}},\n" ++
   "    {\"id\":\"script-hansi-eacute\",\"input\":{\"codePoint\":233},\"expected\":{\"slot\":" ++ jsonStr sh ++ "}},\n" ++
   "    {\"id\":\"script-eastasia-cjk\",\"input\":{\"codePoint\":20013},\"expected\":{\"slot\":" ++ jsonStr se ++ "}},\n" ++
   "    {\"id\":\"script-cs-arabic\",\"input\":{\"codePoint\":1575},\"expected\":{\"slot\":" ++ jsonStr sc ++ "}},\n" ++
   "    {\"id\":\"font-theme-wins\",\"input\":{\"themeFont\":\"Calibri\",\"literalFont\":\"Arial\",\"fallbackFont\":\"Liberation Sans\"},\"expected\":{\"font\":" ++ jsonOptStr f1 ++ "}},\n" ++
   "    {\"id\":\"font-missing-theme-fallback\",\"input\":{\"themeFont\":null,\"literalFont\":\"Arial\",\"fallbackFont\":\"Liberation Sans\"},\"expected\":{\"font\":" ++ jsonOptStr f2 ++ "}},\n" ++
-  "    {\"id\":\"font-family-auto-to-system\",\"input\":{\"wmlFamily\":\"auto\"},\"expected\":{\"odfGeneric\":" ++ jsonOptStr fg ++ "}}\n"
+  "    {\"id\":\"font-family-auto-to-system\",\"input\":{\"wmlFamily\":\"auto\"},\"expected\":{\"odfGeneric\":" ++ jsonOptStr fg ++ "}},\n" ++
+  "    {\"id\":\"font-pitch-fixed-valid\",\"input\":{\"fontPitch\":\"fixed\"},\"expected\":{\"valid\":" ++ jsonBool pitchFixed ++ "}},\n" ++
+  "    {\"id\":\"hint-overrides-ambiguous\",\"input\":{\"isAmbiguous\":true,\"hintSlot\":\"eastAsia\",\"baseSlot\":\"ascii\"},\"expected\":{\"slot\":" ++ jsonStr hintAmbig ++ "}},\n" ++
+  "    {\"id\":\"hint-ignored-non-ambiguous\",\"input\":{\"isAmbiguous\":false,\"hintSlot\":\"eastAsia\",\"baseSlot\":\"ascii\"},\"expected\":{\"slot\":" ++ jsonStr hintFixed ++ "}},\n" ++
+  "    {\"id\":\"odf-script-suffix-cs\",\"input\":{\"scriptSlot\":\"cs\"},\"expected\":{\"suffix\":" ++ jsonStr csSuffix ++ "}}\n"
 
 def columnsBidiSdtCases : String :=
   let c2 := equalColumnWidthTwips 9360 2 720
@@ -411,12 +451,20 @@ def columnsBidiSdtCases : String :=
   let ol0 := wmlOutlineToOdfLevel 0
   let ol9 := wmlOutlineToOdfLevel 9
   let mc := selectAlternateBranch ["wml"] [("wps", "shape"), ("wml", "compat")] "plain"
+  let wmSideways := isValidOdfWritingMode "sideways-lr"
+  let secCond := sectionDisplayVisible "condition" false
+  let colsMax := clampWmlColsCount 60
+  let colsMin := clampWmlColsCount 0
   "    {\"id\":\"cols-equal-2\",\"input\":{\"contentWidthTwips\":9360,\"numCols\":2,\"gapTwips\":720},\"expected\":{\"colWidthTwips\":" ++ toString c2 ++ "}},\n" ++
   "    {\"id\":\"cols-single-full\",\"input\":{\"contentWidthTwips\":9360,\"numCols\":1,\"gapTwips\":720},\"expected\":{\"colWidthTwips\":" ++ toString c1 ++ "}},\n" ++
   "    {\"id\":\"bidi-rtl-to-rl-tb\",\"input\":{\"wmlBidi\":true},\"expected\":{\"writingMode\":" ++ jsonStr wm ++ "}},\n" ++
   "    {\"id\":\"outline-lvl-0-to-1\",\"input\":{\"wmlOutlineLvl\":0},\"expected\":{\"odfLevel\":" ++ jsonOptNat ol0 ++ "}},\n" ++
   "    {\"id\":\"outline-lvl-9-body\",\"input\":{\"wmlOutlineLvl\":9},\"expected\":{\"odfLevel\":" ++ jsonOptNat ol9 ++ "}},\n" ++
-  "    {\"id\":\"mc-fallback-when-unsupported\",\"input\":{\"supported\":[\"wml\"],\"choices\":[{\"requires\":\"wps\",\"value\":\"shape\"},{\"requires\":\"wml\",\"value\":\"compat\"}],\"fallback\":\"plain\"},\"expected\":{\"chosen\":" ++ jsonStr mc ++ "}}\n"
+  "    {\"id\":\"mc-fallback-when-unsupported\",\"input\":{\"supported\":[\"wml\"],\"choices\":[{\"requires\":\"wps\",\"value\":\"shape\"},{\"requires\":\"wml\",\"value\":\"compat\"}],\"fallback\":\"plain\"},\"expected\":{\"chosen\":" ++ jsonStr mc ++ "}},\n" ++
+  "    {\"id\":\"odf-writing-mode-sideways-lr\",\"input\":{\"odfWritingMode\":\"sideways-lr\"},\"expected\":{\"valid\":" ++ jsonBool wmSideways ++ "}},\n" ++
+  "    {\"id\":\"odf-section-condition-false\",\"input\":{\"displayMode\":\"condition\",\"condVal\":false},\"expected\":{\"visible\":" ++ jsonBool secCond ++ "}},\n" ++
+  "    {\"id\":\"wml-cols-clamp-max-45\",\"input\":{\"rawCols\":60},\"expected\":{\"cols\":" ++ toString colsMax ++ "}},\n" ++
+  "    {\"id\":\"wml-cols-clamp-min-1\",\"input\":{\"rawCols\":0},\"expected\":{\"cols\":" ++ toString colsMin ++ "}}\n"
 
 def spreadsheetCellsCases : String :=
   let ca := colNameToIndex "A"

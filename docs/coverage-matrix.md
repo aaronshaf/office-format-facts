@@ -1,6 +1,6 @@
 # Coverage Matrix
 
-Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**73 fact sets / 909 facts / 36 mappings / 74 pages / 37 conformance suites (367 cases) / 23 Alloy models / 96 paired corpus fixtures + 23 Alloy fixtures**).
+Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**73 fact sets / 909 facts / 36 mappings / 74 pages / 37 conformance suites (391 cases) / 25 Alloy models / 96 paired corpus fixtures + 25 Alloy fixtures**).
 
 ## Domain matrix
 
@@ -23,7 +23,7 @@ Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (
 | Fonts, themes & scripts | `wml-fonts-scripts` | `odf-fonts-scripts` | `fonts-scripts` | `FontsScripts.lean` (`fonts-scripts.json`) | `fonts.als` | `t23`, `alloy-missing-theme.docx` |
 | Columns, BiDi, headings & SDTs | `wml-columns-bidi-sdt` | `odf-columns-bidi-sections` | `columns-bidi-sdt` | `ColumnsBidiSdt.lean` (`columns-bidi-sdt.json`) | — | `t24` |
 | Forms, `ffData` & SDT content controls | `wml-forms-controls` | `odf-forms-controls` | `forms-controls` | `FormControls.lean` (`form-controls.json`) | `sdt_controls.als` | `t29`, `alloy-dup-sdt-id.docx` |
-| Spreadsheets: workbook & cells | `sml-workbook-cells` | `odf-spreadsheet-cells` | `spreadsheet-cells` | `Spreadsheets.lean` (`spreadsheet-cells.json`) | `spreadsheets.als` | `s01`, `s02`, `alloy-bad-sst-index.xlsx` |
+| Spreadsheets: workbook & cells | `sml-workbook-cells` | `odf-spreadsheet-cells` | `spreadsheet-cells` | `Spreadsheets.lean` (`spreadsheet-cells.json`) | `spreadsheets.als`, `sheet_merges.als` | `s01`, `s02`, `alloy-bad-sst-index.xlsx`, `alloy-overlapping-merges.xlsx` |
 | Spreadsheets: formats, formulas & panes | `sml-formats-formulas` | `odf-spreadsheet-formats` | `spreadsheet-formats` | `SpreadsheetFormats.lean` (`spreadsheet-formats.json`) | `sheet_styles.als` | `s03`, `s04`, `alloy-bad-cellxf-index.xlsx` |
 | Spreadsheets: tables, filters, CF & print | `sml-tables-filters-print` | `odf-spreadsheet-tables-filters` | `spreadsheet-tables-filters` | `SpreadsheetTablesFilters.lean` (`spreadsheet-tables-filters.json`) | — | `s05` |
 | Spreadsheets: OpenFormula errors, arrays & 1904 | `sml-formulas-errors-arrays` | `odf-openformula-errors-arrays` | `formulas-errors-arrays` | `FormulaSemantics.lean` (`formula-semantics.json`) | — | `s06` |
@@ -35,7 +35,7 @@ Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (
 | Presentations: transitions, timing & jumps | `pml-transitions-timing` | `odf-presentation-transitions` | `presentation-transitions` | `PresentationTransitions.lean` (`presentation-transitions.json`) | `slide_links.als` | `p05`, `alloy-dangling-slide-jump.pptx` |
 | Presentations: hidden slides, H/F, autofit & bullets | `pml-layout-text-hf` | `odf-presentation-layout-text-hf` | `presentation-layout-text` | `PresentationTextLayout.lean` (`presentation-text-layout.json`) | `slide_masters.als` | `p06`, `alloy-missing-layout.pptx` |
 | Presentations: comments, custom shows & playback | `pml-comments-shows` | `odf-presentation-comments-shows` | `presentation-comments-shows` | `PresentationCommentsShows.lean` (`presentation-comments-shows.json`) | `slide_comments.als` | `p07`, `alloy-bad-slide-comment-author.pptx` |
-| Presentations: transforms, groups & slide tables | `dml-shapes-transforms` | `odf-draw-shapes-tables` | `drawing-transforms` | `DrawingTransforms.lean` (`drawing-transforms.json`) | — | `p03` |
+| Presentations: transforms, groups & slide tables | `dml-shapes-transforms` | `odf-draw-shapes-tables` | `drawing-transforms` | `DrawingTransforms.lean` (`drawing-transforms.json`) | `slide_tables.als` | `p03`, `alloy-mismatched-tblgrid.pptx` |
 | Presentations: connectors, lines & arrowheads | `dml-connectors-lines` | `odf-draw-connectors-lines` | `connectors-lines` | `ConnectorsLines.lean` (`connectors-lines.json`) | `slide_connectors.als` | `p08`, `alloy-dangling-connector.pptx` |
 | Theme colors, tint/shade & gradients | `dml-theme-colors` | `odf-colors-gradients` | `theme-colors` | `ThemeColors.lean` (`theme-colors.json`) | — | `p04`, `p09` |
 | Charts: caches, axes & pie orientation | `dml-charts` | `odf-charts` | `charts` | `Charts.lean` (`charts.json`) | `charts.als` | `s09`, `alloy-dangling-chart.xlsx` |

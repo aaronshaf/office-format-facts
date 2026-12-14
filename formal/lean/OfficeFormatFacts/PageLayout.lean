@@ -76,4 +76,24 @@ theorem no_evenAndOdd_never_selects_even (titlePg isFirst isEven : Bool) :
 theorem inherit_from_previous_section :
     resolveSectionHeader [{ hasDefault := true }, { hasFirst := true }] 1 .default = some 0 := rfl
 
+/-- ODF `style:page-layout/@style:page-usage` determines whether a page layout applies to odd/even pages. -/
+def odfPageUsageAllowsSide (usage : String) (isOddPage : Bool) : Bool :=
+  match usage with
+  | "all" | "mirrored" => true
+  | "right" => isOddPage
+  | "left" => !isOddPage
+  | _ => false
+
+theorem pageUsage_mirrored_always (odd : Bool) : odfPageUsageAllowsSide "mirrored" odd = true := rfl
+
+/-- `w:mirrorMargins` swaps left and right page margins on even-numbered pages. -/
+def effectiveLeftMargin (mirror isEvenPage : Bool) (left right : Nat) : Nat :=
+  if mirror && isEvenPage then right else left
+
+theorem mirror_even_uses_right (l r : Nat) : effectiveLeftMargin true true l r = r := rfl
+
+/-- Section break types other than `continuous` force a page or column break. -/
+def sectionForcesBreak (secType : String) : Bool :=
+  secType != "continuous"
+
 end OfficeFormatFacts.PageLayout

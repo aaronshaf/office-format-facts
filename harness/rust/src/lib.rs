@@ -473,6 +473,30 @@ fn eval_page_layout(input: &Value) -> Value {
         }
         return json!({ "ownerSection": owner });
     }
+    if let (Some(pu), Some(is_right)) = (
+        input.get("pageUsage").and_then(|v| v.as_str()),
+        input.get("isRightPage").and_then(|v| v.as_bool()),
+    ) {
+        let allowed = match pu {
+            "all" | "mirrored" => true,
+            "left" => !is_right,
+            "right" => is_right,
+            _ => false,
+        };
+        return json!({ "allowed": allowed });
+    }
+    if let (Some(mirror), Some(is_even)) = (
+        input.get("mirrorMargins").and_then(|v| v.as_bool()),
+        input.get("isEvenPage").and_then(|v| v.as_bool()),
+    ) {
+        let ml = input["marginLeft"].as_u64().unwrap();
+        let mr = input["marginRight"].as_u64().unwrap();
+        let eff = if mirror && is_even { mr } else { ml };
+        return json!({ "effectiveLeftTwips": eff });
+    }
+    if let Some(st) = input.get("sectionType").and_then(|v| v.as_str()) {
+        return json!({ "forcesBreak": st != "continuous" });
+    }
     panic!("page-layout input {:?}", input);
 }
 
@@ -556,6 +580,27 @@ fn eval_links_notes(input: &Value) -> Value {
         };
         return json!({ "next": nxt });
     }
+    if let Some(odf_restart) = input.get("odfRestart").and_then(|v| v.as_str()) {
+        let wml = match odf_restart {
+            "document" => Some("continuous"),
+            "chapter" => Some("eachSect"),
+            "page" => Some("eachPage"),
+            _ => None,
+        };
+        return json!({ "wmlRestart": wml });
+    }
+    if input.get("customMark").is_some() {
+        let custom = input
+            .get("customMark")
+            .and_then(|v| v.as_str())
+            .map(|s| !s.is_empty())
+            .unwrap_or(false);
+        return json!({ "custom": custom });
+    }
+    if let Some(pos) = input.get("footnotePos").and_then(|v| v.as_str()) {
+        let valid = matches!(pos, "pageBottom" | "beneathText" | "sectEnd" | "docEnd");
+        return json!({ "valid": valid });
+    }
     panic!("links-notes input {:?}", input);
 }
 
@@ -591,6 +636,29 @@ fn eval_drawings(input: &Value) -> Value {
             _ => None,
         };
         return json!({ "odfAnchor": odf });
+    }
+    if let Some(wm) = input.get("odfWrapMode").and_then(|v| v.as_str()) {
+        let allows = matches!(wm, "left" | "right" | "parallel" | "dynamic" | "biggest");
+        return json!({ "allowsSideText": allows });
+    }
+    if let Some(behind) = input.get("behindDoc").and_then(|v| v.as_bool()) {
+        return json!({ "layer": if behind { "behind-text" } else { "in-front" } });
+    }
+    if let (Some(has_obj), Some(has_ole), Some(has_img)) = (
+        input.get("hasObj").and_then(|v| v.as_bool()),
+        input.get("hasOle").and_then(|v| v.as_bool()),
+        input.get("hasImage").and_then(|v| v.as_bool()),
+    ) {
+        let kind = if has_obj {
+            "object"
+        } else if has_ole {
+            "object-ole"
+        } else if has_img {
+            "image"
+        } else {
+            "none"
+        };
+        return json!({ "kind": kind });
     }
     panic!("drawings input {:?}", input);
 }
@@ -762,6 +830,20 @@ fn eval_tabs_breaks(input: &Value) -> Value {
         let k = input.get("wmlBreakType").and_then(|v| v.as_str()).unwrap_or("textWrapping");
         return json!({ "kind": k });
     }
+    if let Some(tv) = input.get("tabVal").and_then(|v| v.as_str()) {
+        return json!({ "skipped": tv == "bar" || tv == "clear" });
+    }
+    if let Some(tl) = input.get("tabLeader").and_then(|v| v.as_str()) {
+        let valid = matches!(
+            tl,
+            "none" | "dot" | "hyphen" | "underscore" | "heavy" | "middleDot"
+        );
+        return json!({ "valid": valid });
+    }
+    if input.get("wmlClear").is_some() {
+        let clr = input.get("wmlClear").and_then(|v| v.as_str()).unwrap_or("none");
+        return json!({ "clear": clr });
+    }
     panic!("tabs-breaks input {:?}", input);
 }
 
@@ -798,6 +880,26 @@ fn eval_fonts_scripts(input: &Value) -> Value {
         };
         return json!({ "odfGeneric": odf });
     }
+    if let Some(p) = input.get("fontPitch").and_then(|v| v.as_str()) {
+        let valid = matches!(p, "fixed" | "variable" | "default");
+        return json!({ "valid": valid });
+    }
+    if let (Some(ambig), Some(hint), Some(base)) = (
+        input.get("isAmbiguous").and_then(|v| v.as_bool()),
+        input.get("hintSlot").and_then(|v| v.as_str()),
+        input.get("baseSlot").and_then(|v| v.as_str()),
+    ) {
+        let slot = if ambig { hint } else { base };
+        return json!({ "slot": slot });
+    }
+    if let Some(slot) = input.get("scriptSlot").and_then(|v| v.as_str()) {
+        let suffix = match slot {
+            "eastAsia" => "-asian",
+            "cs" => "-complex",
+            _ => "",
+        };
+        return json!({ "suffix": suffix });
+    }
     panic!("fonts-scripts input {:?}", input);
 }
 
@@ -828,6 +930,43 @@ fn eval_columns_bidi_sdt(input: &Value) -> Value {
             }
         }
         return json!({ "chosen": chosen });
+    }
+    if let Some(wm) = input.get("odfWritingMode").and_then(|v| v.as_str()) {
+        let valid = matches!(
+            wm,
+            "lr-tb"
+                | "rl-tb"
+                | "tb-rl"
+                | "tb-lr"
+                | "lr"
+                | "rl"
+                | "tb"
+                | "page"
+                | "bt-lr"
+                | "sideways-lr"
+        );
+        return json!({ "valid": valid });
+    }
+    if let (Some(dm), Some(cv)) = (
+        input.get("displayMode").and_then(|v| v.as_str()),
+        input.get("condVal").and_then(|v| v.as_bool()),
+    ) {
+        let vis = match dm {
+            "none" => false,
+            "condition" => cv,
+            _ => true,
+        };
+        return json!({ "visible": vis });
+    }
+    if let Some(raw) = input.get("rawCols").and_then(|v| v.as_u64()) {
+        let cols = if raw == 0 {
+            1
+        } else if raw > 45 {
+            45
+        } else {
+            raw
+        };
+        return json!({ "cols": cols });
     }
     panic!("columns-bidi-sdt input {:?}", input);
 }

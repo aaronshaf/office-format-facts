@@ -47,4 +47,25 @@ theorem eachPage_resets_on_newPage (s : Bool) (start cur : Nat) :
 theorem hyperlink_target_and_anchor :
     resolveHyperlink (some "https://example.org/docs") (some "Sec1") = some "https://example.org/docs#Sec1" := rfl
 
+/-- Map ODF `text:start-numbering-at` to WordprocessingML `w:numRestart`. -/
+def odfNoteRestartToWml : String → Option String
+  | "document" => some "continuous"
+  | "chapter"  => some "eachSect"
+  | "page"     => some "eachPage"
+  | _          => none
+
+theorem odf_chapter_to_eachSect : odfNoteRestartToWml "chapter" = some "eachSect" := rfl
+
+/-- Custom footnote/endnote mark (`w:customMarkFollows` / `text:label`) bypasses auto-numbering. -/
+def noteUsesCustomMark (customMark? : Option String) : Bool :=
+  match customMark? with
+  | some s => !s.isEmpty
+  | none => false
+
+/-- Valid ECMA-376 `ST_FtnPos` footnote placement values. -/
+def isValidFootnotePos (pos : String) : Bool :=
+  ["pageBottom", "beneathText", "sectEnd", "docEnd"].contains pos
+
+theorem ftnPos_beneathText_valid : isValidFootnotePos "beneathText" = true := by native_decide
+
 end OfficeFormatFacts.LinksNotes

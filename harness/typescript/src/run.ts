@@ -321,6 +321,22 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         }
         return { ownerSection: null };
       }
+      if ("pageUsage" in input && "isRightPage" in input) {
+        const pu = String(input.pageUsage);
+        const isRight = Boolean(input.isRightPage);
+        const allowed =
+          pu === "all" || pu === "mirrored" ? true : pu === "left" ? !isRight : pu === "right" ? isRight : false;
+        return { allowed };
+      }
+      if ("mirrorMargins" in input && "isEvenPage" in input) {
+        const eff = Boolean(input.mirrorMargins) && Boolean(input.isEvenPage)
+          ? Number(input.marginRight)
+          : Number(input.marginLeft);
+        return { effectiveLeftTwips: eff };
+      }
+      if ("sectionType" in input) {
+        return { forcesBreak: String(input.sectionType) !== "continuous" };
+      }
       break;
     }
     case "paragraph-layout": {
@@ -384,6 +400,22 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         else if (restart === "eachPage" && (newPage || newSect)) next = startAt;
         return { next };
       }
+      if ("odfRestart" in input) {
+        const map: Record<string, string> = {
+          document: "continuous",
+          chapter: "eachSect",
+          page: "eachPage",
+        };
+        return { wmlRestart: map[String(input.odfRestart)] ?? null };
+      }
+      if ("customMark" in input) {
+        const cm = input.customMark;
+        return { custom: cm !== null && cm !== undefined && String(cm).length > 0 };
+      }
+      if ("footnotePos" in input) {
+        const valid = new Set(["pageBottom", "beneathText", "sectEnd", "docEnd"]).has(String(input.footnotePos));
+        return { valid };
+      }
       break;
     }
     case "drawings": {
@@ -409,6 +441,23 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("wmlAnchor" in input) {
         const map: Record<string, string> = { inline: "as-char", anchor: "paragraph" };
         return { odfAnchor: map[String(input.wmlAnchor)] ?? null };
+      }
+      if ("odfWrapMode" in input) {
+        const allows = new Set(["left", "right", "parallel", "dynamic", "biggest"]).has(String(input.odfWrapMode));
+        return { allowsSideText: allows };
+      }
+      if ("behindDoc" in input) {
+        return { layer: Boolean(input.behindDoc) ? "behind-text" : "in-front" };
+      }
+      if ("hasObj" in input && "hasOle" in input && "hasImage" in input) {
+        const kind = Boolean(input.hasObj)
+          ? "object"
+          : Boolean(input.hasOle)
+          ? "object-ole"
+          : Boolean(input.hasImage)
+          ? "image"
+          : "none";
+        return { kind };
       }
       break;
     }
@@ -521,6 +570,17 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("wmlBreakType" in input) {
         return { kind: input.wmlBreakType === null || input.wmlBreakType === undefined ? "textWrapping" : String(input.wmlBreakType) };
       }
+      if ("tabVal" in input) {
+        const tv = String(input.tabVal);
+        return { skipped: tv === "bar" || tv === "clear" };
+      }
+      if ("tabLeader" in input) {
+        const valid = new Set(["none", "dot", "hyphen", "underscore", "heavy", "middleDot"]).has(String(input.tabLeader));
+        return { valid };
+      }
+      if ("wmlClear" in input) {
+        return { clear: input.wmlClear === null || input.wmlClear === undefined ? "none" : String(input.wmlClear) };
+      }
       break;
     }
     case "fonts-scripts": {
@@ -548,6 +608,17 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         };
         return { odfGeneric: fmap[String(input.wmlFamily)] ?? null };
       }
+      if ("fontPitch" in input) {
+        const valid = new Set(["fixed", "variable", "default"]).has(String(input.fontPitch));
+        return { valid };
+      }
+      if ("isAmbiguous" in input && "hintSlot" in input && "baseSlot" in input) {
+        return { slot: Boolean(input.isAmbiguous) ? String(input.hintSlot) : String(input.baseSlot) };
+      }
+      if ("scriptSlot" in input) {
+        const s = String(input.scriptSlot);
+        return { suffix: s === "eastAsia" ? "-asian" : s === "cs" ? "-complex" : "" };
+      }
       break;
     }
     case "columns-bidi-sdt": {
@@ -572,6 +643,30 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           }
         }
         return { chosen };
+      }
+      if ("odfWritingMode" in input) {
+        const valid = new Set([
+          "lr-tb",
+          "rl-tb",
+          "tb-rl",
+          "tb-lr",
+          "lr",
+          "rl",
+          "tb",
+          "page",
+          "bt-lr",
+          "sideways-lr",
+        ]).has(String(input.odfWritingMode));
+        return { valid };
+      }
+      if ("displayMode" in input && "condVal" in input) {
+        const dm = String(input.displayMode);
+        const visible = dm === "none" ? false : dm === "condition" ? Boolean(input.condVal) : true;
+        return { visible };
+      }
+      if ("rawCols" in input) {
+        const raw = Number(input.rawCols);
+        return { cols: raw === 0 ? 1 : Math.min(raw, 45) };
       }
       break;
     }

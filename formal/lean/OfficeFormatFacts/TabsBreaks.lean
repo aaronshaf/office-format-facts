@@ -77,4 +77,20 @@ def wmlBreakKind (t? : Option String) : String := t?.getD "textWrapping"
 
 theorem wmlBreakKind_default : wmlBreakKind none = "textWrapping" := rfl
 
+/-- `w:tab/@w:val="bar"` draws a vertical bar rule without advancing the inline tab cursor. -/
+def tabStopSkipsBar (kind : String) : Bool := kind == "bar"
+
+theorem bar_tab_skipped : tabStopSkipsBar "bar" = true := rfl
+
+/-- Valid ECMA-376 `ST_TabTlc` leader character values. -/
+def isValidTabLeader (leader : String) : Bool :=
+  ["none", "dot", "hyphen", "underscore", "heavy", "middleDot"].contains leader
+
+theorem leader_middleDot_valid : isValidTabLeader "middleDot" = true := by native_decide
+
+/-- `w:br/@w:clear` defaults to `"none"` when omitted. -/
+def wmlClearDefault (clear? : Option String) : String := clear?.getD "none"
+
+theorem wmlClearDefault_none : wmlClearDefault none = "none" := rfl
+
 end OfficeFormatFacts.TabsBreaks

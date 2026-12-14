@@ -1436,6 +1436,163 @@ function buildBadCellXfIndexFromInstance(inst: Instance): string {
   return outPath;
 }
 
+function colLetter1(col: number): string {
+  return String.fromCharCode(64 + Math.max(1, Math.min(26, col)));
+}
+
+function buildOverlappingMergesFromInstance(inst: Instance): string {
+  const mergeAtoms = (inst.fields.get("merges") ?? [])
+    .filter((t) => t.length >= 2)
+    .map((t) => t[1])
+    .sort(cmpAscii);
+  const ranges = mergeAtoms.map((m) => ({
+    r1: Number.parseInt(inst.lookup("r1", m) || "1", 10),
+    c1: Number.parseInt(inst.lookup("c1", m) || "1", 10),
+    r2: Number.parseInt(inst.lookup("r2", m) || "1", 10),
+    c2: Number.parseInt(inst.lookup("c2", m) || "1", 10),
+  }));
+  let hasOverlap = false;
+  for (let i = 0; i < ranges.length; i++) {
+    for (let j = i + 1; j < ranges.length; j++) {
+      const a = ranges[i];
+      const b = ranges[j];
+      if (a.r1 <= b.r2 && b.r1 <= a.r2 && a.c1 <= b.c2 && b.c1 <= a.c2) {
+        hasOverlap = true;
+      }
+    }
+  }
+  if (!hasOverlap) {
+    throw new Error(`expected overlapping MergeRange atoms: ${JSON.stringify(ranges)}`);
+  }
+  const mergeXml = ranges
+    .map((r) => `    <mergeCell ref="${colLetter1(r.c1)}${r.r1}:${colLetter1(r.c2)}${r.r2}"/>`)
+    .join("\n");
+  const pkg: Record<string, string> = {};
+  pkg["[Content_Types].xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    '  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>\n' +
+    '  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>\n' +
+    "</Types>";
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/_rels/workbook.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/workbook.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>\n' +
+    "</workbook>";
+  pkg["xl/worksheets/sheet1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">\n' +
+    '  <sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData>\n' +
+    `  <mergeCells count="${ranges.length}">\n${mergeXml}\n  </mergeCells>\n` +
+    "</worksheet>";
+  const outPath = join(XLSX_OUT_DIR, "alloy-overlapping-merges.xlsx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
+function buildMismatchedTblGridFromInstance(inst: Instance): string {
+  const gridCols = (inst.fields.get("gridCols") ?? [])
+    .filter((t) => t.length >= 2)
+    .map((t) => t[1])
+    .sort(cmpAscii);
+  const rowAtoms = (inst.fields.get("rows") ?? [])
+    .filter((t) => t.length >= 2)
+    .map((t) => t[1])
+    .sort(cmpAscii);
+  const rowCellsMap = new Map<string, number[]>();
+  for (const r of rowAtoms) {
+    rowCellsMap.set(r, []);
+  }
+  for (const tuple of inst.fields.get("cells") ?? []) {
+    if (tuple.length >= 2 && rowCellsMap.has(tuple[0])) {
+      const span = Number.parseInt(inst.lookup("gridSpan", tuple[1]) || "1", 10);
+      rowCellsMap.get(tuple[0])!.push(Math.max(1, span));
+    }
+  }
+  const rows = rowAtoms.map((r) => rowCellsMap.get(r) ?? []);
+  const hasMismatch =
+    gridCols.length >= 1 &&
+    rows.some((spans) => spans.reduce((acc, s) => acc + s, 0) > gridCols.length);
+  if (!hasMismatch) {
+    throw new Error(
+      `expected mismatched tblGrid row spans: gridCols=${gridCols.length} rows=${JSON.stringify(rows)}`
+    );
+  }
+  const gridColsXml = gridCols.map(() => '              <a:gridCol w="1524000"/>').join("\n");
+  const rowsXml = rows
+    .map((spans, rIdx) => {
+      const effectiveSpans = spans.length > 0 ? spans : [1];
+      const tcs = effectiveSpans
+        .map((sp, cIdx) => {
+          const spanAttr = sp > 1 ? ` gridSpan="${sp}"` : "";
+          return (
+            `              <a:tc${spanAttr}><a:txBody><a:bodyPr/><a:lstStyle/>` +
+            `<a:p><a:r><a:t>R${rIdx + 1}C${cIdx + 1}</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc>`
+          );
+        })
+        .join("\n");
+      return `            <a:tr h="370840">\n${tcs}\n            </a:tr>`;
+    })
+    .join("\n");
+  const pkg: Record<string, string> = {};
+  pkg["[Content_Types].xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    '  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>\n' +
+    '  <Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>\n' +
+    "</Types>";
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/_rels/presentation.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/presentation.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <p:sldIdLst><p:sldId id="256" r:id="rId1"/></p:sldIdLst><p:sldSz cx="9144000" cy="6858000"/>\n' +
+    "</p:presentation>";
+  pkg["ppt/slides/slide1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">\n' +
+    "  <p:cSld><p:spTree>\n" +
+    '    <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n' +
+    "    <p:graphicFrame>\n" +
+    '      <p:nvGraphicFramePr><p:cNvPr id="2" name="Table 1"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>\n' +
+    '      <p:xfrm><a:off x="457200" y="457200"/><a:ext cx="4572000" cy="1143000"/></p:xfrm>\n' +
+    '      <a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">\n' +
+    "        <a:tbl>\n" +
+    "          <a:tblPr/>\n" +
+    `          <a:tblGrid>\n${gridColsXml}\n          </a:tblGrid>\n` +
+    `${rowsXml}\n` +
+    "        </a:tbl>\n" +
+    "      </a:graphicData></a:graphic>\n" +
+    "    </p:graphicFrame>\n" +
+    "  </p:spTree></p:cSld>\n" +
+    "</p:sld>";
+  const outPath = join(PPTX_OUT_DIR, "alloy-mismatched-tblgrid.pptx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -1460,6 +1617,8 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["numbering.als", "corpus_danglingAbstractNum", buildDanglingAbstractNumFromInstance],
   ["styles.als", "corpus_danglingBasedOn", buildDanglingBasedOnFromInstance],
   ["sheet_styles.als", "corpus_badCellXfIndex", buildBadCellXfIndexFromInstance],
+  ["sheet_merges.als", "corpus_overlappingMerges", buildOverlappingMergesFromInstance],
+  ["slide_tables.als", "corpus_mismatchedTblGrid", buildMismatchedTblGridFromInstance],
 ];
 
 async function main(): Promise<number> {
