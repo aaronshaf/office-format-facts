@@ -8,10 +8,10 @@
       "subject": ["table:data-pilot-tables", "table:data-pilot-table"],
       "value": {
         "container": "office:spreadsheet/table:data-pilot-tables",
-        "attrs": ["table:name", "table:target-range-address", "table:show-empty", "table:drill-down-on-double-click"]
+        "attrs": ["table:name", "table:target-range-address", "table:grand-total", "table:show-filter-button", "table:show-empty", "table:drill-down-on-double-click"]
       },
       "provenance": [
-        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.2, §9.6.3 table:data-pilot-table" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.2, §9.6.3 table:data-pilot-table, §19.648 table:grand-total" },
         { "spec": "corpus", "ref": "s08-pivottable-datapilot" }
       ],
       "confidence": "spec-stated"
@@ -46,18 +46,19 @@
         ],
         "data_field_marker": "table:is-data-layout-field='true' marks the synthetic Values layout field"
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.7, §19.639, §19.687" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.7 table:data-pilot-field, §19.647 table:function, §19.657 table:is-data-layout-field, §19.690 table:orientation" }],
       "confidence": "spec-stated"
     },
     {
       "id": "odf.calc.dataPilotGrandTotal",
       "kind": "value-space",
-      "subject": "table:data-pilot-grand-total/@table:display",
+      "subject": "table:data-pilot-table/@table:grand-total",
       "value": {
         "values": ["both", "row", "column", "none"],
         "default": "both"
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.13, §19.619" }],
+      "note": "LibreOffice Extended mode may also emit an extension grand-total child element carrying custom caption or display flags.",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.3 table:data-pilot-table, §19.648 table:grand-total" }],
       "confidence": "spec-stated"
     },
     {
@@ -94,9 +95,9 @@
         "orientation": ["row", "column", "data", "page", "hidden"],
         "function": "table:function selects aggregation token ('auto' or explicit sum/count/average/max/min/product/countnums/stdev/stdevp/var/varp)",
         "page_filter": "table:selected-page records the active member filter string when table:orientation='page'",
-        "hierarchy": "table:used-hierarchy selects a 1-based OLAP or grouped hierarchy index"
+        "hierarchy": "table:used-hierarchy stores an external service hierarchy integer identifier (default -1 meaning no hierarchy applied)"
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.7 table:data-pilot-field, §19.639, §19.687, §19.711, §19.718, §19.740" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.7 table:data-pilot-field, §19.647, §19.690, §19.712, §19.718, §19.750" }],
       "confidence": "spec-stated"
     },
     {
@@ -109,7 +110,7 @@
         "sort_info": "member ordering via @table:sort-mode ('none'|'manual'|'name'|'data'), @table:order ('ascending'|'descending'), and @table:data-field",
         "layout_info": "axis rendering via @table:layout-mode ('tabular-layout'|'outline-subtotals-top'|'outline-subtotals-bottom') and @table:add-empty-lines"
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.8, §9.6.14–§9.6.16" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.8, §9.6.13–§9.6.15" }],
       "confidence": "spec-stated"
     },
     {
@@ -121,7 +122,7 @@
         "grouped_by_units": ["seconds", "minutes", "hours", "days", "months", "quarters", "years"],
         "discrete_buckets": "child table:data-pilot-group[@table:name] elements enumerate explicit table:data-pilot-group-member[@table:name] entries"
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.17–§9.6.19, §19.648 table:grouped-by" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.17–§9.6.19, §19.650 table:grouped-by" }],
       "confidence": "spec-stated"
     },
     {
@@ -133,7 +134,7 @@
         "member_visibility": "table:data-pilot-member/@table:display boolean shows or hides an individual named member",
         "member_drilldown": "table:data-pilot-member/@table:show-details boolean expands or collapses nested inner-field rows/columns under @table:name"
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.9–§9.6.12, §19.619, §19.713 table:show-details" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.9–§9.6.12, §19.621 table:display, §19.713 table:show-details" }],
       "confidence": "spec-stated"
     },
     {
@@ -148,7 +149,7 @@
           "table:identify-categories": "boolean carrying forward blank category labels from preceding source rows"
         }
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.3 table:data-pilot-table, §19.732 table:target-range-address" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.3 table:data-pilot-table, §19.593, §19.653, §19.654, §19.736 table:target-range-address" }],
       "confidence": "spec-stated"
     },
     {
@@ -158,7 +159,7 @@
       "value": [
         "display worksheet cells at table:target-range-address directly for static DataPilot snapshots",
         "recognize table:is-data-layout-field='true' as the DataPilot counterpart of OOXML -2 field references",
-        "default omitted table:data-pilot-grand-total/@table:display to both"
+        "default omitted table:data-pilot-table/@table:grand-total to both"
       ],
       "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6" }],
       "confidence": "inferred"

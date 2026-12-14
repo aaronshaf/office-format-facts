@@ -10,22 +10,29 @@ written_from: "facts only (no spec text in writer context)"
 
 # ODF spreadsheet data styles, named expressions, and freeze settings
 
-**What a viewer does with it:** follow cell `style:data-style-name` references to typed `number:*` elements (and `style:map` branches), read explicit `of:=` formulas per cell, scope `table:named-expressions`, and read optional freeze coordinates from `settings.xml`.
+**What a viewer does with it:** follow cell `@table:style-name` -> `@style:data-style-name` references to typed `number:*` elements (and ordered `style:map` branches), read explicit self-contained `of:=` formulas per cell, scope `table:named-expressions`, and inspect `settings.xml` for freeze/split coordinates.
 
 ## Data styles, `style:map`, and cell properties
 
-Cell styles reference `number:number-style`, `number:percentage-style`, `number:currency-style`, `number:date-style`, `number:time-style`, `number:boolean-style`, or `number:text-style` via `@style:data-style-name`. These elements compose `number:number`, `number:currency-symbol`, `number:year`/`month`/`day`/`hours`/`minutes`/`seconds`, `number:boolean`, `number:text`, and `number:text-content` tokens. Conditional branches evaluate `<style:map style:condition="value()>=0" style:apply-style-name="..."/>` in document order before falling back to the host style.
+Cell styles (`table:table-cell/@table:style-name`) reference `number:number-style`, `number:percentage-style`, `number:currency-style`, `number:date-style`, `number:time-style`, `number:boolean-style`, or `number:text-style` via `@style:data-style-name`. Pattern children include:
 
-On `style:table-cell-properties`, wrapping and orientation use `fo:wrap-option`, `style:shrink-to-fit`, `style:rotation-angle`, `style:rotation-align`, and `style:vertical-align`, alongside `fo:border-*` edges and `style:diagonal-bl-tr`/`tl-br`.
+- numeric: `number:number` (`@number:decimal-places`, `@number:min-integer-digits`, `@number:grouping`), `number:scientific-number`, `number:fraction`
+- currency and percent: `number:currency-symbol` (`@number:language`, `@number:country`), literal `%` via `number:text` inside `number:percentage-style`
+- date and time: `number:year`, `number:month`, `number:day`, `number:day-of-week`, `number:hours`, `number:minutes`, `number:seconds`, `number:am-pm`
+- boolean and text: `number:boolean`, `number:text` (literal run), `number:text-content` (input string slot)
 
-## Named expressions, formulas, and value types
+Conditional formatting branches evaluate child `<style:map style:condition="value() OP number" style:apply-style-name="..."/>` predicates (`=`, `!=`, `<`, `<=`, `>`, `>=`) in XML document order, dispatching to the first matching `@style:apply-style-name` and falling back to the host `number:*` data style when none match. On `style:table-cell-properties`, wrapping and orientation use `fo:wrap-option` (`no-wrap`, `wrap`), `style:shrink-to-fit`, `style:rotation-angle` (CCW in `deg`/`rad`/`grad` or unitless degrees), `style:rotation-align` (`none`, `bottom`, `top`, `center`), and `style:vertical-align` (`automatic`, `top`, `middle`, `bottom`), alongside `fo:border`/`fo:border-*` edges and `style:diagonal-bl-tr`/`style:diagonal-tl-br`.
 
-Workbook-global names sit under `office:spreadsheet/table:named-expressions`, while sheet-local names sit under `table:table/table:named-expressions` and shadow global entries with matching names. `table:named-range` carries `@table:cell-range-address` and `@table:range-usable-as`, whereas `table:named-expression` stores `@table:expression`. OpenFormula strings (`of:=...`) are emitted explicitly on every formula cell using bracketed cell syntax such as `[.A1]` or `[.$A$1]`. `table:table-cell/@office:value-type` dispatches among `office:value`, `office:date-value`, `office:time-value`, `office:boolean-value`, and `office:string-value`, while static viewers prefer cached inline `text:p`.
+## Named expressions, formulas, and value-type dispatch
+
+Workbook-global names sit under `office:spreadsheet/table:named-expressions`, while sheet-local names sit under `table:table/table:named-expressions` and shadow global entries with the same name. `table:named-range` carries `@table:name`, `@table:cell-range-address`, `@table:base-cell-address`, and `@table:range-usable-as` (`none` default or whitespace-separated `print-range`, `filter`, `repeat-row`, `repeat-column`), whereas `table:named-expression` stores `@table:name`, `@table:expression` (`of:=...`), and `@table:base-cell-address`.
+
+OpenFormula strings (`table:formula` prefixed with `'of:='`) are emitted explicitly on every formula cell using bracketed syntax (`[.A1]`, `[.$A$1]`), without OOXML-style master/follower `@si` omission. `table:table-cell/@office:value-type` dispatches among `@office:value` (`float`, `percentage`), `@office:value` + `@office:currency` (`currency`), `@office:date-value` (`date`), `@office:time-value` (`time`), `@office:boolean-value` (`boolean`), and `@office:string-value` or child `text:p` (`string`). Static viewers render cached inline `text:p` directly, while recalculating engines format typed attributes through `@style:data-style-name`.
 
 ## Freeze splits and viewer checklist
 
-Calc serializes per-sheet split and freeze states in `settings.xml` under `ooo:view-settings` -> `Views` -> `Tables` (`HorizontalSplitMode`/`VerticalSplitMode` `0`=none, `1`=pixel split, `2`=frozen rows/columns, plus `HorizontalSplitPosition`/`VerticalSplitPosition` and active pane coordinates).
+In LibreOffice Calc, `settings.xml` serializes per-sheet freeze/split states under `ooo:view-settings` -> `Views` -> indexed entry -> `Tables` -> sheet-named `config-item-map-entry` using `HorizontalSplitMode`/`VerticalSplitMode` (`0`=unsplit, `1`=movable pixel split, `2`=frozen column/row count, `SplitPosition >= 0`), `HorizontalSplitPosition`/`VerticalSplitPosition`, `ActiveSplitRange`, and `PositionLeft`/`PositionRight`/`PositionTop`/`PositionBottom`.
 
-- Apply `style:map` conditions according to typed cell values.
-- Collect both workbook-level and sheet-level `table:named-expressions`.
-- Read cached `office:value` and inline `text:p` when viewing read-only.
+- Follow `table:style-name` -> `style:data-style-name` and evaluate child `style:map` conditions in document order.
+- Collect both workbook-level `office:spreadsheet/table:named-expressions` and sheet-local `table:table/table:named-expressions`.
+- Treat each cell `table:formula` as self-contained rather than reconstructing shared-id inheritance, and render cached `text:p` for read-only viewing.

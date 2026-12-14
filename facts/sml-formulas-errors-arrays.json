@@ -11,7 +11,7 @@
         "count": 7
       },
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.18.11 ST_CellType" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.3 Error values, §18.18.11 ST_CellType" },
         { "spec": "corpus", "ref": "s06-errors-arrays-1904" }
       ],
       "confidence": "spec-stated"
@@ -68,8 +68,101 @@
       "subject": ["workbookPr/@date1904", "1904 epoch serial"],
       "value": "Setting workbookPr/@date1904='1' shifts date serial 0 to 1904-01-01 and bypasses the synthetic 1900 leap day.",
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.28 workbookPr" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.28 workbookPr, §18.17.4.1 Date Conversion" },
         { "spec": "corpus", "ref": "s06-errors-arrays-1904" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.cellFormulaTypes",
+      "kind": "value-space",
+      "subject": ["c/f/@t", "ST_CellFormulaType", "@aca", "@ca", "@bx"],
+      "value": {
+        "default_type": "normal",
+        "types": {
+          "normal": "standard single-cell scalar expression",
+          "array": "CSE or dynamic array expression anchored across f/@ref",
+          "dataTable": "what-if sensitivity table controlled by @ref, @dt2D, @dtr, @r1, @r2, @del1, @del2",
+          "shared": "master/follower formula group linked via @si and master @ref"
+        },
+        "volatile_flag": "f/@ca='1' marks volatile expressions requiring recalculation on every calc pass"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.40 f, §18.18.6 ST_CellFormulaType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.dynamicArrayMetadata",
+      "kind": "packaging",
+      "subject": ["c/@cm", "/xl/metadata.xml", "XLDAPR", "xda:dynamicArrayProperties"],
+      "value": {
+        "metadata_type": "metadataTypes/metadataType[@name='XLDAPR', @cellMeta='1'] registers dynamic array cell metadata",
+        "future_ext": "futureMetadata[@name='XLDAPR']/bk/extLst/ext[@uri='{BDBB8CDC-FA1E-496E-A857-3C3F30C029C3}']/xda:dynamicArrayProperties[@fDynamic='1', @fCollapsed='0']",
+        "cell_binding": "in Microsoft Excel packages, origin cell c/@cm uses a 1-based index into cellMetadata/bk (whereas ISO/ECMA prose describes 0-based @cm) distinguishing dynamic spill arrays from legacy CSE arrays"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.10 Metadata Part, §18.3.1.4 c, §18.9.3 cellMetadata, §18.9.4 futureMetadata, §18.9.10 metadataType" },
+        { "spec": "MS-OI29500", "ref": "§2.1.588 c/@cm 1-based indexing" },
+        { "spec": "MS-XLSX", "ref": "§2.2.4.4 XLDAPR, §2.4.87 dynamicArrayProperties, §2.6.208 CT_DynamicArrayProperties" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.refOperatorPrecedence",
+      "kind": "behavior",
+      "subject": ["reference operator precedence", ":", "space", ","],
+      "value": {
+        "precedence_high_to_low": [": (range bounding box)", "space (rectangular intersection)", ", (multi-area union)"],
+        "intersection_error": "disjoint ranges combined with the space intersection operator evaluate to #NULL!",
+        "function_arg_disambiguation": "union commas inside function calls require enclosing parentheses such as AREAS((A1:A3,C1:C3)) so commas are not parsed as separate parameters"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.2.2 Operators, §18.17.3 Error values" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.structuredTableRefs",
+      "kind": "value-space",
+      "subject": ["structured table references", "Table1[[#Headers],[Col]]"],
+      "value": {
+        "item_specifiers": ["[#All]", "[#Data]", "[#Headers]", "[#Totals]", "[#This Row]"],
+        "combined_items": ["[#Headers],[#Data]", "[#Data],[#Totals]"],
+        "syntax_forms": ["TableName[ColumnName]", "TableName[[#Headers],[ColumnName]]", "TableName[[Col1]:[Col2]]", "[[#This Row],[ColumnName]]"],
+        "escaping": "special characters '[' , ']' , '#' , and ''' inside column captions are escaped with a preceding single apostrophe"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formula Grammar (structure-reference)" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.5.1.2 table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.implicitIntersectionAt",
+      "kind": "behavior",
+      "subject": ["@ implicit intersection", "_xlfn.SINGLE"],
+      "value": {
+        "ui_operator": "UI prefix '@' selects a single value from a range by intersecting the formula cell's row or column (or returning a scalar unchanged)",
+        "xml_serialization": "Excel serializes explicit '@' inside worksheet f elements as the prefixed function call _xlfn.SINGLE(expr) while recording feature name 'microsoft.com:Single' in calcFeatures",
+        "error_cases": "multi-cell ranges lacking row/column alignment with the caller (or multi-cell array results) yield #VALUE! under _xlfn.SINGLE"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formulas, §2.6.199 CT_CalcFeature (microsoft.com:Single)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.refModeSerialization",
+      "kind": "invariant",
+      "subject": ["workbook/calcPr/@refMode", "A1", "R1C1", "c/f"],
+      "value": {
+        "modes": ["A1", "R1C1"],
+        "default": "A1",
+        "xml_invariant": "regardless of whether calcPr/@refMode is 'A1' or 'R1C1', all c/@r addresses, f/@ref ranges, and c/f formula texts in XML are serialized strictly in A1 notation; refMode only toggles runtime UI display and entry"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.2 calcPr, §18.17.6.1 Cell Reference Style, §18.18.64 ST_RefMode" }
       ],
       "confidence": "spec-stated"
     },

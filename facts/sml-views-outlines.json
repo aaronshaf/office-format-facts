@@ -12,7 +12,8 @@
           "rightToLeft": false,
           "showGridLines": true,
           "showRowColHeaders": true,
-          "zoomScale": 100
+          "zoomScale": 100,
+          "tabSelected": false
         },
         "min_zoom": 10,
         "max_zoom": 400
@@ -32,7 +33,7 @@
         "states": ["split", "frozen", "frozenSplit"],
         "panes": ["bottomRight", "topRight", "bottomLeft", "topLeft"]
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.66 pane, §18.18.55 ST_PaneState" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.66 pane, §18.3.1.78 selection, §18.18.52 ST_Pane, §18.18.53 ST_PaneState" }],
       "confidence": "spec-stated"
     },
     {
@@ -76,7 +77,7 @@
       },
       "needs": "confirm Normal-font zero-digit width rounding and defaultRowHeight auto-sizing in Microsoft Excel",
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.13 col, §18.3.1.14 cols" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.13 col, §18.3.1.17 cols" },
         { "spec": "corpus", "ref": "s09-views-outlines-chart" }
       ],
       "confidence": "spec-stated"
@@ -94,6 +95,135 @@
         { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.73 row, §18.3.1.81 sheetFormatPr" },
         { "spec": "corpus", "ref": "s09-views-outlines-chart" }
       ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.view.modesAndDisplayFlags",
+      "kind": "attributes",
+      "subject": ["sheetView/@view", "sheetView/@showFormulas", "sheetView/@showZeros", "sheetView/@showOutlineSymbols", "sheetView/@topLeftCell"],
+      "value": {
+        "views": ["normal", "pageBreakPreview", "pageLayout"],
+        "default_view": "normal",
+        "flag_defaults": {
+          "tabSelected": false,
+          "showFormulas": false,
+          "showZeros": true,
+          "showOutlineSymbols": true,
+          "showWhiteSpace": true,
+          "defaultGridColor": true
+        },
+        "per_mode_zoom_attrs": ["zoomScaleNormal", "zoomScalePageLayoutView", "zoomScaleSheetLayoutView"],
+        "scroll_origin": "topLeftCell (ST_CellRef) records the upper-left visible cell in the main viewport"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.87 sheetView, §18.18.69 ST_SheetViewType" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.view.paneSplitSemantics",
+      "kind": "behavior",
+      "subject": ["sheetView/pane/@state", "pane/@xSplit", "pane/@ySplit", "pane/@topLeftCell", "pane/@activePane"],
+      "value": {
+        "default_state": "split",
+        "default_activePane": "topLeft",
+        "split_units": "in state='split', xSplit and ySplit measure splitter offsets in twips (1/20 pt); 0 omits split on that axis",
+        "frozen_units": "in state='frozen' or 'frozenSplit', xSplit counts visible frozen columns on the left and ySplit counts visible frozen rows at the top",
+        "scroll_target": "topLeftCell identifies the first visible scrollable cell in the bottom-right (or lower/right) pane"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.66 pane, §18.18.52 ST_Pane, §18.18.53 ST_PaneState" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.view.selectionSqref",
+      "kind": "content-model",
+      "subject": ["sheetView/selection", "selection/@pane", "selection/@activeCell", "selection/@activeCellId", "selection/@sqref"],
+      "value": {
+        "max_occurrences": 4,
+        "defaults": {
+          "pane": "topLeft",
+          "activeCellId": 0,
+          "sqref": "A1"
+        },
+        "sqref_syntax": "whitespace-separated A1 cell or range references (e.g. 'B2 C4:E8') representing contiguous or disjoint selection blocks in that pane",
+        "active_cursor": "activeCell names the focused cell inside the 0-based activeCellId entry of sqref"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.78 selection, §18.18.7 ST_CellRef, §18.18.76 ST_Sqref" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.view.workbookViewTabs",
+      "kind": "attributes",
+      "subject": ["bookViews/workbookView", "sheets/sheet/@state"],
+      "value": {
+        "defaults": {
+          "activeTab": 0,
+          "firstSheet": 0,
+          "tabRatio": 600,
+          "showHorizontalScroll": true,
+          "showVerticalScroll": true,
+          "showSheetTabs": true,
+          "visibility": "visible"
+        },
+        "sheet_states": ["visible", "hidden", "veryHidden"],
+        "tab_binding": "workbookView/@activeTab is a 0-based ordinal into workbook/sheets/sheet, whereas sheetView/@workbookViewId binds each worksheet view to its 0-based workbookView entry"
+      },
+      "provenance": [
+        {
+          "spec": "ECMA-376",
+          "edition": "5th",
+          "ref": "Part 1 §18.2.1 bookViews, §18.2.19 sheet, §18.2.30 workbookView, §18.18.68 ST_SheetState, §18.18.89 ST_Visibility"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.sizing.sheetFormatPr",
+      "kind": "attributes",
+      "subject": ["worksheet/sheetFormatPr", "@baseColWidth", "@defaultColWidth", "@defaultRowHeight", "@zeroHeight", "@outlineLevelRow", "@outlineLevelCol"],
+      "value": {
+        "required_attrs": ["defaultRowHeight"],
+        "defaults": {
+          "baseColWidth": 8,
+          "customHeight": false,
+          "zeroHeight": false,
+          "thickTop": false,
+          "thickBottom": false,
+          "outlineLevelRow": 0,
+          "outlineLevelCol": 0
+        },
+        "col_fallback": "when defaultColWidth is omitted, viewers derive unstyled column width from baseColWidth character digits plus cell padding",
+        "max_outline_cache": "outlineLevelRow and outlineLevelCol (0..7) cache the deepest row and column outline depth present on the worksheet"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.81 sheetFormatPr" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.sizing.colRowFlags",
+      "kind": "attributes",
+      "subject": ["cols/col", "sheetData/row", "col/@bestFit", "row/@spans", "row/@customFormat"],
+      "value": {
+        "col_defaults": {
+          "style": 0,
+          "hidden": false,
+          "bestFit": false,
+          "customWidth": false,
+          "phonetic": false,
+          "outlineLevel": 0,
+          "collapsed": false
+        },
+        "row_defaults": {
+          "s": 0,
+          "customFormat": false,
+          "hidden": false,
+          "customHeight": false,
+          "outlineLevel": 0,
+          "collapsed": false,
+          "thickTop": false,
+          "thickBot": false,
+          "ph": false
+        },
+        "rules": "col/@bestFit='1' flags auto-fitted width (often paired with customWidth='1'); row/@s applies only when customFormat='1', and row/@spans ('minCol:maxCol') is a non-normative cell-extent hint"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.13 col, §18.3.1.73 row" }],
       "confidence": "spec-stated"
     },
     {

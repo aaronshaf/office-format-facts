@@ -3,38 +3,40 @@ id: "wml/tables"
 title: "Word tables (w:tbl)"
 format: "OOXML WordprocessingML"
 elements: ["w:tbl","w:tr","w:tc","w:tblGrid"]
-facts: ["wml.tbl.children","wml.tblGrid.children","wml.gridCol.w","wml.tr.children","wml.tc.children","wml.tc.gridSpan","wml.tc.vMerge","wml.tc.vMerge.viewer","wml.tc.hMerge","wml.tc.tcW","wml.tbl.width.layout"]
+facts: ["wml.tbl.children","wml.tblGrid.children","wml.gridCol.w","wml.tr.children","wml.tc.children","wml.tc.gridSpan","wml.tc.vMerge","wml.tc.vMerge.viewer","wml.tc.hMerge","wml.tc.tcW","wml.tbl.tblWAndAlign","wml.tr.gridBeforeAfter","wml.tbl.width.layout"]
 tests: ["corpus/docx/t06-simple-table.docx","corpus/docx/t07-merge-span.docx","corpus/docx/t11-vmerge-omitted-val.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 
 # Word tables
 
-**What a viewer does with it:** lay out a rectangular grid of cells, honor merged regions, then flow paragraph content inside each visible cell.
+**What a viewer does with it:** lay out a rectangular grid of cells, honor skipped leading/trailing columns and merged regions, then flow paragraph content inside each visible cell.
 
 ## Shape
 
-A table `w:tbl` starts with table properties (`w:tblPr`) and a `w:tblGrid` that lists logical columns via `w:gridCol` entries; both are required by the schema, but real producers sometimes leave them out, so tolerate their absence and derive the grid from the widest row. Each `w:gridCol` may carry a preferred width in twips (`w:w`). Rows `w:tr` follow, each with optional row-level overrides (`w:tblPrEx`), optional `w:trPr`, and `w:tc` cells.
+A table `w:tbl` sequences table properties (`w:tblPr`), a column grid (`w:tblGrid`), and zero or more row entries (`w:tr` or row-level `w:sdt`). Although the schema requires both `w:tblPr` and `w:tblGrid`, real producers sometimes omit them; tolerate their absence and derive the grid from the widest row. Inside `w:tblGrid`, zero or more `w:gridCol` elements precede an optional `w:tblGridChange`, and each `w:gridCol` may carry a preferred `w:w` (`ST_MeasurementOrPercent`: twips integer or unit-suffixed length; absence leaves width to layout).
 
-Cells contain at least one block-level element (`w:p`, nested `w:tbl`, or `w:sdt`); render a cell with none as empty rather than failing. Cell properties `w:tcPr` describe width, horizontal span, and vertical merge state.
+Each `w:tr` sequences optional row-level table property exceptions (`w:tblPrEx`), optional row properties (`w:trPr`), and zero or more cell entries (`w:tc` or cell-level `w:sdt`). Cells (`w:tc`) contain optional `w:tcPr` followed by at least one block element (`w:p`, nested `w:tbl`, or `w:sdt`); tolerate cells lacking blocks and render them as empty.
 
-## Merged cells
+## Merged cells and skipped grid slots
 
-`w:gridSpan` on `w:tcPr` states how many adjacent grid columns one cell covers (default 1).
+`w:gridSpan/@w:val` on `w:tcPr` states how many adjacent grid columns a cell covers (default `1`). Row properties (`w:trPr`) can also skip grid columns via `w:gridBefore` (leading columns before the first `w:tc`, default `0`) and `w:gridAfter` (trailing columns left unallocated after the last `w:tc`, default `0`), optionally sized with `w:wBefore` and `w:wAfter` (`CT_TblWidth`).
 
-Vertical merges use `w:vMerge`:
+Vertical merges use `w:tcPr/w:vMerge`:
 
 - `w:val="restart"` opens a vertical merge at this grid position.
-- `w:val="continue"`—or an omitted `w:val` attribute (`<w:vMerge/>`)—continues the merge from the cell above. Continue cells still consume their `gridSpan` column slots in the grid, even though their body content is normally empty and skipped in layout.
+- `w:val="continue"`—or an omitted `w:val` attribute (`<w:vMerge/>`)—continues the merge from the cell above. Continue cells occupy their `gridSpan` column slots in the grid even though their body content is normally empty and skipped while laying out a single spanning cell height across rows.
 
-Legacy `w:hMerge` uses the same pattern (`restart` opens, `continue` or omitted `w:val` continues); new files prefer `w:gridSpan`.
+Legacy `w:hMerge` uses the same `restart` / `continue` (or omitted `w:val`) pattern; prefer `w:gridSpan` for new files.
 
-## Width hints
+## Table and cell widths and alignment
 
-`w:tcW` pairs a magnitude (`w:w`) with a `w:type`: twips (`dxa`), `pct`, `auto`, or `nil`. When `w:type="pct"`, ECMA-376 5th edition accepts integer fiftieths of a percent (`5000` means `100%`) or `%`-suffixed strings. Together with `w:gridCol` widths these guide auto table layout; nested tables and merged cells can still defer exact pixel widths.
+On `w:tblPr`, `w:tblW` specifies preferred table width (`CT_TblWidth`: `w:type` in `auto`, `dxa`, `pct`, `nil`), `w:tblInd` sets the leading-edge table indent (`CT_TblWidth`), `w:jc` aligns the table (`start`, `center`, `end`, `left`, `right`), and `w:tblCellSpacing` (`CT_TblWidth`) sets the inter-cell gap (`0` or `nil` collapses cell borders).
+
+`w:tcPr/w:tcW` pairs `w:w` (`ST_MeasurementOrPercent`) with `w:type` (`auto`, `dxa`, `pct`, `nil`). `dxa` values are twips, while `pct` accepts integer fiftieths of a percent (`5000 = 100%`) or `%`-suffixed strings. Together with `w:gridCol` widths, these guide auto-layout, though nested tables and merged cells can defer exact pixel assignment.
 
 ## Viewer checklist
 
-- Build the column grid (`w:tblGrid` column count) before walking rows.
-- Advance the row column cursor by each cell's `gridSpan` even for `vMerge continue` cells; skip only their body content, not their column slot count.
+- Build the column grid (`w:tblGrid` column count, or widest row fallback) before walking rows.
+- Advance the row column cursor by `w:gridBefore` before the first `w:tc` and by each cell's `w:gridSpan` even on `vMerge` continue cells; skip only their body content, not their column slot count.
 - Lay out nested `w:tbl` inside a cell as a separate grid.

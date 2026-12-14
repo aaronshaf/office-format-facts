@@ -3,31 +3,29 @@ id: "wml/numbering"
 title: "Word list numbering"
 format: "OOXML WordprocessingML"
 elements: ["w:numPr","w:abstractNum","w:num"]
-facts: ["wml.numbering.part","wml.abstractNum","wml.lvl.index","wml.num.instance","wml.p.numPr","wml.lvlOverride","wml.lvl.start","wml.lvlRestart","wml.numRestart","wml.numbering.viewer"]
+facts: ["wml.numbering.part","wml.abstractNum","wml.lvl.index","wml.num.instance","wml.p.numPr","wml.lvlOverride","wml.lvl.start","wml.lvlRestart","wml.numRestart","wml.lvl.format","wml.numPr.zeroAndStyleLinks","wml.numbering.viewer"]
 tests: ["corpus/docx/t09-numbered-list.docx","corpus/docx/t12-numbering-override.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 
 # Word list numbering
 
-**What a viewer does with it:** prefix paragraphs that opt into numbering with the correct marker (digit, bullet, letter, …) and keep per-list counters coherent across levels.
+**What a viewer does with it:** resolve list definitions and level overrides, format counter markers per level, and keep per-list counters coherent across paragraph sequences.
 
-## Parts and links
+## Parts, instances, and style links
 
-Numbering definitions live in `/word/numbering.xml` when present. Paragraphs opt in through `w:pPr/w:numPr`, which pairs `w:numId` (a concrete list instance) with `w:ilvl` (0-based level index, typically `0`..`8`).
+Optional `/word/numbering.xml` stores `w:abstractNum` templates (up to 9 levels `w:lvl` keyed by 0-based `w:ilvl`, typically `0..8`, with `w:nsid`, `w:multiLevelType` in `singleLevel`/`multilevel`/`hybridMultilevel`, `w:tmpl`, `w:name`, `w:styleLink`, and `w:numStyleLink`) alongside `w:num` instances that bind `w:numId` to `w:abstractNumId` and optional `w:lvlOverride` entries (`w:startOverride` or replacement `w:lvl`).
 
-`w:abstractNum` entries describe level templates (`w:lvl` children keyed by `w:ilvl`). `w:num` entries bind a `w:numId` to an `w:abstractNumId` and may carry `w:lvlOverride` fragments that supply `w:startOverride` or replace a single `w:lvl`.
+Paragraphs attach via `w:pPr/w:numPr` (`w:numId` and `w:ilvl`, where omitted `w:ilvl` defaults to `0`). Setting `w:numId/@w:val="0"` explicitly cancels numbering inherited from a paragraph style. Conversely, `w:lvl/w:pStyle` binds a paragraph style to that list level, while `w:styleLink` and `w:numStyleLink` delegate definitions through numbering styles.
 
-## Overrides, starts, and restarts
+## Formatting, starts, and restarts
 
-Each `w:lvl` may set `w:start` as an integer (commonly `>= 0`; an omitted `w:start` defaults to `0`, observed in LibreOffice and pending Word confirmation) for the first displayed value at that level unless overridden by `w:lvlOverride/w:startOverride`.
+Each `w:lvl` specifies its label via `w:numFmt` (`decimal`, `lowerLetter`, `upperLetter`, `lowerRoman`, `upperRoman`, `ordinal`, `bullet`, `none`, …), `w:lvlText` (interpolating 1-based `%1..%9` counters; `@w:null="1"` marks an empty label), `w:suff` (`tab` default, `space`, or `nothing`), `w:isLgl` (forcing Arabic digits for outer `%k` placeholders), and `w:lvlJc`.
 
-`w:lvlRestart` on level `L` (`w:lvl`) holds a 1-based level number (`1`..`9`) whose occurrence restarts this level `L`, or `0` to disable automatic restart.
-
-Note that `w:numRestart` (`continuous`, `eachSect`, `eachPage`) belongs to footnote/endnote properties (`w:footnotePr`, `w:endnotePr`), not `w:pPr/w:numPr`; list numbering restarts instead use `w:lvlOverride/w:startOverride` or `w:lvlRestart`. Footnote/endnote boundary restart behavior in Word still needs confirmation.
+`w:start/@w:val` sets the initial counter at that level (omitted `w:start` defaults to `0` per ECMA-376 and LibreOffice observation; Microsoft Word default needs confirmation) unless overridden by `w:lvlOverride/w:startOverride`. `w:lvlRestart/@w:val` on level `L` holds a 1-based level (`1..9`) whose occurrence restarts `L`, or `0` to disable automatic restart. By contrast, `w:numRestart` (`continuous`, `eachSect`, `eachPage`) belongs on `w:footnotePr` / `w:endnotePr` (note boundary behavior needs Word confirmation), not `w:pPr/w:numPr`.
 
 ## Viewer checklist
 
-- Resolve `numId` → `abstractNum`, apply `w:lvlOverride` replacements, then read the effective `w:lvl` for `ilvl`.
-- Track counters per active `(numId, ilvl stack)` numbering instance.
-- Recompute markers before line layout for each numbered paragraph.
+- Resolve `numId` → `abstractNum`, apply `w:lvlOverride` replacements, and cancel inherited list numbering when `w:numId="0"`.
+- Track counters per `(numId, ilvl stack)` instance and honor `w:lvlRestart`, `w:startOverride`, and `w:isLgl`.
+- Recompute formatted labels from `w:numFmt`, `w:lvlText`, and `w:suff` before line layout.

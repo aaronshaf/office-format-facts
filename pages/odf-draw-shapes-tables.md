@@ -10,19 +10,23 @@ written_from: "facts only (no spec text in writer context)"
 
 # ODF drawing transforms, custom shapes, and slide tables
 
-**What a viewer does with it:** evaluate `draw:transform` functions left-to-right (with counterclockwise radians), recurse into `<draw:g>` groups, resolve `draw:custom-shape` enhanced geometry and primitive shapes, honor `draw:layer-set` visibility and `@draw:z-index`, and read `draw:frame/table:table` slide grids.
+**What a viewer does with it:** evaluate `draw:transform` left-to-right (CCW radians), recurse into `<draw:g>` groups, resolve `draw:custom-shape` enhanced geometry and primitive shapes, honor `draw:layer-set` visibility and `@draw:z-index`, and read `draw:frame/table:table` slide grids.
 
 ## Transforms, custom geometry, and primitive shapes
 
-`draw:transform` lists `matrix(...)`, `translate(...)`, `scale(...)`, `rotate(...)`, `skewX(...)`, and `skewY(...)` operations applied left-to-right to shape-local coordinates (for instance, `rotate(r) translate(tx ty)` rotates first and shifts second). `<draw:custom-shape>` pairs `<draw:enhanced-geometry>` (`draw:type`, `svg:viewBox`, `draw:modifiers`, `draw:enhanced-path`, child `draw:equation` `?fN` formulas) with inline `<text:p>` labels, alongside primitive `draw:rect`, `draw:ellipse`/`draw:circle`, `draw:line`, `draw:polygon`, `draw:polyline`, and `draw:path`.
+`draw:transform` applies `matrix(a b c d e f)`, `translate(tx [ty])`, `scale(sx [sy])`, `rotate(rad)` (counter-clockwise radians), `skewX(rad)`, and `skewY(rad)` **left-to-right** to shape-local points (reverse of SVG right-to-left point multiplication: `rotate(r) translate(tx ty)` rotates `[0..w, 0..h]` around `(0,0)` first, then shifts to `(tx, ty)`). `translate` `tx/ty` and `matrix` `e/f` carry explicit length units (`cm`, `mm`, `in`, `pt`), and producers omit `svg:x`/`svg:y` when `draw:transform` supplies translation.
+
+- **`<draw:custom-shape>`:** embeds `<draw:enhanced-geometry>` (`@draw:type`, `@svg:viewBox` e.g. `"0 0 21600 21600"` scaled to `svg:width`/`svg:height`, `@draw:modifiers` `$0`/`$1`..., `@draw:text-areas`, path commands `M L C Q A B G W V T U X Y Z N F S`) plus child `<draw:equation>` (`@draw:name="f0"`, `@draw:formula` using `width`, `height`, `logwidth`, `logheight`, referenced as `?f0`) and inline `<text:p>` labels.
+- **Primitive shapes:** `draw:rect` (`svg:x`/`y`/`width`/`height`, `@draw:corner-radius`), `draw:ellipse`/`draw:circle` (`@draw:kind="full|section|cut|arc"`, `@draw:start-angle`/`@draw:end-angle`), `draw:polygon` (closed) and `draw:polyline` (open, integer `@draw:points` mapped through `@svg:viewBox`), `draw:line` (`@svg:x1`/`y1`/`x2`/`y2`), and `draw:path` (`@svg:d` in `@svg:viewBox`).
 
 ## Text boxes, shadows, layers, groups, and slide tables
 
-`style:graphic-properties` configures inner text areas via `fo:padding*`, `@draw:textarea-vertical-align`, `@draw:textarea-horizontal-align`, `@fo:wrap-option`, and shadows via `@draw:shadow`, `@draw:shadow-offset-x`/`y`, `@draw:shadow-color`, and `@draw:shadow-opacity` (with LibreOffice blur in `loext:shadow-blur`). `<draw:g>` clusters nested shapes in page coordinates without separate `chOff`/`chExt` extents; `draw:layer-set`/`draw:layer` (`@draw:display`) and `@draw:z-index` determine layer visibility and paint order. Presentation tables embed `<table:table>` inside a sized `<draw:frame>`.
+`style:graphic-properties` sets text-box insets (`fo:padding`, `fo:padding-top`/`bottom`/`left`/`right`), `@draw:textarea-vertical-align` (`top`, `middle`, `bottom`, `justify`), `@draw:textarea-horizontal-align` (`left`, `center`, `right`, `justify`), `@fo:wrap-option` (`wrap` | `no-wrap`), `@draw:auto-grow-height`/`width`, and shadows (`@draw:shadow` `visible`|`hidden`, signed `@draw:shadow-offset-x`/`y`, `#RRGGBB` `@draw:shadow-color`, `0%..100%` `@draw:shadow-opacity`, plus LibreOffice `loext:shadow-blur`).
+
+`<draw:g>` groups nested frames and shapes in paint order using page-relative `svg:x`/`svg:y` (unless `draw:transform` overrides). `draw:layer-set`/`draw:layer` defines named layers (`layout`, `background`, `backgroundobjects`, `controls`, `measurelines`) whose `@draw:display` (`always`, `screen`, `printer`, `none`) filters visibility, while shapes render in ascending non-negative `@draw:z-index` order (document order breaks ties). Slide tables embed `<table:table>` inside sized `<draw:frame>` containers.
 
 ## Viewer checklist
 
-- Invert rotation sign when bridging ODF radians and OOXML 60000ths degrees, and apply `draw:transform` left-to-right.
-- Sort paint order by `@draw:z-index` and filter layers whose `@draw:display` hides screen output.
-- Traverse `<draw:g>` children recursively for slide shape text and evaluate `draw:enhanced-geometry` equations/paths.
-- Render `<draw:frame>/<table:table>` cells inside the enclosing frame box.
+- Invert angle sign when bridging ODF CCW radians and OOXML CW 60 000ths degrees, and apply `draw:transform` left-to-right.
+- Sort paint order by ascending `@draw:z-index` (document order on ties) and hide layers with `@draw:display="none"` (or `"printer"` on screen).
+- Recurse into `<draw:g>` groups, evaluate `draw:enhanced-geometry` equations/paths, and render `<draw:frame>/<table:table>` cells.

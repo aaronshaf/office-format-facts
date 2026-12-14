@@ -17,7 +17,7 @@
         "records_rel_type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheRecords"
       },
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.12, §12.3.13, §12.3.14, §18.10" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.11, §12.3.12, §12.3.13, §18.2.17, §18.2.18, §18.10" },
         { "spec": "corpus", "ref": "s08-pivottable-datapilot" },
         { "spec": "corpus", "ref": "alloy-missing-pivot-cache.xlsx" }
       ],
@@ -43,7 +43,7 @@
         "values_field_index": -2,
         "meaning": "negative index -2 inside rowFields or colFields places the synthetic Values axis"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.69, §18.18.1 ST_Axis" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.14 colFields, §18.10.1.29 field, §18.10.1.69 pivotField, §18.10.1.81 rowFields, §18.18.1 ST_Axis" }],
       "confidence": "spec-stated"
     },
     {
@@ -68,7 +68,7 @@
         ]
       },
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.22, §18.18.20 ST_DataConsolidateFunction" }
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.22 dataField, §18.18.17 ST_DataConsolidateFunction" }
       ],
       "confidence": "spec-stated"
     },
@@ -91,7 +91,7 @@
       "value": "worksheet sheetData inside location/@ref holds pre-computed pivot labels and aggregates so static viewers render summary grids without recalculating pivotCacheRecords",
       "needs": "confirm refreshOnLoad cache invalidation and missing-record fallback behavior in Microsoft Excel",
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.67, §18.10.1.73" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.49 location, §18.10.1.68 pivotCacheRecords, §18.10.1.73 pivotTableDefinition" },
         { "spec": "corpus", "ref": "s08-pivottable-datapilot" }
       ],
       "confidence": "spec-stated"
@@ -123,7 +123,7 @@
         "indexed_lookup": "x/@v carries a zero-based index into the corresponding cacheField/sharedItems list",
         "inline_values": "fields whose sharedItems list has no pooled entries store inline n, s, b, d, e, or m elements directly inside r"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.67 pivotCacheRecords, §18.10.1.78 r, §18.10.1.96 x" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.68 pivotCacheRecords, §18.10.1.77 r, §18.10.1.97 x" }],
       "confidence": "spec-stated"
     },
     {
@@ -136,7 +136,7 @@
         "dataFields": "dataField[@fld, @subtotal, @numFmtId, @name] value aggregation definitions",
         "axis_tuples": "rowItems/i and colItems/i tuples carry @t item type (default 'data', 'default' subtotal, 'grand', 'blank'), @r count of leading member slots repeated from the prior tuple, and child x/@v member indices"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.15 colItems, §18.10.1.22, §18.10.1.44 i, §18.10.1.62, §18.10.1.70, §18.10.1.84 rowItems" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.17 colItems, §18.10.1.22 dataField, §18.10.1.44 i, §18.10.1.62 pageField, §18.10.1.70 pivotFields, §18.10.1.84 rowItems, §18.10.1.96 x, §18.18.43 ST_ItemType" }],
       "confidence": "spec-stated"
     },
     {
@@ -144,7 +144,8 @@
       "kind": "attributes",
       "subject": ["pivotTableDefinition/@compact", "pivotTableDefinition/@outline", "pivotTableDefinition/@indent", "pivotField/@compact", "pivotField/@outline"],
       "value": {
-        "defaults": { "compact": true, "outline": true, "compactData": true, "indent": 1 },
+        "table_defaults": { "compact": true, "outline": false, "outlineData": false, "compactData": true, "indent": 1 },
+        "field_defaults": { "compact": true, "outline": true, "subtotalTop": true },
         "compact_form": "compact=true nests outer and inner row fields into one column offset by @indent increments",
         "outline_form": "compact=false and outline=true places each row field in its own column with hierarchy headers on separate rows",
         "tabular_form": "compact=false and outline=false places each row field in its own column on shared data rows with bottom subtotals"
@@ -162,7 +163,7 @@
         "refreshOnLoad": "boolean defaulting to false; when true, requests producer cache rebuild from cacheSource on workbook open",
         "saveData": "boolean defaulting to true; when false, pivotCacheRecords part may be omitted"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.8 cacheSource, §18.10.1.68 pivotCacheDefinition, §18.10.1.95 worksheetSource, §18.18.74" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.7 cacheSource, §18.10.1.67 pivotCacheDefinition, §18.10.1.95 worksheetSource, §18.18.75 ST_SourceType" }],
       "confidence": "spec-stated"
     },
     {

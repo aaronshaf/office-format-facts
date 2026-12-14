@@ -12,7 +12,7 @@
         "rel_type_suffix": "table"
       },
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.5.1.2 table, §18.3.1.94 tableParts" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.21 Table Definition Part, §18.3.1.94 tablePart, §18.3.1.95 tableParts, §18.5.1.2 table" },
         { "spec": "corpus", "ref": "s05-tables-filters-print" }
       ],
       "confidence": "spec-stated"
@@ -77,7 +77,104 @@
         "fit_to_page_overrides_scale": true
       },
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.64 pageSetup, §18.3.1.65 pageSetUpPr" }
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.63 pageSetup, §18.3.1.65 pageSetUpPr" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.table.columnsAndFormulas",
+      "kind": "content-model",
+      "subject": ["table", "tableColumns/tableColumn", "calculatedColumnFormula", "totalsRowFormula", "tableStyleInfo"],
+      "value": {
+        "table_defaults": {
+          "headerRowCount": 1,
+          "totalsRowCount": 0,
+          "totalsRowShown": true,
+          "tableType": "worksheet"
+        },
+        "required_table_attrs": ["id", "displayName", "ref"],
+        "column_attrs": ["id", "name", "totalsRowFunction", "totalsRowLabel", "dataDxfId", "totalsRowDxfId"],
+        "totals_functions": ["none", "sum", "min", "max", "average", "count", "countNums", "stdDev", "var", "custom"],
+        "formulas": "calculatedColumnFormula populates body cells in that column while totalsRowFormula supplies the expression when totalsRowFunction='custom'"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.5.1.1–§18.5.1.6, §18.18.78 ST_TableType, §18.18.83 ST_TotalsRowFunction" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.autoFilter.filterColumnTypes",
+      "kind": "content-model",
+      "subject": ["autoFilter/filterColumn", "filters", "customFilters", "top10", "dynamicFilter", "colorFilter", "iconFilter"],
+      "value": {
+        "col_binding": "filterColumn/@colId uses a 0-based column offset from the leftmost column of autoFilter/@ref; showButton defaults to true and hiddenButton to false",
+        "filter_modes": {
+          "filters": "discrete exact-match filter/@val list, dateGroupItem buckets, and @blank boolean",
+          "customFilters": "1 or 2 customFilter[@operator, @val] predicates combined by @and boolean (default false = OR)",
+          "top10": "top/bottom N or percent ranking via @top (default true), @percent (default false), @val, and @filterVal",
+          "dynamicFilter": "relative date/average token in @type (today, thisMonth, Q1..Q4, M1..M12, aboveAverage, belowAverage)",
+          "colorFilter": "cell/font fill match referencing styles/dxfs via @dxfId and @cellColor (default true)",
+          "iconFilter": "conditional icon match via @iconSet and @iconId"
+        },
+        "custom_operators": ["equal", "lessThan", "lessThanOrEqual", "notEqual", "greaterThanOrEqual", "greaterThan"]
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.2.1–§18.3.2.10, §18.18.26 ST_DynamicFilterType, §18.18.31 ST_FilterOperator" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cf.ruleTypesAndDxf",
+      "kind": "value-space",
+      "subject": ["conditionalFormatting/@sqref", "cfRule/@type", "cfRule/@operator", "cfRule/@dxfId", "styles/dxfs/dxf"],
+      "value": {
+        "rule_types": ["expression", "cellIs", "colorScale", "dataBar", "iconSet", "top10", "uniqueValues", "duplicateValues", "containsText", "notContainsText", "beginsWith", "endsWith", "containsBlanks", "notContainsBlanks", "containsErrors", "notContainsErrors", "timePeriod", "aboveAverage"],
+        "operators": ["lessThan", "lessThanOrEqual", "equal", "notEqual", "greaterThanOrEqual", "greaterThan", "between", "notBetween", "containsText", "notContains", "beginsWith", "endsWith"],
+        "cfvo_types": ["num", "percent", "max", "min", "formula", "percentile"],
+        "dxf_binding": "cfRule/@dxfId holds a 0-based index into styleSheet/dxfs/dxf applying differential font, numFmt, fill, alignment, or border overrides onto matching cells inside conditionalFormatting/@sqref"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.10 cfRule, §18.3.1.11 cfvo, §18.3.1.18 conditionalFormatting, §18.8.14 dxf, §18.8.15 dxfs, §18.18.12 ST_CfType, §18.18.13 ST_CfvoType, §18.18.15 ST_ConditionalFormattingOperator" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.sheetPr.fitToPageSetup",
+      "kind": "attributes",
+      "subject": ["worksheet/sheetPr", "sheetPr/pageSetUpPr/@fitToPage", "sheetPr/pageSetUpPr/@autoPageBreaks", "pageSetup"],
+      "value": {
+        "defaults": {
+          "fitToPage": false,
+          "autoPageBreaks": true,
+          "fitToWidth": 1,
+          "fitToHeight": 1,
+          "scale": 100
+        },
+        "mode_switch": "pageSetup/@fitToWidth and @fitToHeight take effect only when worksheet/sheetPr/pageSetUpPr/@fitToPage is true; when fitToPage is false, printing uses explicit percentage zoom in pageSetup/@scale",
+        "unbounded_axis": "setting fitToWidth='0' or fitToHeight='0' under fitToPage='1' leaves that pagination axis unconstrained while fitting the orthogonal axis"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.63 pageSetup, §18.3.1.65 pageSetUpPr, §18.3.1.82 sheetPr" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.print.printOptionsFlags",
+      "kind": "attributes",
+      "subject": ["worksheet/printOptions", "@gridLines", "@gridLinesSet", "@headings", "@horizontalCentered", "@verticalCentered"],
+      "value": {
+        "defaults": {
+          "gridLines": false,
+          "gridLinesSet": true,
+          "headings": false,
+          "horizontalCentered": false,
+          "verticalCentered": false
+        },
+        "gridlines_coupling": "cell gridlines print only when both gridLines and gridLinesSet evaluate true (unlike on-screen sheetView/@showGridLines which defaults to true)",
+        "headings_and_centering": "headings='1' prints row numbers and column letters; horizontalCentered and verticalCentered center the printed cell block between pageMargins"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.70 printOptions" }
       ],
       "confidence": "spec-stated"
     },

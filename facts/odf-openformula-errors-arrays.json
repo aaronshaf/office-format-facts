@@ -11,7 +11,7 @@
         "canonical_errors": ["#NULL!", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#NUM!", "#N/A"]
       },
       "provenance": [
-        { "spec": "OASIS-ODF-1.3", "ref": "Part 4 §4.6 Error, Part 3 §19.644 table:formula" },
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 4 §4.6 Error, §5.12 Constant Errors; Part 3 §19.646 table:formula" },
         { "spec": "corpus", "ref": "s06-errors-arrays-1904" }
       ],
       "confidence": "spec-stated"
@@ -22,7 +22,7 @@
       "subject": ["table:number-matrix-rows-spanned", "table:number-matrix-columns-spanned"],
       "value": "Array expressions record row and column matrix span integers on the origin table:table-cell covering evaluated neighbor slots.",
       "provenance": [
-        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §19.676 table:number-matrix-columns-spanned, §19.677 table:number-matrix-rows-spanned" },
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §19.683 table:number-matrix-columns-spanned, §19.684 table:number-matrix-rows-spanned; Part 4 §3.3" },
         { "spec": "corpus", "ref": "s06-errors-arrays-1904" }
       ],
       "confidence": "spec-stated"
@@ -47,7 +47,7 @@
         "union": "~"
       },
       "provenance": [
-        { "spec": "OASIS-ODF-1.3", "ref": "Part 4 §5.6 Reference Operators" }
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 4 §6.4.11 Reference Range (:), §6.4.12 Reference Intersection (!), §6.4.13 Reference Concatenation (~)" }
       ],
       "confidence": "spec-stated"
     },
@@ -57,8 +57,112 @@
       "subject": ["table:calculation-settings", "table:null-date"],
       "value": "table:null-date/@table:date-value sets serial zero for workbook calculations (for example 1904-01-01) while individual cells store ISO strings in office:date-value.",
       "provenance": [
-        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §9.4.3 table:null-date" },
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §9.4.1 table:calculation-settings, §9.4.2 table:null-date" },
         { "spec": "corpus", "ref": "s06-errors-arrays-1904" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.expressionPrefixGrammar",
+      "kind": "value-space",
+      "subject": ["table:formula", "of: namespace", "= vs == introducer"],
+      "value": {
+        "namespace_uri": "urn:oasis:names:tc:opendocument:xmlns:of:1.2",
+        "conventional_prefix": "of:",
+        "introducers": {
+          "of:=expr": "standard recalculated formula expression",
+          "of:==expr": "forced-recalculation marker requesting re-evaluation whenever any dependency updates"
+        },
+        "parameter_separator": "function arguments separate strictly with semicolon ';' (never locale comma) and whitespace is ignored outside quotes"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §19.646 table:formula; Part 4 §2.2, §5.2 Basic Expressions, §5.6 Functions, §5.14 Whitespace" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.externalIriAndQuotedRefs",
+      "kind": "value-space",
+      "subject": ["OpenFormula Reference syntax", "QuotedSheetName", "external Source IRI"],
+      "value": {
+        "same_sheet_range": "[.A1:.B2] (note leading dot on both start and end cell locators within one sheet)",
+        "quoted_sheet": "['Sheet Name'.A1:.B2] or absolute [$'Sheet Name'.$A$1:.$B$2] with embedded apostrophes doubled ('')",
+        "whole_col_or_row": "[.A:.C] for full columns and [.1:.5] for full rows",
+        "external_iri": "['file:///path/book.ods'#Sheet1.A1] or ['file:///path/book.ods'#$'My Sheet'.A1:.B2] combining single-quoted RFC 3987 IRI, '#', and target range"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 4 §5.8 References" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.errorTaxonomyAndCodes",
+      "kind": "value-space",
+      "subject": ["OpenFormula Error type", "ERROR.TYPE", "Calc Err:nnn"],
+      "value": {
+        "mandatory_error": "#N/A",
+        "error_type_codes": {
+          "1": "#NULL!",
+          "2": "#DIV/0!",
+          "3": "#VALUE!",
+          "4": "#REF!",
+          "5": "#NAME?",
+          "6": "#NUM!",
+          "7": "#N/A"
+        },
+        "lexical_pattern": "'#' [A-Z0-9]+ ([!?] | ('/' ([A-Z] | ([0-9] [!?]))))",
+        "unknown_error_mapping": "evaluators map unrecognized error literals on load to a supported token (such as #NAME?); LibreOffice Calc also surfaces internal numeric status codes as Err:nnn display strings"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 4 §4.6 Error, §5.12 Constant Errors, §6.13.11 ERROR.TYPE" },
+        { "spec": "LibreOffice-ODF-extensions", "ref": "Calc Err:nnn formula error display codes" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.evaluationModesAndInlineArrays",
+      "kind": "behavior",
+      "subject": ["scalar vs matrix evaluation", "ForceArray", "inline array literals {a;b|c;d}"],
+      "value": {
+        "normal_mode": "non-scalar references passed to scalar parameters undergo implicit row/column intersection with the caller cell (or yield #N/A / #VALUE! when disjoint); inline arrays pick element (0;0)",
+        "matrix_mode": "cells carrying table:number-matrix-columns-spanned/rows-spanned (or ForceArray parameters such as SUMPRODUCT) iterate element-wise across broadcast dimensions",
+        "inline_array_delimiters": "curly-brace arrays separate columns within a row by ';' and separate rows by '|' (for example '{1;2;3|4;5;6}', contrasting with OOXML '{1,2,3;4,5,6}')"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 4 §3.3 Non-Scalar Evaluation, §5.13 Inline Arrays, §6.3.2–§6.3.4" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.cubeRange3D",
+      "kind": "behavior",
+      "subject": ["3D cuboid reference", "[Sheet1.A1:Sheet3.B2]"],
+      "value": {
+        "syntax": "[Sheet1.A1:Sheet3.B2] or [$Sheet1.$A$1:$Sheet3.$B$2] (both endpoints explicitly carry a SheetLocator)",
+        "cuboid_slice": "spans the rectangular cell block across every worksheet positioned inclusively between start and end sheets in document tab order",
+        "sequence_functions": "accepted by NumberSequence/Reference aggregators such as SUM, AVERAGE, COUNT, COUNTA, MIN, MAX, PRODUCT, STDEV, and VAR"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 4 §5.8 References, §6.3.7 Conversion to NumberSequence" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.emptyCellCoercion",
+      "kind": "behavior",
+      "subject": ["Empty Cell type", "scalar conversions", "ISBLANK"],
+      "value": {
+        "scalar_coercions": {
+          "to_number": 0,
+          "to_text": "",
+          "to_logical": false
+        },
+        "sequence_skipping": "NumberSequence and LogicalSequence conversions skip empty cells inside ranges so AVERAGE and COUNT ignore blanks whereas '=A1+0' coerces blank A1 to 0",
+        "direct_test": "ISBLANK(ref) returns TRUE only for a genuinely empty cell (distinct from a formula returning empty string \"\")",
+        "division_by_empty": "dividing by an empty cell coerces the divisor to 0 and produces #DIV/0!"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 4 §4.7 Empty Cell, §5.12, §6.3.5, §6.3.7, §6.3.12, §6.3.14, §6.13.14 ISBLANK" }
       ],
       "confidence": "spec-stated"
     },

@@ -3,28 +3,42 @@ id: "dml/charts"
 title: "DrawingML chart packaging, series caches, axis scaling, and pie slice angles"
 format: "OOXML DrawingML Charts"
 elements: ["c:chartSpace","c:plotArea","c:ser","c:numCache","c:grouping","c:barDir","c:catAx","c:valAx","c:dateAx","c:dLbls","c:dispBlanksAs","c:orientation","c:firstSliceAng","c:spPr","c:txPr"]
-facts: ["dml.chart.packaging","dml.chart.seriesCache","dml.chart.axisOrientation","dml.chart.pieAngles","dml.chart.legendPos","dml.chart.plotAreaFamilies","dml.chart.groupingAndBarDir","dml.chart.axesAndScaling","dml.chart.dataLabelsAndLegendEntries","dml.chart.blanksAndVisibility","dml.chart.spPrAndTxPrStyling","dml.charts.viewer"]
+facts: ["dml.chart.packaging","dml.chart.seriesCache","dml.chart.axisOrientation","dml.chart.pieAngles","dml.chart.legendPos","dml.chart.plotAreaFamilies","dml.chart.groupingAndBarDir","dml.chart.axesAndScaling","dml.chart.dataLabelsAndLegendEntries","dml.chart.blanksAndVisibility","dml.chart.spPrAndTxPrStyling","dml.chart.manualLayout","dml.charts.viewer"]
 tests: ["corpus/xlsx/s09-views-outlines-chart.xlsx","corpus/xlsx/alloy-dangling-chart.xlsx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 
 # DrawingML charts
 
-**What a viewer does with it:** validate `drawingN.xml.rels` -> `chartN.xml` targets, read cached `strCache`/`numCache` series points, resolve `c:plotArea` chart families and axis pairs via `c:axId`/`c:crossAx`, flip reversed `maxMin` axes, and normalize `firstSliceAng` clockwise modulo 360.
+**What a viewer does with it:** verify `drawingN.xml.rels` -> `/xl/charts/chartN.xml` targets, read cached `c:strCache`/`c:numCache` (or literal) series data, resolve `c:plotArea` families and `c:axId`/`c:crossAx` axis pairs, honor `c:manualLayout`, flip `maxMin` axes, and interpret `c:firstSliceAng` clockwise from 12 o'clock.
 
 ## Packaging, plot families, and cached series
 
-`/xl/charts/chartN.xml` parts are reached through drawing relationships (`c:chart/@r:id`). Each `c:ser` stores cached string and numeric points alongside formula strings (`c:f`) so read-only renderers avoid live workbook recalculation. One `c:plotArea` hosts single or combo chart types (`c:barChart`, `c:lineChart`, `c:pieChart`, `c:scatterChart`, `c:areaChart`, `c:doughnutChart`, `c:radarChart`, `c:bubbleChart`), with `c:grouping` (`clustered`, `stacked`, `percentStacked`, `standard`), `c:barDir` (`col` vertical vs `bar` horizontal), and `c:overlap`.
+Embedded OOXML charts live in `/xl/charts/chartN.xml` (`c:chartSpace`) linked from `drawingN.xml` via `c:chart/@r:id`. Each `c:ser` stores cached string labels (`c:strRef/c:strCache`) and numeric points (`c:numRef/c:numCache`) beside worksheet formula strings (`c:f`) so viewers render without evaluating formulas.
 
-## Axes, scaling, blanks, and styling
+A single `c:plotArea` supports 2D families (`c:barChart`, `c:lineChart`, `c:pieChart`, `c:doughnutChart`, `c:areaChart`, `c:scatterChart`, `c:radarChart`, `c:bubbleChart`) and combo plots placing multiple chart-type blocks side-by-side bound to primary or secondary axes via `c:axId`. `c:grouping` sets `clustered`, `stacked`, `percentStacked`, or `standard` (for line/area/bar); `c:barDir` defaults to `col` (vertical columns) vs `bar` (horizontal bars); stacked/percent-stacked bar groups typically pair with `c:overlap/@val="100"`.
 
-Chart elements bind to `c:catAx`, `c:valAx`, `c:dateAx`, or `c:serAx` blocks via matching `c:axId` integers and paired `c:crossAx` links. `c:scaling` sets `c:orientation` (`minMax` or `maxMin`), `c:logBase` (`2..1000`), and `c:min`/`c:max` bounds. `c:dispBlanksAs` (`gap`, `span`, or schema default `zero`) and `c:plotVisOnly` (default `true`) govern blank points and hidden worksheet cells. `c:firstSliceAng` starts at 12 o'clock clockwise (`0..359` deg). Missing chart parts (verified in [charts.als](../formal/alloy/charts.als)) leave `c:chart/@r:id` dangling.
+## Axes, scaling, pie angles, blanks, and manual layout
 
-## Data labels, legends, and shape/text properties
+Each chart group references two (or three in 3D) `c:axId/@val` integers matching `c:catAx`, `c:valAx`, `c:dateAx`, or `c:serAx`, which cross-link via `c:crossAx/@val`. Inside `c:scaling`:
 
-`c:dLbls` cascades from chart group to `c:ser` to 0-indexed `c:dLbl`, while `c:legend` (`c:legendPos`, `c:overlay`) and `c:legendEntry/@c:delete` control legend items. `c:spPr` applies fills, `a:ln` strokes, and effects across chart containers or single `c:dPt` points, while `c:txPr` applies DrawingML `a:bodyPr`/`a:p` text styles.
+- `c:orientation` defaults to `minMax`; `maxMin` reverses progression (`c:delete="1"` hides the axis line and labels).
+- `c:logBase` sets logarithmic base (`2..1000`), and `c:min`/`c:max` set explicit bounds.
 
-- Guard against dangling `c:chart/@r:id` drawing targets.
-- Read cached series literals first and apply `c:dispBlanksAs` / `c:plotVisOnly`.
-- Resolve `c:axId` / `c:crossAx` axis pairs and `c:logBase` before layout.
-- Convert clockwise 12-o'clock pie start angles when bridging to ODF.
+On pie charts, `c:firstSliceAng` rotates clockwise from 12 o'clock in whole degrees `[0, 360]` (default `0`), while `c:explosion/@val` offsets slices radially by an unsigned percentage of pie radius.
+
+`c:dispBlanksAs` sets blank-cell handling to `gap` (interrupt line/omit bar), `span` (bridge line), or schema default `zero` (note Excel commonly emits explicit `val="gap"`), while `c:plotVisOnly` defaults to `true` (skipping hidden rows/columns).
+
+When explicit placement is present, `c:layout/c:manualLayout` positions elements via `c:x`, `c:y`, `c:w`, `c:h` paired with `c:xMode`/`c:yMode`/`c:wMode`/`c:hMode` (`edge` normalized `[0..1]` offset from `chartSpace` top-left, or `factor` relative to auto-layout anchor/dimension) and `c:layoutTarget` (`outer` schema default including tick labels/titles vs `inner` inner plot canvas).
+
+## Data labels, legends, and shape/text styling
+
+`c:dLbls` cascades from chart group -> `c:ser/c:dLbls` -> point `c:dLbl` (`0`-based `c:idx/@val`, where `c:delete="1"` hides an entry), toggling `c:showVal`, `c:showCatName`, `c:showSerName`, `c:showPercent`, `c:showBubbleSize`, `c:showLegendKey` and placing labels at `bestFit`, `b`, `ctr`, `inBase`, `inEnd`, `l`, `outEnd`, `r`, or `t`. `c:legend` places entries via `c:legendPos` (`b`, `tr`, `l`, `r` default, `t`), `c:overlay="1"`, and `c:legendEntry` (`c:delete="1"` hides items).
+
+`c:spPr` embeds DrawingML fills, `a:ln` strokes, and effects across `c:chartSpace`, `c:plotArea`, `c:ser`, `c:dPt` (`0`-based `c:idx/@val` overriding single bars/slices), axes, `c:majorGridlines`, and `c:legend`; `c:txPr` embeds `a:bodyPr` and `a:p` text styles.
+
+## Viewer checklist
+
+- Validate `c:chart/@r:id` drawing targets before reading `c:chartSpace` (`corpus/xlsx/alloy-dangling-chart.xlsx`).
+- Read `strCache`/`numCache` (or `strLit`/`numLit`) directly, honoring `c:dispBlanksAs` and `c:plotVisOnly`.
+- Wire `c:axId`/`c:crossAx` pairs, flip `maxMin` axes, apply `c:manualLayout`, and convert clockwise 12-o'clock `c:firstSliceAng` (`0..360`).

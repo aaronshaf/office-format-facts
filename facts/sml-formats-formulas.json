@@ -50,7 +50,7 @@
       "subject": ["f/@t", "f/@ref", "f/@si"],
       "value": "primary shared formula cell carries f/@t='shared', anchor range f/@ref, and group id f/@si; follower cells omit text and shift unanchored A1 coordinates by delta row and column from the top-left anchor while keeping dollar-prefixed coordinates fixed",
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.40 f, §18.18.3 ST_CellFormulaType" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.40 f, §18.18.6 ST_CellFormulaType" },
         { "spec": "corpus", "ref": "s04-shared-formulas-names" }
       ],
       "confidence": "spec-stated"
@@ -81,7 +81,7 @@
         "states": ["split", "frozen", "frozenSplit"],
         "split_clamping": "xSplit columns left and ySplit rows above top-left scrollable cell must clamp negative counts to 0 within sheet bounds"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.66 pane" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.66 pane, §18.18.52 ST_Pane, §18.18.53 ST_PaneState" }],
       "confidence": "spec-stated"
     },
     {
@@ -121,11 +121,11 @@
       "value": {
         "reserved_fills": { "0": "patternType='none'", "1": "patternType='gray125'" },
         "solid_fill_color": "patternType='solid' paints fgColor across the cell background and ignores bgColor",
-        "border_edges": ["left", "right", "top", "bottom", "diagonal"],
+        "border_edges": ["left", "right", "top", "bottom", "diagonal", "vertical", "horizontal", "start", "end"],
         "diagonal_flags": "diagonalUp and diagonalDown booleans on border toggle upward and downward strokes sharing the child diagonal style",
         "border_styles": ["none", "thin", "medium", "dashed", "dotted", "thick", "double", "hair", "mediumDashed", "dashDot", "mediumDashDot", "dashDotDot", "mediumDashDotDot", "slantDashDot"]
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.8.4 border, §18.8.20 fill, §18.8.32 patternFill, §18.18.3" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.8.4 border, §18.8.20 fill, §18.8.32 patternFill, §18.18.3 ST_BorderStyle, §18.18.55 ST_PatternType" }],
       "confidence": "spec-stated"
     },
     {
@@ -133,11 +133,11 @@
       "kind": "packaging",
       "subject": ["/xl/calcChain.xml", "workbook/calcPr/@fullCalcOnLoad", "workbook/calcPr/@calcMode"],
       "value": {
-        "calcChain_entries": "ordered c[@r, @i, @l, @s, @a] dependency list where omitted @i reuses the preceding sheetId",
+        "calcChain_entries": "ordered c[@r, @i, @l, @s, @t, @a] dependency list where omitted @i reuses the preceding sheetId",
         "calcMode": ["auto", "autoNoTable", "manual"],
         "fullCalcOnLoad": "when true (default false), flags cached c/v values as potentially stale until recalculated on workbook open"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.1, §18.2.2 calcPr, §18.6.1 calcChain" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.1, §18.2.2 calcPr, §18.6.1 c, §18.6.2 calcChain, §18.18.4 ST_CalcMode" }],
       "confidence": "spec-stated"
     },
     {
@@ -149,7 +149,7 @@
         "part_content": "externalLink/externalBook stores target workbook relationship, sheetNames, definedNames, and sheetDataSet cached cell values",
         "offline_viewer": "sheetDataSet/sheetData/row/cell/v caches last-saved external results for display without opening the target file"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.8, §18.2.8 externalReference, §18.14.4, §18.17.2.3" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.9, §18.2.8 externalReference, §18.14.7 externalBook, §18.14.8 externalLink, §18.14.14 sheetDataSet, §18.17.2.3" }],
       "confidence": "spec-stated"
     },
     {
@@ -159,9 +159,24 @@
       "value": {
         "syntax": ["Sheet1:Sheet3!A1:B2", "'First Sheet:Last Sheet'!A1"],
         "slice_order": "aggregates matching cell coordinates across every worksheet inclusively between endpoints in workbook/sheets tab order",
-        "supported_functions": ["SUM", "AVERAGE", "COUNT", "COUNTA", "MIN", "MAX", "PRODUCT", "STDEV", "VAR"]
+        "supported_functions": ["AVERAGE", "AVERAGEA", "COUNT", "COUNTA", "MAX", "MAXA", "MIN", "MINA", "PRODUCT", "STDEV", "STDEVA", "STDEVP", "STDEVPA", "SUM", "VAR", "VARA", "VARP", "VARPA"],
+        "array_restriction": "3D sheet-span references are disallowed inside array formulas"
       },
       "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.2.3 3D References" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.numFmt.colorLocaleConditions",
+      "kind": "value-space",
+      "subject": ["numFmt/@formatCode", "bracketed format modifiers"],
+      "value": {
+        "named_colors": ["[Black]", "[Blue]", "[Cyan]", "[Green]", "[Magenta]", "[Red]", "[White]", "[Yellow]"],
+        "indexed_colors": "[Color1]..[Color56] indexing legacy palette slots",
+        "value_conditions": "up to two sections may carry bracketed relational guards (=, <>, <, <=, >, >=) overriding default sign dispatch",
+        "locale_currency": "[$symbol-locale] embeds optional currency glyph and hexadecimal Windows LCID tag (such as [$-409] for en-US)",
+        "escapes": "backslash prefixes single literal characters, quoted runs emit literal strings, *x repeats fill glyph x, and _x reserves width of glyph x"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.8.30 numFmt, §18.8.31 numFmts" }],
       "confidence": "spec-stated"
     },
     {
