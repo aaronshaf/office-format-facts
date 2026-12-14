@@ -132,6 +132,13 @@ test("referenceOracle handles key edge cases across suites", () => {
   assert.deepEqual(referenceOracle.evaluate("spreadsheet-views-outlines", { zoomScale: null }), {
     zoom: 100,
   });
+  assert.deepEqual(
+    referenceOracle.evaluate("presentation-comments-shows", {
+      authors: [{ id: 10, name: "Ada" }],
+      authorId: 10,
+    }),
+    { author: "Ada" }
+  );
 });
 
 test("runAllSuites passes all conformance suites", () => {
@@ -365,5 +372,42 @@ test("deterministic PRNG property sweeps preserve formal invariants", () => {
       }),
       { heightPt: 15 }
     );
+
+    const missId = 100 + (r % 50);
+    assert.deepEqual(
+      referenceOracle.evaluate("presentation-comments-shows", {
+        authors: [
+          { id: 5, name: "Ada" },
+          { id: 9, name: "Lin" },
+        ],
+        authorId: missId,
+      }),
+      { author: null }
+    );
+    const showRefs = ["s3", "missing", "s1"];
+    const deck = ["s1", "s2", "s3"];
+    const filtered = (
+      referenceOracle.evaluate("presentation-comments-shows", { deck, showRefs }) as { slides: string[] }
+    ).slides;
+    assert.ok(filtered.length <= showRefs.length);
+    for (const s of filtered) assert.ok(deck.includes(s));
+    assert.deepEqual(
+      referenceOracle.evaluate("presentation-comments-shows", { loopAttr: (r & 1) === 1, mode: "kiosk" }),
+      { loop: true }
+    );
+    const totalSlides = 1 + (r % 12);
+    const startSlide = 1 + ((r >>> 3) % 10);
+    const endSlide = 1 + ((r >>> 6) % 15);
+    const rangeSlides = (
+      referenceOracle.evaluate("presentation-comments-shows", {
+        totalSlides,
+        start: startSlide,
+        end: endSlide,
+      }) as {
+        slides: number[];
+      }
+    ).slides;
+    assert.ok(rangeSlides.length <= totalSlides);
+    for (const n of rangeSlides) assert.ok(n >= 1 && n <= totalSlides);
   }
 });

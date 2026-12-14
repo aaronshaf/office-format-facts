@@ -52,6 +52,7 @@ pub const SUITE_FILES: &[&str] = &[
     "spreadsheet-pivottables.json",
     "form-controls.json",
     "spreadsheet-views-outlines.json",
+    "presentation-comments-shows.json",
 ];
 
 pub trait ViewerOracle {
@@ -1513,6 +1514,64 @@ fn eval_spreadsheet_views_outlines(input: &Value) -> Value {
     panic!("spreadsheet-views-outlines input {:?}", input);
 }
 
+fn eval_presentation_comments_shows(input: &Value) -> Value {
+    let obj = input.as_object().expect("presentation-comments-shows expects object");
+    if let (Some(authors), Some(target_id)) = (
+        obj.get("authors").and_then(|v| v.as_array()),
+        obj.get("authorId").and_then(|v| v.as_u64()),
+    ) {
+        let found = authors.iter().find_map(|entry| {
+            let m = entry.as_object()?;
+            let id = m.get("id")?.as_u64()?;
+            if id == target_id {
+                m.get("name")?.as_str().map(|s| s.to_string())
+            } else {
+                None
+            }
+        });
+        return json!({ "author": found });
+    }
+    if let (Some(deck), Some(refs)) = (
+        obj.get("deck").and_then(|v| v.as_array()),
+        obj.get("showRefs").and_then(|v| v.as_array()),
+    ) {
+        let deck_set: Vec<&str> = deck.iter().filter_map(|v| v.as_str()).collect();
+        let filtered: Vec<&str> = refs
+            .iter()
+            .filter_map(|v| v.as_str())
+            .filter(|s| deck_set.contains(s))
+            .collect();
+        return json!({ "slides": filtered });
+    }
+    if obj.contains_key("present") && obj.contains_key("browse") && obj.contains_key("kiosk") {
+        let browse = obj.get("browse").and_then(|v| v.as_bool()).unwrap_or(false);
+        let kiosk = obj.get("kiosk").and_then(|v| v.as_bool()).unwrap_or(false);
+        let mode = if kiosk {
+            "kiosk"
+        } else if browse {
+            "browse"
+        } else {
+            "present"
+        };
+        return json!({ "mode": mode });
+    }
+    if obj.contains_key("loopAttr") && obj.contains_key("mode") {
+        let mode = obj.get("mode").and_then(|v| v.as_str()).unwrap_or("present");
+        let loop_attr = obj.get("loopAttr").and_then(|v| v.as_bool()).unwrap_or(false);
+        return json!({ "loop": mode == "kiosk" || loop_attr });
+    }
+    if let Some(total) = obj.get("totalSlides").and_then(|v| v.as_u64()) {
+        if total == 0 {
+            return json!({ "slides": [] });
+        }
+        let s = obj.get("start").and_then(|v| v.as_u64()).unwrap_or(1).max(1);
+        let e = obj.get("end").and_then(|v| v.as_u64()).unwrap_or(total).min(total);
+        let slides: Vec<u64> = if s > e { Vec::new() } else { (s..=e).collect() };
+        return json!({ "slides": slides });
+    }
+    panic!("presentation-comments-shows input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -1549,6 +1608,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "spreadsheet-pivottables" => eval_spreadsheet_pivottables(input),
         "form-controls" => eval_form_controls(input),
         "spreadsheet-views-outlines" => eval_spreadsheet_views_outlines(input),
+        "presentation-comments-shows" => eval_presentation_comments_shows(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1887,6 +1947,13 @@ mod tests {
         assert!(values_equal(
             &reference_evaluate("spreadsheet-views-outlines", &json!({ "zoomScale": Value::Null })),
             &json!({ "zoom": 100 })
+        ));
+        assert!(values_equal(
+            &reference_evaluate(
+                "presentation-comments-shows",
+                &json!({ "authors": [{ "id": 10, "name": "Ada" }], "authorId": 10 })
+            ),
+            &json!({ "author": "Ada" })
         ));
     }
 
@@ -2262,6 +2329,50 @@ mod tests {
                 )["heightPt"],
                 15
             );
+
+            let miss_id = 100 + (r % 50);
+            assert!(
+                reference_evaluate(
+                    "presentation-comments-shows",
+                    &json!({ "authors": [{ "id": 5, "name": "Ada" }, { "id": 9, "name": "Lin" }], "authorId": miss_id })
+                )["author"]
+                .is_null()
+            );
+            let show_refs = vec!["s3", "missing", "s1"];
+            let deck = vec!["s1", "s2", "s3"];
+            let filtered = reference_evaluate(
+                "presentation-comments-shows",
+                &json!({ "deck": deck, "showRefs": show_refs })
+            )["slides"]
+                .as_array()
+                .unwrap()
+                .clone();
+            assert!(filtered.len() <= show_refs.len());
+            for item in &filtered {
+                assert!(deck.contains(&item.as_str().unwrap()));
+            }
+            assert_eq!(
+                reference_evaluate(
+                    "presentation-comments-shows",
+                    &json!({ "loopAttr": (r & 1) == 1, "mode": "kiosk" })
+                )["loop"],
+                true
+            );
+            let total_slides = 1 + (r % 12);
+            let st = 1 + ((r >> 3) % 10);
+            let en = 1 + ((r >> 6) % 15);
+            let range_slides = reference_evaluate(
+                "presentation-comments-shows",
+                &json!({ "totalSlides": total_slides, "start": st, "end": en })
+            )["slides"]
+                .as_array()
+                .unwrap()
+                .clone();
+            assert!((range_slides.len() as u64) <= total_slides);
+            for s in &range_slides {
+                let n = s.as_u64().unwrap();
+                assert!((1..=total_slides).contains(&n));
+            }
         }
     }
 }

@@ -33,6 +33,7 @@ import OfficeFormatFacts.PresentationTextLayout
 import OfficeFormatFacts.PivotTables
 import OfficeFormatFacts.FormControls
 import OfficeFormatFacts.SpreadsheetViewsOutlines
+import OfficeFormatFacts.PresentationCommentsShows
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -69,6 +70,7 @@ open OfficeFormatFacts.PresentationTextLayout
 open OfficeFormatFacts.PivotTables
 open OfficeFormatFacts.FormControls
 open OfficeFormatFacts.SpreadsheetViewsOutlines
+open OfficeFormatFacts.PresentationCommentsShows
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -757,6 +759,29 @@ def spreadsheetViewsOutlinesCases : String :=
   "    {\"id\":\"row-height-custom-override\",\"input\":{\"customHeight\":true,\"ht\":24,\"defaultRowHeight\":15},\"expected\":{\"heightPt\":" ++ toString rhOvr ++ "}},\n" ++
   "    {\"id\":\"row-height-ignored-without-custom\",\"input\":{\"customHeight\":false,\"ht\":24,\"defaultRowHeight\":null},\"expected\":{\"heightPt\":" ++ toString rhIgn ++ "}}\n"
 
+def presentationCommentsShowsCases : String :=
+  let aHit := lookupCommentAuthor [(5, "Ada"), (9, "Lin")] 9
+  let aMiss := lookupCommentAuthor [(5, "Ada")] 0
+  let csOrd := filterCustomShow ["page1", "page2", "page3"] ["page3", "page1"]
+  let csDrop := filterCustomShow ["page1", "page2"] ["page2", "page99", "page1"]
+  let mDef := resolveShowMode false false false
+  let mKiosk := resolveShowMode true false true
+  let lKiosk := resolveShowLoop (some false) "kiosk"
+  let lPres := resolveShowLoop none "present"
+  let rClamp := resolveSlideRange 3 (some 2) (some 9)
+  let rInv := resolveSlideRange 5 (some 4) (some 2)
+  let natListStr := fun (xs : List Nat) => "[" ++ String.intercalate "," (xs.map toString) ++ "]"
+  "    {\"id\":\"comment-author-key-hit\",\"input\":{\"authors\":[{\"id\":5,\"name\":\"Ada\"},{\"id\":9,\"name\":\"Lin\"}],\"authorId\":9},\"expected\":{\"author\":" ++ jsonOptStr aHit ++ "}},\n" ++
+  "    {\"id\":\"comment-author-key-miss\",\"input\":{\"authors\":[{\"id\":5,\"name\":\"Ada\"}],\"authorId\":0},\"expected\":{\"author\":" ++ jsonOptStr aMiss ++ "}},\n" ++
+  "    {\"id\":\"custom-show-reorders\",\"input\":{\"deck\":[\"page1\",\"page2\",\"page3\"],\"showRefs\":[\"page3\",\"page1\"]},\"expected\":{\"slides\":" ++ jsonStrList csOrd ++ "}},\n" ++
+  "    {\"id\":\"custom-show-drops-unknown\",\"input\":{\"deck\":[\"page1\",\"page2\"],\"showRefs\":[\"page2\",\"page99\",\"page1\"]},\"expected\":{\"slides\":" ++ jsonStrList csDrop ++ "}},\n" ++
+  "    {\"id\":\"show-mode-default-present\",\"input\":{\"present\":false,\"browse\":false,\"kiosk\":false},\"expected\":{\"mode\":" ++ jsonStr mDef ++ "}},\n" ++
+  "    {\"id\":\"show-mode-kiosk-precedence\",\"input\":{\"present\":true,\"browse\":false,\"kiosk\":true},\"expected\":{\"mode\":" ++ jsonStr mKiosk ++ "}},\n" ++
+  "    {\"id\":\"loop-kiosk-overrides-false\",\"input\":{\"loopAttr\":false,\"mode\":\"kiosk\"},\"expected\":{\"loop\":" ++ jsonBool lKiosk ++ "}},\n" ++
+  "    {\"id\":\"loop-present-omitted-false\",\"input\":{\"loopAttr\":null,\"mode\":\"present\"},\"expected\":{\"loop\":" ++ jsonBool lPres ++ "}},\n" ++
+  "    {\"id\":\"slide-range-clamped\",\"input\":{\"totalSlides\":3,\"start\":2,\"end\":9},\"expected\":{\"slides\":" ++ natListStr rClamp ++ "}},\n" ++
+  "    {\"id\":\"slide-range-inverted-empty\",\"input\":{\"totalSlides\":5,\"start\":4,\"end\":2},\"expected\":{\"slides\":" ++ natListStr rInv ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -794,4 +819,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "spreadsheet-pivottables.json") (header "spreadsheet-pivottables" ++ spreadsheetPivotTablesCases ++ footer)
   IO.FS.writeFile (root / "form-controls.json") (header "form-controls" ++ formControlsCases ++ footer)
   IO.FS.writeFile (root / "spreadsheet-views-outlines.json") (header "spreadsheet-views-outlines" ++ spreadsheetViewsOutlinesCases ++ footer)
+  IO.FS.writeFile (root / "presentation-comments-shows.json") (header "presentation-comments-shows" ++ presentationCommentsShowsCases ++ footer)
   IO.println "wrote conformance/*.json"

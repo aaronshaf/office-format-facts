@@ -1333,6 +1333,11 @@ export interface SlideShape {
   bulletItems: SlideBulletItem[];
 }
 
+export interface SlideComment {
+  author: string;
+  text: string;
+}
+
 export interface SlideData {
   widthEmu: number;
   heightEmu: number;
@@ -1343,6 +1348,7 @@ export interface SlideData {
   transition: string;
   hidden: boolean;
   footerText: string;
+  comments: SlideComment[];
 }
 
 function odfLenToEmu(raw: string): number {
@@ -1367,6 +1373,21 @@ export function extractPptxSlides(path: string): SlideData[] {
   const szEl = presRoot.find(`${PML_NS}sldSz`);
   const widthEmu = szEl ? parseInt(szEl.get("cx", "0"), 10) : 0;
   const heightEmu = szEl ? parseInt(szEl.get("cy", "0"), 10) : 0;
+
+  const commentAuthors = new Map<number, string>();
+  for (const [relType, aTarget] of presRels.values()) {
+    if (relType.endsWith("/commentAuthors")) {
+      const aPart = resolveRelTarget("ppt/presentation.xml", aTarget);
+      const aBuf = entries.get(aPart);
+      if (aBuf) {
+        const aRoot = parseXml(aBuf.toString("utf8"));
+        for (const ca of aRoot.findall(`${PML_NS}cmAuthor`)) {
+          const aid = parseInt(ca.get("id", "-1"), 10);
+          if (aid >= 0) commentAuthors.set(aid, normalizeWs(ca.get("name", "")));
+        }
+      }
+    }
+  }
 
   const slides: SlideData[] = [];
   const sldList = presRoot.find(`${PML_NS}sldIdLst`);
@@ -1443,6 +1464,7 @@ export function extractPptxSlides(path: string): SlideData[] {
     if (spTree) walkSpTree(spTree);
 
     const notes: string[] = [];
+    const comments: SlideComment[] = [];
     const lastSlash = slidePart.lastIndexOf("/");
     const relsPart = `${slidePart.slice(0, lastSlash)}/_rels/${slidePart.slice(lastSlash + 1)}.rels`;
     const sRels = readRels(entries, relsPart);
@@ -1458,12 +1480,24 @@ export function extractPptxSlides(path: string): SlideData[] {
             if (txt) notes.push(txt);
           }
         }
+      } else if (relType.endsWith("/comments")) {
+        const cPart = resolveRelTarget(slidePart, nTarget);
+        const cBuf = entries.get(cPart);
+        if (cBuf) {
+          const cRoot = parseXml(cBuf.toString("utf8"));
+          for (const cm of cRoot.findall(`${PML_NS}cm`)) {
+            const aid = parseInt(cm.get("authorId", "-1"), 10);
+            const author = commentAuthors.get(aid) ?? "";
+            const txt = normalizeWs(cm.find(`${PML_NS}text`)?.iterTextJoined() ?? "");
+            comments.push({ author, text: txt });
+          }
+        }
       }
     }
     const trEl = sldRoot.find(`${PML_NS}transition`);
     const transition =
       trEl && trEl.children.length > 0 ? trEl.children[0].tag.replace(/^\{[^}]*\}/, "") : "";
-    slides.push({ widthEmu, heightEmu, shapes, tables, groupCount, notes, transition, hidden, footerText });
+    slides.push({ widthEmu, heightEmu, shapes, tables, groupCount, notes, transition, hidden, footerText, comments });
   }
   return slides;
 }
@@ -1597,8 +1631,14 @@ function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement):
         }
       }
     }
+    const comments: SlideComment[] = [];
+    for (const ann of page.findall(`${OFFICE_NS}annotation`)) {
+      const author = normalizeWs(ann.find(`${DC_NS}creator`)?.iterTextJoined() ?? "");
+      const txt = normalizeWs(ann.findall(`${TEXT_NS}p`).map((p) => p.iterTextJoined()).join(" "));
+      comments.push({ author, text: txt });
+    }
     const transition = drawingPageTransitions[dpStyle] ?? "";
-    slides.push({ widthEmu, heightEmu, shapes, tables, groupCount, notes, transition, hidden, footerText });
+    slides.push({ widthEmu, heightEmu, shapes, tables, groupCount, notes, transition, hidden, footerText, comments });
   }
   return slides;
 }
@@ -2045,4 +2085,93 @@ export function extractOdsCharts(path: string): ChartSummary[] {
     out.push({ kind, title, legendPos, series });
   }
   return out;
+}
+
+export interface CustomShowSummary {
+  name: string;
+  slides: number[];
+}
+
+export interface PresentationShowInfo {
+  activeShow: string;
+  loop: boolean;
+  customShows: CustomShowSummary[];
+}
+
+export function extractPptxShowInfo(path: string): PresentationShowInfo {
+  const entries = readZip(path);
+  const presRoot = parseXml(entries.get("ppt/presentation.xml")!.toString("utf8"));
+  const presRels = readRels(entries, "ppt/_rels/presentation.xml.rels");
+
+  const slideNumByRid = new Map<string, number>();
+  const sldIds = presRoot.find(`${PML_NS}sldIdLst`)?.findall(`${PML_NS}sldId`) ?? [];
+  sldIds.forEach((el, idx) => {
+    const rid = el.get(`${R_NS}id`);
+    if (rid) slideNumByRid.set(rid, idx + 1);
+  });
+
+  const showById = new Map<string, string>();
+  const customShows: CustomShowSummary[] = [];
+  for (const cs of presRoot.find(`${PML_NS}custShowLst`)?.findall(`${PML_NS}custShow`) ?? []) {
+    const name = cs.get("name");
+    const id = cs.get("id");
+    if (id) showById.set(id, name);
+    const slides: number[] = [];
+    for (const s of cs.find(`${PML_NS}sldLst`)?.findall(`${PML_NS}sld`) ?? []) {
+      const n = slideNumByRid.get(s.get(`${R_NS}id`));
+      if (n !== undefined) slides.push(n);
+    }
+    customShows.push({ name, slides });
+  }
+  customShows.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+
+  let activeShow = "";
+  let loop = false;
+  for (const [relType, target] of presRels.values()) {
+    if (relType.endsWith("/presProps")) {
+      const ppPart = resolveRelTarget("ppt/presentation.xml", target);
+      const ppBuf = entries.get(ppPart);
+      if (ppBuf) {
+        const ppRoot = parseXml(ppBuf.toString("utf8"));
+        const showPr = ppRoot.find(`${PML_NS}showPr`);
+        if (showPr) {
+          loop = Boolean(showPr.find(`${PML_NS}kiosk`)) || showPr.get("loop") === "1" || showPr.get("loop") === "true";
+          const csId = showPr.find(`${PML_NS}custShow`)?.get("id", "") ?? "";
+          if (csId) activeShow = showById.get(csId) ?? "";
+        }
+      }
+    }
+  }
+  return { activeShow, loop, customShows };
+}
+
+export function extractOdpShowInfo(path: string): PresentationShowInfo {
+  const entries = readZip(path);
+  const cRoot = parseXml(entries.get("content.xml")!.toString("utf8"));
+  const pres = cRoot.find(`${OFFICE_NS}body`)?.find(`${OFFICE_NS}presentation`);
+  if (!pres) throw new Error("ODF presentation missing office:presentation");
+
+  const slideNumByName = new Map<string, number>();
+  pres.findall(`${DRAW_NS}page`).forEach((p, idx) => {
+    const pName = p.get(`${DRAW_NS}name`);
+    if (pName) slideNumByName.set(pName, idx + 1);
+  });
+
+  const settings = pres.find(`${PRES_NS}settings`);
+  const activeShow = settings ? settings.get(`${PRES_NS}show`, "") : "";
+  const loop = settings ? settings.get(`${PRES_NS}endless`) === "true" : false;
+  const customShows: CustomShowSummary[] = [];
+  if (settings) {
+    for (const sh of settings.findall(`${PRES_NS}show`)) {
+      const name = sh.get(`${PRES_NS}name`);
+      const slides = sh
+        .get(`${PRES_NS}pages`)
+        .split(",")
+        .map((s) => slideNumByName.get(s.trim()))
+        .filter((n): n is number => n !== undefined);
+      customShows.push({ name, slides });
+    }
+  }
+  customShows.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  return { activeShow, loop, customShows };
 }

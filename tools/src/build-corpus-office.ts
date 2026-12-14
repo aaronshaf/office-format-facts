@@ -1838,6 +1838,141 @@ function buildP06(): void {
   );
 }
 
+function buildP07(): void {
+  const parts = pptxCommonParts(false);
+  parts["[Content_Types].xml"] = parts["[Content_Types].xml"].replace(
+    '<Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>',
+    '<Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>\n' +
+      '  <Override PartName="/ppt/slides/slide2.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>\n' +
+      '  <Override PartName="/ppt/slides/slide3.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>\n' +
+      '  <Override PartName="/ppt/presProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presProps+xml"/>\n' +
+      '  <Override PartName="/ppt/commentAuthors.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.commentAuthors+xml"/>\n' +
+      '  <Override PartName="/ppt/comments/comment1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.comments+xml"/>\n' +
+      '  <Override PartName="/ppt/comments/comment2.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.comments+xml"/>'
+  );
+  parts["ppt/_rels/presentation.xml.rels"] = parts["ppt/_rels/presentation.xml.rels"].replace(
+    '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>',
+    '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>\n' +
+      '  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide2.xml"/>\n' +
+      '  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide3.xml"/>\n' +
+      '  <Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/presProps" Target="presProps.xml"/>\n' +
+      '  <Relationship Id="rId7" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/commentAuthors" Target="commentAuthors.xml"/>'
+  );
+  parts["ppt/presentation.xml"] = parts["ppt/presentation.xml"]
+    .replace(
+      '<p:sldIdLst><p:sldId id="256" r:id="rId2"/></p:sldIdLst>',
+      '<p:sldIdLst><p:sldId id="256" r:id="rId2"/><p:sldId id="257" r:id="rId4"/><p:sldId id="258" r:id="rId5"/></p:sldIdLst>'
+    )
+    .replace(
+      '<p:sldSz cx="9144000" cy="6858000" type="screen4x3"/>',
+      '<p:sldSz cx="12192000" cy="6858000" type="screen16x9"/>'
+    )
+    .replace(
+      "</p:presentation>",
+      '  <p:custShowLst><p:custShow name="Executive" id="1"><p:sldLst><p:sld r:id="rId5"/><p:sld r:id="rId2"/></p:sldLst></p:custShow></p:custShowLst>\n</p:presentation>'
+    );
+  parts["ppt/presProps.xml"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:presentationPr xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:showPr loop="1" showNarration="0" useTimings="1">
+    <p:present/>
+    <p:custShow id="1"/>
+  </p:showPr>
+</p:presentationPr>`;
+  parts["ppt/commentAuthors.xml"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:cmAuthorLst xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cmAuthor id="10" name="Ada" initials="AD" lastIdx="1" clrIdx="0"/>
+  <p:cmAuthor id="20" name="Lin" initials="LN" lastIdx="1" clrIdx="1"/>
+</p:cmAuthorLst>`;
+  parts["ppt/slides/_rels/slide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments/comment1.xml"/>
+</Relationships>`;
+  parts["ppt/slides/_rels/slide2.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+</Relationships>`;
+  parts["ppt/slides/_rels/slide3.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments/comment2.xml"/>
+</Relationships>`;
+  const makeTitleSlide = (title: string) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+  <p:cSld>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 1"/><p:cNvSpPr/><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="685800" y="457200"/><a:ext cx="10820400" cy="1143000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>${title}</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+</p:sld>`;
+  parts["ppt/slides/slide1.xml"] = makeTitleSlide("Intro");
+  parts["ppt/slides/slide2.xml"] = makeTitleSlide("Deep Dive");
+  parts["ppt/slides/slide3.xml"] = makeTitleSlide("Summary");
+  parts["ppt/comments/comment1.xml"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:cmLst xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cm authorId="10" dt="2026-01-01T10:00:00.000" idx="1"><p:pos x="100" y="100"/><p:text>Check intro timing</p:text></p:cm>
+</p:cmLst>`;
+  parts["ppt/comments/comment2.xml"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:cmLst xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cm authorId="20" dt="2026-01-02T11:00:00.000" idx="1"><p:pos x="120" y="120"/><p:text>Add Q4 metric</p:text></p:cm>
+</p:cmLst>`;
+  writeDeterministicPkg(join(PPTX_DIR, "p07-comments-customshow.pptx"), parts, FIXED_DT);
+
+  const wideStyles = odpStyles().replace('fo:page-width="25.4cm"', 'fo:page-width="33.866667cm"');
+  const odpContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
+  xmlns:presentation="urn:oasis:names:tc:opendocument:xmlns:presentation:1.0"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:body><office:presentation>
+    <draw:page draw:name="page1" draw:master-page-name="Default">
+      <office:annotation svg:x="1cm" svg:y="1cm">
+        <dc:creator>Ada</dc:creator>
+        <dc:date>2026-01-01T10:00:00</dc:date>
+        <text:p>Check intro timing</text:p>
+      </office:annotation>
+      <draw:frame draw:name="Title 1" presentation:class="title" svg:width="28cm" svg:height="3cm" svg:x="2cm" svg:y="1.2cm">
+        <draw:text-box><text:p>Intro</text:p></draw:text-box>
+      </draw:frame>
+    </draw:page>
+    <draw:page draw:name="page2" draw:master-page-name="Default">
+      <draw:frame draw:name="Title 1" presentation:class="title" svg:width="28cm" svg:height="3cm" svg:x="2cm" svg:y="1.2cm">
+        <draw:text-box><text:p>Deep Dive</text:p></draw:text-box>
+      </draw:frame>
+    </draw:page>
+    <draw:page draw:name="page3" draw:master-page-name="Default">
+      <office:annotation svg:x="1.2cm" svg:y="1.2cm">
+        <dc:creator>Lin</dc:creator>
+        <dc:date>2026-01-02T11:00:00</dc:date>
+        <text:p>Add Q4 metric</text:p>
+      </office:annotation>
+      <draw:frame draw:name="Title 1" presentation:class="title" svg:width="28cm" svg:height="3cm" svg:x="2cm" svg:y="1.2cm">
+        <draw:text-box><text:p>Summary</text:p></draw:text-box>
+      </draw:frame>
+    </draw:page>
+    <presentation:settings presentation:endless="true" presentation:full-screen="true" presentation:show="Executive">
+      <presentation:show presentation:name="Executive" presentation:pages="page3,page1"/>
+    </presentation:settings>
+  </office:presentation></office:body>
+</office:document-content>`;
+  writeOdfPkg(
+    ODP_DIR,
+    "p07-comments-customshow.odp",
+    "application/vnd.oasis.opendocument.presentation",
+    { "content.xml": { payload: odpContent, mime: "text/xml" }, "styles.xml": { payload: wideStyles, mime: "text/xml" } },
+    FIXED_DT
+  );
+}
+
 buildS01();
 buildS02();
 buildS03();
@@ -1853,4 +1988,5 @@ buildP03();
 buildP04();
 buildP05();
 buildP06();
-console.log("wrote s01..s09 XLSX+ODS and p01..p06 PPTX+ODP fixtures");
+buildP07();
+console.log("wrote s01..s09 XLSX+ODS and p01..p07 PPTX+ODP fixtures");
