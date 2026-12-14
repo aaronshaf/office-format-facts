@@ -96,7 +96,7 @@ Proved in `formal/lean/`:
 
 ## Conformance vectors
 
-`conformance/*.json` lists inputs/outputs for units, OPC, and style resolution—shared by Rust and TypeScript viewers. Regenerate with `make generate`; verify with `make conformance`.
+`conformance/*.json` (six suites: units, OPC, style-resolution, tables, fields, numbering) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 

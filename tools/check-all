@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-export PATH="${HOME}/.elan/bin:${PATH}"
+export PATH="${HOME}/.local/bin:${HOME}/.elan/bin:${PATH}"
 
 log() { echo ""; echo "=== $* ==="; }
 
@@ -10,16 +10,35 @@ log "validate facts JSON"
 python3 tools/validate_facts.py
 
 log "generate derived artifacts"
-python3 tools/facts_to_lean.py
-python3 tools/facts_to_pages.py
-export PATH="${HOME}/.elan/bin:${PATH}"
-( cd formal/lean && lake exe exportConformance )
+make -s generate
 
 log "staleness check (working tree must match generators)"
-STALE_PATHS=(pages/_generated_inventory.md formal/lean/OfficeFormatFacts/FactsGenerated.lean conformance/units.json conformance/opc.json conformance/style-resolution.json conformance/tables.json conformance/fields.json conformance/numbering.json)
+STALE_PATHS=(
+  pages/_generated_inventory.md
+  formal/lean/OfficeFormatFacts/FactsGenerated.lean
+  conformance/units.json
+  conformance/opc.json
+  conformance/style-resolution.json
+  conformance/tables.json
+  conformance/fields.json
+  conformance/numbering.json
+)
+if git ls-files --error-unmatch observations/word-pending.md >/dev/null 2>&1; then
+  STALE_PATHS+=(observations/word-pending.md)
+fi
 if ! git diff --quiet -- "${STALE_PATHS[@]}"; then
   echo "FAIL: generated files differ from committed copies; run: make generate && git add" >&2
   git diff --stat -- "${STALE_PATHS[@]}" || true
+  exit 1
+fi
+if ! git diff --quiet -- corpus/docx/ corpus/odt/ 2>/dev/null; then
+  echo "FAIL: corpus packages differ from committed copies" >&2
+  git diff --stat -- corpus/docx/ corpus/odt/ || true
+  exit 1
+fi
+if [[ -n "$(git ls-files --others --exclude-standard -- corpus/docx corpus/odt)" ]]; then
+  echo "FAIL: untracked corpus files; run make generate && git add" >&2
+  git ls-files --others --exclude-standard -- corpus/docx corpus/odt >&2 || true
   exit 1
 fi
 
@@ -41,12 +60,6 @@ bash tools/run_harness_stubs.sh
 
 log "Alloy structural checks"
 bash tools/run_alloy.sh
-
-log "Alloy counterexamples -> corpus DOCX"
-python3 tools/alloy_to_corpus.py
-
-log "extended corpus fixtures"
-python3 tools/build_corpus_extended.py
 
 log "LibreOffice differential (optional when soffice present)"
 python3 tools/libreoffice_differential.py

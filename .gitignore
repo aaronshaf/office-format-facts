@@ -8,7 +8,10 @@ reports/similarity.json
 formal/alloy/counterexamples/
 formal/alloy/packaging/
 formal/alloy/bookmarks/
+formal/alloy/p/
 tools/.cache/
 harness/rust/target/
+harness/rust/Cargo.lock
 harness/typescript/node_modules/
+harness/typescript/package-lock.json
 .DS_Store

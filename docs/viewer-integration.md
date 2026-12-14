@@ -8,14 +8,23 @@ JSON files list `{ id, input, expected }` cases for:
 
 | File | Covers |
 |---|---|
-| `units.json` | Half-points, twips, on/off lexical tokens |
-| `opc.json` | Part-name validity, relationship id uniqueness |
-| `style-resolution.json` | Toggle XOR and direct formatting |
-| `tables.json` | Grid span slots and vertical-merge visibility |
-| `fields.json` | Simple/complex field display text |
-| `numbering.json` | Start overrides and list level indexing |
+| `units.json` | Half-points, twips, on/off lexical tokens (including invalid → `null`) |
+| `opc.json` | Part-name validity, ASCII case-insensitive part equivalence, relationship id uniqueness |
+| `style-resolution.json` | Toggle XOR, direct formatting, `basedOn` cycle handling |
+| `tables.json` | Grid span slots, vertical-merge visibility (`vMerge: null` → hidden) |
+| `fields.json` | Simple/complex field display text (nested complex fields via result stack) |
+| `numbering.json` | Start overrides (`overrideStart: 0` allowed), ODF level indexing, bump |
 
-They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). The Python checker `tools/run_conformance_check.py` mirrors the Lean semantics for local verification.
+They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). The Python checker `tools/run_conformance_check.py` and both harness stubs mirror the Lean semantics for local verification.
+
+### `ViewerOracle` (Rust + TypeScript)
+
+External viewers can reuse the same contract:
+
+- **Rust** (`harness/rust/src/lib.rs`): `pub trait ViewerOracle { fn evaluate(&self, suite: &str, input: &Value) -> Value; }` with `ReferenceOracle` as the checked implementation. Numeric JSON values compare mathematically (`12 == 12.0`).
+- **TypeScript** (`harness/typescript/src/run.ts`): `export interface ViewerOracle` plus `referenceOracle` and key-order-independent `deepEqual`.
+
+Point your viewer’s unit tests at the same JSON files; swap in your implementation behind `ViewerOracle` while keeping `ReferenceOracle` tests green.
 
 ### Rust viewer
 
@@ -34,7 +43,11 @@ They are emitted from the Lean reference model (`make generate` / `lake exe expo
 
 ### Alloy counterexamples → corpus
 
-When `formal/alloy/` finds a violating instance (or a `corpus_*` run), `tools/alloy_to_corpus.py` materializes minimal packages under `corpus/docx/`. `make check-all` runs it after Alloy. Today’s models live beside hand-authored `corpus/docx` and `corpus/odt` files. Both viewers should add regression tests that open those packages and assert the same observable layout/text.
+When `formal/alloy/` finds a violating instance (`corpus_*` runs), `tools/alloy_to_corpus.py` parses Alloy 6.2 JSON solutions and materializes deterministic minimal packages under `corpus/docx/` (fixed ZIP timestamps). `make generate` runs it; `make check-all` verifies tracked corpus bytes are not stale.
+
+### Word observation queue
+
+If `observations/word-pending.md` is tracked (Stage 2+), it is regenerated with `make generate` alongside pages inventory. Viewer teams can mirror that queue in their issue tracker; entries should cite fact ids, not spec prose.
 
 ## Clean boundary
 
