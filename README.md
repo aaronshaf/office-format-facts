@@ -19,7 +19,7 @@ Only non-copyrightable material is committed: element names, attribute names, en
 | `conformance/` | Language-neutral JSON vectors (generated from Lean) |
 | `formal/lean/` | Units, OPC, style resolution, layout, spreadsheets, presentations, and mapping proofs |
 | `formal/alloy/` | Structural invariants across OPC, Writer, Calc, and Impress models |
-| `tools/` | Fetch specs, generators, similarity gate, differential checks, `check-all` |
+| `tools/` | TypeScript/Node 22 tooling (`tools/src/`): validation, generators, similarity gate, differential checks, `check-all` |
 | `harness/` | Rust / TypeScript harnesses dynamically loading conformance JSON |
 | `docs/coverage-matrix.md` | Matrix of domains across facts, pages, Lean, Alloy, and corpus fixtures |
 | `docs/viewer-integration.md` | How external Rust & TS viewer repos consume this |
@@ -29,7 +29,7 @@ Priorities: **packaging → units → style resolution →** text/run basics.
 ## Local checks (no GitHub Actions)
 
 ```bash
-pip install -r requirements-dev.txt
+npm --prefix harness/typescript install
 curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y
 make check-all          # full suite
 make lean               # proofs only
@@ -37,7 +37,7 @@ make similarity         # needs specs in spec-cache/ (via fetch-specs)
 make hooks              # enable .githooks/pre-commit (staged checks)
 ```
 
-Requires **Python 3.10+**, **Java 17+** (Alloy), **elan/Lean 4.20** (see `formal/lean/lean-toolchain`). Node 18+ / Rust optional for harness stubs.
+Requires **Node 22+**, **Java 17+** (Alloy), **elan/Lean 4.20** (see `formal/lean/lean-toolchain`). **Rust** optional/recommended for the Rust harness (`harness/rust/`).
 
 **Pre-commit** (optional, fast): `make hooks` sets `core.hooksPath` to `.githooks/`. On commit, checks run based on **staged** paths only. If `spec-cache/` is missing, the hook prints `make fetch-specs` and skips the similarity step with a warning.
 
@@ -81,7 +81,7 @@ Implementation notes and file formats (current revisions on Learn):
 - Extension RNG schemas: [LibreOffice `core/schema/libreoffice`](https://git.libreoffice.org/core/tree/schema/libreoffice)
 - Release notes documenting extensions (e.g. ODF 1.2 extensions in 7.0): [ReleaseNotes/7.0](https://wiki.documentfoundation.org/ReleaseNotes/7.0)
 
-`tools/fetch_specs.py` downloads the normative sources (ECMA-376 Parts 1–2 PDFs, ODF 1.3/1.4 Parts 2–3 HTML, [MS-OI29500]/[MS-DOCX]/[MS-OE376] PDFs, LibreOffice 7.0 release notes) into gitignored `spec-cache/` for the similarity gate only. It records each source URL in `spec-cache/.manifest.json`, re-fetches any source whose URL changed, and prunes `gate-text/*.txt` files that are no longer declared.
+`tools/src/fetch-specs.ts` downloads the normative sources (ECMA-376 Parts 1–2 PDFs, ODF 1.3/1.4 Parts 2–3 HTML, [MS-OI29500]/[MS-DOCX]/[MS-OE376] PDFs, LibreOffice 7.0 release notes) into gitignored `spec-cache/` for the similarity gate only. It records each source URL in `spec-cache/.manifest.json`, re-fetches any source whose URL changed, and prunes `gate-text/*.txt` files that are no longer declared.
 
 ## Formal status (Lean)
 

@@ -12,15 +12,19 @@ match() { echo "$STAGED" | grep -qE "$1" || false; }
 
 echo "[pre-commit] office-format-facts"
 
+if match '^(facts/|mappings/|pages/|tools/src/)'; then
+  make -s tools-build
+fi
+
 # --- facts JSON ---
 if match '^facts/.*\.json$'; then
   echo "→ validating staged facts JSON"
   mapfile -t FACT_FILES < <(echo "$STAGED" | grep -E '^facts/.*\.json$' | grep -v 'facts\.schema\.json$' || true)
   if [[ ${#FACT_FILES[@]} -gt 0 ]]; then
-    python3 tools/validate_facts.py "${FACT_FILES[@]}"
+    node tools/dist/validate-facts.js "${FACT_FILES[@]}"
   fi
   if match '^facts/facts\.schema\.json$'; then
-    python3 tools/validate_facts.py
+    node tools/dist/validate-facts.js
   fi
 fi
 
@@ -37,9 +41,8 @@ if match '^(pages/|facts/|mappings/).*'; then
     else
       echo "→ similarity gate (staged paths only)"
       sim_rc=0
-      python3 tools/similarity_gate.py --only "${SIM_PATHS[@]}" || sim_rc=$?
+      node tools/dist/similarity-gate.js --only "${SIM_PATHS[@]}" || sim_rc=$?
       if [[ $sim_rc -eq 2 ]]; then
-        # exit 2 = corpus missing/incomplete (not a similarity failure)
         echo "WARNING: spec-cache/ incomplete — similarity gate skipped. Run: make fetch-specs" >&2
       elif [[ $sim_rc -ne 0 ]]; then
         exit "$sim_rc"
@@ -49,7 +52,7 @@ if match '^(pages/|facts/|mappings/).*'; then
 fi
 
 # --- generated freshness ---
-if match '^(facts/|tools/facts_to_lean\.py|tools/facts_to_pages\.py|formal/lean/ExportConformance\.lean)'; then
+if match '^(facts/|tools/src/facts-to-|formal/lean/ExportConformance\.lean)'; then
   echo "→ checking generated artifacts are fresh"
   make -s generate
   shopt -s nullglob
@@ -70,7 +73,7 @@ if match '^(facts/|tools/facts_to_lean\.py|tools/facts_to_pages\.py|formal/lean/
 fi
 
 # --- Lean ---
-if match '^(formal/lean/|conformance/|facts/|tools/facts_to_)'; then
+if match '^(formal/lean/|conformance/|facts/|tools/src/facts-to-)'; then
   echo "→ Lean build"
   ( cd formal/lean && lake build )
 fi

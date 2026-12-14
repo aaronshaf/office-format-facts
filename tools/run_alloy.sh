@@ -31,37 +31,39 @@ for als in "${FILES[@]}"; do
     FAIL=1
     continue
   fi
-  if ! python3 - "$receipt" <<'PY'
-import json, sys
-path = sys.argv[1]
-receipt = json.load(open(path, encoding="utf-8"))
-cmds = receipt.get("commands") or {}
-if not cmds:
-    print("no commands in receipt", file=sys.stderr)
-    sys.exit(1)
-ok = True
-for name, info in cmds.items():
-    kind = info.get("type", "")
-    sol = info.get("solution") or []
-    has_sol = len(sol) > 0 and any(
-        inst.get("instances") for inst in sol if isinstance(inst, dict)
-    )
-    if kind == "run":
-        if not has_sol:
-            print(f"FAIL run {name}: expected SAT", file=sys.stderr)
-            ok = False
-        else:
-            print(f"OK  run {name} SAT")
-    elif kind == "check":
-        if has_sol:
-            print(f"FAIL check {name}: expected UNSAT (no counterexample)", file=sys.stderr)
-            ok = False
-        else:
-            print(f"OK  check {name} UNSAT")
-    else:
-        print(f"skip {kind} {name}")
-sys.exit(0 if ok else 1)
-PY
+  if ! node -e '
+const fs = require("node:fs");
+const receipt = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+const cmds = receipt.commands || {};
+if (Object.keys(cmds).length === 0) {
+  console.error("no commands in receipt");
+  process.exit(1);
+}
+let ok = true;
+for (const [name, info] of Object.entries(cmds)) {
+  const kind = info.type || "";
+  const sol = info.solution || [];
+  const hasSol = sol.length > 0 && sol.some((inst) => inst && typeof inst === "object" && Boolean(inst.instances));
+  if (kind === "run") {
+    if (!hasSol) {
+      console.error(`FAIL run ${name}: expected SAT`);
+      ok = false;
+    } else {
+      console.log(`OK  run ${name} SAT`);
+    }
+  } else if (kind === "check") {
+    if (hasSol) {
+      console.error(`FAIL check ${name}: expected UNSAT (no counterexample)`);
+      ok = false;
+    } else {
+      console.log(`OK  check ${name} UNSAT`);
+    }
+  } else {
+    console.log(`skip ${kind} ${name}`);
+  }
+}
+process.exit(ok ? 0 : 1);
+' "$receipt"
   then
     FAIL=1
   fi

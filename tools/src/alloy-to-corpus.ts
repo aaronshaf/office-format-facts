@@ -1,0 +1,549 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { writeDeterministicPkg } from "./lib/pkg.js";
+import { cmpAscii } from "./lib/schema.js";
+import { parseXml, type XmlElement } from "./lib/xml.js";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, "../..");
+const ALLOY_DIR = join(ROOT, "formal", "alloy");
+const OUT_DIR = join(ROOT, "corpus", "docx");
+const XLSX_OUT_DIR = join(ROOT, "corpus", "xlsx");
+const PPTX_OUT_DIR = join(ROOT, "corpus", "pptx");
+const CACHE_DIR = join(ROOT, "tools", ".cache");
+const JAR = join(CACHE_DIR, "org.alloytools.alloy.dist-6.2.0.jar");
+
+const CONTENT_TYPES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+</Types>`;
+
+const CORE_PROPS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <dc:title>alloy corpus fixture</dc:title>
+</cp:coreProperties>`;
+
+const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>`;
+
+const ROOT_RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+const DOC_RELS_DEFAULT = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+const ALLOY_URL =
+  "https://repo1.maven.org/maven2/org/alloytools/org.alloytools.alloy.dist/6.2.0/org.alloytools.alloy.dist-6.2.0.jar";
+
+function writeDocx(
+  outPath: string,
+  documentXml: string,
+  opts: {
+    rootRels?: string;
+    docRels?: string;
+    extraParts?: Record<string, string>;
+    contentTypes?: string;
+  } = {}
+): string {
+  const parts: Record<string, string> = {
+    "[Content_Types].xml": opts.contentTypes ?? CONTENT_TYPES,
+    "_rels/.rels": opts.rootRels ?? ROOT_RELS,
+    "docProps/core.xml": CORE_PROPS,
+    "word/_rels/document.xml.rels": opts.docRels ?? DOC_RELS_DEFAULT,
+    "word/document.xml": documentXml,
+    "word/styles.xml": STYLES,
+    ...(opts.extraParts ?? {}),
+  };
+  writeDeterministicPkg(outPath, parts, [1980, 1, 1, 0, 0, 0]);
+  return outPath;
+}
+
+class Instance {
+  atoms = new Map<string, string[]>();
+  fields = new Map<string, string[][]>();
+
+  constructor(root: XmlElement) {
+    const inst = root.find("instance");
+    if (!inst) throw new Error("no <instance> in Alloy XML solution");
+    for (const sig of inst.findall("sig")) {
+      const label = (sig.get("label") ?? "").split("/").pop() ?? "";
+      this.atoms.set(
+        label,
+        sig.findall("atom").map((a) => a.get("label"))
+      );
+    }
+    for (const fld of inst.findall("field")) {
+      const lbl = fld.get("label");
+      const list = this.fields.get(lbl) ?? [];
+      for (const tup of fld.findall("tuple")) {
+        list.push(tup.findall("atom").map((a) => a.get("label")));
+      }
+      this.fields.set(lbl, list);
+    }
+  }
+
+  lookup(field: string, atom: string): string {
+    const vals = (this.fields.get(field) ?? []).filter((t) => t.length >= 2 && t[0] === atom).map((t) => t[1]);
+    if (vals.length !== 1) {
+      throw new Error(`expected exactly one ${field} for ${atom}, got ${JSON.stringify(vals)}`);
+    }
+    return vals[0];
+  }
+}
+
+function base(atom: string): string {
+  const idx = atom.indexOf("$");
+  return idx >= 0 ? atom.slice(0, idx) : atom;
+}
+
+async function ensureJar(): Promise<void> {
+  if (existsSync(JAR)) return;
+  mkdirSync(CACHE_DIR, { recursive: true });
+  console.log(`downloading Alloy 6.2.0 from Maven Central -> ${JAR}`);
+  const resp = await fetch(ALLOY_URL, { signal: AbortSignal.timeout(180_000) });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} downloading Alloy jar`);
+  const tmp = `${JAR}.tmp`;
+  writeFileSync(tmp, Buffer.from(new Uint8Array(await resp.arrayBuffer())));
+  renameSync(tmp, JAR);
+}
+
+async function runAlloy(als: string, command: string): Promise<Instance> {
+  await ensureJar();
+  const stem = als.replace(/\.als$/, "");
+  const outDir = join(CACHE_DIR, "alloy-xml", stem);
+  const proc = spawnSync(
+    "java",
+    ["-jar", JAR, "exec", "-q", "-f", "-t", "xml", "-c", command, "-o", outDir, join(ALLOY_DIR, als)],
+    { cwd: ALLOY_DIR, stdio: "ignore", timeout: 120_000 }
+  );
+  if (proc.error || proc.status !== 0) {
+    throw new Error(`Alloy failed on ${als} (${command}): ${proc.error?.message ?? `exit ${proc.status}`}`);
+  }
+  const receipt = JSON.parse(readFileSync(join(outDir, "receipt.json"), "utf8")) as {
+    commands?: Record<string, { solution?: Array<{ instances?: unknown }> }>;
+  };
+  const sol = receipt.commands?.[command]?.solution ?? [];
+  if (!sol.some((x) => x && typeof x === "object" && Boolean(x.instances))) {
+    throw new Error(`${command} in ${als} is UNSAT`);
+  }
+  const xmlPath = join(outDir, `${command}-solution-0.xml`);
+  return new Instance(parseXml(readFileSync(xmlPath, "utf8")));
+}
+
+const REL_TARGETS: Record<string, [string, string]> = {
+  WordMain: ["http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument", "word/document.xml"],
+  OtherPart: ["http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties", "docProps/core.xml"],
+};
+
+function docBodyPlain(text: string): string {
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body><w:p><w:r><w:t>${text}</w:t></w:r></w:p><w:sectPr/></w:body>
+</w:document>`;
+}
+
+function buildDupRelidsFromInstance(inst: Instance): string {
+  const rels: Array<[string, string, string]> = [];
+  for (const atom of [...(inst.atoms.get("Relationship") ?? [])].sort(cmpAscii)) {
+    const rid = `rId${inst.lookup("relId", atom)}`;
+    const [typ, target] = REL_TARGETS[base(inst.lookup("target", atom))];
+    rels.push([rid, typ, target]);
+  }
+  const ids = rels.map((r) => r[0]);
+  if (ids.length < 2 || ids.length === new Set(ids).size) {
+    throw new Error(`instance has no duplicate relationship id: ${JSON.stringify(ids)}`);
+  }
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+    ...rels.map(([rid, typ, target]) => `  <Relationship Id="${rid}" Type="${typ}" Target="${target}"/>`),
+    "</Relationships>",
+  ];
+  return writeDocx(join(OUT_DIR, "alloy-dup-relids.docx"), docBodyPlain("duplicate relationship ids"), {
+    rootRels: lines.join("\n"),
+  });
+}
+
+function buildLonelyBookmarkFromInstance(inst: Instance): string {
+  const markers: Array<[number, string, string]> = [];
+  for (const atom of inst.atoms.get("Marker") ?? []) {
+    markers.push([
+      parseInt(inst.lookup("pos", atom), 10),
+      base(inst.lookup("kind", atom)),
+      base(inst.lookup("name", atom)),
+    ]);
+  }
+  markers.sort((a, b) => a[0] - b[0] || Number(a[1] !== "Start") - Number(b[1] !== "Start") || cmpAscii(a[2], b[2]));
+  const starts = new Set(markers.filter((m) => m[1] === "Start").map((m) => m[2]));
+  const ends = new Set(markers.filter((m) => m[1] === "End").map((m) => m[2]));
+  const unclosed = Array.from(starts).filter((s) => !ends.has(s));
+  if (unclosed.length === 0) throw new Error(`instance has no Start without matching End: ${JSON.stringify(markers)}`);
+  const parts = markers.map(([, kind, name]) => {
+    const bid = parseInt(name.replace(/\D+/g, ""), 10);
+    return kind === "Start" ? `<w:bookmarkStart w:id="${bid}" w:name="${name}"/>` : `<w:bookmarkEnd w:id="${bid}"/>`;
+  });
+  const body = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body><w:p>
+    ${parts.join("")}
+    <w:r><w:t>unclosed bookmark</w:t></w:r>
+  </w:p><w:sectPr/></w:body>
+</w:document>`;
+  return writeDocx(join(OUT_DIR, "alloy-lonely-bookmark.docx"), body);
+}
+
+const HEADER_PARTS: Record<string, string> = {
+  Header1: "header1.xml",
+  Header2: "header2.xml",
+};
+
+function buildMissingHeaderTargetFromInstance(inst: Instance): string {
+  const present = new Set((inst.fields.get("parts") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1])));
+  const refs: Array<[string, string]> = [];
+  for (const atom of [...(inst.atoms.get("HeaderRef") ?? [])].sort(cmpAscii)) {
+    refs.push([base(inst.lookup("slot", atom)).toLowerCase(), base(inst.lookup("target", atom))]);
+  }
+  if (!refs.some(([, target]) => !present.has(target))) {
+    throw new Error(`instance has no missing header target: refs=${JSON.stringify(refs)}`);
+  }
+  const relLines = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>',
+  ];
+  const sectLines: string[] = [];
+  let hasFirst = false;
+  refs.forEach(([slot, target], idx) => {
+    const rid = `rId${idx + 2}`;
+    const part = HEADER_PARTS[target];
+    relLines.push(
+      `  <Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="${part}"/>`
+    );
+    sectLines.push(`<w:headerReference w:type="${slot}" r:id="${rid}"/>`);
+    if (slot === "first") hasFirst = true;
+  });
+  relLines.push("</Relationships>");
+  if (hasFirst) sectLines.push("<w:titlePg/>");
+
+  const extraParts: Record<string, string> = {};
+  for (const target of Array.from(present).sort(cmpAscii)) {
+    if (target in HEADER_PARTS) {
+      const part = HEADER_PARTS[target];
+      extraParts[`word/${part}`] =
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+        `<w:p><w:r><w:t>${part}</w:t></w:r></w:p></w:hdr>`;
+    }
+  }
+  const body =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    `  <w:body><w:p><w:r><w:t>missing header part target</w:t></w:r></w:p><w:sectPr>${sectLines.join("")}</w:sectPr></w:body>\n` +
+    "</w:document>";
+  return writeDocx(join(OUT_DIR, "alloy-missing-header-target.docx"), body, {
+    docRels: relLines.join("\n"),
+    extraParts,
+  });
+}
+
+const CONTENT_TYPES_FOOTNOTES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+</Types>`;
+
+function buildDanglingFootnoteFromInstance(inst: Instance): string {
+  const defAtoms = (inst.fields.get("defs") ?? []).filter((t) => t.length >= 2).map((t) => t[1]).sort(cmpAscii);
+  const defs = defAtoms.map((atom): [number, string] => [
+    parseInt(inst.lookup("noteId", atom), 10),
+    base(inst.lookup("kind", atom)),
+  ]);
+  const defIds = new Set(defs.map((d) => d[0]));
+  const refIds = [...(inst.atoms.get("FootnoteRef") ?? [])].sort(cmpAscii).map((a) => parseInt(inst.lookup("targetId", a), 10));
+  if (!refIds.some((rid) => !defIds.has(rid))) {
+    throw new Error(`instance has no dangling footnote id: refs=${JSON.stringify(refIds)}`);
+  }
+  const fnLines = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">',
+    ...[...defs]
+      .sort((a, b) => a[0] - b[0] || cmpAscii(a[1], b[1]))
+      .map(([nid, kind]) =>
+        kind === "Separator"
+          ? `  <w:footnote w:type="separator" w:id="${nid}"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>`
+          : `  <w:footnote w:id="${nid}"><w:p><w:r><w:t>Note ${nid}</w:t></w:r></w:p></w:footnote>`
+      ),
+    "</w:footnotes>",
+  ];
+  const docRels =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>\n' +
+    '  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>\n' +
+    "</Relationships>";
+  const refsXml = refIds.map((rid) => `<w:r><w:footnoteReference w:id="${rid}"/></w:r>`).join("");
+  const body =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">\n' +
+    `  <w:body><w:p><w:r><w:t>dangling footnote reference</w:t></w:r>${refsXml}</w:p><w:sectPr/></w:body>\n` +
+    "</w:document>";
+  return writeDocx(join(OUT_DIR, "alloy-dangling-footnote.docx"), body, {
+    docRels,
+    extraParts: { "word/footnotes.xml": fnLines.join("\n") },
+    contentTypes: CONTENT_TYPES_FOOTNOTES,
+  });
+}
+
+const CONTENT_TYPES_COMMENTS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/>
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+</Types>`;
+
+function buildDanglingCommentFromInstance(inst: Instance): string {
+  const defAtoms = (inst.fields.get("defs") ?? []).filter((t) => t.length >= 2).map((t) => t[1]).sort(cmpAscii);
+  const defIds = defAtoms.map((a) => parseInt(inst.lookup("commentId", a), 10)).sort((a, b) => a - b);
+  const defSet = new Set(defIds);
+  const refIds = [...(inst.atoms.get("CommentRef") ?? [])].sort(cmpAscii).map((a) => parseInt(inst.lookup("targetId", a), 10));
+  if (!refIds.some((rid) => !defSet.has(rid))) {
+    throw new Error(`instance has no dangling comment id: refs=${JSON.stringify(refIds)}`);
+  }
+  const cmLines = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<w:comments xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">',
+    ...defIds.map((cid) => `  <w:comment w:id="${cid}" w:author="Reviewer"><w:p><w:r><w:t>Comment ${cid}</w:t></w:r></w:p></w:comment>`),
+    "</w:comments>",
+  ];
+  const docRels =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>\n' +
+    '  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/>\n' +
+    "</Relationships>";
+  const refsXml = refIds
+    .map((rid) => `<w:commentRangeStart w:id="${rid}"/><w:commentRangeEnd w:id="${rid}"/><w:r><w:commentReference w:id="${rid}"/></w:r>`)
+    .join("");
+  const body =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">\n' +
+    `  <w:body><w:p><w:r><w:t>dangling comment reference</w:t></w:r>${refsXml}</w:p><w:sectPr/></w:body>\n` +
+    "</w:document>";
+  return writeDocx(join(OUT_DIR, "alloy-dangling-comment.docx"), body, {
+    docRels,
+    extraParts: { "word/comments.xml": cmLines.join("\n") },
+    contentTypes: CONTENT_TYPES_COMMENTS,
+  });
+}
+
+const CONTENT_TYPES_FONTTABLE = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/>
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+</Types>`;
+
+const THEME_SLOTS: Record<string, string> = { MajorLatin: "majorHAnsi", MinorLatin: "minorHAnsi" };
+
+function buildMissingThemeFromInstance(inst: Instance): string {
+  const tp = inst.atoms.get("ThemePart") ?? [];
+  if (tp.length > 0) throw new Error(`expected no ThemePart, got ${JSON.stringify(tp)}`);
+  const declAtoms = (inst.fields.get("decls") ?? []).filter((t) => t.length >= 2).map((t) => t[1]).sort(cmpAscii);
+  const fonts = Array.from(new Set(declAtoms.map((a) => base(inst.lookup("fname", a))))).sort(cmpAscii);
+  const ftLines = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">',
+    ...fonts.map((fn) => `  <w:font w:name="${fn}"/>`),
+    "</w:fonts>",
+  ];
+  const runsXml = [...(inst.atoms.get("RunFontRef") ?? [])].sort(cmpAscii).map((atom) => {
+    const tv = THEME_SLOTS[base(inst.lookup("slot", atom))];
+    const fb = base(inst.lookup("fallback", atom));
+    return `<w:r><w:rPr><w:rFonts w:asciiTheme="${tv}" w:ascii="${fb}"/></w:rPr><w:t xml:space="preserve">${tv} </w:t></w:r>`;
+  });
+  const docRels =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>\n' +
+    '  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/>\n' +
+    "</Relationships>";
+  const body =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">\n' +
+    `  <w:body><w:p>${runsXml.join("")}</w:p><w:sectPr/></w:body>\n` +
+    "</w:document>";
+  return writeDocx(join(OUT_DIR, "alloy-missing-theme.docx"), body, {
+    docRels,
+    extraParts: { "word/fontTable.xml": ftLines.join("\n") },
+    contentTypes: CONTENT_TYPES_FONTTABLE,
+  });
+}
+
+function buildBadSstIndexFromInstance(inst: Instance): string {
+  const defAtoms = (inst.fields.get("entries") ?? []).filter((t) => t.length >= 2).map((t) => t[1]).sort(cmpAscii);
+  const defIndices = defAtoms.map((a) => parseInt(inst.lookup("idx", a), 10)).sort((a, b) => a - b);
+  const defSet = new Set(defIndices);
+  const cellIndices = [...(inst.atoms.get("StringCell") ?? [])].sort(cmpAscii).map((a) => parseInt(inst.lookup("sstIdx", a), 10));
+  if (!cellIndices.some((ci) => !defSet.has(ci))) {
+    throw new Error(`expected out-of-bounds sstIdx: cells=${JSON.stringify(cellIndices)}`);
+  }
+  const ct =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    '  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>\n' +
+    '  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>\n' +
+    '  <Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>\n' +
+    "</Types>";
+  const rootRels =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>\n' +
+    "</Relationships>";
+  const wbRels =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>\n' +
+    '  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>\n' +
+    "</Relationships>";
+  const wb =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>\n' +
+    "</workbook>";
+  const siXml = defIndices.map((i) => `<si><t>Str ${i}</t></si>`).join("");
+  const sst =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    `<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="${defIndices.length}" uniqueCount="${defIndices.length}">${siXml}</sst>`;
+  const cellsXml = cellIndices.map((ci, idx) => `<c r="A${idx + 1}" t="s"><v>${ci}</v></c>`).join("");
+  const sheet =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">\n' +
+    `  <sheetData><row r="1">${cellsXml}</row></sheetData>\n` +
+    "</worksheet>";
+  const outPath = join(XLSX_OUT_DIR, "alloy-bad-sst-index.xlsx");
+  writeDeterministicPkg(outPath, {
+    "[Content_Types].xml": ct,
+    "_rels/.rels": rootRels,
+    "xl/_rels/workbook.xml.rels": wbRels,
+    "xl/workbook.xml": wb,
+    "xl/sharedStrings.xml": sst,
+    "xl/worksheets/sheet1.xml": sheet,
+  });
+  return outPath;
+}
+
+const SLIDE_PARTS: Record<string, string> = { Slide1: "slide1.xml", Slide2: "slide2.xml" };
+
+function buildDanglingSlideFromInstance(inst: Instance): string {
+  const present = new Set((inst.fields.get("parts") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1])));
+  const entries: Array<[number, string]> = [...(inst.atoms.get("SlideIdEntry") ?? [])]
+    .sort(cmpAscii)
+    .map((atom) => [255 + parseInt(inst.lookup("slideId", atom), 10), base(inst.lookup("target", atom))]);
+  if (!entries.some(([, t]) => !present.has(t))) {
+    throw new Error(`expected dangling slide target: entries=${JSON.stringify(entries)}`);
+  }
+  const ctLines = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">',
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+    '  <Default Extension="xml" ContentType="application/xml"/>',
+    '  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>',
+  ];
+  const presRels = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+  ];
+  const sldIds: string[] = [];
+  const pkg: Record<string, string> = {};
+  entries.forEach(([sid, target], idx) => {
+    const rid = `rId${idx + 1}`;
+    const part = SLIDE_PARTS[target];
+    presRels.push(
+      `  <Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/${part}"/>`
+    );
+    sldIds.push(`<p:sldId id="${sid}" r:id="${rid}"/>`);
+  });
+  for (const target of Array.from(present).sort(cmpAscii)) {
+    const part = SLIDE_PARTS[target];
+    ctLines.push(
+      `  <Override PartName="/ppt/slides/${part}" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`
+    );
+    pkg[`ppt/slides/${part}`] =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" ' +
+      'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">\n' +
+      '  <p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld>\n' +
+      "</p:sld>";
+  }
+  ctLines.push("</Types>");
+  presRels.push("</Relationships>");
+  pkg["[Content_Types].xml"] = ctLines.join("\n");
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/_rels/presentation.xml.rels"] = presRels.join("\n");
+  pkg["ppt/presentation.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    `  <p:sldIdLst>${sldIds.join("")}</p:sldIdLst><p:sldSz cx="9144000" cy="6858000"/>\n` +
+    "</p:presentation>";
+  const outPath = join(PPTX_OUT_DIR, "alloy-dangling-slide.pptx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
+const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
+  ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
+  ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
+  ["sections.als", "corpus_missingHeaderTarget", buildMissingHeaderTargetFromInstance],
+  ["notes.als", "corpus_danglingFootnoteRef", buildDanglingFootnoteFromInstance],
+  ["comments.als", "corpus_danglingCommentRef", buildDanglingCommentFromInstance],
+  ["fonts.als", "corpus_missingThemePart", buildMissingThemeFromInstance],
+  ["spreadsheets.als", "corpus_badSharedStringIndex", buildBadSstIndexFromInstance],
+  ["presentations.als", "corpus_danglingSlideTarget", buildDanglingSlideFromInstance],
+];
+
+async function main(): Promise<number> {
+  const written: string[] = [];
+  for (const [als, command, builder] of BUILDERS) {
+    try {
+      const path = builder(await runAlloy(als, command));
+      written.push(path);
+      console.log(`SAT ${command} -> ${path}`);
+    } catch (err) {
+      console.error(`FAIL ${command} (${als}): ${err instanceof Error ? err.message : String(err)}`);
+      return 1;
+    }
+  }
+  console.log(`wrote ${written.length} alloy corpus fixtures`);
+  return 0;
+}
+
+main().then((c) => process.exit(c));
