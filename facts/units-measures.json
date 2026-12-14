@@ -33,9 +33,9 @@
       "kind": "unit",
       "subject": "OOXML EMU",
       "value": {
-        "definition": "English Metric Unit: 914400 EMU per inch, 36000 EMU per point",
+        "definition": "English Metric Unit: 914400 EMU per inch, 12700 EMU per point, 635 EMU per twip, 360000 EMU per centimeter",
         "to_inches": "divide by 914400",
-        "to_points": "divide by 36000"
+        "to_points": "divide by 12700"
       },
       "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.10 ST_Coordinate" }],
       "confidence": "spec-stated"
@@ -68,7 +68,7 @@
       "subject": "w:color / fo:color (RGB)",
       "value": {
         "ooxml": "6 hex digits RRGGBB on w:val, optional auto",
-        "odf": "#RRGGBB or named sRGB names"
+        "odf": "#RRGGBB (six hex digits after a hash)"
       },
       "provenance": [
         { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.18 ST_HexColor" },

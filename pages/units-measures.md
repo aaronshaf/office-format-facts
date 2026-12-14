@@ -17,7 +17,7 @@ WordprocessingML often stores font sizes as half-points: divide the stored integ
 
 ## EMU
 
-Drawing and graphics use English Metric Units. For layout math, remember 36 000 EMU per point and 914 400 EMU per inch when converting to pixels at a known DPI.
+Drawing and graphics use English Metric Units. For layout math, remember 12 700 EMU per point and 914 400 EMU per inch (so 635 EMU per twip) when converting to pixels at a known DPI.
 
 ## Percents
 

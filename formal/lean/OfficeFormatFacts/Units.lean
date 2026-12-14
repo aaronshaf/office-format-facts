@@ -19,13 +19,20 @@ theorem twips_points_roundtrip (pt : Nat) :
     twipsToPointsFloor (pointsToTwips pt) = pt := by
   unfold twipsToPointsFloor pointsToTwips TWIPS_PER_POINT; omega
 
-def EMU_PER_POINT : Nat := 36000
+def EMU_PER_INCH : Nat := 914400
+def EMU_PER_POINT : Nat := 12700
 def emuToPointsFloor (emu : Nat) : Nat := emu / EMU_PER_POINT
 def pointsToEmu (pt : Nat) : Nat := pt * EMU_PER_POINT
 
 theorem emu_points_roundtrip (pt : Nat) :
     emuToPointsFloor (pointsToEmu pt) = pt := by
   simp only [emuToPointsFloor, pointsToEmu, EMU_PER_POINT]; omega
+
+/-- 72 points per inch ties the point and inch definitions together. -/
+theorem emu_per_inch_is_72_points : EMU_PER_POINT * 72 = EMU_PER_INCH := by decide
+
+/-- One twip is 1/20 point, so EMU per twip is exact. -/
+theorem emu_per_twip : EMU_PER_POINT = TWIPS_PER_POINT * 635 := by decide
 
 def ooxmlPercentTenths (val : Nat) : Nat := val / 1000
 def percentToOoxmlVal (pct : Nat) : Nat := pct * 1000
