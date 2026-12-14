@@ -31,6 +31,30 @@
       "fidelity": "partial",
       "viewer_impact": "text",
       "loss_detail": "OOXML PANOSE signature and w:altName aliases do not map directly onto ODF style:font-face attributes"
+    },
+    {
+      "ooxml": "DrawingML a:latin/a:ea/a:cs/@typeface theme tokens (+mj-lt, +mn-lt, +mj-ea, +mn-ea, +mj-cs, +mn-cs)",
+      "odf": "style:font-name / style:font-name-asian / style:font-name-complex",
+      "rule": "resolve DrawingML +mj-*/+mn-* typeface tokens against active theme a:fontScheme into concrete ODF font-face declarations",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "ODF stores concrete resolved family names rather than live theme-scheme tokens"
+    },
+    {
+      "ooxml": "w:embedRegular..w:embedBoldItalic (ODTTF + w:fontKey) / p:embeddedFontLst",
+      "odf": "style:font-face/svg:font-face-src/svg:font-face-uri (Fonts/*)",
+      "rule": "deobfuscate ODTTF 32-byte GUID XOR headers when converting OOXML embedded fonts to plain ODF Fonts/ streams",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "ODF has no standard obfuscated ODTTF container or w:fontKey GUID; LibreOffice adds loext:font-style/weight for variant matching"
+    },
+    {
+      "ooxml": "w:sym (@w:font, @w:char) / a:sym",
+      "odf": "style:font-face/@style:font-charset='x-symbol' + text span",
+      "rule": "translate symbol-font runs into Unicode equivalents or symbol-charset spans",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "Private Use Area F0xx symbol codes depend on legacy symbol-encoded font availability when not remapped to Unicode"
     }
   ]
 }

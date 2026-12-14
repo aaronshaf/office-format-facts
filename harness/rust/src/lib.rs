@@ -900,6 +900,40 @@ fn eval_fonts_scripts(input: &Value) -> Value {
         };
         return json!({ "suffix": suffix });
     }
+    if let Some(tf) = input.get("dmlTypeface").and_then(|v| v.as_str()) {
+        let resolved = match tf {
+            "+mj-lt" => input["majorLt"].as_str().unwrap(),
+            "+mn-lt" => input["minorLt"].as_str().unwrap(),
+            "+mj-ea" => input["majorEa"].as_str().unwrap(),
+            "+mn-ea" => input["minorEa"].as_str().unwrap(),
+            "+mj-cs" => input["majorCs"].as_str().unwrap(),
+            "+mn-cs" => input["minorCs"].as_str().unwrap(),
+            lit => lit,
+        };
+        return json!({ "typeface": resolved });
+    }
+    if input.get("childTheme").is_some() || input.get("childLit").is_some() {
+        let ct = input.get("childTheme").and_then(|v| v.as_str());
+        let cl = input.get("childLit").and_then(|v| v.as_str());
+        let pt = input.get("parentTheme").and_then(|v| v.as_str());
+        let pl = input.get("parentLit").and_then(|v| v.as_str());
+        let (theme, literal) = match (ct, cl) {
+            (Some(t), _) => (Some(t), cl.or(pl)),
+            (None, Some(l)) => (None, Some(l)),
+            (None, None) => (pt, pl),
+        };
+        return json!({ "theme": theme, "literal": literal });
+    }
+    if let Some(pos) = input.get("odttfBytePos").and_then(|v| v.as_u64()) {
+        let idx = if pos < 32 { Some(15 - (pos % 16)) } else { None };
+        return json!({ "keyIndex": idx });
+    }
+    if let (Some(sz), Some(km)) = (
+        input.get("fontHalfPts").and_then(|v| v.as_u64()),
+        input.get("kernMinHalfPts").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "enabled": km > 0 && sz >= km });
+    }
     panic!("fonts-scripts input {:?}", input);
 }
 

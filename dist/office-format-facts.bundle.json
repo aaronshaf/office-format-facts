@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "4ab8cda40b8425fc1aa7cb21784cf6ff56ce37545e9b353f35e5275698ca6c10",
+  "sources_sha256": "f15d71b9bca642494bdd5a959e377fff19ab7b878691b13448b6b6449df442cd",
   "counts": {
     "fact_sets": 73,
-    "facts": 909,
+    "facts": 922,
     "mappings": 36,
     "conformance_suites": 37,
-    "conformance_cases": 391
+    "conformance_cases": 397
   },
   "facts": {
     "dml-charts": {
@@ -4261,6 +4261,104 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §19.532 svg:font-family"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.font.descriptors",
+          "kind": "attributes",
+          "subject": "style:font-face SVG descriptors",
+          "value": {
+            "style_axes": [
+              "svg:font-weight",
+              "svg:font-style",
+              "svg:font-variant",
+              "svg:font-stretch"
+            ],
+            "classification": [
+              "svg:panose-1",
+              "svg:unicode-range"
+            ],
+            "metrics": [
+              "svg:units-per-em",
+              "svg:ascent",
+              "svg:descent"
+            ],
+            "purpose": "optional CSS2/SVG font-face descriptors assisting viewer font matching and fallback metric estimation"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.23 style:font-face, §19.525, §19.531, §19.534–§19.537, §19.551, §19.568–§19.569"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.font.metricsAndSpacing",
+          "kind": "attributes",
+          "subject": [
+            "fo:letter-spacing",
+            "style:letter-kerning",
+            "style:font-size-rel",
+            "fo:font-variant",
+            "fo:text-transform"
+          ],
+          "value": {
+            "fo:letter-spacing": "normal or signed length adjusting inter-character advance",
+            "style:letter-kerning": "boolean enabling pairwise font kerning (unlike OOXML w:kern, ODF uses a boolean rather than a half-point size threshold)",
+            "style:font-size-rel": "signed length delta added to parent style font height (with -asian and -complex script counterparts)",
+            "fo:font-variant": "normal or small-caps",
+            "fo:text-transform": "none, lowercase, uppercase, or capitalize"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §20.192 fo:font-variant, §20.203 fo:letter-spacing, §20.227 fo:text-transform, §20.286–§20.288 style:font-size-rel*, §20.316 style:letter-kerning"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.font.loEmbeddedPackaging",
+          "kind": "packaging",
+          "subject": [
+            "Fonts/",
+            "META-INF/manifest.xml",
+            "svg:font-face-uri"
+          ],
+          "value": {
+            "streams": "unobfuscated TrueType/OpenType binaries stored under Fonts/ and listed in META-INF/manifest.xml with application/x-font-ttf or font/otf media types",
+            "face_variants": "LibreOffice emits multiple svg:font-face-uri entries inside svg:font-face-src annotated with loext:font-style and loext:font-weight to distinguish Regular, Bold, Italic, and BoldItalic binaries"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.24–§16.26"
+            },
+            {
+              "spec": "LibreOffice-ODF-extensions",
+              "ref": "ODF embedded font export under Fonts/ with loext:font-style and loext:font-weight"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
+        },
+        {
+          "id": "odf.font.calcImpressDefaults",
+          "kind": "behavior",
+          "subject": [
+            "office:font-face-decls",
+            "style:default-style"
+          ],
+          "value": {
+            "decls_scope": "both styles.xml and content.xml may carry their own office:font-face-decls tables; viewers should merge or resolve per-stream style:name keys",
+            "family_defaults": "Calc cells inherit base font metrics from style:default-style[@style:family='table-cell'] while Impress shapes inherit from 'graphic' or 'presentation' default styles"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §3.14 office:font-face-decls, §16.4 style:default-style"
             }
           ],
           "confidence": "spec-stated"
@@ -14036,6 +14134,79 @@
           "confidence": "spec-stated"
         },
         {
+          "id": "dml.rPr.typefaceAndThemeTokens",
+          "kind": "value-space",
+          "subject": [
+            "a:rPr",
+            "a:defRPr",
+            "a:latin",
+            "a:ea",
+            "a:cs",
+            "a:sym"
+          ],
+          "value": {
+            "font_children": [
+              "a:latin",
+              "a:ea",
+              "a:cs",
+              "a:sym"
+            ],
+            "attrs": [
+              "typeface",
+              "panose",
+              "pitchFamily",
+              "charset"
+            ],
+            "theme_tokens": {
+              "+mj-lt": "theme a:majorFont/a:latin",
+              "+mn-lt": "theme a:minorFont/a:latin",
+              "+mj-ea": "theme a:majorFont/a:ea",
+              "+mn-ea": "theme a:minorFont/a:ea",
+              "+mj-cs": "theme a:majorFont/a:cs",
+              "+mn-cs": "theme a:minorFont/a:cs"
+            },
+            "rule": "any typeface starting with '+mj-' or '+mn-' resolves dynamically against the active slide/master theme a:fontScheme; all other strings are literal family names"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.10.81 ST_TextTypeface, §21.1.2.3.1 a:cs, §21.1.2.3.2 a:defRPr, §21.1.2.3.3 a:ea, §21.1.2.3.7 a:latin, §21.1.2.3.9 a:rPr, §21.1.2.3.10 a:sym"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.embeddedFontLst",
+          "kind": "packaging",
+          "subject": [
+            "p:presentation/p:embeddedFontLst",
+            "p:embeddedFont"
+          ],
+          "value": {
+            "descriptor": "p:font (@typeface, @panose, @pitchFamily, @charset)",
+            "variants": [
+              "p:regular",
+              "p:bold",
+              "p:italic",
+              "p:boldItalic"
+            ],
+            "rel_target": "r:id targets /ppt/fonts/*.fntdata parts",
+            "presentation_flags": [
+              "embedTrueTypeFonts",
+              "saveSubsetFonts"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.2.1.9 p:embeddedFont, §19.2.1.10 p:embeddedFontLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
           "id": "pml.layoutTextHf.viewer",
           "kind": "invariant",
           "subject": "viewer checklist",
@@ -15549,6 +15720,64 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §18.8.30 numFmt, §18.8.31 numFmts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.styles.fontsTable",
+          "kind": "content-model",
+          "subject": [
+            "styleSheet/fonts/font",
+            "cellXfs/xf/@fontId"
+          ],
+          "value": {
+            "children": [
+              "name",
+              "sz",
+              "b",
+              "i",
+              "u",
+              "strike",
+              "color",
+              "family",
+              "charset",
+              "scheme",
+              "vertAlign",
+              "condense",
+              "extend",
+              "outline",
+              "shadow"
+            ],
+            "scheme_values": [
+              "major",
+              "minor",
+              "none"
+            ],
+            "normal_font_mdw": "fontId=0 defines the workbook Normal font whose maximum digit width (0..9) scales worksheet col/@width character units"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.8.22 font, §18.8.23 fonts, §18.8.35 scheme"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richText.rFont",
+          "kind": "attributes",
+          "subject": [
+            "si/r/rPr/rFont",
+            "is/r/rPr/rFont"
+          ],
+          "value": "rich-text runs inside sharedStrings.xml (si/r/rPr) and inline strings (is/r/rPr) name their typeface via child rFont/@val instead of the name/@val element used inside styles.xml fonts/font",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.4.5 rFont, §18.4.7 rPr, §18.8.22 font"
             }
           ],
           "confidence": "spec-stated"
@@ -20189,6 +20418,125 @@
           "confidence": "spec-stated"
         },
         {
+          "id": "wml.font.odttfDeobfuscation",
+          "kind": "behavior",
+          "subject": [
+            "w:fontKey",
+            "application/vnd.openxmlformats-officedocument.obfuscatedFont"
+          ],
+          "value": {
+            "content_types": {
+              "obfuscated": "application/vnd.openxmlformats-officedocument.obfuscatedFont",
+              "plain_ttf": "application/x-font-ttf",
+              "plain_fontdata": "application/x-fontdata"
+            },
+            "xor_header_bytes": 32,
+            "guid_key_bytes": 16,
+            "algorithm": "strip braces and hyphens from w:fontKey to parse 16 raw hex bytes, reverse the 16-byte sequence (index 15 down to 0), and XOR it against bytes 0..15 and again against bytes 16..31 of the ODTTF stream; bytes from offset 32 onward remain unmodified"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §15.2.13 Font Part, §17.8.1 Font Embedding"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.sym.element",
+          "kind": "content-model",
+          "subject": "w:sym",
+          "value": {
+            "attrs": {
+              "w:font": "explicit typeface name overriding run w:rFonts for this glyph",
+              "w:char": "4-hex-digit character code (commonly F0xx in the Private Use Area for symbol-encoded faces like Wingdings or Symbol)"
+            },
+            "behavior": "emits a single symbol glyph inside w:r without consulting w:t or script-slot routing"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.3.30 w:sym"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.rFonts.cascadeMerge",
+          "kind": "behavior",
+          "subject": "w:rFonts inheritance",
+          "value": {
+            "per_slot_merge": "ascii, hAnsi, eastAsia, and cs slots merge independently across docDefaults, paragraph style, run style, and direct w:rPr",
+            "literal_clears_theme": "an explicit literal slot (such as w:ascii) on a closer cascade level clears an inherited theme binding (w:asciiTheme) for that slot unless that same w:rFonts element also specifies the theme attribute"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.2.26 w:rFonts"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.88 Part 1 §17.3.2.26 rFonts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.fonts.metricsAndSpacing",
+          "kind": "attributes",
+          "subject": [
+            "w:w",
+            "w:spacing",
+            "w:kern",
+            "w:position",
+            "w:fitText"
+          ],
+          "value": {
+            "w:w": "horizontal glyph width scale percentage (1..600, default 100)",
+            "w:spacing": "signed twips expanding (positive) or condensing (negative) inter-character advance",
+            "w:kern": "minimum font size threshold in half-points at or above which pairwise kerning activates (0 disables)",
+            "w:position": "signed half-points raising (positive) or lowering (negative) run text relative to baseline without shrinking font size",
+            "w:fitText": "target advance width in twips (@w:val) across consecutive runs sharing @w:id"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.2.14 w:fitText, §17.3.2.19 w:kern, §17.3.2.24 w:position, §17.3.2.35 w:spacing, §17.3.2.43 w:w"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.fonts.w14OpenType",
+          "kind": "attributes",
+          "subject": [
+            "w14:ligatures",
+            "w14:numForm",
+            "w14:numSpacing",
+            "w14:stylisticSets",
+            "w14:cntxtAlts"
+          ],
+          "value": {
+            "prefix": "w14 (Word 2010 WordprocessingML extension)",
+            "w14:ligatures": "selects OpenType ligature feature subsets (none, standard, contextual, historical, discretional, and combinations)",
+            "w14:numForm": "figure height style: default, lining, or oldStyle",
+            "w14:numSpacing": "figure advance width: default, proportional, or tabular",
+            "w14:stylisticSets": "child w14:styleSet/@w14:id (1..20) enabling OpenType ss01..ss20 glyph variants",
+            "w14:cntxtAlts": "on-off toggle enabling OpenType calt contextual alternates"
+          },
+          "provenance": [
+            {
+              "spec": "MS-DOCX",
+              "ref": "§2.6.1.2 cntxtAlts, §2.6.1.17 ligatures, §2.6.1.18 numForm, §2.6.1.19 numSpacing, §2.6.2 CT_StylisticSets"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
           "id": "wml.fonts.viewer",
           "kind": "invariant",
           "subject": "viewer checklist",
@@ -24163,6 +24511,30 @@
           "fidelity": "partial",
           "viewer_impact": "text",
           "loss_detail": "OOXML PANOSE signature and w:altName aliases do not map directly onto ODF style:font-face attributes"
+        },
+        {
+          "ooxml": "DrawingML a:latin/a:ea/a:cs/@typeface theme tokens (+mj-lt, +mn-lt, +mj-ea, +mn-ea, +mj-cs, +mn-cs)",
+          "odf": "style:font-name / style:font-name-asian / style:font-name-complex",
+          "rule": "resolve DrawingML +mj-*/+mn-* typeface tokens against active theme a:fontScheme into concrete ODF font-face declarations",
+          "fidelity": "partial",
+          "viewer_impact": "text",
+          "loss_detail": "ODF stores concrete resolved family names rather than live theme-scheme tokens"
+        },
+        {
+          "ooxml": "w:embedRegular..w:embedBoldItalic (ODTTF + w:fontKey) / p:embeddedFontLst",
+          "odf": "style:font-face/svg:font-face-src/svg:font-face-uri (Fonts/*)",
+          "rule": "deobfuscate ODTTF 32-byte GUID XOR headers when converting OOXML embedded fonts to plain ODF Fonts/ streams",
+          "fidelity": "partial",
+          "viewer_impact": "text",
+          "loss_detail": "ODF has no standard obfuscated ODTTF container or w:fontKey GUID; LibreOffice adds loext:font-style/weight for variant matching"
+        },
+        {
+          "ooxml": "w:sym (@w:font, @w:char) / a:sym",
+          "odf": "style:font-face/@style:font-charset='x-symbol' + text span",
+          "rule": "translate symbol-font runs into Unicode equivalents or symbol-charset spans",
+          "fidelity": "partial",
+          "viewer_impact": "text",
+          "loss_detail": "Private Use Area F0xx symbol codes depend on legacy symbol-encoded font availability when not remapped to Unicode"
         }
       ]
     },
@@ -26209,6 +26581,77 @@
           },
           "expected": {
             "suffix": "-complex"
+          }
+        },
+        {
+          "id": "dml-theme-token-mj-lt",
+          "input": {
+            "dmlTypeface": "+mj-lt",
+            "majorLt": "Calibri Light",
+            "minorLt": "Calibri",
+            "majorEa": "Yu Gothic",
+            "minorEa": "Yu Mincho",
+            "majorCs": "Arial",
+            "minorCs": "Times New Roman"
+          },
+          "expected": {
+            "typeface": "Calibri Light"
+          }
+        },
+        {
+          "id": "dml-theme-token-literal",
+          "input": {
+            "dmlTypeface": "Georgia",
+            "majorLt": "Calibri Light",
+            "minorLt": "Calibri",
+            "majorEa": "Yu Gothic",
+            "minorEa": "Yu Mincho",
+            "majorCs": "Arial",
+            "minorCs": "Times New Roman"
+          },
+          "expected": {
+            "typeface": "Georgia"
+          }
+        },
+        {
+          "id": "wml-rfonts-literal-clears-theme",
+          "input": {
+            "childTheme": null,
+            "childLit": "Arial",
+            "parentTheme": "minorHAnsi",
+            "parentLit": "Calibri"
+          },
+          "expected": {
+            "theme": null,
+            "literal": "Arial"
+          }
+        },
+        {
+          "id": "odttf-xor-key-byte-0",
+          "input": {
+            "odttfBytePos": 0
+          },
+          "expected": {
+            "keyIndex": 15
+          }
+        },
+        {
+          "id": "odttf-xor-key-byte-32-none",
+          "input": {
+            "odttfBytePos": 32
+          },
+          "expected": {
+            "keyIndex": null
+          }
+        },
+        {
+          "id": "wml-kern-threshold-met",
+          "input": {
+            "fontHalfPts": 24,
+            "kernMinHalfPts": 24
+          },
+          "expected": {
+            "enabled": true
           }
         }
       ]
