@@ -22,6 +22,9 @@ formal/alloy/sheet_outlines/
 formal/alloy/slide_comments/
 formal/alloy/sheet_breaks/
 formal/alloy/slide_connectors/
+formal/alloy/numbering/
+formal/alloy/styles/
+formal/alloy/sheet_styles/
 formal/alloy/p/
 tools/.cache/
 tools/dist/

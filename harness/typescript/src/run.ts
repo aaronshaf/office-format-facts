@@ -223,6 +223,19 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       break;
     }
     case "style-resolution": {
+      if ("toggleProp" in input) {
+        const toggles = new Set([
+          "w:b", "w:bCs", "w:caps", "w:emboss", "w:i", "w:iCs",
+          "w:imprint", "w:outline", "w:shadow", "w:smallCaps", "w:strike", "w:vanish",
+        ]);
+        return { isToggle: toggles.has(String(input.toggleProp)) };
+      }
+      if ("parentPt" in input && "percent" in input) {
+        return { fontSizePt: Math.floor((Number(input.parentPt) * Number(input.percent) + 50) / 100) };
+      }
+      if ("isRunContext" in input && "hasLinkedChar" in input) {
+        return { role: Boolean(input.isRunContext) && Boolean(input.hasLinkedChar) ? "linked-char" : "para-only" };
+      }
       if ("styles" in input) return resolveChain(input);
       if ("directBold" in input) return { bold: Boolean(input.directBold) };
       const para = Boolean(input.paraBold);
@@ -231,10 +244,17 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
     }
     case "tables": {
       if ("gridSpan" in input) return { cols: Math.max(Number(input.gridSpan), 1) };
+      if ("gridBefore" in input && "spans" in input && "gridAfter" in input) {
+        const spans = input.spans as number[];
+        const mid = spans.reduce((a, s) => a + Math.max(s, 1), 0);
+        return { slots: Number(input.gridBefore) + mid + Number(input.gridAfter) };
+      }
       if ("spans" in input) {
         const spans = input.spans as number[];
         return { slots: spans.reduce((a, s) => a + Math.max(s, 1), 0) };
       }
+      if ("pctFiftieths" in input) return { basisPoints: Number(input.pctFiftieths) * 2 };
+      if ("coveredCell" in input) return { hidden: Boolean(input.coveredCell) };
       if ("vMerge" in input) {
         const vm = input.vMerge;
         return { visible: vm !== null && vm !== "continue" };
@@ -242,11 +262,29 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       break;
     }
     case "fields": {
+      if ("dirty" in input && "locked" in input && "updateFields" in input) {
+        return { refresh: !Boolean(input.locked) && (Boolean(input.dirty) || Boolean(input.updateFields)) };
+      }
+      if ("odfFixed" in input) return { refresh: !Boolean(input.odfFixed) };
+      if ("simpleChildTag" in input) {
+        const allowed = new Set(["w:r", "w:hyperlink", "w:fldSimple"]);
+        return { allowed: allowed.has(String(input.simpleChildTag)) };
+      }
       if ("result" in input) return { text: String(input.result) };
       if ("pieces" in input) return { text: complexDisplay(input.pieces as string[]) };
       break;
     }
     case "numbering": {
+      if ("rawIlvl" in input) return { ilvl: Math.min(Number(input.rawIlvl), 8) };
+      if ("numId" in input) return { suppressed: Number(input.numId) === 0 };
+      if ("hasContinueList" in input && "continueNumbering" in input) {
+        const mode = Boolean(input.hasContinueList)
+          ? "continue-list"
+          : Boolean(input.continueNumbering)
+          ? "continue-numbering"
+          : "restart";
+        return { mode };
+      }
       if ("baseStart" in input) {
         const base = Number(input.baseStart);
         const override = input.overrideStart;
@@ -443,6 +481,25 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const cid = Number(input.cid);
         return { balanced: starts.includes(cid) && ends.includes(cid) };
       }
+      if ("trackChangesAttr" in input) {
+        return { active: input.trackChangesAttr === null ? true : Boolean(input.trackChangesAttr) };
+      }
+      if ("resolvedAttr" in input) {
+        return { resolved: input.resolvedAttr === null ? false : Boolean(input.resolvedAttr) };
+      }
+      if ("viewMode" in input && "changeKind" in input) {
+        const vm = String(input.viewMode);
+        const ck = String(input.changeKind);
+        const vis =
+          vm === "allMarkup"
+            ? true
+            : vm === "final"
+            ? ck === "ins" || ck === "moveTo"
+            : vm === "original"
+            ? ck === "del" || ck === "moveFrom"
+            : false;
+        return { visible: vis };
+      }
       break;
     }
     case "tabs-breaks": {
@@ -564,6 +621,21 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           sldNum: "page-number",
         };
         return { odfClass: pmap[String(input.pmlPh)] ?? null };
+      }
+      if ("bgRefIdx" in input) {
+        const idx = Number(input.bgRefIdx);
+        const list = idx === 0 || idx === 1000 ? "none" : idx < 1000 ? "fillStyleLst" : "bgFillStyleLst";
+        return { list };
+      }
+      if ("layoutShowMaster" in input && "slideShowMaster" in input) {
+        return { paintMaster: Boolean(input.layoutShowMaster) && Boolean(input.slideShowMaster) };
+      }
+      if ("checkPhType" in input) {
+        const valid = new Set([
+          "title", "body", "ctrTitle", "subTitle", "dt", "sldNum", "ftr", "hdr",
+          "obj", "chart", "tbl", "clipArt", "dgm", "media", "sldImg", "pic",
+        ]);
+        return { valid: valid.has(String(input.checkPhType)) };
       }
       break;
     }
