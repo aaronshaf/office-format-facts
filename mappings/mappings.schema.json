@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/office-format-facts/office-format-facts/mappings/mappings.schema.json",
+  "title": "OOXML to ODF correspondence mapping",
+  "type": "object",
+  "required": ["mapping", "license", "direction", "rows"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "mapping": { "type": "string" },
+    "license": { "const": "CC0-1.0" },
+    "direction": {
+      "enum": ["both", "ooxml-to-odf", "odf-to-ooxml"]
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/row" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "row": {
+      "type": "object",
+      "required": ["ooxml", "odf", "rule", "fidelity"],
+      "properties": {
+        "ooxml": { "type": "string" },
+        "odf": { "type": "string" },
+        "rule": { "type": "string" },
+        "fidelity": {
+          "enum": ["lossless", "display-only", "partial", "structural-loss"]
+        },
+        "viewer_impact": {
+          "enum": ["layout", "text", "metadata", "structure"]
+        },
+        "loss_detail": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

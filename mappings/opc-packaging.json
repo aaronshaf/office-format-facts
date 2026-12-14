@@ -1,4 +1,5 @@
 {
+  "$schema": "./mappings.schema.json",
   "mapping": "opc-packaging",
   "license": "CC0-1.0",
   "direction": "both",
@@ -6,20 +7,26 @@
     {
       "ooxml": "[Content_Types].xml + OPC parts",
       "odf": "META-INF/manifest.xml + mimetype",
-      "rule": "both describe package members; MIME strings differ",
-      "lossless": "structure yes; identical MIME vocabulary no"
+      "rule": "both describe package members; OPC uses part-name overrides and extension defaults while ODF puts mimetype first uncompressed and lists entries in manifest.xml",
+      "fidelity": "structural-loss",
+      "viewer_impact": "structure",
+      "loss_detail": "part inventory and media types map semantically; packaging metadata files and MIME strings differ"
     },
     {
       "ooxml": "/word/document.xml",
       "odf": "content.xml (office:body)",
-      "rule": "main story XML",
-      "lossless": "text yes; feature mapping varies by element"
+      "rule": "main story XML stream",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "body text flow maps across both; element vocabularies and style attachment differ"
     },
     {
       "ooxml": "word/_rels/*.rels",
-      "odf": "manifest full-path entries",
-      "rule": "relationship targets vs manifest paths",
-      "lossless": "links yes; external relationship metadata differs"
+      "odf": "manifest:file-entry full-path entries",
+      "rule": "resolve internal targets from .rels relative to source part vs manifest full-path records",
+      "fidelity": "structural-loss",
+      "viewer_impact": "metadata",
+      "loss_detail": "internal links map; relationship types and External TargetMode metadata have no direct manifest twin"
     }
   ]
 }
