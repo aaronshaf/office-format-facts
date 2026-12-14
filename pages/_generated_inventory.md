@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: 336e391c43ce
+facts-digest: 22fded4859f7
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 37 |
-| Unique facts | 308 |
-| Mappings | 18 |
-| Pages | 38 |
-| Conformance suites | 19 |
-| Conformance cases | 129 |
+| Fact sets | 39 |
+| Unique facts | 320 |
+| Mappings | 19 |
+| Pages | 40 |
+| Conformance suites | 20 |
+| Conformance cases | 141 |
 | Alloy models | 8 |
-| Corpus fixtures (paired) | 60 |
+| Corpus fixtures (paired) | 64 |
 | Corpus fixtures (Alloy) | 8 |
-| Word-pending facts | 16 |
+| Word-pending facts | 17 |
 
 ## Fact sets
 
@@ -34,12 +34,14 @@ facts-digest: 336e391c43ce
 | odf-revisions-comments | 7 | 6 | 0 | 1 | 0 |
 | odf-settings-metadata | 6 | 4 | 1 | 1 | 0 |
 | odf-spreadsheet-cells | 8 | 7 | 0 | 1 | 0 |
+| odf-spreadsheet-formats | 6 | 4 | 1 | 1 | 0 |
 | odf-tables-advanced | 7 | 6 | 0 | 1 | 0 |
 | odf-tables-basic | 8 | 8 | 0 | 0 | 0 |
 | odf-tabs-breaks | 7 | 6 | 0 | 1 | 0 |
 | odf-text-p-span-basic | 11 | 8 | 3 | 0 | 0 |
 | opc-packaging | 7 | 7 | 0 | 0 | 0 |
 | pml-slides-placeholders | 9 | 8 | 0 | 1 | 0 |
+| sml-formats-formulas | 6 | 5 | 0 | 1 | 1 |
 | sml-workbook-cells | 10 | 8 | 0 | 2 | 1 |
 | style-resolution | 5 | 3 | 1 | 1 | 0 |
 | units-measures | 8 | 8 | 0 | 0 | 0 |

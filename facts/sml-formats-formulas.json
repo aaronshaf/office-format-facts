@@ -1,0 +1,101 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-formats-formulas",
+  "facts": [
+    {
+      "id": "sml.numFmt.builtinIds",
+      "kind": "value-space",
+      "subject": ["styles/numFmts/numFmt", "cellXfs/xf/@numFmtId"],
+      "value": {
+        "builtin_ceiling": 163,
+        "custom_min_id": 164,
+        "categories": {
+          "general": [0],
+          "number": [1, 2, 3, 4],
+          "percent": [9, 10],
+          "date": [14, 15, 16, 17, 22],
+          "time": [18, 19, 20, 21],
+          "text": [49]
+        }
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.8.30 numFmt, §18.8.31 numFmts" },
+        { "spec": "corpus", "ref": "s03-number-formats" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.numFmt.sections",
+      "kind": "behavior",
+      "subject": "numFmt/@formatCode",
+      "value": {
+        "max_sections": 4,
+        "rules": {
+          "1": "single section formats all values",
+          "2": "section 0 for positive/zero values; section 1 for negative values",
+          "3": "section 0 positive; section 1 negative; section 2 zero",
+          "4": "section 0 positive; section 1 negative; section 2 zero; section 3 text"
+        }
+      },
+      "needs": "confirm locale currency bracket overrides in Microsoft Excel",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.8.31 formatCode sections" },
+        { "spec": "corpus", "ref": "s03-number-formats" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.shared",
+      "kind": "behavior",
+      "subject": ["f/@t", "f/@ref", "f/@si"],
+      "value": "primary shared formula cell carries f/@t='shared', anchor range f/@ref, and group id f/@si; follower cells omit text and shift unanchored A1 coordinates by delta row and column from the top-left anchor while keeping dollar-prefixed coordinates fixed",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.40 f, §18.18.3 ST_CellFormulaType" },
+        { "spec": "corpus", "ref": "s04-shared-formulas-names" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.definedNames",
+      "kind": "content-model",
+      "subject": ["workbook/definedNames", "definedName"],
+      "value": {
+        "attrs": {
+          "name": "symbolic formula or print identifier",
+          "localSheetId": "optional zero-based sheet index scoping the name; absent means workbook-global scope",
+          "hidden": "optional boolean hiding name from UI managers"
+        },
+        "text": "formula or reference expression evaluated in workbook or local sheet scope"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.5 definedName, §18.2.6 definedNames" },
+        { "spec": "corpus", "ref": "s04-shared-formulas-names" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pane.freeze",
+      "kind": "attributes",
+      "subject": ["sheetViews/sheetView/pane", "@state", "@xSplit", "@ySplit"],
+      "value": {
+        "states": ["split", "frozen", "frozenSplit"],
+        "split_clamping": "xSplit columns left and ySplit rows above top-left scrollable cell must clamp negative counts to 0 within sheet bounds"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.66 pane" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formatsFormulas.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "resolve builtin numFmtId (< 164) before checking custom styles/numFmts/@numFmtId",
+        "select formatCode section by semicolon section count, sign, and string type",
+        "prefer cached c/v for shared formulas or shift unanchored A1 refs relative to the @si anchor",
+        "respect definedName/@localSheetId scope and clamp negative pane split counts to zero"
+      ],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.5, §18.3.1.40, §18.8.31" }],
+      "confidence": "inferred"
+    }
+  ]
+}

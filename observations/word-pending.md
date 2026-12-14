@@ -4,6 +4,7 @@ Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
 
 | Fact ID | Fact Set | Subject | Needs | Linked Corpus Tests | Word build | Observed result |
 |---|---|---|---|---|---|---|
+| `sml.numFmt.sections` | `sml-formats-formulas` | `numFmt/@formatCode` | confirm locale currency bracket overrides in Microsoft Excel | `corpus/xlsx/s03-number-formats.xlsx`, `corpus/xlsx/s04-shared-formulas-names.xlsx` |  |  |
 | `sml.dates.epoch` | `sml-workbook-cells` | `workbookPr/@date1904` | confirm legacy serial 59/60 rendering outside Excel compatibility tests in Microsoft Excel | `corpus/xlsx/alloy-bad-sst-index.xlsx`, `corpus/xlsx/s01-cells-strings-formulas.xlsx`, `corpus/xlsx/s02-dates-booleans-merges.xlsx` |  |  |
 | `wml.rPr.shd.precedence` | `wml-decorations-borders` | `w:highlight, w:shd` | confirm w:highlight vs w:shd precedence in Microsoft Word | `corpus/docx/t20-decorations-borders.docx` |  |  |
 | `wml.drawing.srcRect` | `wml-drawings-images` | `a:srcRect` | confirm negative srcRect expansion padding in Microsoft Word | `corpus/docx/t19-inline-image-drawing.docx` |  |  |

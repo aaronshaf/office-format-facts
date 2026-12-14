@@ -18,4 +18,5 @@ import OfficeFormatFacts.Spreadsheets
 import OfficeFormatFacts.Presentations
 import OfficeFormatFacts.AdvancedTables
 import OfficeFormatFacts.SettingsMetadata
+import OfficeFormatFacts.SpreadsheetFormats
 import OfficeFormatFacts.FactsGenerated
