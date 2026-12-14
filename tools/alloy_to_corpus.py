@@ -63,10 +63,11 @@ def _write_docx(
     root_rels: str = ROOT_RELS,
     doc_rels: str = DOC_RELS_DEFAULT,
     extra_parts: dict[str, str] | None = None,
+    content_types: str = CONTENT_TYPES,
 ) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        _zip_write(zf, "[Content_Types].xml", CONTENT_TYPES)
+        _zip_write(zf, "[Content_Types].xml", content_types)
         _zip_write(zf, "_rels/.rels", root_rels)
         _zip_write(zf, "docProps/core.xml", CORE_PROPS)
         _zip_write(zf, "word/_rels/document.xml.rels", doc_rels)
@@ -276,10 +277,72 @@ def build_missing_header_target_from_instance(inst: Instance) -> str:
     return out
 
 
+CONTENT_TYPES_FOOTNOTES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+</Types>"""
+
+
+def build_dangling_footnote_from_instance(inst: Instance) -> str:
+    """Footnote reference targeting an id absent from /word/footnotes.xml."""
+    def_atoms = sorted(t[1] for t in inst.fields.get("defs", []) if len(t) >= 2)
+    defs: list[tuple[int, str]] = []
+    for atom in def_atoms:
+        nid = int(inst.lookup("noteId", atom))
+        kind = _base(inst.lookup("kind", atom))
+        defs.append((nid, kind))
+    def_ids = {nid for nid, _ in defs}
+
+    ref_ids = [int(inst.lookup("targetId", atom)) for atom in sorted(inst.atoms.get("FootnoteRef", []))]
+    if not any(rid not in def_ids for rid in ref_ids):
+        raise ValueError(f"instance has no dangling footnote id: refs={ref_ids}, defs={defs}")
+
+    fn_lines = [
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+        '<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">',
+    ]
+    for nid, kind in sorted(defs):
+        if kind == "Separator":
+            fn_lines.append(f'  <w:footnote w:type="separator" w:id="{nid}"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>')
+        else:
+            fn_lines.append(f'  <w:footnote w:id="{nid}"><w:p><w:r><w:t>Note {nid}</w:t></w:r></w:p></w:footnote>')
+    fn_lines.append("</w:footnotes>")
+
+    doc_rels = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n'
+        '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>\n'
+        '  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>\n'
+        '</Relationships>'
+    )
+    refs_xml = "".join(f'<w:r><w:footnoteReference w:id="{rid}"/></w:r>' for rid in ref_ids)
+    body = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">\n'
+        f'  <w:body><w:p><w:r><w:t>dangling footnote reference</w:t></w:r>{refs_xml}</w:p><w:sectPr/></w:body>\n'
+        '</w:document>'
+    )
+    out = os.path.join(OUT_DIR, "alloy-dangling-footnote.docx")
+    _write_docx(
+        out,
+        body,
+        doc_rels=doc_rels,
+        extra_parts={"word/footnotes.xml": "\n".join(fn_lines)},
+        content_types=CONTENT_TYPES_FOOTNOTES,
+    )
+    return out
+
+
 BUILDERS = [
     ("packaging.als", "corpus_duplicateRelIds", build_dup_relids_from_instance),
     ("bookmarks.als", "corpus_lonelyStart", build_lonely_bookmark_from_instance),
     ("sections.als", "corpus_missingHeaderTarget", build_missing_header_target_from_instance),
+    ("notes.als", "corpus_danglingFootnoteRef", build_dangling_footnote_from_instance),
 ]
 
 
