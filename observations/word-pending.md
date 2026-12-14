@@ -4,6 +4,7 @@ Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
 
 | Fact ID | Fact Set | Subject | Needs | Linked Corpus Tests | Word build | Observed result |
 |---|---|---|---|---|---|---|
+| `sml.dates.epoch` | `sml-workbook-cells` | `workbookPr/@date1904` | confirm legacy serial 59/60 rendering outside Excel compatibility tests in Microsoft Excel | — |  |  |
 | `wml.rPr.shd.precedence` | `wml-decorations-borders` | `w:highlight, w:shd` | confirm w:highlight vs w:shd precedence in Microsoft Word | `corpus/docx/t20-decorations-borders.docx` |  |  |
 | `wml.drawing.srcRect` | `wml-drawings-images` | `a:srcRect` | confirm negative srcRect expansion padding in Microsoft Word | `corpus/docx/t19-inline-image-drawing.docx` |  |  |
 | `wml.field.locked` | `wml-fields-basic` | `w:fldLock` | confirm locked-field display in Microsoft Word | `corpus/docx/t08-fldSimple.docx`, `corpus/docx/t10-complex-nested-field.docx` |  |  |

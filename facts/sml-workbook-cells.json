@@ -1,0 +1,116 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-workbook-cells",
+  "facts": [
+    {
+      "id": "sml.ns",
+      "kind": "namespace",
+      "subject": "SpreadsheetML main",
+      "value": {
+        "uri": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+        "workbook_part": "/xl/workbook.xml",
+        "worksheet_parts": "/xl/worksheets/sheetN.xml"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3 Workbook, §18" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.workbook.sheets",
+      "kind": "content-model",
+      "subject": ["sheets", "sheet"],
+      "value": {
+        "attrs": {
+          "name": "visible worksheet tab caption",
+          "sheetId": "stable numeric sheet identifier",
+          "r:id": "relationship id resolving worksheet part in workbook.xml.rels",
+          "state": ["visible", "hidden", "veryHidden"]
+        }
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.19 CT_Sheet" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cell.ref",
+      "kind": "value-space",
+      "subject": "c/@r",
+      "value": "bijective base-26 uppercase column letters (A=1..Z=26, AA=27..XFD=16384) concatenated with 1-based row integer",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.18.62 ST_CellRef" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cell.types",
+      "kind": "value-space",
+      "subject": "c/@t",
+      "value": {
+        "n": "numeric value (default when @t omitted)",
+        "s": "zero-based index into sharedStrings.xml",
+        "b": "boolean '0' or '1'",
+        "e": "error token such as #DIV/0! or #N/A",
+        "str": "cached formula string value inside v",
+        "inlineStr": "inline rich or plain string under c/is"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.18.11 ST_CellType" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.sharedStrings",
+      "kind": "packaging",
+      "subject": "/xl/sharedStrings.xml",
+      "value": {
+        "root": "sst",
+        "entry": "zero-based si children indexed by numeric v when cell c/@t='s'; each si contains plain t or formatted r runs"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.15, §18.4.8 si" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.cached",
+      "kind": "behavior",
+      "subject": ["c/f", "c/v"],
+      "value": "read-only viewers display cached c/v interpreted per c/@t without re-evaluating c/f expressions unless building a recalculation engine",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.4 c (Cell)" }],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.dates.epoch",
+      "kind": "behavior",
+      "subject": "workbookPr/@date1904",
+      "value": {
+        "offset_days": 1462,
+        "fake_leap_serial": 60,
+        "meaning": "1900 date system retains legacy serial 60 as 1900-02-29; date1904='1' shifts serial dates forward by 1462 days"
+      },
+      "needs": "confirm legacy serial 59/60 rendering outside Excel compatibility tests in Microsoft Excel",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.28, §18.17.4.1" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.mergeCells",
+      "kind": "content-model",
+      "subject": ["mergeCells", "mergeCell"],
+      "value": "each mergeCell/@ref specifies an A1:B2 range whose top-left cell holds displayed content while spanned slots render empty",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.55 CT_MergeCell" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.styles.xf",
+      "kind": "packaging",
+      "subject": "/xl/styles.xml",
+      "value": "cell attribute c/@s indexes styleSheet/cellXfs/xf binding numFmtId, fontId, fillId, borderId, and alignment",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.20, §18.8.45 xf" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "decode column letters via bijective base-26 (A=1, Z=26, AA=27, XFD=16384)",
+        "resolve c/@t='s' integer values against /xl/sharedStrings.xml before applying number formatting",
+        "check workbookPr/@date1904 and handle serial 60 when converting numeric cells formatted as dates"
+      ],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2, §18.3, §18.4" }],
+      "confidence": "inferred"
+    }
+  ]
+}
