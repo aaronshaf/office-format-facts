@@ -20,4 +20,5 @@ import OfficeFormatFacts.AdvancedTables
 import OfficeFormatFacts.SettingsMetadata
 import OfficeFormatFacts.SpreadsheetFormats
 import OfficeFormatFacts.DrawingTransforms
+import OfficeFormatFacts.Charts
 import OfficeFormatFacts.FactsGenerated

@@ -1,0 +1,70 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "dml-charts",
+  "facts": [
+    {
+      "id": "dml.chart.packaging",
+      "kind": "packaging",
+      "subject": ["/xl/charts/chartN.xml", "c:chart/@r:id"],
+      "value": "embedded OOXML charts live in dedicated chartN.xml parts linked from drawingN.xml relationships rather than inline in worksheet XML",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §14.2.1 Chart Part, §21.2.2.27 c:chart" },
+        { "spec": "corpus", "ref": "alloy-dangling-chart.xlsx" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.chart.seriesCache",
+      "kind": "behavior",
+      "subject": ["c:ser", "c:strCache", "c:numCache"],
+      "value": "chart series cache resolved string labels and numeric points in strCache/numCache beside formula c:f so viewers draw charts without evaluating formulas",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §21.2.2.123 numRef, §21.2.2.201 strRef" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.chart.axisOrientation",
+      "kind": "value-space",
+      "subject": ["c:scaling/c:orientation", "c:delete"],
+      "value": {
+        "orientations": ["minMax", "maxMin"],
+        "default": "minMax",
+        "meaning": "maxMin reverses axis scale progression; c:delete='1' hides axis line and labels"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §21.2.2.131 orientation, §21.2.3.4 ST_Orientation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.chart.pieAngles",
+      "kind": "attributes",
+      "subject": ["c:firstSliceAng", "c:explosion"],
+      "value": "pie charts specify starting angle in whole degrees modulo 360 moving clockwise from 12 o'clock",
+      "needs": "confirm default firstSliceAng and 3D pie tilt defaults in Microsoft Excel",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §21.2.2.68 firstSliceAng" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.chart.legendPos",
+      "kind": "value-space",
+      "subject": ["c:legend", "c:legendPos"],
+      "value": {
+        "positions": ["b", "tr", "l", "r", "t"],
+        "default": "r",
+        "overlay": "c:overlay='1' allows plot area to expand behind legend"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §21.2.2.93 legendPos" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.charts.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "verify chartN.xml target exists in drawing relationships before parsing chartSpace",
+        "read strCache/numCache or strLit/numLit values directly without spreadsheet recalculation",
+        "invert axis scale on maxMin and convert clockwise 12-o'clock pie angles cleanly"
+      ],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §21.2 DrawingML Charts" }],
+      "confidence": "inferred"
+    }
+  ]
+}

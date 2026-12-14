@@ -20,6 +20,7 @@ import OfficeFormatFacts.AdvancedTables
 import OfficeFormatFacts.SettingsMetadata
 import OfficeFormatFacts.SpreadsheetFormats
 import OfficeFormatFacts.DrawingTransforms
+import OfficeFormatFacts.Charts
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -43,6 +44,7 @@ open OfficeFormatFacts.AdvancedTables
 open OfficeFormatFacts.SettingsMetadata
 open OfficeFormatFacts.SpreadsheetFormats
 open OfficeFormatFacts.DrawingTransforms
+open OfficeFormatFacts.Charts
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -432,6 +434,24 @@ def drawingTransformsCases : String :=
   "    {\"id\":\"group-coord-zero-chext\",\"input\":{\"off\":1000,\"ext\":2000,\"chOff\":0,\"chExt\":0,\"coord\":250},\"expected\":{\"pos\":" ++ toString gcZero ++ "}},\n" ++
   "    {\"id\":\"group-ext-scale\",\"input\":{\"ext\":2000,\"chExt\":1000,\"childExt\":400},\"expected\":{\"size\":" ++ toString geScale ++ "}}\n"
 
+def chartsCases : String :=
+  let cCached := resolveSeriesValue (some "42.5") false (some "99")
+  let cLit := resolveSeriesValue (some "42.5") true (some "18")
+  let oRev := reverseFromOoxmlOrient "maxMin"
+  let oFwd := reverseFromOoxmlOrient "minMax"
+  let fFlip := flipAxisOrientation "minMax"
+  let pNorm := normPieDeg (-45)
+  let pCcw0 := cw12ToCcw3 0
+  let pCcw90 := cw12ToCcw3 90
+  "    {\"id\":\"series-cache-preferred\",\"input\":{\"cachedVal\":\"42.5\",\"isLit\":false,\"litVal\":\"99\"},\"expected\":{\"value\":" ++ jsonOptStr cCached ++ "}},\n" ++
+  "    {\"id\":\"series-lit-override\",\"input\":{\"cachedVal\":\"42.5\",\"isLit\":true,\"litVal\":\"18\"},\"expected\":{\"value\":" ++ jsonOptStr cLit ++ "}},\n" ++
+  "    {\"id\":\"axis-maxmin-reversed\",\"input\":{\"orient\":\"maxMin\"},\"expected\":{\"reversed\":" ++ jsonBool oRev ++ "}},\n" ++
+  "    {\"id\":\"axis-minmax-forward\",\"input\":{\"orient\":\"minMax\"},\"expected\":{\"reversed\":" ++ jsonBool oFwd ++ "}},\n" ++
+  "    {\"id\":\"axis-flip-orientation\",\"input\":{\"flipOrient\":\"minMax\"},\"expected\":{\"orient\":" ++ jsonStr fFlip ++ "}},\n" ++
+  "    {\"id\":\"pie-deg-wrap-neg\",\"input\":{\"pieDeg\":-45},\"expected\":{\"angle\":" ++ toString pNorm ++ "}},\n" ++
+  "    {\"id\":\"pie-cw12-0-to-ccw3\",\"input\":{\"cw12Deg\":0},\"expected\":{\"ccw3Angle\":" ++ toString pCcw0 ++ "}},\n" ++
+  "    {\"id\":\"pie-cw12-90-to-ccw3\",\"input\":{\"cw12Deg\":90},\"expected\":{\"ccw3Angle\":" ++ toString pCcw90 ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -456,4 +476,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "settings-metadata.json") (header "settings-metadata" ++ settingsMetadataCases ++ footer)
   IO.FS.writeFile (root / "spreadsheet-formats.json") (header "spreadsheet-formats" ++ spreadsheetFormatsCases ++ footer)
   IO.FS.writeFile (root / "drawing-transforms.json") (header "drawing-transforms" ++ drawingTransformsCases ++ footer)
+  IO.FS.writeFile (root / "charts.json") (header "charts" ++ chartsCases ++ footer)
   IO.println "wrote conformance/*.json"

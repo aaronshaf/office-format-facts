@@ -1,6 +1,6 @@
 # Coverage Matrix
 
-Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**41 fact sets / 331 facts / 20 mappings / 42 pages / 21 conformance suites (149 cases) / 8 Alloy models / 66 paired corpus fixtures + 8 Alloy fixtures**).
+Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**43 fact sets / 342 facts / 21 mappings / 44 pages / 22 conformance suites (157 cases) / 9 Alloy models / 66 paired corpus fixtures + 9 Alloy fixtures**).
 
 ## Domain matrix
 
@@ -26,6 +26,7 @@ Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (
 | Spreadsheets: formats, formulas & panes | `sml-formats-formulas` | `odf-spreadsheet-formats` | `spreadsheet-formats` | `SpreadsheetFormats.lean` (`spreadsheet-formats.json`) | — | `s03`, `s04` |
 | Presentations: slides & placeholders | `pml-slides-placeholders` | `odf-presentation-slides` | `presentation-slides` | `Presentations.lean` (`presentation-slides.json`) | `presentations.als` | `p01`, `p02`, `alloy-dangling-slide.pptx` |
 | Presentations: transforms, groups & slide tables | `dml-shapes-transforms` | `odf-draw-shapes-tables` | `drawing-transforms` | `DrawingTransforms.lean` (`drawing-transforms.json`) | — | `p03` |
+| Charts: caches, axes & pie orientation | `dml-charts` | `odf-charts` | `charts` | `Charts.lean` (`charts.json`) | `charts.als` | `alloy-dangling-chart.xlsx` |
 
 ## Cross-check automation
 

@@ -1,0 +1,50 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-charts",
+  "facts": [
+    {
+      "id": "odf.chart.subdocument",
+      "kind": "packaging",
+      "subject": ["draw:object", "office:chart", "chart:chart"],
+      "value": "charts store an embedded ODF subdocument under Object N/content.xml whose office:body/office:chart wraps chart:chart and chart:plot-area",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.8 Subdocuments, §10.4.6 draw:object, §11.1 chart:chart" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.chart.seriesCellRange",
+      "kind": "behavior",
+      "subject": ["chart:series", "chart:categories", "table:table"],
+      "value": "series cite worksheet ranges in chart:values-cell-range-address while embedded chart subdocuments carry a fallback local table:table holding cached plot values",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §11.11 chart:series, §11.13 chart:categories" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.chart.axisScale",
+      "kind": "attributes",
+      "subject": ["chart:axis", "style:chart-properties/@chart:reverse-direction"],
+      "value": "axis dimension (x/y/z) and reversing behavior live on chart:axis and its style:chart-properties/@chart:reverse-direction boolean attribute",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §11.8 chart:axis, §20.47 chart:reverse-direction" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.chart.pieAngle",
+      "kind": "attributes",
+      "subject": "style:chart-properties/@chart:angle-offset",
+      "value": "pie starting angle is measured counter-clockwise in degrees starting from the positive horizontal 3-o'clock axis (so 90 corresponds to 12 o'clock)",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §20.11 chart:angle-offset" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.charts.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "resolve draw:object/@xlink:href subdocument root office:chart/chart:chart",
+        "prefer local subdocument table:table cached values when parent range references are unavailable",
+        "convert between ODF CCW 3-o'clock angle-offset and OOXML CW 12-o'clock firstSliceAng"
+      ],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §11.1, §20.11, §20.47" }],
+      "confidence": "inferred"
+    }
+  ]
+}

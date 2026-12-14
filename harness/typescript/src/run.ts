@@ -27,6 +27,7 @@ export const SUITE_FILES = [
   "settings-metadata.json",
   "spreadsheet-formats.json",
   "drawing-transforms.json",
+  "charts.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -623,6 +624,29 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const childExt = Math.max(0, Number(input.childExt));
         const size = chExt === 0 ? childExt : Math.floor((childExt * ext) / chExt);
         return { size };
+      }
+      break;
+    }
+    case "charts": {
+      if ("isLit" in input) {
+        const isLit = Boolean(input.isLit);
+        const cached = input.cachedVal ?? null;
+        const lit = input.litVal ?? null;
+        return { value: isLit ? lit ?? cached : cached ?? lit };
+      }
+      if ("orient" in input) {
+        return { reversed: input.orient === "maxMin" };
+      }
+      if ("flipOrient" in input) {
+        return { orient: input.flipOrient === "maxMin" ? "minMax" : "maxMin" };
+      }
+      if ("pieDeg" in input) {
+        const d = Number(input.pieDeg);
+        return { angle: ((d % 360) + 360) % 360 };
+      }
+      if ("cw12Deg" in input) {
+        const d = 90 - Number(input.cw12Deg);
+        return { ccw3Angle: ((d % 360) + 360) % 360 };
       }
       break;
     }
