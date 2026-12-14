@@ -40,6 +40,7 @@ export const SUITE_FILES = [
   "spreadsheet-pivottables.json",
   "form-controls.json",
   "spreadsheet-views-outlines.json",
+  "presentation-comments-shows.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -1111,6 +1112,35 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const custom = typeof input.customHeight === "boolean" ? input.customHeight : false;
         const heightPt = custom && typeof input.ht === "number" ? input.ht : fallback;
         return { heightPt };
+      }
+      break;
+    }
+    case "presentation-comments-shows": {
+      if (Array.isArray(input.authors) && typeof input.authorId === "number") {
+        const authors = input.authors as Array<{ id: number; name: string }>;
+        const match = authors.find((a) => a.id === input.authorId);
+        return { author: match ? match.name : null };
+      }
+      if (Array.isArray(input.deck) && Array.isArray(input.showRefs)) {
+        const deckSet = new Set(input.deck as string[]);
+        return { slides: (input.showRefs as string[]).filter((s) => deckSet.has(s)) };
+      }
+      if ("present" in input && "browse" in input && "kiosk" in input) {
+        const mode = input.kiosk ? "kiosk" : input.browse ? "browse" : "present";
+        return { mode };
+      }
+      if ("loopAttr" in input && "mode" in input) {
+        return { loop: input.mode === "kiosk" || input.loopAttr === true };
+      }
+      if (typeof input.totalSlides === "number") {
+        const total = input.totalSlides;
+        if (total === 0) return { slides: [] };
+        const s = Math.max(1, typeof input.start === "number" ? input.start : 1);
+        const e = Math.min(total, typeof input.end === "number" ? input.end : total);
+        if (s > e) return { slides: [] };
+        const slides: number[] = [];
+        for (let i = s; i <= e; i++) slides.push(i);
+        return { slides };
       }
       break;
     }

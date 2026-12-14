@@ -9,6 +9,7 @@ import {
   extractDocxMathExprs,
   extractDocxParagraphs,
   extractOdpSlides,
+  extractOdpShowInfo,
   extractOdsCharts,
   extractOdsDataPilots,
   extractOdsNamedExpressions,
@@ -17,6 +18,7 @@ import {
   extractOdtMathExprs,
   extractOdtParagraphs,
   extractPptxSlides,
+  extractPptxShowInfo,
   extractXlsxCharts,
   extractXlsxDefinedNames,
   extractXlsxPivotTables,
@@ -485,7 +487,9 @@ function verifyPresentationPair(
   stem: string,
   pptxSlides: SlideData[],
   odpSlides: SlideData[],
-  fodpSlides?: SlideData[]
+  fodpSlides?: SlideData[],
+  pptxPath?: string,
+  odpPath?: string
 ): void {
   assertEq(pptxSlides.length, odpSlides.length, `${stem}: slide count`);
   pptxSlides.forEach((ps, idx) => {
@@ -497,6 +501,7 @@ function verifyPresentationPair(
     assertEq(ps.transition, os.transition, `${stem} slide ${idx} transition`);
     assertEq(ps.hidden, os.hidden, `${stem} slide ${idx} hidden`);
     assertEq(ps.footerText, os.footerText, `${stem} slide ${idx} footerText`);
+    assertEq(ps.comments, os.comments, `${stem} slide ${idx} comments`);
     assertEq(
       ps.shapes.map((s) => [s.placeholder, s.fillType, s.textLines, s.bulletItems]),
       os.shapes.map((s) => [s.placeholder, s.fillType, s.textLines, s.bulletItems]),
@@ -568,6 +573,28 @@ function verifyPresentationPair(
       [["title", ["Backup Appendix"], []]],
       `${stem} slide 1 shapes`
     );
+  } else if (stem === "p07-comments-customshow") {
+    assertEq(pptxSlides.length, 3, stem);
+    assertEq(pptxSlides[0].shapes.map((s) => s.textLines), [["Intro"]], `${stem} slide 0 title`);
+    assertEq(pptxSlides[1].shapes.map((s) => s.textLines), [["Deep Dive"]], `${stem} slide 1 title`);
+    assertEq(pptxSlides[2].shapes.map((s) => s.textLines), [["Summary"]], `${stem} slide 2 title`);
+    assertEq(pptxSlides[0].comments, [{ author: "Ada", text: "Check intro timing" }], `${stem} slide 0 comments`);
+    assertEq(pptxSlides[1].comments, [], `${stem} slide 1 comments`);
+    assertEq(pptxSlides[2].comments, [{ author: "Lin", text: "Add Q4 metric" }], `${stem} slide 2 comments`);
+    if (pptxPath && odpPath) {
+      const xp = extractPptxShowInfo(pptxPath);
+      const op = extractOdpShowInfo(odpPath);
+      assertEq(xp, op, `${stem}: show info`);
+      assertEq(
+        xp,
+        {
+          activeShow: "Executive",
+          loop: true,
+          customShows: [{ name: "Executive", slides: [3, 1] }],
+        },
+        stem
+      );
+    }
   } else {
     throw new Error(`unexpected presentation fixture ${stem}`);
   }
@@ -686,8 +713,10 @@ function main(): number {
     try {
       const ps = extractPptxSlides(pptxStems.get(stem)!);
       const os = extractOdpSlides(odpStems.get(stem)!);
-      verifyPresentationPair(stem, ps, os, fodpMap.get(pptxStems.get(stem)!));
-      if (fodpMap.has(odpStems.get(stem)!)) verifyPresentationPair(stem, ps, os, fodpMap.get(odpStems.get(stem)!));
+      verifyPresentationPair(stem, ps, os, fodpMap.get(pptxStems.get(stem)!), pptxStems.get(stem)!, odpStems.get(stem)!);
+      if (fodpMap.has(odpStems.get(stem)!)) {
+        verifyPresentationPair(stem, ps, os, fodpMap.get(odpStems.get(stem)!), pptxStems.get(stem)!, odpStems.get(stem)!);
+      }
       console.log(`OK   presentation/${stem}`);
     } catch (err) {
       console.error(`FAIL presentation/${stem}: ${err instanceof Error ? err.message : String(err)}`);

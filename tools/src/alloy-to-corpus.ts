@@ -1045,6 +1045,87 @@ function buildInvalidOutlineLevelFromInstance(inst: Instance): string {
   return outPath;
 }
 
+function buildBadSlideCommentAuthorFromInstance(inst: Instance): string {
+  const authors = [...(inst.atoms.get("CommentAuthor") ?? [])]
+    .map((atom) => ({
+      atom,
+      id: parseInt(inst.lookup("authorId", atom), 10),
+    }))
+    .sort((a, b) => a.id - b.id || cmpAscii(a.atom, b.atom));
+  const authorSet = new Set(authors.map((a) => a.id));
+  const comments = [...(inst.atoms.get("SlideComment") ?? [])]
+    .map((atom) => ({
+      atom,
+      refAuthorId: parseInt(inst.lookup("refAuthorId", atom), 10),
+    }))
+    .sort((a, b) => a.refAuthorId - b.refAuthorId || cmpAscii(a.atom, b.atom));
+  if (authors.length === 0 || !comments.some((c) => c.refAuthorId >= 0 && !authorSet.has(c.refAuthorId))) {
+    throw new Error(`expected dangling SlideComment authorId: authors=${JSON.stringify(authors)} comments=${JSON.stringify(comments)}`);
+  }
+  const authorXml = authors
+    .map(
+      (a, idx) =>
+        `  <p:cmAuthor id="${a.id}" name="Author${a.id}" initials="A${a.id}" lastIdx="1" clrIdx="${idx}"/>`
+    )
+    .join("\n");
+  const commentXml = comments
+    .map(
+      (c, idx) =>
+        `  <p:cm authorId="${c.refAuthorId}" dt="2026-01-01T00:00:00.000" idx="${idx + 1}"><p:pos x="100" y="100"/><p:text>Comment ${c.refAuthorId}</p:text></p:cm>`
+    )
+    .join("\n");
+  const pkg: Record<string, string> = {};
+  pkg["[Content_Types].xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    '  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>\n' +
+    '  <Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>\n' +
+    '  <Override PartName="/ppt/commentAuthors.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.commentAuthors+xml"/>\n' +
+    '  <Override PartName="/ppt/comments/comment1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.comments+xml"/>\n' +
+    "</Types>";
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/_rels/presentation.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>\n' +
+    '  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/commentAuthors" Target="commentAuthors.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/presentation.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <p:sldIdLst><p:sldId id="256" r:id="rId1"/></p:sldIdLst><p:sldSz cx="9144000" cy="6858000"/>\n' +
+    "</p:presentation>";
+  pkg["ppt/commentAuthors.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:cmAuthorLst xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">\n' +
+    `${authorXml}\n` +
+    "</p:cmAuthorLst>";
+  pkg["ppt/slides/_rels/slide1.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments/comment1.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/slides/slide1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">\n' +
+    '  <p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld>\n' +
+    "</p:sld>";
+  pkg["ppt/comments/comment1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:cmLst xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">\n' +
+    `${commentXml}\n` +
+    "</p:cmLst>";
+  const outPath = join(PPTX_OUT_DIR, "alloy-bad-slide-comment-author.pptx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -1063,6 +1144,7 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["pivot_caches.als", "corpus_missingPivotCache", buildMissingPivotCacheFromInstance],
   ["sdt_controls.als", "corpus_duplicateSdtId", buildDupSdtIdFromInstance],
   ["sheet_outlines.als", "corpus_invalidOutlineLevel", buildInvalidOutlineLevelFromInstance],
+  ["slide_comments.als", "corpus_badSlideCommentAuthor", buildBadSlideCommentAuthorFromInstance],
 ];
 
 async function main(): Promise<number> {

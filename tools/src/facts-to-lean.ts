@@ -78,6 +78,9 @@ function main(): void {
         unitNums.max_sheet_outline_level = Number(f.value.max_level);
       } else if (f.id === "sml.sizing.rows") {
         unitNums.default_row_height_pt = Number(f.value.default_row_height_pt);
+      } else if (f.id === "pml.showPr.modes") {
+        unitNums.show_mode_count = Number(f.value.mode_count);
+        unitNums.default_kiosk_restart_ms = Number(f.value.kiosk_restart_default_ms);
       }
     }
   }
@@ -103,6 +106,7 @@ import OfficeFormatFacts.PresentationTextLayout
 import OfficeFormatFacts.PivotTables
 import OfficeFormatFacts.FormControls
 import OfficeFormatFacts.SpreadsheetViewsOutlines
+import OfficeFormatFacts.PresentationCommentsShows
 
 namespace OfficeFormatFacts.FactsGenerated
 
@@ -121,6 +125,7 @@ open OfficeFormatFacts.PresentationTextLayout
 open OfficeFormatFacts.PivotTables
 open OfficeFormatFacts.FormControls
 open OfficeFormatFacts.SpreadsheetViewsOutlines
+open OfficeFormatFacts.PresentationCommentsShows
 
 def factIds : List String := ${fmtList(factIds)}
 
@@ -170,6 +175,8 @@ theorem fact_max_sheet_outline_level : MAX_OUTLINE_LEVEL = ${unitNums.max_sheet_
 theorem fact_min_sheet_zoom : MIN_SHEET_ZOOM = ${unitNums.min_sheet_zoom} := by decide
 theorem fact_max_sheet_zoom : MAX_SHEET_ZOOM = ${unitNums.max_sheet_zoom} := by decide
 theorem fact_default_row_height_pt : DEFAULT_ROW_HEIGHT_PT = ${unitNums.default_row_height_pt} := by decide
+theorem fact_show_mode_count : SHOW_MODE_COUNT = ${unitNums.show_mode_count} := by decide
+theorem fact_default_kiosk_restart_ms : DEFAULT_KIOSK_RESTART_MS = ${unitNums.default_kiosk_restart_ms} := by decide
 
 end OfficeFormatFacts.FactsGenerated
 `;

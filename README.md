@@ -111,6 +111,7 @@ Proved in `formal/lean/`:
 - Spreadsheet zoom `[10, 400]` clamping, `0..7` outline level ceiling, ODF group depth capping, and custom row height precedence (`SpreadsheetViewsOutlines.lean`)
 - Presentation transition speed bounds, 4:3/16:9 aspect classification, click-group reveals, and slide-jump target bounds (`PresentationTransitions.lean`)
 - Presentation hidden slide visibility, header/footer slot defaults, bounded autofit scaling, outline level clamping, and bullet override precedence (`PresentationTextLayout.lean`)
+- Slide comment author lookup by ID, custom show slide ordering/filtering, `kiosk` loop precedence, and bounded slide range selection (`PresentationCommentsShows.lean`)
 - DrawingML hundredth-point conversions and slide/layout/master inheritance (`Presentations.lean`)
 - DrawingML modular angle wrapping, flip involution, and group coordinate transforms (`DrawingTransforms.lean`)
 - Chart series cache priority, axis orientation flip involution, and CW/CCW pie start angle conversions (`Charts.lean`)
@@ -121,13 +122,13 @@ Proved in `formal/lean/`:
 - Table edge border conflict resolution, exact/atLeast row heights, leading repeating header counts, and `tblLook` band priority (`AdvancedTables.lean`)
 - Full `docDefaults` style cascade, positive default tab-stop fallback, compatibility mode >= 15, and zoom clamping (`SettingsMetadata.lean`)
 - ODF/OOXML neutral mapping round-trips and formatting preservation (`Mapping.lean`)
-- Generated on/off lexical counts, default tab stops, spreadsheet epochs/number-format/print-scale/error/zoom/outline counts, DrawingML full turns, presentation canvas EMUs, and theme slot counts match `facts/` JSON (`FactsGenerated.lean`)
+- Generated on/off lexical counts, default tab stops, spreadsheet epochs/number-format/print-scale/error/zoom/outline counts, DrawingML full turns, presentation canvas/show counts, and theme slot counts match `facts/` JSON (`FactsGenerated.lean`)
 
 `SanityMustFail.lean` states an intentionally false toggle theorem; `check-all` requires it **not** to compile.
 
 ## Conformance vectors
 
-`conformance/*.json` (34 suites, 280 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, Themes, Compatibility, Formula semantics, Form controls, Data validation/comments, PivotTables, Sheet views/outlines, and Slide transitions/text layout — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
+`conformance/*.json` (35 suites, 290 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, Themes, Compatibility, Formula semantics, Form controls, Data validation/comments, PivotTables, Sheet views/outlines, and Slide transitions/text layout/comments/shows — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 

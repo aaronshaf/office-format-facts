@@ -1,0 +1,44 @@
+{
+  "mapping": "presentation-comments-shows",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "p:cmAuthor[@id, @name] + slide p:cm[@authorId, p:text]",
+      "odf": "draw:page/office:annotation[dc:creator, text:p]",
+      "rule": "resolve numeric @authorId key against commentAuthors registry and normalize onto flat inline annotation creator and text",
+      "fidelity": "partial",
+      "viewer_impact": "metadata",
+      "loss_detail": "OOXML author initials, colorIdx, and comment idx lack direct counterparts in core ODF office:annotation"
+    },
+    {
+      "ooxml": "p:custShow[@name]/p:sldLst/p:sld/@r:id",
+      "odf": "presentation:settings/presentation:show[@presentation:name, @presentation:pages]",
+      "rule": "pair custom slide show ordered r:id references with comma-separated draw:page names",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "p:showPr[present|browse|kiosk, @loop]",
+      "odf": "presentation:settings[@presentation:full-screen, @presentation:endless, @presentation:pause]",
+      "rule": "map kiosk restart pause and loop semantics onto ODF endless/full-screen settings",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "OOXML distinct browse window mode without full-screen has no dedicated ODF token beyond full-screen=false"
+    },
+    {
+      "ooxml": "p:showPr/p:custShow/@id",
+      "odf": "presentation:settings/@presentation:show",
+      "rule": "resolve numeric OOXML custShow ID to show name matching ODF @presentation:show",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "p:showPr/p:sldRg[@st, @end]",
+      "odf": "presentation:settings/@presentation:start-page",
+      "rule": "map explicit slide subset start onto ODF start-page; bounded end slide has no direct attribute in ODF settings",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "ODF settings specify start-page without an explicit upper end-page bound"
+    }
+  ]
+}
