@@ -2,6 +2,7 @@
 """Additional CC0 corpus fixtures: paired DOCX + ODT t07..t12 (deterministic ZIP)."""
 from __future__ import annotations
 
+import base64
 import os
 import zipfile
 
@@ -63,6 +64,10 @@ DOC_RELS_HEADERS = """<?xml version="1.0" encoding="UTF-8"?>
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header2.xml"/>
 </Relationships>"""
 
+PNG_1X1 = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+)
+
 NUMBERING_T09 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
   <w:abstractNum w:abstractNumId="0">
@@ -120,17 +125,57 @@ def write_with_headers(name: str, document_xml: str, header1_xml: str, header2_x
         zip_put(zf, "word/header2.xml", header2_xml)
 
 
-def write_odt(name: str, content_xml: str, styles_xml: str | None = None) -> None:
+def write_docx_extra(
+    name: str,
+    content_types: str,
+    document_xml: str,
+    doc_rels: str | None = None,
+    extra_parts: dict[str, str | bytes] | None = None,
+) -> None:
+    path = os.path.join(DOCX, name)
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zip_put(zf, "[Content_Types].xml", content_types)
+        zip_put(zf, "_rels/.rels", ROOT_RELS)
+        if doc_rels is not None:
+            zip_put(zf, "word/_rels/document.xml.rels", doc_rels)
+        zip_put(zf, "word/document.xml", document_xml)
+        if extra_parts:
+            for part_name, payload in sorted(extra_parts.items()):
+                zip_put(zf, part_name, payload)
+
+
+def write_odt(
+    name: str,
+    content_xml: str,
+    styles_xml: str | None = None,
+    extra_parts: dict[str, tuple[str | bytes, str]] | None = None,
+) -> None:
     path = os.path.join(ODT, name)
     mimetype = b"application/vnd.oasis.opendocument.text"
+    manifest_entries = [
+        '  <manifest:file-entry manifest:full-path="/" manifest:version="1.3" manifest:media-type="application/vnd.oasis.opendocument.text"/>',
+        '  <manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>',
+    ]
+    if styles_xml is not None:
+        manifest_entries.append('  <manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>')
+    if extra_parts:
+        for p, (_, mime) in sorted(extra_parts.items()):
+            manifest_entries.append(f'  <manifest:file-entry manifest:full-path="{p}" manifest:media-type="{mime}"/>')
+    manifest = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3">\n'
+        + "\n".join(manifest_entries)
+        + "\n</manifest:manifest>"
+    )
     with zipfile.ZipFile(path, "w") as zf:
         zip_put(zf, "mimetype", mimetype, compress_type=zipfile.ZIP_STORED)
         zip_put(zf, "content.xml", content_xml)
         if styles_xml is not None:
             zip_put(zf, "styles.xml", styles_xml)
-            zip_put(zf, "META-INF/manifest.xml", ODT_MANIFEST_STYLES)
-        else:
-            zip_put(zf, "META-INF/manifest.xml", ODT_MANIFEST)
+        if extra_parts:
+            for p, (payload, _) in sorted(extra_parts.items()):
+                zip_put(zf, p, payload)
+        zip_put(zf, "META-INF/manifest.xml", manifest)
 
 
 def main() -> None:
@@ -491,7 +536,134 @@ def main() -> None:
     write_basic("t16-page-break-keep.docx", t16_docx)
     write_odt("t16-page-break-keep.odt", t16_odt)
 
-    print("wrote t07..t16 paired DOCX + ODT fixtures")
+    # t17: external hyperlink + internal bookmark + anchor jump
+    t17_rels = """<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.org/docs" TargetMode="External"/>
+</Relationships>"""
+    t17_docx = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <w:body>
+    <w:p>
+      <w:bookmarkStart w:id="0" w:name="TargetSection"/>
+      <w:r><w:t xml:space="preserve">See </w:t></w:r>
+      <w:hyperlink r:id="rId1"><w:r><w:t>Example</w:t></w:r></w:hyperlink>
+      <w:r><w:t xml:space="preserve"> and </w:t></w:r>
+      <w:hyperlink w:anchor="TargetSection"><w:r><w:t>Jump</w:t></w:r></w:hyperlink>
+      <w:bookmarkEnd w:id="0"/>
+    </w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>"""
+    t17_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  office:version="1.3">
+  <office:body><office:text>
+    <text:p><text:bookmark-start text:name="TargetSection"/>See <text:a xlink:type="simple" xlink:href="https://example.org/docs">Example</text:a> and <text:a xlink:type="simple" xlink:href="#TargetSection">Jump</text:a><text:bookmark-end text:name="TargetSection"/></text:p>
+  </office:text></office:body>
+</office:document-content>"""
+    write_docx_extra("t17-hyperlinks-bookmarks.docx", CT_BASIC, t17_docx, doc_rels=t17_rels)
+    write_odt("t17-hyperlinks-bookmarks.odt", t17_odt)
+
+    # t18: footnotes part with special separator entries vs inline ODF text:note
+    t18_ct = """<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>
+</Types>"""
+    t18_rels = """<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>
+</Relationships>"""
+    t18_fn = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>
+  <w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>
+  <w:footnote w:id="1"><w:p><w:r><w:t>Footnote body text</w:t></w:r></w:p></w:footnote>
+</w:footnotes>"""
+    t18_docx = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:r><w:t>Body with note</w:t></w:r>
+      <w:r><w:footnoteReference w:id="1"/></w:r>
+    </w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>"""
+    t18_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:body><office:text>
+    <text:p>Body with note<text:note text:id="ftn1" text:note-class="footnote"><text:note-citation>1</text:note-citation><text:note-body><text:p>Footnote body text</text:p></text:note-body></text:note></text:p>
+  </office:text></office:body>
+</office:document-content>"""
+    write_docx_extra("t18-footnotes-endnotes.docx", t18_ct, t18_docx, doc_rels=t18_rels, extra_parts={"word/footnotes.xml": t18_fn})
+    write_odt("t18-footnotes-endnotes.odt", t18_odt)
+
+    # t19: inline 1x1 PNG drawing (EMU 914400 x 457200 = 1in x 0.5in)
+    t19_ct = """<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Default Extension="png" ContentType="image/png"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>"""
+    t19_rels = """<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>
+</Relationships>"""
+    t19_docx = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+  xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+  xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+  xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+  <w:body>
+    <w:p>
+      <w:r><w:t xml:space="preserve">Inline image:</w:t></w:r>
+      <w:r>
+        <w:drawing>
+          <wp:inline distT="0" distB="0" distL="0" distR="0">
+            <wp:extent cx="914400" cy="457200"/>
+            <wp:docPr id="1" name="Picture 1" descr="Sample dot"/>
+            <a:graphic>
+              <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                <pic:pic>
+                  <pic:nvPicPr><pic:cNvPr id="1" name="image1.png"/><pic:cNvPicPr/></pic:nvPicPr>
+                  <pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+                  <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="457200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
+                </pic:pic>
+              </a:graphicData>
+            </a:graphic>
+          </wp:inline>
+        </w:drawing>
+      </w:r>
+    </w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>"""
+    t19_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
+  xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  office:version="1.3">
+  <office:body><office:text>
+    <text:p>Inline image:<draw:frame draw:name="Picture 1" text:anchor-type="as-char" svg:width="1in" svg:height="0.5in" draw:z-index="0"><draw:image xlink:href="Pictures/image1.png" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/><svg:desc>Sample dot</svg:desc></draw:frame></text:p>
+  </office:text></office:body>
+</office:document-content>"""
+    write_docx_extra("t19-inline-image-drawing.docx", t19_ct, t19_docx, doc_rels=t19_rels, extra_parts={"word/media/image1.png": PNG_1X1})
+    write_odt("t19-inline-image-drawing.odt", t19_odt, extra_parts={"Pictures/image1.png": (PNG_1X1, "image/png")})
+
+    print("wrote t07..t19 paired DOCX + ODT fixtures")
 
 
 if __name__ == "__main__":

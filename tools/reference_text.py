@@ -14,6 +14,9 @@ STYLE_NS = "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}"
 TEXT_NS = "{urn:oasis:names:tc:opendocument:xmlns:text:1.0}"
 TABLE_NS = "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}"
 FO_NS = "{urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0}"
+XLINK_NS = "{http://www.w3.org/1999/xlink}"
+DRAW_NS = "{urn:oasis:names:tc:opendocument:xmlns:drawing:1.0}"
+SVG_NS = "{urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0}"
 
 
 def normalize_ws(text: str) -> str:
@@ -79,6 +82,10 @@ def _walk_odf_inline(el: ET.Element, out: list[str]) -> None:
         out.append(el.text)
     for child in el:
         ctag = child.tag
+        if ctag in (f"{TEXT_NS}note", f"{DRAW_NS}frame"):
+            if child.tail:
+                out.append(child.tail)
+            continue
         if ctag == f"{TEXT_NS}s":
             count = int(child.attrib.get(f"{TEXT_NS}c", "1"))
             out.append(" " * count)
@@ -92,18 +99,32 @@ def _walk_odf_inline(el: ET.Element, out: list[str]) -> None:
             out.append(child.tail)
 
 
+def _iter_body_paragraphs(el: ET.Element) -> list[ET.Element]:
+    """Collect body paragraphs while skipping nested note-body and draw:frame subtrees."""
+    out: list[ET.Element] = []
+    for child in el:
+        if child.tag in (f"{TEXT_NS}note", f"{TEXT_NS}note-body", f"{DRAW_NS}frame"):
+            continue
+        if child.tag in (f"{TEXT_NS}p", f"{TEXT_NS}h"):
+            out.append(child)
+        else:
+            out.extend(_iter_body_paragraphs(child))
+    return out
+
+
 def extract_odf_paragraphs_from_root(root: ET.Element) -> list[str]:
     """Extract non-empty normalized paragraphs from an ODF content.xml or FODT root."""
     body = root.find(f"{OFFICE_NS}body")
     search_root = body if body is not None else root
+    text_body = search_root.find(f"{OFFICE_NS}text")
+    para_root = text_body if text_body is not None else search_root
     paragraphs: list[str] = []
-    for el in search_root.iter():
-        if el.tag in (f"{TEXT_NS}p", f"{TEXT_NS}h"):
-            buf: list[str] = []
-            _walk_odf_inline(el, buf)
-            norm = normalize_ws("".join(buf))
-            if norm:
-                paragraphs.append(norm)
+    for el in _iter_body_paragraphs(para_root):
+        buf: list[str] = []
+        _walk_odf_inline(el, buf)
+        norm = normalize_ws("".join(buf))
+        if norm:
+            paragraphs.append(norm)
     return paragraphs
 
 
@@ -152,6 +173,29 @@ class FodtListItem:
 
 
 @dataclass
+class FodtLink:
+    href: str
+    text: str
+
+
+@dataclass
+class FodtNote:
+    note_class: str
+    citation: str
+    body: str
+
+
+@dataclass
+class FodtFrame:
+    name: str
+    anchor_type: str
+    width: str
+    height: str
+    desc: str
+    has_image: bool
+
+
+@dataclass
 class FodtDoc:
     paragraphs: list[str]
     styled_runs: list[list[FodtSpanRun]]
@@ -161,6 +205,10 @@ class FodtDoc:
     page_layouts: dict[str, dict[str, str]]
     master_pages: dict[str, dict[str, str]]
     para_props: list[dict[str, str]]
+    links: list[FodtLink]
+    bookmarks: list[str]
+    notes: list[FodtNote]
+    frames: list[FodtFrame]
 
 
 def _collect_odf_styles(
@@ -315,6 +363,8 @@ def _walk_styled_runs(
             emit_text("\t", cur_props)
         elif ctag == f"{TEXT_NS}line-break":
             emit_text("\n", cur_props)
+        elif ctag in (f"{TEXT_NS}note", f"{DRAW_NS}frame"):
+            pass
         elif ctag == f"{TEXT_NS}span":
             sname = child.attrib.get(f"{TEXT_NS}style-name", "")
             span_props = dict(cur_props)
@@ -429,19 +479,58 @@ def parse_fodt(path: str) -> FodtDoc:
     paragraphs = extract_odf_paragraphs_from_root(root)
     styled_runs: list[list[FodtSpanRun]] = []
     para_props: list[dict[str, str]] = []
-    for p in search_root.iter():
-        if p.tag in (f"{TEXT_NS}p", f"{TEXT_NS}h"):
-            pname = p.attrib.get(f"{TEXT_NS}style-name", "")
-            base_props = _resolve_style_chain("paragraph", pname, defaults, styles)
-            runs: list[FodtSpanRun] = []
-            _walk_styled_runs(p, base_props, defaults, styles, runs)
-            if any(normalize_ws(r.text) for r in runs):
-                styled_runs.append(runs)
-                para_props.append(_resolve_para_props_chain("paragraph", pname, p_defaults, styles))
+    for p in _iter_body_paragraphs(search_root):
+        pname = p.attrib.get(f"{TEXT_NS}style-name", "")
+        base_props = _resolve_style_chain("paragraph", pname, defaults, styles)
+        runs: list[FodtSpanRun] = []
+        _walk_styled_runs(p, base_props, defaults, styles, runs)
+        if any(normalize_ws(r.text) for r in runs):
+            styled_runs.append(runs)
+            para_props.append(_resolve_para_props_chain("paragraph", pname, p_defaults, styles))
 
     tables = _parse_fodt_tables(search_root)
     list_items: list[FodtListItem] = []
     _walk_fodt_lists(search_root, 0, "", list_items)
+
+    links: list[FodtLink] = []
+    for a in search_root.iter(f"{TEXT_NS}a"):
+        links.append(
+            FodtLink(
+                href=a.attrib.get(f"{XLINK_NS}href", ""),
+                text=normalize_ws("".join(a.itertext())),
+            )
+        )
+
+    bookmarks: list[str] = []
+    for el in search_root.iter():
+        if el.tag in (f"{TEXT_NS}bookmark", f"{TEXT_NS}bookmark-start"):
+            bm = el.attrib.get(f"{TEXT_NS}name", "")
+            if bm:
+                bookmarks.append(bm)
+
+    notes: list[FodtNote] = []
+    for note in search_root.iter(f"{TEXT_NS}note"):
+        nc = note.attrib.get(f"{TEXT_NS}note-class", "footnote")
+        cit_el = note.find(f"{TEXT_NS}note-citation")
+        cit = normalize_ws("".join(cit_el.itertext())) if cit_el is not None else ""
+        body_el = note.find(f"{TEXT_NS}note-body")
+        nbody = normalize_ws("".join(body_el.itertext())) if body_el is not None else ""
+        notes.append(FodtNote(note_class=nc, citation=cit, body=nbody))
+
+    frames: list[FodtFrame] = []
+    for fr in search_root.iter(f"{DRAW_NS}frame"):
+        desc_el = fr.find(f"{SVG_NS}desc")
+        frames.append(
+            FodtFrame(
+                name=fr.attrib.get(f"{DRAW_NS}name", ""),
+                anchor_type=fr.attrib.get(f"{TEXT_NS}anchor-type", ""),
+                width=fr.attrib.get(f"{SVG_NS}width", ""),
+                height=fr.attrib.get(f"{SVG_NS}height", ""),
+                desc=normalize_ws("".join(desc_el.itertext())) if desc_el is not None else "",
+                has_image=fr.find(f"{DRAW_NS}image") is not None,
+            )
+        )
+
     return FodtDoc(
         paragraphs=paragraphs,
         styled_runs=styled_runs,
@@ -451,6 +540,10 @@ def parse_fodt(path: str) -> FodtDoc:
         page_layouts=page_layouts,
         master_pages=master_pages,
         para_props=para_props,
+        links=links,
+        bookmarks=bookmarks,
+        notes=notes,
+        frames=frames,
     )
 
 
