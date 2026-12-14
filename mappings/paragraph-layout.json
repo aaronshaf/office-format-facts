@@ -1,0 +1,44 @@
+{
+  "mapping": "paragraph-layout",
+  "license": "CC0-1.0",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:jc (start/center/end/both/distribute/left/right)",
+      "odf": "fo:text-align (start/center/end/justify/left/right)",
+      "rule": "map w:jc='both' and 'distribute' to fo:text-align='justify'",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "distribute spacing nuance collapses to standard justification on ODF side"
+    },
+    {
+      "ooxml": "w:ind (w:left, w:firstLine, w:hanging)",
+      "odf": "fo:margin-left + fo:text-indent",
+      "rule": "convert twips to lengths; positive w:hanging maps to negative fo:text-indent and overrides w:firstLine",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:spacing (w:before, w:after, w:contextualSpacing)",
+      "odf": "fo:margin-top, fo:margin-bottom, style:contextual-spacing",
+      "rule": "OOXML collapses adjacent vertical gaps via max(prev.after, curr.before) whereas ODF Writer sums margins vertically",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "identical before/after twips values produce larger gaps in ODF when consecutive margins overlap"
+    },
+    {
+      "ooxml": "w:spacing (w:line, w:lineRule)",
+      "odf": "fo:line-height / style:line-height-at-least",
+      "rule": "lineRule='auto' converts 240ths to percentage (line / 240 * 100%); 'exact' maps to fixed fo:line-height; 'atLeast' maps to style:line-height-at-least",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:keepNext, w:keepLines, w:pageBreakBefore",
+      "odf": "fo:keep-with-next='always', fo:keep-together='always', fo:break-before='page'",
+      "rule": "map boolean OOXML pagination flags directly to ODF FO keywords",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    }
+  ]
+}
