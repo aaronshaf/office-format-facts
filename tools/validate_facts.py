@@ -119,6 +119,37 @@ def check_page_frontmatter(path: str, known_fact_ids: set[str]) -> set[str]:
     return referenced
 
 
+def check_corpus_links(loaded_facts: dict[str, dict], tested_paths: set[str]) -> int:
+    """Corpus fixtures must be referenced by a page, and corpus provenance refs must resolve.
+
+    Fixtures named alloy-* are generated from formal/alloy models and need no page.
+    Returns the number of fixtures checked.
+    """
+    fixtures = sorted(
+        os.path.relpath(p, ROOT)
+        for pattern in ("corpus/docx/*.docx", "corpus/odt/*.odt")
+        for p in glob.glob(os.path.join(ROOT, pattern))
+    )
+    stems = {os.path.splitext(os.path.basename(f))[0] for f in fixtures}
+    orphans = [
+        f for f in fixtures
+        if not os.path.basename(f).startswith("alloy-") and f not in tested_paths
+    ]
+    if orphans:
+        raise ValueError(f"orphaned corpus fixtures not listed in any page 'tests:': {orphans}")
+    for rel, data in sorted(loaded_facts.items()):
+        for fact in data.get("facts", []):
+            for prov in fact.get("provenance", []):
+                if prov.get("spec") != "corpus":
+                    continue
+                for tok in re.findall(r"\bt\d\d-[A-Za-z0-9-]+", prov.get("ref", "")):
+                    if tok not in stems:
+                        raise ValueError(
+                            f"{rel}: fact {fact.get('id')!r} cites unknown corpus fixture {tok!r}"
+                        )
+    return len(fixtures)
+
+
 def main() -> int:
     try:
         import jsonschema
@@ -189,18 +220,23 @@ def main() -> int:
         if os.path.basename(p) != "_generated_inventory.md"
     )
     covered_fact_ids: set[str] = set()
+    tested_paths: set[str] = set()
     for path in page_files:
         rel = os.path.relpath(path, ROOT)
         covered_fact_ids |= check_page_frontmatter(path, known_fact_ids)
+        tested_paths.update(parse_frontmatter(path).get("tests", []))
         print(f"OK  {rel}")
 
     orphaned = sorted(known_fact_ids - covered_fact_ids)
     if orphaned:
         raise ValueError(f"orphaned fact IDs not referenced in any page frontmatter: {orphaned}")
 
+    fixture_count = check_corpus_links(loaded_facts, tested_paths)
+
     print(
         f"validated {len(loaded_facts)} fact file(s) ({len(known_fact_ids)} unique facts), "
-        f"{len(mapping_files)} mapping file(s), {len(page_files)} page(s)"
+        f"{len(mapping_files)} mapping file(s), {len(page_files)} page(s), "
+        f"{fixture_count} corpus fixture(s), 0 orphans"
     )
     return 0
 
