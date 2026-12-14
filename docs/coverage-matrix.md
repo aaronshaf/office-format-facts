@@ -1,0 +1,31 @@
+# Coverage Matrix
+
+Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**33 fact sets / 280 facts / 16 mappings / 34 pages / 17 conformance suites (111 cases) / 8 Alloy models / 56 paired corpus fixtures + 8 Alloy fixtures**).
+
+## Domain matrix
+
+| Domain | OOXML facts & page | ODF facts & page | Mapping | Lean module & suite | Alloy model | Corpus fixtures |
+|---|---|---|---|---|---|---|
+| Foundations: packaging & units | `opc-packaging`, `units-measures` | `opc-packaging`, `units-measures` | `opc-packaging` | `Units.lean` (`units.json`), `OPC.lean` (`opc.json`) | `packaging.als`, `opc.als` | `t01`, `t03`, `t04`, `alloy-dup-relids.docx` |
+| Styles & basic runs | `style-resolution`, `wml-paragraph-run` | `odf-text-p-span` | `run-formatting` | `StyleResolution.lean` (`style-resolution.json`), `Mapping.lean` | — | `t01`–`t05` |
+| Word tables (core) | `wml-tables` | `odf-tables` | `tables` | `Tables.lean` (`tables.json`) | — | `t06`, `t07`, `t11` |
+| Word fields | `wml-fields` | `odf-fields` | `fields` | `Fields.lean` (`fields.json`) | — | `t08`, `t10` |
+| Word numbering & lists | `wml-numbering` | `odf-numbering` | `numbering` | `Numbering.lean` (`numbering.json`) | — | `t09`, `t12` |
+| Page layouts & headers/footers | `wml-sections-pages` | `odf-page-layout` | `page-layout` | `PageLayout.lean` (`page-layout.json`) | `headers.als` | `t13`, `t14`, `alloy-missing-header-target.docx` |
+| Paragraph layout & pagination | `wml-paragraph-layout` | `odf-paragraph-layout` | `paragraph-layout` | `ParagraphLayout.lean` (`paragraph-layout.json`) | — | `t15`, `t16` |
+| Links, bookmarks & notes | `wml-links-notes` | `odf-links-notes` | `links-notes` | `LinksNotes.lean` (`links-notes.json`) | `bookmarks.als`, `notes.als` | `t17`, `t18`, `alloy-lonely-bookmark.docx`, `alloy-dangling-footnote.docx` |
+| Drawings & frames | `wml-drawings-images` | `odf-frames-images` | `drawings-images` | `Drawings.lean` (`drawings.json`) | — | `t19` |
+| Decorations, colors & borders | `wml-decorations-borders` | `odf-decorations-borders` | `decorations-borders` | `DecorationsBorders.lean` (`decorations-borders.json`) | — | `t20` |
+| Revisions & comments | `wml-revisions-comments` | `odf-revisions-comments` | `revisions-comments` | `RevisionsComments.lean` (`revisions-comments.json`) | `revisions.als` | `t21`, `alloy-dangling-comment.docx` |
+| Tabs, spaces, hyphens & breaks | `wml-tabs-breaks` | `odf-tabs-breaks` | `tabs-breaks` | `TabsBreaks.lean` (`tabs-breaks.json`) | — | `t22` |
+| Fonts, themes & scripts | `wml-fonts-scripts` | `odf-fonts-scripts` | `fonts-scripts` | `FontsScripts.lean` (`fonts-scripts.json`) | `fonts.als` | `t23`, `alloy-missing-theme.docx` |
+| Columns, BiDi, headings & SDTs | `wml-columns-bidi-sdt` | `odf-columns-bidi-sections` | `columns-bidi-sdt` | `ColumnsBidiSdt.lean` (`columns-bidi-sdt.json`) | — | `t24` |
+| Spreadsheets: workbook & cells | `sml-workbook-cells` | `odf-spreadsheet-cells` | `spreadsheet-cells` | `Spreadsheets.lean` (`spreadsheet-cells.json`) | `spreadsheets.als` | `s01`, `s02`, `alloy-bad-sst-index.xlsx` |
+| Presentations: slides & placeholders | `pml-slides-placeholders` | `odf-presentation-slides` | `presentation-slides` | `Presentations.lean` (`presentation-slides.json`) | `presentations.als` | `p01`, `p02`, `alloy-dangling-slide.pptx` |
+
+## Cross-check automation
+
+- **Schema & referential integrity**: `python3 tools/validate_facts.py` validates every JSON/mapping/frontmatter file and checks zero orphaned facts or corpus files.
+- **Lean proofs**: `cd formal/lean && lake build` compiles all 19 modules plus checks `SanityMustFail.lean` rejection.
+- **Harnesses**: Python reference checker, Rust (`cargo test` + `cargo run`), and TypeScript (`tsc` + `node --test` + `npm run check`) all dynamically load every suite in `conformance/*.json`.
+- **Differential verification**: `tools/libreoffice_differential.py` verifies `t01`–`t24` (`docx` + `odt`) against headless LibreOffice Writer (`fodt`), cross-verifies paired `s01`–`s02` (`xlsx` ↔ `ods`) and `p01`–`p02` (`pptx` ↔ `odp`), and optionally checks `fods`/`fodp` when LibreOffice Calc/Impress are installed.

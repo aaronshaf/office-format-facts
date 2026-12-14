@@ -20,6 +20,11 @@ JSON files list `{ id, input, expected }` cases for:
 | `drawings.json` | EMU-to-pixel conversion at DPI, `a:srcRect` crop extent bounds, wrap & anchor mode mappings |
 | `decorations-borders.json` | Border eighth-point clamping `[2, 96]` and decimal point conversion, hex/auto color normalization, `highlight` vs `shd` precedence, `nil` border clearing |
 | `revisions-comments.json` | Revision view-mode filtering (`final`, `original`, `allMarkup`) and paired comment start/end balance |
+| `tabs-breaks.json` | Custom/cleared tab stop lookup, default tab stop advance (`w:defaultTabStop`), repeated space preservation |
+| `fonts-scripts.json` | Unicode script slot routing (`ascii`, `hAnsi`, `eastAsia`, `cs`), theme-vs-literal font selection, fallback chain |
+| `columns-bidi-sdt.json` | Equal column width math (`w:cols`), BiDi direction precedence (`w:rtl` over `w:bidi`), heading outline levels, SDT text unfolding |
+| `spreadsheet-cells.json` | A1 column decoding (`A`..`XFD`), cell type/cached value resolution, 1900 fake leap-day & 1904 (+1462d) epoch mapping |
+| `presentation-slides.json` | `sldIdLst` ordering, DrawingML hundredth-point conversions, slide → layout → master placeholder fallback, paint-order `z-index` sorting |
 
 They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). The Python checker `tools/run_conformance_check.py` and both harness stubs mirror the Lean semantics for local verification.
 
@@ -49,7 +54,7 @@ Point your viewer’s unit tests at the same JSON files; swap in your implementa
 
 ### Alloy counterexamples → corpus
 
-When `formal/alloy/` finds a violating instance (`corpus_*` runs), `tools/alloy_to_corpus.py` parses Alloy 6.2 XML solutions (the JSON export omits atoms) and materializes deterministic minimal packages under `corpus/docx/` (fixed ZIP timestamps). `make generate` runs it; `make check-all` verifies tracked corpus bytes are not stale.
+When `formal/alloy/` finds a violating instance (`corpus_*` runs), `tools/alloy_to_corpus.py` parses Alloy 6.2 XML solutions (the JSON export omits atoms) and materializes deterministic minimal packages under `corpus/docx/`, `corpus/xlsx/`, and `corpus/pptx/` (fixed ZIP timestamps). `make generate` runs it; `make check-all` verifies tracked corpus bytes are not stale. For paired corpus fixtures, `tools/libreoffice_differential.py` verifies `t01`–`t24` against headless LibreOffice Writer (`fodt`), cross-verifies XLSX ↔ ODS and PPTX ↔ ODP pairs, and optionally runs `fods`/`fodp` when `localc`/`loimpress` are installed.
 
 ### Word observation queue
 
