@@ -3,6 +3,7 @@ id: "units/measures"
 title: "Units and typed values"
 format: "OOXML + ODF"
 facts: ["units.half-point","units.twip","units.emu","units.eighth-point","units.percent-ooxml","units.percent-odf","units.color.hex-rgb","units.universal-measure","units.dml-angle","units.dml-fixed-percentage","units.hundredth-point","units.wml-tbl-width","units.signed-twip","units.odf-lengths","units.odf-rel-star-percent","units.odf-angle"]
+tests: ["corpus/docx/t04-sizes.docx","corpus/odt/t04-sizes.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

@@ -687,7 +687,7 @@ function main(): number {
       }
     }
     for (const name of readdirSync(join(ROOT, "corpus", "odt")).sort(cmpAscii)) {
-      if (name.endsWith(".odt")) {
+      if (name.endsWith(".odt") && !name.startsWith("alloy-")) {
         targets.push([name, "odt", join(ROOT, "corpus", "odt", name)]);
       }
     }

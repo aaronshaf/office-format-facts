@@ -190,8 +190,14 @@ function main(): void {
     const dir = join(ROOT, "corpus", sub);
     for (const f of readdirSync(dir).sort()) {
       if (!f.endsWith(`.${sub}`)) continue;
-      auditOdfPackage(join(dir, f));
-      pairedCount++;
+      const p = join(dir, f);
+      if (f.startsWith("alloy-")) {
+        auditAlloyPackage(p);
+        alloyCount++;
+      } else {
+        auditOdfPackage(p);
+        pairedCount++;
+      }
     }
   }
   console.log(`OK  audited ${pairedCount} paired OOXML/ODF packages and ${alloyCount} Alloy archives`);

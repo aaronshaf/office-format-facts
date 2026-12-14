@@ -5,11 +5,13 @@ import { fileURLToPath } from "node:url";
 import { writeDeterministicPkg } from "./lib/pkg.js";
 import { cmpAscii } from "./lib/schema.js";
 import { parseXml, type XmlElement } from "./lib/xml.js";
+import { writeZip, type ZipWriteEntry } from "./lib/zip.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
 const ALLOY_DIR = join(ROOT, "formal", "alloy");
 const OUT_DIR = join(ROOT, "corpus", "docx");
+const ODT_OUT_DIR = join(ROOT, "corpus", "odt");
 const XLSX_OUT_DIR = join(ROOT, "corpus", "xlsx");
 const PPTX_OUT_DIR = join(ROOT, "corpus", "pptx");
 const CACHE_DIR = join(ROOT, "tools", ".cache");
@@ -1720,6 +1722,216 @@ function buildDupTableColumnIdFromInstance(inst: Instance): string {
   return outPath;
 }
 
+const ODF_STREAM_FILES: Record<string, { file: string; xml: string }> = {
+  ContentXml: {
+    file: "content.xml",
+    xml:
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.3">\n' +
+      "  <office:body><office:text><text:p>ODF manifest gap test</text:p></office:text></office:body>\n" +
+      "</office:document-content>",
+  },
+  StylesXml: {
+    file: "styles.xml",
+    xml:
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" office:version="1.3"/>',
+  },
+  MetaXml: {
+    file: "meta.xml",
+    xml:
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" office:version="1.3"/>',
+  },
+};
+
+function buildOdfMissingManifestFromInstance(inst: Instance): string {
+  const zipStreams = (inst.fields.get("zipStreams") ?? [])
+    .filter((t) => t.length >= 2)
+    .map((t) => base(t[1]))
+    .sort(cmpAscii);
+  const manifestSet = new Set(
+    (inst.fields.get("manifestEntries") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1]))
+  );
+  if (!zipStreams.some((s) => !manifestSet.has(s))) {
+    throw new Error(
+      `expected undeclared ODF stream: zip=${JSON.stringify(zipStreams)} manifest=${JSON.stringify([...manifestSet])}`
+    );
+  }
+  const mediaType = "application/vnd.oasis.opendocument.text";
+  const entries: ZipWriteEntry[] = [{ name: "mimetype", data: Buffer.from(mediaType, "ascii"), store: true }];
+  for (const s of zipStreams) {
+    const def = ODF_STREAM_FILES[s];
+    if (def) entries.push({ name: def.file, data: def.xml });
+  }
+  const manifestLines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3">',
+    `  <manifest:file-entry manifest:full-path="/" manifest:version="1.3" manifest:media-type="${mediaType}"/>`,
+  ];
+  for (const s of Array.from(manifestSet).sort(cmpAscii)) {
+    const def = ODF_STREAM_FILES[s];
+    if (def) {
+      manifestLines.push(`  <manifest:file-entry manifest:full-path="${def.file}" manifest:media-type="text/xml"/>`);
+    }
+  }
+  manifestLines.push("</manifest:manifest>");
+  entries.push({ name: "META-INF/manifest.xml", data: manifestLines.join("\n") });
+  const outPath = join(ODT_OUT_DIR, "alloy-odf-missing-manifest.odt");
+  writeZip(outPath, entries, [1980, 1, 1, 0, 0, 0]);
+  return outPath;
+}
+
+function buildUnclosedFieldFromInstance(inst: Instance): string {
+  const begins = (inst.fields.get("begins") ?? []).filter((t) => t.length >= 2).length;
+  const ends = (inst.fields.get("ends") ?? []).filter((t) => t.length >= 2).length;
+  if (begins <= ends) {
+    throw new Error(`expected begins > ends for unclosed field: begins=${begins} ends=${ends}`);
+  }
+  const runs: string[] = [];
+  for (let i = 0; i < begins; i++) {
+    runs.push('<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> PAGE </w:instrText></w:r>');
+  }
+  for (let i = 0; i < ends; i++) {
+    runs.push('<w:r><w:fldChar w:fldCharType="end"/></w:r>');
+  }
+  const docXml =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">\n' +
+    `  <w:body><w:p>${runs.join("")}</w:p><w:sectPr/></w:body>\n` +
+    "</w:document>";
+  return writeDocx(join(OUT_DIR, "alloy-unclosed-field.docx"), docXml);
+}
+
+const BLIP_REL_IDS: Record<string, string> = {
+  ImgRel1: "rId10",
+  ImgRel2: "rId11",
+};
+
+function buildDanglingBlipFromInstance(inst: Instance): string {
+  const defined = new Set(
+    (inst.fields.get("definedRels") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1]))
+  );
+  const refs = (inst.atoms.get("BlipRef") ?? [])
+    .slice()
+    .sort(cmpAscii)
+    .map((a) => base(inst.lookup("embedRel", a)));
+  const dangling = refs.find((r) => !defined.has(r));
+  if (!dangling) {
+    throw new Error(`expected dangling a:blip r:embed: defined=${JSON.stringify([...defined])} refs=${JSON.stringify(refs)}`);
+  }
+  const badRid = BLIP_REL_IDS[dangling] ?? "rId99";
+  const docXml =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+    'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ' +
+    'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+    'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">\n' +
+    "  <w:body><w:p><w:r><w:drawing><wp:inline>" +
+    '<wp:extent cx="914400" cy="914400"/><wp:docPr id="1" name="Dangling"/>' +
+    '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+    '<pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="missing.png"/><pic:cNvPicPr/></pic:nvPicPr>' +
+    `<pic:blipFill><a:blip r:embed="${badRid}"/></pic:blipFill><pic:spPr/></pic:pic>` +
+    "</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p><w:sectPr/></w:body>\n" +
+    "</w:document>";
+  return writeDocx(join(OUT_DIR, "alloy-dangling-blip.docx"), docXml);
+}
+
+const CLR_SLOT_NAMES: Record<string, string> = {
+  Dk1: "dk1",
+  Lt1: "lt1",
+  Accent1: "accent1",
+  Hlink: "hlink",
+};
+
+function buildMissingClrMapSlotFromInstance(inst: Instance): string {
+  const defined = new Set(
+    (inst.fields.get("definedSlots") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1]))
+  );
+  const targets = (inst.atoms.get("ClrMapEntry") ?? [])
+    .slice()
+    .sort(cmpAscii)
+    .map((a) => base(inst.lookup("targetSlot", a)));
+  const missing = targets.find((t) => !defined.has(t));
+  if (!missing) {
+    throw new Error(`expected missing clrScheme slot: defined=${JSON.stringify([...defined])} targets=${JSON.stringify(targets)}`);
+  }
+  const schemeEntries = Array.from(defined)
+    .sort(cmpAscii)
+    .map((s) => {
+      const tag = CLR_SLOT_NAMES[s] ?? "dk1";
+      return `      <a:${tag}><a:srgbClr val="112233"/></a:${tag}>`;
+    })
+    .join("\n");
+  const missingSlot = CLR_SLOT_NAMES[missing] ?? "hlink";
+  const pkg: Record<string, string> = {};
+  pkg["[Content_Types].xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    '  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>\n' +
+    '  <Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>\n' +
+    '  <Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>\n' +
+    "</Types>";
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/_rels/presentation.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/presentation.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldSz cx="9144000" cy="6858000"/>\n' +
+    "</p:presentation>";
+  pkg["ppt/slideMasters/_rels/slideMaster1.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/slideMasters/slideMaster1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:sldMaster xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">\n' +
+    `  <p:clrMap bg1="${missingSlot}" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>\n` +
+    "</p:sldMaster>";
+  pkg["ppt/theme/theme1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="IncompleteTheme">\n' +
+    '  <a:themeElements><a:clrScheme name="Incomplete">\n' +
+    `${schemeEntries}\n` +
+    "  </a:clrScheme></a:themeElements>\n" +
+    "</a:theme>";
+  const outPath = join(PPTX_OUT_DIR, "alloy-missing-clrmap-slot.pptx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
+function buildEmptyOmmlFracFromInstance(inst: Instance): string {
+  const fracs = (inst.atoms.get("OmmlFrac") ?? [])
+    .slice()
+    .sort(cmpAscii)
+    .map((f) => ({
+      hasNum: Number.parseInt(inst.lookup("hasNum", f) || "0", 10),
+      hasDen: Number.parseInt(inst.lookup("hasDen", f) || "0", 10),
+    }));
+  if (!fracs.some((f) => f.hasNum === 1 && f.hasDen === 0)) {
+    throw new Error(`expected OmmlFrac missing denominator: ${JSON.stringify(fracs)}`);
+  }
+  const docXml =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+    'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">\n' +
+    "  <w:body><w:p><m:oMath><m:f><m:num><m:r><m:t>x</m:t></m:r></m:num></m:f></m:oMath></w:p><w:sectPr/></w:body>\n" +
+    "</w:document>";
+  return writeDocx(join(OUT_DIR, "alloy-empty-omml-frac.docx"), docXml);
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -1748,6 +1960,11 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["slide_tables.als", "corpus_mismatchedTblGrid", buildMismatchedTblGridFromInstance],
   ["word_tables.als", "corpus_tableGridOverflow", buildTableGridOverflowFromInstance],
   ["sheet_tables.als", "corpus_dupTableColumnId", buildDupTableColumnIdFromInstance],
+  ["odf_manifest.als", "corpus_odfMissingManifest", buildOdfMissingManifestFromInstance],
+  ["fields.als", "corpus_unclosedField", buildUnclosedFieldFromInstance],
+  ["drawings.als", "corpus_danglingBlip", buildDanglingBlipFromInstance],
+  ["theme_colors.als", "corpus_missingClrMapSlot", buildMissingClrMapSlotFromInstance],
+  ["math_delims.als", "corpus_emptyOmmlFrac", buildEmptyOmmlFracFromInstance],
 ];
 
 async function main(): Promise<number> {
