@@ -369,6 +369,19 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         };
         return { align: map[String(input.wmlJc)] ?? null };
       }
+      if ("checkLineRule" in input) {
+        return { valid: new Set(["auto", "exact", "atLeast"]).has(String(input.checkLineRule)) };
+      }
+      if ("widowControl" in input) {
+        return { enabled: input.widowControl === null || input.widowControl === undefined ? true : Boolean(input.widowControl) };
+      }
+      if ("heightRule" in input) {
+        const hr = String(input.heightRule);
+        const lv = Number(input.lineVal);
+        const ct = Number(input.contentTwips);
+        const h = hr === "exact" ? lv : hr === "atLeast" ? Math.max(lv, ct) : hr === "auto" ? Math.floor((ct * lv) / 240) : ct;
+        return { heightTwips: h };
+      }
       break;
     }
     case "links-notes": {
@@ -509,6 +522,20 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           baseline: "0% 100%",
         };
         return { odfTextPosition: vmap[String(input.wmlVertAlign)] ?? null };
+      }
+      if ("underlineStyle" in input) {
+        const valid = new Set([
+          "single", "words", "double", "thick", "dotted", "dottedHeavy", "dash", "dashedHeavy",
+          "dashLong", "dashLongHeavy", "dotDash", "dashDotHeavy", "dotDotDash", "dashDotDotHeavy",
+          "wave", "wavyHeavy", "wavyDouble", "none",
+        ]).has(String(input.underlineStyle));
+        return { valid };
+      }
+      if ("shdVal" in input) {
+        const sv = String(input.shdVal);
+        if (sv === "nil") return { css: null };
+        if (sv === "solid") return { css: normColor(input.shdColorHex) };
+        return { css: normColor(input.shdFillHex) };
       }
       break;
     }
@@ -728,6 +755,18 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const idx = Number(input.idx);
         return { value: idx >= 0 && idx < sst.length ? sst[idx] : null };
       }
+      if ("cellType" in input) {
+        return { valid: new Set(["b", "d", "e", "inlineStr", "n", "s", "str"]).has(String(input.cellType)) };
+      }
+      if ("sheetState" in input) {
+        const raw = input.sheetState;
+        return { state: typeof raw === "string" && raw ? raw : "visible" };
+      }
+      if ("gridCol" in input && "gridRow" in input) {
+        const c = Number(input.gridCol);
+        const r = Number(input.gridRow);
+        return { inBounds: c >= 1 && c <= 16384 && r >= 1 && r <= 1048576 };
+      }
       break;
     }
     case "presentation-slides": {
@@ -802,6 +841,16 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
                     : "table";
         return { band };
       }
+      if ("tblLayout" in input) {
+        return { valid: input.tblLayout === "fixed" || input.tblLayout === "autofit" };
+      }
+      if ("defaultMarginTwips" in input) {
+        const mar = input.cellMarginTwips ?? input.tblMarginTwips ?? input.defaultMarginTwips;
+        return { marginTwips: Number(mar) };
+      }
+      if ("cantSplit" in input) {
+        return { cantSplit: input.cantSplit === null || input.cantSplit === undefined ? false : Boolean(input.cantSplit) };
+      }
       break;
     }
     case "settings-metadata": {
@@ -819,6 +868,12 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("zoom" in input) {
         const z = Math.max(10, Math.min(500, Number(input.zoom)));
         return { percent: z };
+      }
+      if ("viewMode" in input) {
+        return { valid: new Set(["none", "print", "outline", "masterPages", "normal", "web"]).has(String(input.viewMode)) };
+      }
+      if ("trackRevisions" in input) {
+        return { enabled: input.trackRevisions === null || input.trackRevisions === undefined ? false : Boolean(input.trackRevisions) };
       }
       break;
     }
@@ -887,6 +942,22 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const size = chExt === 0 ? childExt : Math.floor((childExt * ext) / chExt);
         return { size };
       }
+      if ("rotToDeg" in input) {
+        const mod = 21600000;
+        const r = Number(input.rotToDeg);
+        return { degrees: Math.floor((((r % mod) + mod) % mod) / 60000) };
+      }
+      if ("presetGeom" in input) {
+        const valid = new Set([
+          "rect", "roundRect", "ellipse", "triangle", "rightArrow", "line", "straightConnector1", "bentConnector3",
+        ]).has(String(input.presetGeom));
+        return { valid };
+      }
+      if ("odfDegCCW" in input) {
+        const deg = ((Number(input.odfDegCCW) % 360) + 360) % 360;
+        const mod = 21600000;
+        return { dmlCW: (((360 - deg) * 60000) % mod + mod) % mod };
+      }
       break;
     }
     case "charts": {
@@ -951,6 +1022,17 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           }
         }
         return { balanced: ok && depth === 0 };
+      }
+      if ("checkLimLoc" in input) {
+        return { valid: input.checkLimLoc === "undOvr" || input.checkLimLoc === "subSup" };
+      }
+      if ("rawLimLoc" in input) {
+        const raw = input.rawLimLoc;
+        return { limLoc: typeof raw === "string" && raw ? raw : "undOvr" };
+      }
+      if ("rawMatrixAlign" in input) {
+        const raw = input.rawMatrixAlign;
+        return { align: typeof raw === "string" && raw ? raw : "center" };
       }
       break;
     }

@@ -1593,6 +1593,133 @@ function buildMismatchedTblGridFromInstance(inst: Instance): string {
   return outPath;
 }
 
+function buildTableGridOverflowFromInstance(inst: Instance): string {
+  const gridCols = (inst.fields.get("gridCols") ?? [])
+    .filter((t) => t.length >= 2)
+    .map((t) => t[1])
+    .sort(cmpAscii);
+  const rowAtoms = (inst.fields.get("rows") ?? [])
+    .filter((t) => t.length >= 2)
+    .map((t) => t[1])
+    .sort(cmpAscii);
+  const rowCellsMap = new Map<string, number[]>();
+  for (const r of rowAtoms) {
+    rowCellsMap.set(r, []);
+  }
+  for (const tuple of inst.fields.get("cells") ?? []) {
+    if (tuple.length >= 2 && rowCellsMap.has(tuple[0])) {
+      const span = Number.parseInt(inst.lookup("gridSpan", tuple[1]) || "1", 10);
+      rowCellsMap.get(tuple[0])!.push(Math.max(1, span));
+    }
+  }
+  const rows = rowAtoms.map((r) => rowCellsMap.get(r) ?? []);
+  const hasOverflow =
+    gridCols.length >= 1 &&
+    rows.some((spans) => spans.reduce((acc, s) => acc + s, 0) > gridCols.length);
+  if (!hasOverflow) {
+    throw new Error(
+      `expected overflowing Word tblGrid row spans: gridCols=${gridCols.length} rows=${JSON.stringify(rows)}`
+    );
+  }
+  const gridColsXml = gridCols.map(() => '        <w:gridCol w:w="2400"/>').join("\n");
+  const rowsXml = rows
+    .map((spans, rIdx) => {
+      const effectiveSpans = spans.length > 0 ? spans : [1];
+      const tcs = effectiveSpans
+        .map((sp, cIdx) => {
+          const spanXml = sp > 1 ? `<w:gridSpan w:val="${sp}"/>` : "";
+          return (
+            `        <w:tc><w:tcPr>${spanXml}</w:tcPr>` +
+            `<w:p><w:r><w:t>R${rIdx + 1}C${cIdx + 1}</w:t></w:r></w:p></w:tc>`
+          );
+        })
+        .join("\n");
+      return `      <w:tr>\n${tcs}\n      </w:tr>`;
+    })
+    .join("\n");
+  const docXml =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">\n' +
+    "  <w:body>\n" +
+    "    <w:tbl>\n" +
+    "      <w:tblPr/>\n" +
+    `      <w:tblGrid>\n${gridColsXml}\n      </w:tblGrid>\n` +
+    `${rowsXml}\n` +
+    "    </w:tbl>\n" +
+    "    <w:sectPr/>\n" +
+    "  </w:body>\n" +
+    "</w:document>";
+  return writeDocx(join(OUT_DIR, "alloy-table-grid-overflow.docx"), docXml);
+}
+
+function buildDupTableColumnIdFromInstance(inst: Instance): string {
+  const colAtoms = (inst.fields.get("cols") ?? [])
+    .filter((t) => t.length >= 2)
+    .map((t) => t[1])
+    .sort(cmpAscii);
+  const colIds = colAtoms.map((c) => Number.parseInt(inst.lookup("colId", c) || "1", 10));
+  if (colIds.length < 2 || new Set(colIds).size === colIds.length) {
+    throw new Error(`expected duplicate tableColumn @id: ${JSON.stringify(colIds)}`);
+  }
+  const endCol = colLetter1(colIds.length);
+  const colsXml = colIds
+    .map((id, idx) => `    <tableColumn id="${id}" name="Col${idx + 1}"/>`)
+    .join("\n");
+  const headerCells = colIds
+    .map((_, idx) => `<c r="${colLetter1(idx + 1)}1" t="inlineStr"><is><t>Col${idx + 1}</t></is></c>`)
+    .join("");
+  const dataCells = colIds
+    .map((id, idx) => `<c r="${colLetter1(idx + 1)}2"><v>${id}</v></c>`)
+    .join("");
+  const pkg: Record<string, string> = {};
+  pkg["[Content_Types].xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    '  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>\n' +
+    '  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>\n' +
+    '  <Override PartName="/xl/tables/table1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>\n' +
+    "</Types>";
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/_rels/workbook.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/workbook.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>\n' +
+    "</workbook>";
+  pkg["xl/worksheets/_rels/sheet1.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table1.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/worksheets/sheet1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    "  <sheetData>\n" +
+    `    <row r="1">${headerCells}</row>\n` +
+    `    <row r="2">${dataCells}</row>\n` +
+    "  </sheetData>\n" +
+    '  <tableParts count="1"><tablePart r:id="rId1"/></tableParts>\n' +
+    "</worksheet>";
+  pkg["xl/tables/table1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    `<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="1" name="Table1" displayName="Table1" ref="A1:${endCol}2">\n` +
+    `  <tableColumns count="${colIds.length}">\n${colsXml}\n  </tableColumns>\n` +
+    "</table>";
+  const outPath = join(XLSX_OUT_DIR, "alloy-dup-table-column-id.xlsx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -1619,6 +1746,8 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["sheet_styles.als", "corpus_badCellXfIndex", buildBadCellXfIndexFromInstance],
   ["sheet_merges.als", "corpus_overlappingMerges", buildOverlappingMergesFromInstance],
   ["slide_tables.als", "corpus_mismatchedTblGrid", buildMismatchedTblGridFromInstance],
+  ["word_tables.als", "corpus_tableGridOverflow", buildTableGridOverflowFromInstance],
+  ["sheet_tables.als", "corpus_dupTableColumnId", buildDupTableColumnIdFromInstance],
 ];
 
 async function main(): Promise<number> {

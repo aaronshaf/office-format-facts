@@ -65,4 +65,28 @@ theorem align_odf_roundtrip (a : Align) :
     odfAlignToAlign (alignName a) = some a := by
   cases a <;> rfl
 
+/-- ECMA-376 `ST_LineSpacingRule` values on `w:spacing/@w:lineRule`. -/
+def isValidLineRule (r : String) : Bool :=
+  ["auto", "exact", "atLeast"].contains r
+
+/-- `w:widowControl` defaults to `true` when omitted on a paragraph. -/
+def effectiveWidowControl : Option Bool → Bool
+  | none => true
+  | some b => b
+
+theorem widowControl_default_true : effectiveWidowControl none = true := rfl
+
+/-- Resolved line height in twips for `exact`, `atLeast`, and `auto` rules. -/
+def effectiveLineHeightTwips (rule : String) (lineVal contentTwips : Nat) : Nat :=
+  match rule with
+  | "exact"   => lineVal
+  | "atLeast" => max lineVal contentTwips
+  | "auto"    => (contentTwips * lineVal) / 240
+  | _         => contentTwips
+
+theorem lineHeight_atLeast_ge_content (l c : Nat) :
+    effectiveLineHeightTwips "atLeast" l c ≥ c := by
+  unfold effectiveLineHeightTwips
+  exact Nat.le_max_right l c
+
 end OfficeFormatFacts.ParagraphLayout

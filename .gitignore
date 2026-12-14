@@ -27,6 +27,8 @@ formal/alloy/styles/
 formal/alloy/sheet_styles/
 formal/alloy/sheet_merges/
 formal/alloy/slide_tables/
+formal/alloy/word_tables/
+formal/alloy/sheet_tables/
 formal/alloy/p/
 tools/.cache/
 tools/dist/

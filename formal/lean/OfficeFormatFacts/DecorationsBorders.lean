@@ -76,4 +76,20 @@ def wmlVertAlignToOdf : String → Option String
   | "baseline"    => some "0% 100%"
   | _             => none
 
+/-- All 18 ECMA-376 `ST_Underline` values on `w:u/@w:val`. -/
+def isValidUnderlineStyle (u : String) : Bool :=
+  ["single", "words", "double", "thick", "dotted", "dottedHeavy", "dash", "dashedHeavy",
+   "dashLong", "dashLongHeavy", "dotDash", "dashDotHeavy", "dotDotDash", "dashDotDotHeavy",
+   "wave", "wavyHeavy", "wavyDouble", "none"].contains u
+
+theorem underline_wavyDouble_valid : isValidUnderlineStyle "wavyDouble" = true := by native_decide
+
+/-- `w:shd` effective background color: `solid` uses `@w:color`, `clear` uses `@w:fill`, `nil` clears. -/
+def shdEffectiveFill (val : String) (fill? color? : Option String) : Option String :=
+  if val == "nil" then none
+  else if val == "solid" then color?.bind normalizeOoxmlColor
+  else fill?.bind normalizeOoxmlColor
+
+theorem shd_nil_none (f c : Option String) : shdEffectiveFill "nil" f c = none := rfl
+
 end OfficeFormatFacts.DecorationsBorders

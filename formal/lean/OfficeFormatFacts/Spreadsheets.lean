@@ -51,4 +51,22 @@ theorem col_XFD_is_16384 : colNameToIndex "XFD" = some 16384 := by native_decide
 theorem index_27_is_AA : indexToColName 27 = some "AA" := by native_decide
 theorem fake_leap_serial_60 : isFake1900LeapSerial false 60 = true := rfl
 
+/-- All 7 ECMA-376 `ST_CellType` values on `c/@t`. -/
+def isValidCellType (t : String) : Bool :=
+  ["b", "d", "e", "inlineStr", "n", "s", "str"].contains t
+
+theorem cellType_d_valid : isValidCellType "d" = true := by native_decide
+
+/-- `sheet/@state` defaults to `"visible"` when omitted. -/
+def effectiveSheetState : Option String → String
+  | none => "visible"
+  | some "" => "visible"
+  | some s => s
+
+/-- XLSX maximum grid bounds: 16,384 columns (`XFD`) × 1,048,576 rows. -/
+def isWithinXlsxGrid (col row : Nat) : Bool :=
+  1 ≤ col && col ≤ 16384 && 1 ≤ row && row ≤ 1048576
+
+theorem xfd_max_row_in_grid : isWithinXlsxGrid 16384 1048576 = true := by decide
+
 end OfficeFormatFacts.Spreadsheets

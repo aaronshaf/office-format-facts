@@ -62,4 +62,22 @@ def resolveLookBandPriority
 theorem direct_beats_all_bands (fr lr fc lc b : Bool) :
     resolveLookBandPriority true fr lr fc lc b = "direct" := rfl
 
+/-- ECMA-376 `ST_TblLayoutType` values on `w:tblLayout/@w:type`. -/
+def isValidTblLayout (m : String) : Bool :=
+  ["fixed", "autofit"].contains m
+
+theorem tblLayout_fixed_valid : isValidTblLayout "fixed" = true := by native_decide
+
+/-- Cell margin cascade: `w:tcMar` overrides `w:tblCellMar`, else fallback default (e.g. 108 twips). -/
+def effectiveCellMarginTwips (cell? tbl? : Option Nat) (defaultTwips : Nat) : Nat :=
+  (cell? <|> tbl?).getD defaultTwips
+
+theorem cellMargin_direct_wins (c : Nat) (t : Option Nat) (d : Nat) :
+    effectiveCellMarginTwips (some c) t d = c := rfl
+
+/-- `w:cantSplit` defaults to `false` when omitted on `w:trPr`. -/
+def effectiveCantSplit : Option Bool → Bool
+  | none => false
+  | some b => b
+
 end OfficeFormatFacts.AdvancedTables

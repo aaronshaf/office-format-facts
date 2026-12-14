@@ -9,6 +9,9 @@
     {"id":"col-index-zero-none","input":{"colIndex":0},"expected":{"colName":null}},
     {"id":"date-1904-to-1900","input":{"serial1904":100},"expected":{"serial1900":1562}},
     {"id":"date-1900-fake-leap-60","input":{"date1904":false,"serial":60},"expected":{"fakeLeap":true}},
-    {"id":"sst-lookup-ok","input":{"sst":["Alpha","Beta"],"idx":1},"expected":{"value":"Beta"}}
+    {"id":"sst-lookup-ok","input":{"sst":["Alpha","Beta"],"idx":1},"expected":{"value":"Beta"}},
+    {"id":"cell-type-iso-date-valid","input":{"cellType":"d"},"expected":{"valid":true}},
+    {"id":"sheet-state-default-visible","input":{"sheetState":null},"expected":{"state":"visible"}},
+    {"id":"xlsx-grid-xfd-max-row","input":{"gridCol":16384,"gridRow":1048576},"expected":{"inBounds":true}}
   ]
 }
