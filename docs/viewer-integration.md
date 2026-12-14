@@ -10,10 +10,10 @@ JSON files list `{ id, input, expected }` cases for:
 |---|---|
 | `units.json` | Half-points, twips, on/off lexical tokens (including invalid → `null`) |
 | `opc.json` | Part-name validity, ASCII case-insensitive part equivalence, relationship id uniqueness |
-| `style-resolution.json` | Toggle XOR, direct formatting, `basedOn` cycle handling |
+| `style-resolution.json` | Toggle XOR, direct formatting, `basedOn` cycle, inheritance, and missing-parent handling |
 | `tables.json` | Grid span slots, vertical-merge visibility (`vMerge: null` → hidden) |
-| `fields.json` | Simple/complex field display text (nested complex fields via result stack) |
-| `numbering.json` | Start overrides (`overrideStart: 0` allowed), ODF level indexing, bump |
+| `fields.json` | Simple/complex field display text (nested complex fields via result stack; orphan `end` markers are ignored) |
+| `numbering.json` | Start overrides (`overrideStart: 0` allowed), ODF level indexing (saturates at 0), bump |
 
 They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). The Python checker `tools/run_conformance_check.py` and both harness stubs mirror the Lean semantics for local verification.
 
@@ -43,7 +43,7 @@ Point your viewer’s unit tests at the same JSON files; swap in your implementa
 
 ### Alloy counterexamples → corpus
 
-When `formal/alloy/` finds a violating instance (`corpus_*` runs), `tools/alloy_to_corpus.py` parses Alloy 6.2 JSON solutions and materializes deterministic minimal packages under `corpus/docx/` (fixed ZIP timestamps). `make generate` runs it; `make check-all` verifies tracked corpus bytes are not stale.
+When `formal/alloy/` finds a violating instance (`corpus_*` runs), `tools/alloy_to_corpus.py` parses Alloy 6.2 XML solutions (the JSON export omits atoms) and materializes deterministic minimal packages under `corpus/docx/` (fixed ZIP timestamps). `make generate` runs it; `make check-all` verifies tracked corpus bytes are not stale.
 
 ### Word observation queue
 

@@ -36,7 +36,7 @@ Commit regenerated files together with fact changes. `make check-all` fails if t
 
 ## Similarity gate
 
-After `make fetch-specs`, `make similarity` compares `pages/` to HTML stripped into `spec-cache/gate-text/`:
+After `make fetch-specs`, `make similarity` compares `pages/`, `facts/`, and `mappings/` prose against text extracted from the normative sources (HTML and PDF) into `spec-cache/gate-text/`. Identifier-only JSON metadata (`id`, `kind`, `confidence`, `provenance`, …) is skipped; every prose, `value`, `note`, `viewer_relevance`, `rule`, and `loss_detail` string is checked. The gate refuses to run if any declared source is missing from the corpus:
 
 - ≤ **2%** 8-word shingle overlap (allow-listed technical tokens exempt)
 - No shared run of **13+** words

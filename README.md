@@ -80,13 +80,13 @@ Implementation notes and file formats (current revisions on Learn):
 - Extension RNG schemas: [LibreOffice `core/schema/libreoffice`](https://git.libreoffice.org/core/tree/schema/libreoffice)
 - Release notes documenting extensions (e.g. ODF 1.2 extensions in 7.0): [ReleaseNotes/7.0](https://wiki.documentfoundation.org/ReleaseNotes/7.0)
 
-`tools/fetch_specs.py` downloads HTML from selected landing pages into gitignored `spec-cache/` for the similarity gate only.
+`tools/fetch_specs.py` downloads the normative sources (ECMA-376 Parts 1–2 PDFs, ODF 1.3/1.4 Parts 2–3 HTML, [MS-OI29500]/[MS-DOCX]/[MS-OE376] PDFs, LibreOffice 7.0 release notes) into gitignored `spec-cache/` for the similarity gate only. It records each source URL in `spec-cache/.manifest.json`, re-fetches any source whose URL changed, and prunes `gate-text/*.txt` files that are no longer declared.
 
 ## Formal status (Lean)
 
 Proved in `formal/lean/`:
 
-- Half-point, twip, EMU, and OOXML percent value round-trips (`Units.lean`)
+- Half-point, twip, EMU, and OOXML percent value round-trips, plus EMU-per-point/inch/twip consistency (`Units.lean`)
 - OPC part-name validity examples (`OPC.lean`)
 - Toggle cancellation and direct formatting (`StyleResolution.lean`, `Mapping.lean`)
 - ODF/OOXML neutral mapping round-trips and formatting preservation (`Mapping.lean`)

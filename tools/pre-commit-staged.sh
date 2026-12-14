@@ -36,7 +36,14 @@ if match '^(pages/|facts/|mappings/).*'; then
       echo "         Run: make fetch-specs   then re-commit to verify prose." >&2
     else
       echo "→ similarity gate (staged paths only)"
-      python3 tools/similarity_gate.py --only "${SIM_PATHS[@]}"
+      sim_rc=0
+      python3 tools/similarity_gate.py --only "${SIM_PATHS[@]}" || sim_rc=$?
+      if [[ $sim_rc -eq 2 ]]; then
+        # exit 2 = corpus missing/incomplete (not a similarity failure)
+        echo "WARNING: spec-cache/ incomplete — similarity gate skipped. Run: make fetch-specs" >&2
+      elif [[ $sim_rc -ne 0 ]]; then
+        exit "$sim_rc"
+      fi
     fi
   fi
 fi
