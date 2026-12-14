@@ -38,6 +38,15 @@ def uniqueIds (rels : List Relationship) : Bool :=
   let ids := rels.map (·.id)
   ids.length == ids.eraseDups.length
 
+def canonicalPartName (name : String) : String := name.toLower
+
+def partNamesEquivalent (a b : String) : Bool :=
+  canonicalPartName a == canonicalPartName b
+
+example : partNamesEquivalent "/Word/Document.xml" "/word/document.xml" := by native_decide
+theorem part_names_case_insensitive :
+    partNamesEquivalent "/Word/Document.xml" "/word/document.xml" = true := by native_decide
+
 example : isValidPartName "/word/document.xml" := by native_decide
 example : ¬ isValidPartName "/word//document.xml" := by native_decide
 example : ¬ isValidPartName "/word/" := by native_decide

@@ -28,7 +28,11 @@ def main() -> None:
   AUTO-GENERATED from facts/*.json — do not edit by hand.
   Regenerate: make generate
 -/
+import OfficeFormatFacts.Units
+
 namespace OfficeFormatFacts.FactsGenerated
+
+open OfficeFormatFacts.Units
 
 """
     body += f"def factIds : List String := {json.dumps(fact_ids)}\n\n"
@@ -36,7 +40,19 @@ namespace OfficeFormatFacts.FactsGenerated
     body += f"def onOffFalseTokens : List String := {json.dumps(tokens_false)}\n\n"
     body += "def onOffLexicalComplete : Bool :=\n"
     body += f"  onOffTrueTokens.length = {len(tokens_true)} ∧ onOffFalseTokens.length = {len(tokens_false)}\n\n"
-    body += "theorem onOff_lexical_count : onOffLexicalComplete := by decide\n\nend OfficeFormatFacts.FactsGenerated\n"
+    body += "theorem onOff_lexical_count : onOffLexicalComplete := by decide\n\n"
+    body += (
+        "theorem onOff_true_tokens_valid :\n"
+        "    onOffTrueTokens.all (fun s => parseOnOff s == some true) = true := by decide\n\n"
+    )
+    body += (
+        "theorem onOff_false_tokens_valid :\n"
+        "    onOffFalseTokens.all (fun s => parseOnOff s == some false) = true := by decide\n\n"
+    )
+    body += (
+        "theorem factIds_unique : factIds.length == factIds.eraseDups.length := by decide\n\n"
+    )
+    body += "end OfficeFormatFacts.FactsGenerated\n"
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(body)

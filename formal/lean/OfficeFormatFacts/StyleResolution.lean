@@ -33,6 +33,33 @@ partial def chainProps (st : StyleTable) (id : String) (visited : List String :=
       | some pid => chainProps st pid (id :: visited)
     mergeWRPr parent node.props
 
+def resolveChain.go (st : StyleTable) : Nat → List String → String → Option WRPr
+  | 0, _, _ => none
+  | fuel + 1, visited, sid =>
+    if visited.contains sid then none
+    else match lookup st sid with
+    | none => some default
+    | some node =>
+      match node.basedOn with
+      | none => some node.props
+      | some pid =>
+        match resolveChain.go st fuel (sid :: visited) pid with
+        | none => none
+        | some parent => some (mergeWRPr parent node.props)
+
+/-- Fuel-bounded style chain resolution (`st.length` steps); cycles return `default`. -/
+def resolveChain (st : StyleTable) (id : String) : WRPr :=
+  match resolveChain.go st st.length [] id with
+  | none => default
+  | some w => w
+
+def cycleStyleTable : StyleTable :=
+  [("A", { basedOn := some "B", props := { b := some true } }),
+   ("B", { basedOn := some "A", props := { b := some true } })]
+
+theorem basedOn_two_cycle_bold_false : (resolveChain cycleStyleTable "A").b.getD false = false := by
+  native_decide
+
 theorem toggle_cancels : toggle (some true) (some true) = false := by
   simp [toggle]
 

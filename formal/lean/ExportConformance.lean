@@ -6,49 +6,122 @@ import OfficeFormatFacts.Tables
 import OfficeFormatFacts.Fields
 import OfficeFormatFacts.Numbering
 
+open OfficeFormatFacts.Units
+open OfficeFormatFacts.OPC
+open OfficeFormatFacts.StyleResolution
+open OfficeFormatFacts.Mapping
+open OfficeFormatFacts.Tables
+open OfficeFormatFacts.Fields
+open OfficeFormatFacts.Numbering
+
+def jsonEsc (s : String) : String :=
+  s.foldl
+    (fun acc c =>
+      if c == '\\' then acc ++ "\\\\"
+      else if c == '"' then acc ++ "\\\""
+      else if c == '\n' then acc ++ "\\n"
+      else acc.push c)
+    ""
+
+def jsonStr (s : String) : String := "\"" ++ jsonEsc s ++ "\""
+
+def jsonBool (b : Bool) : String := if b then "true" else "false"
+
+def jsonOptBool (o : Option Bool) : String :=
+  match o with
+  | some b => jsonBool b
+  | none => "null"
+
+def parseComplexPieces (raw : List String) : List ComplexPiece :=
+  raw.foldl
+    (fun acc s =>
+      if s == "begin" then acc ++ [.marker .begin]
+      else if s == "separate" then acc ++ [.marker .separate]
+      else if s == "end" then acc ++ [.marker .end]
+      else if s.startsWith "instr" then acc ++ [.hiddenInstr s]
+      else if s.startsWith "result:" then acc ++ [.resultText (s.drop 7)]
+      else acc)
+    []
+
+def header (suite : String) : String :=
+  "{\n  \"suite\": " ++ jsonStr suite ++
+  ",\n  \"license\": \"CC0-1.0\",\n  \"source\": \"formal/lean reference model\",\n  \"cases\": [\n"
+
+def footer : String := "  ]\n}\n"
+
+def unitsCases : String :=
+  let hp21 := halfPointsToDecimalStr 21
+  let hp24 := halfPointsToDecimalStr 24
+  let tw240 := twipsToDecimalStr 240
+  let tw30 := twipsToDecimalStr 30
+  "    {\"id\":\"halfPoints-21\",\"input\":{\"halfPoints\":21},\"expected\":{\"points\":" ++ hp21 ++ "}},\n" ++
+  "    {\"id\":\"halfPoints-24\",\"input\":{\"halfPoints\":24},\"expected\":{\"points\":" ++ hp24 ++ "}},\n" ++
+  "    {\"id\":\"twips-240\",\"input\":{\"twips\":240},\"expected\":{\"points\":" ++ tw240 ++ "}},\n" ++
+  "    {\"id\":\"twips-30\",\"input\":{\"twips\":30},\"expected\":{\"points\":" ++ tw30 ++ "}},\n" ++
+  "    {\"id\":\"onoff-true\",\"input\":{\"token\":" ++ jsonStr "on" ++ "},\"expected\":{\"bool\":" ++ jsonBool (Option.get! (parseOnOff "on")) ++ "}},\n" ++
+  "    {\"id\":\"onoff-false\",\"input\":{\"token\":" ++ jsonStr "off" ++ "},\"expected\":{\"bool\":" ++ jsonBool (Option.get! (parseOnOff "off")) ++ "}},\n" ++
+  "    {\"id\":\"onoff-invalid\",\"input\":{\"token\":" ++ jsonStr "maybe" ++ "},\"expected\":{\"bool\":" ++ jsonOptBool (parseOnOff "maybe") ++ "}}\n"
+
+def opcCases : String :=
+  let equiv := partNamesEquivalent "/Word/Document.xml" "/word/document.xml"
+  let u1 := uniqueIds [{ id := "rId1", relType := "t", target := "a" }, { id := "rId2", relType := "t", target := "b" }]
+  let u2 := uniqueIds [{ id := "rId1", relType := "t", target := "a" }, { id := "rId1", relType := "t", target := "b" }]
+  "    {\"id\":\"part-valid-main\",\"input\":{\"partName\":" ++ jsonStr "/word/document.xml" ++ "},\"expected\":{\"valid\":" ++ jsonBool (isValidPartName "/word/document.xml") ++ "}},\n" ++
+  "    {\"id\":\"part-invalid-double-slash\",\"input\":{\"partName\":" ++ jsonStr "/word//document.xml" ++ "},\"expected\":{\"valid\":" ++ jsonBool (isValidPartName "/word//document.xml") ++ "}},\n" ++
+  "    {\"id\":\"part-invalid-trailing-slash\",\"input\":{\"partName\":" ++ jsonStr "/word/" ++ "},\"expected\":{\"valid\":" ++ jsonBool (isValidPartName "/word/") ++ "}},\n" ++
+  "    {\"id\":\"part-equiv-case\",\"input\":{\"partA\":" ++ jsonStr "/Word/Document.xml" ++ ",\"partB\":" ++ jsonStr "/word/document.xml" ++ "},\"expected\":{\"equivalent\":" ++ jsonBool equiv ++ "}},\n" ++
+  "    {\"id\":\"rels-unique\",\"input\":{\"ids\":[\"rId1\",\"rId2\"]},\"expected\":{\"uniqueIds\":" ++ jsonBool u1 ++ "}},\n" ++
+  "    {\"id\":\"rels-duplicate\",\"input\":{\"ids\":[\"rId1\",\"rId1\"]},\"expected\":{\"uniqueIds\":" ++ jsonBool u2 ++ "}}\n"
+
+def styleCases : String :=
+  let r1 := resolveRun 22 { pStyle := { b := some true }, cStyle := { b := some true }, direct := {}, text := "" }
+  let r2 := resolveRun 22 { pStyle := { b := some true }, cStyle := { b := some false }, direct := {}, text := "" }
+  let r3 := resolveRun 22 { pStyle := { b := some true }, cStyle := { b := some true }, direct := { b := some false }, text := "" }
+  let cycleBold := (resolveChain cycleStyleTable "A").b.getD false
+  "    {\"id\":\"toggle-cancel\",\"input\":{\"paraBold\":true,\"charBold\":true},\"expected\":{\"bold\":" ++ jsonBool r1.fmt.bold ++ "}},\n" ++
+  "    {\"id\":\"toggle-para-only\",\"input\":{\"paraBold\":true,\"charBold\":false},\"expected\":{\"bold\":" ++ jsonBool r2.fmt.bold ++ "}},\n" ++
+  "    {\"id\":\"direct-wins\",\"input\":{\"paraBold\":true,\"charBold\":true,\"directBold\":false},\"expected\":{\"bold\":" ++ jsonBool r3.fmt.bold ++ "}},\n" ++
+  "    {\"id\":\"basedOn-cycle\",\"input\":{\"styles\":[{\"id\":\"A\",\"basedOn\":\"B\"},{\"id\":\"B\",\"basedOn\":\"A\"}],\"targetStyle\":\"A\"},\"expected\":{\"bold\":" ++ jsonBool cycleBold ++ "}}\n"
+
+def tablesCases : String :=
+  let gs := gridSpanCols 0
+  let slots := rowColumnSlots [1, 2, 1]
+  let vc := cellVisible (vMergeFromAttr (some "continue"))
+  let vo := cellVisible (vMergeFromAttr none)
+  let vr := cellVisible (vMergeFromAttr (some "restart"))
+  "    {\"id\":\"grid-span-default\",\"input\":{\"gridSpan\":0},\"expected\":{\"cols\":" ++ toString gs ++ "}},\n" ++
+  "    {\"id\":\"row-slots\",\"input\":{\"spans\":[1,2,1]},\"expected\":{\"slots\":" ++ toString slots ++ "}},\n" ++
+  "    {\"id\":\"vmerge-continue\",\"input\":{\"vMerge\":" ++ jsonStr "continue" ++ "},\"expected\":{\"visible\":" ++ jsonBool vc ++ "}},\n" ++
+  "    {\"id\":\"vmerge-omitted-attr\",\"input\":{\"vMerge\":null},\"expected\":{\"visible\":" ++ jsonBool vo ++ "}},\n" ++
+  "    {\"id\":\"vmerge-restart\",\"input\":{\"vMerge\":" ++ jsonStr "restart" ++ "},\"expected\":{\"visible\":" ++ jsonBool vr ++ "}}\n"
+
+def fieldsCases : String :=
+  let nestedInstr := complexDisplayText nestedInInstrPieces
+  let nestedResult := complexDisplayText nestedInResultPieces
+  let simple := simpleFieldDisplay "3" "PAGE"
+  let flatJson := parseComplexPieces ["begin", "instr", "separate", "result:1", "end"]
+  "    {\"id\":\"simple-result\",\"input\":{\"instr\":" ++ jsonStr "PAGE" ++ ",\"result\":" ++ jsonStr "3" ++ "},\"expected\":{\"text\":" ++ jsonStr simple ++ "}},\n" ++
+  "    {\"id\":\"complex-display\",\"input\":{\"pieces\":[\"begin\",\"instr\",\"separate\",\"result:1\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr (complexDisplayText flatJson) ++ "}},\n" ++
+  "    {\"id\":\"complex-nested-in-instr\",\"input\":{\"pieces\":[\"begin\",\"instr\",\"begin\",\"instr\",\"separate\",\"result:inner\",\"end\",\"separate\",\"result:outer\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr nestedInstr ++ "}},\n" ++
+  "    {\"id\":\"complex-nested-in-result\",\"input\":{\"pieces\":[\"begin\",\"instr\",\"separate\",\"result:A\",\"begin\",\"instr\",\"separate\",\"result:B\",\"end\",\"result:C\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr nestedResult ++ "}}\n"
+
+def numberingCases : String :=
+  let d5 := resolveStart 1 (some 5)
+  let d0 := resolveStart 1 (some 0)
+  let ilvl := odfLevelIndex 3
+  let (c', v) := bump { next := 2 }
+  "    {\"id\":\"override-start\",\"input\":{\"baseStart\":1,\"overrideStart\":5},\"expected\":{\"display\":" ++ toString d5 ++ "}},\n" ++
+  "    {\"id\":\"override-start-zero\",\"input\":{\"baseStart\":1,\"overrideStart\":0},\"expected\":{\"display\":" ++ toString d0 ++ "}},\n" ++
+  "    {\"id\":\"odf-level-index\",\"input\":{\"levelAttr\":3},\"expected\":{\"ilvl\":" ++ toString ilvl ++ "}},\n" ++
+  "    {\"id\":\"bump\",\"input\":{\"counter\":2},\"expected\":{\"value\":" ++ toString v ++ ",\"next\":" ++ toString c'.next ++ "}}\n"
+
 def main : IO Unit := do
-  let units :=
-"{\n  \"suite\": \"units\",\n  \"license\": \"CC0-1.0\",\n  \"source\": \"formal/lean reference model\",\n  \"cases\": [\n" ++
-"    {\"id\":\"halfPoints-21\",\"input\":{\"halfPoints\":21},\"expected\":{\"points\":10.5}},\n" ++
-"    {\"id\":\"onoff-true\",\"input\":{\"token\":\"on\"},\"expected\":{\"bool\":true}},\n" ++
-"    {\"id\":\"onoff-false\",\"input\":{\"token\":\"off\"},\"expected\":{\"bool\":false}},\n" ++
-"    {\"id\":\"twips-240\",\"input\":{\"twips\":240},\"expected\":{\"points\":12}}\n" ++
-"  ]\n}"
-  let opc :=
-"{\n  \"suite\": \"opc\",\n  \"license\": \"CC0-1.0\",\n  \"source\": \"formal/lean reference model\",\n  \"cases\": [\n" ++
-"    {\"id\":\"part-valid-main\",\"input\":{\"partName\":\"/word/document.xml\"},\"expected\":{\"valid\":true}},\n" ++
-"    {\"id\":\"part-invalid-double-slash\",\"input\":{\"partName\":\"/word//document.xml\"},\"expected\":{\"valid\":false}},\n" ++
-"    {\"id\":\"rels-unique\",\"input\":{\"ids\":[\"rId1\",\"rId2\"]},\"expected\":{\"uniqueIds\":true}}\n" ++
-"  ]\n}"
-  let style :=
-"{\n  \"suite\": \"style-resolution\",\n  \"license\": \"CC0-1.0\",\n  \"source\": \"formal/lean reference model\",\n  \"cases\": [\n" ++
-"    {\"id\":\"toggle-cancel\",\"input\":{\"paraBold\":true,\"charBold\":true},\"expected\":{\"bold\":false}},\n" ++
-"    {\"id\":\"toggle-para-only\",\"input\":{\"paraBold\":true,\"charBold\":false},\"expected\":{\"bold\":true}},\n" ++
-"    {\"id\":\"direct-wins\",\"input\":{\"paraBold\":true,\"charBold\":true,\"directBold\":false},\"expected\":{\"bold\":false}}\n" ++
-"  ]\n}"
-  let tables :=
-"{\n  \"suite\": \"tables\",\n  \"license\": \"CC0-1.0\",\n  \"source\": \"formal/lean reference model\",\n  \"cases\": [\n" ++
-"    {\"id\":\"grid-span-default\",\"input\":{\"gridSpan\":0},\"expected\":{\"cols\":1}},\n" ++
-"    {\"id\":\"row-slots\",\"input\":{\"spans\":[1,2,1]},\"expected\":{\"slots\":4}},\n" ++
-"    {\"id\":\"vmerge-hidden\",\"input\":{\"vMerge\":\"continue\"},\"expected\":{\"visible\":false}}\n" ++
-"  ]\n}"
-  let fields :=
-"{\n  \"suite\": \"fields\",\n  \"license\": \"CC0-1.0\",\n  \"source\": \"formal/lean reference model\",\n  \"cases\": [\n" ++
-"    {\"id\":\"simple-result\",\"input\":{\"instr\":\"PAGE\",\"result\":\"3\"},\"expected\":{\"text\":\"3\"}},\n" ++
-"    {\"id\":\"complex-display\",\"input\":{\"pieces\":[\"begin\",\"instr\",\"separate\",\"result:1\",\"end\"]},\"expected\":{\"text\":\"1\"}}\n" ++
-"  ]\n}"
-  let numbering :=
-"{\n  \"suite\": \"numbering\",\n  \"license\": \"CC0-1.0\",\n  \"source\": \"formal/lean reference model\",\n  \"cases\": [\n" ++
-"    {\"id\":\"override-start\",\"input\":{\"baseStart\":1,\"overrideStart\":5},\"expected\":{\"display\":5}},\n" ++
-"    {\"id\":\"odf-level-index\",\"input\":{\"levelAttr\":3},\"expected\":{\"ilvl\":2}},\n" ++
-"    {\"id\":\"bump\",\"input\":{\"counter\":2},\"expected\":{\"value\":2,\"next\":3}}\n" ++
-"  ]\n}"
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
-  IO.FS.writeFile (root / "units.json") units
-  IO.FS.writeFile (root / "opc.json") opc
-  IO.FS.writeFile (root / "style-resolution.json") style
-  IO.FS.writeFile (root / "tables.json") tables
-  IO.FS.writeFile (root / "fields.json") fields
-  IO.FS.writeFile (root / "numbering.json") numbering
+  IO.FS.writeFile (root / "units.json") (header "units" ++ unitsCases ++ footer)
+  IO.FS.writeFile (root / "opc.json") (header "opc" ++ opcCases ++ footer)
+  IO.FS.writeFile (root / "style-resolution.json") (header "style-resolution" ++ styleCases ++ footer)
+  IO.FS.writeFile (root / "tables.json") (header "tables" ++ tablesCases ++ footer)
+  IO.FS.writeFile (root / "fields.json") (header "fields" ++ fieldsCases ++ footer)
+  IO.FS.writeFile (root / "numbering.json") (header "numbering" ++ numberingCases ++ footer)
   IO.println "wrote conformance/*.json"

@@ -5,6 +5,8 @@
   "cases": [
     {"id":"grid-span-default","input":{"gridSpan":0},"expected":{"cols":1}},
     {"id":"row-slots","input":{"spans":[1,2,1]},"expected":{"slots":4}},
-    {"id":"vmerge-hidden","input":{"vMerge":"continue"},"expected":{"visible":false}}
+    {"id":"vmerge-continue","input":{"vMerge":"continue"},"expected":{"visible":false}},
+    {"id":"vmerge-omitted-attr","input":{"vMerge":null},"expected":{"visible":false}},
+    {"id":"vmerge-restart","input":{"vMerge":"restart"},"expected":{"visible":true}}
   ]
 }

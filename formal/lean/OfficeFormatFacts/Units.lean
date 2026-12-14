@@ -42,4 +42,32 @@ def parseOnOff : String → Option Bool
 example : parseOnOff "on" = some true := by rfl
 example : parseOnOff "off" = some false := by rfl
 
+/-- Decimal string for half-points (at most one fractional digit). -/
+def halfPointsToDecimalStr (hp : Nat) : String :=
+  let whole := hp / 2
+  if hp % 2 == 0 then toString whole else toString whole ++ ".5"
+
+example : halfPointsToDecimalStr 21 = "10.5" := by native_decide
+example : halfPointsToDecimalStr 24 = "12" := by native_decide
+theorem halfPoints_decimal_21 : halfPointsToDecimalStr 21 = "10.5" := rfl
+theorem halfPoints_decimal_24 : halfPointsToDecimalStr 24 = "12" := rfl
+
+/-- Decimal string for twips (≤2 fractional digits, trailing zeros trimmed). -/
+def twipsToDecimalStr (t : Nat) : String :=
+  let whole := t / TWIPS_PER_POINT
+  let rem := t % TWIPS_PER_POINT
+  if rem == 0 then toString whole
+  else
+    let hundredths := rem * 5
+    let frac :=
+      if hundredths % 10 == 0 then toString (hundredths / 10)
+      else toString (hundredths / 10) ++ toString (hundredths % 10)
+    toString whole ++ "." ++ frac
+
+example : twipsToDecimalStr 240 = "12" := by native_decide
+example : twipsToDecimalStr 30 = "1.5" := by native_decide
+example : twipsToDecimalStr 15 = "0.75" := by native_decide
+theorem twips_decimal_240 : twipsToDecimalStr 240 = "12" := rfl
+theorem twips_decimal_30 : twipsToDecimalStr 30 = "1.5" := rfl
+
 end OfficeFormatFacts.Units

@@ -14,6 +14,14 @@ deriving DecidableEq, Repr
 def cellVisible (m : VMerge) : Bool :=
   match m with | .restart => true | .continue => false
 
+def vMergeFromAttr : Option String → VMerge
+  | none => .continue
+  | some "continue" => .continue
+  | some "restart" => .restart
+  | some _ => .continue
+
+theorem vMerge_omitted_is_continue : vMergeFromAttr none = .continue := rfl
+
 structure TableCell where
   gridSpan : Nat := 1
   vMerge   : VMerge := .restart
