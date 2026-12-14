@@ -23,6 +23,7 @@ import OfficeFormatFacts.DrawingTransforms
 import OfficeFormatFacts.Charts
 import OfficeFormatFacts.MathEquations
 import OfficeFormatFacts.SecurityPackaging
+import OfficeFormatFacts.ThemeColors
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -49,6 +50,7 @@ open OfficeFormatFacts.DrawingTransforms
 open OfficeFormatFacts.Charts
 open OfficeFormatFacts.MathEquations
 open OfficeFormatFacts.SecurityPackaging
+open OfficeFormatFacts.ThemeColors
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -496,6 +498,26 @@ def securityPackagingCases : String :=
   "    {\"id\":\"zip-backslash-rejected\",\"input\":{\"zipPath\":" ++ jsonStr "word\\escape.xml" ++ "},\"expected\":{\"safe\":" ++ jsonBool pBack ++ "}},\n" ++
   "    {\"id\":\"zip-leading-slash-rejected\",\"input\":{\"zipPath\":" ++ jsonStr "/word/document.xml" ++ "},\"expected\":{\"safe\":" ++ jsonBool pSlash ++ "}}\n"
 
+def themeColorsCases : String :=
+  let cmBg1 := resolveClrMapSlot "bg1"
+  let cmAcc1 := resolveClrMapSlot "accent1"
+  let tZero := applyTint 100 0
+  let tHalf := applyTint 100 50000
+  let tClamp := applyTint 300 50000
+  let sFull := applyShade 180 100000
+  let sHalf := applyShade 200 50000
+  let gNeg := clampGradStop (-25)
+  let gHigh := clampGradStop 150000
+  "    {\"id\":\"clrmap-bg1-to-lt1\",\"input\":{\"slot\":\"bg1\"},\"expected\":{\"themeSlot\":" ++ jsonStr cmBg1 ++ "}},\n" ++
+  "    {\"id\":\"clrmap-accent1-passthrough\",\"input\":{\"slot\":\"accent1\"},\"expected\":{\"themeSlot\":" ++ jsonStr cmAcc1 ++ "}},\n" ++
+  "    {\"id\":\"tint-zero-identity\",\"input\":{\"channel\":100,\"tint100k\":0},\"expected\":{\"channel\":" ++ toString tZero ++ "}},\n" ++
+  "    {\"id\":\"tint-50pct\",\"input\":{\"channel\":100,\"tint100k\":50000},\"expected\":{\"channel\":" ++ toString tHalf ++ "}},\n" ++
+  "    {\"id\":\"tint-clamp-255\",\"input\":{\"channel\":300,\"tint100k\":50000},\"expected\":{\"channel\":" ++ toString tClamp ++ "}},\n" ++
+  "    {\"id\":\"shade-full-identity\",\"input\":{\"channel\":180,\"shade100k\":100000},\"expected\":{\"channel\":" ++ toString sFull ++ "}},\n" ++
+  "    {\"id\":\"shade-50pct\",\"input\":{\"channel\":200,\"shade100k\":50000},\"expected\":{\"channel\":" ++ toString sHalf ++ "}},\n" ++
+  "    {\"id\":\"grad-stop-neg-clamp\",\"input\":{\"gradPos\":-25},\"expected\":{\"pos\":" ++ toString gNeg ++ "}},\n" ++
+  "    {\"id\":\"grad-stop-upper-clamp\",\"input\":{\"gradPos\":150000},\"expected\":{\"pos\":" ++ toString gHigh ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -523,4 +545,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "charts.json") (header "charts" ++ chartsCases ++ footer)
   IO.FS.writeFile (root / "math-equations.json") (header "math-equations" ++ mathEquationsCases ++ footer)
   IO.FS.writeFile (root / "security-packaging.json") (header "security-packaging" ++ securityPackagingCases ++ footer)
+  IO.FS.writeFile (root / "theme-colors.json") (header "theme-colors" ++ themeColorsCases ++ footer)
   IO.println "wrote conformance/*.json"

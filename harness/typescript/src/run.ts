@@ -30,6 +30,7 @@ export const SUITE_FILES = [
   "charts.json",
   "math-equations.json",
   "security-packaging.json",
+  "theme-colors.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -701,6 +702,27 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           !zp.includes("\\") &&
           zp.split("/").every((s) => s.length > 0 && s !== "." && s !== "..");
         return { safe };
+      }
+      break;
+    }
+    case "theme-colors": {
+      if ("slot" in input) {
+        const map: Record<string, string> = { bg1: "lt1", tx1: "dk1", bg2: "lt2", tx2: "dk2" };
+        const s = String(input.slot);
+        return { themeSlot: map[s] ?? s };
+      }
+      if ("tint100k" in input) {
+        const c0 = Math.min(255, Number(input.channel));
+        const t = Math.min(100000, Number(input.tint100k));
+        return { channel: c0 + Math.floor(((255 - c0) * t) / 100000) };
+      }
+      if ("shade100k" in input) {
+        const c0 = Math.min(255, Number(input.channel));
+        const s = Math.min(100000, Number(input.shade100k));
+        return { channel: Math.floor((c0 * s) / 100000) };
+      }
+      if ("gradPos" in input) {
+        return { pos: Math.max(0, Math.min(100000, Number(input.gradPos))) };
       }
       break;
     }

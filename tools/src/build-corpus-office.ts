@@ -830,6 +830,86 @@ function buildP03(): void {
   );
 }
 
+function buildP04(): void {
+  const parts = pptxCommonParts(false);
+  parts["ppt/slides/_rels/slide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+</Relationships>`;
+  parts["ppt/slides/slide1.xml"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+  <p:cSld>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="SchemeBox"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr>
+          <a:xfrm><a:off x="914400" y="914400"/><a:ext cx="3657600" cy="1828800"/></a:xfrm>
+          <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+          <a:solidFill><a:schemeClr val="accent1"><a:shade val="75000"/></a:schemeClr></a:solidFill>
+        </p:spPr>
+        <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>AccentBox</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="GradientBox"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr>
+          <a:xfrm><a:off x="914400" y="3200400"/><a:ext cx="3657600" cy="1828800"/></a:xfrm>
+          <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+          <a:gradFill>
+            <a:gsLst>
+              <a:gs pos="0"><a:schemeClr val="accent2"/></a:gs>
+              <a:gs pos="100000"><a:srgbClr val="FFFFFF"/></a:gs>
+            </a:gsLst>
+            <a:lin ang="5400000" scaled="1"/>
+          </a:gradFill>
+        </p:spPr>
+        <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>GradBox</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+</p:sld>`;
+  writeDeterministicPkg(join(PPTX_DIR, "p04-theme-colors-gradients.pptx"), parts, FIXED_DT);
+
+  const stylesWithGrad = odpStyles().replace(
+    "</office:styles>",
+    '    <draw:gradient xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" draw:name="WarmGrad" draw:style="linear" draw:start-color="#c0504d" draw:end-color="#ffffff" draw:angle="900"/>\n  </office:styles>'
+  );
+  const odpContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="GrSolid" style:family="graphic">
+      <style:graphic-properties draw:fill="solid" draw:fill-color="#3b608d"/>
+    </style:style>
+    <style:style style:name="GrGrad" style:family="graphic">
+      <style:graphic-properties draw:fill="gradient" draw:fill-gradient-name="WarmGrad"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:presentation>
+    <draw:page draw:name="page1" draw:master-page-name="Default">
+      <draw:frame draw:name="SchemeBox" draw:style-name="GrSolid" svg:width="10.16cm" svg:height="5.08cm" svg:x="2.54cm" svg:y="2.54cm">
+        <draw:text-box><text:p>AccentBox</text:p></draw:text-box>
+      </draw:frame>
+      <draw:frame draw:name="GradientBox" draw:style-name="GrGrad" svg:width="10.16cm" svg:height="5.08cm" svg:x="2.54cm" svg:y="8.89cm">
+        <draw:text-box><text:p>GradBox</text:p></draw:text-box>
+      </draw:frame>
+    </draw:page>
+  </office:presentation></office:body>
+</office:document-content>`;
+  writeOdfPkg(
+    ODP_DIR,
+    "p04-theme-colors-gradients.odp",
+    "application/vnd.oasis.opendocument.presentation",
+    { "content.xml": { payload: odpContent, mime: "text/xml" }, "styles.xml": { payload: stylesWithGrad, mime: "text/xml" } },
+    FIXED_DT
+  );
+}
+
 buildS01();
 buildS02();
 buildS03();
@@ -837,4 +917,5 @@ buildS04();
 buildP01();
 buildP02();
 buildP03();
-console.log("wrote s01..s04 XLSX+ODS and p01..p03 PPTX+ODP fixtures");
+buildP04();
+console.log("wrote s01..s04 XLSX+ODS and p01..p04 PPTX+ODP fixtures");

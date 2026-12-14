@@ -1,0 +1,63 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "dml-theme-colors",
+  "facts": [
+    {
+      "id": "dml.color.schemeSlots",
+      "kind": "content-model",
+      "subject": ["a:clrScheme", "p:clrMap", "a:schemeClr"],
+      "value": {
+        "scheme_slots": ["dk1", "lt1", "dk2", "lt2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink"],
+        "clrMap_aliases": { "bg1": "lt1", "tx1": "dk1", "bg2": "lt2", "tx2": "dk2" }
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.6.2 a:clrScheme, §19.3.1.6 p:clrMap" },
+        { "spec": "corpus", "ref": "p04-theme-colors-gradients" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.color.tintShade",
+      "kind": "behavior",
+      "subject": ["a:tint", "a:shade"],
+      "value": "fixed-point channel modifiers in 100000ths clamp mixed sRGB channels cleanly inside [0, 255]; identity boundary values leave base channels unchanged",
+      "needs": "confirm OOXML a:tint factor vs HLS luminance behavior across Word, Excel, and PowerPoint",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.2.3.30 a:shade, §20.1.2.3.34 a:tint" },
+        { "spec": "corpus", "ref": "p04-theme-colors-gradients" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.color.sysAndAlpha",
+      "kind": "attributes",
+      "subject": ["a:srgbClr", "a:alpha/@val"],
+      "value": "a:srgbClr supplies 6-hex RGB channels while child a:alpha encodes opacity in 100000ths (0 = transparent, 100000 = opaque)",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.2.3.1 a:alpha, §20.1.2.3.32 a:srgbClr" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.fill.gradFill",
+      "kind": "content-model",
+      "subject": ["a:gradFill", "a:gsLst/a:gs", "a:lin"],
+      "value": "gradients arrange color stops a:gs/@pos clamped within [0, 100000] (percent thousandths) and optional linear angle a:lin/@ang in 60000ths degrees",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.8.33 a:gradFill, §20.1.8.36 a:gs" },
+        { "spec": "corpus", "ref": "p04-theme-colors-gradients" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.themeColors.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "map bg1/tx1/bg2/tx2 scheme aliases through active slide master p:clrMap before reading a:clrScheme",
+        "clamp transformed sRGB channels to [0, 255] after tint and shade modifiers",
+        "clamp gradient stop @pos percentages within [0, 100000]"
+      ],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.2, §20.1.6, §20.1.8" }],
+      "confidence": "inferred"
+    }
+  ]
+}

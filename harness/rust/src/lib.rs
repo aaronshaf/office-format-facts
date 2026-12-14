@@ -42,6 +42,7 @@ pub const SUITE_FILES: &[&str] = &[
     "charts.json",
     "math-equations.json",
     "security-packaging.json",
+    "theme-colors.json",
 ];
 
 pub trait ViewerOracle {
@@ -981,6 +982,33 @@ fn eval_security_packaging(input: &Value) -> Value {
     panic!("security-packaging input {:?}", input);
 }
 
+fn eval_theme_colors(input: &Value) -> Value {
+    if let Some(slot) = input.get("slot").and_then(|v| v.as_str()) {
+        let mapped = match slot {
+            "bg1" => "lt1",
+            "tx1" => "dk1",
+            "bg2" => "lt2",
+            "tx2" => "dk2",
+            other => other,
+        };
+        return json!({ "themeSlot": mapped });
+    }
+    if let Some(t) = input.get("tint100k").and_then(|v| v.as_u64()) {
+        let c0 = input["channel"].as_u64().unwrap().min(255);
+        let tt = t.min(100_000);
+        return json!({ "channel": c0 + ((255 - c0) * tt) / 100_000 });
+    }
+    if let Some(s) = input.get("shade100k").and_then(|v| v.as_u64()) {
+        let c0 = input["channel"].as_u64().unwrap().min(255);
+        let ss = s.min(100_000);
+        return json!({ "channel": (c0 * ss) / 100_000 });
+    }
+    if let Some(pos) = input.get("gradPos").and_then(|v| v.as_i64()) {
+        return json!({ "pos": pos.max(0).min(100_000) });
+    }
+    panic!("theme-colors input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -1007,6 +1035,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "charts" => eval_charts(input),
         "math-equations" => eval_math_equations(input),
         "security-packaging" => eval_security_packaging(input),
+        "theme-colors" => eval_theme_colors(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1280,6 +1309,10 @@ mod tests {
         assert!(values_equal(
             &reference_evaluate("security-packaging", &json!({ "zipPath": "../x" })),
             &json!({ "safe": false })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("theme-colors", &json!({ "channel": 100, "tint100k": 50000 })),
+            &json!({ "channel": 177 })
         ));
     }
 }

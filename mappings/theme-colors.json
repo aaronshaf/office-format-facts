@@ -1,0 +1,37 @@
+{
+  "mapping": "theme-colors",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "a:schemeClr + p:clrMap + theme a:clrScheme",
+      "odf": "draw:fill-color='#rrggbb' / fo:color='#rrggbb'",
+      "rule": "resolve clrMap alias and theme palette slot into concrete #rrggbb when converting to ODF",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "ODF stores baked #rrggbb colors rather than retaining live theme palette slot references"
+    },
+    {
+      "ooxml": "a:tint / a:shade child color transforms (0..100000)",
+      "odf": "pre-computed #rrggbb channel values",
+      "rule": "fold channel tint/shade scaling clamped to [0, 255] into resolved ODF RGB hex strings",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "modifier stack cannot be re-evaluated dynamically if theme palette changes in ODF"
+    },
+    {
+      "ooxml": "a:alpha/@val (0..100000)",
+      "odf": "style:graphic-properties/@draw:opacity ('0%'..'100%')",
+      "rule": "convert integer alpha thousandths (alpha / 1000) cleanly to ODF percentage opacity",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "a:gradFill/a:gsLst/a:gs[@pos] + a:lin",
+      "odf": "office:styles/draw:gradient + draw:fill='gradient' + draw:fill-gradient-name",
+      "rule": "map gradient endpoints and angle into named ODF draw:gradient styles",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "multi-stop OOXML gradients (> 2 stops) reduce to two-stop start/end colors in base ODF draw:gradient"
+    }
+  ]
+}
