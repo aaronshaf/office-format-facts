@@ -1,0 +1,16 @@
+{
+  "suite": "spreadsheet-views-outlines",
+  "source": "formal/lean reference model",
+  "cases": [
+    {"id":"zoom-omitted-default-100","input":{"zoomScale":null},"expected":{"zoom":100}},
+    {"id":"zoom-below-min-clamps-10","input":{"zoomScale":3},"expected":{"zoom":10}},
+    {"id":"zoom-above-max-clamps-400","input":{"zoomScale":650},"expected":{"zoom":400}},
+    {"id":"outline-level-7-valid","input":{"outlineLevel":7},"expected":{"valid":true}},
+    {"id":"outline-level-8-invalid","input":{"outlineLevel":8},"expected":{"valid":false}},
+    {"id":"odf-group-depth-clamps-7","input":{"odfGroupDepth":9},"expected":{"outlineLevel":7}},
+    {"id":"sheet-view-defaults","input":{"showGridLines":null,"rightToLeft":null},"expected":{"showGridLines":true,"rightToLeft":false}},
+    {"id":"sheet-view-hidden-grid-rtl","input":{"showGridLines":false,"rightToLeft":true},"expected":{"showGridLines":false,"rightToLeft":true}},
+    {"id":"row-height-custom-override","input":{"customHeight":true,"ht":24,"defaultRowHeight":15},"expected":{"heightPt":24}},
+    {"id":"row-height-ignored-without-custom","input":{"customHeight":false,"ht":24,"defaultRowHeight":null},"expected":{"heightPt":15}}
+  ]
+}

@@ -51,6 +51,7 @@ pub const SUITE_FILES: &[&str] = &[
     "presentation-text-layout.json",
     "spreadsheet-pivottables.json",
     "form-controls.json",
+    "spreadsheet-views-outlines.json",
 ];
 
 pub trait ViewerOracle {
@@ -1479,6 +1480,39 @@ fn eval_form_controls(input: &Value) -> Value {
     panic!("form-controls input {:?}", input);
 }
 
+fn eval_spreadsheet_views_outlines(input: &Value) -> Value {
+    let obj = input.as_object().expect("spreadsheet-views-outlines expects object");
+    if obj.contains_key("zoomScale") {
+        let zoom = match obj.get("zoomScale").and_then(|v| v.as_u64()) {
+            None => 100,
+            Some(z) => z.clamp(10, 400),
+        };
+        return json!({ "zoom": zoom });
+    }
+    if let Some(lvl) = obj.get("outlineLevel").and_then(|v| v.as_u64()) {
+        return json!({ "valid": lvl <= 7 });
+    }
+    if let Some(depth) = obj.get("odfGroupDepth").and_then(|v| v.as_u64()) {
+        return json!({ "outlineLevel": depth.min(7) });
+    }
+    if obj.contains_key("showGridLines") && obj.contains_key("rightToLeft") {
+        let show = obj.get("showGridLines").and_then(|v| v.as_bool()).unwrap_or(true);
+        let rtl = obj.get("rightToLeft").and_then(|v| v.as_bool()).unwrap_or(false);
+        return json!({ "showGridLines": show, "rightToLeft": rtl });
+    }
+    if obj.contains_key("customHeight") {
+        let fallback = obj.get("defaultRowHeight").and_then(|v| v.as_u64()).unwrap_or(15);
+        let custom = obj.get("customHeight").and_then(|v| v.as_bool()).unwrap_or(false);
+        let height_pt = if custom {
+            obj.get("ht").and_then(|v| v.as_u64()).unwrap_or(fallback)
+        } else {
+            fallback
+        };
+        return json!({ "heightPt": height_pt });
+    }
+    panic!("spreadsheet-views-outlines input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -1514,6 +1548,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "presentation-text-layout" => eval_presentation_text_layout(input),
         "spreadsheet-pivottables" => eval_spreadsheet_pivottables(input),
         "form-controls" => eval_form_controls(input),
+        "spreadsheet-views-outlines" => eval_spreadsheet_views_outlines(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1848,6 +1883,10 @@ mod tests {
         assert!(values_equal(
             &reference_evaluate("form-controls", &json!({ "checkedAttr": Value::Null, "defaultAttr": true })),
             &json!({ "checked": true })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("spreadsheet-views-outlines", &json!({ "zoomScale": Value::Null })),
+            &json!({ "zoom": 100 })
         ));
     }
 
@@ -2194,6 +2233,35 @@ mod tests {
                 .unwrap()
                 .len() as u64;
             assert!(truncated <= max_len);
+
+            let raw_z = r % 800;
+            let clamped_z = reference_evaluate(
+                "spreadsheet-views-outlines",
+                &json!({ "zoomScale": raw_z })
+            )["zoom"]
+                .as_u64()
+                .unwrap();
+            assert!((10..=400).contains(&clamped_z));
+            let grp_depth = r % 20;
+            let lvl_cap = reference_evaluate(
+                "spreadsheet-views-outlines",
+                &json!({ "odfGroupDepth": grp_depth })
+            )["outlineLevel"]
+                .as_u64()
+                .unwrap();
+            assert!(lvl_cap <= 7);
+            assert_eq!(
+                reference_evaluate("spreadsheet-views-outlines", &json!({ "outlineLevel": lvl_cap }))["valid"],
+                true
+            );
+            let req_ht = 10 + (r % 40);
+            assert_eq!(
+                reference_evaluate(
+                    "spreadsheet-views-outlines",
+                    &json!({ "customHeight": false, "ht": req_ht, "defaultRowHeight": 15 })
+                )["heightPt"],
+                15
+            );
         }
     }
 }

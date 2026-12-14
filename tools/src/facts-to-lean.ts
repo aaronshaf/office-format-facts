@@ -71,6 +71,13 @@ function main(): void {
         unitNums.pivot_values_field_index = Number(f.value.values_field_index);
       } else if (f.id === "wml.sdt.locking") {
         unitNums.sdt_lock_mode_count = Number(f.value.count);
+      } else if (f.id === "sml.view.sheetViews") {
+        unitNums.min_sheet_zoom = Number(f.value.min_zoom);
+        unitNums.max_sheet_zoom = Number(f.value.max_zoom);
+      } else if (f.id === "sml.outline.levels") {
+        unitNums.max_sheet_outline_level = Number(f.value.max_level);
+      } else if (f.id === "sml.sizing.rows") {
+        unitNums.default_row_height_pt = Number(f.value.default_row_height_pt);
       }
     }
   }
@@ -95,6 +102,7 @@ import OfficeFormatFacts.SpreadsheetValidation
 import OfficeFormatFacts.PresentationTextLayout
 import OfficeFormatFacts.PivotTables
 import OfficeFormatFacts.FormControls
+import OfficeFormatFacts.SpreadsheetViewsOutlines
 
 namespace OfficeFormatFacts.FactsGenerated
 
@@ -112,6 +120,7 @@ open OfficeFormatFacts.SpreadsheetValidation
 open OfficeFormatFacts.PresentationTextLayout
 open OfficeFormatFacts.PivotTables
 open OfficeFormatFacts.FormControls
+open OfficeFormatFacts.SpreadsheetViewsOutlines
 
 def factIds : List String := ${fmtList(factIds)}
 
@@ -157,6 +166,10 @@ theorem fact_default_tb_inset_emu : DEFAULT_TB_INSET_EMU = ${unitNums.default_tb
 theorem fact_pivot_subtotal_count : PIVOT_SUBTOTAL_COUNT = ${unitNums.pivot_subtotal_count} := by decide
 theorem fact_pivot_values_field_index : PIVOT_VALUES_FIELD_INDEX = (${unitNums.pivot_values_field_index}) := by decide
 theorem fact_sdt_lock_mode_count : SDT_LOCK_MODE_COUNT = ${unitNums.sdt_lock_mode_count} := by decide
+theorem fact_max_sheet_outline_level : MAX_OUTLINE_LEVEL = ${unitNums.max_sheet_outline_level} := by decide
+theorem fact_min_sheet_zoom : MIN_SHEET_ZOOM = ${unitNums.min_sheet_zoom} := by decide
+theorem fact_max_sheet_zoom : MAX_SHEET_ZOOM = ${unitNums.max_sheet_zoom} := by decide
+theorem fact_default_row_height_pt : DEFAULT_ROW_HEIGHT_PT = ${unitNums.default_row_height_pt} := by decide
 
 end OfficeFormatFacts.FactsGenerated
 `;

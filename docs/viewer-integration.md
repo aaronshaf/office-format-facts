@@ -41,6 +41,7 @@ JSON files list `{ id, input, expected }` cases for:
 | `presentation-text-layout.json` | Hidden slide `@show` flags, `p:hf` slot defaults, bounded autofit `fontScale` scaling, 0–8 outline level mapping, bullet override precedence |
 | `spreadsheet-pivottables.json` | PivotTable subtotal normalization (`sum` default), OOXML ↔ ODF axis mapping, four-way grand total encoding, `-2` Values field sentinel |
 | `form-controls.json` | Legacy `ffData` checkbox/dropdown state resolution, ODF tri-state collapse, SDT edit vs delete locks, max-length input truncation |
+| `spreadsheet-views-outlines.json` | Sheet zoom `[10, 400]` clamping, `0..7` outline level validation, ODF group depth clamping, gridline/RTL defaults, explicit row height resolution |
 
 They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). Both the Rust and TypeScript conformance harnesses (`bash tools/run_harness_stubs.sh` / `make conformance`) mirror the Lean semantics for local verification.
 
@@ -70,7 +71,7 @@ Point your viewer’s unit tests at the same JSON files (or load the single-file
 
 ### Alloy counterexamples → corpus
 
-When `formal/alloy/` finds a violating instance (`corpus_*` runs), `tools/src/alloy-to-corpus.ts` parses Alloy 6.2 XML solutions (the JSON export omits atoms) and materializes deterministic minimal packages under `corpus/docx/`, `corpus/xlsx/`, and `corpus/pptx/` (fixed ZIP timestamps). `make generate` runs it; `make check-all` verifies tracked corpus bytes are not stale. For paired corpus fixtures, `tools/src/libreoffice-differential.ts` verifies `t01`–`t29` against headless LibreOffice Writer (`fodt`), cross-verifies `s01`–`s08` XLSX ↔ ODS and `p01`–`p06` PPTX ↔ ODP pairs, and optionally runs `fods`/`fodp` when `localc`/`loimpress` are installed.
+When `formal/alloy/` finds a violating instance (`corpus_*` runs), `tools/src/alloy-to-corpus.ts` parses Alloy 6.2 XML solutions (the JSON export omits atoms) and materializes deterministic minimal packages under `corpus/docx/`, `corpus/xlsx/`, and `corpus/pptx/` (fixed ZIP timestamps). `make generate` runs it; `make check-all` verifies tracked corpus bytes are not stale. For paired corpus fixtures, `tools/src/libreoffice-differential.ts` verifies `t01`–`t29` against headless LibreOffice Writer (`fodt`), cross-verifies `s01`–`s09` XLSX ↔ ODS and `p01`–`p06` PPTX ↔ ODP pairs, and optionally runs `fods`/`fodp` when `localc`/`loimpress` are installed.
 
 ### Word observation queue
 

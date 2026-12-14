@@ -25,6 +25,10 @@ export const MATH_NS = "{http://www.w3.org/1998/Math/MathML}";
 export const MC_NS = "{http://schemas.openxmlformats.org/markup-compatibility/2006}";
 export const SMIL_NS = "{urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0}";
 export const FORM_NS = "{urn:oasis:names:tc:opendocument:xmlns:form:1.0}";
+export const C_NS = "{http://schemas.openxmlformats.org/drawingml/2006/chart}";
+export const XDR_NS = "{http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing}";
+export const CHART_NS = "{urn:oasis:names:tc:opendocument:xmlns:chart:1.0}";
+export const CONFIG_NS = "{urn:oasis:names:tc:opendocument:xmlns:config:1.0}";
 
 const DEFAULT_MCE_SUPPORTED = new Set(["w14", "w15", "wps", "wpg", "wp14", "v"]);
 
@@ -847,6 +851,12 @@ export interface SheetHyperlink {
   target: string;
 }
 
+export interface OutlineRowEntry {
+  row: number;
+  level: number;
+  hidden: boolean;
+}
+
 export interface SheetData {
   name: string;
   cells: Map<string, SheetCell>;
@@ -855,6 +865,7 @@ export interface SheetData {
   printRanges: string[];
   comments: SheetComment[];
   hyperlinks: SheetHyperlink[];
+  outlineRows: OutlineRowEntry[];
 }
 
 function colLettersToIdx(letters: string): number {
@@ -1016,6 +1027,7 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
     );
     const cells = new Map<string, SheetCell>();
     const hiddenRows: number[] = [];
+    const outlineRows: OutlineRowEntry[] = [];
     const sharedMasters = new Map<string, { anchorRow: number; anchorCol: number; expr: string }>();
     const shiftFormulaA1 = (expr: string, dr: number, dc: number): string =>
       expr.replace(/(\$?)([A-Za-z]{1,3})(\$?)(\d+)/g, (_m, absC: string, colL: string, absR: string, rowS: string) => {
@@ -1028,8 +1040,13 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
       for (const rowEl of sdata.findall(`${SML_NS}row`)) {
         const rNum = parseInt(rowEl.get("r", "0"), 10);
         const hAttr = rowEl.get("hidden");
-        if ((hAttr === "1" || hAttr === "true") && rNum > 0 && !hiddenRows.includes(rNum)) {
+        const isHidden = hAttr === "1" || hAttr === "true";
+        if (isHidden && rNum > 0 && !hiddenRows.includes(rNum)) {
           hiddenRows.push(rNum);
+        }
+        const oLvl = parseInt(rowEl.get("outlineLevel", "0"), 10);
+        if (oLvl > 0 && rNum > 0) {
+          outlineRows.push({ row: rNum, level: oLvl, hidden: isHidden });
         }
         for (const cEl of rowEl.findall(`${SML_NS}c`)) {
           const [rIdx, cIdx] = a1ToRc(cEl.get("r"));
@@ -1116,6 +1133,7 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
       a.ref !== b.ref ? (a.ref < b.ref ? -1 : 1) : a.target < b.target ? -1 : a.target > b.target ? 1 : 0
     );
     hiddenRows.sort((a, b) => a - b);
+    outlineRows.sort((a, b) => a.row - b.row);
     sheets.set(name, {
       name,
       cells,
@@ -1124,6 +1142,7 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
       printRanges: printAreasBySheetIdx.get(sheetIdx) ?? [],
       comments,
       hyperlinks,
+      outlineRows,
     });
   }
   return sheets;
@@ -1155,14 +1174,34 @@ function parseOdfSpreadsheet(root: XmlElement): Map<string, SheetData> {
           )
           .filter(Boolean)
       : [];
+    const outlineRows: OutlineRowEntry[] = [];
     let rIdx = 0;
-    for (const rowEl of tbl.findall(`${TABLE_NS}table-row`)) {
-      const rowRep = parseInt(rowEl.get(`${TABLE_NS}number-rows-repeated`, "1"), 10);
-      rIdx += 1;
-      const vis = rowEl.get(`${TABLE_NS}visibility`);
-      if ((vis === "filter" || vis === "collapse") && rowRep <= 1000) {
-        for (let off = 0; off < rowRep; off++) hiddenRows.push(rIdx + off);
-      }
+    const walkOdfRows = (container: XmlElement, depth: number, groupCollapsed: boolean): void => {
+      for (const ch of container.children) {
+        if (ch.tag === `${TABLE_NS}table-row-group`) {
+          const disp = ch.get(`${TABLE_NS}display`, "true");
+          walkOdfRows(ch, depth + 1, groupCollapsed || disp === "false");
+          continue;
+        }
+        if (ch.tag === `${TABLE_NS}table-header-rows`) {
+          walkOdfRows(ch, depth, groupCollapsed);
+          continue;
+        }
+        if (ch.tag !== `${TABLE_NS}table-row`) continue;
+        const rowEl = ch;
+        const rowRep = parseInt(rowEl.get(`${TABLE_NS}number-rows-repeated`, "1"), 10);
+        rIdx += 1;
+        const vis = rowEl.get(`${TABLE_NS}visibility`);
+        const isHidden = groupCollapsed || vis === "filter" || vis === "collapse";
+        if (isHidden && rowRep <= 1000) {
+          for (let off = 0; off < rowRep; off++) hiddenRows.push(rIdx + off);
+        }
+        if (depth > 0 && rowRep <= 1000) {
+          const clampedLvl = Math.min(depth, 7);
+          for (let off = 0; off < rowRep; off++) {
+            outlineRows.push({ row: rIdx + off, level: clampedLvl, hidden: isHidden });
+          }
+        }
       let cIdx = 0;
       for (const cellEl of rowEl.children) {
         if (cellEl.tag !== `${TABLE_NS}table-cell` && cellEl.tag !== `${TABLE_NS}covered-table-cell`) continue;
@@ -1220,14 +1259,18 @@ function parseOdfSpreadsheet(root: XmlElement): Map<string, SheetData> {
         cIdx += colRep;
       }
       rIdx += rowRep - 1;
-    }
+      }
+    };
+    walkOdfRows(tbl, 0, false);
+    hiddenRows.sort((a, b) => a - b);
+    outlineRows.sort((a, b) => a.row - b.row);
     comments.sort((a, b) =>
       a.ref !== b.ref ? (a.ref < b.ref ? -1 : 1) : a.author < b.author ? -1 : a.author > b.author ? 1 : 0
     );
     hyperlinks.sort((a, b) =>
       a.ref !== b.ref ? (a.ref < b.ref ? -1 : 1) : a.target < b.target ? -1 : a.target > b.target ? 1 : 0
     );
-    sheets.set(name, { name, cells, merges, hiddenRows, printRanges, comments, hyperlinks });
+    sheets.set(name, { name, cells, merges, hiddenRows, printRanges, comments, hyperlinks, outlineRows });
   }
   return sheets;
 }
@@ -1830,4 +1873,176 @@ export function extractOdtFormControls(path: string): FormControlSummary[] {
   }
 
   return out.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
+export interface ChartSeriesSummary {
+  name: string;
+  categories: string[];
+  values: string[];
+  cellRange: string;
+}
+
+export interface ChartSummary {
+  kind: string;
+  title: string;
+  legendPos: string;
+  series: ChartSeriesSummary[];
+}
+
+function normalizeChartRange(raw: string): string {
+  const cleaned = raw.replace(/\$/g, "").trim();
+  const m = /^([^.!]+)\.([A-Za-z]+\d+)(?::(?:[^.!]+)\.?([A-Za-z]+\d+))?$/.exec(cleaned);
+  if (m) return m[3] ? `${m[1]}!${m[2]}:${m[3]}` : `${m[1]}!${m[2]}`;
+  return cleaned;
+}
+
+export function extractXlsxCharts(path: string): ChartSummary[] {
+  const entries = readZip(path);
+  const wbRoot = parseXml(entries.get("xl/workbook.xml")!.toString("utf8"));
+  const wbRels = readRels(entries, "xl/_rels/workbook.xml.rels");
+  const out: ChartSummary[] = [];
+
+  for (const sh of wbRoot.find(`${SML_NS}sheets`)?.findall(`${SML_NS}sheet`) ?? []) {
+    const rid = sh.get(`${R_NS}id`);
+    const rel = wbRels.get(rid);
+    if (!rel) continue;
+    const wsPart = resolveRelTarget("xl/workbook.xml", rel[1]);
+    const wsSlash = wsPart.lastIndexOf("/");
+    const wsRelsPath =
+      wsSlash >= 0 ? `${wsPart.slice(0, wsSlash)}/_rels/${wsPart.slice(wsSlash + 1)}.rels` : `_rels/${wsPart}.rels`;
+    for (const [, [wsRelType, wsRelTarget]] of readRels(entries, wsRelsPath)) {
+      if (!wsRelType.endsWith("/drawing")) continue;
+      const drawPart = resolveRelTarget(wsPart, wsRelTarget);
+      const drawSlash = drawPart.lastIndexOf("/");
+      const drawRelsPath =
+        drawSlash >= 0
+          ? `${drawPart.slice(0, drawSlash)}/_rels/${drawPart.slice(drawSlash + 1)}.rels`
+          : `_rels/${drawPart}.rels`;
+      for (const [, [dRelType, dRelTarget]] of readRels(entries, drawRelsPath)) {
+        if (!dRelType.endsWith("/chart")) continue;
+        const chartPart = resolveRelTarget(drawPart, dRelTarget);
+        const cBuf = entries.get(chartPart);
+        if (!cBuf) continue;
+        const cRoot = parseXml(cBuf.toString("utf8"));
+        const chartEl = cRoot.find(`${C_NS}chart`);
+        if (!chartEl) continue;
+        const titleEl = chartEl.find(`${C_NS}title`);
+        const title = titleEl
+          ? normalizeWs(
+              Array.from(titleEl.iter(`${A_NS}t`))
+                .map((t) => t.iterTextJoined())
+                .join("")
+            )
+          : "";
+        const legendPos =
+          chartEl.find(`${C_NS}legend`)?.find(`${C_NS}legendPos`)?.get("val", "r") || "r";
+        const plotArea = chartEl.find(`${C_NS}plotArea`);
+        if (!plotArea) continue;
+        const kindMap: Array<[string, string]> = [
+          [`${C_NS}barChart`, "bar"],
+          [`${C_NS}lineChart`, "line"],
+          [`${C_NS}pieChart`, "pie"],
+          [`${C_NS}areaChart`, "area"],
+        ];
+        for (const [tag, kind] of kindMap) {
+          for (const chartNode of plotArea.findall(tag)) {
+            const series: ChartSeriesSummary[] = [];
+            for (const serEl of chartNode.findall(`${C_NS}ser`)) {
+              const nameEl = serEl.find(`${C_NS}tx`);
+              const name = nameEl
+                ? normalizeWs(
+                    Array.from(nameEl.iter(`${C_NS}v`))
+                      .map((v) => v.iterTextJoined())
+                      .join("")
+                  )
+                : "";
+              const readCachePts = (parent: XmlElement | null): string[] => {
+                if (!parent) return [];
+                const cache = parent.find(`${C_NS}strCache`) ?? parent.find(`${C_NS}numCache`);
+                if (!cache) return [];
+                return cache
+                  .findall(`${C_NS}pt`)
+                  .sort((a, b) => parseInt(a.get("idx", "0"), 10) - parseInt(b.get("idx", "0"), 10))
+                  .map((pt) => normalizeWs(pt.find(`${C_NS}v`)?.iterTextJoined() ?? ""));
+              };
+              const catParent =
+                serEl.find(`${C_NS}cat`)?.find(`${C_NS}strRef`) ??
+                serEl.find(`${C_NS}cat`)?.find(`${C_NS}numRef`) ??
+                null;
+              const valRef = serEl.find(`${C_NS}val`)?.find(`${C_NS}numRef`) ?? null;
+              const cellRange = normalizeChartRange(valRef?.find(`${C_NS}f`)?.iterTextJoined() ?? "");
+              series.push({
+                name,
+                categories: readCachePts(catParent),
+                values: readCachePts(valRef),
+                cellRange,
+              });
+            }
+            out.push({ kind, title, legendPos, series });
+          }
+        }
+      }
+    }
+  }
+  return out;
+}
+
+const ODF_LEGEND_MAP: Record<string, string> = {
+  end: "r",
+  start: "l",
+  bottom: "b",
+  top: "t",
+  "top-end": "tr",
+};
+
+export function extractOdsCharts(path: string): ChartSummary[] {
+  const entries = readZip(path);
+  const root = parseXml(entries.get("content.xml")!.toString("utf8"));
+  const sp = root.find(`${OFFICE_NS}body`)?.find(`${OFFICE_NS}spreadsheet`);
+  if (!sp) return [];
+  const out: ChartSummary[] = [];
+
+  for (const objEl of sp.iter(`${DRAW_NS}object`)) {
+    const href = objEl.get(`${XLINK_NS}href`).replace(/^\.\//, "").replace(/\/$/, "");
+    if (!href) continue;
+    const objBuf = entries.get(`${href}/content.xml`);
+    if (!objBuf) continue;
+    const objRoot = parseXml(objBuf.toString("utf8"));
+    const chartEl = objRoot.find(`${OFFICE_NS}body`)?.find(`${OFFICE_NS}chart`)?.find(`${CHART_NS}chart`);
+    if (!chartEl) continue;
+    const cls = chartEl.get(`${CHART_NS}class`, "chart:bar").replace(/^chart:/, "");
+    const kind = cls === "circle" ? "pie" : cls;
+    const titleEl = chartEl.find(`${CHART_NS}title`);
+    const title = titleEl ? normalizeWs(titleEl.iterTextJoined()) : "";
+    const legRaw = chartEl.find(`${CHART_NS}legend`)?.get(`${CHART_NS}legend-position`, "end") || "end";
+    const legendPos = ODF_LEGEND_MAP[legRaw] ?? "r";
+
+    const localTbl = chartEl.find(`${TABLE_NS}table`);
+    const localRows: string[][] = [];
+    if (localTbl) {
+      for (const rowEl of localTbl.findall(`${TABLE_NS}table-row`)) {
+        const vals: string[] = [];
+        for (const c of rowEl.findall(`${TABLE_NS}table-cell`)) {
+          vals.push(normalizeWs(c.iterTextJoined()));
+        }
+        localRows.push(vals);
+      }
+    }
+    const headerRow = localRows[0] ?? [];
+    const bodyRows = localRows.slice(1);
+    const categories = bodyRows.map((r) => r[0] ?? "");
+
+    const plotArea = chartEl.find(`${CHART_NS}plot-area`);
+    const series: ChartSeriesSummary[] = [];
+    if (plotArea) {
+      plotArea.findall(`${CHART_NS}series`).forEach((serEl, sIdx) => {
+        const name = headerRow[sIdx + 1] ?? "";
+        const cellRange = normalizeChartRange(serEl.get(`${CHART_NS}values-cell-range-address`, ""));
+        const values = bodyRows.map((r) => r[sIdx + 1] ?? "");
+        series.push({ name, categories, values, cellRange });
+      });
+    }
+    out.push({ kind, title, legendPos, series });
+  }
+  return out;
 }

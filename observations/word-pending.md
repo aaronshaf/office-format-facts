@@ -4,7 +4,7 @@ Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
 
 | Fact ID | Fact Set | Subject | Needs | Linked Corpus Tests | Word build | Observed result |
 |---|---|---|---|---|---|---|
-| `dml.chart.pieAngles` | `dml-charts` | `c:firstSliceAng, c:explosion` | confirm default firstSliceAng and 3D pie tilt defaults in Microsoft Excel | `corpus/xlsx/alloy-dangling-chart.xlsx` |  |  |
+| `dml.chart.pieAngles` | `dml-charts` | `c:firstSliceAng, c:explosion` | confirm default firstSliceAng and 3D pie tilt defaults in Microsoft Excel | `corpus/xlsx/alloy-dangling-chart.xlsx`, `corpus/xlsx/s09-views-outlines-chart.xlsx` |  |  |
 | `dml.color.tintShade` | `dml-theme-colors` | `a:tint, a:shade` | confirm OOXML a:tint factor vs HLS luminance behavior across Word, Excel, and PowerPoint | `corpus/pptx/p04-theme-colors-gradients.pptx` |  |  |
 | `mce.processContent` | `mce-compat` | `mc:ProcessContent, mc:MustUnderstand` | confirm mc:ProcessContent unwrap order around nested DrawingML shape wrappers in Microsoft Word | `corpus/docx/alloy-dup-fallback.docx`, `corpus/docx/t28-mc-alternate-content.docx` |  |  |
 | `odf.draw.transformList` | `odf-draw-shapes-tables` | `draw:transform` | confirm combined rotation + flip sign equivalence against PowerPoint OOXML import in LibreOffice Impress | `corpus/odp/p03-shapes-group-table.odp` |  |  |
@@ -17,6 +17,7 @@ Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
 | `sml.formula.errorPropagation` | `sml-formulas-errors-arrays` | `left-to-right error precedence, IF/IFERROR suppression` | confirm short-circuit IFERROR and volatile evaluation order against circular references in Microsoft Excel | `corpus/xlsx/s06-errors-arrays-1904.xlsx` |  |  |
 | `sml.pivot.cachedGrid` | `sml-pivottables` | `sheetData materialized cells, pivotCacheRecords` | confirm refreshOnLoad cache invalidation and missing-record fallback behavior in Microsoft Excel | `corpus/xlsx/alloy-missing-pivot-cache.xlsx`, `corpus/xlsx/s08-pivottable-datapilot.xlsx` |  |  |
 | `sml.cf.priorityStopIfTrue` | `sml-tables-filters-print` | `conditionalFormatting, cfRule/@priority, cfRule/@stopIfTrue` | confirm tie-breaking precedence in Microsoft Excel when distinct conditionalFormatting blocks assign identical priority integers to cfRule entries | `corpus/xlsx/s05-tables-filters-print.xlsx` |  |  |
+| `sml.sizing.columns` | `sml-views-outlines` | `col/@min, col/@max, col/@width, col/@customWidth` | confirm Normal-font zero-digit width rounding and defaultRowHeight auto-sizing in Microsoft Excel | `corpus/xlsx/alloy-invalid-outline-level.xlsx`, `corpus/xlsx/s09-views-outlines-chart.xlsx` |  |  |
 | `sml.dates.epoch` | `sml-workbook-cells` | `workbookPr/@date1904` | confirm legacy serial 59/60 rendering outside Excel compatibility tests in Microsoft Excel | `corpus/xlsx/alloy-bad-sst-index.xlsx`, `corpus/xlsx/s01-cells-strings-formulas.xlsx`, `corpus/xlsx/s02-dates-booleans-merges.xlsx` |  |  |
 | `wml.rPr.shd.precedence` | `wml-decorations-borders` | `w:highlight, w:shd` | confirm w:highlight vs w:shd precedence in Microsoft Word | `corpus/docx/t20-decorations-borders.docx` |  |  |
 | `wml.drawing.srcRect` | `wml-drawings-images` | `a:srcRect` | confirm negative srcRect expansion padding in Microsoft Word | `corpus/docx/t19-inline-image-drawing.docx` |  |  |

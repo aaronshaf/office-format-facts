@@ -1,0 +1,44 @@
+{
+  "mapping": "spreadsheet-views-outlines",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "sheetView[@zoomScale, @showGridLines]",
+      "odf": "settings.xml config-item[@ZoomValue, @ShowGrid]",
+      "rule": "pair worksheet view zoom percent (clamped 10..400) and gridline visibility between sheetView and settings.xml view config items",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "sheetView/@rightToLeft",
+      "odf": "style:table-properties/@style:writing-mode ('rl-tb' vs 'lr-tb')",
+      "rule": "map boolean RTL worksheet view direction onto ODF writing-mode tokens on the table automatic style",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "sheetView/pane[@xSplit, @ySplit, @topLeftCell, @state]",
+      "odf": "settings.xml SplitMode + SplitPosition + PositionLeft/PositionTop",
+      "rule": "translate frozen or split pane row/column dividers and top-left scroll origin between sheetView/pane and Calc view config items",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "OOXML supports simultaneous frozenSplit panes and activePane quadrant selection not represented identically in Calc settings"
+    },
+    {
+      "ooxml": "row/@outlineLevel (0..7) + row/@collapsed + row/@hidden",
+      "odf": "nested table:table-row-group[@table:display] + row/@table:visibility='collapse'",
+      "rule": "pair flat integer outline levels with arbitrarily nested XML group wrappers, capping OOXML export depth at 7",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "ODF allows unbounded XML group nesting whereas SpreadsheetML caps outlineLevel at 7; OOXML summaryBelow/summaryRight flags lack direct ODF attributes"
+    },
+    {
+      "ooxml": "col/@width ('0' glyph count) & row[@ht, @customHeight]",
+      "odf": "style:table-column-properties/@style:column-width & style:table-row-properties/@style:row-height",
+      "rule": "convert physical point row heights directly when customHeight='1' and approximate character-based column widths via Normal font zero-digit advance",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "OOXML column widths depend on Normal-font zero-digit metrics whereas ODF column widths use font-independent physical lengths"
+    }
+  ]
+}

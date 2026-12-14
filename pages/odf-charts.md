@@ -4,7 +4,7 @@ title: "ODF chart subdocuments, cell ranges, reverse axes, and CCW pie angles"
 format: "ODF 1.4 Charts"
 elements: ["draw:object","office:chart","chart:series","chart:axis","style:chart-properties"]
 facts: ["odf.chart.subdocument","odf.chart.seriesCellRange","odf.chart.axisScale","odf.chart.pieAngle","odf.charts.viewer"]
-tests: []
+tests: ["corpus/ods/s09-views-outlines-chart.ods"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

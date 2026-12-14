@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: d1b19cdbc27a
+facts-digest: 68562e6ff7c0
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 65 |
-| Unique facts | 474 |
-| Mappings | 32 |
-| Pages | 66 |
-| Conformance suites | 33 |
-| Conformance cases | 270 |
-| Alloy models | 16 |
-| Corpus fixtures (paired) | 86 |
-| Corpus fixtures (Alloy) | 16 |
-| Word-pending facts | 30 |
+| Fact sets | 67 |
+| Unique facts | 487 |
+| Mappings | 33 |
+| Pages | 68 |
+| Conformance suites | 34 |
+| Conformance cases | 280 |
+| Alloy models | 17 |
+| Corpus fixtures (paired) | 88 |
+| Corpus fixtures (Alloy) | 17 |
+| Word-pending facts | 31 |
 
 ## Fact sets
 
@@ -52,6 +52,7 @@ facts-digest: d1b19cdbc27a
 | odf-spreadsheet-cells | 8 | 7 | 0 | 1 | 0 |
 | odf-spreadsheet-formats | 6 | 4 | 1 | 1 | 0 |
 | odf-spreadsheet-tables-filters | 6 | 5 | 0 | 1 | 0 |
+| odf-spreadsheet-views-outlines | 6 | 5 | 0 | 1 | 0 |
 | odf-tables-advanced | 7 | 6 | 0 | 1 | 0 |
 | odf-tables-basic | 8 | 8 | 0 | 0 | 0 |
 | odf-tabs-breaks | 7 | 6 | 0 | 1 | 0 |
@@ -67,6 +68,7 @@ facts-digest: d1b19cdbc27a
 | sml-formulas-errors-arrays | 7 | 6 | 0 | 1 | 1 |
 | sml-pivottables | 7 | 6 | 0 | 1 | 1 |
 | sml-tables-filters-print | 7 | 6 | 0 | 1 | 1 |
+| sml-views-outlines | 7 | 6 | 0 | 1 | 1 |
 | sml-workbook-cells | 10 | 8 | 0 | 2 | 1 |
 | style-resolution | 5 | 3 | 1 | 1 | 0 |
 | units-measures | 8 | 8 | 0 | 0 | 0 |

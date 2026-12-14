@@ -129,6 +129,9 @@ test("referenceOracle handles key edge cases across suites", () => {
   assert.deepEqual(referenceOracle.evaluate("form-controls", { checkedAttr: null, defaultAttr: true }), {
     checked: true,
   });
+  assert.deepEqual(referenceOracle.evaluate("spreadsheet-views-outlines", { zoomScale: null }), {
+    zoom: 100,
+  });
 });
 
 test("runAllSuites passes all conformance suites", () => {
@@ -343,5 +346,24 @@ test("deterministic PRNG property sweeps preserve formal invariants", () => {
       referenceOracle.evaluate("form-controls", { textValue: "abcdefghij", maxLength: maxLen }) as { text: string }
     ).text;
     assert.ok(truncated.length <= maxLen);
+
+    const rawZ = r % 800;
+    const clampedZ = (referenceOracle.evaluate("spreadsheet-views-outlines", { zoomScale: rawZ }) as { zoom: number }).zoom;
+    assert.ok(clampedZ >= 10 && clampedZ <= 400);
+    const grpDepth = r % 20;
+    const lvlCap = (
+      referenceOracle.evaluate("spreadsheet-views-outlines", { odfGroupDepth: grpDepth }) as { outlineLevel: number }
+    ).outlineLevel;
+    assert.ok(lvlCap <= 7);
+    assert.deepEqual(referenceOracle.evaluate("spreadsheet-views-outlines", { outlineLevel: lvlCap }), { valid: true });
+    const reqHt = 10 + (r % 40);
+    assert.deepEqual(
+      referenceOracle.evaluate("spreadsheet-views-outlines", {
+        customHeight: false,
+        ht: reqHt,
+        defaultRowHeight: 15,
+      }),
+      { heightPt: 15 }
+    );
   }
 });
