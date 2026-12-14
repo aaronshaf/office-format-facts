@@ -1,0 +1,160 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "wml-tables-basic",
+  "license": "CC0-1.0",
+  "facts": [
+    {
+      "id": "wml.tbl.children",
+      "kind": "content-model",
+      "subject": "w:tbl",
+      "value": {
+        "sequence": [
+          { "name": "w:tblPr", "min": 0, "max": 1 },
+          { "name": "w:tblGrid", "min": 0, "max": 1 },
+          {
+            "group": "table-rows",
+            "min": 0,
+            "max": "unbounded",
+            "includes": ["w:tr"]
+          }
+        ]
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_Tbl" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.tblGrid.children",
+      "kind": "content-model",
+      "subject": "w:tblGrid",
+      "value": {
+        "sequence": [
+          { "name": "w:gridCol", "min": 0, "max": "unbounded" }
+        ]
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_TblGrid, CT_GridCol" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.gridCol.w",
+      "kind": "attribute",
+      "subject": "w:gridCol",
+      "value": {
+        "attr": "w:w",
+        "type": "twips or other table length",
+        "optional": true,
+        "note": "preferred width for the grid column; absence leaves width to layout"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_GridCol w attribute" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.tr.children",
+      "kind": "content-model",
+      "subject": "w:tr",
+      "value": {
+        "sequence": [
+          { "name": "w:trPr", "min": 0, "max": 1 },
+          {
+            "group": "table-cells",
+            "min": 0,
+            "max": "unbounded",
+            "includes": ["w:tc"]
+          }
+        ]
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_Row" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.tc.children",
+      "kind": "content-model",
+      "subject": "w:tc",
+      "value": {
+        "sequence": [
+          { "name": "w:tcPr", "min": 0, "max": 1 },
+          {
+            "group": "block-content",
+            "min": 0,
+            "max": "unbounded",
+            "includes": ["w:p", "w:tbl", "w:sdt"]
+          }
+        ]
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_Tc" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.tc.gridSpan",
+      "kind": "attribute",
+      "subject": "w:gridSpan",
+      "value": {
+        "parent": "w:tcPr",
+        "attr": "w:val",
+        "type": "positive integer",
+        "default_when_absent": 1,
+        "effect": "logical cell spans this many adjacent grid columns"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_DecimalNumber gridSpan" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.tc.vMerge",
+      "kind": "element-type",
+      "subject": "w:vMerge",
+      "value": {
+        "parent": "w:tcPr",
+        "attr": "w:val",
+        "values": ["restart", "continue"],
+        "absent_attr_means": "restart"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_VMerge, ST_Merge" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.tc.vMerge.viewer",
+      "kind": "behavior",
+      "subject": "w:vMerge",
+      "value": "restart begins a vertical merge; continue occupies the merge slot but normally carries no visible block content—viewer lays out one cell height spanning rows",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "vertical merge layout semantics" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.tc.hMerge",
+      "kind": "element-type",
+      "subject": "w:hMerge",
+      "value": {
+        "parent": "w:tcPr",
+        "attr": "w:val",
+        "values": ["restart", "continue"],
+        "absent_attr_means": "restart"
+      },
+      "note": "legacy horizontal merge; prefer gridSpan for new files",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_HMerge, ST_Merge" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.tc.tcW",
+      "kind": "attribute",
+      "subject": "w:tcW",
+      "value": {
+        "parent": "w:tcPr",
+        "attrs": {
+          "w:w": "width magnitude",
+          "w:type": ["auto", "dxa", "pct", "nil"]
+        },
+        "effect": "preferred cell width; dxa is twips, pct is fiftieths of a percent in OOXML table percent encoding"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_TblWidth" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.tbl.width.layout",
+      "kind": "behavior",
+      "subject": ["w:tblGrid", "w:gridCol", "w:tcW", "w:tblW"],
+      "value": "column grid defines logical columns; cell gridSpan allocates consecutive columns; widths from gridCol and tcW guide auto-layout but nested tables and merged cells can defer exact pixel assignment",
+      "viewer_relevance": "build column grid before row layout; skip continue-merge cells when counting columns",
+      "provenance": [{ "spec": "observation", "ref": "viewer-layout" }],
+      "confidence": "inferred"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "wml-numbering-basic",
+  "license": "CC0-1.0",
+  "facts": [
+    {
+      "id": "wml.numbering.part",
+      "kind": "packaging",
+      "subject": "/word/numbering.xml",
+      "value": "optional package part listing abstract numbering definitions and concrete numbering instances",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Numbering Definitions part" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.abstractNum",
+      "kind": "content-model",
+      "subject": "w:abstractNum",
+      "value": {
+        "attrs": { "w:abstractNumId": "decimal identifier unique within part" },
+        "includes": ["w:lvl", "w:multiLevelType", "w:nsid", "w:tmpl"]
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_AbstractNum" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.lvl.index",
+      "kind": "attribute",
+      "subject": "w:lvl",
+      "value": {
+        "attr": "w:ilvl",
+        "type": "0-based level index",
+        "max_typical": 8
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_Lvl ilvl" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.num.instance",
+      "kind": "content-model",
+      "subject": "w:num",
+      "value": {
+        "attrs": { "w:numId": "decimal identifier referenced from w:numId on paragraphs" },
+        "includes": ["w:abstractNumId", "w:lvlOverride"]
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_Num" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.p.numPr",
+      "kind": "content-model",
+      "subject": "w:numPr",
+      "value": {
+        "parent": "w:pPr",
+        "children": [
+          { "name": "w:ilvl", "min": 0, "max": 1 },
+          { "name": "w:numId", "min": 0, "max": 1 }
+        ],
+        "effect": "selects numbering instance and level for the paragraph"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_NumPr" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.lvlOverride",
+      "kind": "content-model",
+      "subject": "w:lvlOverride",
+      "value": {
+        "parent": "w:num",
+        "attrs": { "w:ilvl": "level being overridden" },
+        "includes": ["w:startOverride", "w:lvl"]
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_NumLvl" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.lvl.start",
+      "kind": "attribute",
+      "subject": "w:start",
+      "value": {
+        "parent": "w:lvl",
+        "attr": "w:val",
+        "type": "positive integer",
+        "effect": "first displayed value at this level unless overridden"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_DecimalNumber start" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.lvlRestart",
+      "kind": "element-type",
+      "subject": "w:lvlRestart",
+      "value": {
+        "parent": "w:lvl",
+        "attr": "w:val",
+        "effect": "when present, reaching this level restarts numbering of the level given by val"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_DecimalNumber lvlRestart" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "wml.numRestart",
+      "kind": "element-type",
+      "subject": "w:numRestart",
+      "value": {
+        "parent": "w:pPr/w:numPr",
+        "attr": "w:val",
+        "values": ["continuous", "eachSect", "eachPage"],
+        "effect": "asks to reset instance counter at boundaries"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_NumRestart" }],
+      "confidence": "spec-stated",
+      "needs": "confirm boundary restart behavior in Microsoft Word"
+    },
+    {
+      "id": "wml.numbering.viewer",
+      "kind": "behavior",
+      "subject": "w:numPr",
+      "value": "viewer resolves numId to abstractNum, applies lvlOverride replacements, then reads w:lvl for level format; counters advance per list instance key (numId, ilvl stack)",
+      "provenance": [{ "spec": "observation", "ref": "viewer-read-path" }],
+      "confidence": "inferred"
+    }
+  ]
+}

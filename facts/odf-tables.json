@@ -1,0 +1,92 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-tables-basic",
+  "license": "CC0-1.0",
+  "facts": [
+    {
+      "id": "odf.table.ns",
+      "kind": "namespace",
+      "subject": "table",
+      "value": "urn:oasis:names:tc:opendocument:xmlns:table:1.0",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "table namespace" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.table.children",
+      "kind": "content-model",
+      "subject": "table:table",
+      "value": {
+        "sequence": [
+          { "name": "table:table-column", "min": 0, "max": "unbounded" },
+          { "name": "table:table-row", "min": 0, "max": "unbounded" },
+          { "name": "table:table-header-rows", "min": 0, "max": "unbounded" }
+        ]
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "table:table" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.table-column.attrs",
+      "kind": "attributes",
+      "subject": "table:table-column",
+      "value": [
+        "table:style-name",
+        "table:number-columns-repeated",
+        "table:default-cell-style-name"
+      ],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "table:table-column attributes" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.table-row.children",
+      "kind": "content-model",
+      "subject": "table:table-row",
+      "value": {
+        "sequence": [
+          { "name": "table:table-cell", "min": 0, "max": "unbounded" }
+        ]
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "table:table-row" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.table-cell.attrs",
+      "kind": "attributes",
+      "subject": "table:table-cell",
+      "value": [
+        "table:number-columns-spanned",
+        "table:number-rows-spanned",
+        "table:number-columns-repeated",
+        "office:value-type"
+      ],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "table:table-cell attributes" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.table-cell.spans",
+      "kind": "behavior",
+      "subject": ["table:number-columns-spanned", "table:number-rows-spanned"],
+      "value": "spanned counts default to 1; a cell with rows-spanned > 1 occupies the anchor and following rows omit covered slots in the column grid",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "table cell spanning" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.table-column.width",
+      "kind": "behavior",
+      "subject": "table:table-column",
+      "value": "column width lives in the referenced column style (style:column-width, style:rel-column-width); repeated columns share the same style",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "column width via styles" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.table-cell.content",
+      "kind": "content-model",
+      "subject": "table:table-cell",
+      "value": {
+        "includes": ["text:p", "text:h", "table:table", "draw:frame", "office:annotation"]
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "table cell content model" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}
