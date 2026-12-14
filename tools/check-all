@@ -15,6 +15,7 @@ make -s generate
 log "staleness check (working tree must match generators)"
 STALE_PATHS=(
   pages/_generated_inventory.md
+  observations/word-pending.md
   formal/lean/OfficeFormatFacts/FactsGenerated.lean
   conformance/units.json
   conformance/opc.json
@@ -23,9 +24,6 @@ STALE_PATHS=(
   conformance/fields.json
   conformance/numbering.json
 )
-if git ls-files --error-unmatch observations/word-pending.md >/dev/null 2>&1; then
-  STALE_PATHS+=(observations/word-pending.md)
-fi
 if ! git diff --quiet -- "${STALE_PATHS[@]}"; then
   echo "FAIL: generated files differ from committed copies; run: make generate && git add" >&2
   git diff --stat -- "${STALE_PATHS[@]}" || true
