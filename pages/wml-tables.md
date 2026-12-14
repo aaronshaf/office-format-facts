@@ -15,9 +15,9 @@ written_from: "facts only (no spec text in writer context)"
 
 ## Shape
 
-A table `w:tbl` starts with optional table properties (`w:tblPr`) and an optional `w:tblGrid` that lists logical columns via `w:gridCol` entries. Each `w:gridCol` may carry a preferred width in twips (`w:w`). Rows `w:tr` follow, with optional `w:trPr` and `w:tc` cells.
+A table `w:tbl` starts with table properties (`w:tblPr`) and a `w:tblGrid` that lists logical columns via `w:gridCol` entries; both are required by the schema, but real producers sometimes leave them out, so tolerate their absence and derive the grid from the widest row. Each `w:gridCol` may carry a preferred width in twips (`w:w`). Rows `w:tr` follow, each with optional row-level overrides (`w:tblPrEx`), optional `w:trPr`, and `w:tc` cells.
 
-Cells contain block-level material (`w:p`, nested `w:tbl`, or `w:sdt`). Cell properties `w:tcPr` describe width, horizontal span, and vertical merge state.
+Cells contain at least one block-level element (`w:p`, nested `w:tbl`, or `w:sdt`); render a cell with none as empty rather than failing. Cell properties `w:tcPr` describe width, horizontal span, and vertical merge state.
 
 ## Merged cells
 
