@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: a3452a87c971
+facts-digest: 4056103001f1
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 69 |
-| Unique facts | 500 |
-| Mappings | 34 |
-| Pages | 70 |
-| Conformance suites | 35 |
-| Conformance cases | 290 |
-| Alloy models | 18 |
-| Corpus fixtures (paired) | 90 |
-| Corpus fixtures (Alloy) | 18 |
-| Word-pending facts | 32 |
+| Fact sets | 71 |
+| Unique facts | 513 |
+| Mappings | 35 |
+| Pages | 72 |
+| Conformance suites | 36 |
+| Conformance cases | 300 |
+| Alloy models | 19 |
+| Corpus fixtures (paired) | 92 |
+| Corpus fixtures (Alloy) | 19 |
+| Word-pending facts | 33 |
 
 ## Fact sets
 
@@ -52,6 +52,7 @@ facts-digest: a3452a87c971
 | odf-spreadsheet-annotations-validation | 6 | 5 | 0 | 1 | 0 |
 | odf-spreadsheet-cells | 8 | 7 | 0 | 1 | 0 |
 | odf-spreadsheet-formats | 6 | 4 | 1 | 1 | 0 |
+| odf-spreadsheet-page-setup-breaks | 6 | 5 | 0 | 1 | 0 |
 | odf-spreadsheet-tables-filters | 6 | 5 | 0 | 1 | 0 |
 | odf-spreadsheet-views-outlines | 6 | 5 | 0 | 1 | 0 |
 | odf-tables-advanced | 7 | 6 | 0 | 1 | 0 |
@@ -68,6 +69,7 @@ facts-digest: a3452a87c971
 | sml-comments-validation | 7 | 6 | 0 | 1 | 1 |
 | sml-formats-formulas | 6 | 5 | 0 | 1 | 1 |
 | sml-formulas-errors-arrays | 7 | 6 | 0 | 1 | 1 |
+| sml-page-setup-breaks | 7 | 6 | 0 | 1 | 1 |
 | sml-pivottables | 7 | 6 | 0 | 1 | 1 |
 | sml-tables-filters-print | 7 | 6 | 0 | 1 | 1 |
 | sml-views-outlines | 7 | 6 | 0 | 1 | 1 |

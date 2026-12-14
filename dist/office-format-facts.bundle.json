@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "a5fbad10e2c17f0c80e535b5a67cb82e2d45cedbfab5407fd8be962055d9d7a1",
+  "sources_sha256": "4e3f5a72eb48d9272c9f8599394147011191350aff59fd09333a4f541ddc531f",
   "counts": {
-    "fact_sets": 69,
-    "facts": 500,
-    "mappings": 34,
-    "conformance_suites": 35,
-    "conformance_cases": 290
+    "fact_sets": 71,
+    "facts": 513,
+    "mappings": 35,
+    "conformance_suites": 36,
+    "conformance_cases": 300
   },
   "facts": {
     "dml-charts": {
@@ -4041,6 +4041,166 @@
         }
       ]
     },
+    "odf-spreadsheet-page-setup-breaks": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-spreadsheet-page-setup-breaks",
+      "facts": [
+        {
+          "id": "odf.calc.pageLayout",
+          "kind": "attributes",
+          "subject": [
+            "style:page-layout-properties/@style:print-orientation",
+            "style:page-layout-properties/@style:print-page-order",
+            "fo:page-width",
+            "fo:page-height"
+          ],
+          "value": {
+            "orientations": [
+              "portrait",
+              "landscape"
+            ],
+            "page_orders": [
+              "ttb",
+              "ltr"
+            ],
+            "default_page_order": "ttb",
+            "dimensions": "explicit physical page width and height replace OOXML integer paperSize enums"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §17.2 style:page-layout-properties, §20.335, §20.336"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s10-page-setup-breaks"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.pageMargins",
+          "kind": "attributes",
+          "subject": [
+            "style:page-layout-properties/@fo:margin-left",
+            "style:page-layout-properties/@fo:margin-right",
+            "style:page-layout-properties/@fo:margin-top",
+            "style:page-layout-properties/@fo:margin-bottom"
+          ],
+          "value": "Calc page margins and header/footer minimum heights live on style:page-layout-properties and style:header-footer-properties in physical CSS/FO units",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §17.2, §17.5, §20.205-20.208"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s10-page-setup-breaks"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.headerFooterRegions",
+          "kind": "content-model",
+          "subject": [
+            "style:master-page/style:header",
+            "style:region-left",
+            "style:region-center",
+            "style:region-right"
+          ],
+          "value": {
+            "regions": [
+              "style:region-left",
+              "style:region-center",
+              "style:region-right"
+            ],
+            "fields": [
+              "text:sheet-name",
+              "text:page-number",
+              "text:page-count",
+              "text:date",
+              "text:time"
+            ],
+            "variants": [
+              "style:header-left",
+              "style:footer-left"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.10 style:header, §16.11 style:footer, §7.3.10 text:sheet-name"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s10-page-setup-breaks"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.manualBreaks",
+          "kind": "attributes",
+          "subject": [
+            "style:table-row-properties/@fo:break-before",
+            "style:table-column-properties/@fo:break-before"
+          ],
+          "value": {
+            "token": "page",
+            "offset_rule": "fo:break-before='page' sits on the first row or column AFTER the break, equating row N to OOXML brk/@id = N - 1"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §17.16, §17.17, §20.184 fo:break-before"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s10-page-setup-breaks"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.repeatHeaderRows",
+          "kind": "content-model",
+          "subject": [
+            "table:table-header-rows",
+            "table:table-header-columns"
+          ],
+          "value": "Calc wraps repeating print title rows and columns structurally inside table:table-header-rows and table:table-header-columns containers",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.1.7 table:table-header-rows, §9.1.8 table:table-header-columns"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s10-page-setup-breaks"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calcPageSetupBreaks.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "link table/@table:style-name -> style:table-properties/@style:master-page-name -> style:page-layout for print setup",
+            "walk style:region-left/center/right inside style:header and style:footer for three-column print banners",
+            "map fo:break-before='page' on row N (>= 2) back to OOXML break-after index N - 1"
+          ],
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.1, §16.10-16.11, §17.2"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "odf-spreadsheet-tables-filters": {
       "$schema": "./facts.schema.json",
       "fact_set": "odf-spreadsheet-tables-filters",
@@ -6546,6 +6706,218 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §18.2, §18.3, §18.17"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "sml-page-setup-breaks": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-page-setup-breaks",
+      "facts": [
+        {
+          "id": "sml.pageSetup.orientationOrder",
+          "kind": "value-space",
+          "subject": [
+            "pageSetup/@orientation",
+            "pageSetup/@pageOrder",
+            "pageSetup/@paperSize"
+          ],
+          "value": {
+            "orientations": [
+              "default",
+              "portrait",
+              "landscape"
+            ],
+            "page_orders": [
+              "downThenOver",
+              "overThenDown"
+            ],
+            "page_order_count": 2,
+            "default_page_order": "downThenOver",
+            "paper_letter_code": 1,
+            "paper_a4_code": 9
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.64 pageSetup, §18.18.50, §18.18.52"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s10-page-setup-breaks"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pageSetup.margins",
+          "kind": "unit",
+          "subject": "pageMargins",
+          "value": {
+            "unit": "inches",
+            "required_attrs": [
+              "left",
+              "right",
+              "top",
+              "bottom",
+              "header",
+              "footer"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.62 pageMargins"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s10-page-setup-breaks"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pageSetup.firstPage",
+          "kind": "attributes",
+          "subject": [
+            "pageSetup/@useFirstPageNumber",
+            "pageSetup/@firstPageNumber"
+          ],
+          "value": {
+            "default_useFirstPageNumber": false,
+            "default_firstPageNumber": 1,
+            "rule": "firstPageNumber overrides automatic starting page 1 only when useFirstPageNumber evaluates true"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.64 pageSetup"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.headerFooter.sections",
+          "kind": "behavior",
+          "subject": [
+            "headerFooter",
+            "oddHeader",
+            "oddFooter",
+            "evenHeader",
+            "firstHeader"
+          ],
+          "value": {
+            "section_codes": [
+              "&L",
+              "&C",
+              "&R"
+            ],
+            "default_section": "&C",
+            "field_codes": [
+              "&P",
+              "&N",
+              "&A",
+              "&F",
+              "&D",
+              "&T",
+              "&&"
+            ],
+            "flags": [
+              "differentOddEven",
+              "differentFirst",
+              "scaleWithDoc",
+              "alignWithMargins"
+            ]
+          },
+          "needs": "confirm Microsoft Excel parsing order when &L, &C, or &R section markers repeat within one headerFooter string",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.46 headerFooter"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s10-page-setup-breaks"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pageBreaks.afterIndex",
+          "kind": "attributes",
+          "subject": [
+            "rowBreaks/brk",
+            "colBreaks/brk"
+          ],
+          "value": {
+            "attrs": [
+              "id",
+              "min",
+              "max",
+              "man",
+              "pt"
+            ],
+            "index_meaning": "1-based row or column index immediately preceding the break (break occurs AFTER id)",
+            "span_rule": "0 <= min <= max bounds orthogonal columns or rows along the break line"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.3 brk, §18.3.1.14 colBreaks, §18.3.1.74 rowBreaks"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s10-page-setup-breaks"
+            },
+            {
+              "spec": "corpus",
+              "ref": "alloy-invalid-break-span.xlsx"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.printTitles.repeat",
+          "kind": "behavior",
+          "subject": [
+            "definedName[@name='_xlnm.Print_Titles']",
+            "localSheetId"
+          ],
+          "value": "workbook-defined _xlnm.Print_Titles scoped by 0-based localSheetId specifies repeating row/column bands on each printed worksheet page",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.2.5 definedName"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s10-page-setup-breaks"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pageSetupBreaks.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "interpret rowBreaks/brk/@id and colBreaks/brk/@id as break-after 1-based indices matching ODF break-before id + 1",
+            "split oddHeader/oddFooter text across &L, &C (initial default), and &R while unescaping && to literal &",
+            "honor useFirstPageNumber before reading firstPageNumber and check _xlnm.Print_Titles for repeating headers"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1"
             }
           ],
           "confidence": "inferred"
@@ -12042,6 +12414,48 @@
         }
       ]
     },
+    "spreadsheet-page-setup-breaks": {
+      "mapping": "spreadsheet-page-setup-breaks",
+      "direction": "both",
+      "rows": [
+        {
+          "ooxml": "pageSetup[@orientation, @pageOrder ('downThenOver'|'overThenDown')]",
+          "odf": "style:page-layout-properties[@style:print-orientation, @style:print-page-order ('ttb'|'ltr')]",
+          "rule": "pair portrait/landscape print orientation and ttb<->downThenOver, ltr<->overThenDown pagination order tokens",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "pageSetup/@paperSize (numeric DMPAPER enum)",
+          "odf": "style:page-layout-properties[@fo:page-width, @fo:page-height]",
+          "rule": "resolve standard paper enum codes (Letter=1, A4=9) onto explicit physical page dimensions",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "unmapped custom paperSize codes require fallback lookup tables when converting OOXML to physical ODF lengths"
+        },
+        {
+          "ooxml": "pageMargins[@left, @right, @top, @bottom, @header, @footer] (inches)",
+          "odf": "style:page-layout-properties/@fo:margin-* + header-footer-properties",
+          "rule": "convert decimal inch spreadsheet margins to CSS/FO physical page-layout margins",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "headerFooter/oddHeader (&L/&C/&R encoded strings)",
+          "odf": "style:header/{style:region-left, style:region-center, style:region-right}",
+          "rule": "split &L/&C/&R sections and dynamic field tokens (&A, &P, &N) into explicit ODF XML region children and text field elements",
+          "fidelity": "lossless",
+          "viewer_impact": "text"
+        },
+        {
+          "ooxml": "rowBreaks/brk/@id (break AFTER 1-based row index)",
+          "odf": "style:table-row-properties/@fo:break-before='page' on row id + 1",
+          "rule": "shift manual page break coordinates by +1 when converting break-after indices to break-before row styles",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        }
+      ]
+    },
     "spreadsheet-pivottables": {
       "mapping": "spreadsheet-pivottables",
       "direction": "both",
@@ -14829,6 +15243,108 @@
           },
           "expected": {
             "split": 100
+          }
+        }
+      ]
+    },
+    "spreadsheet-page-setup": {
+      "suite": "spreadsheet-page-setup",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "break-after-2-is-before-3",
+          "input": {
+            "ooxmlBreakAfter": 2
+          },
+          "expected": {
+            "odfBreakBefore": 3
+          }
+        },
+        {
+          "id": "break-before-3-is-after-2",
+          "input": {
+            "odfBreakBefore": 3
+          },
+          "expected": {
+            "ooxmlBreakAfter": 2
+          }
+        },
+        {
+          "id": "break-before-1-invalid-none",
+          "input": {
+            "odfBreakBefore": 1
+          },
+          "expected": {
+            "ooxmlBreakAfter": null
+          }
+        },
+        {
+          "id": "page-order-overThenDown-to-ltr",
+          "input": {
+            "ooxmlPageOrder": "overThenDown"
+          },
+          "expected": {
+            "odfPageOrder": "ltr"
+          }
+        },
+        {
+          "id": "page-order-ttb-to-downThenOver",
+          "input": {
+            "odfPageOrder": "ttb"
+          },
+          "expected": {
+            "ooxmlPageOrder": "downThenOver"
+          }
+        },
+        {
+          "id": "paper-size-9-a4",
+          "input": {
+            "paperSize": 9
+          },
+          "expected": {
+            "name": "a4"
+          }
+        },
+        {
+          "id": "first-page-disabled-none",
+          "input": {
+            "useFirstPageNumber": false,
+            "firstPageNumber": 5
+          },
+          "expected": {
+            "firstPage": null
+          }
+        },
+        {
+          "id": "first-page-enabled-default-1",
+          "input": {
+            "useFirstPageNumber": true,
+            "firstPageNumber": null
+          },
+          "expected": {
+            "firstPage": 1
+          }
+        },
+        {
+          "id": "header-lcr-split",
+          "input": {
+            "headerRaw": "&LConfidential&C&A&RPage &P of &N"
+          },
+          "expected": {
+            "left": "Confidential",
+            "center": "&A",
+            "right": "Page &P of &N"
+          }
+        },
+        {
+          "id": "header-amp-escape-and-default-center",
+          "input": {
+            "headerRaw": "R&&D Summary"
+          },
+          "expected": {
+            "left": "",
+            "center": "R&D Summary",
+            "right": ""
           }
         }
       ]

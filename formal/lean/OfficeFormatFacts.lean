@@ -34,4 +34,5 @@ import OfficeFormatFacts.PivotTables
 import OfficeFormatFacts.FormControls
 import OfficeFormatFacts.SpreadsheetViewsOutlines
 import OfficeFormatFacts.PresentationCommentsShows
+import OfficeFormatFacts.SpreadsheetPageSetup
 import OfficeFormatFacts.FactsGenerated

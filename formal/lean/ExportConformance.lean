@@ -34,6 +34,7 @@ import OfficeFormatFacts.PivotTables
 import OfficeFormatFacts.FormControls
 import OfficeFormatFacts.SpreadsheetViewsOutlines
 import OfficeFormatFacts.PresentationCommentsShows
+import OfficeFormatFacts.SpreadsheetPageSetup
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -71,6 +72,7 @@ open OfficeFormatFacts.PivotTables
 open OfficeFormatFacts.FormControls
 open OfficeFormatFacts.SpreadsheetViewsOutlines
 open OfficeFormatFacts.PresentationCommentsShows
+open OfficeFormatFacts.SpreadsheetPageSetup
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -782,6 +784,29 @@ def presentationCommentsShowsCases : String :=
   "    {\"id\":\"slide-range-clamped\",\"input\":{\"totalSlides\":3,\"start\":2,\"end\":9},\"expected\":{\"slides\":" ++ natListStr rClamp ++ "}},\n" ++
   "    {\"id\":\"slide-range-inverted-empty\",\"input\":{\"totalSlides\":5,\"start\":4,\"end\":2},\"expected\":{\"slides\":" ++ natListStr rInv ++ "}}\n"
 
+def spreadsheetPageSetupCases : String :=
+  let brBef := ooxmlBreakAfterToOdfBefore 2
+  let brAftOk := odfBreakBeforeToOoxmlAfter 3
+  let brAftBad := odfBreakBeforeToOoxmlAfter 1
+  let poOdf := ooxmlPageOrderToOdf "overThenDown"
+  let poOxml := odfPageOrderToOxml "ttb"
+  let pName := paperSizeName 9
+  let fpOff := resolveFirstPageNumber false (some 5)
+  let fpDef := resolveFirstPageNumber true none
+  let hdrLcr := parseSmlHeaderSections "&LConfidential&C&A&RPage &P of &N"
+  let hdrAmp := parseSmlHeaderSections "R&&D Summary"
+  let jsonOptNat := fun (o : Option Nat) => match o with | some n => toString n | none => "null"
+  "    {\"id\":\"break-after-2-is-before-3\",\"input\":{\"ooxmlBreakAfter\":2},\"expected\":{\"odfBreakBefore\":" ++ toString brBef ++ "}},\n" ++
+  "    {\"id\":\"break-before-3-is-after-2\",\"input\":{\"odfBreakBefore\":3},\"expected\":{\"ooxmlBreakAfter\":" ++ jsonOptNat brAftOk ++ "}},\n" ++
+  "    {\"id\":\"break-before-1-invalid-none\",\"input\":{\"odfBreakBefore\":1},\"expected\":{\"ooxmlBreakAfter\":" ++ jsonOptNat brAftBad ++ "}},\n" ++
+  "    {\"id\":\"page-order-overThenDown-to-ltr\",\"input\":{\"ooxmlPageOrder\":\"overThenDown\"},\"expected\":{\"odfPageOrder\":" ++ jsonOptStr poOdf ++ "}},\n" ++
+  "    {\"id\":\"page-order-ttb-to-downThenOver\",\"input\":{\"odfPageOrder\":\"ttb\"},\"expected\":{\"ooxmlPageOrder\":" ++ jsonOptStr poOxml ++ "}},\n" ++
+  "    {\"id\":\"paper-size-9-a4\",\"input\":{\"paperSize\":9},\"expected\":{\"name\":" ++ jsonOptStr pName ++ "}},\n" ++
+  "    {\"id\":\"first-page-disabled-none\",\"input\":{\"useFirstPageNumber\":false,\"firstPageNumber\":5},\"expected\":{\"firstPage\":" ++ jsonOptNat fpOff ++ "}},\n" ++
+  "    {\"id\":\"first-page-enabled-default-1\",\"input\":{\"useFirstPageNumber\":true,\"firstPageNumber\":null},\"expected\":{\"firstPage\":" ++ jsonOptNat fpDef ++ "}},\n" ++
+  "    {\"id\":\"header-lcr-split\",\"input\":{\"headerRaw\":\"&LConfidential&C&A&RPage &P of &N\"},\"expected\":{\"left\":" ++ jsonStr hdrLcr.1 ++ ",\"center\":" ++ jsonStr hdrLcr.2.1 ++ ",\"right\":" ++ jsonStr hdrLcr.2.2 ++ "}},\n" ++
+  "    {\"id\":\"header-amp-escape-and-default-center\",\"input\":{\"headerRaw\":\"R&&D Summary\"},\"expected\":{\"left\":" ++ jsonStr hdrAmp.1 ++ ",\"center\":" ++ jsonStr hdrAmp.2.1 ++ ",\"right\":" ++ jsonStr hdrAmp.2.2 ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -820,4 +845,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "form-controls.json") (header "form-controls" ++ formControlsCases ++ footer)
   IO.FS.writeFile (root / "spreadsheet-views-outlines.json") (header "spreadsheet-views-outlines" ++ spreadsheetViewsOutlinesCases ++ footer)
   IO.FS.writeFile (root / "presentation-comments-shows.json") (header "presentation-comments-shows" ++ presentationCommentsShowsCases ++ footer)
+  IO.FS.writeFile (root / "spreadsheet-page-setup.json") (header "spreadsheet-page-setup" ++ spreadsheetPageSetupCases ++ footer)
   IO.println "wrote conformance/*.json"

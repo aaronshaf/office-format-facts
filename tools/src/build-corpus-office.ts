@@ -1444,6 +1444,138 @@ function buildS09(): void {
   );
 }
 
+function buildS10(): void {
+  const ct = `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+  const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>
+  <definedNames>
+    <definedName name="_xlnm.Print_Titles" localSheetId="0">Sheet1!$1:$1</definedName>
+  </definedNames>
+</workbook>`;
+  const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>
+    <row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row>
+    <row r="2"><c r="A2" t="s"><v>2</v></c><c r="B2"><v>10</v></c></row>
+    <row r="3"><c r="A3" t="s"><v>3</v></c><c r="B3"><v>20</v></c></row>
+    <row r="4"><c r="A4" t="s"><v>4</v></c><c r="B4"><v>30</v></c></row>
+  </sheetData>
+  <pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+  <pageSetup paperSize="9" orientation="landscape" pageOrder="overThenDown" useFirstPageNumber="0"/>
+  <headerFooter>
+    <oddHeader>&amp;LConfidential&amp;C&amp;A&amp;RPage &amp;P of &amp;N</oddHeader>
+  </headerFooter>
+  <rowBreaks count="1" manualBreakCount="1">
+    <brk id="2" max="16383" man="1"/>
+  </rowBreaks>
+</worksheet>`;
+  writeDeterministicPkg(
+    join(XLSX_DIR, "s10-page-setup-breaks.xlsx"),
+    {
+      "[Content_Types].xml": ct,
+      "_rels/.rels": rootRels,
+      "xl/_rels/workbook.xml.rels": wbRels,
+      "xl/workbook.xml": wb,
+      "xl/sharedStrings.xml": sharedStrings(["Item", "Qty", "Alpha", "Beta", "Gamma"]),
+      "xl/styles.xml": xlsxStylesDefault(),
+      "xl/worksheets/sheet1.xml": sheet1,
+    },
+    FIXED_DT
+  );
+
+  const odsContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="ta1" style:family="table" style:master-page-name="Mp1">
+      <style:table-properties table:display="true" style:writing-mode="lr-tb"/>
+    </style:style>
+    <style:style style:name="roBrk" style:family="table-row">
+      <style:table-row-properties fo:break-before="page"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:spreadsheet>
+    <table:table table:name="Sheet1" table:style-name="ta1">
+      <table:table-header-rows>
+        <table:table-row>
+          <table:table-cell office:value-type="string"><text:p>Item</text:p></table:table-cell>
+          <table:table-cell office:value-type="string"><text:p>Qty</text:p></table:table-cell>
+        </table:table-row>
+      </table:table-header-rows>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Alpha</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="10"><text:p>10</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row table:style-name="roBrk">
+        <table:table-cell office:value-type="string"><text:p>Beta</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="20"><text:p>20</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Gamma</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="30"><text:p>30</text:p></table:table-cell>
+      </table:table-row>
+    </table:table>
+  </office:spreadsheet></office:body>
+</office:document-content>`;
+  const odsStyles = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:page-layout style:name="Mpm1">
+      <style:page-layout-properties fo:page-width="29.7cm" fo:page-height="21cm"
+        style:print-orientation="landscape" style:print-page-order="ltr"
+        fo:margin-left="1.778cm" fo:margin-right="1.778cm" fo:margin-top="1.905cm" fo:margin-bottom="1.905cm"/>
+      <style:header-style><style:header-footer-properties fo:min-height="0.762cm"/></style:header-style>
+    </style:page-layout>
+  </office:automatic-styles>
+  <office:master-styles>
+    <style:master-page style:name="Mp1" style:page-layout-name="Mpm1">
+      <style:header>
+        <style:region-left><text:p>Confidential</text:p></style:region-left>
+        <style:region-center><text:p><text:sheet-name>Sheet1</text:sheet-name></text:p></style:region-center>
+        <style:region-right><text:p>Page <text:page-number>1</text:page-number> of <text:page-count>1</text:page-count></text:p></style:region-right>
+      </style:header>
+    </style:master-page>
+  </office:master-styles>
+</office:document-styles>`;
+  writeOdfPkg(
+    ODS_DIR,
+    "s10-page-setup-breaks.ods",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    {
+      "content.xml": { payload: odsContent, mime: "text/xml" },
+      "styles.xml": { payload: odsStyles, mime: "text/xml" },
+    },
+    FIXED_DT
+  );
+}
+
 function buildP03(): void {
   const parts = pptxCommonParts(false);
   parts["ppt/slides/_rels/slide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
@@ -1982,6 +2114,7 @@ buildS06();
 buildS07();
 buildS08();
 buildS09();
+buildS10();
 buildP01();
 buildP02();
 buildP03();
@@ -1989,4 +2122,4 @@ buildP04();
 buildP05();
 buildP06();
 buildP07();
-console.log("wrote s01..s09 XLSX+ODS and p01..p07 PPTX+ODP fixtures");
+console.log("wrote s01..s10 XLSX+ODS and p01..p07 PPTX+ODP fixtures");

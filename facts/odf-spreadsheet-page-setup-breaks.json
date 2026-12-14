@@ -1,0 +1,95 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-spreadsheet-page-setup-breaks",
+  "facts": [
+    {
+      "id": "odf.calc.pageLayout",
+      "kind": "attributes",
+      "subject": [
+        "style:page-layout-properties/@style:print-orientation",
+        "style:page-layout-properties/@style:print-page-order",
+        "fo:page-width",
+        "fo:page-height"
+      ],
+      "value": {
+        "orientations": ["portrait", "landscape"],
+        "page_orders": ["ttb", "ltr"],
+        "default_page_order": "ttb",
+        "dimensions": "explicit physical page width and height replace OOXML integer paperSize enums"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.2 style:page-layout-properties, §20.335, §20.336" },
+        { "spec": "corpus", "ref": "s10-page-setup-breaks" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.pageMargins",
+      "kind": "attributes",
+      "subject": [
+        "style:page-layout-properties/@fo:margin-left",
+        "style:page-layout-properties/@fo:margin-right",
+        "style:page-layout-properties/@fo:margin-top",
+        "style:page-layout-properties/@fo:margin-bottom"
+      ],
+      "value": "Calc page margins and header/footer minimum heights live on style:page-layout-properties and style:header-footer-properties in physical CSS/FO units",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.2, §17.5, §20.205-20.208" },
+        { "spec": "corpus", "ref": "s10-page-setup-breaks" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.headerFooterRegions",
+      "kind": "content-model",
+      "subject": ["style:master-page/style:header", "style:region-left", "style:region-center", "style:region-right"],
+      "value": {
+        "regions": ["style:region-left", "style:region-center", "style:region-right"],
+        "fields": ["text:sheet-name", "text:page-number", "text:page-count", "text:date", "text:time"],
+        "variants": ["style:header-left", "style:footer-left"]
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.10 style:header, §16.11 style:footer, §7.3.10 text:sheet-name" },
+        { "spec": "corpus", "ref": "s10-page-setup-breaks" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.manualBreaks",
+      "kind": "attributes",
+      "subject": ["style:table-row-properties/@fo:break-before", "style:table-column-properties/@fo:break-before"],
+      "value": {
+        "token": "page",
+        "offset_rule": "fo:break-before='page' sits on the first row or column AFTER the break, equating row N to OOXML brk/@id = N - 1"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.16, §17.17, §20.184 fo:break-before" },
+        { "spec": "corpus", "ref": "s10-page-setup-breaks" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.repeatHeaderRows",
+      "kind": "content-model",
+      "subject": ["table:table-header-rows", "table:table-header-columns"],
+      "value": "Calc wraps repeating print title rows and columns structurally inside table:table-header-rows and table:table-header-columns containers",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.7 table:table-header-rows, §9.1.8 table:table-header-columns" },
+        { "spec": "corpus", "ref": "s10-page-setup-breaks" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calcPageSetupBreaks.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "link table/@table:style-name -> style:table-properties/@style:master-page-name -> style:page-layout for print setup",
+        "walk style:region-left/center/right inside style:header and style:footer for three-column print banners",
+        "map fo:break-before='page' on row N (>= 2) back to OOXML break-after index N - 1"
+      ],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1, §16.10-16.11, §17.2" }],
+      "confidence": "inferred"
+    }
+  ]
+}

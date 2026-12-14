@@ -1,0 +1,106 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-page-setup-breaks",
+  "facts": [
+    {
+      "id": "sml.pageSetup.orientationOrder",
+      "kind": "value-space",
+      "subject": ["pageSetup/@orientation", "pageSetup/@pageOrder", "pageSetup/@paperSize"],
+      "value": {
+        "orientations": ["default", "portrait", "landscape"],
+        "page_orders": ["downThenOver", "overThenDown"],
+        "page_order_count": 2,
+        "default_page_order": "downThenOver",
+        "paper_letter_code": 1,
+        "paper_a4_code": 9
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.64 pageSetup, §18.18.50, §18.18.52" },
+        { "spec": "corpus", "ref": "s10-page-setup-breaks" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pageSetup.margins",
+      "kind": "unit",
+      "subject": "pageMargins",
+      "value": {
+        "unit": "inches",
+        "required_attrs": ["left", "right", "top", "bottom", "header", "footer"]
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.62 pageMargins" },
+        { "spec": "corpus", "ref": "s10-page-setup-breaks" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pageSetup.firstPage",
+      "kind": "attributes",
+      "subject": ["pageSetup/@useFirstPageNumber", "pageSetup/@firstPageNumber"],
+      "value": {
+        "default_useFirstPageNumber": false,
+        "default_firstPageNumber": 1,
+        "rule": "firstPageNumber overrides automatic starting page 1 only when useFirstPageNumber evaluates true"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.64 pageSetup" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.headerFooter.sections",
+      "kind": "behavior",
+      "subject": ["headerFooter", "oddHeader", "oddFooter", "evenHeader", "firstHeader"],
+      "value": {
+        "section_codes": ["&L", "&C", "&R"],
+        "default_section": "&C",
+        "field_codes": ["&P", "&N", "&A", "&F", "&D", "&T", "&&"],
+        "flags": ["differentOddEven", "differentFirst", "scaleWithDoc", "alignWithMargins"]
+      },
+      "needs": "confirm Microsoft Excel parsing order when &L, &C, or &R section markers repeat within one headerFooter string",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.46 headerFooter" },
+        { "spec": "corpus", "ref": "s10-page-setup-breaks" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pageBreaks.afterIndex",
+      "kind": "attributes",
+      "subject": ["rowBreaks/brk", "colBreaks/brk"],
+      "value": {
+        "attrs": ["id", "min", "max", "man", "pt"],
+        "index_meaning": "1-based row or column index immediately preceding the break (break occurs AFTER id)",
+        "span_rule": "0 <= min <= max bounds orthogonal columns or rows along the break line"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.3 brk, §18.3.1.14 colBreaks, §18.3.1.74 rowBreaks" },
+        { "spec": "corpus", "ref": "s10-page-setup-breaks" },
+        { "spec": "corpus", "ref": "alloy-invalid-break-span.xlsx" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.printTitles.repeat",
+      "kind": "behavior",
+      "subject": ["definedName[@name='_xlnm.Print_Titles']", "localSheetId"],
+      "value": "workbook-defined _xlnm.Print_Titles scoped by 0-based localSheetId specifies repeating row/column bands on each printed worksheet page",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.5 definedName" },
+        { "spec": "corpus", "ref": "s10-page-setup-breaks" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pageSetupBreaks.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "interpret rowBreaks/brk/@id and colBreaks/brk/@id as break-after 1-based indices matching ODF break-before id + 1",
+        "split oddHeader/oddFooter text across &L, &C (initial default), and &R while unescaping && to literal &",
+        "honor useFirstPageNumber before reading firstPageNumber and check _xlnm.Print_Titles for repeating headers"
+      ],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1" }],
+      "confidence": "inferred"
+    }
+  ]
+}

@@ -53,6 +53,7 @@ pub const SUITE_FILES: &[&str] = &[
     "form-controls.json",
     "spreadsheet-views-outlines.json",
     "presentation-comments-shows.json",
+    "spreadsheet-page-setup.json",
 ];
 
 pub trait ViewerOracle {
@@ -1572,6 +1573,104 @@ fn eval_presentation_comments_shows(input: &Value) -> Value {
     panic!("presentation-comments-shows input {:?}", input);
 }
 
+fn parse_sml_header_sections(raw: &str) -> (String, String, String) {
+    let chars: Vec<char> = raw.chars().collect();
+    let mut left = String::new();
+    let mut center = String::new();
+    let mut right = String::new();
+    let mut sec: u8 = 1;
+    let mut i = 0;
+    while i < chars.len() {
+        if chars[i] == '&' && i + 1 < chars.len() {
+            match chars[i + 1] {
+                'L' => {
+                    sec = 0;
+                    i += 2;
+                    continue;
+                }
+                'C' => {
+                    sec = 1;
+                    i += 2;
+                    continue;
+                }
+                'R' => {
+                    sec = 2;
+                    i += 2;
+                    continue;
+                }
+                '&' => {
+                    match sec {
+                        0 => left.push('&'),
+                        2 => right.push('&'),
+                        _ => center.push('&'),
+                    }
+                    i += 2;
+                    continue;
+                }
+                _ => {}
+            }
+        }
+        match sec {
+            0 => left.push(chars[i]),
+            2 => right.push(chars[i]),
+            _ => center.push(chars[i]),
+        }
+        i += 1;
+    }
+    (left, center, right)
+}
+
+fn eval_spreadsheet_page_setup(input: &Value) -> Value {
+    let obj = input.as_object().expect("spreadsheet-page-setup expects object");
+    if let Some(n) = obj.get("ooxmlBreakAfter").and_then(|v| v.as_u64()) {
+        return json!({ "odfBreakBefore": n + 1 });
+    }
+    if let Some(n) = obj.get("odfBreakBefore").and_then(|v| v.as_u64()) {
+        let out = if n >= 2 { Some(n - 1) } else { None };
+        return json!({ "ooxmlBreakAfter": out });
+    }
+    if let Some(ord) = obj.get("ooxmlPageOrder").and_then(|v| v.as_str()) {
+        let mapped = match ord {
+            "downThenOver" => Some("ttb"),
+            "overThenDown" => Some("ltr"),
+            _ => None,
+        };
+        return json!({ "odfPageOrder": mapped });
+    }
+    if let Some(ord) = obj.get("odfPageOrder").and_then(|v| v.as_str()) {
+        let mapped = match ord {
+            "ttb" => Some("downThenOver"),
+            "ltr" => Some("overThenDown"),
+            _ => None,
+        };
+        return json!({ "ooxmlPageOrder": mapped });
+    }
+    if let Some(code) = obj.get("paperSize").and_then(|v| v.as_u64()) {
+        let name = match code {
+            1 => Some("letter"),
+            5 => Some("legal"),
+            8 => Some("a3"),
+            9 => Some("a4"),
+            11 => Some("a5"),
+            _ => None,
+        };
+        return json!({ "name": name });
+    }
+    if let Some(use_first) = obj.get("useFirstPageNumber").and_then(|v| v.as_bool()) {
+        let fp = if use_first {
+            Some(obj.get("firstPageNumber").and_then(|v| v.as_u64()).unwrap_or(1))
+        } else {
+            None
+        };
+        return json!({ "firstPage": fp });
+    }
+    if let Some(raw) = obj.get("headerRaw").and_then(|v| v.as_str()) {
+        let (l, c, r) = parse_sml_header_sections(raw);
+        return json!({ "left": l, "center": c, "right": r });
+    }
+    panic!("spreadsheet-page-setup input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -1609,6 +1708,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "form-controls" => eval_form_controls(input),
         "spreadsheet-views-outlines" => eval_spreadsheet_views_outlines(input),
         "presentation-comments-shows" => eval_presentation_comments_shows(input),
+        "spreadsheet-page-setup" => eval_spreadsheet_page_setup(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1954,6 +2054,10 @@ mod tests {
                 &json!({ "authors": [{ "id": 10, "name": "Ada" }], "authorId": 10 })
             ),
             &json!({ "author": "Ada" })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("spreadsheet-page-setup", &json!({ "headerRaw": "CenterOnly" })),
+            &json!({ "left": "", "center": "CenterOnly", "right": "" })
         ));
     }
 
@@ -2373,6 +2477,40 @@ mod tests {
                 let n = s.as_u64().unwrap();
                 assert!((1..=total_slides).contains(&n));
             }
+
+            let br_row = 1 + (r % 200);
+            let odf_br = reference_evaluate(
+                "spreadsheet-page-setup",
+                &json!({ "ooxmlBreakAfter": br_row })
+            )["odfBreakBefore"]
+                .as_u64()
+                .unwrap();
+            assert_eq!(odf_br, br_row + 1);
+            assert_eq!(
+                reference_evaluate("spreadsheet-page-setup", &json!({ "odfBreakBefore": odf_br }))["ooxmlBreakAfter"],
+                br_row
+            );
+            let po = if (r & 1) == 0 { "downThenOver" } else { "overThenDown" };
+            let odf_po = reference_evaluate("spreadsheet-page-setup", &json!({ "ooxmlPageOrder": po }))["odfPageOrder"]
+                .as_str()
+                .unwrap()
+                .to_string();
+            assert_eq!(
+                reference_evaluate("spreadsheet-page-setup", &json!({ "odfPageOrder": odf_po }))["ooxmlPageOrder"],
+                po
+            );
+            assert!(
+                reference_evaluate(
+                    "spreadsheet-page-setup",
+                    &json!({ "useFirstPageNumber": false, "firstPageNumber": 1 + (r % 99) })
+                )["firstPage"]
+                .is_null()
+            );
+            let sec_txt = format!("&LL{r}&CC{r}&RR{r}");
+            assert_eq!(
+                reference_evaluate("spreadsheet-page-setup", &json!({ "headerRaw": sec_txt })),
+                json!({ "left": format!("L{r}"), "center": format!("C{r}"), "right": format!("R{r}") })
+            );
         }
     }
 }

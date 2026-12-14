@@ -81,6 +81,10 @@ function main(): void {
       } else if (f.id === "pml.showPr.modes") {
         unitNums.show_mode_count = Number(f.value.mode_count);
         unitNums.default_kiosk_restart_ms = Number(f.value.kiosk_restart_default_ms);
+      } else if (f.id === "sml.pageSetup.orientationOrder") {
+        unitNums.paper_letter_code = Number(f.value.paper_letter_code);
+        unitNums.paper_a4_code = Number(f.value.paper_a4_code);
+        unitNums.page_order_count = Number(f.value.page_order_count);
       }
     }
   }
@@ -107,6 +111,7 @@ import OfficeFormatFacts.PivotTables
 import OfficeFormatFacts.FormControls
 import OfficeFormatFacts.SpreadsheetViewsOutlines
 import OfficeFormatFacts.PresentationCommentsShows
+import OfficeFormatFacts.SpreadsheetPageSetup
 
 namespace OfficeFormatFacts.FactsGenerated
 
@@ -126,6 +131,7 @@ open OfficeFormatFacts.PivotTables
 open OfficeFormatFacts.FormControls
 open OfficeFormatFacts.SpreadsheetViewsOutlines
 open OfficeFormatFacts.PresentationCommentsShows
+open OfficeFormatFacts.SpreadsheetPageSetup
 
 def factIds : List String := ${fmtList(factIds)}
 
@@ -177,6 +183,9 @@ theorem fact_max_sheet_zoom : MAX_SHEET_ZOOM = ${unitNums.max_sheet_zoom} := by 
 theorem fact_default_row_height_pt : DEFAULT_ROW_HEIGHT_PT = ${unitNums.default_row_height_pt} := by decide
 theorem fact_show_mode_count : SHOW_MODE_COUNT = ${unitNums.show_mode_count} := by decide
 theorem fact_default_kiosk_restart_ms : DEFAULT_KIOSK_RESTART_MS = ${unitNums.default_kiosk_restart_ms} := by decide
+theorem fact_paper_letter_code : PAPER_LETTER_CODE = ${unitNums.paper_letter_code} := by decide
+theorem fact_paper_a4_code : PAPER_A4_CODE = ${unitNums.paper_a4_code} := by decide
+theorem fact_page_order_count : PAGE_ORDER_COUNT = ${unitNums.page_order_count} := by decide
 
 end OfficeFormatFacts.FactsGenerated
 `;
