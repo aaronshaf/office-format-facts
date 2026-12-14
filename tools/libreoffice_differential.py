@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Compare reference DOCX text extraction with LibreOffice headless export."""
+"""Differential verification of corpus DOCX and ODT fixtures via LibreOffice FODT export."""
 from __future__ import annotations
 
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -11,17 +10,17 @@ import tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
-from reference_text import extract_docx_text  # noqa: E402
+from reference_text import (  # noqa: E402
+    FodtDoc,
+    FodtSpanRun,
+    extract_docx_paragraphs,
+    extract_odt_paragraphs,
+    normalize_ws,
+    parse_fodt,
+)
 
 
-def normalize(text: str) -> str:
-    text = text.replace("\ufeff", "")
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-    text = re.sub(r"\s+", "", text)
-    return text.strip()
-
-
-def lo_text(path: str, soffice: str) -> str:
+def convert_to_fodt(path: str, soffice: str) -> FodtDoc:
     tmp = tempfile.mkdtemp(prefix="off-fmt-lo-")
     try:
         subprocess.run(
@@ -29,7 +28,7 @@ def lo_text(path: str, soffice: str) -> str:
                 soffice,
                 "--headless",
                 "--convert-to",
-                "txt:Text",
+                "fodt",
                 "--outdir",
                 tmp,
                 path,
@@ -39,11 +38,147 @@ def lo_text(path: str, soffice: str) -> str:
             stderr=subprocess.DEVNULL,
             timeout=120,
         )
-        base = os.path.splitext(os.path.basename(path))[0] + ".txt"
-        txt_path = os.path.join(tmp, base)
-        return open(txt_path, encoding="utf-8", errors="replace").read()
+        base = os.path.splitext(os.path.basename(path))[0] + ".fodt"
+        fodt_path = os.path.join(tmp, base)
+        if not os.path.isfile(fodt_path) or os.path.getsize(fodt_path) == 0:
+            raise RuntimeError(f"missing or empty FODT output for {path}")
+        return parse_fodt(fodt_path)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _find_run(runs: list[FodtSpanRun], needle: str) -> FodtSpanRun:
+    for r in runs:
+        if normalize_ws(r.text) == needle:
+            return r
+    raise AssertionError(f"expected run {needle!r} not found in {[r.text for r in runs]}")
+
+
+def verify_fixture(name: str, kind: str, ref_paras: list[str], doc: FodtDoc) -> None:
+    stem = os.path.splitext(name)[0]
+    if ref_paras != doc.paragraphs:
+        raise AssertionError(
+            f"{stem} ({kind}): paragraph text mismatch\n  ref: {ref_paras!r}\n  lo:  {doc.paragraphs!r}"
+        )
+
+    if stem == "t01-two-plain-runs":
+        assert doc.paragraphs == ["Hello, viewer."], doc.paragraphs
+
+    elif stem == "t02-bold-italic":
+        assert doc.paragraphs == ["plain bold italic both"], doc.paragraphs
+        runs = doc.styled_runs[0]
+        r_plain = _find_run(runs, "plain")
+        r_bold = _find_run(runs, "bold")
+        r_italic = _find_run(runs, "italic")
+        r_both = _find_run(runs, "both")
+        assert (r_plain.font_weight, r_plain.font_style) == ("normal", "normal"), r_plain
+        assert (r_bold.font_weight, r_bold.font_style) == ("bold", "normal"), r_bold
+        assert (r_italic.font_weight, r_italic.font_style) == ("normal", "italic"), r_italic
+        assert (r_both.font_weight, r_both.font_style) == ("bold", "italic"), r_both
+
+    elif stem == "t03-onoff-values":
+        expected = [
+            ("b-no-val", "bold"),
+            ("b-val-1", "bold"),
+            ("b-val-true", "bold"),
+            ("b-val-on", "bold"),
+            ("b-val-0", "normal"),
+            ("b-val-false", "normal"),
+            ("b-val-off", "normal"),
+        ]
+        assert len(doc.styled_runs) == len(expected), doc.styled_runs
+        for runs, (txt, weight) in zip(doc.styled_runs, expected):
+            r = _find_run(runs, txt)
+            assert r.font_weight == weight, f"{txt}: expected {weight}, got {r.font_weight}"
+
+    elif stem == "t04-sizes":
+        expected = [
+            ("default-size", "11pt", None),
+            ("sz-24", "12pt", None),
+            ("sz-28", "14pt", None),
+            ("sz-21-odd", "10.5pt", None),
+            ("sz-28-szCs-40", "14pt", "20pt"),
+        ]
+        assert len(doc.styled_runs) == len(expected), doc.styled_runs
+        for runs, (txt, sz, sz_cs) in zip(doc.styled_runs, expected):
+            r = _find_run(runs, txt)
+            assert r.font_size == sz, f"{txt}: expected {sz}, got {r.font_size}"
+            if sz_cs is not None:
+                assert r.font_size_complex == sz_cs, f"{txt}: expected complex {sz_cs}, got {r.font_size_complex}"
+
+    elif stem == "t05-toggle-styles":
+        assert doc.paragraphs == ["para-style-only para+char-style direct-b-0", "char-style-only"], doc.paragraphs
+        p0 = doc.styled_runs[0]
+        p1 = doc.styled_runs[1]
+        assert _find_run(p0, "para-style-only").font_weight == "bold"
+        assert _find_run(p0, "para+char-style").font_weight == "normal"
+        assert _find_run(p0, "direct-b-0").font_weight == "normal"
+        assert _find_run(p1, "char-style-only").font_weight == "bold"
+
+    elif stem == "t06-simple-table":
+        assert doc.paragraphs == ["A1", "B1", "A2", "B2"], doc.paragraphs
+        assert len(doc.tables) == 1
+        tbl = doc.tables[0]
+        assert tbl.num_cols == 2 and len(tbl.rows) == 2
+        assert [[c.text for c in row] for row in tbl.rows] == [["A1", "B1"], ["A2", "B2"]]
+        assert sum(1 for row in tbl.rows for c in row if c.covered) == 0
+
+    elif stem == "t07-merge-span":
+        assert doc.paragraphs == ["merged", "top-right", "bottom-right"], doc.paragraphs
+        assert len(doc.tables) == 1
+        tbl = doc.tables[0]
+        assert tbl.num_cols == 2 and len(tbl.rows) == 2
+        assert tbl.rows[0][0].rows_spanned == 2 and tbl.rows[0][0].text == "merged"
+        assert tbl.rows[0][1].text == "top-right"
+        assert tbl.rows[1][0].covered is True
+        assert tbl.rows[1][1].text == "bottom-right"
+
+    elif stem == "t08-fldSimple":
+        assert doc.paragraphs == ["1"], doc.paragraphs
+        assert "PAGE" not in " ".join(doc.paragraphs)
+
+    elif stem == "t09-numbered-list":
+        assert doc.paragraphs == ["First", "Second"], doc.paragraphs
+        assert [(it.level, it.text) for it in doc.list_items] == [
+            (1, "First"),
+            (1, "Second"),
+        ], doc.list_items
+
+    elif stem == "t10-complex-nested-field":
+        if kind == "docx":
+            assert doc.paragraphs == ["Result: First"], doc.paragraphs
+            joined = " ".join(doc.paragraphs)
+            for forbidden in ("IF", "PAGE", "Other"):
+                assert forbidden not in joined, f"instruction token {forbidden!r} leaked into {joined!r}"
+        else:
+            assert doc.paragraphs == ["Result: First (1)"], doc.paragraphs
+
+    elif stem == "t11-vmerge-omitted-val":
+        assert doc.paragraphs == ["top-span", "r0c2", "r1c2", "r2c0", "r2c1", "r2c2"], doc.paragraphs
+        assert len(doc.tables) == 1
+        tbl = doc.tables[0]
+        assert tbl.num_cols == 3 and len(tbl.rows) == 3
+        assert all(len(row) == 3 for row in tbl.rows), tbl.rows
+        anchor = tbl.rows[0][0]
+        assert anchor.text == "top-span" and anchor.rows_spanned == 2 and anchor.cols_spanned == 2, anchor
+        assert tbl.rows[0][1].covered is True and tbl.rows[0][2].text == "r0c2"
+        assert tbl.rows[1][0].covered is True and tbl.rows[1][1].covered is True and tbl.rows[1][2].text == "r1c2"
+        assert [c.text for c in tbl.rows[2]] == ["r2c0", "r2c1", "r2c2"]
+
+    elif stem == "t12-numbering-override":
+        assert doc.paragraphs == ["Item five", "Sub a", "Item six"], doc.paragraphs
+        assert [(it.level, it.text) for it in doc.list_items] == [
+            (1, "Item five"),
+            (2, "Sub a"),
+            (1, "Item six"),
+        ], doc.list_items
+        first_item = doc.list_items[0]
+        lvl1_style = doc.list_styles.get(first_item.style_name, {}).get(1, {})
+        has_start_5 = (first_item.start_value == 5) or (lvl1_style.get("start-value") == "5")
+        assert has_start_5, f"expected start-value=5 on item or list-style ({first_item}, {lvl1_style})"
+
+    else:
+        raise AssertionError(f"unexpected fixture {name}")
 
 
 def main() -> int:
@@ -51,28 +186,33 @@ def main() -> int:
     if not soffice:
         print("SKIP libreoffice differential (soffice not found)")
         return 0
-    corpus_dir = os.path.join(ROOT, "corpus", "docx")
+
+    targets: list[tuple[str, str, str]] = []
+    docx_dir = os.path.join(ROOT, "corpus", "docx")
+    for name in sorted(os.listdir(docx_dir)):
+        if name.endswith(".docx") and not name.startswith("alloy-"):
+            targets.append((name, "docx", os.path.join(docx_dir, name)))
+
+    odt_dir = os.path.join(ROOT, "corpus", "odt")
+    for name in sorted(os.listdir(odt_dir)):
+        if name.endswith(".odt"):
+            targets.append((name, "odt", os.path.join(odt_dir, name)))
+
     failures = 0
-    for name in sorted(os.listdir(corpus_dir)):
-        if not name.endswith(".docx"):
-            continue
-        if name.startswith("alloy-"):
-            continue
-        if name == "t09-numbered-list.docx":
-            # LibreOffice export includes computed list markers; reference text is body only.
-            continue
-        path = os.path.join(corpus_dir, name)
-        ref = normalize(extract_docx_text(path))
-        lo = normalize(lo_text(path, soffice))
-        if ref != lo:
-            print(f"FAIL {name}\n  ref: {ref!r}\n  lo:  {lo!r}")
+    for name, kind, path in targets:
+        try:
+            ref_paras = extract_docx_paragraphs(path) if kind == "docx" else extract_odt_paragraphs(path)
+            doc = convert_to_fodt(path, soffice)
+            verify_fixture(name, kind, ref_paras, doc)
+            print(f"OK   {kind}/{name}")
+        except Exception as exc:
+            print(f"FAIL {kind}/{name}: {exc}", file=sys.stderr)
             failures += 1
-        else:
-            print(f"OK   {name}")
+
     if failures:
-        print(f"{failures} LibreOffice differential failures", file=sys.stderr)
+        print(f"{failures} LibreOffice differential failure(s)", file=sys.stderr)
         return 1
-    print("LibreOffice differential passed for hand-authored corpus")
+    print(f"LibreOffice differential passed for {len(targets)} corpus fixtures")
     return 0
 
 

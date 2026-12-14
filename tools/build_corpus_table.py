@@ -6,6 +6,7 @@ import os
 import zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+FIXED_DT = (1980, 1, 1, 0, 0, 0)
 
 DOCX_BODY = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
@@ -28,7 +29,8 @@ DOCX_BODY = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 ODT_CONTENT = """<?xml version="1.0" encoding="UTF-8"?>
 <office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
   xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
-  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0">
+  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+  office:version="1.3">
   <office:body><office:text>
     <table:table>
       <table:table-column table:number-columns-repeated="2"/>
@@ -44,6 +46,12 @@ ODT_CONTENT = """<?xml version="1.0" encoding="UTF-8"?>
   </office:text></office:body>
 </office:document-content>"""
 
+ODT_MANIFEST = """<?xml version="1.0" encoding="UTF-8"?>
+<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3">
+  <manifest:file-entry manifest:full-path="/" manifest:version="1.3" manifest:media-type="application/vnd.oasis.opendocument.text"/>
+  <manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>
+</manifest:manifest>"""
+
 CT = """<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
@@ -52,25 +60,32 @@ CT = """<?xml version="1.0" encoding="UTF-8"?>
 </Types>"""
 
 
+def zip_put(zf: zipfile.ZipFile, name: str, data: str | bytes, compress_type: int = zipfile.ZIP_DEFLATED) -> None:
+    zi = zipfile.ZipInfo(name, date_time=FIXED_DT)
+    zi.compress_type = compress_type
+    zi.external_attr = 0o644 << 16
+    zf.writestr(zi, data.encode("utf-8") if isinstance(data, str) else data)
+
+
 def write_docx(path: str) -> None:
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("[Content_Types].xml", CT)
-        zf.writestr(
+        zip_put(zf, "[Content_Types].xml", CT)
+        zip_put(
+            zf,
             "_rels/.rels",
             '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
             '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
             "</Relationships>",
         )
-        zf.writestr("word/document.xml", DOCX_BODY)
+        zip_put(zf, "word/document.xml", DOCX_BODY)
 
 
 def write_odt(path: str) -> None:
     mimetype = b"application/vnd.oasis.opendocument.text"
     with zipfile.ZipFile(path, "w") as zf:
-        zi = zipfile.ZipInfo("mimetype")
-        zi.compress_type = zipfile.ZIP_STORED
-        zf.writestr(zi, mimetype)
-        zf.writestr("content.xml", ODT_CONTENT)
+        zip_put(zf, "mimetype", mimetype, compress_type=zipfile.ZIP_STORED)
+        zip_put(zf, "content.xml", ODT_CONTENT)
+        zip_put(zf, "META-INF/manifest.xml", ODT_MANIFEST)
 
 
 def main() -> None:
