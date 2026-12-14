@@ -103,6 +103,7 @@ Proved in `formal/lean/`:
 - Equal column widths, BiDi section direction, and SDT wrappers (`ColumnsBidiSdt.lean`)
 - Bijective A1 cell coordinates and 1900/1904 spreadsheet epoch conversions (`Spreadsheets.lean`)
 - Built-in vs custom number formats, 4-section format selectors, shared formula A1 coordinate round-trips, defined name scope visibility, and freeze split bounds (`SpreadsheetFormats.lean`)
+- Spreadsheet structured table row slicing, filtered/collapsed row visibility, `stopIfTrue` CF rule chains, and clamped print scale (`SpreadsheetTablesFilters.lean`)
 - DrawingML hundredth-point conversions and slide/layout/master inheritance (`Presentations.lean`)
 - DrawingML modular angle wrapping, flip involution, and group coordinate transforms (`DrawingTransforms.lean`)
 - Chart series cache priority, axis orientation flip involution, and CW/CCW pie start angle conversions (`Charts.lean`)
@@ -119,7 +120,7 @@ Proved in `formal/lean/`:
 
 ## Conformance vectors
 
-`conformance/*.json` (26 suites, 194 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, Themes, and Compatibility — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
+`conformance/*.json` (27 suites, 204 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, Themes, and Compatibility — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 

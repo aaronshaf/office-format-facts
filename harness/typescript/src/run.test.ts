@@ -102,6 +102,14 @@ test("referenceOracle handles key edge cases across suites", () => {
     }),
     { branch: "yes" }
   );
+  assert.deepEqual(
+    referenceOracle.evaluate("spreadsheet-tables-filters", {
+      fitToPage: true,
+      rawScale: 100,
+      fitScalePct: 5,
+    }),
+    { scale: 10 }
+  );
 });
 
 test("runAllSuites passes all conformance suites", () => {
@@ -199,5 +207,25 @@ test("deterministic PRNG property sweeps preserve formal invariants", () => {
       }) as { index: number | null }
     ).index;
     assert.ok(frIdx !== null && frIdx >= 0 && frIdx < 3);
+
+    const scVal = (
+      referenceOracle.evaluate("spreadsheet-tables-filters", {
+        fitToPage: (r & 8) !== 0,
+        rawScale: (r >>> 10) % 600,
+        fitScalePct: (r >>> 20) % 600,
+      }) as { scale: number }
+    ).scale;
+    assert.ok(scVal >= 10 && scVal <= 400);
+
+    const tag = `t${r % 19}`;
+    assert.deepEqual(
+      referenceOracle.evaluate("spreadsheet-tables-filters", {
+        cfRules: [
+          { priority: 1, stopIfTrue: true, styleTag: tag, matched: true },
+          { priority: 2, stopIfTrue: false, styleTag: "tail", matched: true },
+        ],
+      }),
+      { applied: [tag] }
+    );
   }
 });

@@ -1,0 +1,16 @@
+{
+  "suite": "spreadsheet-tables-filters",
+  "source": "formal/lean reference model",
+  "cases": [
+    {"id":"row-visible-default","input":{"odfVis":null,"ooxmlHidden":false},"expected":{"visible":true}},
+    {"id":"row-hidden-ooxml","input":{"odfVis":null,"ooxmlHidden":true},"expected":{"visible":false}},
+    {"id":"row-hidden-odf-filter","input":{"odfVis":"filter","ooxmlHidden":false},"expected":{"visible":false}},
+    {"id":"row-hidden-odf-collapse","input":{"odfVis":"collapse","ooxmlHidden":false},"expected":{"visible":false}},
+    {"id":"count-visible-mixed","input":{"rows":[{"odfVis":null,"ooxmlHidden":false},{"odfVis":"filter","ooxmlHidden":false},{"odfVis":null,"ooxmlHidden":true},{"odfVis":"visible","ooxmlHidden":false}]},"expected":{"visibleCount":2}},
+    {"id":"cf-stop-if-true-halts","input":{"cfRules":[{"priority":1,"stopIfTrue":true,"styleTag":"high","matched":true},{"priority":2,"stopIfTrue":false,"styleTag":"accent","matched":true}]},"expected":{"applied":["high"]}},
+    {"id":"cf-multi-match-continues","input":{"cfRules":[{"priority":1,"stopIfTrue":false,"styleTag":"bold","matched":true},{"priority":2,"stopIfTrue":false,"styleTag":"red","matched":false},{"priority":3,"stopIfTrue":true,"styleTag":"fill","matched":true},{"priority":4,"stopIfTrue":false,"styleTag":"border","matched":true}]},"expected":{"applied":["bold","fill"]}},
+    {"id":"table-data-rows-with-totals","input":{"totalRows":10,"headerRows":1,"totalsRows":1,"totalsShown":true},"expected":{"dataRows":8}},
+    {"id":"print-scale-clamped-low","input":{"fitToPage":false,"rawScale":5,"fitScalePct":75},"expected":{"scale":10}},
+    {"id":"print-scale-fit-to-page-clamped-high","input":{"fitToPage":true,"rawScale":100,"fitScalePct":500},"expected":{"scale":400}}
+  ]
+}

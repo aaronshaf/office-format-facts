@@ -25,6 +25,7 @@ import OfficeFormatFacts.MathEquations
 import OfficeFormatFacts.SecurityPackaging
 import OfficeFormatFacts.ThemeColors
 import OfficeFormatFacts.MarkupCompat
+import OfficeFormatFacts.SpreadsheetTablesFilters
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -53,6 +54,7 @@ open OfficeFormatFacts.MathEquations
 open OfficeFormatFacts.SecurityPackaging
 open OfficeFormatFacts.ThemeColors
 open OfficeFormatFacts.MarkupCompat
+open OfficeFormatFacts.SpreadsheetTablesFilters
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -542,6 +544,37 @@ def markupCompatCases : String :=
   "    {\"id\":\"odf-frame-first-supported\",\"input\":{\"frameSupported\":[\"draw:object\",\"draw:image\"],\"children\":[\"draw:text-box\",\"draw:object\",\"draw:image\"]},\"expected\":{\"index\":" ++ jsonOptNat frObj ++ "}},\n" ++
   "    {\"id\":\"odf-frame-none-supported\",\"input\":{\"frameSupported\":[\"draw:object\"],\"children\":[\"svg:svg\"]},\"expected\":{\"index\":" ++ jsonOptNat frMiss ++ "}}\n"
 
+def jsonStrList (xs : List String) : String :=
+  "[" ++ String.intercalate "," (xs.map jsonStr) ++ "]"
+
+def spreadsheetTablesFiltersCases : String :=
+  let vDef := isRowVisible none false
+  let vOoxml := isRowVisible none true
+  let vOdfFilt := isRowVisible (some "filter") false
+  let vOdfCol := isRowVisible (some "collapse") false
+  let cMix := countVisibleRows [(none, false), (some "filter", false), (none, true), (some "visible", false)]
+  let cfHalt := evalCfRuleChain
+    [ { priority := 1, stopIfTrue := true, styleTag := "high", matched := true },
+      { priority := 2, stopIfTrue := false, styleTag := "accent", matched := true } ]
+  let cfCont := evalCfRuleChain
+    [ { priority := 1, stopIfTrue := false, styleTag := "bold", matched := true },
+      { priority := 2, stopIfTrue := false, styleTag := "red", matched := false },
+      { priority := 3, stopIfTrue := true, styleTag := "fill", matched := true },
+      { priority := 4, stopIfTrue := false, styleTag := "border", matched := true } ]
+  let tdWith := tableDataRowCount 10 1 1 true
+  let scLow := effectivePrintScale false 5 75
+  let scHigh := effectivePrintScale true 100 500
+  "    {\"id\":\"row-visible-default\",\"input\":{\"odfVis\":null,\"ooxmlHidden\":false},\"expected\":{\"visible\":" ++ jsonBool vDef ++ "}},\n" ++
+  "    {\"id\":\"row-hidden-ooxml\",\"input\":{\"odfVis\":null,\"ooxmlHidden\":true},\"expected\":{\"visible\":" ++ jsonBool vOoxml ++ "}},\n" ++
+  "    {\"id\":\"row-hidden-odf-filter\",\"input\":{\"odfVis\":\"filter\",\"ooxmlHidden\":false},\"expected\":{\"visible\":" ++ jsonBool vOdfFilt ++ "}},\n" ++
+  "    {\"id\":\"row-hidden-odf-collapse\",\"input\":{\"odfVis\":\"collapse\",\"ooxmlHidden\":false},\"expected\":{\"visible\":" ++ jsonBool vOdfCol ++ "}},\n" ++
+  "    {\"id\":\"count-visible-mixed\",\"input\":{\"rows\":[{\"odfVis\":null,\"ooxmlHidden\":false},{\"odfVis\":\"filter\",\"ooxmlHidden\":false},{\"odfVis\":null,\"ooxmlHidden\":true},{\"odfVis\":\"visible\",\"ooxmlHidden\":false}]},\"expected\":{\"visibleCount\":" ++ toString cMix ++ "}},\n" ++
+  "    {\"id\":\"cf-stop-if-true-halts\",\"input\":{\"cfRules\":[{\"priority\":1,\"stopIfTrue\":true,\"styleTag\":\"high\",\"matched\":true},{\"priority\":2,\"stopIfTrue\":false,\"styleTag\":\"accent\",\"matched\":true}]},\"expected\":{\"applied\":" ++ jsonStrList cfHalt ++ "}},\n" ++
+  "    {\"id\":\"cf-multi-match-continues\",\"input\":{\"cfRules\":[{\"priority\":1,\"stopIfTrue\":false,\"styleTag\":\"bold\",\"matched\":true},{\"priority\":2,\"stopIfTrue\":false,\"styleTag\":\"red\",\"matched\":false},{\"priority\":3,\"stopIfTrue\":true,\"styleTag\":\"fill\",\"matched\":true},{\"priority\":4,\"stopIfTrue\":false,\"styleTag\":\"border\",\"matched\":true}]},\"expected\":{\"applied\":" ++ jsonStrList cfCont ++ "}},\n" ++
+  "    {\"id\":\"table-data-rows-with-totals\",\"input\":{\"totalRows\":10,\"headerRows\":1,\"totalsRows\":1,\"totalsShown\":true},\"expected\":{\"dataRows\":" ++ toString tdWith ++ "}},\n" ++
+  "    {\"id\":\"print-scale-clamped-low\",\"input\":{\"fitToPage\":false,\"rawScale\":5,\"fitScalePct\":75},\"expected\":{\"scale\":" ++ toString scLow ++ "}},\n" ++
+  "    {\"id\":\"print-scale-fit-to-page-clamped-high\",\"input\":{\"fitToPage\":true,\"rawScale\":100,\"fitScalePct\":500},\"expected\":{\"scale\":" ++ toString scHigh ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -571,4 +604,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "security-packaging.json") (header "security-packaging" ++ securityPackagingCases ++ footer)
   IO.FS.writeFile (root / "theme-colors.json") (header "theme-colors" ++ themeColorsCases ++ footer)
   IO.FS.writeFile (root / "markup-compat.json") (header "markup-compat" ++ markupCompatCases ++ footer)
+  IO.FS.writeFile (root / "spreadsheet-tables-filters.json") (header "spreadsheet-tables-filters" ++ spreadsheetTablesFiltersCases ++ footer)
   IO.println "wrote conformance/*.json"

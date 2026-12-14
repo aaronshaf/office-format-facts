@@ -1,0 +1,100 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-tables-filters-print",
+  "facts": [
+    {
+      "id": "sml.table.part",
+      "kind": "packaging",
+      "subject": ["tableParts", "xl/tables/table*.xml", "structured table range"],
+      "value": {
+        "worksheet_ref": "worksheet/tableParts/tablePart/@r:id",
+        "table_root": "table/@ref/@headerRowCount/@totalsRowCount/@totalsRowShown",
+        "rel_type_suffix": "table"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.5.1.2 table, §18.3.1.94 tableParts" },
+        { "spec": "corpus", "ref": "s05-tables-filters-print" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.table.rowBands",
+      "kind": "behavior",
+      "subject": ["table/@headerRowCount", "table/@totalsRowCount", "data row slice"],
+      "value": "A structured table splits its total row span into leading header rows (default 1), optional trailing totals rows when totalsRowShown is enabled, and interior data rows.",
+      "note": "Viewers subtract headerRowCount and active totalsRowCount from total spanned rows before slicing table body records.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.5.1.2 table" },
+        { "spec": "corpus", "ref": "s05-tables-filters-print" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.autoFilter.hiddenRows",
+      "kind": "attributes",
+      "subject": ["autoFilter", "row/@hidden"],
+      "value": "Worksheet autoFilter stores active column filter rules while sheetData row elements carry cached visibility via hidden='1', allowing viewers to omit filtered rows without re-evaluating every predicate.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.2 autoFilter, §18.3.1.73 row" },
+        { "spec": "corpus", "ref": "s05-tables-filters-print" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cf.priorityStopIfTrue",
+      "kind": "behavior",
+      "subject": ["conditionalFormatting", "cfRule/@priority", "cfRule/@stopIfTrue"],
+      "value": "Conditional formatting rules evaluate in ascending integer priority order for each target cell; matching a rule with stopIfTrue set prevents later rules from contributing additional formatting.",
+      "needs": "confirm tie-breaking precedence in Microsoft Excel when distinct conditionalFormatting blocks assign identical priority integers to cfRule entries",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.18 conditionalFormatting, §18.3.1.10 cfRule" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.print.areaTitles",
+      "kind": "mapping",
+      "subject": ["_xlnm.Print_Area", "_xlnm.Print_Titles", "localSheetId"],
+      "value": {
+        "print_area_name": "_xlnm.Print_Area",
+        "print_titles_name": "_xlnm.Print_Titles",
+        "scope": "workbook definedName scoped by zero-based localSheetId onto a target worksheet"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.5 definedName" },
+        { "spec": "corpus", "ref": "s05-tables-filters-print" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.print.fitToScale",
+      "kind": "value-space",
+      "subject": ["pageSetup/@scale", "pageSetup/@fitToWidth", "pageSetup/@fitToHeight", "pageSetUpPr/@fitToPage"],
+      "value": {
+        "explicit_scale_default": 100,
+        "min_scale": 10,
+        "max_scale": 400,
+        "fit_to_page_overrides_scale": true
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.64 pageSetup, §18.3.1.65 pageSetUpPr" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.tablesFiltersPrint.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "exclude headerRowCount and active totalsRowCount before slicing table data records",
+        "omit rows marked hidden='1' from visible row counts and filtered summaries",
+        "evaluate sorted cfRule entries in ascending priority order and halt on matching stopIfTrue",
+        "map _xlnm.Print_Area by localSheetId index and clamp print scaling within 10..400 percent"
+      ],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2, §18.3, §18.5" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}

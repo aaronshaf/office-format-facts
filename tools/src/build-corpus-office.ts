@@ -741,6 +741,117 @@ function buildS04(): void {
   );
 }
 
+function buildS05(): void {
+  const ct = `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/tables/table1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>
+  <Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+  const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Sales" sheetId="1" r:id="rId1"/></sheets>
+  <definedNames>
+    <definedName name="_xlnm.Print_Area" localSheetId="0">Sales!$A$1:$B$4</definedName>
+  </definedNames>
+</workbook>`;
+  const sheetRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table1.xml"/>
+</Relationships>`;
+  const table1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="1" name="SalesTable" displayName="SalesTable" ref="A1:B4" headerRowCount="1" totalsRowShown="0">
+  <autoFilter ref="A1:B4"/>
+  <tableColumns count="2">
+    <tableColumn id="1" name="Region"/>
+    <tableColumn id="2" name="Amount"/>
+  </tableColumns>
+  <tableStyleInfo name="TableStyleMedium2" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/>
+</table>`;
+  const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+  <sheetData>
+    <row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row>
+    <row r="2"><c r="A2" t="s"><v>2</v></c><c r="B2"><v>100</v></c></row>
+    <row r="3" hidden="1"><c r="A3" t="s"><v>3</v></c><c r="B3"><v>50</v></c></row>
+    <row r="4"><c r="A4" t="s"><v>4</v></c><c r="B4"><v>150</v></c></row>
+  </sheetData>
+  <autoFilter ref="A1:B4"/>
+  <conditionalFormatting sqref="B2:B4">
+    <cfRule type="cellIs" operator="greaterThan" priority="1" stopIfTrue="1"><formula>120</formula></cfRule>
+  </conditionalFormatting>
+  <pageSetup scale="85" fitToWidth="1" fitToHeight="0"/>
+  <tableParts count="1"><tablePart r:id="rId1"/></tableParts>
+</worksheet>`;
+  writeDeterministicPkg(
+    join(XLSX_DIR, "s05-tables-filters-print.xlsx"),
+    {
+      "[Content_Types].xml": ct,
+      "_rels/.rels": rootRels,
+      "xl/_rels/workbook.xml.rels": wbRels,
+      "xl/workbook.xml": wb,
+      "xl/sharedStrings.xml": sharedStrings(["Region", "Amount", "North", "South", "West"]),
+      "xl/styles.xml": xlsxStylesDefault(),
+      "xl/tables/table1.xml": table1,
+      "xl/worksheets/_rels/sheet1.xml.rels": sheetRels,
+      "xl/worksheets/sheet1.xml": sheet1,
+    },
+    FIXED_DT
+  );
+
+  const odsContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:body><office:spreadsheet>
+    <table:table table:name="Sales" table:print-ranges="Sales.A1:Sales.B4">
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Region</text:p></table:table-cell>
+        <table:table-cell office:value-type="string"><text:p>Amount</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>North</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="100"><text:p>100</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row table:visibility="filter">
+        <table:table-cell office:value-type="string"><text:p>South</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="50"><text:p>50</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>West</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="150"><text:p>150</text:p></table:table-cell>
+      </table:table-row>
+    </table:table>
+    <table:database-ranges>
+      <table:database-range table:name="SalesTable" table:target-range-address="Sales.A1:Sales.B4" table:contains-header="true"/>
+    </table:database-ranges>
+  </office:spreadsheet></office:body>
+</office:document-content>`;
+  writeOdfPkg(
+    ODS_DIR,
+    "s05-tables-filters-print.ods",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    { "content.xml": { payload: odsContent, mime: "text/xml" } },
+    FIXED_DT
+  );
+}
+
 function buildP03(): void {
   const parts = pptxCommonParts(false);
   parts["ppt/slides/_rels/slide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
@@ -914,8 +1025,9 @@ buildS01();
 buildS02();
 buildS03();
 buildS04();
+buildS05();
 buildP01();
 buildP02();
 buildP03();
 buildP04();
-console.log("wrote s01..s04 XLSX+ODS and p01..p04 PPTX+ODP fixtures");
+console.log("wrote s01..s05 XLSX+ODS and p01..p04 PPTX+ODP fixtures");

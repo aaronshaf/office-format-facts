@@ -837,6 +837,8 @@ export interface SheetData {
   name: string;
   cells: Map<string, SheetCell>;
   merges: string[];
+  hiddenRows: number[];
+  printRanges: string[];
 }
 
 function colLettersToIdx(letters: string): number {
@@ -927,16 +929,35 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
     }
   }
 
+  const printAreasBySheetIdx = new Map<number, string[]>();
+  const defNamesEl = wbRoot.find(`${SML_NS}definedNames`);
+  if (defNamesEl) {
+    for (const dn of defNamesEl.findall(`${SML_NS}definedName`)) {
+      if (dn.get("name") !== "_xlnm.Print_Area") continue;
+      const localRaw = dn.attrib.localSheetId;
+      if (localRaw === undefined) continue;
+      const localIdx = parseInt(localRaw, 10);
+      const parts = dn.text
+        .split(",")
+        .map((p) => p.trim().replace(/^[^!]+!/, "").replace(/\$/g, ""))
+        .filter(Boolean);
+      printAreasBySheetIdx.set(localIdx, parts);
+    }
+  }
+
   const sheets = new Map<string, SheetData>();
   const sheetsEl = wbRoot.find(`${SML_NS}sheets`);
   if (!sheetsEl) return sheets;
 
-  for (const sh of sheetsEl.findall(`${SML_NS}sheet`)) {
+  const sheetList = sheetsEl.findall(`${SML_NS}sheet`);
+  for (let sheetIdx = 0; sheetIdx < sheetList.length; sheetIdx++) {
+    const sh = sheetList[sheetIdx];
     const name = sh.get("name");
     const rid = sh.get(`${R_NS}id`);
     const [, target] = wbRels.get(rid)!;
     const wsRoot = parseXml(entries.get(resolveRelTarget("xl/workbook.xml", target))!.toString("utf8"));
     const cells = new Map<string, SheetCell>();
+    const hiddenRows: number[] = [];
     const sharedMasters = new Map<string, { anchorRow: number; anchorCol: number; expr: string }>();
     const shiftFormulaA1 = (expr: string, dr: number, dc: number): string =>
       expr.replace(/(\$?)([A-Za-z]{1,3})(\$?)(\d+)/g, (_m, absC: string, colL: string, absR: string, rowS: string) => {
@@ -947,6 +968,11 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
     const sdata = wsRoot.find(`${SML_NS}sheetData`);
     if (sdata) {
       for (const rowEl of sdata.findall(`${SML_NS}row`)) {
+        const rNum = parseInt(rowEl.get("r", "0"), 10);
+        const hAttr = rowEl.get("hidden");
+        if ((hAttr === "1" || hAttr === "true") && rNum > 0 && !hiddenRows.includes(rNum)) {
+          hiddenRows.push(rNum);
+        }
         for (const cEl of rowEl.findall(`${SML_NS}c`)) {
           const [rIdx, cIdx] = a1ToRc(cEl.get("r"));
           const key = `${rIdx},${cIdx}`;
@@ -1008,7 +1034,8 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
     if (mEl) {
       for (const mc of mEl.findall(`${SML_NS}mergeCell`)) merges.push(mc.get("ref"));
     }
-    sheets.set(name, { name, cells, merges });
+    hiddenRows.sort((a, b) => a - b);
+    sheets.set(name, { name, cells, merges, hiddenRows, printRanges: printAreasBySheetIdx.get(sheetIdx) ?? [] });
   }
   return sheets;
 }
@@ -1024,10 +1051,27 @@ function parseOdfSpreadsheet(root: XmlElement): Map<string, SheetData> {
     const name = tbl.get(`${TABLE_NS}name`);
     const cells = new Map<string, SheetCell>();
     const merges: string[] = [];
+    const hiddenRows: number[] = [];
+    const printRaw = tbl.get(`${TABLE_NS}print-ranges`, "").trim();
+    const printRanges = printRaw
+      ? printRaw
+          .split(/\s+/)
+          .map((rng) =>
+            rng
+              .split(":")
+              .map((pt) => pt.replace(/^[^.]*\./, "").replace(/\$/g, ""))
+              .join(":")
+          )
+          .filter(Boolean)
+      : [];
     let rIdx = 0;
     for (const rowEl of tbl.findall(`${TABLE_NS}table-row`)) {
       const rowRep = parseInt(rowEl.get(`${TABLE_NS}number-rows-repeated`, "1"), 10);
       rIdx += 1;
+      const vis = rowEl.get(`${TABLE_NS}visibility`);
+      if ((vis === "filter" || vis === "collapse") && rowRep <= 1000) {
+        for (let off = 0; off < rowRep; off++) hiddenRows.push(rIdx + off);
+      }
       let cIdx = 0;
       for (const cellEl of rowEl.children) {
         if (cellEl.tag !== `${TABLE_NS}table-cell` && cellEl.tag !== `${TABLE_NS}covered-table-cell`) continue;
@@ -1067,7 +1111,7 @@ function parseOdfSpreadsheet(root: XmlElement): Map<string, SheetData> {
       }
       rIdx += rowRep - 1;
     }
-    sheets.set(name, { name, cells, merges });
+    sheets.set(name, { name, cells, merges, hiddenRows, printRanges });
   }
   return sheets;
 }
