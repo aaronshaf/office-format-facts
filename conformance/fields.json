@@ -1,0 +1,9 @@
+{
+  "suite": "fields",
+  "license": "CC0-1.0",
+  "source": "formal/lean reference model",
+  "cases": [
+    {"id":"simple-result","input":{"instr":"PAGE","result":"3"},"expected":{"text":"3"}},
+    {"id":"complex-display","input":{"pieces":["begin","instr","separate","result:1","end"]},"expected":{"text":"1"}}
+  ]
+}

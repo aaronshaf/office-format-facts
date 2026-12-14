@@ -1,0 +1,10 @@
+{
+  "suite": "tables",
+  "license": "CC0-1.0",
+  "source": "formal/lean reference model",
+  "cases": [
+    {"id":"grid-span-default","input":{"gridSpan":0},"expected":{"cols":1}},
+    {"id":"row-slots","input":{"spans":[1,2,1]},"expected":{"slots":4}},
+    {"id":"vmerge-hidden","input":{"vMerge":"continue"},"expected":{"visible":false}}
+  ]
+}

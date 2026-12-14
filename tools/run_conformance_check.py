@@ -56,6 +56,54 @@ def eval_style(case: dict) -> dict:
     return {"bold": toggle(bool(inp.get("paraBold")), bool(inp.get("charBold")))}
 
 
+def eval_tables(case: dict) -> dict:
+    inp = case["input"]
+    if "gridSpan" in inp:
+        return {"cols": max(int(inp["gridSpan"]), 1)}
+    if "spans" in inp:
+        return {"slots": sum(max(int(s), 1) for s in inp["spans"])}
+    if "vMerge" in inp:
+        return {"visible": inp["vMerge"] != "continue"}
+    raise ValueError(inp)
+
+
+def eval_fields(case: dict) -> dict:
+    inp = case["input"]
+    if "result" in inp:
+        return {"text": str(inp["result"])}
+    if "pieces" in inp:
+        mode = False
+        out: list[str] = []
+        for piece in inp["pieces"]:
+            if piece == "begin":
+                mode = False
+            elif piece == "separate":
+                mode = True
+            elif piece == "end":
+                break
+            elif piece.startswith("instr"):
+                continue
+            elif piece.startswith("result:"):
+                if mode:
+                    out.append(piece.split(":", 1)[1])
+        return {"text": "".join(out)}
+    raise ValueError(inp)
+
+
+def eval_numbering(case: dict) -> dict:
+    inp = case["input"]
+    if "baseStart" in inp:
+        override = inp.get("overrideStart")
+        display = override if override is not None else inp["baseStart"]
+        return {"display": display}
+    if "levelAttr" in inp:
+        return {"ilvl": int(inp["levelAttr"]) - 1}
+    if "counter" in inp:
+        n = int(inp["counter"])
+        return {"value": n, "next": n + 1}
+    raise ValueError(inp)
+
+
 def run_suite(path: str) -> int:
     data = json.load(open(path, encoding="utf-8"))
     suite = data["suite"]
@@ -67,6 +115,12 @@ def run_suite(path: str) -> int:
             got = eval_opc(case)
         elif suite == "style-resolution":
             got = eval_style(case)
+        elif suite == "tables":
+            got = eval_tables(case)
+        elif suite == "fields":
+            got = eval_fields(case)
+        elif suite == "numbering":
+            got = eval_numbering(case)
         else:
             raise ValueError(suite)
         if got != case["expected"]:
@@ -79,7 +133,14 @@ def run_suite(path: str) -> int:
 
 def main() -> int:
     total = 0
-    for name in ("units.json", "opc.json", "style-resolution.json"):
+    for name in (
+        "units.json",
+        "opc.json",
+        "style-resolution.json",
+        "tables.json",
+        "fields.json",
+        "numbering.json",
+    ):
         p = os.path.join(ROOT, "conformance", name)
         if not os.path.isfile(p):
             print(f"missing {p}", file=sys.stderr)
