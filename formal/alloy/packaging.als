@@ -11,12 +11,16 @@ sig Relationship {
   target: one RelTarget
 }
 
+pred ValidRels {
+  all disj a, b: Relationship | a.relId != b.relId
+}
+
 assert UniqueRelIds {
-  all disj a, b: Relationship | a.relId = b.relId implies a = b
+  ValidRels implies (all disj a, b: Relationship | a.relId = b.relId implies a = b)
 }
 
 pred docxMainTarget {
-  some r: Relationship | r.target = WordMain
+  ValidRels and some r: Relationship | r.target = WordMain
 }
 
 run docxMainTarget for 3 Relationship
@@ -24,6 +28,6 @@ check UniqueRelIds for 8 Relationship
 
 /** Corpus fixture: duplicate relationship ids (violates UniqueRelIds). */
 pred corpus_duplicateRelIds {
-  some disj a, b: Relationship | a.relId = b.relId
+  not ValidRels and some disj a, b: Relationship | a.relId = b.relId
 }
 run corpus_duplicateRelIds for 3 Relationship

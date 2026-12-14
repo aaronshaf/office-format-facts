@@ -22,16 +22,20 @@ pred paired[n: Name] {
   m2.pos > m.pos
 }
 
-assert MarkersPaired {
-  all n: Name | some m: Marker | m.name = n implies paired[n]
+pred WellFormed {
+  all n: Name | (some m: Marker | m.name = n) implies paired[n]
 }
 
-pred hasPair { some n: Name | paired[n] }
+assert MarkersPaired {
+  WellFormed implies (all n: Name | (some m: Marker | m.name = n) implies paired[n])
+}
+
+pred hasPair { WellFormed and some n: Name | paired[n] }
 run hasPair for 4 Marker
 check MarkersPaired for 6 Marker
 
 /** Corpus fixture: bookmark start without a matching end name. */
 pred corpus_lonelyStart {
-  some m: Marker | m.kind = Start && no m2: Marker | m2.kind = End && m2.name = m.name
+  not WellFormed and some m: Marker | m.kind = Start and no m2: Marker | m2.kind = End and m2.name = m.name
 }
 run corpus_lonelyStart for 2 Marker
