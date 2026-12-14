@@ -53,6 +53,10 @@ function main(): void {
         unitNums.max_print_scale = Number(f.value.max_scale);
       } else if (f.id === "sml.formula.errorTokens") {
         unitNums.canonical_error_count = Number(f.value.count);
+      } else if (f.id === "pml.slideSize.presets") {
+        unitNums.slide_16_9_cx_emu = Number(f.value.widescreen_16_9_cx_emu);
+        unitNums.slide_4_3_cx_emu = Number(f.value.standard_4_3_cx_emu);
+        unitNums.slide_std_cy_emu = Number(f.value.standard_cy_emu);
       }
     }
   }
@@ -72,6 +76,7 @@ import OfficeFormatFacts.SpreadsheetFormats
 import OfficeFormatFacts.ThemeColors
 import OfficeFormatFacts.SpreadsheetTablesFilters
 import OfficeFormatFacts.FormulaSemantics
+import OfficeFormatFacts.PresentationTransitions
 
 namespace OfficeFormatFacts.FactsGenerated
 
@@ -84,6 +89,7 @@ open OfficeFormatFacts.SpreadsheetFormats
 open OfficeFormatFacts.ThemeColors
 open OfficeFormatFacts.SpreadsheetTablesFilters
 open OfficeFormatFacts.FormulaSemantics
+open OfficeFormatFacts.PresentationTransitions
 
 def factIds : List String := ${fmtList(factIds)}
 
@@ -118,6 +124,9 @@ theorem fact_clr_scheme_slots_count : SCHEME_SLOTS_COUNT = ${unitNums.clr_scheme
 theorem fact_min_print_scale : MIN_PRINT_SCALE = ${unitNums.min_print_scale} := by decide
 theorem fact_max_print_scale : MAX_PRINT_SCALE = ${unitNums.max_print_scale} := by decide
 theorem fact_canonical_error_count : CANONICAL_ERROR_COUNT = ${unitNums.canonical_error_count} := by decide
+theorem fact_slide_4_3_cx_emu : SLIDE_4_3_CX_EMU = ${unitNums.slide_4_3_cx_emu} := by decide
+theorem fact_slide_16_9_cx_emu : SLIDE_16_9_CX_EMU = ${unitNums.slide_16_9_cx_emu} := by decide
+theorem fact_slide_std_cy_emu : SLIDE_STD_CY_EMU = ${unitNums.slide_std_cy_emu} := by decide
 
 end OfficeFormatFacts.FactsGenerated
 `;

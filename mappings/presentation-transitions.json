@@ -1,0 +1,42 @@
+{
+  "mapping": "presentation-transitions",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "p:presentation/p:sldSz[@cx, @cy]",
+      "odf": "style:page-layout-properties[@fo:page-width, @fo:page-height]",
+      "rule": "convert canvas EMUs and ODF physical lengths consistently for 4:3 and 16:9 slide geometry",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "p:sld/p:transition[@spd, p:fade]",
+      "odf": "style:drawing-page-properties[@smil:type, @presentation:transition-speed, @presentation:duration]",
+      "rule": "map named entry transitions and speed categories (fast/med/slow)",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "p:timing/p:tnLst/(p:par, p:seq)",
+      "odf": "draw:page/(anim:par, anim:seq, anim:animate)",
+      "rule": "translate hierarchical SMIL parallel and sequential timing containers cleanly",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "Complex OOXML trigger condition trees and iterative repeats may simplify across ODF SMIL attributes"
+    },
+    {
+      "ooxml": "p:cTn/@nodeType (clickEffect / withEffect / afterEffect)",
+      "odf": "presentation:node-type (on-click / with-previous / after-previous)",
+      "rule": "pair interactive click boundaries and automatic sibling effect continuation",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "a:hlinkClick[@action='ppaction://hlinksldjump', @r:id]",
+      "odf": "draw:a[@xlink:href='#page2'] / presentation:event-listener",
+      "rule": "resolve internal slide jump action targets within deck slide bounds",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    }
+  ]
+}

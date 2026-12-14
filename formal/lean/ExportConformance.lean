@@ -27,6 +27,7 @@ import OfficeFormatFacts.ThemeColors
 import OfficeFormatFacts.MarkupCompat
 import OfficeFormatFacts.SpreadsheetTablesFilters
 import OfficeFormatFacts.FormulaSemantics
+import OfficeFormatFacts.PresentationTransitions
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -57,6 +58,7 @@ open OfficeFormatFacts.ThemeColors
 open OfficeFormatFacts.MarkupCompat
 open OfficeFormatFacts.SpreadsheetTablesFilters
 open OfficeFormatFacts.FormulaSemantics
+open OfficeFormatFacts.PresentationTransitions
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -611,6 +613,28 @@ def formulaSemanticsCases : String :=
   "    {\"id\":\"sheet-quote-digit-start\",\"input\":{\"sheetName\":" ++ jsonStr "2024Q1" ++ "},\"expected\":{\"quoted\":" ++ jsonBool qDigit ++ "}},\n" ++
   "    {\"id\":\"epoch-1904-offset-zero\",\"input\":{\"date1904\":true,\"serial\":0},\"expected\":{\"offsetDays\":" ++ toString off1904 ++ "}}\n"
 
+def presentationTransitionsCases : String :=
+  let msFast := transitionSpeedMs "fast"
+  let msDef := transitionSpeedMs "med"
+  let msSlow := transitionSpeedMs "slow"
+  let aspWide := classifyAspectRatio 12192000 6858000
+  let aspStd := classifyAspectRatio 9144000 6858000
+  let aspCustom := classifyAspectRatio 10000000 5000000
+  let revZero := countRevealedByClick 0 ["withPrev", "onClick", "afterPrev"]
+  let revOne := countRevealedByClick 1 ["withPrev", "onClick", "afterPrev", "onClick"]
+  let jmpNext := resolveSlideJumpTarget 5 2 "next"
+  let jmpPrev0 := resolveSlideJumpTarget 5 0 "prev"
+  "    {\"id\":\"speed-fast\",\"input\":{\"speed\":" ++ jsonStr "fast" ++ "},\"expected\":{\"ms\":" ++ toString msFast ++ "}},\n" ++
+  "    {\"id\":\"speed-default-med\",\"input\":{\"speed\":" ++ jsonStr "med" ++ "},\"expected\":{\"ms\":" ++ toString msDef ++ "}},\n" ++
+  "    {\"id\":\"speed-slow\",\"input\":{\"speed\":" ++ jsonStr "slow" ++ "},\"expected\":{\"ms\":" ++ toString msSlow ++ "}},\n" ++
+  "    {\"id\":\"aspect-16-9\",\"input\":{\"cx\":12192000,\"cy\":6858000},\"expected\":{\"aspect\":" ++ jsonStr aspWide ++ "}},\n" ++
+  "    {\"id\":\"aspect-4-3\",\"input\":{\"cx\":9144000,\"cy\":6858000},\"expected\":{\"aspect\":" ++ jsonStr aspStd ++ "}},\n" ++
+  "    {\"id\":\"aspect-custom\",\"input\":{\"cx\":10000000,\"cy\":5000000},\"expected\":{\"aspect\":" ++ jsonStr aspCustom ++ "}},\n" ++
+  "    {\"id\":\"clicks-zero-with-prev\",\"input\":{\"clicks\":0,\"steps\":[\"withPrev\",\"onClick\",\"afterPrev\"]},\"expected\":{\"revealed\":" ++ toString revZero ++ "}},\n" ++
+  "    {\"id\":\"clicks-one-reveals-group\",\"input\":{\"clicks\":1,\"steps\":[\"withPrev\",\"onClick\",\"afterPrev\",\"onClick\"]},\"expected\":{\"revealed\":" ++ toString revOne ++ "}},\n" ++
+  "    {\"id\":\"jump-next-valid\",\"input\":{\"slideCount\":5,\"currentIdx\":2,\"action\":" ++ jsonStr "next" ++ "},\"expected\":{\"targetIdx\":" ++ jsonOptNat jmpNext ++ "}},\n" ++
+  "    {\"id\":\"jump-prev-at-start\",\"input\":{\"slideCount\":5,\"currentIdx\":0,\"action\":" ++ jsonStr "prev" ++ "},\"expected\":{\"targetIdx\":" ++ jsonOptNat jmpPrev0 ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -642,4 +666,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "markup-compat.json") (header "markup-compat" ++ markupCompatCases ++ footer)
   IO.FS.writeFile (root / "spreadsheet-tables-filters.json") (header "spreadsheet-tables-filters" ++ spreadsheetTablesFiltersCases ++ footer)
   IO.FS.writeFile (root / "formula-semantics.json") (header "formula-semantics" ++ formulaSemanticsCases ++ footer)
+  IO.FS.writeFile (root / "presentation-transitions.json") (header "presentation-transitions" ++ presentationTransitionsCases ++ footer)
   IO.println "wrote conformance/*.json"

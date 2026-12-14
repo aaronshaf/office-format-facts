@@ -23,6 +23,7 @@ export const REL_NS = "{http://schemas.openxmlformats.org/package/2006/relations
 export const M_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/math}";
 export const MATH_NS = "{http://www.w3.org/1998/Math/MathML}";
 export const MC_NS = "{http://schemas.openxmlformats.org/markup-compatibility/2006}";
+export const SMIL_NS = "{urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0}";
 
 const DEFAULT_MCE_SUPPORTED = new Set(["w14", "w15", "wps", "wpg", "wp14", "v"]);
 
@@ -1188,6 +1189,7 @@ export interface SlideData {
   tables: string[][][];
   groupCount: number;
   notes: string[];
+  transition: string;
 }
 
 function odfLenToEmu(raw: string): number {
@@ -1289,7 +1291,10 @@ export function extractPptxSlides(path: string): SlideData[] {
         }
       }
     }
-    slides.push({ widthEmu, heightEmu, shapes, tables, groupCount, notes });
+    const trEl = sldRoot.find(`${PML_NS}transition`);
+    const transition =
+      trEl && trEl.children.length > 0 ? trEl.children[0].tag.replace(/^\{[^}]*\}/, "") : "";
+    slides.push({ widthEmu, heightEmu, shapes, tables, groupCount, notes, transition });
   }
   return slides;
 }
@@ -1297,17 +1302,25 @@ export function extractPptxSlides(path: string): SlideData[] {
 function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement): SlideData[] {
   const { pageLayouts, masterPages } = collectOdfStyles(stylesRoot ?? contentRoot);
   const graphicFills: Record<string, string> = {};
+  const drawingPageTransitions: Record<string, string> = {};
   for (const r of [stylesRoot, contentRoot]) {
     if (!r) continue;
     for (const sec of [`${OFFICE_NS}styles`, `${OFFICE_NS}automatic-styles`]) {
       const sEl = r.find(sec);
       if (!sEl) continue;
       for (const st of sEl.findall(`${STYLE_NS}style`)) {
-        if (st.get(`${STYLE_NS}family`) !== "graphic") continue;
+        const fam = st.get(`${STYLE_NS}family`);
         const sname = st.get(`${STYLE_NS}name`);
-        const gp = st.find(`${STYLE_NS}graphic-properties`);
-        const f = gp ? gp.get(`${DRAW_NS}fill`) : "";
-        if (sname && f) graphicFills[sname] = f;
+        if (!sname) continue;
+        if (fam === "graphic") {
+          const gp = st.find(`${STYLE_NS}graphic-properties`);
+          const f = gp ? gp.get(`${DRAW_NS}fill`) : "";
+          if (f) graphicFills[sname] = f;
+        } else if (fam === "drawing-page") {
+          const dpp = st.find(`${STYLE_NS}drawing-page-properties`);
+          const tr = dpp ? dpp.get(`${SMIL_NS}type`) || dpp.get(`${PRES_NS}transition-style`) : "";
+          if (tr) drawingPageTransitions[sname] = tr;
+        }
       }
     }
   }
@@ -1385,7 +1398,8 @@ function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement):
         }
       }
     }
-    slides.push({ widthEmu, heightEmu, shapes, tables, groupCount, notes });
+    const transition = drawingPageTransitions[page.get(`${DRAW_NS}style-name`)] ?? "";
+    slides.push({ widthEmu, heightEmu, shapes, tables, groupCount, notes, transition });
   }
   return slides;
 }

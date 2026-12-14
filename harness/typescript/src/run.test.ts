@@ -118,6 +118,7 @@ test("referenceOracle handles key edge cases across suites", () => {
     { scale: 10 }
   );
   assert.deepEqual(referenceOracle.evaluate("formula-semantics", { token: "#VALUE!" }), { canonical: true });
+  assert.deepEqual(referenceOracle.evaluate("presentation-transitions", { cx: 12192000, cy: 6858000 }), { aspect: "16:9" });
 });
 
 test("runAllSuites passes all conformance suites", () => {
@@ -254,5 +255,25 @@ test("deterministic PRNG property sweeps preserve formal invariants", () => {
       referenceOracle.evaluate("formula-semantics", { leftError: "#DIV/0!", rightError: "#N/A" }),
       { error: "#DIV/0!" }
     );
+
+    const cnt = 2 + (r % 10);
+    const cur = r % cnt;
+    if (cur + 1 < cnt) {
+      const dst = (
+        referenceOracle.evaluate("presentation-transitions", {
+          slideCount: cnt,
+          currentIdx: cur,
+          action: "next",
+        }) as { targetIdx: number | null }
+      ).targetIdx;
+      assert.ok(dst !== null && dst < cnt);
+    }
+    const revealedCount = (
+      referenceOracle.evaluate("presentation-transitions", {
+        clicks: r % 4,
+        steps: ["withPrev", "onClick", "afterPrev", "onClick"],
+      }) as { revealed: number }
+    ).revealed;
+    assert.ok(revealedCount >= 0 && revealedCount <= 4);
   }
 });

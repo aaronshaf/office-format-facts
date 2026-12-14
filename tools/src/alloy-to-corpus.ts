@@ -456,7 +456,7 @@ function buildBadSstIndexFromInstance(inst: Instance): string {
   return outPath;
 }
 
-const SLIDE_PARTS: Record<string, string> = { Slide1: "slide1.xml", Slide2: "slide2.xml" };
+const SLIDE_PARTS: Record<string, string> = { Slide1: "slide1.xml", Slide2: "slide2.xml", Slide3: "slide3.xml" };
 
 function buildDanglingSlideFromInstance(inst: Instance): string {
   const present = new Set((inst.fields.get("parts") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1])));
@@ -649,6 +649,81 @@ function buildDupFallbackFromInstance(inst: Instance): string {
   return writeDocx(join(OUT_DIR, "alloy-dup-fallback.docx"), body);
 }
 
+function buildDanglingSlideJumpFromInstance(inst: Instance): string {
+  const present = new Set((inst.fields.get("slides") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1])));
+  const links = [...(inst.atoms.get("SlideJumpLink") ?? [])]
+    .sort(cmpAscii)
+    .map((atom) => ({
+      src: base(inst.lookup("srcSlide", atom)),
+      dest: base(inst.lookup("destSlide", atom)),
+    }));
+  const bad = links.find((l) => present.has(l.src) && !present.has(l.dest));
+  if (!bad) {
+    throw new Error(`expected dangling slide jump link: ${JSON.stringify(links)}`);
+  }
+  const sortedSlides = Array.from(present).sort(cmpAscii);
+  const ctLines = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">',
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+    '  <Default Extension="xml" ContentType="application/xml"/>',
+    '  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>',
+  ];
+  const presRels = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+  ];
+  const sldIds: string[] = [];
+  const pkg: Record<string, string> = {};
+  sortedSlides.forEach((s, idx) => {
+    const part = SLIDE_PARTS[s];
+    const rid = `rId${idx + 1}`;
+    ctLines.push(
+      `  <Override PartName="/ppt/slides/${part}" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`
+    );
+    presRels.push(
+      `  <Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/${part}"/>`
+    );
+    sldIds.push(`<p:sldId id="${256 + idx}" r:id="${rid}"/>`);
+    const jumpXml =
+      s === bad.src
+        ? `<p:sp><p:nvSpPr><p:cNvPr id="2" name="Jump"><a:hlinkClick r:id="rId1" action="ppaction://hlinksldjump"/></p:cNvPr><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp>`
+        : "";
+    pkg[`ppt/slides/${part}`] =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" ' +
+      'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+      `  <p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>${jumpXml}</p:spTree></p:cSld>\n` +
+      "</p:sld>";
+    if (s === bad.src) {
+      pkg[`ppt/slides/_rels/${part}.rels`] =
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+        `  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="${SLIDE_PARTS[bad.dest]}"/>\n` +
+        "</Relationships>";
+    }
+  });
+  ctLines.push("</Types>");
+  presRels.push("</Relationships>");
+  pkg["[Content_Types].xml"] = ctLines.join("\n");
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/_rels/presentation.xml.rels"] = presRels.join("\n");
+  pkg["ppt/presentation.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    `  <p:sldIdLst>${sldIds.join("")}</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/>\n` +
+    "</p:presentation>";
+  const outPath = join(PPTX_OUT_DIR, "alloy-dangling-slide-jump.pptx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -661,6 +736,7 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["charts.als", "corpus_danglingChartPart", buildDanglingChartFromInstance],
   ["encryption.als", "corpus_traversalPartPath", buildTraversalPartFromInstance],
   ["markup_compat.als", "corpus_dupFallback", buildDupFallbackFromInstance],
+  ["slide_links.als", "corpus_danglingSlideJump", buildDanglingSlideJumpFromInstance],
 ];
 
 async function main(): Promise<number> {

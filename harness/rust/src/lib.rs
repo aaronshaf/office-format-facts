@@ -46,6 +46,7 @@ pub const SUITE_FILES: &[&str] = &[
     "markup-compat.json",
     "spreadsheet-tables-filters.json",
     "formula-semantics.json",
+    "presentation-transitions.json",
 ];
 
 pub trait ViewerOracle {
@@ -1199,6 +1200,68 @@ fn eval_formula_semantics(input: &Value) -> Value {
     panic!("formula-semantics input {:?}", input);
 }
 
+fn eval_presentation_transitions(input: &Value) -> Value {
+    if let Some(spd) = input.get("speed").and_then(|v| v.as_str()) {
+        let ms = match spd {
+            "fast" => 500,
+            "slow" => 1000,
+            _ => 750,
+        };
+        return json!({ "ms": ms });
+    }
+    if let (Some(cx), Some(cy)) = (
+        input.get("cx").and_then(|v| v.as_u64()),
+        input.get("cy").and_then(|v| v.as_u64()),
+    ) {
+        let aspect = if cx == 0 || cy == 0 {
+            "custom"
+        } else if cx * 9 == cy * 16 {
+            "16:9"
+        } else if cx * 3 == cy * 4 {
+            "4:3"
+        } else {
+            "custom"
+        };
+        return json!({ "aspect": aspect });
+    }
+    if let (Some(clicks), Some(steps)) = (
+        input.get("clicks").and_then(|v| v.as_u64()),
+        input.get("steps").and_then(|v| v.as_array()),
+    ) {
+        let mut rem = clicks;
+        let mut revealed = 0u64;
+        for step in steps {
+            if step.as_str() == Some("onClick") {
+                if rem == 0 {
+                    break;
+                }
+                rem -= 1;
+            }
+            revealed += 1;
+        }
+        return json!({ "revealed": revealed });
+    }
+    if let (Some(cnt), Some(cur), Some(act)) = (
+        input.get("slideCount").and_then(|v| v.as_u64()),
+        input.get("currentIdx").and_then(|v| v.as_u64()),
+        input.get("action").and_then(|v| v.as_str()),
+    ) {
+        let target = if cnt == 0 {
+            None
+        } else {
+            match act {
+                "first" => Some(0),
+                "last" => Some(cnt - 1),
+                "next" if cur + 1 < cnt => Some(cur + 1),
+                "prev" if cur > 0 && cur - 1 < cnt => Some(cur - 1),
+                _ => None,
+            }
+        };
+        return json!({ "targetIdx": target });
+    }
+    panic!("presentation-transitions input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -1229,6 +1292,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "markup-compat" => eval_markup_compat(input),
         "spreadsheet-tables-filters" => eval_spreadsheet_tables_filters(input),
         "formula-semantics" => eval_formula_semantics(input),
+        "presentation-transitions" => eval_presentation_transitions(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1544,6 +1608,10 @@ mod tests {
             &reference_evaluate("formula-semantics", &json!({ "token": "#DIV/0!" })),
             &json!({ "canonical": true })
         ));
+        assert!(values_equal(
+            &reference_evaluate("presentation-transitions", &json!({ "cx": 12192000, "cy": 6858000 })),
+            &json!({ "aspect": "16:9" })
+        ));
     }
 
     fn sha256_hex(input: &[u8]) -> String {
@@ -1784,6 +1852,28 @@ mod tests {
                 reference_evaluate("formula-semantics", &json!({ "leftError": "#REF!", "rightError": "#N/A" }))["error"],
                 "#REF!"
             );
+
+            let cnt = 2 + (r % 10);
+            let cur = r % cnt;
+            if cur + 1 < cnt {
+                let dst = reference_evaluate(
+                    "presentation-transitions",
+                    &json!({ "slideCount": cnt, "currentIdx": cur, "action": "next" })
+                )["targetIdx"]
+                    .as_u64()
+                    .unwrap();
+                assert!(dst < cnt);
+            }
+            let rev = reference_evaluate(
+                "presentation-transitions",
+                &json!({
+                    "clicks": r % 4,
+                    "steps": ["withPrev", "onClick", "afterPrev", "onClick"]
+                })
+            )["revealed"]
+                .as_u64()
+                .unwrap();
+            assert!(rev <= 4);
         }
     }
 }
