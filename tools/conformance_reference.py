@@ -14,6 +14,8 @@ CONFORMANCE_FILES = (
     "tables.json",
     "fields.json",
     "numbering.json",
+    "page-layout.json",
+    "paragraph-layout.json",
 )
 
 
@@ -187,6 +189,72 @@ def eval_numbering(case: dict) -> dict:
     raise ValueError(inp)
 
 
+def eval_page_layout(case: dict) -> dict:
+    inp = case["input"]
+    if "widthTwips" in inp:
+        cw = max(0, int(inp["widthTwips"]) - (int(inp["marginLeft"]) + int(inp["marginRight"])))
+        ch = max(0, int(inp["heightTwips"]) - (int(inp["marginTop"]) + int(inp["marginBottom"])))
+        return {"widthTwips": cw, "heightTwips": ch}
+    if "evenAndOdd" in inp:
+        if inp["titlePg"] and inp["isFirstPage"]:
+            slot = "first"
+        elif inp["evenAndOdd"] and inp["isEvenPage"]:
+            slot = "even"
+        else:
+            slot = "default"
+        return {"slot": slot}
+    if "sections" in inp:
+        sections = inp["sections"]
+        if not sections:
+            return {"ownerSection": None}
+        slot = str(inp["slot"])
+        key = {"first": "hasFirst", "even": "hasEven", "default": "hasDefault"}[slot]
+        idx = min(int(inp["sectionIndex"]), len(sections) - 1)
+        owner = None
+        for i in range(idx, -1, -1):
+            if sections[i].get(key):
+                owner = i
+                break
+        return {"ownerSection": owner}
+    raise ValueError(inp)
+
+
+def eval_paragraph_layout(case: dict) -> dict:
+    inp = case["input"]
+    if "left" in inp:
+        left = int(inp["left"])
+        first_line = int(inp["firstLine"])
+        hanging = int(inp["hanging"])
+        x = (left - hanging) if hanging > 0 else (left + first_line)
+        return {"firstLineX": x}
+    if "lineRule" in inp:
+        line = int(inp["line"])
+        if inp["lineRule"] == "auto":
+            return {"percent": (line * 100) // 240}
+        return {"twips": line}
+    if "model" in inp:
+        after_prev = int(inp["afterPrev"])
+        before_curr = int(inp["beforeCurr"])
+        if inp["contextual"]:
+            return {"gapTwips": 0}
+        if inp["model"] == "ooxml":
+            return {"gapTwips": max(after_prev, before_curr)}
+        return {"gapTwips": after_prev + before_curr}
+    if "wmlJc" in inp:
+        jc = str(inp["wmlJc"])
+        mapping = {
+            "both": "justify",
+            "distribute": "justify",
+            "center": "center",
+            "left": "start",
+            "start": "start",
+            "right": "end",
+            "end": "end",
+        }
+        return {"align": mapping.get(jc)}
+    raise ValueError(inp)
+
+
 _EVALUATORS = {
     "units": eval_units,
     "opc": eval_opc,
@@ -194,6 +262,8 @@ _EVALUATORS = {
     "tables": eval_tables,
     "fields": eval_fields,
     "numbering": eval_numbering,
+    "page-layout": eval_page_layout,
+    "paragraph-layout": eval_paragraph_layout,
 }
 
 

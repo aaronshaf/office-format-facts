@@ -50,7 +50,7 @@ open OfficeFormatFacts.Units
         "    onOffFalseTokens.all (fun s => parseOnOff s == some false) = true := by decide\n\n"
     )
     body += (
-        "theorem factIds_unique : factIds.length == factIds.eraseDups.length := by decide\n\n"
+        "theorem factIds_unique : factIds.length == factIds.eraseDups.length := by native_decide\n\n"
     )
     body += "end OfficeFormatFacts.FactsGenerated\n"
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

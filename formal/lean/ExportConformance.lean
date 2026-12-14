@@ -5,6 +5,8 @@ import OfficeFormatFacts.Mapping
 import OfficeFormatFacts.Tables
 import OfficeFormatFacts.Fields
 import OfficeFormatFacts.Numbering
+import OfficeFormatFacts.PageLayout
+import OfficeFormatFacts.ParagraphLayout
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -13,6 +15,8 @@ open OfficeFormatFacts.Mapping
 open OfficeFormatFacts.Tables
 open OfficeFormatFacts.Fields
 open OfficeFormatFacts.Numbering
+open OfficeFormatFacts.PageLayout
+open OfficeFormatFacts.ParagraphLayout
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -128,6 +132,54 @@ def numberingCases : String :=
   "    {\"id\":\"odf-level-index-zero\",\"input\":{\"levelAttr\":0},\"expected\":{\"ilvl\":" ++ toString ilvl0 ++ "}},\n" ++
   "    {\"id\":\"bump\",\"input\":{\"counter\":2},\"expected\":{\"value\":" ++ toString v ++ ",\"next\":" ++ toString c'.next ++ "}}\n"
 
+def jsonOptNat (o : Option Nat) : String :=
+  match o with
+  | some n => toString n
+  | none => "null"
+
+def jsonOptStr (o : Option String) : String :=
+  match o with
+  | some s => jsonStr s
+  | none => "null"
+
+def pageLayoutCases : String :=
+  let letter : PageBox :=
+    { widthTwips := 12240, heightTwips := 15840, marginLeft := 1440, marginRight := 1440, marginTop := 1440, marginBottom := 1440 }
+  let land : PageBox :=
+    { widthTwips := 15840, heightTwips := 12240, marginLeft := 1080, marginRight := 1080, marginTop := 1440, marginBottom := 1440 }
+  let clamped : PageBox :=
+    { widthTwips := 2000, heightTwips := 2000, marginLeft := 1500, marginRight := 1500, marginTop := 1000, marginBottom := 1000 }
+  let sFirst := headerSlotName (selectHeaderSlot true true true false)
+  let sEven := headerSlotName (selectHeaderSlot true true false true)
+  let sNoEven := headerSlotName (selectHeaderSlot false false false true)
+  let inherited := resolveSectionHeader [{ hasDefault := true }, { hasFirst := true }] 1 .default
+  "    {\"id\":\"content-box-letter\",\"input\":{\"widthTwips\":12240,\"heightTwips\":15840,\"marginLeft\":1440,\"marginRight\":1440,\"marginTop\":1440,\"marginBottom\":1440},\"expected\":{\"widthTwips\":" ++ toString (contentWidth letter) ++ ",\"heightTwips\":" ++ toString (contentHeight letter) ++ "}},\n" ++
+  "    {\"id\":\"content-box-landscape\",\"input\":{\"widthTwips\":15840,\"heightTwips\":12240,\"marginLeft\":1080,\"marginRight\":1080,\"marginTop\":1440,\"marginBottom\":1440},\"expected\":{\"widthTwips\":" ++ toString (contentWidth land) ++ ",\"heightTwips\":" ++ toString (contentHeight land) ++ "}},\n" ++
+  "    {\"id\":\"content-box-clamped\",\"input\":{\"widthTwips\":2000,\"heightTwips\":2000,\"marginLeft\":1500,\"marginRight\":1500,\"marginTop\":1000,\"marginBottom\":1000},\"expected\":{\"widthTwips\":" ++ toString (contentWidth clamped) ++ ",\"heightTwips\":" ++ toString (contentHeight clamped) ++ "}},\n" ++
+  "    {\"id\":\"slot-titlepg-first\",\"input\":{\"evenAndOdd\":true,\"titlePg\":true,\"isFirstPage\":true,\"isEvenPage\":false},\"expected\":{\"slot\":" ++ jsonStr sFirst ++ "}},\n" ++
+  "    {\"id\":\"slot-even-active\",\"input\":{\"evenAndOdd\":true,\"titlePg\":true,\"isFirstPage\":false,\"isEvenPage\":true},\"expected\":{\"slot\":" ++ jsonStr sEven ++ "}},\n" ++
+  "    {\"id\":\"slot-even-disabled\",\"input\":{\"evenAndOdd\":false,\"titlePg\":false,\"isFirstPage\":false,\"isEvenPage\":true},\"expected\":{\"slot\":" ++ jsonStr sNoEven ++ "}},\n" ++
+  "    {\"id\":\"header-inherit-prev\",\"input\":{\"sections\":[{\"hasDefault\":true},{\"hasFirst\":true}],\"sectionIndex\":1,\"slot\":\"default\"},\"expected\":{\"ownerSection\":" ++ jsonOptNat inherited ++ "}}\n"
+
+def paragraphLayoutCases : String :=
+  let iFirst := firstLineOffsetTwips 720 360 0
+  let iHang := firstLineOffsetTwips 720 0 360
+  let iBeats := firstLineOffsetTwips 720 400 360
+  let lAuto := lineAutoPercent 360
+  let gCollapse := ooxmlParaGapTwips 240 120 false
+  let gCtx := ooxmlParaGapTwips 240 120 true
+  let gOdf := odfParaGapTwips 240 120 false
+  let jcBoth := (wmlJcToAlign "both").map alignName
+  "    {\"id\":\"indent-first-line\",\"input\":{\"left\":720,\"firstLine\":360,\"hanging\":0},\"expected\":{\"firstLineX\":" ++ toString iFirst ++ "}},\n" ++
+  "    {\"id\":\"indent-hanging\",\"input\":{\"left\":720,\"firstLine\":0,\"hanging\":360},\"expected\":{\"firstLineX\":" ++ toString iHang ++ "}},\n" ++
+  "    {\"id\":\"indent-hanging-beats-firstline\",\"input\":{\"left\":720,\"firstLine\":400,\"hanging\":360},\"expected\":{\"firstLineX\":" ++ toString iBeats ++ "}},\n" ++
+  "    {\"id\":\"line-auto-360\",\"input\":{\"line\":360,\"lineRule\":\"auto\"},\"expected\":{\"percent\":" ++ toString lAuto ++ "}},\n" ++
+  "    {\"id\":\"line-exact-280\",\"input\":{\"line\":280,\"lineRule\":\"exact\"},\"expected\":{\"twips\":280}},\n" ++
+  "    {\"id\":\"gap-ooxml-collapse\",\"input\":{\"model\":\"ooxml\",\"afterPrev\":240,\"beforeCurr\":120,\"contextual\":false},\"expected\":{\"gapTwips\":" ++ toString gCollapse ++ "}},\n" ++
+  "    {\"id\":\"gap-contextual-zero\",\"input\":{\"model\":\"ooxml\",\"afterPrev\":240,\"beforeCurr\":120,\"contextual\":true},\"expected\":{\"gapTwips\":" ++ toString gCtx ++ "}},\n" ++
+  "    {\"id\":\"gap-odf-additive\",\"input\":{\"model\":\"odf\",\"afterPrev\":240,\"beforeCurr\":120,\"contextual\":false},\"expected\":{\"gapTwips\":" ++ toString gOdf ++ "}},\n" ++
+  "    {\"id\":\"jc-both-to-justify\",\"input\":{\"wmlJc\":\"both\"},\"expected\":{\"align\":" ++ jsonOptStr jcBoth ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -137,4 +189,6 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "tables.json") (header "tables" ++ tablesCases ++ footer)
   IO.FS.writeFile (root / "fields.json") (header "fields" ++ fieldsCases ++ footer)
   IO.FS.writeFile (root / "numbering.json") (header "numbering" ++ numberingCases ++ footer)
+  IO.FS.writeFile (root / "page-layout.json") (header "page-layout" ++ pageLayoutCases ++ footer)
+  IO.FS.writeFile (root / "paragraph-layout.json") (header "paragraph-layout" ++ paragraphLayoutCases ++ footer)
   IO.println "wrote conformance/*.json"

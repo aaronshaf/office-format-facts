@@ -12,6 +12,8 @@ const SUITE_FILES = [
   "tables.json",
   "fields.json",
   "numbering.json",
+  "page-layout.json",
+  "paragraph-layout.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -177,6 +179,62 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("counter" in input) {
         const n = Number(input.counter);
         return { value: n, next: n + 1 };
+      }
+      break;
+    }
+    case "page-layout": {
+      if ("widthTwips" in input) {
+        const cw = Math.max(0, Number(input.widthTwips) - (Number(input.marginLeft) + Number(input.marginRight)));
+        const ch = Math.max(0, Number(input.heightTwips) - (Number(input.marginTop) + Number(input.marginBottom)));
+        return { widthTwips: cw, heightTwips: ch };
+      }
+      if ("evenAndOdd" in input) {
+        if (input.titlePg && input.isFirstPage) return { slot: "first" };
+        if (input.evenAndOdd && input.isEvenPage) return { slot: "even" };
+        return { slot: "default" };
+      }
+      if ("sections" in input) {
+        const sections = input.sections as Array<Record<string, unknown>>;
+        if (!sections.length) return { ownerSection: null };
+        const keyMap: Record<string, string> = { first: "hasFirst", even: "hasEven", default: "hasDefault" };
+        const key = keyMap[String(input.slot)] ?? "hasDefault";
+        const start = Math.min(Number(input.sectionIndex), sections.length - 1);
+        for (let i = start; i >= 0; i--) {
+          if (sections[i][key]) return { ownerSection: i };
+        }
+        return { ownerSection: null };
+      }
+      break;
+    }
+    case "paragraph-layout": {
+      if ("left" in input) {
+        const left = Number(input.left);
+        const fl = Number(input.firstLine);
+        const hanging = Number(input.hanging);
+        return { firstLineX: hanging > 0 ? left - hanging : left + fl };
+      }
+      if ("lineRule" in input) {
+        const line = Number(input.line);
+        if (input.lineRule === "auto") return { percent: Math.floor((line * 100) / 240) };
+        return { twips: line };
+      }
+      if ("model" in input) {
+        const afterPrev = Number(input.afterPrev);
+        const beforeCurr = Number(input.beforeCurr);
+        if (input.contextual) return { gapTwips: 0 };
+        return { gapTwips: input.model === "ooxml" ? Math.max(afterPrev, beforeCurr) : afterPrev + beforeCurr };
+      }
+      if ("wmlJc" in input) {
+        const map: Record<string, string> = {
+          both: "justify",
+          distribute: "justify",
+          center: "center",
+          left: "start",
+          start: "start",
+          right: "end",
+          end: "end",
+        };
+        return { align: map[String(input.wmlJc)] ?? null };
       }
       break;
     }

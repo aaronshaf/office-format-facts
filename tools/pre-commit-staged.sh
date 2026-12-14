@@ -61,6 +61,8 @@ if match '^(facts/|tools/facts_to_lean\.py|tools/facts_to_pages\.py|formal/lean/
     conformance/tables.json
     conformance/fields.json
     conformance/numbering.json
+    conformance/page-layout.json
+    conformance/paragraph-layout.json
   )
   if git ls-files --error-unmatch observations/word-pending.md >/dev/null 2>&1; then
     STALE_PATHS+=(observations/word-pending.md)

@@ -24,6 +24,8 @@ pub const SUITE_FILES: &[&str] = &[
     "tables.json",
     "fields.json",
     "numbering.json",
+    "page-layout.json",
+    "paragraph-layout.json",
 ];
 
 pub trait ViewerOracle {
@@ -250,6 +252,95 @@ fn eval_numbering(input: &Value) -> Value {
     panic!("numbering input {:?}", input);
 }
 
+fn eval_page_layout(input: &Value) -> Value {
+    if let Some(w) = input.get("widthTwips").and_then(|v| v.as_u64()) {
+        let h = input["heightTwips"].as_u64().unwrap();
+        let ml = input["marginLeft"].as_u64().unwrap();
+        let mr = input["marginRight"].as_u64().unwrap();
+        let mt = input["marginTop"].as_u64().unwrap();
+        let mb = input["marginBottom"].as_u64().unwrap();
+        return json!({
+            "widthTwips": w.saturating_sub(ml + mr),
+            "heightTwips": h.saturating_sub(mt + mb),
+        });
+    }
+    if let Some(even_and_odd) = input.get("evenAndOdd").and_then(|v| v.as_bool()) {
+        let title_pg = input["titlePg"].as_bool().unwrap();
+        let is_first = input["isFirstPage"].as_bool().unwrap();
+        let is_even = input["isEvenPage"].as_bool().unwrap();
+        let slot = if title_pg && is_first {
+            "first"
+        } else if even_and_odd && is_even {
+            "even"
+        } else {
+            "default"
+        };
+        return json!({ "slot": slot });
+    }
+    if let Some(sections) = input.get("sections").and_then(|v| v.as_array()) {
+        if sections.is_empty() {
+            return json!({ "ownerSection": Value::Null });
+        }
+        let slot = input["slot"].as_str().unwrap();
+        let key = match slot {
+            "first" => "hasFirst",
+            "even" => "hasEven",
+            _ => "hasDefault",
+        };
+        let sec_idx = input["sectionIndex"].as_u64().unwrap() as usize;
+        let start = sec_idx.min(sections.len() - 1);
+        let mut owner: Option<usize> = None;
+        for i in (0..=start).rev() {
+            if sections[i].get(key).and_then(|v| v.as_bool()).unwrap_or(false) {
+                owner = Some(i);
+                break;
+            }
+        }
+        return json!({ "ownerSection": owner });
+    }
+    panic!("page-layout input {:?}", input);
+}
+
+fn eval_paragraph_layout(input: &Value) -> Value {
+    if let Some(left) = input.get("left").and_then(|v| v.as_i64()) {
+        let fl = input["firstLine"].as_i64().unwrap();
+        let hanging = input["hanging"].as_i64().unwrap();
+        let x = if hanging > 0 { left - hanging } else { left + fl };
+        return json!({ "firstLineX": x });
+    }
+    if let Some(rule) = input.get("lineRule").and_then(|v| v.as_str()) {
+        let line = input["line"].as_u64().unwrap();
+        if rule == "auto" {
+            return json!({ "percent": (line * 100) / 240 });
+        }
+        return json!({ "twips": line });
+    }
+    if let Some(model) = input.get("model").and_then(|v| v.as_str()) {
+        let after_prev = input["afterPrev"].as_u64().unwrap();
+        let before_curr = input["beforeCurr"].as_u64().unwrap();
+        let contextual = input["contextual"].as_bool().unwrap();
+        let gap = if contextual {
+            0
+        } else if model == "ooxml" {
+            after_prev.max(before_curr)
+        } else {
+            after_prev + before_curr
+        };
+        return json!({ "gapTwips": gap });
+    }
+    if let Some(jc) = input.get("wmlJc").and_then(|v| v.as_str()) {
+        let align = match jc {
+            "both" | "distribute" => Some("justify"),
+            "center" => Some("center"),
+            "left" | "start" => Some("start"),
+            "right" | "end" => Some("end"),
+            _ => None,
+        };
+        return json!({ "align": align });
+    }
+    panic!("paragraph-layout input {:?}", input);
+}
+
 impl ViewerOracle for ReferenceOracle {
     fn evaluate(&self, suite: &str, input: &Value) -> Value {
         reference_evaluate(suite, input)
@@ -264,6 +355,8 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "tables" => eval_tables(input),
         "fields" => eval_fields(input),
         "numbering" => eval_numbering(input),
+        "page-layout" => eval_page_layout(input),
+        "paragraph-layout" => eval_paragraph_layout(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -358,5 +451,54 @@ mod tests {
     #[test]
     fn numeric_twelve_equals_twelve_point_zero() {
         assert!(values_equal(&json!({ "points": 12 }), &json!({ "points": 12.0 })));
+    }
+
+    #[test]
+    fn page_content_box_landscape() {
+        let got = reference_evaluate(
+            "page-layout",
+            &json!({
+                "widthTwips": 15840, "heightTwips": 12240,
+                "marginLeft": 1080, "marginRight": 1080,
+                "marginTop": 1440, "marginBottom": 1440
+            }),
+        );
+        assert!(values_equal(&got, &json!({ "widthTwips": 13680, "heightTwips": 9360 })));
+    }
+
+    #[test]
+    fn header_slot_inheritance() {
+        let got = reference_evaluate(
+            "page-layout",
+            &json!({
+                "sections": [{"hasDefault": true}, {"hasFirst": true}],
+                "sectionIndex": 1,
+                "slot": "default"
+            }),
+        );
+        assert!(values_equal(&got, &json!({ "ownerSection": 0 })));
+    }
+
+    #[test]
+    fn hanging_indent_beats_firstline() {
+        let got = reference_evaluate(
+            "paragraph-layout",
+            &json!({ "left": 720, "firstLine": 400, "hanging": 360 }),
+        );
+        assert!(values_equal(&got, &json!({ "firstLineX": 360 })));
+    }
+
+    #[test]
+    fn ooxml_vs_odf_paragraph_gap() {
+        let ooxml = reference_evaluate(
+            "paragraph-layout",
+            &json!({ "model": "ooxml", "afterPrev": 240, "beforeCurr": 120, "contextual": false }),
+        );
+        let odf = reference_evaluate(
+            "paragraph-layout",
+            &json!({ "model": "odf", "afterPrev": 240, "beforeCurr": 120, "contextual": false }),
+        );
+        assert!(values_equal(&ooxml, &json!({ "gapTwips": 240 })));
+        assert!(values_equal(&odf, &json!({ "gapTwips": 360 })));
     }
 }

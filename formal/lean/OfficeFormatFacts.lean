@@ -5,4 +5,6 @@ import OfficeFormatFacts.StyleResolution
 import OfficeFormatFacts.Tables
 import OfficeFormatFacts.Fields
 import OfficeFormatFacts.Numbering
+import OfficeFormatFacts.PageLayout
+import OfficeFormatFacts.ParagraphLayout
 import OfficeFormatFacts.FactsGenerated
