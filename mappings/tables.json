@@ -1,0 +1,37 @@
+{
+  "mapping": "tables-basic",
+  "license": "CC0-1.0",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:tbl / w:tr / w:tc",
+      "odf": "table:table / table:table-row / table:table-cell",
+      "rule": "grid tables map 1:1 at element level; cell paragraphs become text:p inside cells",
+      "lossless": "structure yes; width hints differ"
+    },
+    {
+      "ooxml": "w:tblGrid / w:gridCol",
+      "odf": "table:table-column",
+      "rule": "gridCol list becomes repeated table-column elements; twips widths become column style lengths",
+      "lossless": "approximate widths; ODF relative column widths have no direct twips twin"
+    },
+    {
+      "ooxml": "w:gridSpan",
+      "odf": "table:number-columns-spanned",
+      "rule": "integer span counts match",
+      "lossless": true
+    },
+    {
+      "ooxml": "w:vMerge restart/continue",
+      "odf": "table:number-rows-spanned",
+      "rule": "collapse vertical merge chain into row span on anchor cell; omit covered cells on export",
+      "lossless": "semantics yes; continue cells are implicit on ODF side"
+    },
+    {
+      "ooxml": "w:tcW dxa",
+      "odf": "style:column-width on cell/column style",
+      "rule": "convert twips to absolute length; percent widths need table width context",
+      "lossless": "OOXML->ODF yes when types are absolute; round-trip percent may drift"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "mapping": "numbering-basic",
+  "license": "CC0-1.0",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:numPr w:numId + w:ilvl",
+      "odf": "text:list + nesting depth",
+      "rule": "map numId to list style; ilvl maps to list level (0-based vs 1-based offset)",
+      "lossless": "markers yes when styles pre-created"
+    },
+    {
+      "ooxml": "w:abstractNum / w:lvl",
+      "odf": "style:list-style + text:list-level-style-number",
+      "rule": "translate num-format tokens and start values into list level styles",
+      "lossless": "approximate for bullets with custom glyphs"
+    },
+    {
+      "ooxml": "w:lvlOverride",
+      "odf": "automatic list style variant",
+      "rule": "encode overrides as automatic styles or continue-list metadata",
+      "lossless": "semantics partial"
+    },
+    {
+      "ooxml": "w:lvlRestart",
+      "odf": "text:continue-numbering / manual reset",
+      "rule": "restart counters when level boundary crossed; map to continue-numbering=false on export",
+      "lossless": "counter behavior approximate"
+    },
+    {
+      "ooxml": "w:numRestart eachSect/eachPage",
+      "odf": "no direct twin",
+      "rule": "simulate with new list instances per section/page on export",
+      "lossless": "ODF->OOXML loses boundary flavor"
+    }
+  ]
+}

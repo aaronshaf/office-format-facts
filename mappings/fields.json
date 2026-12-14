@@ -1,0 +1,37 @@
+{
+  "mapping": "fields-basic",
+  "license": "CC0-1.0",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:fldSimple result runs",
+      "odf": "text:span or bare text",
+      "rule": "export cached field result as plain content; drop instr unless metadata profile keeps it",
+      "lossless": "display yes; field code no"
+    },
+    {
+      "ooxml": "PAGE field",
+      "odf": "text:page-number",
+      "rule": "both expand to current page index at layout time",
+      "lossless": "value yes; instruction model no"
+    },
+    {
+      "ooxml": "DATE field",
+      "odf": "text:date",
+      "rule": "map to date element with compatible style:num-format",
+      "lossless": "formatted string yes; timezone rules may differ"
+    },
+    {
+      "ooxml": "complex field (begin/separate/end)",
+      "odf": "no complex delimiter twin",
+      "rule": "fold to result text on export; import may synthesize fldSimple wrapper",
+      "lossless": "visible text yes; delimiter structure no"
+    },
+    {
+      "ooxml": "nested w:fldSimple",
+      "odf": "nested inline fields",
+      "rule": "preserve nesting order; evaluate inner fields first when engine available",
+      "lossless": "tree shape approximate"
+    }
+  ]
+}
