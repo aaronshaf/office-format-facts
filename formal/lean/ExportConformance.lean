@@ -74,6 +74,19 @@ def jsonOptBool (o : Option Bool) : String :=
   | some b => jsonBool b
   | none => "null"
 
+def jsonOptNat (o : Option Nat) : String :=
+  match o with
+  | some n => toString n
+  | none => "null"
+
+def jsonOptStr (o : Option String) : String :=
+  match o with
+  | some s => jsonStr s
+  | none => "null"
+
+def jsonStrList (xs : List String) : String :=
+  "[" ++ String.intercalate "," (xs.map jsonStr) ++ "]"
+
 def parseComplexPieces (raw : List String) : List ComplexPiece :=
   raw.foldl
     (fun acc s =>
@@ -108,12 +121,24 @@ def opcCases : String :=
   let equiv := partNamesEquivalent "/Word/Document.xml" "/word/document.xml"
   let u1 := uniqueIds [{ id := "rId1", relType := "t", target := "a" }, { id := "rId2", relType := "t", target := "b" }]
   let u2 := uniqueIds [{ id := "rId1", relType := "t", target := "a" }, { id := "rId1", relType := "t", target := "b" }]
+  let ctOv := resolveContentType
+    { defaults := [("xml", "application/xml")], overrides := [("/Word/Document.xml", "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml")] }
+    "/word/document.xml"
+  let ctRels := resolveContentType
+    { defaults := [("rels", "application/vnd.openxmlformats-package.relationships+xml")], overrides := [] }
+    "/_rels/.rels"
   "    {\"id\":\"part-valid-main\",\"input\":{\"partName\":" ++ jsonStr "/word/document.xml" ++ "},\"expected\":{\"valid\":" ++ jsonBool (isValidPartName "/word/document.xml") ++ "}},\n" ++
   "    {\"id\":\"part-invalid-double-slash\",\"input\":{\"partName\":" ++ jsonStr "/word//document.xml" ++ "},\"expected\":{\"valid\":" ++ jsonBool (isValidPartName "/word//document.xml") ++ "}},\n" ++
   "    {\"id\":\"part-invalid-trailing-slash\",\"input\":{\"partName\":" ++ jsonStr "/word/" ++ "},\"expected\":{\"valid\":" ++ jsonBool (isValidPartName "/word/") ++ "}},\n" ++
+  "    {\"id\":\"part-invalid-trailing-dot\",\"input\":{\"partName\":" ++ jsonStr "/word/doc." ++ "},\"expected\":{\"valid\":" ++ jsonBool (isValidPartName "/word/doc.") ++ "}},\n" ++
+  "    {\"id\":\"part-invalid-backslash\",\"input\":{\"partName\":" ++ jsonStr "/word/a\\b.xml" ++ "},\"expected\":{\"valid\":" ++ jsonBool (isValidPartName "/word/a\\b.xml") ++ "}},\n" ++
+  "    {\"id\":\"part-invalid-space\",\"input\":{\"partName\":" ++ jsonStr "/word/a b.xml" ++ "},\"expected\":{\"valid\":" ++ jsonBool (isValidPartName "/word/a b.xml") ++ "}},\n" ++
+  "    {\"id\":\"part-invalid-pct-slash\",\"input\":{\"partName\":" ++ jsonStr "/word/a%2Fb.xml" ++ "},\"expected\":{\"valid\":" ++ jsonBool (isValidPartName "/word/a%2Fb.xml") ++ "}},\n" ++
   "    {\"id\":\"part-equiv-case\",\"input\":{\"partA\":" ++ jsonStr "/Word/Document.xml" ++ ",\"partB\":" ++ jsonStr "/word/document.xml" ++ "},\"expected\":{\"equivalent\":" ++ jsonBool equiv ++ "}},\n" ++
   "    {\"id\":\"rels-unique\",\"input\":{\"ids\":[\"rId1\",\"rId2\"]},\"expected\":{\"uniqueIds\":" ++ jsonBool u1 ++ "}},\n" ++
-  "    {\"id\":\"rels-duplicate\",\"input\":{\"ids\":[\"rId1\",\"rId1\"]},\"expected\":{\"uniqueIds\":" ++ jsonBool u2 ++ "}}\n"
+  "    {\"id\":\"rels-duplicate\",\"input\":{\"ids\":[\"rId1\",\"rId1\"]},\"expected\":{\"uniqueIds\":" ++ jsonBool u2 ++ "}},\n" ++
+  "    {\"id\":\"ct-override-beats-default\",\"input\":{\"contentTypes\":{\"defaults\":[[\"xml\",\"application/xml\"]],\"overrides\":[[\"/Word/Document.xml\",\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"]]},\"part\":\"/word/document.xml\"},\"expected\":{\"contentType\":" ++ jsonOptStr ctOv ++ "}},\n" ++
+  "    {\"id\":\"ct-default-dotfile-rels\",\"input\":{\"contentTypes\":{\"defaults\":[[\"rels\",\"application/vnd.openxmlformats-package.relationships+xml\"]],\"overrides\":[]},\"part\":\"/_rels/.rels\"},\"expected\":{\"contentType\":" ++ jsonOptStr ctRels ++ "}}\n"
 
 def styleCases : String :=
   let r1 := resolveRun 22 { pStyle := { b := some true }, cStyle := { b := some true }, direct := {}, text := "" }
@@ -169,16 +194,6 @@ def numberingCases : String :=
   "    {\"id\":\"odf-level-index\",\"input\":{\"levelAttr\":3},\"expected\":{\"ilvl\":" ++ toString ilvl ++ "}},\n" ++
   "    {\"id\":\"odf-level-index-zero\",\"input\":{\"levelAttr\":0},\"expected\":{\"ilvl\":" ++ toString ilvl0 ++ "}},\n" ++
   "    {\"id\":\"bump\",\"input\":{\"counter\":2},\"expected\":{\"value\":" ++ toString v ++ ",\"next\":" ++ toString c'.next ++ "}}\n"
-
-def jsonOptNat (o : Option Nat) : String :=
-  match o with
-  | some n => toString n
-  | none => "null"
-
-def jsonOptStr (o : Option String) : String :=
-  match o with
-  | some s => jsonStr s
-  | none => "null"
 
 def pageLayoutCases : String :=
   let letter : PageBox :=
@@ -543,9 +558,6 @@ def markupCompatCases : String :=
   "    {\"id\":\"odf-process-content-text-default\",\"input\":{\"inTextContext\":true,\"processAttr\":null},\"expected\":{\"process\":" ++ jsonBool pTextDef ++ "}},\n" ++
   "    {\"id\":\"odf-frame-first-supported\",\"input\":{\"frameSupported\":[\"draw:object\",\"draw:image\"],\"children\":[\"draw:text-box\",\"draw:object\",\"draw:image\"]},\"expected\":{\"index\":" ++ jsonOptNat frObj ++ "}},\n" ++
   "    {\"id\":\"odf-frame-none-supported\",\"input\":{\"frameSupported\":[\"draw:object\"],\"children\":[\"svg:svg\"]},\"expected\":{\"index\":" ++ jsonOptNat frMiss ++ "}}\n"
-
-def jsonStrList (xs : List String) : String :=
-  "[" ++ String.intercalate "," (xs.map jsonStr) ++ "]"
 
 def spreadsheetTablesFiltersCases : String :=
   let vDef := isRowVisible none false

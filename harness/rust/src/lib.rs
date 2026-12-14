@@ -73,7 +73,25 @@ fn valid_part(name: &str) -> bool {
     }
     let rest = name.trim_start_matches('/');
     let segs: Vec<&str> = rest.split('/').collect();
-    segs.iter().all(|s| !s.is_empty() && *s != "." && *s != "..")
+    segs.iter().all(|s| {
+        if s.is_empty() || *s == "." || *s == ".." || s.ends_with('.') {
+            return false;
+        }
+        if s.chars()
+            .any(|c| c == '\\' || c == '#' || c == '?' || c.is_whitespace() || (c as u32) < 32 || (c as u32) == 127)
+        {
+            return false;
+        }
+        let lower = s.to_ascii_lowercase();
+        !lower.contains("%2f") && !lower.contains("%5c")
+    })
+}
+
+fn part_extension(part_name: &str) -> Option<&str> {
+    let last_seg = part_name.rsplit('/').next()?;
+    let dot = last_seg.rfind('.')?;
+    let ext = &last_seg[dot + 1..];
+    if ext.is_empty() { None } else { Some(ext) }
 }
 
 fn part_names_equivalent(a: &str, b: &str) -> bool {
@@ -197,6 +215,38 @@ fn eval_opc(input: &Value) -> Value {
             .iter()
             .all(|id| id.as_str().map(|s| seen.insert(s)).unwrap_or(false));
         return json!({ "uniqueIds": unique });
+    }
+    if let (Some(ct), Some(part)) = (
+        input.get("contentTypes"),
+        input.get("part").and_then(|v| v.as_str()),
+    ) {
+        if let Some(overrides) = ct.get("overrides").and_then(|v| v.as_array()) {
+            for entry in overrides {
+                if let (Some(ov_part), Some(mime)) = (
+                    entry.get(0).and_then(|v| v.as_str()),
+                    entry.get(1).and_then(|v| v.as_str()),
+                ) {
+                    if part_names_equivalent(ov_part, part) {
+                        return json!({ "contentType": mime });
+                    }
+                }
+            }
+        }
+        if let Some(ext) = part_extension(part) {
+            if let Some(defaults) = ct.get("defaults").and_then(|v| v.as_array()) {
+                for entry in defaults {
+                    if let (Some(def_ext), Some(mime)) = (
+                        entry.get(0).and_then(|v| v.as_str()),
+                        entry.get(1).and_then(|v| v.as_str()),
+                    ) {
+                        if def_ext.eq_ignore_ascii_case(ext) {
+                            return json!({ "contentType": mime });
+                        }
+                    }
+                }
+            }
+        }
+        return json!({ "contentType": Value::Null });
     }
     panic!("opc input {:?}", input);
 }
@@ -1442,6 +1492,16 @@ mod tests {
             ),
             &json!({ "applied": ["hi"] })
         ));
+        assert!(values_equal(
+            &reference_evaluate(
+                "opc",
+                &json!({
+                    "contentTypes": { "defaults": [["xml", "application/xml"]], "overrides": [["/Word/Document.xml", "main/xml"]] },
+                    "part": "/word/document.xml"
+                })
+            ),
+            &json!({ "contentType": "main/xml" })
+        ));
     }
 
     fn sha256_hex(input: &[u8]) -> String {
@@ -1656,6 +1716,19 @@ mod tests {
                 })
             );
             assert_eq!(cf_out["applied"], json!([tag]));
+
+            let p_ok = format!("/word/part{}.xml", r % 97);
+            assert_eq!(reference_evaluate("opc", &json!({ "partName": p_ok }))["valid"], true);
+            assert_eq!(
+                reference_evaluate(
+                    "opc",
+                    &json!({
+                        "contentTypes": { "defaults": [["xml", "application/xml"]], "overrides": [[p_ok.to_uppercase(), "override/type"]] },
+                        "part": p_ok
+                    })
+                )["contentType"],
+                "override/type"
+            );
         }
     }
 }

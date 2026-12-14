@@ -59,7 +59,22 @@ function validPart(name: string): boolean {
   if (name.length > 1 && name.endsWith("/")) return false;
   if (name.includes("//")) return false;
   const segs = name.replace(/^\//, "").split("/");
-  return segs.every((s) => s && s !== "." && s !== "..");
+  return segs.every(
+    (s) =>
+      Boolean(s) &&
+      s !== "." &&
+      s !== ".." &&
+      !s.endsWith(".") &&
+      !/[\s\\#?\x00-\x1f\x7f]/.test(s) &&
+      !/%2f|%5c/i.test(s)
+  );
+}
+
+function partExtension(partName: string): string | null {
+  const lastSeg = partName.split("/").pop() ?? "";
+  const dot = lastSeg.lastIndexOf(".");
+  if (dot < 0 || dot === lastSeg.length - 1) return null;
+  return lastSeg.slice(dot + 1).toLowerCase();
 }
 
 function partNamesEquivalent(a: string, b: string): boolean {
@@ -159,6 +174,27 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("ids" in input) {
         const ids = input.ids as string[];
         return { uniqueIds: ids.length === new Set(ids).size };
+      }
+      if ("contentTypes" in input && "part" in input) {
+        const ct = input.contentTypes as {
+          defaults?: Array<[string, string]>;
+          overrides?: Array<[string, string]>;
+        };
+        const part = String(input.part);
+        for (const [ovPart, mime] of ct.overrides ?? []) {
+          if (partNamesEquivalent(ovPart, part)) {
+            return { contentType: mime };
+          }
+        }
+        const ext = partExtension(part);
+        if (ext) {
+          for (const [defExt, mime] of ct.defaults ?? []) {
+            if (defExt.toLowerCase() === ext) {
+              return { contentType: mime };
+            }
+          }
+        }
+        return { contentType: null };
       }
       break;
     }

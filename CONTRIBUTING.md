@@ -1,6 +1,6 @@
 # Contributing (clean room)
 
-All contributions are **CC0-1.0**. We never commit copyrighted spec prose, schema files (`.xsd`/`.rng`), or copied examples from standards.
+We never commit copyrighted spec prose, schema files (`.xsd`/`.rng`), or copied examples from standards.
 
 ## Two roles (never mixed in one session)
 

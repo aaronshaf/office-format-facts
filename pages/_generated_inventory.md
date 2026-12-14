@@ -1,6 +1,6 @@
 # Generated inventory (do not edit)
 
-facts-digest: 6f16ed5e67e2
+facts-digest: 0e4de86ef1f9
 
 ## Repository totals
 
@@ -11,7 +11,7 @@ facts-digest: 6f16ed5e67e2
 | Mappings | 26 |
 | Pages | 54 |
 | Conformance suites | 27 |
-| Conformance cases | 204 |
+| Conformance cases | 210 |
 | Alloy models | 11 |
 | Corpus fixtures (paired) | 74 |
 | Corpus fixtures (Alloy) | 11 |

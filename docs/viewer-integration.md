@@ -9,7 +9,7 @@ JSON files list `{ id, input, expected }` cases for:
 | File | Covers |
 |---|---|
 | `units.json` | Half-points, twips, on/off lexical tokens (including invalid → `null`) |
-| `opc.json` | Part-name validity, ASCII case-insensitive part equivalence, relationship id uniqueness |
+| `opc.json` | Part-name validity (`..`, trailing dot, `\`, whitespace, `%2F`/`%5C`), ASCII case-insensitive equivalence, `Override`-over-`Default` content-type resolution, relationship id uniqueness |
 | `style-resolution.json` | Toggle XOR, direct formatting, `basedOn` cycle, inheritance, and missing-parent handling |
 | `tables.json` | Grid span slots, vertical-merge visibility (`vMerge: null` → hidden) |
 | `fields.json` | Simple/complex field display text (nested complex fields via result stack; orphan `end` markers are ignored) |
