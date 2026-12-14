@@ -630,6 +630,25 @@ function buildTraversalPartFromInstance(inst: Instance): string {
   });
 }
 
+function buildDupFallbackFromInstance(inst: Instance): string {
+  const fbs = inst.atoms.get("Fallback") ?? [];
+  if (fbs.length < 2) {
+    throw new Error(`expected >=2 Fallback atoms in AlternateContent: ${JSON.stringify(fbs)}`);
+  }
+  const fbXml = [...fbs]
+    .sort(cmpAscii)
+    .map((_f, idx) => `<mc:Fallback><w:r><w:t>Fallback ${idx + 1}</w:t></w:r></mc:Fallback>`)
+    .join("");
+  const body =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+    'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" ' +
+    'xmlns:ext99="urn:example:unsupported" mc:Ignorable="ext99">\n' +
+    `  <w:body><w:p><mc:AlternateContent><mc:Choice Requires="ext99"><w:r><w:t>Choice</w:t></w:r></mc:Choice>${fbXml}</mc:AlternateContent></w:p><w:sectPr/></w:body>\n` +
+    "</w:document>";
+  return writeDocx(join(OUT_DIR, "alloy-dup-fallback.docx"), body);
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -641,6 +660,7 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["presentations.als", "corpus_danglingSlideTarget", buildDanglingSlideFromInstance],
   ["charts.als", "corpus_danglingChartPart", buildDanglingChartFromInstance],
   ["encryption.als", "corpus_traversalPartPath", buildTraversalPartFromInstance],
+  ["markup_compat.als", "corpus_dupFallback", buildDupFallbackFromInstance],
 ];
 
 async function main(): Promise<number> {

@@ -1,6 +1,6 @@
 # Coverage Matrix
 
-Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**49 fact sets / 371 facts / 24 mappings / 50 pages / 25 conformance suites (184 cases) / 10 Alloy models / 70 paired corpus fixtures + 10 Alloy fixtures**).
+Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**51 fact sets / 384 facts / 25 mappings / 52 pages / 26 conformance suites (194 cases) / 11 Alloy models / 72 paired corpus fixtures + 11 Alloy fixtures**).
 
 ## Domain matrix
 
@@ -30,10 +30,11 @@ Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (
 | Charts: caches, axes & pie orientation | `dml-charts` | `odf-charts` | `charts` | `Charts.lean` (`charts.json`) | `charts.als` | `alloy-dangling-chart.xlsx` |
 | Math: OMML ↔ MathML equations | `omml-math` | `odf-math` | `math-equations` | `MathEquations.lean` (`math-equations.json`) | — | `t27` |
 | Security, encryption & path traversal | `opc-security-encryption` | `odf-security-encryption` | `security-packaging` | `SecurityPackaging.lean` (`security-packaging.json`) | `encryption.als` | `alloy-traversal-part.docx` |
+| Markup compatibility & foreign fallback | `mce-compat` | `odf-foreign-fallback` | `markup-compat` | `MarkupCompat.lean` (`markup-compat.json`) | `markup_compat.als` | `t28`, `alloy-dup-fallback.docx` |
 
 ## Cross-check automation
 
 - **Schema & referential integrity**: `node tools/dist/validate-facts.js` (`make validate-json`) validates every JSON/mapping/frontmatter file and checks zero orphaned facts or corpus files.
 - **Lean proofs**: `cd formal/lean && lake build` compiles all Lean modules plus checks `SanityMustFail.lean` rejection.
 - **Harnesses**: Rust (`cargo test` + `cargo run`) and TypeScript (`tsc` + `node --test` + `npm run check`) both dynamically load every suite in `conformance/*.json`.
-- **Differential verification**: `node tools/dist/libreoffice-differential.js` verifies `t01`–`t27` (`docx` + `odt`) against headless LibreOffice Writer (`fodt`), cross-verifies paired `s01`–`s04` (`xlsx` ↔ `ods`) and `p01`–`p04` (`pptx` ↔ `odp`), and optionally checks `fods`/`fodp` when LibreOffice Calc/Impress are installed.
+- **Differential verification**: `node tools/dist/libreoffice-differential.js` verifies `t01`–`t28` (`docx` + `odt`) against headless LibreOffice Writer (`fodt`), cross-verifies paired `s01`–`s04` (`xlsx` ↔ `ods`) and `p01`–`p04` (`pptx` ↔ `odp`), and optionally checks `fods`/`fodp` when LibreOffice Calc/Impress are installed.

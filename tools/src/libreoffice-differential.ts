@@ -307,6 +307,8 @@ function verifyWriterFixture(name: string, kind: string, refParas: string[], doc
   } else if (stem === "t27-math-equation") {
     assertEq(doc.paragraphs, ["Formula:"], stem);
     assertEq(doc.mathExprs, [{ fracs: 1, tokens: ["x", "2", "+", "1"] }], stem);
+  } else if (stem === "t28-mc-alternate-content") {
+    assertEq(doc.paragraphs, ["Fallback wins", "Choice wins"], stem);
   } else {
     throw new Error(`unexpected fixture ${name}`);
   }

@@ -91,6 +91,17 @@ test("referenceOracle handles key edge cases across suites", () => {
   assert.deepEqual(referenceOracle.evaluate("math-equations", { expr: ")(" }), { balanced: false });
   assert.deepEqual(referenceOracle.evaluate("security-packaging", { zipPath: "../x" }), { safe: false });
   assert.deepEqual(referenceOracle.evaluate("theme-colors", { channel: 100, tint100k: 50000 }), { channel: 177 });
+  assert.deepEqual(
+    referenceOracle.evaluate("markup-compat", {
+      supported: ["wps"],
+      choices: [
+        { reqs: ["ext"], body: "no" },
+        { reqs: ["wps"], body: "yes" },
+      ],
+      fallback: "fb",
+    }),
+    { branch: "yes" }
+  );
 });
 
 test("runAllSuites passes all conformance suites", () => {
@@ -180,5 +191,13 @@ test("deterministic PRNG property sweeps preserve formal invariants", () => {
     assert.equal(rev, coord);
 
     assert.deepEqual(referenceOracle.evaluate("security-packaging", { zipPath: `a${r % 17}/../x.xml` }), { safe: false });
+
+    const frIdx = (
+      referenceOracle.evaluate("markup-compat", {
+        frameSupported: ["draw:object"],
+        children: [(r & 4) === 0 ? "draw:text-box" : "draw:object", "draw:object", "draw:image"],
+      }) as { index: number | null }
+    ).index;
+    assert.ok(frIdx !== null && frIdx >= 0 && frIdx < 3);
   }
 });

@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "aa1bf0fb0450567d07ddcc6e0149fc48f8e30bc16344945ae13c3fcb2cb71db6",
+  "sources_sha256": "03f7c6ebb399adc833755d83c40cb8907c84028f9ae87fd09d5fac0265dbb763",
   "counts": {
-    "fact_sets": 49,
-    "facts": 371,
-    "mappings": 24,
-    "conformance_suites": 25,
-    "conformance_cases": 184
+    "fact_sets": 51,
+    "facts": 384,
+    "mappings": 25,
+    "conformance_suites": 26,
+    "conformance_cases": 194
   },
   "facts": {
     "dml-charts": {
@@ -383,6 +383,152 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §20.1.2, §20.1.6, §20.1.8"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "mce-compat": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "mce-compat",
+      "facts": [
+        {
+          "id": "mce.ns",
+          "kind": "namespace",
+          "subject": "Markup Compatibility and Extensibility",
+          "value": {
+            "uri": "http://schemas.openxmlformats.org/markup-compatibility/2006",
+            "prefix": "mc",
+            "scope": "applies across WordprocessingML, SpreadsheetML, PresentationML, and DrawingML XML parts"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 3 §7 Markup Compatibility Namespace"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t28-mc-alternate-content"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "mce.alternateContent",
+          "kind": "content-model",
+          "subject": [
+            "mc:AlternateContent",
+            "mc:Choice",
+            "mc:Fallback"
+          ],
+          "value": "container holds one or more ordered mc:Choice branches followed by at most one optional mc:Fallback branch; preprocessors select strictly the first matching branch and never merge siblings",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 3 §10.2 AlternateContent"
+            },
+            {
+              "spec": "corpus",
+              "ref": "alloy-dup-fallback.docx"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "mce.choice.requires",
+          "kind": "attributes",
+          "subject": [
+            "mc:Choice/@Requires",
+            "supported extension prefixes"
+          ],
+          "value": "Requires holds a whitespace-delimited list of namespace prefixes; a Choice matches only when every listed prefix binds to an understood extension namespace",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 3 §10.2.2 Choice Element"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t28-mc-alternate-content"
+            },
+            {
+              "spec": "observation",
+              "ref": "LibreOffice 24.2 Writer MCE importer accepts w14/wps extension prefixes cleanly"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "mce.fallback",
+          "kind": "behavior",
+          "subject": "mc:Fallback",
+          "value": "selected only when every preceding mc:Choice/@Requires fails the viewer's understood namespace set; absence of both matching Choice and Fallback emits nothing",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 3 §10.2.3 Fallback Element"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t28-mc-alternate-content"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "mce.ignorable",
+          "kind": "attributes",
+          "subject": [
+            "mc:Ignorable",
+            "unknown namespace prefixes"
+          ],
+          "value": "space-separated list of ignorable extension namespace prefixes whose elements and attributes may be stripped when not understood instead of rejecting the XML part",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 3 §10.1.1 Ignorable Attribute"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "mce.processContent",
+          "kind": "attributes",
+          "subject": [
+            "mc:ProcessContent",
+            "mc:MustUnderstand"
+          ],
+          "value": "ProcessContent names element QNames inside Ignorable namespaces whose child nodes unwrap into the parent when the outer wrapper is stripped, whereas MustUnderstand fails load if unsupported",
+          "needs": "confirm mc:ProcessContent unwrap order around nested DrawingML shape wrappers in Microsoft Word",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 3 §10.1.2 ProcessContent, §10.1.4 MustUnderstand"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "mce.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "evaluate mc:AlternateContent in document order and keep strictly the first Choice where all Requires tokens are supported",
+            "fall back to mc:Fallback cleanly when no Choice matches without double-rendering both Choice and Fallback text",
+            "ignore unconsumed mc:Ignorable attributes/elements instead of throwing parse failures"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 3 §10 MCE Processing Model"
             }
           ],
           "confidence": "inferred"
@@ -1176,6 +1322,109 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §16.23, §20.273..20.275"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-foreign-fallback": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-foreign-fallback",
+      "facts": [
+        {
+          "id": "odf.foreign.strip",
+          "kind": "behavior",
+          "subject": "foreign XML elements in ODF documents",
+          "value": "conformant ODF consumers remove unrecognized non-ODF element wrappers prior to layout rather than halting or copying raw unknown tag syntax into text",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §3.17 Foreign Elements and Attributes"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t28-mc-alternate-content"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.foreign.processContent",
+          "kind": "attributes",
+          "subject": "office:process-content",
+          "value": "boolean office:process-content controls whether children of a stripped foreign element remain in stream (default true inside text content; LibreOffice 24.2 Writer imports child text:p even when explicit false appears)",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §3.17, §19.381 office:process-content"
+            },
+            {
+              "spec": "observation",
+              "ref": "LibreOffice 24.2 Writer FODT probe retained text:p inside ext:drop"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
+        },
+        {
+          "id": "odf.frame.fallbackOrder",
+          "kind": "behavior",
+          "subject": [
+            "draw:frame",
+            "draw:object",
+            "draw:image"
+          ],
+          "value": "when a draw:frame carries multiple representation children in preference order (for example rich draw:object followed by fallback draw:image), viewers pick the first supported child index",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.4.2 draw:frame"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.foreign.attrs",
+          "kind": "behavior",
+          "subject": "foreign attributes on ODF elements",
+          "value": "unknown attributes outside standardized ODF namespaces are ignored silently on load while keeping the parent ODF element active",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §3.17 Foreign Elements and Attributes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.foreign.meta",
+          "kind": "content-model",
+          "subject": [
+            "office:meta",
+            "meta:user-defined"
+          ],
+          "value": "producer extension metadata attaches custom namespaced elements or typed meta:user-defined entries inside office:meta rather than body text flow",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §4.3.3 meta:user-defined"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.foreign.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "unwrap unknown foreign elements cleanly according to office:process-content while dropping subtrees marked explicit false in clean-room readers",
+            "select strictly the first supported draw:frame representation child instead of overlapping fallback images onto objects",
+            "ignore unknown non-ODF attributes without aborting style or paragraph decoding"
+          ],
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §3.17, §10.4.2"
             }
           ],
           "confidence": "inferred"
@@ -8246,6 +8495,42 @@
         }
       ]
     },
+    "markup-compat": {
+      "mapping": "markup-compat",
+      "direction": "both",
+      "rows": [
+        {
+          "ooxml": "mc:AlternateContent/(mc:Choice[@Requires], mc:Fallback)",
+          "odf": "draw:frame ordered child representations (draw:object, draw:image, draw:text-box)",
+          "rule": "select first supported representation branch by capability list in document order",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "OOXML AlternateContent can appear anywhere in XML while ODF ordered multi-child fallback applies primarily inside draw:frame"
+        },
+        {
+          "ooxml": "mc:Ignorable + mc:ProcessContent='ns:elem'",
+          "odf": "foreign element with office:process-content='true'",
+          "rule": "strip outer unknown wrapper while preserving child text and ODF/OOXML elements inline",
+          "fidelity": "lossless",
+          "viewer_impact": "text"
+        },
+        {
+          "ooxml": "mc:Ignorable element without mc:ProcessContent",
+          "odf": "foreign element with office:process-content='false'",
+          "rule": "drop unknown subtree completely without surfacing nested fallback characters",
+          "fidelity": "lossless",
+          "viewer_impact": "text"
+        },
+        {
+          "ooxml": "mc:MustUnderstand/@QNames",
+          "odf": "strict unsupported mimetype / alien root check",
+          "rule": "reject loading when a required namespace capability declared in MustUnderstand is unsupported",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "ODF has no element-level MustUnderstand token attribute parallel to OOXML Part 3"
+        }
+      ]
+    },
     "math-equations": {
       "mapping": "math-equations",
       "direction": "both",
@@ -9536,6 +9821,180 @@
           },
           "expected": {
             "next": 1
+          }
+        }
+      ]
+    },
+    "markup-compat": {
+      "suite": "markup-compat",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "mce-empty-reqs-matches",
+          "input": {
+            "supported": [
+              "w14",
+              "wps"
+            ],
+            "reqs": []
+          },
+          "expected": {
+            "matches": true
+          }
+        },
+        {
+          "id": "mce-wps-matches",
+          "input": {
+            "supported": [
+              "w14",
+              "wps"
+            ],
+            "reqs": [
+              "wps"
+            ]
+          },
+          "expected": {
+            "matches": true
+          }
+        },
+        {
+          "id": "mce-partial-miss",
+          "input": {
+            "supported": [
+              "w14",
+              "wps"
+            ],
+            "reqs": [
+              "w14",
+              "ext99"
+            ]
+          },
+          "expected": {
+            "matches": false
+          }
+        },
+        {
+          "id": "mce-first-choice-wins",
+          "input": {
+            "supported": [
+              "w14",
+              "wps"
+            ],
+            "choices": [
+              {
+                "reqs": [
+                  "ext99"
+                ],
+                "body": "Alt0"
+              },
+              {
+                "reqs": [
+                  "wps"
+                ],
+                "body": "Alt1"
+              },
+              {
+                "reqs": [
+                  "w14"
+                ],
+                "body": "Alt2"
+              }
+            ],
+            "fallback": "Fb"
+          },
+          "expected": {
+            "branch": "Alt1"
+          }
+        },
+        {
+          "id": "mce-fallback-selected",
+          "input": {
+            "supported": [
+              "w14"
+            ],
+            "choices": [
+              {
+                "reqs": [
+                  "ext99"
+                ],
+                "body": "Alt0"
+              }
+            ],
+            "fallback": "Fb"
+          },
+          "expected": {
+            "branch": "Fb"
+          }
+        },
+        {
+          "id": "mce-no-match-no-fallback",
+          "input": {
+            "supported": [
+              "w14"
+            ],
+            "choices": [
+              {
+                "reqs": [
+                  "ext99"
+                ],
+                "body": "Alt0"
+              }
+            ],
+            "fallback": null
+          },
+          "expected": {
+            "branch": null
+          }
+        },
+        {
+          "id": "odf-process-content-false",
+          "input": {
+            "inTextContext": true,
+            "processAttr": false
+          },
+          "expected": {
+            "process": false
+          }
+        },
+        {
+          "id": "odf-process-content-text-default",
+          "input": {
+            "inTextContext": true,
+            "processAttr": null
+          },
+          "expected": {
+            "process": true
+          }
+        },
+        {
+          "id": "odf-frame-first-supported",
+          "input": {
+            "frameSupported": [
+              "draw:object",
+              "draw:image"
+            ],
+            "children": [
+              "draw:text-box",
+              "draw:object",
+              "draw:image"
+            ]
+          },
+          "expected": {
+            "index": 1
+          }
+        },
+        {
+          "id": "odf-frame-none-supported",
+          "input": {
+            "frameSupported": [
+              "draw:object"
+            ],
+            "children": [
+              "svg:svg"
+            ]
+          },
+          "expected": {
+            "index": null
           }
         }
       ]

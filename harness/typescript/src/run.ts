@@ -31,6 +31,7 @@ export const SUITE_FILES = [
   "math-equations.json",
   "security-packaging.json",
   "theme-colors.json",
+  "markup-compat.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -723,6 +724,36 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       }
       if ("gradPos" in input) {
         return { pos: Math.max(0, Math.min(100000, Number(input.gradPos))) };
+      }
+      break;
+    }
+    case "markup-compat": {
+      if ("reqs" in input) {
+        const sup = new Set((input.supported as string[]) ?? []);
+        const reqs = (input.reqs as string[]) ?? [];
+        return { matches: reqs.every((r) => sup.has(r)) };
+      }
+      if ("choices" in input) {
+        const sup = new Set((input.supported as string[]) ?? []);
+        const choices = (input.choices as Array<{ reqs: string[]; body: string }>) ?? [];
+        let branch: unknown = input.fallback ?? null;
+        for (const c of choices) {
+          if (c.reqs.every((r) => sup.has(r))) {
+            branch = c.body;
+            break;
+          }
+        }
+        return { branch };
+      }
+      if ("inTextContext" in input) {
+        const attr = input.processAttr;
+        return { process: typeof attr === "boolean" ? attr : Boolean(input.inTextContext) };
+      }
+      if ("frameSupported" in input) {
+        const sup = new Set((input.frameSupported as string[]) ?? []);
+        const children = (input.children as string[]) ?? [];
+        const idx = children.findIndex((c) => sup.has(c));
+        return { index: idx >= 0 ? idx : null };
       }
       break;
     }

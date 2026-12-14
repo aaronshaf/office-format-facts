@@ -108,6 +108,7 @@ Proved in `formal/lean/`:
 - Chart series cache priority, axis orientation flip involution, and CW/CCW pie start angle conversions (`Charts.lean`)
 - OMML ↔ MathML node round-trips, fraction style defaults, and balanced delimiter scanning (`MathEquations.lean`)
 - Container encryption detection, external fetch policy gating, and ZIP traversal safety (`SecurityPackaging.lean`)
+- Markup Compatibility `AlternateContent`/`Choice`/`Fallback`, ODF `office:process-content`, and `draw:frame` child fallback bounds (`MarkupCompat.lean`)
 - Theme `clrMap` lookup, `[0, 255]` bounded channel tint/shade scaling, and gradient stop clamping (`ThemeColors.lean`)
 - Table edge border conflict resolution, exact/atLeast row heights, leading repeating header counts, and `tblLook` band priority (`AdvancedTables.lean`)
 - Full `docDefaults` style cascade, positive default tab-stop fallback, compatibility mode >= 15, and zoom clamping (`SettingsMetadata.lean`)
@@ -118,7 +119,7 @@ Proved in `formal/lean/`:
 
 ## Conformance vectors
 
-`conformance/*.json` (25 suites, 184 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, and Themes — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
+`conformance/*.json` (26 suites, 194 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, Themes, and Compatibility — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 

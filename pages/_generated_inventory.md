@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: 7e5acd367e7d
+facts-digest: f557e3b59468
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 49 |
-| Unique facts | 371 |
-| Mappings | 24 |
-| Pages | 50 |
-| Conformance suites | 25 |
-| Conformance cases | 184 |
-| Alloy models | 10 |
-| Corpus fixtures (paired) | 70 |
-| Corpus fixtures (Alloy) | 10 |
-| Word-pending facts | 22 |
+| Fact sets | 51 |
+| Unique facts | 384 |
+| Mappings | 25 |
+| Pages | 52 |
+| Conformance suites | 26 |
+| Conformance cases | 194 |
+| Alloy models | 11 |
+| Corpus fixtures (paired) | 72 |
+| Corpus fixtures (Alloy) | 11 |
+| Word-pending facts | 23 |
 
 ## Fact sets
 
@@ -24,6 +24,7 @@ facts-digest: 7e5acd367e7d
 | dml-charts | 6 | 5 | 0 | 1 | 1 |
 | dml-shapes-transforms | 6 | 5 | 0 | 1 | 0 |
 | dml-theme-colors | 5 | 4 | 0 | 1 | 1 |
+| mce-compat | 7 | 6 | 0 | 1 | 1 |
 | odf-charts | 5 | 4 | 0 | 1 | 0 |
 | odf-colors-gradients | 4 | 3 | 0 | 1 | 0 |
 | odf-columns-bidi-sections | 7 | 6 | 0 | 1 | 0 |
@@ -31,6 +32,7 @@ facts-digest: 7e5acd367e7d
 | odf-draw-shapes-tables | 5 | 4 | 0 | 1 | 1 |
 | odf-fields-basic | 6 | 4 | 0 | 2 | 0 |
 | odf-fonts-scripts | 7 | 6 | 0 | 1 | 0 |
+| odf-foreign-fallback | 6 | 4 | 1 | 1 | 0 |
 | odf-frames-images | 8 | 7 | 0 | 1 | 0 |
 | odf-links-notes | 8 | 7 | 0 | 1 | 0 |
 | odf-math | 5 | 3 | 1 | 1 | 1 |

@@ -1130,7 +1130,47 @@ export function buildExtendedCorpus(): void {
     [["Object 1/", "application/vnd.oasis.opendocument.formula"]]
   );
 
-  console.log("wrote t07..t27 paired DOCX + ODT fixtures");
+  // t28: OOXML MCE AlternateContent (Choice wps + Fallback for ext99) <-> ODT foreign process-content="true"
+  writeBasic(
+    "t28-mc-alternate-content.docx",
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"
+  xmlns:ext99="urn:example:unsupported"
+  mc:Ignorable="ext99 wps">
+  <w:body>
+    <w:p>
+      <mc:AlternateContent>
+        <mc:Choice Requires="ext99"><w:r><w:t>Unused ext99</w:t></w:r></mc:Choice>
+        <mc:Fallback><w:r><w:t>Fallback wins</w:t></w:r></mc:Fallback>
+      </mc:AlternateContent>
+    </w:p>
+    <w:p>
+      <mc:AlternateContent>
+        <mc:Choice Requires="wps"><w:r><w:t>Choice wins</w:t></w:r></mc:Choice>
+        <mc:Fallback><w:r><w:t>Unused fallback</w:t></w:r></mc:Fallback>
+      </mc:AlternateContent>
+    </w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>`
+  );
+  writeOdt(
+    "t28-mc-alternate-content.odt",
+    `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:ext="urn:example:foreign"
+  office:version="1.3">
+  <office:body><office:text>
+    <text:p>Fallback wins</text:p>
+    <ext:wrap office:process-content="true"><text:p>Choice wins</text:p></ext:wrap>
+  </office:text></office:body>
+</office:document-content>`
+  );
+
+  console.log("wrote t07..t28 paired DOCX + ODT fixtures");
 }
 
 buildExtendedCorpus();

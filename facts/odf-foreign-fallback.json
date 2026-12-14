@@ -1,0 +1,64 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-foreign-fallback",
+  "facts": [
+    {
+      "id": "odf.foreign.strip",
+      "kind": "behavior",
+      "subject": "foreign XML elements in ODF documents",
+      "value": "conformant ODF consumers remove unrecognized non-ODF element wrappers prior to layout rather than halting or copying raw unknown tag syntax into text",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.17 Foreign Elements and Attributes" },
+        { "spec": "corpus", "ref": "t28-mc-alternate-content" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.foreign.processContent",
+      "kind": "attributes",
+      "subject": "office:process-content",
+      "value": "boolean office:process-content controls whether children of a stripped foreign element remain in stream (default true inside text content; LibreOffice 24.2 Writer imports child text:p even when explicit false appears)",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.17, §19.381 office:process-content" },
+        { "spec": "observation", "ref": "LibreOffice 24.2 Writer FODT probe retained text:p inside ext:drop" }
+      ],
+      "confidence": "observed-in-LibreOffice"
+    },
+    {
+      "id": "odf.frame.fallbackOrder",
+      "kind": "behavior",
+      "subject": ["draw:frame", "draw:object", "draw:image"],
+      "value": "when a draw:frame carries multiple representation children in preference order (for example rich draw:object followed by fallback draw:image), viewers pick the first supported child index",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §10.4.2 draw:frame" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.foreign.attrs",
+      "kind": "behavior",
+      "subject": "foreign attributes on ODF elements",
+      "value": "unknown attributes outside standardized ODF namespaces are ignored silently on load while keeping the parent ODF element active",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.17 Foreign Elements and Attributes" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.foreign.meta",
+      "kind": "content-model",
+      "subject": ["office:meta", "meta:user-defined"],
+      "value": "producer extension metadata attaches custom namespaced elements or typed meta:user-defined entries inside office:meta rather than body text flow",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §4.3.3 meta:user-defined" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.foreign.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "unwrap unknown foreign elements cleanly according to office:process-content while dropping subtrees marked explicit false in clean-room readers",
+        "select strictly the first supported draw:frame representation child instead of overlapping fallback images onto objects",
+        "ignore unknown non-ODF attributes without aborting style or paragraph decoding"
+      ],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.17, §10.4.2" }],
+      "confidence": "inferred"
+    }
+  ]
+}

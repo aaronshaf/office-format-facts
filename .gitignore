@@ -12,6 +12,7 @@ formal/alloy/spreadsheets/
 formal/alloy/presentations/
 formal/alloy/charts/
 formal/alloy/encryption/
+formal/alloy/markup_compat/
 formal/alloy/p/
 tools/.cache/
 tools/dist/

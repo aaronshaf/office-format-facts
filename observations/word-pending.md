@@ -6,6 +6,7 @@ Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
 |---|---|---|---|---|---|---|
 | `dml.chart.pieAngles` | `dml-charts` | `c:firstSliceAng, c:explosion` | confirm default firstSliceAng and 3D pie tilt defaults in Microsoft Excel | `corpus/xlsx/alloy-dangling-chart.xlsx` |  |  |
 | `dml.color.tintShade` | `dml-theme-colors` | `a:tint, a:shade` | confirm OOXML a:tint factor vs HLS luminance behavior across Word, Excel, and PowerPoint | `corpus/pptx/p04-theme-colors-gradients.pptx` |  |  |
+| `mce.processContent` | `mce-compat` | `mc:ProcessContent, mc:MustUnderstand` | confirm mc:ProcessContent unwrap order around nested DrawingML shape wrappers in Microsoft Word | `corpus/docx/alloy-dup-fallback.docx`, `corpus/docx/t28-mc-alternate-content.docx` |  |  |
 | `odf.draw.transformList` | `odf-draw-shapes-tables` | `draw:transform` | confirm combined rotation + flip sign equivalence against PowerPoint OOXML import in LibreOffice Impress | `corpus/odp/p03-shapes-group-table.odp` |  |  |
 | `odf.math.fenced` | `odf-math` | `mfenced, mrow, annotation` | confirm StarMath annotation vs MathML tree edit precedence in LibreOffice Math round-trips | `corpus/odt/t27-math-equation.odt` |  |  |
 | `opc.security.externalRels` | `opc-security-encryption` | `Relationship/@TargetMode='External'` | confirm enterprise Trust Center ExternalContent behavior in Microsoft Word and Excel | `corpus/docx/alloy-traversal-part.docx` |  |  |
