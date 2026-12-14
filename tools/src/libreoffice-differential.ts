@@ -9,6 +9,7 @@ import {
   extractDocxMathExprs,
   extractDocxParagraphs,
   extractOdpSlides,
+  extractOdsCharts,
   extractOdsDataPilots,
   extractOdsNamedExpressions,
   extractOdsSheets,
@@ -16,6 +17,7 @@ import {
   extractOdtMathExprs,
   extractOdtParagraphs,
   extractPptxSlides,
+  extractXlsxCharts,
   extractXlsxDefinedNames,
   extractXlsxPivotTables,
   extractXlsxSheets,
@@ -339,6 +341,7 @@ function verifySpreadsheetPair(
     assertEq(xs.printRanges, os.printRanges, `${stem}/${sh}: printRanges`);
     assertEq(xs.comments, os.comments, `${stem}/${sh}: comments`);
     assertEq(xs.hyperlinks, os.hyperlinks, `${stem}/${sh}: hyperlinks`);
+    assertEq(xs.outlineRows, os.outlineRows, `${stem}/${sh}: outlineRows`);
     assertEq(Array.from(xs.cells.keys()).sort(cmpAscii), Array.from(os.cells.keys()).sort(cmpAscii), `${stem}/${sh}: coords`);
     for (const coord of xs.cells.keys()) {
       const xc = xs.cells.get(coord)!;
@@ -430,6 +433,44 @@ function verifySpreadsheetPair(
             rowFields: ["Region"],
             dataFields: [{ field: "Amount", fn: "sum" }],
             grandTotal: "both",
+          },
+        ],
+        stem
+      );
+    }
+  } else if (stem === "s09-views-outlines-chart") {
+    assertEq(xNames, ["Sheet1"], stem);
+    const s = xlsxSheets.get("Sheet1")!;
+    assertEq(s.hiddenRows, [2, 3], `${stem}: hiddenRows`);
+    assertEq(
+      s.outlineRows,
+      [
+        { row: 2, level: 1, hidden: true },
+        { row: 3, level: 1, hidden: true },
+      ],
+      `${stem}: outlineRows`
+    );
+    assertEq(s.cells.get("4,1")?.value, "Total", `${stem}: A4`);
+    assertEq(s.cells.get("4,2")?.value, "300", `${stem}: B4`);
+    if (xlsxPath && odsPath) {
+      const xc = extractXlsxCharts(xlsxPath);
+      const oc = extractOdsCharts(odsPath);
+      assertEq(xc, oc, `${stem}: charts`);
+      assertEq(
+        xc,
+        [
+          {
+            kind: "bar",
+            title: "Sales Q1-Q2",
+            legendPos: "r",
+            series: [
+              {
+                name: "Revenue",
+                categories: ["Q1", "Q2"],
+                values: ["120", "180"],
+                cellRange: "Sheet1!B2:B3",
+              },
+            ],
           },
         ],
         stem

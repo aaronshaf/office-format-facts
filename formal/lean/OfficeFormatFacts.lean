@@ -32,4 +32,5 @@ import OfficeFormatFacts.SpreadsheetValidation
 import OfficeFormatFacts.PresentationTextLayout
 import OfficeFormatFacts.PivotTables
 import OfficeFormatFacts.FormControls
+import OfficeFormatFacts.SpreadsheetViewsOutlines
 import OfficeFormatFacts.FactsGenerated

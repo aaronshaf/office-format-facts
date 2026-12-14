@@ -1,0 +1,112 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-views-outlines",
+  "facts": [
+    {
+      "id": "sml.view.sheetViews",
+      "kind": "content-model",
+      "subject": ["sheetViews", "sheetView"],
+      "value": {
+        "attrs": ["workbookViewId", "rightToLeft", "showGridLines", "showRowColHeaders", "zoomScale", "tabSelected"],
+        "defaults": {
+          "rightToLeft": false,
+          "showGridLines": true,
+          "showRowColHeaders": true,
+          "zoomScale": 100
+        },
+        "min_zoom": 10,
+        "max_zoom": 400
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.87 sheetView, §18.3.1.88 sheetViews" },
+        { "spec": "corpus", "ref": "s09-views-outlines-chart" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.view.freezePanes",
+      "kind": "attributes",
+      "subject": ["sheetView/pane", "sheetView/selection"],
+      "value": {
+        "attrs": ["xSplit", "ySplit", "topLeftCell", "activePane", "state"],
+        "states": ["split", "frozen", "frozenSplit"],
+        "panes": ["bottomRight", "topRight", "bottomLeft", "topLeft"]
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.66 pane, §18.18.55 ST_PaneState" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.outline.levels",
+      "kind": "value-space",
+      "subject": ["row/@outlineLevel", "col/@outlineLevel", "sheetPr/outlinePr"],
+      "value": {
+        "min_level": 0,
+        "max_level": 7,
+        "summary_flags": ["summaryBelow", "summaryRight"],
+        "default_summaryBelow": true,
+        "default_summaryRight": true,
+        "meaning": "levels 1..7 nest collapsible row and column groups; 0 denotes an ungrouped row or column"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.61 outlinePr, §18.3.1.73 row" },
+        { "spec": "corpus", "ref": "s09-views-outlines-chart" },
+        { "spec": "corpus", "ref": "alloy-invalid-outline-level.xlsx" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.outline.collapsedState",
+      "kind": "behavior",
+      "subject": ["row/@hidden", "row/@collapsed", "col/@hidden", "col/@collapsed"],
+      "value": "collapsed outline groups keep member rows or columns marked hidden='1' while placing collapsed='1' on the adjacent summary row or column",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.13 col, §18.3.1.73 row" },
+        { "spec": "corpus", "ref": "s09-views-outlines-chart" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.sizing.columns",
+      "kind": "behavior",
+      "subject": ["col/@min", "col/@max", "col/@width", "col/@customWidth"],
+      "value": {
+        "index_base": 1,
+        "width_unit": "count of zero-digit ('0') glyphs in the Normal style font plus horizontal cell padding",
+        "override_flag": "customWidth='1' marks explicit column widths distinct from auto-fitted widths"
+      },
+      "needs": "confirm Normal-font zero-digit width rounding and defaultRowHeight auto-sizing in Microsoft Excel",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.13 col, §18.3.1.14 cols" },
+        { "spec": "corpus", "ref": "s09-views-outlines-chart" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.sizing.rows",
+      "kind": "behavior",
+      "subject": ["row/@ht", "row/@customHeight", "sheetFormatPr/@defaultRowHeight"],
+      "value": {
+        "unit": "points",
+        "default_row_height_pt": 15,
+        "override_rule": "row/@ht overrides sheetFormatPr/@defaultRowHeight only when customHeight='1' (otherwise automatic sizing applies)"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.73 row, §18.3.1.81 sheetFormatPr" },
+        { "spec": "corpus", "ref": "s09-views-outlines-chart" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.viewsOutlines.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "clamp sheetView/@zoomScale into 10..400 and default omitted showGridLines to true, rightToLeft to false",
+        "reject or clamp row/@outlineLevel and col/@outlineLevel above 7 while preserving outlinePr summary directions",
+        "use col/@width (Normal-font zero-digit units) and honor row/@ht in points when customHeight='1'"
+      ],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1" }],
+      "confidence": "inferred"
+    }
+  ]
+}

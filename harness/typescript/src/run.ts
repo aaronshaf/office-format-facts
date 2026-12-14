@@ -39,6 +39,7 @@ export const SUITE_FILES = [
   "presentation-text-layout.json",
   "spreadsheet-pivottables.json",
   "form-controls.json",
+  "spreadsheet-views-outlines.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -1084,6 +1085,32 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
               ? input.defaultValue
               : "";
         return { value: val };
+      }
+      break;
+    }
+    case "spreadsheet-views-outlines": {
+      if ("zoomScale" in input) {
+        const raw = typeof input.zoomScale === "number" ? input.zoomScale : null;
+        const zoom = raw === null ? 100 : Math.min(400, Math.max(10, raw));
+        return { zoom };
+      }
+      if (typeof input.outlineLevel === "number") {
+        return { valid: input.outlineLevel >= 0 && input.outlineLevel <= 7 };
+      }
+      if (typeof input.odfGroupDepth === "number") {
+        return { outlineLevel: Math.min(Math.max(0, input.odfGroupDepth), 7) };
+      }
+      if ("showGridLines" in input && "rightToLeft" in input) {
+        return {
+          showGridLines: typeof input.showGridLines === "boolean" ? input.showGridLines : true,
+          rightToLeft: typeof input.rightToLeft === "boolean" ? input.rightToLeft : false,
+        };
+      }
+      if ("customHeight" in input) {
+        const fallback = typeof input.defaultRowHeight === "number" ? input.defaultRowHeight : 15;
+        const custom = typeof input.customHeight === "boolean" ? input.customHeight : false;
+        const heightPt = custom && typeof input.ht === "number" ? input.ht : fallback;
+        return { heightPt };
       }
       break;
     }

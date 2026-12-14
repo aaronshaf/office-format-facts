@@ -1,0 +1,90 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-spreadsheet-views-outlines",
+  "facts": [
+    {
+      "id": "odf.calc.viewSettings",
+      "kind": "content-model",
+      "subject": ["settings.xml", "config:config-item-map-named"],
+      "value": {
+        "container": "office:settings/config:config-item-set",
+        "per_table_items": ["HorizontalSplitMode", "VerticalSplitMode", "PositionLeft", "PositionTop", "ZoomValue", "ShowGrid"],
+        "meaning": "Calc stores active sheet name, split/freeze coordinates, zoom percent, and per-sheet gridline toggle in settings.xml"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.10 office:settings, §19.44 config:name" },
+        { "spec": "corpus", "ref": "s09-views-outlines-chart" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.writingModeGrid",
+      "kind": "attributes",
+      "subject": ["style:table-properties/@style:writing-mode", "table:table/@table:style-name"],
+      "value": {
+        "rtl_token": "rl-tb",
+        "ltr_token": "lr-tb",
+        "meaning": "style:writing-mode on style:table-properties flips spreadsheet columns right-to-left"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.15 style:table-properties, §20.404 style:writing-mode" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.rowColGroups",
+      "kind": "content-model",
+      "subject": ["table:table-row-group", "table:table-column-group", "@table:display"],
+      "value": {
+        "nesting": "nested structural XML wrapper elements encode outline depth without integer level attributes",
+        "collapsed_attr": "table:display='false' marks a collapsed group whose inner rows carry table:visibility='collapse'",
+        "cap_for_ooxml": 7
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.9 table:table-row-group, §9.1.10 table:table-column-group" },
+        { "spec": "corpus", "ref": "s09-views-outlines-chart" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.colWidth",
+      "kind": "attributes",
+      "subject": ["table:table-column/@table:style-name", "style:table-column-properties/@style:column-width"],
+      "value": {
+        "units": ["cm", "mm", "in", "pt"],
+        "auto_flag": "style:use-optimal-column-width",
+        "meaning": "ODF defines column widths in absolute physical lengths rather than font-dependent character counts"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.16 style:table-column-properties, §20.264 style:column-width" },
+        { "spec": "corpus", "ref": "s09-views-outlines-chart" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.rowHeight",
+      "kind": "attributes",
+      "subject": ["table:table-row/@table:style-name", "style:table-row-properties/@style:row-height"],
+      "value": {
+        "units": ["cm", "mm", "in", "pt"],
+        "auto_flag": "style:use-optimal-row-height",
+        "meaning": "row height styles specify explicit lengths or enable optimal automatic height calculation"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.17 style:table-row-properties, §20.343 style:row-height" },
+        { "spec": "corpus", "ref": "s09-views-outlines-chart" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calcViewsOutlines.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "traverse nested table:table-row-group and table:table-column-group wrappers recursively to derive outline depth",
+        "read ShowGrid, ZoomValue, and freeze/split cursor offsets from settings.xml when present",
+        "convert physical style:column-width and style:row-height lengths rather than applying OOXML zero-digit heuristics"
+      ],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1, §17.15-17.17" }],
+      "confidence": "inferred"
+    }
+  ]
+}

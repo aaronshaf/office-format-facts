@@ -1208,6 +1208,242 @@ function buildS08(): void {
   );
 }
 
+function buildS09(): void {
+  const ct = `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  <Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>
+  <Override PartName="/xl/charts/chart1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>
+</Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+  const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`;
+  const sheet1Rels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>
+</Relationships>`;
+  const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheetPr><outlinePr summaryBelow="1" summaryRight="1"/></sheetPr>
+  <sheetViews>
+    <sheetView workbookViewId="0" tabSelected="1" showGridLines="0" zoomScale="125">
+      <pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>
+    </sheetView>
+  </sheetViews>
+  <sheetFormatPr defaultRowHeight="15" outlineLevelRow="1"/>
+  <cols><col min="1" max="2" width="14" customWidth="1"/></cols>
+  <sheetData>
+    <row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row>
+    <row r="2" ht="24" customHeight="1" hidden="1" outlineLevel="1"><c r="A2" t="s"><v>2</v></c><c r="B2"><v>120</v></c></row>
+    <row r="3" hidden="1" outlineLevel="1"><c r="A3" t="s"><v>3</v></c><c r="B3"><v>180</v></c></row>
+    <row r="4" collapsed="1"><c r="A4" t="s"><v>4</v></c><c r="B4"><f>SUM(B2:B3)</f><v>300</v></c></row>
+  </sheetData>
+  <drawing r:id="rId1"/>
+</worksheet>`;
+  const draw1Rels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart1.xml"/>
+</Relationships>`;
+  const draw1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
+  xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+  xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <xdr:twoCellAnchor>
+    <xdr:from><xdr:col>3</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>
+    <xdr:to><xdr:col>8</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>12</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>
+    <xdr:graphicFrame macro="">
+      <xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Chart 1"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr>
+      <xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm>
+      <a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">
+        <c:chart r:id="rId1"/>
+      </a:graphicData></a:graphic>
+    </xdr:graphicFrame>
+    <xdr:clientData/>
+  </xdr:twoCellAnchor>
+</xdr:wsDr>`;
+  const chart1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"
+  xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+  <c:chart>
+    <c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Sales Q1-Q2</a:t></a:r></a:p></c:rich></c:tx></c:title>
+    <c:plotArea>
+      <c:layout/>
+      <c:barChart>
+        <c:barDir val="col"/>
+        <c:grouping val="clustered"/>
+        <c:ser>
+          <c:idx val="0"/><c:order val="0"/>
+          <c:tx><c:strRef><c:f>Sheet1!$B$1</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>Revenue</c:v></c:pt></c:strCache></c:strRef></c:tx>
+          <c:cat><c:strRef><c:f>Sheet1!$A$2:$A$3</c:f><c:strCache><c:ptCount val="2"/><c:pt idx="0"><c:v>Q1</c:v></c:pt><c:pt idx="1"><c:v>Q2</c:v></c:pt></c:strCache></c:strRef></c:cat>
+          <c:val><c:numRef><c:f>Sheet1!$B$2:$B$3</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>120</c:v></c:pt><c:pt idx="1"><c:v>180</c:v></c:pt></c:numCache></c:numRef></c:val>
+        </c:ser>
+        <c:axId val="1"/><c:axId val="2"/>
+      </c:barChart>
+      <c:catAx><c:axId val="1"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:axPos val="b"/><c:crossAx val="2"/></c:catAx>
+      <c:valAx><c:axId val="2"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:axPos val="l"/><c:crossAx val="1"/></c:valAx>
+    </c:plotArea>
+    <c:legend><c:legendPos val="r"/></c:legend>
+  </c:chart>
+</c:chartSpace>`;
+  writeDeterministicPkg(
+    join(XLSX_DIR, "s09-views-outlines-chart.xlsx"),
+    {
+      "[Content_Types].xml": ct,
+      "_rels/.rels": rootRels,
+      "xl/_rels/workbook.xml.rels": wbRels,
+      "xl/workbook.xml": wb,
+      "xl/sharedStrings.xml": sharedStrings(["Quarter", "Revenue", "Q1", "Q2", "Total"]),
+      "xl/styles.xml": xlsxStylesDefault(),
+      "xl/worksheets/_rels/sheet1.xml.rels": sheet1Rels,
+      "xl/worksheets/sheet1.xml": sheet1,
+      "xl/drawings/_rels/drawing1.xml.rels": draw1Rels,
+      "xl/drawings/drawing1.xml": draw1,
+      "xl/charts/chart1.xml": chart1,
+    },
+    FIXED_DT
+  );
+
+  const odsContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
+  xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="co1" style:family="table-column">
+      <style:table-column-properties style:column-width="3cm"/>
+    </style:style>
+    <style:style style:name="ro1" style:family="table-row">
+      <style:table-row-properties style:row-height="24pt"/>
+    </style:style>
+    <style:style style:name="ta1" style:family="table">
+      <style:table-properties table:display="true" style:writing-mode="lr-tb"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:spreadsheet>
+    <table:table table:name="Sheet1" table:style-name="ta1">
+      <table:shapes>
+        <draw:frame svg:width="10cm" svg:height="7cm" svg:x="6cm" svg:y="0.5cm">
+          <draw:object xlink:href="./Object 1" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>
+        </draw:frame>
+      </table:shapes>
+      <table:table-column table:style-name="co1" table:number-columns-repeated="2"/>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Quarter</text:p></table:table-cell>
+        <table:table-cell office:value-type="string"><text:p>Revenue</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row-group table:display="false">
+        <table:table-row table:style-name="ro1" table:visibility="collapse">
+          <table:table-cell office:value-type="string"><text:p>Q1</text:p></table:table-cell>
+          <table:table-cell office:value-type="float" office:value="120"><text:p>120</text:p></table:table-cell>
+        </table:table-row>
+        <table:table-row table:visibility="collapse">
+          <table:table-cell office:value-type="string"><text:p>Q2</text:p></table:table-cell>
+          <table:table-cell office:value-type="float" office:value="180"><text:p>180</text:p></table:table-cell>
+        </table:table-row>
+      </table:table-row-group>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Total</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="300" table:formula="of:=SUM([.B2:.B3])"><text:p>300</text:p></table:table-cell>
+      </table:table-row>
+    </table:table>
+  </office:spreadsheet></office:body>
+</office:document-content>`;
+  const odsSettings = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-settings xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0"
+  xmlns:ooo="http://openoffice.org/2004/office"
+  office:version="1.3">
+  <office:settings>
+    <config:config-item-set config:name="ooo:view-settings">
+      <config:config-item-map-indexed config:name="Views">
+        <config:config-item-map-entry>
+          <config:config-item config:name="ActiveTable" config:type="string">Sheet1</config:config-item>
+          <config:config-item-map-named config:name="Tables">
+            <config:config-item-map-entry config:name="Sheet1">
+              <config:config-item config:name="VerticalSplitMode" config:type="short">2</config:config-item>
+              <config:config-item config:name="VerticalSplitPosition" config:type="int">1</config:config-item>
+              <config:config-item config:name="ZoomValue" config:type="int">125</config:config-item>
+              <config:config-item config:name="ShowGrid" config:type="boolean">false</config:config-item>
+            </config:config-item-map-entry>
+          </config:config-item-map-named>
+        </config:config-item-map-entry>
+      </config:config-item-map-indexed>
+    </config:config-item-set>
+  </office:settings>
+</office:document-settings>`;
+  const odsChartContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:chart="urn:oasis:names:tc:opendocument:xmlns:chart:1.0"
+  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+  office:version="1.3">
+  <office:body><office:chart>
+    <chart:chart chart:class="chart:bar" svg:width="10cm" svg:height="7cm">
+      <chart:title><text:p>Sales Q1-Q2</text:p></chart:title>
+      <chart:legend chart:legend-position="end"/>
+      <chart:plot-area table:cell-range-address="Sheet1.A1:Sheet1.B3">
+        <chart:axis chart:dimension="x" chart:name="primary-x">
+          <chart:categories table:cell-range-address="Sheet1.A2:Sheet1.A3"/>
+        </chart:axis>
+        <chart:axis chart:dimension="y" chart:name="primary-y"/>
+        <chart:series chart:values-cell-range-address="Sheet1.B2:Sheet1.B3" chart:label-cell-address="Sheet1.B1"/>
+      </chart:plot-area>
+      <table:table table:name="local-table">
+        <table:table-row>
+          <table:table-cell office:value-type="string"><text:p/></table:table-cell>
+          <table:table-cell office:value-type="string"><text:p>Revenue</text:p></table:table-cell>
+        </table:table-row>
+        <table:table-row>
+          <table:table-cell office:value-type="string"><text:p>Q1</text:p></table:table-cell>
+          <table:table-cell office:value-type="float" office:value="120"><text:p>120</text:p></table:table-cell>
+        </table:table-row>
+        <table:table-row>
+          <table:table-cell office:value-type="string"><text:p>Q2</text:p></table:table-cell>
+          <table:table-cell office:value-type="float" office:value="180"><text:p>180</text:p></table:table-cell>
+        </table:table-row>
+      </table:table>
+    </chart:chart>
+  </office:chart></office:body>
+</office:document-content>`;
+  writeOdfPkg(
+    ODS_DIR,
+    "s09-views-outlines-chart.ods",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    {
+      "content.xml": { payload: odsContent, mime: "text/xml" },
+      "settings.xml": { payload: odsSettings, mime: "text/xml" },
+      "Object 1/content.xml": { payload: odsChartContent, mime: "text/xml" },
+    },
+    FIXED_DT,
+    [["Object 1/", "application/vnd.oasis.opendocument.chart"]]
+  );
+}
+
 function buildP03(): void {
   const parts = pptxCommonParts(false);
   parts["ppt/slides/_rels/slide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
@@ -1610,10 +1846,11 @@ buildS05();
 buildS06();
 buildS07();
 buildS08();
+buildS09();
 buildP01();
 buildP02();
 buildP03();
 buildP04();
 buildP05();
 buildP06();
-console.log("wrote s01..s08 XLSX+ODS and p01..p06 PPTX+ODP fixtures");
+console.log("wrote s01..s09 XLSX+ODS and p01..p06 PPTX+ODP fixtures");

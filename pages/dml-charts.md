@@ -4,7 +4,7 @@ title: "DrawingML chart packaging, series caches, axis scaling, and pie slice an
 format: "OOXML DrawingML Charts"
 elements: ["c:chartSpace","c:ser","c:numCache","c:orientation","c:firstSliceAng"]
 facts: ["dml.chart.packaging","dml.chart.seriesCache","dml.chart.axisOrientation","dml.chart.pieAngles","dml.chart.legendPos","dml.charts.viewer"]
-tests: ["corpus/xlsx/alloy-dangling-chart.xlsx"]
+tests: ["corpus/xlsx/s09-views-outlines-chart.xlsx","corpus/xlsx/alloy-dangling-chart.xlsx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

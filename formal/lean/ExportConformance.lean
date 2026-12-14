@@ -32,6 +32,7 @@ import OfficeFormatFacts.SpreadsheetValidation
 import OfficeFormatFacts.PresentationTextLayout
 import OfficeFormatFacts.PivotTables
 import OfficeFormatFacts.FormControls
+import OfficeFormatFacts.SpreadsheetViewsOutlines
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -67,6 +68,7 @@ open OfficeFormatFacts.SpreadsheetValidation
 open OfficeFormatFacts.PresentationTextLayout
 open OfficeFormatFacts.PivotTables
 open OfficeFormatFacts.FormControls
+open OfficeFormatFacts.SpreadsheetViewsOutlines
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -733,6 +735,28 @@ def formControlsCases : String :=
   "    {\"id\":\"text-truncate-maxlen-3\",\"input\":{\"textValue\":\"abcdef\",\"maxLength\":3},\"expected\":{\"text\":" ++ jsonStr trunc3 ++ "}},\n" ++
   "    {\"id\":\"text-current-overrides-default\",\"input\":{\"currentValue\":\"Jane\",\"defaultValue\":\"Default\"},\"expected\":{\"value\":" ++ jsonStr txtVal ++ "}}\n"
 
+def spreadsheetViewsOutlinesCases : String :=
+  let zmDef := clampSheetZoom none
+  let zmMin := clampSheetZoom (some 3)
+  let zmMax := clampSheetZoom (some 650)
+  let olOk := isValidOutlineLevel 7
+  let olBad := isValidOutlineLevel 8
+  let odfCap := odfGroupDepthToOoxml 9
+  let vfDef := resolveSheetViewFlags none none
+  let vfRtl := resolveSheetViewFlags (some false) (some true)
+  let rhOvr := resolveRowHeightPt (some true) (some 24) (some 15)
+  let rhIgn := resolveRowHeightPt (some false) (some 24) none
+  "    {\"id\":\"zoom-omitted-default-100\",\"input\":{\"zoomScale\":null},\"expected\":{\"zoom\":" ++ toString zmDef ++ "}},\n" ++
+  "    {\"id\":\"zoom-below-min-clamps-10\",\"input\":{\"zoomScale\":3},\"expected\":{\"zoom\":" ++ toString zmMin ++ "}},\n" ++
+  "    {\"id\":\"zoom-above-max-clamps-400\",\"input\":{\"zoomScale\":650},\"expected\":{\"zoom\":" ++ toString zmMax ++ "}},\n" ++
+  "    {\"id\":\"outline-level-7-valid\",\"input\":{\"outlineLevel\":7},\"expected\":{\"valid\":" ++ jsonBool olOk ++ "}},\n" ++
+  "    {\"id\":\"outline-level-8-invalid\",\"input\":{\"outlineLevel\":8},\"expected\":{\"valid\":" ++ jsonBool olBad ++ "}},\n" ++
+  "    {\"id\":\"odf-group-depth-clamps-7\",\"input\":{\"odfGroupDepth\":9},\"expected\":{\"outlineLevel\":" ++ toString odfCap ++ "}},\n" ++
+  "    {\"id\":\"sheet-view-defaults\",\"input\":{\"showGridLines\":null,\"rightToLeft\":null},\"expected\":{\"showGridLines\":" ++ jsonBool vfDef.1 ++ ",\"rightToLeft\":" ++ jsonBool vfDef.2 ++ "}},\n" ++
+  "    {\"id\":\"sheet-view-hidden-grid-rtl\",\"input\":{\"showGridLines\":false,\"rightToLeft\":true},\"expected\":{\"showGridLines\":" ++ jsonBool vfRtl.1 ++ ",\"rightToLeft\":" ++ jsonBool vfRtl.2 ++ "}},\n" ++
+  "    {\"id\":\"row-height-custom-override\",\"input\":{\"customHeight\":true,\"ht\":24,\"defaultRowHeight\":15},\"expected\":{\"heightPt\":" ++ toString rhOvr ++ "}},\n" ++
+  "    {\"id\":\"row-height-ignored-without-custom\",\"input\":{\"customHeight\":false,\"ht\":24,\"defaultRowHeight\":null},\"expected\":{\"heightPt\":" ++ toString rhIgn ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -769,4 +793,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "presentation-text-layout.json") (header "presentation-text-layout" ++ presentationTextLayoutCases ++ footer)
   IO.FS.writeFile (root / "spreadsheet-pivottables.json") (header "spreadsheet-pivottables" ++ spreadsheetPivotTablesCases ++ footer)
   IO.FS.writeFile (root / "form-controls.json") (header "form-controls" ++ formControlsCases ++ footer)
+  IO.FS.writeFile (root / "spreadsheet-views-outlines.json") (header "spreadsheet-views-outlines" ++ spreadsheetViewsOutlinesCases ++ footer)
   IO.println "wrote conformance/*.json"

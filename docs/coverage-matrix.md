@@ -1,6 +1,6 @@
 # Coverage Matrix
 
-Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**65 fact sets / 474 facts / 32 mappings / 66 pages / 33 conformance suites (270 cases) / 16 Alloy models / 86 paired corpus fixtures + 16 Alloy fixtures**).
+Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**67 fact sets / 487 facts / 33 mappings / 68 pages / 34 conformance suites (280 cases) / 17 Alloy models / 88 paired corpus fixtures + 17 Alloy fixtures**).
 
 ## Domain matrix
 
@@ -29,19 +29,20 @@ Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (
 | Spreadsheets: OpenFormula errors, arrays & 1904 | `sml-formulas-errors-arrays` | `odf-openformula-errors-arrays` | `formulas-errors-arrays` | `FormulaSemantics.lean` (`formula-semantics.json`) | — | `s06` |
 | Spreadsheets: comments, validation, protection & links | `sml-comments-validation` | `odf-spreadsheet-annotations-validation` | `spreadsheet-validation-comments` | `SpreadsheetValidation.lean` (`spreadsheet-validation.json`) | `sheet_comments.als` | `s07`, `alloy-bad-comment-author.xlsx` |
 | Spreadsheets: PivotTables & DataPilot | `sml-pivottables` | `odf-datapilot` | `spreadsheet-pivottables` | `PivotTables.lean` (`spreadsheet-pivottables.json`) | `pivot_caches.als` | `s08`, `alloy-missing-pivot-cache.xlsx` |
+| Spreadsheets: views, outlines & sizing | `sml-views-outlines` | `odf-spreadsheet-views-outlines` | `spreadsheet-views-outlines` | `SpreadsheetViewsOutlines.lean` (`spreadsheet-views-outlines.json`) | `sheet_outlines.als` | `s09`, `alloy-invalid-outline-level.xlsx` |
 | Presentations: slides & placeholders | `pml-slides-placeholders` | `odf-presentation-slides` | `presentation-slides` | `Presentations.lean` (`presentation-slides.json`) | `presentations.als` | `p01`, `p02`, `alloy-dangling-slide.pptx` |
 | Presentations: transitions, timing & jumps | `pml-transitions-timing` | `odf-presentation-transitions` | `presentation-transitions` | `PresentationTransitions.lean` (`presentation-transitions.json`) | `slide_links.als` | `p05`, `alloy-dangling-slide-jump.pptx` |
 | Presentations: hidden slides, H/F, autofit & bullets | `pml-layout-text-hf` | `odf-presentation-layout-text-hf` | `presentation-layout-text` | `PresentationTextLayout.lean` (`presentation-text-layout.json`) | `slide_masters.als` | `p06`, `alloy-missing-layout.pptx` |
 | Presentations: transforms, groups & slide tables | `dml-shapes-transforms` | `odf-draw-shapes-tables` | `drawing-transforms` | `DrawingTransforms.lean` (`drawing-transforms.json`) | — | `p03` |
 | Theme colors, tint/shade & gradients | `dml-theme-colors` | `odf-colors-gradients` | `theme-colors` | `ThemeColors.lean` (`theme-colors.json`) | — | `p04` |
-| Charts: caches, axes & pie orientation | `dml-charts` | `odf-charts` | `charts` | `Charts.lean` (`charts.json`) | `charts.als` | `alloy-dangling-chart.xlsx` |
+| Charts: caches, axes & pie orientation | `dml-charts` | `odf-charts` | `charts` | `Charts.lean` (`charts.json`) | `charts.als` | `s09`, `alloy-dangling-chart.xlsx` |
 | Math: OMML ↔ MathML equations | `omml-math` | `odf-math` | `math-equations` | `MathEquations.lean` (`math-equations.json`) | — | `t27` |
 | Security, encryption & path traversal | `opc-security-encryption` | `odf-security-encryption` | `security-packaging` | `SecurityPackaging.lean` (`security-packaging.json`) | `encryption.als` | `alloy-traversal-part.docx` |
 | Markup compatibility & foreign fallback | `mce-compat` | `odf-foreign-fallback` | `markup-compat` | `MarkupCompat.lean` (`markup-compat.json`) | `markup_compat.als` | `t28`, `alloy-dup-fallback.docx` |
 
 ## Cross-check automation
 
-- **Schema, bundle, package & referential integrity**: `node tools/dist/validate-facts.js` (`make validate-json`) validates every JSON/mapping/frontmatter file, checks Alloy `.gitignore` rules, zero orphaned facts/corpus files, and doc hygiene; `--check-bundle` verifies `dist/office-format-facts.bundle.json` SHA-256 and counts; `validate-corpus-packages.js` audits all 86 paired OOXML/ODF archives (`[Content_Types].xml`, `.rels` targets, uncompressed `mimetype`, and ODF `manifest.xml`).
+- **Schema, bundle, package & referential integrity**: `node tools/dist/validate-facts.js` (`make validate-json`) validates every JSON/mapping/frontmatter file, checks Alloy `.gitignore` rules, zero orphaned facts/corpus files, and doc hygiene; `--check-bundle` verifies `dist/office-format-facts.bundle.json` SHA-256 and counts; `validate-corpus-packages.js` audits all 88 paired OOXML/ODF archives (`[Content_Types].xml`, `.rels` targets, uncompressed `mimetype`, and ODF `manifest.xml`).
 - **Lean proofs**: `cd formal/lean && lake build` compiles all Lean modules plus checks `SanityMustFail.lean` rejection.
 - **Harnesses**: Rust (`cargo test` + `cargo run`) and TypeScript (`tsc` + `node --test` + `npm run check`) both dynamically load every suite in `conformance/*.json`.
-- **Differential verification**: `node tools/dist/libreoffice-differential.js` verifies `t01`–`t29` (`docx` + `odt`) against headless LibreOffice Writer (`fodt`), cross-verifies paired `s01`–`s08` (`xlsx` ↔ `ods`) and `p01`–`p06` (`pptx` ↔ `odp`), and optionally checks `fods`/`fodp` when LibreOffice Calc/Impress are installed.
+- **Differential verification**: `node tools/dist/libreoffice-differential.js` verifies `t01`–`t29` (`docx` + `odt`) against headless LibreOffice Writer (`fodt`), cross-verifies paired `s01`–`s09` (`xlsx` ↔ `ods`) and `p01`–`p06` (`pptx` ↔ `odp`), and optionally checks `fods`/`fodp` when LibreOffice Calc/Impress are installed.

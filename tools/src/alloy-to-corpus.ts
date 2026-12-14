@@ -994,6 +994,57 @@ function buildDupSdtIdFromInstance(inst: Instance): string {
   return writeDocx(join(OUT_DIR, "alloy-dup-sdt-id.docx"), docXml);
 }
 
+function buildInvalidOutlineLevelFromInstance(inst: Instance): string {
+  const rows = [...(inst.atoms.get("RowOutline") ?? [])]
+    .map((atom) => ({
+      atom,
+      rowIdx: parseInt(inst.lookup("rowIdx", atom), 10),
+      level: parseInt(inst.lookup("level", atom), 10),
+    }))
+    .sort((a, b) => a.rowIdx - b.rowIdx || cmpAscii(a.atom, b.atom));
+  if (!rows.some((r) => r.level >= 8)) {
+    throw new Error(`expected RowOutline with level >= 8: ${JSON.stringify(rows)}`);
+  }
+  const rowsXml = rows
+    .map((r) => `    <row r="${r.rowIdx}" outlineLevel="${r.level}"><c r="A${r.rowIdx}"><v>${r.level}</v></c></row>`)
+    .join("\n");
+  const pkg: Record<string, string> = {};
+  pkg["[Content_Types].xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    '  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>\n' +
+    '  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>\n' +
+    "</Types>";
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/_rels/workbook.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/workbook.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>\n' +
+    "</workbook>";
+  pkg["xl/worksheets/sheet1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">\n' +
+    '  <sheetFormatPr defaultRowHeight="15" outlineLevelRow="8"/>\n' +
+    '  <sheetData>\n' +
+    `${rowsXml}\n` +
+    "  </sheetData>\n" +
+    "</worksheet>";
+  const outPath = join(XLSX_OUT_DIR, "alloy-invalid-outline-level.xlsx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -1011,6 +1062,7 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["slide_masters.als", "corpus_danglingSlideLayout", buildMissingSlideLayoutFromInstance],
   ["pivot_caches.als", "corpus_missingPivotCache", buildMissingPivotCacheFromInstance],
   ["sdt_controls.als", "corpus_duplicateSdtId", buildDupSdtIdFromInstance],
+  ["sheet_outlines.als", "corpus_invalidOutlineLevel", buildInvalidOutlineLevelFromInstance],
 ];
 
 async function main(): Promise<number> {

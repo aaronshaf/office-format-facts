@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "60e052795cdbbf0e08f6af4dd27b218425730bc3bc076b94524c672ef7cfff06",
+  "sources_sha256": "a3435f81d190a60a799bf310ee5c56d65d679877f5e4fc0bf1e9fc85620ea9e8",
   "counts": {
-    "fact_sets": 65,
-    "facts": 474,
-    "mappings": 32,
-    "conformance_suites": 33,
-    "conformance_cases": 270
+    "fact_sets": 67,
+    "facts": 487,
+    "mappings": 33,
+    "conformance_suites": 34,
+    "conformance_cases": 280
   },
   "facts": {
     "dml-charts": {
@@ -4031,6 +4031,163 @@
         }
       ]
     },
+    "odf-spreadsheet-views-outlines": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-spreadsheet-views-outlines",
+      "facts": [
+        {
+          "id": "odf.calc.viewSettings",
+          "kind": "content-model",
+          "subject": [
+            "settings.xml",
+            "config:config-item-map-named"
+          ],
+          "value": {
+            "container": "office:settings/config:config-item-set",
+            "per_table_items": [
+              "HorizontalSplitMode",
+              "VerticalSplitMode",
+              "PositionLeft",
+              "PositionTop",
+              "ZoomValue",
+              "ShowGrid"
+            ],
+            "meaning": "Calc stores active sheet name, split/freeze coordinates, zoom percent, and per-sheet gridline toggle in settings.xml"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §3.10 office:settings, §19.44 config:name"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s09-views-outlines-chart"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.writingModeGrid",
+          "kind": "attributes",
+          "subject": [
+            "style:table-properties/@style:writing-mode",
+            "table:table/@table:style-name"
+          ],
+          "value": {
+            "rtl_token": "rl-tb",
+            "ltr_token": "lr-tb",
+            "meaning": "style:writing-mode on style:table-properties flips spreadsheet columns right-to-left"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §17.15 style:table-properties, §20.404 style:writing-mode"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.rowColGroups",
+          "kind": "content-model",
+          "subject": [
+            "table:table-row-group",
+            "table:table-column-group",
+            "@table:display"
+          ],
+          "value": {
+            "nesting": "nested structural XML wrapper elements encode outline depth without integer level attributes",
+            "collapsed_attr": "table:display='false' marks a collapsed group whose inner rows carry table:visibility='collapse'",
+            "cap_for_ooxml": 7
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.1.9 table:table-row-group, §9.1.10 table:table-column-group"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s09-views-outlines-chart"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.colWidth",
+          "kind": "attributes",
+          "subject": [
+            "table:table-column/@table:style-name",
+            "style:table-column-properties/@style:column-width"
+          ],
+          "value": {
+            "units": [
+              "cm",
+              "mm",
+              "in",
+              "pt"
+            ],
+            "auto_flag": "style:use-optimal-column-width",
+            "meaning": "ODF defines column widths in absolute physical lengths rather than font-dependent character counts"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §17.16 style:table-column-properties, §20.264 style:column-width"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s09-views-outlines-chart"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.rowHeight",
+          "kind": "attributes",
+          "subject": [
+            "table:table-row/@table:style-name",
+            "style:table-row-properties/@style:row-height"
+          ],
+          "value": {
+            "units": [
+              "cm",
+              "mm",
+              "in",
+              "pt"
+            ],
+            "auto_flag": "style:use-optimal-row-height",
+            "meaning": "row height styles specify explicit lengths or enable optimal automatic height calculation"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §17.17 style:table-row-properties, §20.343 style:row-height"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s09-views-outlines-chart"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calcViewsOutlines.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "traverse nested table:table-row-group and table:table-column-group wrappers recursively to derive outline depth",
+            "read ShowGrid, ZoomValue, and freeze/split cursor offsets from settings.xml when present",
+            "convert physical style:column-width and style:row-height lengths rather than applying OOXML zero-digit heuristics"
+          ],
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.1, §17.15-17.17"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "odf-tables-advanced": {
       "$schema": "./facts.schema.json",
       "fact_set": "odf-tables-advanced",
@@ -6388,6 +6545,217 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §18.2, §18.3, §18.5"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "sml-views-outlines": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-views-outlines",
+      "facts": [
+        {
+          "id": "sml.view.sheetViews",
+          "kind": "content-model",
+          "subject": [
+            "sheetViews",
+            "sheetView"
+          ],
+          "value": {
+            "attrs": [
+              "workbookViewId",
+              "rightToLeft",
+              "showGridLines",
+              "showRowColHeaders",
+              "zoomScale",
+              "tabSelected"
+            ],
+            "defaults": {
+              "rightToLeft": false,
+              "showGridLines": true,
+              "showRowColHeaders": true,
+              "zoomScale": 100
+            },
+            "min_zoom": 10,
+            "max_zoom": 400
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.87 sheetView, §18.3.1.88 sheetViews"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s09-views-outlines-chart"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.view.freezePanes",
+          "kind": "attributes",
+          "subject": [
+            "sheetView/pane",
+            "sheetView/selection"
+          ],
+          "value": {
+            "attrs": [
+              "xSplit",
+              "ySplit",
+              "topLeftCell",
+              "activePane",
+              "state"
+            ],
+            "states": [
+              "split",
+              "frozen",
+              "frozenSplit"
+            ],
+            "panes": [
+              "bottomRight",
+              "topRight",
+              "bottomLeft",
+              "topLeft"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.66 pane, §18.18.55 ST_PaneState"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.outline.levels",
+          "kind": "value-space",
+          "subject": [
+            "row/@outlineLevel",
+            "col/@outlineLevel",
+            "sheetPr/outlinePr"
+          ],
+          "value": {
+            "min_level": 0,
+            "max_level": 7,
+            "summary_flags": [
+              "summaryBelow",
+              "summaryRight"
+            ],
+            "default_summaryBelow": true,
+            "default_summaryRight": true,
+            "meaning": "levels 1..7 nest collapsible row and column groups; 0 denotes an ungrouped row or column"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.61 outlinePr, §18.3.1.73 row"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s09-views-outlines-chart"
+            },
+            {
+              "spec": "corpus",
+              "ref": "alloy-invalid-outline-level.xlsx"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.outline.collapsedState",
+          "kind": "behavior",
+          "subject": [
+            "row/@hidden",
+            "row/@collapsed",
+            "col/@hidden",
+            "col/@collapsed"
+          ],
+          "value": "collapsed outline groups keep member rows or columns marked hidden='1' while placing collapsed='1' on the adjacent summary row or column",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.13 col, §18.3.1.73 row"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s09-views-outlines-chart"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.sizing.columns",
+          "kind": "behavior",
+          "subject": [
+            "col/@min",
+            "col/@max",
+            "col/@width",
+            "col/@customWidth"
+          ],
+          "value": {
+            "index_base": 1,
+            "width_unit": "count of zero-digit ('0') glyphs in the Normal style font plus horizontal cell padding",
+            "override_flag": "customWidth='1' marks explicit column widths distinct from auto-fitted widths"
+          },
+          "needs": "confirm Normal-font zero-digit width rounding and defaultRowHeight auto-sizing in Microsoft Excel",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.13 col, §18.3.1.14 cols"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s09-views-outlines-chart"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.sizing.rows",
+          "kind": "behavior",
+          "subject": [
+            "row/@ht",
+            "row/@customHeight",
+            "sheetFormatPr/@defaultRowHeight"
+          ],
+          "value": {
+            "unit": "points",
+            "default_row_height_pt": 15,
+            "override_rule": "row/@ht overrides sheetFormatPr/@defaultRowHeight only when customHeight='1' (otherwise automatic sizing applies)"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.73 row, §18.3.1.81 sheetFormatPr"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s09-views-outlines-chart"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.viewsOutlines.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "clamp sheetView/@zoomScale into 10..400 and default omitted showGridLines to true, rightToLeft to false",
+            "reject or clamp row/@outlineLevel and col/@outlineLevel above 7 while preserving outlinePr summary directions",
+            "use col/@width (Normal-font zero-digit units) and honor row/@ht in points when customHeight='1'"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1"
             }
           ],
           "confidence": "inferred"
@@ -11413,6 +11781,50 @@
         }
       ]
     },
+    "spreadsheet-views-outlines": {
+      "mapping": "spreadsheet-views-outlines",
+      "direction": "both",
+      "rows": [
+        {
+          "ooxml": "sheetView[@zoomScale, @showGridLines]",
+          "odf": "settings.xml config-item[@ZoomValue, @ShowGrid]",
+          "rule": "pair worksheet view zoom percent (clamped 10..400) and gridline visibility between sheetView and settings.xml view config items",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "sheetView/@rightToLeft",
+          "odf": "style:table-properties/@style:writing-mode ('rl-tb' vs 'lr-tb')",
+          "rule": "map boolean RTL worksheet view direction onto ODF writing-mode tokens on the table automatic style",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "sheetView/pane[@xSplit, @ySplit, @topLeftCell, @state]",
+          "odf": "settings.xml SplitMode + SplitPosition + PositionLeft/PositionTop",
+          "rule": "translate frozen or split pane row/column dividers and top-left scroll origin between sheetView/pane and Calc view config items",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "OOXML supports simultaneous frozenSplit panes and activePane quadrant selection not represented identically in Calc settings"
+        },
+        {
+          "ooxml": "row/@outlineLevel (0..7) + row/@collapsed + row/@hidden",
+          "odf": "nested table:table-row-group[@table:display] + row/@table:visibility='collapse'",
+          "rule": "pair flat integer outline levels with arbitrarily nested XML group wrappers, capping OOXML export depth at 7",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "ODF allows unbounded XML group nesting whereas SpreadsheetML caps outlineLevel at 7; OOXML summaryBelow/summaryRight flags lack direct ODF attributes"
+        },
+        {
+          "ooxml": "col/@width ('0' glyph count) & row[@ht, @customHeight]",
+          "odf": "style:table-column-properties/@style:column-width & style:table-row-properties/@style:row-height",
+          "rule": "convert physical point row heights directly when customHeight='1' and approximate character-based column widths via Normal font zero-digit advance",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "OOXML column widths depend on Normal-font zero-digit metrics whereas ODF column widths use font-independent physical lengths"
+        }
+      ]
+    },
     "tables-advanced": {
       "$schema": "./mappings.schema.json",
       "mapping": "tables-advanced",
@@ -14273,6 +14685,110 @@
               "Closed",
               "Hold"
             ]
+          }
+        }
+      ]
+    },
+    "spreadsheet-views-outlines": {
+      "suite": "spreadsheet-views-outlines",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "zoom-omitted-default-100",
+          "input": {
+            "zoomScale": null
+          },
+          "expected": {
+            "zoom": 100
+          }
+        },
+        {
+          "id": "zoom-below-min-clamps-10",
+          "input": {
+            "zoomScale": 3
+          },
+          "expected": {
+            "zoom": 10
+          }
+        },
+        {
+          "id": "zoom-above-max-clamps-400",
+          "input": {
+            "zoomScale": 650
+          },
+          "expected": {
+            "zoom": 400
+          }
+        },
+        {
+          "id": "outline-level-7-valid",
+          "input": {
+            "outlineLevel": 7
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "outline-level-8-invalid",
+          "input": {
+            "outlineLevel": 8
+          },
+          "expected": {
+            "valid": false
+          }
+        },
+        {
+          "id": "odf-group-depth-clamps-7",
+          "input": {
+            "odfGroupDepth": 9
+          },
+          "expected": {
+            "outlineLevel": 7
+          }
+        },
+        {
+          "id": "sheet-view-defaults",
+          "input": {
+            "showGridLines": null,
+            "rightToLeft": null
+          },
+          "expected": {
+            "showGridLines": true,
+            "rightToLeft": false
+          }
+        },
+        {
+          "id": "sheet-view-hidden-grid-rtl",
+          "input": {
+            "showGridLines": false,
+            "rightToLeft": true
+          },
+          "expected": {
+            "showGridLines": false,
+            "rightToLeft": true
+          }
+        },
+        {
+          "id": "row-height-custom-override",
+          "input": {
+            "customHeight": true,
+            "ht": 24,
+            "defaultRowHeight": 15
+          },
+          "expected": {
+            "heightPt": 24
+          }
+        },
+        {
+          "id": "row-height-ignored-without-custom",
+          "input": {
+            "customHeight": false,
+            "ht": 24,
+            "defaultRowHeight": null
+          },
+          "expected": {
+            "heightPt": 15
           }
         }
       ]
