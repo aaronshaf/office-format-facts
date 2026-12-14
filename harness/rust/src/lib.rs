@@ -26,6 +26,12 @@ pub const SUITE_FILES: &[&str] = &[
     "numbering.json",
 ];
 
+pub trait ViewerOracle {
+    fn evaluate(&self, suite: &str, input: &Value) -> Value;
+}
+
+pub struct ReferenceOracle;
+
 fn parse_onoff(tok: &str) -> Option<bool> {
     match tok {
         "true" | "1" | "on" => Some(true),
@@ -49,16 +55,104 @@ fn valid_part(name: &str) -> bool {
     segs.iter().all(|s| !s.is_empty() && *s != "." && *s != "..")
 }
 
+fn part_names_equivalent(a: &str, b: &str) -> bool {
+    a.eq_ignore_ascii_case(b)
+}
+
+fn json_float_eq(a: f64, b: f64) -> bool {
+    (a - b).abs() < 1e-9
+}
+
+pub fn values_equal(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Null, Value::Null) => true,
+        (Value::Bool(x), Value::Bool(y)) => x == y,
+        (Value::Number(x), Value::Number(y)) => {
+            json_float_eq(x.as_f64().unwrap_or(0.0), y.as_f64().unwrap_or(0.0))
+        }
+        (Value::String(x), Value::String(y)) => x == y,
+        (Value::Array(x), Value::Array(y)) => {
+            x.len() == y.len() && x.iter().zip(y.iter()).all(|(l, r)| values_equal(l, r))
+        }
+        (Value::Object(x), Value::Object(y)) => {
+            x.len() == y.len()
+                && x.iter().all(|(k, v)| y.get(k).is_some_and(|ov| values_equal(v, ov)))
+        }
+        _ => false,
+    }
+}
+
+fn resolve_chain(input: &Value, target: &str) -> Value {
+    let styles = input["styles"].as_array().unwrap();
+    let fuel = styles.len();
+    let mut table: std::collections::HashMap<String, (Option<String>, Option<bool>)> =
+        std::collections::HashMap::new();
+    for s in styles {
+        let id = s["id"].as_str().unwrap().to_string();
+        let based_on = s.get("basedOn").and_then(|v| v.as_str()).map(str::to_string);
+        let bold = s.get("bold").and_then(|v| v.as_bool());
+        table.insert(id, (based_on, bold));
+    }
+
+    fn go(
+        table: &std::collections::HashMap<String, (Option<String>, Option<bool>)>,
+        sid: &str,
+        fuel: usize,
+        vis: &[String],
+    ) -> Option<bool> {
+        if vis.iter().any(|v| v == sid) || fuel == 0 {
+            return None;
+        }
+        let (based_on, bold) = table.get(sid)?;
+        let mut base = false;
+        if let Some(pid) = based_on {
+            base = go(table, pid, fuel - 1, &[vis, &[sid.to_string()]].concat())?;
+        }
+        Some(bold.unwrap_or(base))
+    }
+
+    let bold = go(&table, target, fuel, &[]).unwrap_or(false);
+    json!({ "bold": bold })
+}
+
+fn complex_display(pieces: &[Value]) -> String {
+    let mut stack: Vec<bool> = Vec::new();
+    let mut out = String::new();
+    for piece in pieces {
+        let s = piece.as_str().unwrap_or("");
+        if s == "begin" {
+            stack.insert(0, false);
+        } else if s == "separate" {
+            if !stack.is_empty() {
+                stack[0] = true;
+            }
+        } else if s == "end" {
+            if !stack.is_empty() {
+                stack.remove(0);
+            }
+        } else if let Some(rest) = s.strip_prefix("result:") {
+            if !stack.is_empty() && stack.iter().all(|&b| b) {
+                out.push_str(rest);
+            }
+        }
+    }
+    out
+}
+
 fn eval_units(input: &Value) -> Value {
     if let Some(hp) = input.get("halfPoints").and_then(|v| v.as_u64()) {
         let points = hp as f64 / 2.0;
         return json!({ "points": points });
     }
     if let Some(tok) = input.get("token").and_then(|v| v.as_str()) {
-        return json!({ "bool": parse_onoff(tok).unwrap() });
+        match parse_onoff(tok) {
+            Some(b) => return json!({ "bool": b }),
+            None => return json!({ "bool": Value::Null }),
+        }
     }
     if let Some(t) = input.get("twips").and_then(|v| v.as_u64()) {
-        return json!({ "points": t / 20 });
+        let points = t as f64 / 20.0;
+        return json!({ "points": points });
     }
     panic!("units input {:?}", input);
 }
@@ -67,22 +161,38 @@ fn eval_opc(input: &Value) -> Value {
     if let Some(name) = input.get("partName").and_then(|v| v.as_str()) {
         return json!({ "valid": valid_part(name) });
     }
+    if let (Some(a), Some(b)) = (
+        input.get("partA").and_then(|v| v.as_str()),
+        input.get("partB").and_then(|v| v.as_str()),
+    ) {
+        return json!({ "equivalent": part_names_equivalent(a, b) });
+    }
     if let Some(ids) = input.get("ids").and_then(|v| v.as_array()) {
         let mut seen = std::collections::HashSet::new();
-        let unique = ids.iter().all(|id| {
-            id.as_str().map(|s| seen.insert(s)).unwrap_or(false)
-        });
+        let unique = ids
+            .iter()
+            .all(|id| id.as_str().map(|s| seen.insert(s)).unwrap_or(false));
         return json!({ "uniqueIds": unique });
     }
     panic!("opc input {:?}", input);
 }
 
 fn eval_style(input: &Value) -> Value {
+    if input.get("styles").is_some() {
+        let target = input["targetStyle"].as_str().unwrap();
+        return resolve_chain(input, target);
+    }
     if let Some(direct) = input.get("directBold") {
         return json!({ "bold": direct.as_bool().unwrap() });
     }
-    let para = input.get("paraBold").and_then(|v| v.as_bool()).unwrap_or(false);
-    let chr = input.get("charBold").and_then(|v| v.as_bool()).unwrap_or(false);
+    let para = input
+        .get("paraBold")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let chr = input
+        .get("charBold")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
     json!({ "bold": para ^ chr })
 }
 
@@ -98,8 +208,13 @@ fn eval_tables(input: &Value) -> Value {
             .sum();
         return json!({ "slots": slots });
     }
-    if let Some(vm) = input.get("vMerge").and_then(|v| v.as_str()) {
-        return json!({ "visible": vm != "continue" });
+    if input.get("vMerge").is_some() {
+        let visible = match input.get("vMerge") {
+            Some(Value::Null) => false,
+            Some(v) => v.as_str().unwrap_or("") != "continue",
+            None => false,
+        };
+        return json!({ "visible": visible });
     }
     panic!("tables input {:?}", input);
 }
@@ -109,24 +224,7 @@ fn eval_fields(input: &Value) -> Value {
         return json!({ "text": result });
     }
     if let Some(pieces) = input.get("pieces").and_then(|v| v.as_array()) {
-        let mut mode = false;
-        let mut out = String::new();
-        for piece in pieces {
-            let s = piece.as_str().unwrap_or("");
-            match s {
-                "begin" => mode = false,
-                "separate" => mode = true,
-                "end" => break,
-                _ if s.starts_with("instr") => {}
-                _ if let Some(rest) = s.strip_prefix("result:") => {
-                    if mode {
-                        out.push_str(rest);
-                    }
-                }
-                _ => {}
-            }
-        }
-        return json!({ "text": out });
+        return json!({ "text": complex_display(pieces) });
     }
     panic!("fields input {:?}", input);
 }
@@ -149,6 +247,12 @@ fn eval_numbering(input: &Value) -> Value {
     panic!("numbering input {:?}", input);
 }
 
+impl ViewerOracle for ReferenceOracle {
+    fn evaluate(&self, suite: &str, input: &Value) -> Value {
+        reference_evaluate(suite, input)
+    }
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -163,13 +267,70 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
 
 pub fn run_suite(path: &Path) -> Result<usize, Box<dyn std::error::Error>> {
     let suite: Suite = serde_json::from_str(&fs::read_to_string(path)?)?;
+    let oracle = ReferenceOracle;
     let mut fails = 0;
     for case in &suite.cases {
-        let got = reference_evaluate(&suite.suite, &case.input);
-        if got != case.expected {
-            eprintln!("FAIL {}: expected {:?} got {:?}", case.id, case.expected, got);
+        let got = oracle.evaluate(&suite.suite, &case.input);
+        if !values_equal(&got, &case.expected) {
+            eprintln!(
+                "FAIL {}: expected {:?} got {:?}",
+                case.id, case.expected, got
+            );
             fails += 1;
         }
     }
     Ok(fails)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+  #[test]
+    fn twips_30_to_one_point_five() {
+        let got = reference_evaluate("units", &json!({ "twips": 30 }));
+        assert!(values_equal(&got, &json!({ "points": 1.5 })));
+    }
+
+    #[test]
+    fn vmerge_null_hidden() {
+        let got = reference_evaluate("tables", &json!({ "vMerge": null }));
+        assert!(values_equal(
+            &got,
+            &json!({ "visible": false })
+        ));
+    }
+
+    #[test]
+    fn nested_complex_fields() {
+        let pieces = vec![
+            "begin",
+            "instr",
+            "begin",
+            "instr",
+            "separate",
+            "result:inner",
+            "end",
+            "separate",
+            "result:outer",
+            "end",
+        ];
+        let got = reference_evaluate("fields", &json!({ "pieces": pieces }));
+        assert!(values_equal(&got, &json!({ "text": "outer" })));
+    }
+
+    #[test]
+    fn basedon_cycle_bold_false() {
+        let input = json!({
+            "styles": [{"id": "A", "basedOn": "B"}, {"id": "B", "basedOn": "A"}],
+            "targetStyle": "A"
+        });
+        let got = reference_evaluate("style-resolution", &input);
+        assert!(values_equal(&got, &json!({ "bold": false })));
+    }
+
+    #[test]
+    fn numeric_twelve_equals_twelve_point_zero() {
+        assert!(values_equal(&json!({ "points": 12 }), &json!({ "points": 12.0 })));
+    }
 }

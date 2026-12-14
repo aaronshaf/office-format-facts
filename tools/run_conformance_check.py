@@ -9,7 +9,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
 
-from conformance_reference import CONFORMANCE_FILES, evaluate  # noqa: E402
+from conformance_reference import CONFORMANCE_FILES, evaluate, values_equal  # noqa: E402
 
 
 def run_suite(path: str) -> int:
@@ -18,7 +18,7 @@ def run_suite(path: str) -> int:
     fails = 0
     for case in data["cases"]:
         got = evaluate(suite, case)
-        if got != case["expected"]:
+        if not values_equal(got, case["expected"]):
             print(f"FAIL {case['id']}: expected {case['expected']} got {got}")
             fails += 1
         else:
