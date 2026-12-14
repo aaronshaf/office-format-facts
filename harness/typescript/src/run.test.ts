@@ -126,6 +126,9 @@ test("referenceOracle handles key edge cases across suites", () => {
   assert.deepEqual(referenceOracle.evaluate("spreadsheet-pivottables", { cacheFields: ["Region", "Amount"], fldIdx: -2 }), {
     field: "Values",
   });
+  assert.deepEqual(referenceOracle.evaluate("form-controls", { checkedAttr: null, defaultAttr: true }), {
+    checked: true,
+  });
 });
 
 test("runAllSuites passes all conformance suites", () => {
@@ -320,5 +323,25 @@ test("deterministic PRNG property sweeps preserve formal invariants", () => {
     assert.deepEqual(referenceOracle.evaluate("spreadsheet-pivottables", { cacheFields: ["A", "B"], fldIdx: 2 + (r % 5) }), {
       field: null,
     });
+
+    const cb = (r & 1) === 1;
+    assert.deepEqual(referenceOracle.evaluate("form-controls", { checkedAttr: cb, defaultAttr: !cb }), { checked: cb });
+    const st = (
+      referenceOracle.evaluate("form-controls", {
+        tristate: false,
+        currentState: "unknown",
+        defaultState: "unknown",
+      }) as { state: string }
+    ).state;
+    assert.notEqual(st, "unknown");
+    assert.deepEqual(
+      referenceOracle.evaluate("form-controls", { entries: ["X", "Y"], resultIdx: 2 + (r % 5), defaultIdx: 0 }),
+      { selected: null }
+    );
+    const maxLen = 1 + (r % 6);
+    const truncated = (
+      referenceOracle.evaluate("form-controls", { textValue: "abcdefghij", maxLength: maxLen }) as { text: string }
+    ).text;
+    assert.ok(truncated.length <= maxLen);
   }
 });

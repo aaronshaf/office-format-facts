@@ -24,6 +24,7 @@ export const M_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/math
 export const MATH_NS = "{http://www.w3.org/1998/Math/MathML}";
 export const MC_NS = "{http://schemas.openxmlformats.org/markup-compatibility/2006}";
 export const SMIL_NS = "{urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0}";
+export const FORM_NS = "{urn:oasis:names:tc:opendocument:xmlns:form:1.0}";
 
 const DEFAULT_MCE_SUPPORTED = new Set(["w14", "w15", "wps", "wpg", "wp14", "v"]);
 
@@ -62,6 +63,7 @@ function walkWmlParagraph(
   if (
     tag === `${W_NS}pPr` ||
     tag === `${W_NS}rPr` ||
+    tag === `${W_NS}sdtPr` ||
     tag === `${W_NS}instrText` ||
     tag === `${W_NS}del` ||
     tag === `${W_NS}commentReference`
@@ -1710,5 +1712,122 @@ export function extractOdsDataPilots(path: string): PivotTableSummary[] {
     const grandTotal = gtEl?.get(`${TABLE_NS}display`) || "both";
     out.push({ name, targetRange, sourceRange, rowFields, dataFields, grandTotal });
   }
+  return out.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
+export interface FormControlSummary {
+  name: string;
+  kind: "text" | "dropdown" | "checkbox";
+  value: string;
+  checked: boolean | null;
+  options: string[];
+}
+
+function parseWmlToggleElement(el: XmlElement | null): boolean | null {
+  if (!el) return null;
+  const raw = el.attrib[`${W_NS}val`];
+  if (raw === undefined) return true;
+  if (raw === "1" || raw === "true" || raw === "on") return true;
+  if (raw === "0" || raw === "false" || raw === "off") return false;
+  return null;
+}
+
+export function extractDocxFormControls(path: string): FormControlSummary[] {
+  const entries = readZip(path);
+  const root = parseXml(entries.get("word/document.xml")!.toString("utf8"));
+  const out: FormControlSummary[] = [];
+
+  for (const sdt of root.iter(`${W_NS}sdt`)) {
+    const pr = sdt.find(`${W_NS}sdtPr`);
+    if (!pr) continue;
+    const name =
+      pr.find(`${W_NS}alias`)?.get(`${W_NS}val`) || pr.find(`${W_NS}tag`)?.get(`${W_NS}val`) || "";
+    const content = sdt.find(`${W_NS}sdtContent`);
+    const val = content
+      ? normalizeWs(
+          Array.from(content.iter(`${W_NS}t`))
+            .map((t) => t.text)
+            .join("")
+        )
+      : "";
+    const listEl = pr.find(`${W_NS}dropDownList`) ?? pr.find(`${W_NS}comboBox`);
+    if (listEl) {
+      const options = listEl
+        .findall(`${W_NS}listItem`)
+        .map((li) => li.get(`${W_NS}displayText`) || li.get(`${W_NS}value`))
+        .filter(Boolean);
+      out.push({ name, kind: "dropdown", value: val, checked: null, options });
+    } else {
+      out.push({ name, kind: "text", value: val, checked: null, options: [] });
+    }
+  }
+
+  for (const ff of root.iter(`${W_NS}ffData`)) {
+    const name = ff.find(`${W_NS}name`)?.get(`${W_NS}val`) ?? "";
+    const cb = ff.find(`${W_NS}checkBox`);
+    if (cb) {
+      const checkedVal =
+        parseWmlToggleElement(cb.find(`${W_NS}checked`)) ??
+        parseWmlToggleElement(cb.find(`${W_NS}default`)) ??
+        false;
+      out.push({ name, kind: "checkbox", value: "", checked: checkedVal, options: [] });
+      continue;
+    }
+    const dd = ff.find(`${W_NS}ddList`);
+    if (dd) {
+      const options = dd
+        .findall(`${W_NS}listEntry`)
+        .map((e) => e.get(`${W_NS}val`))
+        .filter(Boolean);
+      const resStr = dd.find(`${W_NS}result`)?.attrib[`${W_NS}val`];
+      const defStr = dd.find(`${W_NS}default`)?.attrib[`${W_NS}val`];
+      const idx = parseInt(resStr ?? defStr ?? "0", 10);
+      out.push({ name, kind: "dropdown", value: options[idx] ?? "", checked: null, options });
+      continue;
+    }
+    const ti = ff.find(`${W_NS}textInput`);
+    if (ti) {
+      const val = ti.find(`${W_NS}default`)?.get(`${W_NS}val`) ?? "";
+      out.push({ name, kind: "text", value: val, checked: null, options: [] });
+    }
+  }
+
+  return out.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
+export function extractOdtFormControls(path: string): FormControlSummary[] {
+  const entries = readZip(path);
+  const root = parseXml(entries.get("content.xml")!.toString("utf8"));
+  const textBody = root.find(`${OFFICE_NS}body`)?.find(`${OFFICE_NS}text`);
+  if (!textBody) return [];
+  const forms = textBody.find(`${OFFICE_NS}forms`);
+  if (!forms) return [];
+  const out: FormControlSummary[] = [];
+
+  for (const frm of forms.findall(`${FORM_NS}form`)) {
+    for (const ch of frm.children) {
+      const name = ch.get(`${FORM_NS}name`);
+      if (!name) continue;
+      if (ch.tag === `${FORM_NS}checkbox`) {
+        const st = ch.get(`${FORM_NS}current-state`) || ch.get(`${FORM_NS}state`) || "unchecked";
+        out.push({ name, kind: "checkbox", value: "", checked: st === "checked", options: [] });
+      } else if (ch.tag === `${FORM_NS}text` || ch.tag === `${FORM_NS}formatted-text`) {
+        const val = ch.attrib[`${FORM_NS}current-value`] ?? ch.get(`${FORM_NS}value`);
+        out.push({ name, kind: "text", value: val, checked: null, options: [] });
+      } else if (ch.tag === `${FORM_NS}listbox` || ch.tag === `${FORM_NS}combobox`) {
+        const opts = ch.findall(`${FORM_NS}option`);
+        const options = opts.map((o) => o.get(`${FORM_NS}label`) || o.get(`${FORM_NS}value`));
+        let selected = ch.attrib[`${FORM_NS}current-value`] ?? ch.get(`${FORM_NS}value`);
+        const curSel = opts.find((o) => o.get(`${FORM_NS}current-selected`) === "true");
+        const defSel = opts.find((o) => o.get(`${FORM_NS}selected`) === "true");
+        const picked = curSel ?? defSel;
+        if (picked) {
+          selected = picked.get(`${FORM_NS}label`) || picked.get(`${FORM_NS}value`);
+        }
+        out.push({ name, kind: "dropdown", value: selected, checked: null, options });
+      }
+    }
+  }
+
   return out.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }

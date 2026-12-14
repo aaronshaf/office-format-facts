@@ -1,0 +1,44 @@
+{
+  "mapping": "forms-controls",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:sdtPr/w:text + w:ffData/w:textInput",
+      "odf": "form:text[@form:current-value, @form:value]",
+      "rule": "map editable single/plain text inputs and runtime entered values ahead of design defaults",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "w:checkBox (w:checked, w:default) / w14:checkbox",
+      "odf": "form:checkbox[@form:current-state, @form:state]",
+      "rule": "convert checked and unchecked states while flattening tri-state unknown when non-tristate",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "ODF form:is-tristate supports a third indeterminate state without an OOXML legacy checkbox equivalent"
+    },
+    {
+      "ooxml": "w:dropDownList/w:listItem + w:ddList/w:listEntry",
+      "odf": "form:listbox/form:option + form:combobox",
+      "rule": "align option lists, display labels, and selected item resolution across OOXML and ODF controls",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "w:sdtPr/w:lock + w:ffData/w:enabled",
+      "odf": "form:readonly + form:disabled",
+      "rule": "translate read-only and disabled state attributes between OOXML lock modes and ODF controls",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "OOXML distinguishes sdtLocked (deletion lock) from contentLocked (edit lock) separately"
+    },
+    {
+      "ooxml": "inline w:sdt / w:fldChar container wrappers",
+      "odf": "office:forms/form:form + draw:control anchor",
+      "rule": "reconcile inline content wrappers with separated model definitions referenced via control ids",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "ODF decouples logical widget definitions into office:forms whereas OOXML embeds controls directly in runs"
+    }
+  ]
+}

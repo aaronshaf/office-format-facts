@@ -31,4 +31,5 @@ import OfficeFormatFacts.PresentationTransitions
 import OfficeFormatFacts.SpreadsheetValidation
 import OfficeFormatFacts.PresentationTextLayout
 import OfficeFormatFacts.PivotTables
+import OfficeFormatFacts.FormControls
 import OfficeFormatFacts.FactsGenerated

@@ -101,6 +101,7 @@ Proved in `formal/lean/`:
 - Tab stop clearing/default advancement (`TabsBreaks.lean`)
 - Character script routing and theme-vs-literal font precedence (`FontsScripts.lean`)
 - Equal column widths, BiDi section direction, and SDT wrappers (`ColumnsBidiSdt.lean`)
+- Legacy `w:ffData` checkbox/dropdown state resolution, SDT edit vs delete lock modes, ODF tri-state normalization, and max-length truncation (`FormControls.lean`)
 - Bijective A1 cell coordinates and 1900/1904 spreadsheet epoch conversions (`Spreadsheets.lean`)
 - Built-in vs custom number formats, 4-section format selectors, shared formula A1 coordinate round-trips, defined name scope visibility, and freeze split bounds (`SpreadsheetFormats.lean`)
 - Spreadsheet structured table row slicing, filtered/collapsed row visibility, `stopIfTrue` CF rule chains, and clamped print scale (`SpreadsheetTablesFilters.lean`)
@@ -125,7 +126,7 @@ Proved in `formal/lean/`:
 
 ## Conformance vectors
 
-`conformance/*.json` (32 suites, 260 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, Themes, Compatibility, Formula semantics, Data validation/comments, PivotTables, and Slide transitions/text layout — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
+`conformance/*.json` (33 suites, 270 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, Themes, Compatibility, Formula semantics, Form controls, Data validation/comments, PivotTables, and Slide transitions/text layout — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 

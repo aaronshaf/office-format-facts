@@ -31,6 +31,7 @@ import OfficeFormatFacts.PresentationTransitions
 import OfficeFormatFacts.SpreadsheetValidation
 import OfficeFormatFacts.PresentationTextLayout
 import OfficeFormatFacts.PivotTables
+import OfficeFormatFacts.FormControls
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -65,6 +66,7 @@ open OfficeFormatFacts.PresentationTransitions
 open OfficeFormatFacts.SpreadsheetValidation
 open OfficeFormatFacts.PresentationTextLayout
 open OfficeFormatFacts.PivotTables
+open OfficeFormatFacts.FormControls
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -707,6 +709,30 @@ def spreadsheetPivotTablesCases : String :=
   "    {\"id\":\"field-ref-sentinel-values\",\"input\":{\"cacheFields\":[\"Region\",\"Amount\"],\"fldIdx\":-2},\"expected\":{\"field\":" ++ jsonOptStr pfVal ++ "}},\n" ++
   "    {\"id\":\"field-ref-index-1\",\"input\":{\"cacheFields\":[\"Region\",\"Amount\"],\"fldIdx\":1},\"expected\":{\"field\":" ++ jsonOptStr pfAmt ++ "}}\n"
 
+def formControlsCases : String :=
+  let cbDef := resolveCheckbox none (some true)
+  let cbOvr := resolveCheckbox (some false) (some true)
+  let odfNoTri := resolveOdfCheckboxState false (some "unknown") none
+  let odfTri := resolveOdfCheckboxState true (some "unknown") (some "unchecked")
+  let ddHit := resolveDropdownEntry ["A", "B"] (some 1) (some 0)
+  let ddOob := resolveDropdownEntry ["A", "B"] (some 5) (some 0)
+  let edSdt := sdtContentEditable (some "sdtLocked")
+  let delSdt := sdtDeletable (some "sdtLocked")
+  let edCont := sdtContentEditable (some "contentLocked")
+  let delCont := sdtDeletable (some "contentLocked")
+  let trunc3 := truncateTextInput "abcdef" (some 3)
+  let txtVal := resolveTextControlValue (some "Jane") (some "Default")
+  "    {\"id\":\"checkbox-omitted-uses-default\",\"input\":{\"checkedAttr\":null,\"defaultAttr\":true},\"expected\":{\"checked\":" ++ jsonBool cbDef ++ "}},\n" ++
+  "    {\"id\":\"checkbox-checked-overrides\",\"input\":{\"checkedAttr\":false,\"defaultAttr\":true},\"expected\":{\"checked\":" ++ jsonBool cbOvr ++ "}},\n" ++
+  "    {\"id\":\"odf-checkbox-non-tristate-collapses\",\"input\":{\"tristate\":false,\"currentState\":\"unknown\",\"defaultState\":null},\"expected\":{\"state\":" ++ jsonStr odfNoTri ++ "}},\n" ++
+  "    {\"id\":\"odf-checkbox-tristate-keeps-unknown\",\"input\":{\"tristate\":true,\"currentState\":\"unknown\",\"defaultState\":\"unchecked\"},\"expected\":{\"state\":" ++ jsonStr odfTri ++ "}},\n" ++
+  "    {\"id\":\"dropdown-result-index-1\",\"input\":{\"entries\":[\"A\",\"B\"],\"resultIdx\":1,\"defaultIdx\":0},\"expected\":{\"selected\":" ++ jsonOptStr ddHit ++ "}},\n" ++
+  "    {\"id\":\"dropdown-oob-index-none\",\"input\":{\"entries\":[\"A\",\"B\"],\"resultIdx\":5,\"defaultIdx\":0},\"expected\":{\"selected\":" ++ jsonOptStr ddOob ++ "}},\n" ++
+  "    {\"id\":\"sdt-lock-sdtLocked\",\"input\":{\"lockMode\":\"sdtLocked\"},\"expected\":{\"editable\":" ++ jsonBool edSdt ++ ",\"deletable\":" ++ jsonBool delSdt ++ "}},\n" ++
+  "    {\"id\":\"sdt-lock-contentLocked\",\"input\":{\"lockMode\":\"contentLocked\"},\"expected\":{\"editable\":" ++ jsonBool edCont ++ ",\"deletable\":" ++ jsonBool delCont ++ "}},\n" ++
+  "    {\"id\":\"text-truncate-maxlen-3\",\"input\":{\"textValue\":\"abcdef\",\"maxLength\":3},\"expected\":{\"text\":" ++ jsonStr trunc3 ++ "}},\n" ++
+  "    {\"id\":\"text-current-overrides-default\",\"input\":{\"currentValue\":\"Jane\",\"defaultValue\":\"Default\"},\"expected\":{\"value\":" ++ jsonStr txtVal ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -742,4 +768,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "spreadsheet-validation.json") (header "spreadsheet-validation" ++ spreadsheetValidationCases ++ footer)
   IO.FS.writeFile (root / "presentation-text-layout.json") (header "presentation-text-layout" ++ presentationTextLayoutCases ++ footer)
   IO.FS.writeFile (root / "spreadsheet-pivottables.json") (header "spreadsheet-pivottables" ++ spreadsheetPivotTablesCases ++ footer)
+  IO.FS.writeFile (root / "form-controls.json") (header "form-controls" ++ formControlsCases ++ footer)
   IO.println "wrote conformance/*.json"

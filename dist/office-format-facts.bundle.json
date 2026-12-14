@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "cdcb3f825fd3015f7aa75fd3e9f452ad1ba6a85310228285398a0119acb2ee92",
+  "sources_sha256": "60e052795cdbbf0e08f6af4dd27b218425730bc3bc076b94524c672ef7cfff06",
   "counts": {
-    "fact_sets": 63,
-    "facts": 461,
-    "mappings": 31,
-    "conformance_suites": 32,
-    "conformance_cases": 260
+    "fact_sets": 65,
+    "facts": 474,
+    "mappings": 32,
+    "conformance_suites": 33,
+    "conformance_cases": 270
   },
   "facts": {
     "dml-charts": {
@@ -1569,6 +1569,136 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §3.17, §10.4.2"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-forms-controls": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-forms-controls",
+      "facts": [
+        {
+          "id": "odf.forms.container",
+          "kind": "content-model",
+          "subject": [
+            "office:forms",
+            "form:form",
+            "draw:control"
+          ],
+          "value": {
+            "forms_container": "office:text/office:forms/form:form",
+            "controls": [
+              "form:text",
+              "form:checkbox",
+              "form:listbox",
+              "form:combobox",
+              "form:formatted-text"
+            ],
+            "binding": "draw:control/@draw:control references control form:id or xml:id"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.3.13, §13.1, §13.2"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t29-form-controls"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.forms.checkboxState",
+          "kind": "value-space",
+          "subject": [
+            "form:checkbox/@form:current-state",
+            "form:checkbox/@form:state",
+            "form:is-tristate"
+          ],
+          "value": {
+            "states": [
+              "unchecked",
+              "checked",
+              "unknown"
+            ],
+            "default": "unchecked",
+            "precedence": "form:current-state overrides default form:state; unknown applies only when form:is-tristate='true'"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.5.7, §19.267, §19.286, §19.310"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.forms.listSelection",
+          "kind": "attributes",
+          "subject": [
+            "form:listbox",
+            "form:option/@form:current-selected",
+            "form:option/@form:selected"
+          ],
+          "value": "form:option carries form:label and form:value; runtime form:current-selected overrides initial form:selected",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.5.12, §13.5.13"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.forms.textInput",
+          "kind": "attributes",
+          "subject": [
+            "form:text/@form:current-value",
+            "form:text/@form:value",
+            "form:max-length"
+          ],
+          "value": "form:current-value overrides default form:value; positive form:max-length caps character count while form:readonly and form:disabled restrict edits",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.5.2, §19.268, §19.293, §19.307"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.forms.controlAnchor",
+          "kind": "behavior",
+          "subject": "draw:control",
+          "value": "visual form widgets anchor in paragraph or page flow via draw:control while logical control definitions remain grouped inside office:forms",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.3.13 draw:control"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t29-form-controls"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.formsControls.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "pair draw:control identifiers against office:forms child controls by form:id or xml:id",
+            "resolve runtime form:current-state and form:current-value ahead of default design-time attributes",
+            "collapse unknown checkbox states to unchecked unless form:is-tristate='true'"
+          ],
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.3.13, §13"
             }
           ],
           "confidence": "inferred"
@@ -7740,6 +7870,186 @@
         }
       ]
     },
+    "wml-forms-controls": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "wml-forms-controls",
+      "facts": [
+        {
+          "id": "wml.ffData.legacyFields",
+          "kind": "content-model",
+          "subject": [
+            "w:fldChar/w:ffData",
+            "FORMTEXT",
+            "FORMCHECKBOX",
+            "FORMDROPDOWN"
+          ],
+          "value": {
+            "container": "w:fldChar[@w:fldCharType='begin']/w:ffData",
+            "common_attrs": [
+              "w:name",
+              "w:enabled (default true)",
+              "w:calcOnExit (default false)"
+            ],
+            "controls": [
+              "w:textInput",
+              "w:checkBox",
+              "w:ddList"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.16.17 w:ffData"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t29-form-controls"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.ffData.checkBoxState",
+          "kind": "behavior",
+          "subject": [
+            "w:checkBox/w:checked",
+            "w:checkBox/w:default"
+          ],
+          "value": "explicit w:checked overrides w:default; when both are omitted, a legacy checkbox evaluates to unchecked (false)",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.16.8 w:checkBox"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.ffData.ddListIndex",
+          "kind": "behavior",
+          "subject": [
+            "w:ddList/w:result",
+            "w:ddList/w:default",
+            "w:ddList/w:listEntry"
+          ],
+          "value": "w:result/@w:val overrides w:default/@w:val (default 0) as a zero-based index into ordered w:listEntry/@w:val items; out-of-bounds resolves to none",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.16.12 w:ddList"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.sdt.controls",
+          "kind": "value-space",
+          "subject": [
+            "w:sdtPr/w:text",
+            "w:sdtPr/w:dropDownList",
+            "w:sdtPr/w:comboBox",
+            "w:sdtPr/w:date",
+            "w14:checkbox"
+          ],
+          "value": {
+            "controls": [
+              "text",
+              "dropDownList",
+              "comboBox",
+              "date",
+              "w14:checkbox"
+            ],
+            "list_item_attrs": [
+              "w:displayText",
+              "w:value"
+            ],
+            "w14_extension": "checkbox element uses the w14 Word 2010 namespace prefix"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.5.2 Structured Document Tags"
+            },
+            {
+              "spec": "MS-DOCX",
+              "ref": "§2.5.1 CT_SdtCheckbox"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t29-form-controls"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.sdt.uniqueId",
+          "kind": "invariant",
+          "subject": "w:sdtPr/w:id/@w:val",
+          "value": "each content control w:sdtPr/w:id/@w:val must be a unique positive 32-bit integer within the document",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.5.2.18 w:id"
+            },
+            {
+              "spec": "corpus",
+              "ref": "alloy-dup-sdt-id.docx"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.sdt.locking",
+          "kind": "value-space",
+          "subject": [
+            "w:sdtPr/w:lock",
+            "w:sdtPr/w:showingPlcHdr"
+          ],
+          "value": {
+            "count": 4,
+            "lock_modes": [
+              "sdtLocked",
+              "contentLocked",
+              "sdtContentLocked",
+              "unlocked"
+            ],
+            "placeholder_flag": "w:showingPlcHdr marks w:sdtContent as prompt text rather than entered data"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.5.2.23, §17.5.2.39"
+            }
+          ],
+          "confidence": "spec-stated",
+          "needs": "confirm w14:checkbox glyph fallback and showingPlcHdr styling precedence in Microsoft Word"
+        },
+        {
+          "id": "wml.formsControls.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "resolve legacy form control values from w:ffData before falling back to field result runs",
+            "evaluate w:checked ahead of w:default on legacy checkboxes and bounds-check w:ddList indices",
+            "track w:sdtPr/@lock modes cleanly when rendering or validating editable content controls"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.5.2, §17.16"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "wml-links-notes": {
       "$schema": "./facts.schema.json",
       "fact_set": "wml-links-notes",
@@ -10233,6 +10543,50 @@
         }
       ]
     },
+    "forms-controls": {
+      "mapping": "forms-controls",
+      "direction": "both",
+      "rows": [
+        {
+          "ooxml": "w:sdtPr/w:text + w:ffData/w:textInput",
+          "odf": "form:text[@form:current-value, @form:value]",
+          "rule": "map editable single/plain text inputs and runtime entered values ahead of design defaults",
+          "fidelity": "lossless",
+          "viewer_impact": "text"
+        },
+        {
+          "ooxml": "w:checkBox (w:checked, w:default) / w14:checkbox",
+          "odf": "form:checkbox[@form:current-state, @form:state]",
+          "rule": "convert checked and unchecked states while flattening tri-state unknown when non-tristate",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "ODF form:is-tristate supports a third indeterminate state without an OOXML legacy checkbox equivalent"
+        },
+        {
+          "ooxml": "w:dropDownList/w:listItem + w:ddList/w:listEntry",
+          "odf": "form:listbox/form:option + form:combobox",
+          "rule": "align option lists, display labels, and selected item resolution across OOXML and ODF controls",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        },
+        {
+          "ooxml": "w:sdtPr/w:lock + w:ffData/w:enabled",
+          "odf": "form:readonly + form:disabled",
+          "rule": "translate read-only and disabled state attributes between OOXML lock modes and ODF controls",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "OOXML distinguishes sdtLocked (deletion lock) from contentLocked (edit lock) separately"
+        },
+        {
+          "ooxml": "inline w:sdt / w:fldChar container wrappers",
+          "odf": "office:forms/form:form + draw:control anchor",
+          "rule": "reconcile inline content wrappers with separated model definitions referenced via control ids",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "ODF decouples logical widget definitions into office:forms whereas OOXML embeds controls directly in runs"
+        }
+      ]
+    },
     "formulas-errors-arrays": {
       "mapping": "formulas-errors-arrays",
       "direction": "both",
@@ -11776,6 +12130,122 @@
           },
           "expected": {
             "odfGeneric": "system"
+          }
+        }
+      ]
+    },
+    "form-controls": {
+      "suite": "form-controls",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "checkbox-omitted-uses-default",
+          "input": {
+            "checkedAttr": null,
+            "defaultAttr": true
+          },
+          "expected": {
+            "checked": true
+          }
+        },
+        {
+          "id": "checkbox-checked-overrides",
+          "input": {
+            "checkedAttr": false,
+            "defaultAttr": true
+          },
+          "expected": {
+            "checked": false
+          }
+        },
+        {
+          "id": "odf-checkbox-non-tristate-collapses",
+          "input": {
+            "tristate": false,
+            "currentState": "unknown",
+            "defaultState": null
+          },
+          "expected": {
+            "state": "unchecked"
+          }
+        },
+        {
+          "id": "odf-checkbox-tristate-keeps-unknown",
+          "input": {
+            "tristate": true,
+            "currentState": "unknown",
+            "defaultState": "unchecked"
+          },
+          "expected": {
+            "state": "unknown"
+          }
+        },
+        {
+          "id": "dropdown-result-index-1",
+          "input": {
+            "entries": [
+              "A",
+              "B"
+            ],
+            "resultIdx": 1,
+            "defaultIdx": 0
+          },
+          "expected": {
+            "selected": "B"
+          }
+        },
+        {
+          "id": "dropdown-oob-index-none",
+          "input": {
+            "entries": [
+              "A",
+              "B"
+            ],
+            "resultIdx": 5,
+            "defaultIdx": 0
+          },
+          "expected": {
+            "selected": null
+          }
+        },
+        {
+          "id": "sdt-lock-sdtLocked",
+          "input": {
+            "lockMode": "sdtLocked"
+          },
+          "expected": {
+            "editable": true,
+            "deletable": false
+          }
+        },
+        {
+          "id": "sdt-lock-contentLocked",
+          "input": {
+            "lockMode": "contentLocked"
+          },
+          "expected": {
+            "editable": false,
+            "deletable": true
+          }
+        },
+        {
+          "id": "text-truncate-maxlen-3",
+          "input": {
+            "textValue": "abcdef",
+            "maxLength": 3
+          },
+          "expected": {
+            "text": "abc"
+          }
+        },
+        {
+          "id": "text-current-overrides-default",
+          "input": {
+            "currentValue": "Jane",
+            "defaultValue": "Default"
+          },
+          "expected": {
+            "value": "Jane"
           }
         }
       ]
