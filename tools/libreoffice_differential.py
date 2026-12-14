@@ -177,6 +177,39 @@ def verify_fixture(name: str, kind: str, ref_paras: list[str], doc: FodtDoc) -> 
         has_start_5 = (first_item.start_value == 5) or (lvl1_style.get("start-value") == "5")
         assert has_start_5, f"expected start-value=5 on item or list-style ({first_item}, {lvl1_style})"
 
+    elif stem == "t13-page-layout-landscape":
+        assert doc.paragraphs == ["Landscape page"], doc.paragraphs
+        mp = doc.master_pages.get("Standard")
+        assert mp is not None, f"missing Standard master page: {doc.master_pages}"
+        pl = doc.page_layouts.get(mp["page-layout-name"], {})
+        assert pl.get("page-width") == "11in", pl
+        assert pl.get("page-height") == "8.5in", pl
+        assert pl.get("print-orientation") == "landscape", pl
+        assert pl.get("margin-left") == "0.75in", pl
+        assert pl.get("margin-right") == "0.75in", pl
+
+    elif stem == "t14-headers-footers-titlepg":
+        assert doc.paragraphs == ["Page one body", "Page two body"], doc.paragraphs
+        mp = doc.master_pages.get("Standard")
+        assert mp is not None, f"missing Standard master page: {doc.master_pages}"
+        assert mp.get("header") == "Default Header", mp
+        assert mp.get("header-first") == "First Page Header", mp
+
+    elif stem == "t15-paragraph-indents-spacing":
+        assert doc.paragraphs == ["Hanging justify"], doc.paragraphs
+        pp = doc.para_props[0]
+        assert pp.get("text-align") == "justify", pp
+        assert pp.get("margin-left") == "0.5in", pp
+        assert pp.get("text-indent") == "-0.25in", pp
+        assert pp.get("line-height") == "150%", pp
+
+    elif stem == "t16-page-break-keep":
+        assert doc.paragraphs == ["Keep heading", "Page break block"], doc.paragraphs
+        p0, p1 = doc.para_props[0], doc.para_props[1]
+        assert p0.get("keep-with-next") == "always", p0
+        assert p0.get("keep-together") == "always", p0
+        assert p1.get("break-before") == "page", p1
+
     else:
         raise AssertionError(f"unexpected fixture {name}")
 

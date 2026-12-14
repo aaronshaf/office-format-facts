@@ -41,6 +41,28 @@ ODT_MANIFEST = """<?xml version="1.0" encoding="UTF-8"?>
   <manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>
 </manifest:manifest>"""
 
+ODT_MANIFEST_STYLES = """<?xml version="1.0" encoding="UTF-8"?>
+<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3">
+  <manifest:file-entry manifest:full-path="/" manifest:version="1.3" manifest:media-type="application/vnd.oasis.opendocument.text"/>
+  <manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>
+  <manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>
+</manifest:manifest>"""
+
+CT_HEADERS = """<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>
+  <Override PartName="/word/header2.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>
+</Types>"""
+
+DOC_RELS_HEADERS = """<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header2.xml"/>
+</Relationships>"""
+
 NUMBERING_T09 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
   <w:abstractNum w:abstractNumId="0">
@@ -87,13 +109,28 @@ def write_with_numbering(name: str, document_xml: str, numbering_xml: str) -> No
         zip_put(zf, "word/numbering.xml", numbering_xml)
 
 
-def write_odt(name: str, content_xml: str) -> None:
+def write_with_headers(name: str, document_xml: str, header1_xml: str, header2_xml: str) -> None:
+    path = os.path.join(DOCX, name)
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zip_put(zf, "[Content_Types].xml", CT_HEADERS)
+        zip_put(zf, "_rels/.rels", ROOT_RELS)
+        zip_put(zf, "word/_rels/document.xml.rels", DOC_RELS_HEADERS)
+        zip_put(zf, "word/document.xml", document_xml)
+        zip_put(zf, "word/header1.xml", header1_xml)
+        zip_put(zf, "word/header2.xml", header2_xml)
+
+
+def write_odt(name: str, content_xml: str, styles_xml: str | None = None) -> None:
     path = os.path.join(ODT, name)
     mimetype = b"application/vnd.oasis.opendocument.text"
     with zipfile.ZipFile(path, "w") as zf:
         zip_put(zf, "mimetype", mimetype, compress_type=zipfile.ZIP_STORED)
         zip_put(zf, "content.xml", content_xml)
-        zip_put(zf, "META-INF/manifest.xml", ODT_MANIFEST)
+        if styles_xml is not None:
+            zip_put(zf, "styles.xml", styles_xml)
+            zip_put(zf, "META-INF/manifest.xml", ODT_MANIFEST_STYLES)
+        else:
+            zip_put(zf, "META-INF/manifest.xml", ODT_MANIFEST)
 
 
 def main() -> None:
@@ -299,7 +336,162 @@ def main() -> None:
     write_with_numbering("t12-numbering-override.docx", t12_docx, NUMBERING_T12)
     write_odt("t12-numbering-override.odt", t12_odt)
 
-    print("wrote t07..t12 paired DOCX + ODT fixtures")
+    # t13: landscape page geometry + margins
+    t13_docx = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:t>Landscape page</w:t></w:r></w:p>
+    <w:sectPr>
+      <w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/>
+      <w:pgMar w:top="1440" w:right="1080" w:bottom="1440" w:left="1080" w:header="720" w:footer="720"/>
+    </w:sectPr>
+  </w:body>
+</w:document>"""
+    t13_odt_styles = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:page-layout style:name="pm1">
+      <style:page-layout-properties fo:page-width="11in" fo:page-height="8.5in" style:print-orientation="landscape" fo:margin-top="1in" fo:margin-bottom="1in" fo:margin-left="0.75in" fo:margin-right="0.75in"/>
+    </style:page-layout>
+  </office:automatic-styles>
+  <office:master-styles>
+    <style:master-page style:name="Standard" style:page-layout-name="pm1"/>
+  </office:master-styles>
+</office:document-styles>"""
+    t13_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:body><office:text>
+    <text:p>Landscape page</text:p>
+  </office:text></office:body>
+</office:document-content>"""
+    write_basic("t13-page-layout-landscape.docx", t13_docx)
+    write_odt("t13-page-layout-landscape.odt", t13_odt, styles_xml=t13_odt_styles)
+
+    # t14: headers/footers with titlePg / header-first
+    t14_hdr1 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:r><w:t>First Page Header</w:t></w:r></w:p></w:hdr>"""
+    t14_hdr2 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:r><w:t>Default Header</w:t></w:r></w:p></w:hdr>"""
+    t14_docx = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <w:body>
+    <w:p><w:r><w:t>Page one body</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pageBreakBefore/></w:pPr><w:r><w:t>Page two body</w:t></w:r></w:p>
+    <w:sectPr>
+      <w:headerReference w:type="first" r:id="rId1"/>
+      <w:headerReference w:type="default" r:id="rId2"/>
+      <w:titlePg/>
+    </w:sectPr>
+  </w:body>
+</w:document>"""
+    t14_odt_styles = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:page-layout style:name="pm1">
+      <style:page-layout-properties fo:page-width="8.5in" fo:page-height="11in" fo:margin-top="1in" fo:margin-bottom="1in" fo:margin-left="1in" fo:margin-right="1in"/>
+    </style:page-layout>
+  </office:automatic-styles>
+  <office:master-styles>
+    <style:master-page style:name="Standard" style:page-layout-name="pm1">
+      <style:header><text:p>Default Header</text:p></style:header>
+      <style:header-first><text:p>First Page Header</text:p></style:header-first>
+    </style:master-page>
+  </office:master-styles>
+</office:document-styles>"""
+    t14_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="PBreak" style:family="paragraph">
+      <style:paragraph-properties fo:break-before="page"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <text:p>Page one body</text:p>
+    <text:p text:style-name="PBreak">Page two body</text:p>
+  </office:text></office:body>
+</office:document-content>"""
+    write_with_headers("t14-headers-footers-titlepg.docx", t14_docx, t14_hdr1, t14_hdr2)
+    write_odt("t14-headers-footers-titlepg.odt", t14_odt, styles_xml=t14_odt_styles)
+
+    # t15: paragraph alignment, hanging indent, before/after & line-height spacing
+    t15_docx = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:pPr>
+        <w:jc w:val="both"/>
+        <w:ind w:left="720" w:hanging="360"/>
+        <w:spacing w:before="120" w:after="240" w:line="360" w:lineRule="auto"/>
+      </w:pPr>
+      <w:r><w:t>Hanging justify</w:t></w:r>
+    </w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>"""
+    t15_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="P1" style:family="paragraph">
+      <style:paragraph-properties fo:text-align="justify" fo:margin-left="0.5in" fo:text-indent="-0.25in" fo:margin-top="0.0835in" fo:margin-bottom="0.1665in" fo:line-height="150%"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <text:p text:style-name="P1">Hanging justify</text:p>
+  </office:text></office:body>
+</office:document-content>"""
+    write_basic("t15-paragraph-indents-spacing.docx", t15_docx)
+    write_odt("t15-paragraph-indents-spacing.odt", t15_odt)
+
+    # t16: keep-with-next, keep-together, and page-break-before
+    t16_docx = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:pPr><w:keepNext/><w:keepLines/></w:pPr><w:r><w:t>Keep heading</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pageBreakBefore/></w:pPr><w:r><w:t>Page break block</w:t></w:r></w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>"""
+    t16_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="P1" style:family="paragraph">
+      <style:paragraph-properties fo:keep-with-next="always" fo:keep-together="always"/>
+    </style:style>
+    <style:style style:name="P2" style:family="paragraph">
+      <style:paragraph-properties fo:break-before="page"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <text:p text:style-name="P1">Keep heading</text:p>
+    <text:p text:style-name="P2">Page break block</text:p>
+  </office:text></office:body>
+</office:document-content>"""
+    write_basic("t16-page-break-keep.docx", t16_docx)
+    write_odt("t16-page-break-keep.odt", t16_odt)
+
+    print("wrote t07..t16 paired DOCX + ODT fixtures")
 
 
 if __name__ == "__main__":

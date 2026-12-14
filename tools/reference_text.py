@@ -158,12 +158,27 @@ class FodtDoc:
     tables: list[FodtTable]
     list_items: list[FodtListItem]
     list_styles: dict[str, dict[int, dict[str, str]]]
+    page_layouts: dict[str, dict[str, str]]
+    master_pages: dict[str, dict[str, str]]
+    para_props: list[dict[str, str]]
 
 
-def _collect_odf_styles(root: ET.Element) -> tuple[dict[str, dict[str, str]], dict[tuple[str, str], dict], dict[str, dict[int, dict[str, str]]]]:
+def _collect_odf_styles(
+    root: ET.Element,
+) -> tuple[
+    dict[str, dict[str, str]],
+    dict[str, dict[str, str]],
+    dict[tuple[str, str], dict],
+    dict[str, dict[int, dict[str, str]]],
+    dict[str, dict[str, str]],
+    dict[str, dict[str, str]],
+]:
     defaults: dict[str, dict[str, str]] = {}
+    p_defaults: dict[str, dict[str, str]] = {}
     styles: dict[tuple[str, str], dict] = {}
     list_styles: dict[str, dict[int, dict[str, str]]] = {}
+    page_layouts: dict[str, dict[str, str]] = {}
+    master_pages: dict[str, dict[str, str]] = {}
 
     for section in (f"{OFFICE_NS}styles", f"{OFFICE_NS}automatic-styles"):
         sec_el = root.find(section)
@@ -175,13 +190,18 @@ def _collect_odf_styles(root: ET.Element) -> tuple[dict[str, dict[str, str]], di
                 tp = child.find(f"{STYLE_NS}text-properties")
                 if tp is not None:
                     defaults[fam] = {k: v for k, v in tp.attrib.items()}
+                pp = child.find(f"{STYLE_NS}paragraph-properties")
+                if pp is not None:
+                    p_defaults[fam] = {k.split("}")[-1]: v for k, v in pp.attrib.items()}
             elif child.tag == f"{STYLE_NS}style":
                 fam = child.attrib.get(f"{STYLE_NS}family", "")
                 name = child.attrib.get(f"{STYLE_NS}name", "")
                 parent = child.attrib.get(f"{STYLE_NS}parent-style-name", "")
                 tp = child.find(f"{STYLE_NS}text-properties")
                 props = {k: v for k, v in tp.attrib.items()} if tp is not None else {}
-                styles[(fam, name)] = {"parent": parent, "props": props}
+                pp = child.find(f"{STYLE_NS}paragraph-properties")
+                pprops = {k.split("}")[-1]: v for k, v in pp.attrib.items()} if pp is not None else {}
+                styles[(fam, name)] = {"parent": parent, "props": props, "p_props": pprops}
             elif child.tag == f"{TEXT_NS}list-style":
                 lname = child.attrib.get(f"{STYLE_NS}name", "")
                 levels: dict[int, dict[str, str]] = {}
@@ -193,7 +213,52 @@ def _collect_odf_styles(root: ET.Element) -> tuple[dict[str, dict[str, str]], di
                         lvl_num = int(lvl_el.attrib.get(f"{TEXT_NS}level", "1"))
                         levels[lvl_num] = {k.split("}")[-1]: v for k, v in lvl_el.attrib.items()}
                 list_styles[lname] = levels
-    return defaults, styles, list_styles
+            elif child.tag == f"{STYLE_NS}page-layout":
+                pl_name = child.attrib.get(f"{STYLE_NS}name", "")
+                plp = child.find(f"{STYLE_NS}page-layout-properties")
+                page_layouts[pl_name] = (
+                    {k.split("}")[-1]: v for k, v in plp.attrib.items()} if plp is not None else {}
+                )
+
+    mstyles = root.find(f"{OFFICE_NS}master-styles")
+    if mstyles is not None:
+        for mp in mstyles.findall(f"{STYLE_NS}master-page"):
+            mp_name = mp.attrib.get(f"{STYLE_NS}name", "")
+            info: dict[str, str] = {
+                "page-layout-name": mp.attrib.get(f"{STYLE_NS}page-layout-name", ""),
+                "next-style-name": mp.attrib.get(f"{STYLE_NS}next-style-name", ""),
+            }
+            for slot_tag in ("header", "header-left", "header-first", "footer", "footer-left", "footer-first"):
+                slot_el = mp.find(f"{STYLE_NS}{slot_tag}")
+                if slot_el is not None:
+                    info[slot_tag] = normalize_ws("".join(slot_el.itertext()))
+            master_pages[mp_name] = info
+
+    return defaults, p_defaults, styles, list_styles, page_layouts, master_pages
+
+
+def _resolve_para_props_chain(
+    fam: str,
+    name: str,
+    p_defaults: dict[str, dict[str, str]],
+    styles: dict[tuple[str, str], dict],
+) -> dict[str, str]:
+    merged: dict[str, str] = {}
+    if fam in p_defaults:
+        merged.update(p_defaults[fam])
+    chain: list[dict[str, str]] = []
+    seen: set[str] = set()
+    cur = name
+    while cur and cur not in seen:
+        seen.add(cur)
+        entry = styles.get((fam, cur))
+        if not entry:
+            break
+        chain.append(entry.get("p_props", {}))
+        cur = entry["parent"]
+    for props in reversed(chain):
+        merged.update(props)
+    return merged
 
 
 def _resolve_style_chain(
@@ -354,7 +419,7 @@ def parse_fodt(path: str) -> FodtDoc:
     if not raw.strip():
         raise ValueError(f"empty FODT file: {path}")
     root = ET.fromstring(raw)
-    defaults, styles, list_styles = _collect_odf_styles(root)
+    defaults, p_defaults, styles, list_styles, page_layouts, master_pages = _collect_odf_styles(root)
     body = root.find(f"{OFFICE_NS}body")
     if body is None:
         raise ValueError(f"FODT missing office:body: {path}")
@@ -363,6 +428,7 @@ def parse_fodt(path: str) -> FodtDoc:
 
     paragraphs = extract_odf_paragraphs_from_root(root)
     styled_runs: list[list[FodtSpanRun]] = []
+    para_props: list[dict[str, str]] = []
     for p in search_root.iter():
         if p.tag in (f"{TEXT_NS}p", f"{TEXT_NS}h"):
             pname = p.attrib.get(f"{TEXT_NS}style-name", "")
@@ -371,6 +437,7 @@ def parse_fodt(path: str) -> FodtDoc:
             _walk_styled_runs(p, base_props, defaults, styles, runs)
             if any(normalize_ws(r.text) for r in runs):
                 styled_runs.append(runs)
+                para_props.append(_resolve_para_props_chain("paragraph", pname, p_defaults, styles))
 
     tables = _parse_fodt_tables(search_root)
     list_items: list[FodtListItem] = []
@@ -381,6 +448,9 @@ def parse_fodt(path: str) -> FodtDoc:
         tables=tables,
         list_items=list_items,
         list_styles=list_styles,
+        page_layouts=page_layouts,
+        master_pages=master_pages,
+        para_props=para_props,
     )
 
 
