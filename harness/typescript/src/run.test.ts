@@ -144,6 +144,9 @@ test("referenceOracle handles key edge cases across suites", () => {
     center: "CenterOnly",
     right: "",
   });
+  assert.deepEqual(referenceOracle.evaluate("connectors-lines", { lineWidthEmu: null }), {
+    widthEmu: 9525,
+  });
 });
 
 test("runAllSuites passes all conformance suites", () => {
@@ -440,6 +443,28 @@ test("deterministic PRNG property sweeps preserve formal invariants", () => {
     assert.deepEqual(
       referenceOracle.evaluate("spreadsheet-page-setup", { headerRaw: `&LL${r}&CC${r}&RR${r}` }),
       { left: `L${r}`, center: `C${r}`, right: `R${r}` }
+    );
+
+    const rawW = (r * 100000) % 25000000;
+    const clampedW = (
+      referenceOracle.evaluate("connectors-lines", { lineWidthEmu: rawW }) as { widthEmu: number }
+    ).widthEmu;
+    assert.ok(clampedW <= 20116800);
+    const caps = ["flat", "rnd", "sq"];
+    const cIn = caps[r % caps.length];
+    const svgCap = (
+      referenceOracle.evaluate("connectors-lines", { ooxmlCap: cIn }) as { svgCap: string }
+    ).svgCap;
+    assert.deepEqual(referenceOracle.evaluate("connectors-lines", { svgCap }), { ooxmlCap: cIn });
+    const routes = ["straightConnector1", "bentConnector3", "curvedConnector3", "line"];
+    const rtIn = routes[r % routes.length];
+    const odfRt = (
+      referenceOracle.evaluate("connectors-lines", { ooxmlConnector: rtIn }) as { odfType: string }
+    ).odfType;
+    assert.deepEqual(referenceOracle.evaluate("connectors-lines", { odfType: odfRt }), { ooxmlConnector: rtIn });
+    assert.deepEqual(
+      referenceOracle.evaluate("connectors-lines", { shapeIds: [2, 3], startId: 2, endId: 100 + (r % 50) }),
+      { valid: false }
     );
   }
 });

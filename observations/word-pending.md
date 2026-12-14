@@ -5,6 +5,7 @@ Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
 | Fact ID | Fact Set | Subject | Needs | Linked Corpus Tests | Word build | Observed result |
 |---|---|---|---|---|---|---|
 | `dml.chart.pieAngles` | `dml-charts` | `c:firstSliceAng, c:explosion` | confirm default firstSliceAng and 3D pie tilt defaults in Microsoft Excel | `corpus/xlsx/alloy-dangling-chart.xlsx`, `corpus/xlsx/s09-views-outlines-chart.xlsx` |  |  |
+| `dml.line.arrows` | `dml-connectors-lines` | `a:headEnd, a:tailEnd` | confirm exact arrowhead geometry scaling multipliers for sm/med/lg in Microsoft PowerPoint | `corpus/pptx/alloy-dangling-connector.pptx`, `corpus/pptx/p08-connectors-lines-arrows.pptx` |  |  |
 | `dml.color.tintShade` | `dml-theme-colors` | `a:tint, a:shade` | confirm OOXML a:tint factor vs HLS luminance behavior across Word, Excel, and PowerPoint | `corpus/pptx/p04-theme-colors-gradients.pptx` |  |  |
 | `mce.processContent` | `mce-compat` | `mc:ProcessContent, mc:MustUnderstand` | confirm mc:ProcessContent unwrap order around nested DrawingML shape wrappers in Microsoft Word | `corpus/docx/alloy-dup-fallback.docx`, `corpus/docx/t28-mc-alternate-content.docx` |  |  |
 | `odf.draw.transformList` | `odf-draw-shapes-tables` | `draw:transform` | confirm combined rotation + flip sign equivalence against PowerPoint OOXML import in LibreOffice Impress | `corpus/odp/p03-shapes-group-table.odp` |  |  |

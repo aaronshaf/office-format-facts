@@ -1178,6 +1178,86 @@ function buildInvalidBreakSpanFromInstance(inst: Instance): string {
   return outPath;
 }
 
+function buildDanglingConnectorFromInstance(inst: Instance): string {
+  const presentAtoms = new Set(
+    (inst.fields.get("shapes") ?? []).filter((t) => t.length >= 2).map((t) => t[1])
+  );
+  const shapes = [...presentAtoms]
+    .map((atom) => ({
+      atom,
+      id: parseInt(inst.lookup("shapeId", atom), 10),
+    }))
+    .sort((a, b) => a.id - b.id || cmpAscii(a.atom, b.atom));
+  const shapeSet = new Set(shapes.map((s) => s.id));
+  const conns = [...(inst.atoms.get("Connector") ?? [])]
+    .map((atom) => ({
+      atom,
+      startShapeId: parseInt(inst.lookup("startShapeId", atom), 10),
+      endShapeId: parseInt(inst.lookup("endShapeId", atom), 10),
+    }))
+    .filter((c) => c.startShapeId >= 1 && c.endShapeId >= 1)
+    .sort((a, b) => a.startShapeId - b.startShapeId || a.endShapeId - b.endShapeId || cmpAscii(a.atom, b.atom));
+  if (
+    shapes.length === 0 ||
+    !conns.some((c) => shapeSet.has(c.startShapeId) && c.endShapeId >= 1 && !shapeSet.has(c.endShapeId))
+  ) {
+    throw new Error(`expected dangling Connector endShapeId: shapes=${JSON.stringify(shapes)} conns=${JSON.stringify(conns)}`);
+  }
+  const spXml = shapes
+    .map(
+      (s, i) =>
+        `      <p:sp><p:nvSpPr><p:cNvPr id="${s.id}" name="Box${s.id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
+        `<p:spPr><a:xfrm><a:off x="${914400 + i * 2743200}" y="914400"/><a:ext cx="1828800" cy="914400"/></a:xfrm>` +
+        `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:sp>`
+    )
+    .join("\n");
+  const cxnXml = conns
+    .map(
+      (c, i) =>
+        `      <p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${100 + i}" name="Conn${i + 1}"/><p:cNvCxnSpPr>` +
+        `<a:stCxn id="${c.startShapeId}" idx="1"/><a:endCxn id="${c.endShapeId}" idx="3"/>` +
+        `</p:cNvCxnSpPr><p:nvPr/></p:nvCxnSpPr>` +
+        `<p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm>` +
+        `<a:prstGeom prst="bentConnector3"><a:avLst/></a:prstGeom></p:spPr></p:cxnSp>`
+    )
+    .join("\n");
+  const pkg: Record<string, string> = {};
+  pkg["[Content_Types].xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    '  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>\n' +
+    '  <Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>\n' +
+    "</Types>";
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/_rels/presentation.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/presentation.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <p:sldIdLst><p:sldId id="256" r:id="rId1"/></p:sldIdLst><p:sldSz cx="9144000" cy="6858000"/>\n' +
+    "</p:presentation>";
+  pkg["ppt/slides/slide1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">\n' +
+    '  <p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n' +
+    `${spXml}\n` +
+    `${cxnXml}\n` +
+    "  </p:spTree></p:cSld>\n" +
+    "</p:sld>";
+  const outPath = join(PPTX_OUT_DIR, "alloy-dangling-connector.pptx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -1198,6 +1278,7 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["sheet_outlines.als", "corpus_invalidOutlineLevel", buildInvalidOutlineLevelFromInstance],
   ["slide_comments.als", "corpus_badSlideCommentAuthor", buildBadSlideCommentAuthorFromInstance],
   ["sheet_breaks.als", "corpus_invalidBreakSpan", buildInvalidBreakSpanFromInstance],
+  ["slide_connectors.als", "corpus_danglingConnector", buildDanglingConnectorFromInstance],
 ];
 
 async function main(): Promise<number> {

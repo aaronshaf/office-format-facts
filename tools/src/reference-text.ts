@@ -2445,3 +2445,188 @@ export function extractOdsPageSetup(path: string): Map<string, SheetPageSetupSum
   }
   return out;
 }
+
+export interface SlideConnectorSummary {
+  route: string;
+  startShape: string;
+  endShape: string;
+  widthEmu: number;
+  cap: string;
+  dashed: boolean;
+  startArrow: string;
+  endArrow: string;
+}
+
+const OOXML_ROUTE_TO_ODF: Record<string, string> = {
+  straightConnector1: "line",
+  bentConnector3: "standard",
+  curvedConnector3: "curve",
+  line: "lines",
+};
+
+const OOXML_CAP_TO_SVG: Record<string, string> = {
+  flat: "butt",
+  rnd: "round",
+  sq: "square",
+};
+
+export function extractPptxConnectors(path: string): SlideConnectorSummary[][] {
+  const entries = readZip(path);
+  const presRoot = parseXml(entries.get("ppt/presentation.xml")!.toString("utf8"));
+  const presRels = readRels(entries, "ppt/_rels/presentation.xml.rels");
+  const out: SlideConnectorSummary[][] = [];
+  const sldList = presRoot.find(`${PML_NS}sldIdLst`);
+  if (!sldList) return out;
+
+  for (const sldId of sldList.findall(`${PML_NS}sldId`)) {
+    const rid = sldId.get(`${R_NS}id`);
+    const [, target] = presRels.get(rid)!;
+    const slidePart = resolveRelTarget("ppt/presentation.xml", target);
+    const sldRoot = parseXml(entries.get(slidePart)!.toString("utf8"));
+    const spTree = sldRoot.find(`.//${PML_NS}spTree`);
+
+    const shapeNameById = new Map<string, string>();
+    const rawConns: XmlElement[] = [];
+    const walkTree = (node: XmlElement) => {
+      for (const ch of node.children) {
+        if (ch.tag === `${PML_NS}sp`) {
+          const cNv = ch.find(`${PML_NS}nvSpPr`)?.find(`${PML_NS}cNvPr`);
+          const id = cNv?.get("id", "") ?? "";
+          const name = cNv?.get("name", "") ?? "";
+          if (id) shapeNameById.set(id, name);
+        } else if (ch.tag === `${PML_NS}cxnSp`) {
+          rawConns.push(ch);
+        } else if (ch.tag === `${PML_NS}grpSp`) {
+          walkTree(ch);
+        }
+      }
+    };
+    if (spTree) walkTree(spTree);
+
+    const slideConns: SlideConnectorSummary[] = [];
+    for (const cxn of rawConns) {
+      const cxnPr = cxn.find(`${PML_NS}nvCxnSpPr`)?.find(`${PML_NS}cNvCxnSpPr`);
+      const stId = cxnPr?.find(`${A_NS}stCxn`)?.get("id", "") ?? "";
+      const endId = cxnPr?.find(`${A_NS}endCxn`)?.get("id", "") ?? "";
+      const spPr = cxn.find(`${PML_NS}spPr`);
+      const prst = spPr?.find(`${A_NS}prstGeom`)?.get("prst", "bentConnector3") || "bentConnector3";
+      const route = OOXML_ROUTE_TO_ODF[prst] ?? prst;
+      const ln = spPr?.find(`${A_NS}ln`);
+      const noFill = Boolean(ln?.find(`${A_NS}noFill`));
+      const rawW = parseInt(ln?.get("w", "9525") || "9525", 10);
+      const widthEmu = noFill ? 0 : Math.min(20116800, Number.isNaN(rawW) ? 9525 : rawW);
+      const rawCap = ln?.get("cap", "flat") || "flat";
+      const cap = OOXML_CAP_TO_SVG[rawCap] ?? rawCap;
+      const prstDash = ln?.find(`${A_NS}prstDash`)?.get("val", "") ?? "";
+      const dashed = !noFill && (Boolean(ln?.find(`${A_NS}custDash`)) || (prstDash !== "" && prstDash !== "solid"));
+      const rawHead = ln?.find(`${A_NS}headEnd`)?.get("type", "none") || "none";
+      const rawTail = ln?.find(`${A_NS}tailEnd`)?.get("type", "none") || "none";
+      slideConns.push({
+        route,
+        startShape: shapeNameById.get(stId) ?? "",
+        endShape: shapeNameById.get(endId) ?? "",
+        widthEmu,
+        cap,
+        dashed,
+        startArrow: noFill || rawHead === "none" ? "" : rawHead,
+        endArrow: noFill || rawTail === "none" ? "" : rawTail,
+      });
+    }
+    out.push(slideConns);
+  }
+  return out;
+}
+
+export function extractOdpConnectors(path: string): SlideConnectorSummary[][] {
+  const entries = readZip(path);
+  const cRoot = parseXml(entries.get("content.xml")!.toString("utf8"));
+  const sBuf = entries.get("styles.xml");
+  const sRoot = sBuf ? parseXml(sBuf.toString("utf8")) : null;
+
+  const lenToEmu = (raw: string): number => {
+    const s = raw.trim();
+    if (s.endsWith("pt")) return Math.round(parseFloat(s.slice(0, -2)) * 12700);
+    if (s.endsWith("cm")) return Math.round(parseFloat(s.slice(0, -2)) * 360000);
+    if (s.endsWith("mm")) return Math.round(parseFloat(s.slice(0, -2)) * 36000);
+    if (s.endsWith("in")) return Math.round(parseFloat(s.slice(0, -2)) * 914400);
+    return 9525;
+  };
+
+  interface GraphicProps {
+    stroke: string;
+    widthRaw: string;
+    cap: string;
+    markerStart: string;
+    markerEnd: string;
+  }
+  const graphicStyles = new Map<string, GraphicProps>();
+  for (const r of [sRoot, cRoot]) {
+    if (!r) continue;
+    for (const sec of [`${OFFICE_NS}styles`, `${OFFICE_NS}automatic-styles`]) {
+      const sEl = r.find(sec);
+      if (!sEl) continue;
+      for (const st of sEl.findall(`${STYLE_NS}style`)) {
+        if (st.get(`${STYLE_NS}family`) !== "graphic") continue;
+        const name = st.get(`${STYLE_NS}name`);
+        const gp = st.find(`${STYLE_NS}graphic-properties`);
+        if (!name || !gp) continue;
+        graphicStyles.set(name, {
+          stroke: gp.get(`${DRAW_NS}stroke`, "solid") || "solid",
+          widthRaw: gp.get(`${SVG_NS}stroke-width`, ""),
+          cap: gp.get(`${SVG_NS}stroke-linecap`, "butt") || "butt",
+          markerStart: gp.get(`${DRAW_NS}marker-start`, ""),
+          markerEnd: gp.get(`${DRAW_NS}marker-end`, ""),
+        });
+      }
+    }
+  }
+
+  const pres = cRoot.find(`${OFFICE_NS}body`)?.find(`${OFFICE_NS}presentation`);
+  if (!pres) throw new Error("ODF presentation missing office:presentation");
+
+  const out: SlideConnectorSummary[][] = [];
+  for (const page of pres.findall(`${DRAW_NS}page`)) {
+    const shapeNameById = new Map<string, string>();
+    const rawConns: XmlElement[] = [];
+    const walkPage = (container: XmlElement) => {
+      for (const ch of container.children) {
+        if (ch.tag === `${DRAW_NS}connector`) {
+          rawConns.push(ch);
+        } else if (ch.tag === `${DRAW_NS}g`) {
+          walkPage(ch);
+        } else if (ch.tag.startsWith(DRAW_NS)) {
+          const sid = ch.get(`${DRAW_NS}id`) || ch.get(`${XML_NS}id`);
+          const sname = ch.get(`${DRAW_NS}name`);
+          if (sid && sname) shapeNameById.set(sid, sname);
+        }
+      }
+    };
+    walkPage(page);
+
+    const slideConns: SlideConnectorSummary[] = [];
+    for (const conn of rawConns) {
+      const route = conn.get(`${DRAW_NS}type`, "standard") || "standard";
+      const stId = conn.get(`${DRAW_NS}start-shape`);
+      const endId = conn.get(`${DRAW_NS}end-shape`);
+      const st = graphicStyles.get(conn.get(`${DRAW_NS}style-name`));
+      const stroke = st?.stroke ?? "solid";
+      const widthEmu = stroke === "none" ? 0 : st?.widthRaw ? lenToEmu(st.widthRaw) : 9525;
+      const cap = st?.cap || "butt";
+      const dashed = stroke === "dash";
+      const startArrow = stroke === "none" ? "" : (st?.markerStart ? st.markerStart.toLowerCase() : "");
+      const endArrow = stroke === "none" ? "" : (st?.markerEnd ? st.markerEnd.toLowerCase() : "");
+      slideConns.push({
+        route,
+        startShape: shapeNameById.get(stId) ?? "",
+        endShape: shapeNameById.get(endId) ?? "",
+        widthEmu,
+        cap,
+        dashed,
+        startArrow,
+        endArrow,
+      });
+    }
+    out.push(slideConns);
+  }
+  return out;
+}

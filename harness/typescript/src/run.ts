@@ -42,6 +42,7 @@ export const SUITE_FILES = [
   "spreadsheet-views-outlines.json",
   "presentation-comments-shows.json",
   "spreadsheet-page-setup.json",
+  "connectors-lines.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -1209,6 +1210,50 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           else center += raw[i];
         }
         return { left, center, right };
+      }
+      break;
+    }
+    case "connectors-lines": {
+      if ("lineWidthEmu" in input) {
+        const w = typeof input.lineWidthEmu === "number" ? input.lineWidthEmu : 9525;
+        return { widthEmu: Math.min(w, 20116800) };
+      }
+      if (typeof input.ooxmlCap === "string") {
+        const m: Record<string, string> = { flat: "butt", rnd: "round", sq: "square" };
+        return { svgCap: m[input.ooxmlCap] ?? null };
+      }
+      if (typeof input.svgCap === "string") {
+        const m: Record<string, string> = { butt: "flat", round: "rnd", square: "sq" };
+        return { ooxmlCap: m[input.svgCap] ?? null };
+      }
+      if (typeof input.ooxmlConnector === "string") {
+        const m: Record<string, string> = {
+          straightConnector1: "line",
+          bentConnector3: "standard",
+          curvedConnector3: "curve",
+          line: "lines",
+        };
+        return { odfType: m[input.ooxmlConnector] ?? null };
+      }
+      if (typeof input.odfType === "string") {
+        const m: Record<string, string> = {
+          line: "straightConnector1",
+          standard: "bentConnector3",
+          curve: "curvedConnector3",
+          lines: "line",
+        };
+        return { ooxmlConnector: m[input.odfType] ?? null };
+      }
+      if ("arrowType" in input) {
+        const hasMarker =
+          typeof input.arrowType === "string" &&
+          ["triangle", "stealth", "diamond", "oval", "arrow"].includes(input.arrowType);
+        return { hasMarker };
+      }
+      if (Array.isArray(input.shapeIds)) {
+        const shapeSet = new Set(input.shapeIds as number[]);
+        const check = (v: unknown) => typeof v !== "number" || shapeSet.has(v);
+        return { valid: check(input.startId) && check(input.endId) };
       }
       break;
     }

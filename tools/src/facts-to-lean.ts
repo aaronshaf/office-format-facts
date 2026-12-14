@@ -85,6 +85,15 @@ function main(): void {
         unitNums.paper_letter_code = Number(f.value.paper_letter_code);
         unitNums.paper_a4_code = Number(f.value.paper_a4_code);
         unitNums.page_order_count = Number(f.value.page_order_count);
+      } else if (f.id === "dml.line.widthCap") {
+        unitNums.default_line_width_emu = Number(f.value.default_width_emu);
+        unitNums.max_line_width_emu = Number(f.value.max_width_emu);
+      } else if (f.id === "dml.line.dashes") {
+        unitNums.preset_dash_count = Number(f.value.preset_count);
+      } else if (f.id === "dml.line.arrows") {
+        unitNums.arrow_type_count = Number(f.value.type_count);
+      } else if (f.id === "dml.connector.shape") {
+        unitNums.connector_route_count = Number(f.value.route_count);
       }
     }
   }
@@ -112,6 +121,7 @@ import OfficeFormatFacts.FormControls
 import OfficeFormatFacts.SpreadsheetViewsOutlines
 import OfficeFormatFacts.PresentationCommentsShows
 import OfficeFormatFacts.SpreadsheetPageSetup
+import OfficeFormatFacts.ConnectorsLines
 
 namespace OfficeFormatFacts.FactsGenerated
 
@@ -132,6 +142,7 @@ open OfficeFormatFacts.FormControls
 open OfficeFormatFacts.SpreadsheetViewsOutlines
 open OfficeFormatFacts.PresentationCommentsShows
 open OfficeFormatFacts.SpreadsheetPageSetup
+open OfficeFormatFacts.ConnectorsLines
 
 def factIds : List String := ${fmtList(factIds)}
 
@@ -186,6 +197,11 @@ theorem fact_default_kiosk_restart_ms : DEFAULT_KIOSK_RESTART_MS = ${unitNums.de
 theorem fact_paper_letter_code : PAPER_LETTER_CODE = ${unitNums.paper_letter_code} := by decide
 theorem fact_paper_a4_code : PAPER_A4_CODE = ${unitNums.paper_a4_code} := by decide
 theorem fact_page_order_count : PAGE_ORDER_COUNT = ${unitNums.page_order_count} := by decide
+theorem fact_default_line_width_emu : DEFAULT_LINE_WIDTH_EMU = ${unitNums.default_line_width_emu} := by decide
+theorem fact_max_line_width_emu : MAX_LINE_WIDTH_EMU = ${unitNums.max_line_width_emu} := by decide
+theorem fact_preset_dash_count : PRESET_DASH_COUNT = ${unitNums.preset_dash_count} := by decide
+theorem fact_arrow_type_count : ARROW_TYPE_COUNT = ${unitNums.arrow_type_count} := by decide
+theorem fact_connector_route_count : CONNECTOR_ROUTE_COUNT = ${unitNums.connector_route_count} := by decide
 
 end OfficeFormatFacts.FactsGenerated
 `;

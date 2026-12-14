@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "4e3f5a72eb48d9272c9f8599394147011191350aff59fd09333a4f541ddc531f",
+  "sources_sha256": "45829141b6b4e3a15389a390bc3388180a7a3f4e1952402e1ff2d13365305d85",
   "counts": {
-    "fact_sets": 71,
-    "facts": 513,
-    "mappings": 35,
-    "conformance_suites": 36,
-    "conformance_cases": 300
+    "fact_sets": 73,
+    "facts": 526,
+    "mappings": 36,
+    "conformance_suites": 37,
+    "conformance_cases": 310
   },
   "facts": {
     "dml-charts": {
@@ -135,6 +135,228 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §21.2 DrawingML Charts"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "dml-connectors-lines": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "dml-connectors-lines",
+      "facts": [
+        {
+          "id": "dml.connector.shape",
+          "kind": "content-model",
+          "subject": [
+            "p:cxnSp",
+            "a:stCxn",
+            "a:endCxn",
+            "a:prstGeom"
+          ],
+          "value": {
+            "endpoint_attrs": [
+              "id",
+              "idx"
+            ],
+            "route_presets": [
+              "straightConnector1",
+              "bentConnector3",
+              "curvedConnector3",
+              "line"
+            ],
+            "route_count": 4,
+            "meaning": "a:stCxn and a:endCxn bind connector endpoints to a shape cNvPr/@id and connection site index @idx"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.3.1.19 p:cxnSp, §20.1.2.2.15, §20.1.2.2.38"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p08-connectors-lines-arrows"
+            },
+            {
+              "spec": "corpus",
+              "ref": "alloy-dangling-connector.pptx"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.line.widthCap",
+          "kind": "attributes",
+          "subject": [
+            "a:ln/@w",
+            "a:ln/@cap",
+            "a:ln/@cmpd"
+          ],
+          "value": {
+            "unit": "EMU",
+            "default_width_emu": 9525,
+            "max_width_emu": 20116800,
+            "caps": [
+              "flat",
+              "rnd",
+              "sq"
+            ],
+            "default_cap": "flat",
+            "compound_types": [
+              "sng",
+              "dbl",
+              "thickThin",
+              "thinThick",
+              "tri"
+            ],
+            "default_cmpd": "sng"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.2.2.24 a:ln, §20.1.10.31, §20.1.10.35"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p08-connectors-lines-arrows"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.line.joins",
+          "kind": "content-model",
+          "subject": [
+            "a:ln/a:round",
+            "a:ln/a:bevel",
+            "a:ln/a:miter"
+          ],
+          "value": {
+            "join_elements": [
+              "round",
+              "bevel",
+              "miter"
+            ],
+            "miter_limit": "a:miter/@lim specifies miter limit ratio in thousandths of a percent"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.12, §20.1.8.43, §20.1.8.52"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.line.dashes",
+          "kind": "value-space",
+          "subject": [
+            "a:prstDash/@val",
+            "a:custDash/a:ds"
+          ],
+          "value": {
+            "preset_count": 11,
+            "presets": [
+              "solid",
+              "sysDot",
+              "sysDash",
+              "dash",
+              "dashDot",
+              "lgDash",
+              "lgDashDot",
+              "lgDashDotDot",
+              "sysDashDot",
+              "sysDashDotDot",
+              "dot"
+            ],
+            "custom_child": "a:custDash/a:ds[@d, @sp]"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.21, §20.1.8.48, §20.1.10.49"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p08-connectors-lines-arrows"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.line.arrows",
+          "kind": "value-space",
+          "subject": [
+            "a:headEnd",
+            "a:tailEnd"
+          ],
+          "value": {
+            "type_count": 6,
+            "types": [
+              "none",
+              "triangle",
+              "stealth",
+              "diamond",
+              "oval",
+              "arrow"
+            ],
+            "default_type": "none",
+            "sizes": [
+              "sm",
+              "med",
+              "lg"
+            ],
+            "default_size": "med"
+          },
+          "needs": "confirm exact arrowhead geometry scaling multipliers for sm/med/lg in Microsoft PowerPoint",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.38 headEnd, §20.1.8.57 tailEnd, §20.1.10.33"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p08-connectors-lines-arrows"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.line.fillAndNoFill",
+          "kind": "behavior",
+          "subject": [
+            "a:ln/a:noFill",
+            "a:ln/a:solidFill"
+          ],
+          "value": "a:noFill inside a:ln suppresses stroke painting even when @w holds a positive EMU width",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.2.2.24 a:ln, §20.1.8.44 a:noFill"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.connectorsLines.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "clamp a:ln/@w to 20116800 EMU (defaulting omitted to 9525 EMU) and suppress strokes carrying a:noFill",
+            "resolve a:stCxn/@id and a:endCxn/@id against existing shape cNvPr/@id values before routing connectors",
+            "map headEnd/tailEnd marker types (ignoring none) and preset/custom dash arrays consistently"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.3.1, §20.1.2, §20.1.8"
             }
           ],
           "confidence": "inferred"
@@ -1129,6 +1351,167 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §20.183, §20.384"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-draw-connectors-lines": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-draw-connectors-lines",
+      "facts": [
+        {
+          "id": "odf.draw.connector",
+          "kind": "content-model",
+          "subject": [
+            "draw:connector",
+            "draw:connector/@draw:type",
+            "draw:connector/@draw:start-shape",
+            "draw:connector/@draw:end-shape"
+          ],
+          "value": {
+            "routes": [
+              "standard",
+              "lines",
+              "line",
+              "curve"
+            ],
+            "default_route": "standard",
+            "attrs": [
+              "draw:start-shape",
+              "draw:end-shape",
+              "draw:start-glue-point",
+              "draw:end-glue-point"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.3.10 draw:connector, §19.218, §19.229"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p08-connectors-lines-arrows"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.draw.strokeWidthCap",
+          "kind": "attributes",
+          "subject": [
+            "style:graphic-properties/@svg:stroke-width",
+            "style:graphic-properties/@svg:stroke-color",
+            "style:graphic-properties/@svg:stroke-linecap",
+            "style:graphic-properties/@draw:stroke-linejoin"
+          ],
+          "value": {
+            "linecaps": [
+              "butt",
+              "round",
+              "square"
+            ],
+            "meaning": "physical stroke width lengths and SVG cap/join attributes live on style:graphic-properties"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §17.21 style:graphic-properties, §20.165, §20.380-20.383"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p08-connectors-lines-arrows"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.draw.strokeDash",
+          "kind": "content-model",
+          "subject": [
+            "style:graphic-properties/@draw:stroke",
+            "draw:stroke-dash"
+          ],
+          "value": {
+            "modes": [
+              "none",
+              "solid",
+              "dash"
+            ],
+            "dash_table": "named draw:stroke-dash entries in office:styles referenced by @draw:stroke-dash"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.40.8 draw:stroke-dash, §20.163, §20.164"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p08-connectors-lines-arrows"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.draw.markers",
+          "kind": "content-model",
+          "subject": [
+            "draw:marker",
+            "draw:marker-start",
+            "draw:marker-end"
+          ],
+          "value": {
+            "marker_def": "draw:marker[@draw:name, @svg:viewBox, @svg:d] in office:styles",
+            "style_refs": [
+              "draw:marker-start",
+              "draw:marker-end",
+              "draw:marker-start-width",
+              "draw:marker-end-width"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.40.9 draw:marker, §20.145-20.150"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p08-connectors-lines-arrows"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.draw.gluePoints",
+          "kind": "content-model",
+          "subject": [
+            "draw:glue-point",
+            "draw:start-glue-point",
+            "draw:end-glue-point"
+          ],
+          "value": "indices 0..3 denote top, right, bottom, left cardinal anchor sites while custom draw:glue-point children assign indices 4 and above",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.3.16 draw:glue-point, §19.222"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.drawConnectorsLines.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "resolve draw:connector endpoints against shape draw:id or xml:id identifiers on the page",
+            "resolve @draw:stroke-dash and @draw:marker-start/end names through styles.xml office:styles registries",
+            "skip stroke rendering when draw:stroke equals none regardless of svg:stroke-width"
+          ],
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.3, §16.40, §20"
             }
           ],
           "confidence": "inferred"
@@ -11411,6 +11794,49 @@
         }
       ]
     },
+    "connectors-lines": {
+      "mapping": "connectors-lines",
+      "direction": "both",
+      "rows": [
+        {
+          "ooxml": "p:cxnSp a:prstGeom/@prst (straightConnector1|bentConnector3|curvedConnector3|line)",
+          "odf": "draw:connector/@draw:type (line|standard|curve|lines)",
+          "rule": "map bijective OOXML connector preset names onto ODF draw:type routing modes",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "p:cxnSp a:stCxn/@id & a:endCxn/@id (+ @idx)",
+          "odf": "draw:connector/@draw:start-shape & @draw:end-shape (+ glue-point)",
+          "rule": "pair numeric shape connection IDs and anchor indices with ODF IDREF shape names and glue point indices",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        },
+        {
+          "ooxml": "a:ln[@w (EMU), @cap (flat|rnd|sq)]",
+          "odf": "style:graphic-properties[@svg:stroke-width, @svg:stroke-linecap (butt|round|square)]",
+          "rule": "convert EMU stroke widths to physical lengths and translate flat/rnd/sq linecaps cleanly",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "a:prstDash/@val / a:custDash",
+          "odf": "style:graphic-properties[@draw:stroke, @draw:stroke-dash] + draw:stroke-dash",
+          "rule": "translate named OOXML preset dash styles into named ODF draw:stroke-dash records",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "exact OOXML preset dot/dash segment proportions depend on line width scaling differently from fixed ODF dash definitions"
+        },
+        {
+          "ooxml": "a:ln/a:headEnd & a:tailEnd[@type, @w, @len]",
+          "odf": "draw:marker-start / draw:marker-end + office:styles draw:marker[@svg:d]",
+          "rule": "pair OOXML semantic arrowhead tokens (triangle, stealth, oval, etc.) with named SVG path markers in styles.xml",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "ODF represents arrowheads as arbitrary SVG path geometry rather than fixed preset enums, requiring shape recognition on ODF import"
+        }
+      ]
+    },
     "decorations-borders": {
       "mapping": "decorations-borders",
       "direction": "both",
@@ -12938,6 +13364,112 @@
           },
           "expected": {
             "chosen": "compat"
+          }
+        }
+      ]
+    },
+    "connectors-lines": {
+      "suite": "connectors-lines",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "line-width-omitted-default",
+          "input": {
+            "lineWidthEmu": null
+          },
+          "expected": {
+            "widthEmu": 9525
+          }
+        },
+        {
+          "id": "line-width-clamped-max",
+          "input": {
+            "lineWidthEmu": 99999999
+          },
+          "expected": {
+            "widthEmu": 20116800
+          }
+        },
+        {
+          "id": "cap-rnd-to-round",
+          "input": {
+            "ooxmlCap": "rnd"
+          },
+          "expected": {
+            "svgCap": "round"
+          }
+        },
+        {
+          "id": "cap-butt-to-flat",
+          "input": {
+            "svgCap": "butt"
+          },
+          "expected": {
+            "ooxmlCap": "flat"
+          }
+        },
+        {
+          "id": "connector-bent-to-standard",
+          "input": {
+            "ooxmlConnector": "bentConnector3"
+          },
+          "expected": {
+            "odfType": "standard"
+          }
+        },
+        {
+          "id": "connector-curve-to-curved",
+          "input": {
+            "odfType": "curve"
+          },
+          "expected": {
+            "ooxmlConnector": "curvedConnector3"
+          }
+        },
+        {
+          "id": "arrow-triangle-present",
+          "input": {
+            "arrowType": "triangle"
+          },
+          "expected": {
+            "hasMarker": true
+          }
+        },
+        {
+          "id": "arrow-none-absent",
+          "input": {
+            "arrowType": "none"
+          },
+          "expected": {
+            "hasMarker": false
+          }
+        },
+        {
+          "id": "endpoints-both-present",
+          "input": {
+            "shapeIds": [
+              2,
+              3
+            ],
+            "startId": 2,
+            "endId": 3
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "endpoints-dangling-end",
+          "input": {
+            "shapeIds": [
+              2,
+              3
+            ],
+            "startId": 2,
+            "endId": 99
+          },
+          "expected": {
+            "valid": false
           }
         }
       ]
