@@ -15,7 +15,7 @@ written_from: "facts only (no spec text in writer context)"
 
 ## Shape
 
-`table:table` declares column definitions (`table:table-column`, optionally grouped in `table:table-columns` or `table:table-header-columns`) before row definitions. Optional `table:table-header-rows` precedes body rows (`table:table-row` or `table:table-rows`). Each row holds `table:table-cell` and `table:covered-table-cell` elements; cells hold block content such as `text:p`, `text:h`, nested `table:table`, `draw:frame`, or `office:annotation`.
+`table:table` emits two ordered groups: column declarations (`table:table-header-columns`, `table:table-columns`, `table:table-column-group`, or `table:table-column`) followed by row declarations (`table:table-header-rows`, `table:table-rows`, `table:table-row-group`, or `table:table-row`). Each row holds `table:table-cell` and `table:covered-table-cell` elements; cells hold block content such as `text:p`, `text:h`, nested `table:table`, `draw:frame`, or `office:annotation`.
 
 Column widths are not inline on the cell: they come from the style referenced by `table:style-name` on `table:table-column` (`style:column-width` or `style:rel-column-width`). Repeated columns share the same style.
 

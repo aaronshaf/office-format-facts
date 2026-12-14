@@ -21,7 +21,7 @@ Numbering definitions live in `/word/numbering.xml` when present. Paragraphs opt
 
 ## Overrides, starts, and restarts
 
-Each `w:lvl` may set `w:start` as an integer (commonly `>= 0`, default `1`) for the first displayed value at that level unless overridden by `w:lvlOverride/w:startOverride`.
+Each `w:lvl` may set `w:start` as an integer (commonly `>= 0`; an omitted `w:start` defaults to `0`, observed in LibreOffice and pending Word confirmation) for the first displayed value at that level unless overridden by `w:lvlOverride/w:startOverride`.
 
 `w:lvlRestart` on level `L` (`w:lvl`) holds a 1-based level number (`1`..`9`) whose occurrence restarts this level `L`, or `0` to disable automatic restart.
 

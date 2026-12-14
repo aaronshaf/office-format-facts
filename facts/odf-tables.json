@@ -16,15 +16,27 @@
       "kind": "content-model",
       "subject": "table:table",
       "value": {
-        "sequence": [
-          { "name": "table:table-columns", "min": 0, "max": "unbounded", "note": "column grouping element" },
-          { "name": "table:table-column", "min": 0, "max": "unbounded" },
-          { "name": "table:table-header-columns", "min": 0, "max": 1, "note": "header column grouping element" },
-          { "name": "table:table-header-rows", "min": 0, "max": 1, "note": "precedes body rows when present" },
-          { "name": "table:table-rows", "min": 0, "max": "unbounded", "note": "row grouping element" },
-          { "name": "table:table-row", "min": 0, "max": "unbounded" }
+        "ordered_groups": [
+          {
+            "group": "column-declarations",
+            "includes": [
+              "table:table-header-columns",
+              "table:table-columns",
+              "table:table-column-group",
+              "table:table-column"
+            ]
+          },
+          {
+            "group": "row-declarations",
+            "includes": [
+              "table:table-header-rows",
+              "table:table-rows",
+              "table:table-row-group",
+              "table:table-row"
+            ]
+          }
         ],
-        "note": "table:table-header-rows precedes body rows; grouping elements table:table-columns, table:table-header-columns, and table:table-rows may wrap column or row sequences"
+        "note": "column declarations precede row declarations; header and group wrappers wrap column or row sequences"
       },
       "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.2 table:table" }],
       "confidence": "spec-stated"

@@ -79,11 +79,15 @@
       "value": {
         "parent": "w:lvl",
         "attr": "w:val",
-        "type": "integer (commonly >= 0, default 1)",
+        "type": "integer (commonly >= 0; omitted w:start defaults to 0 per ECMA-376 Part 1 §17.9.25 and LibreOffice observation)",
         "effect": "first displayed value at this level unless overridden"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.9 CT_DecimalNumber (w:start)" }],
-      "confidence": "spec-stated"
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.9.25 CT_DecimalNumber (w:start)" },
+        { "spec": "observation", "ref": "libreoffice-fodt-omitted-start-0" }
+      ],
+      "confidence": "observed-in-LibreOffice",
+      "needs": "confirm omitted w:start default in Microsoft Word"
     },
     {
       "id": "wml.lvlRestart",
