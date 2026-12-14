@@ -1,5 +1,5 @@
 /-
-  List numbering counters (CC0). Facts: facts/wml-numbering.json, facts/odf-numbering.json
+  List numbering counters. Facts: facts/wml-numbering.json, facts/odf-numbering.json
 -/
 namespace OfficeFormatFacts.Numbering
 

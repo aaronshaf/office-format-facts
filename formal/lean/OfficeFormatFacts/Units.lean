@@ -1,5 +1,5 @@
 /-
-  Measurement units for office viewers (CC0). Facts: facts/units-measures.json
+  Measurement units for office viewers. Facts: facts/units-measures.json
 -/
 namespace OfficeFormatFacts.Units
 
@@ -33,6 +33,34 @@ theorem emu_per_inch_is_72_points : EMU_PER_POINT * 72 = EMU_PER_INCH := by deci
 
 /-- One twip is 1/20 point, so EMU per twip is exact. -/
 theorem emu_per_twip : EMU_PER_POINT = TWIPS_PER_POINT * 635 := by decide
+
+def EIGHTHS_PER_POINT : Nat := 8
+def eighthsToPointsFloor (e : Nat) : Nat := e / EIGHTHS_PER_POINT
+def pointsToEighths (pt : Nat) : Nat := pt * EIGHTHS_PER_POINT
+
+theorem eighths_points_roundtrip (pt : Nat) :
+    eighthsToPointsFloor (pointsToEighths pt) = pt := by
+  unfold eighthsToPointsFloor pointsToEighths EIGHTHS_PER_POINT; omega
+
+def eighthsPtToDecimalStr (e : Nat) : String :=
+  let whole := e / EIGHTHS_PER_POINT
+  let rem := e % EIGHTHS_PER_POINT
+  if rem == 0 then toString whole
+  else
+    let thousandths := rem * 125
+    let frac :=
+      if thousandths % 100 == 0 then toString (thousandths / 100)
+      else if thousandths % 10 == 0 then
+        let h := thousandths / 10
+        (if h < 10 then "0" else "") ++ toString h
+      else
+        (if thousandths < 100 then (if thousandths < 10 then "00" else "0") else "") ++ toString thousandths
+    toString whole ++ "." ++ frac
+
+theorem eighths_decimal_8 : eighthsPtToDecimalStr 8 = "1" := rfl
+theorem eighths_decimal_12 : eighthsPtToDecimalStr 12 = "1.5" := rfl
+theorem eighths_decimal_2 : eighthsPtToDecimalStr 2 = "0.25" := rfl
+theorem eighths_decimal_1 : eighthsPtToDecimalStr 1 = "0.125" := rfl
 
 def ooxmlPercentTenths (val : Nat) : Nat := val / 1000
 def percentToOoxmlVal (pct : Nat) : Nat := pct * 1000

@@ -1,5 +1,5 @@
 /-
-  OPC packaging checks for viewers (CC0). Facts: facts/opc-packaging.json
+  OPC packaging checks for viewers. Facts: facts/opc-packaging.json
 -/
 namespace OfficeFormatFacts.OPC
 

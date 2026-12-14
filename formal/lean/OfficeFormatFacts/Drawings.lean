@@ -1,5 +1,5 @@
 /-
-  Drawings, inline vs anchor placement, EMU-to-pixel scaling, and crop clamping (CC0).
+  Drawings, inline vs anchor placement, EMU-to-pixel scaling, and crop clamping.
   Facts: facts/wml-drawings-images.json, facts/odf-frames-images.json
 -/
 namespace OfficeFormatFacts.Drawings

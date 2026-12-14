@@ -5,7 +5,6 @@ format: "OpenDocument Text"
 elements: ["draw:frame","draw:image","svg:title","svg:desc"]
 facts: ["odf.draw.frame","odf.draw.image","odf.draw.fallback","odf.draw.anchorType","odf.draw.wrap","odf.draw.altText","odf.draw.clip","odf.draw.viewer"]
 tests: ["corpus/odt/t19-inline-image-drawing.odt"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

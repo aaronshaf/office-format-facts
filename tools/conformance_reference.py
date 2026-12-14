@@ -18,6 +18,8 @@ CONFORMANCE_FILES = (
     "paragraph-layout.json",
     "links-notes.json",
     "drawings.json",
+    "decorations-borders.json",
+    "revisions-comments.json",
 )
 
 
@@ -319,6 +321,93 @@ def eval_drawings(case: dict) -> dict:
     raise ValueError(inp)
 
 
+_HIGHLIGHT_HEX = {
+    "yellow": "#FFFF00",
+    "green": "#00FF00",
+    "cyan": "#00FFFF",
+    "magenta": "#FF00FF",
+    "blue": "#0000FF",
+    "red": "#FF0000",
+    "darkBlue": "#000080",
+    "darkCyan": "#008080",
+    "darkGreen": "#008000",
+    "darkMagenta": "#800080",
+    "darkRed": "#800000",
+    "darkYellow": "#808000",
+    "darkGray": "#808080",
+    "lightGray": "#C0C0C0",
+    "black": "#000000",
+    "white": "#FFFFFF",
+}
+
+
+def _normalize_ooxml_color(val: Any) -> str | None:
+    if val is None:
+        return None
+    s = str(val)
+    if s == "auto" or len(s) != 6:
+        return None
+    if not all(c in "0123456789abcdefABCDEF" for c in s):
+        return None
+    return "#" + s.upper()
+
+
+def eval_decorations_borders(case: dict) -> dict:
+    inp = case["input"]
+    if "borderEighths" in inp:
+        e = int(inp["borderEighths"])
+        return {"eighths": 0 if e == 0 else max(2, min(96, e))}
+    if "eighthsToPt" in inp:
+        return {"points": int(inp["eighthsToPt"]) / 8}
+    if "ooxmlColor" in inp:
+        return {"css": _normalize_ooxml_color(inp["ooxmlColor"])}
+    if "highlight" in inp or "shdFill" in inp:
+        hl = inp.get("highlight")
+        c = _HIGHLIGHT_HEX.get(str(hl)) if hl is not None else None
+        if c is None:
+            c = _normalize_ooxml_color(inp.get("shdFill"))
+        return {"bg": c}
+    if "directBorder" in inp or "inheritedBorder" in inp:
+        direct = inp.get("directBorder")
+        inh = inp.get("inheritedBorder")
+        if direct in ("nil", "none"):
+            border = None
+        elif direct is not None:
+            border = str(direct)
+        else:
+            border = inh
+        return {"border": border}
+    if "wmlVertAlign" in inp:
+        vmap = {
+            "superscript": "super 58%",
+            "subscript": "sub 58%",
+            "baseline": "0% 100%",
+        }
+        return {"odfTextPosition": vmap.get(str(inp["wmlVertAlign"]))}
+    raise ValueError(inp)
+
+
+def eval_revisions_comments(case: dict) -> dict:
+    inp = case["input"]
+    if "mode" in inp and "pieces" in inp:
+        mode = str(inp["mode"])
+        out = []
+        for p in inp["pieces"]:
+            kind = p["kind"]
+            txt = p["text"]
+            if kind == "plain":
+                out.append(txt)
+            elif kind == "ins" and mode in ("final", "allMarkup"):
+                out.append(txt)
+            elif kind == "del" and mode in ("original", "allMarkup"):
+                out.append(txt)
+        return {"text": "".join(out)}
+    if "starts" in inp and "ends" in inp and "cid" in inp:
+        cid = int(inp["cid"])
+        return {"balanced": (cid in inp["starts"]) and (cid in inp["ends"])}
+    raise ValueError(inp)
+
+
 _EVALUATORS = {
     "units": eval_units,
     "opc": eval_opc,
@@ -330,6 +419,8 @@ _EVALUATORS = {
     "paragraph-layout": eval_paragraph_layout,
     "links-notes": eval_links_notes,
     "drawings": eval_drawings,
+    "decorations-borders": eval_decorations_borders,
+    "revisions-comments": eval_revisions_comments,
 }
 
 

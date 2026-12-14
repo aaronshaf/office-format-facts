@@ -5,7 +5,6 @@ format: "OOXML WordprocessingML"
 elements: ["w:fldSimple","w:fldChar","w:instrText"]
 facts: ["wml.fldSimple","wml.fldChar.kinds","wml.complexField.shape","wml.instrText.attrs","wml.field.nesting","wml.field.viewer.simple","wml.field.viewer.complex","wml.field.locked"]
 tests: ["corpus/docx/t08-fldSimple.docx","corpus/docx/t10-complex-nested-field.docx"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

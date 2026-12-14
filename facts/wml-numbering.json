@@ -1,7 +1,6 @@
 {
   "$schema": "./facts.schema.json",
   "fact_set": "wml-numbering-basic",
-  "license": "CC0-1.0",
   "facts": [
     {
       "id": "wml.numbering.part",

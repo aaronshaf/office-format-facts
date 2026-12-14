@@ -27,9 +27,20 @@ def run_suite(path: str) -> int:
 
 
 def main() -> int:
+    cdir = os.path.join(ROOT, "conformance")
+    actual = sorted(
+        f for f in os.listdir(cdir)
+        if f.endswith(".json") and os.path.isfile(os.path.join(cdir, f))
+    )
+    if set(actual) != set(CONFORMANCE_FILES):
+        print(
+            f"conformance/ suite mismatch: disk={actual} reference={list(CONFORMANCE_FILES)}",
+            file=sys.stderr,
+        )
+        return 2
     total = 0
     for name in CONFORMANCE_FILES:
-        p = os.path.join(ROOT, "conformance", name)
+        p = os.path.join(cdir, name)
         if not os.path.isfile(p):
             print(f"missing {p}", file=sys.stderr)
             return 2

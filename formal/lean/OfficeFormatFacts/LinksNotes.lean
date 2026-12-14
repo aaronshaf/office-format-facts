@@ -1,5 +1,5 @@
 /-
-  Hyperlinks, bookmarks, and footnote/endnote filtering and restart rules (CC0).
+  Hyperlinks, bookmarks, and footnote/endnote filtering and restart rules.
   Facts: facts/wml-links-notes.json, facts/odf-links-notes.json
 -/
 namespace OfficeFormatFacts.LinksNotes

@@ -1,6 +1,6 @@
 module sections
 
-/** Section header references: unique slots per section and present target parts. CC0 */
+/** Section header references: unique slots per section and present target parts. */
 
 sig Section {}
 

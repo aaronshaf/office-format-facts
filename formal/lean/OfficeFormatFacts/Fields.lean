@@ -1,5 +1,5 @@
 /-
-  Field read-path helpers (CC0). Facts: facts/wml-fields.json, facts/odf-fields.json
+  Field read-path helpers. Facts: facts/wml-fields.json, facts/odf-fields.json
 -/
 namespace OfficeFormatFacts.Fields
 

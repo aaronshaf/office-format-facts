@@ -1,5 +1,5 @@
 /-
-  Paragraph layout rules: indents, line spacing, vertical gap collapse, alignment (CC0).
+  Paragraph layout rules: indents, line spacing, vertical gap collapse, alignment.
   Facts: facts/wml-paragraph-layout.json, facts/odf-paragraph-layout.json
 -/
 namespace OfficeFormatFacts.ParagraphLayout

@@ -5,7 +5,6 @@ format: "OOXML WordprocessingML"
 elements: ["w:numPr","w:abstractNum","w:num"]
 facts: ["wml.numbering.part","wml.abstractNum","wml.lvl.index","wml.num.instance","wml.p.numPr","wml.lvlOverride","wml.lvl.start","wml.lvlRestart","wml.numRestart","wml.numbering.viewer"]
 tests: ["corpus/docx/t09-numbered-list.docx","corpus/docx/t12-numbering-override.docx"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

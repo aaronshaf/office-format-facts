@@ -1,7 +1,6 @@
 {
   "$schema": "./facts.schema.json",
   "fact_set": "units-measures",
-  "license": "CC0-1.0",
   "facts": [
     {
       "id": "units.half-point",
@@ -10,6 +9,7 @@
       "value": {
         "storage": "unsigned integer",
         "meaning": "font size in half-points",
+        "per_point": 2,
         "to_points": "divide by 2",
         "to_twips": "multiply by 10"
       },
@@ -22,6 +22,7 @@
       "subject": "OOXML twip",
       "value": {
         "definition": "1/20 point = 1/1440 inch",
+        "per_point": 20,
         "to_points": "divide by 20",
         "to_emu": "multiply by 635"
       },
@@ -34,10 +35,27 @@
       "subject": "OOXML EMU",
       "value": {
         "definition": "English Metric Unit: 914400 EMU per inch, 12700 EMU per point, 635 EMU per twip, 360000 EMU per centimeter",
+        "per_inch": 914400,
+        "per_point": 12700,
+        "per_twip": 635,
         "to_inches": "divide by 914400",
         "to_points": "divide by 12700"
       },
       "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.10 ST_Coordinate" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "units.eighth-point",
+      "kind": "unit",
+      "subject": "OOXML eighth-point (w:sz on borders)",
+      "value": {
+        "storage": "unsigned integer in eighths of a point",
+        "per_point": 8,
+        "min_visible": 2,
+        "max_visible": 96,
+        "to_points": "divide by 8"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.18.2 ST_EighthPointMeasure" }],
       "confidence": "spec-stated"
     },
     {

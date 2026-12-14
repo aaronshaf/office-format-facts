@@ -3,11 +3,10 @@
   "$id": "https://github.com/office-format-facts/office-format-facts/mappings/mappings.schema.json",
   "title": "OOXML to ODF correspondence mapping",
   "type": "object",
-  "required": ["mapping", "license", "direction", "rows"],
+  "required": ["mapping", "direction", "rows"],
   "properties": {
     "$schema": { "type": "string" },
     "mapping": { "type": "string" },
-    "license": { "const": "CC0-1.0" },
     "direction": {
       "enum": ["both", "ooxml-to-odf", "odf-to-ooxml"]
     },

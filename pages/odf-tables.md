@@ -5,7 +5,6 @@ format: "OpenDocument Text"
 elements: ["table:table","table:table-row","table:table-cell","table:covered-table-cell"]
 facts: ["odf.table.ns","odf.table.children","odf.table-column.attrs","odf.table-row.children","odf.table-cell.attrs","odf.table-cell.spans","odf.table-column.width","odf.table-cell.content"]
 tests: ["corpus/odt/t06-simple-table.odt","corpus/odt/t07-merge-span.odt","corpus/odt/t11-vmerge-omitted-val.odt"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

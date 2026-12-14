@@ -1,7 +1,6 @@
 {
   "$schema": "./mappings.schema.json",
   "mapping": "fields-basic",
-  "license": "CC0-1.0",
   "direction": "both",
   "rows": [
     {

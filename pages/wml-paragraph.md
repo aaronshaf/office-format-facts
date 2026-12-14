@@ -5,10 +5,7 @@ format: "OOXML WordprocessingML"
 elements: ["w:p","w:pPr"]
 facts: ["wml.p.children","wml.p.attrs","wml.ns"]
 tests: ["corpus/docx/t01-two-plain-runs.docx"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
-writer: "poc-writer-v0"
-similarity_gate: "see reports/similarity.json"
 ---
 
 # Word paragraphs

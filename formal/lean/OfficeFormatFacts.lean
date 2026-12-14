@@ -9,4 +9,6 @@ import OfficeFormatFacts.PageLayout
 import OfficeFormatFacts.ParagraphLayout
 import OfficeFormatFacts.LinksNotes
 import OfficeFormatFacts.Drawings
+import OfficeFormatFacts.DecorationsBorders
+import OfficeFormatFacts.RevisionsComments
 import OfficeFormatFacts.FactsGenerated

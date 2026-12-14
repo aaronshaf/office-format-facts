@@ -18,6 +18,8 @@ JSON files list `{ id, input, expected }` cases for:
 | `paragraph-layout.json` | Hanging vs first-line indent, auto/exact line spacing, OOXML collapse vs ODF additive vertical gaps, alignment mapping |
 | `links-notes.json` | Hyperlink target + anchor resolution, `_` internal bookmark detection, separator note filtering, note restarts |
 | `drawings.json` | EMU-to-pixel conversion at DPI, `a:srcRect` crop extent bounds, wrap & anchor mode mappings |
+| `decorations-borders.json` | Border eighth-point clamping `[2, 96]` and decimal point conversion, hex/auto color normalization, `highlight` vs `shd` precedence, `nil` border clearing |
+| `revisions-comments.json` | Revision view-mode filtering (`final`, `original`, `allMarkup`) and paired comment start/end balance |
 
 They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). The Python checker `tools/run_conformance_check.py` and both harness stubs mirror the Lean semantics for local verification.
 
@@ -26,7 +28,7 @@ They are emitted from the Lean reference model (`make generate` / `lake exe expo
 External viewers can reuse the same contract:
 
 - **Rust** (`harness/rust/src/lib.rs`): `pub trait ViewerOracle { fn evaluate(&self, suite: &str, input: &Value) -> Value; }` with `ReferenceOracle` as the checked implementation. Numeric JSON values compare mathematically (`12 == 12.0`).
-- **TypeScript** (`harness/typescript/src/run.ts`): `export interface ViewerOracle` plus `referenceOracle` and key-order-independent `deepEqual`.
+- **TypeScript** (`harness/typescript/src/run.ts`): `export interface ViewerOracle` plus `referenceOracle` and key-order-independent `deepEqual`; `tools/run_harness_stubs.sh` compiles offline via `tsc` (`npm run build`), runs `node --test dist/run.test.js`, and runs `npm run check`.
 
 Point your viewer’s unit tests at the same JSON files; swap in your implementation behind `ViewerOracle` while keeping `ReferenceOracle` tests green.
 

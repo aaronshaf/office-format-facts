@@ -9,6 +9,8 @@ import OfficeFormatFacts.PageLayout
 import OfficeFormatFacts.ParagraphLayout
 import OfficeFormatFacts.LinksNotes
 import OfficeFormatFacts.Drawings
+import OfficeFormatFacts.DecorationsBorders
+import OfficeFormatFacts.RevisionsComments
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -21,6 +23,8 @@ open OfficeFormatFacts.PageLayout
 open OfficeFormatFacts.ParagraphLayout
 open OfficeFormatFacts.LinksNotes
 open OfficeFormatFacts.Drawings
+open OfficeFormatFacts.DecorationsBorders
+open OfficeFormatFacts.RevisionsComments
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -53,7 +57,7 @@ def parseComplexPieces (raw : List String) : List ComplexPiece :=
 
 def header (suite : String) : String :=
   "{\n  \"suite\": " ++ jsonStr suite ++
-  ",\n  \"license\": \"CC0-1.0\",\n  \"source\": \"formal/lean reference model\",\n  \"cases\": [\n"
+  ",\n  \"source\": \"formal/lean reference model\",\n  \"cases\": [\n"
 
 def footer : String := "  ]\n}\n"
 
@@ -214,6 +218,40 @@ def drawingsCases : String :=
   "    {\"id\":\"wrap-square-to-parallel\",\"input\":{\"wmlWrap\":\"wrapSquare\"},\"expected\":{\"odfWrap\":" ++ jsonOptStr wrapOdf ++ "}},\n" ++
   "    {\"id\":\"anchor-inline-to-as-char\",\"input\":{\"wmlAnchor\":\"inline\"},\"expected\":{\"odfAnchor\":" ++ jsonOptStr anchOdf ++ "}}\n"
 
+def decorationsBordersCases : String :=
+  let c0 := clampBorderEighths 0
+  let cLow := clampBorderEighths 1
+  let cHigh := clampBorderEighths 120
+  let ePt := eighthsPtToDecimalStr 12
+  let colAuto := normalizeOoxmlColor "auto"
+  let colHex := normalizeOoxmlColor "a1b2c3"
+  let bg := resolveRunBg (some "yellow") (some "cccccc")
+  let bNil := resolveBorderEdge (some "single") (some "nil")
+  let vSup := wmlVertAlignToOdf "superscript"
+  "    {\"id\":\"border-clamp-zero\",\"input\":{\"borderEighths\":0},\"expected\":{\"eighths\":" ++ toString c0 ++ "}},\n" ++
+  "    {\"id\":\"border-clamp-low\",\"input\":{\"borderEighths\":1},\"expected\":{\"eighths\":" ++ toString cLow ++ "}},\n" ++
+  "    {\"id\":\"border-clamp-high\",\"input\":{\"borderEighths\":120},\"expected\":{\"eighths\":" ++ toString cHigh ++ "}},\n" ++
+  "    {\"id\":\"border-eighths-12\",\"input\":{\"eighthsToPt\":12},\"expected\":{\"points\":" ++ ePt ++ "}},\n" ++
+  "    {\"id\":\"color-auto-none\",\"input\":{\"ooxmlColor\":\"auto\"},\"expected\":{\"css\":" ++ jsonOptStr colAuto ++ "}},\n" ++
+  "    {\"id\":\"color-hex-upper\",\"input\":{\"ooxmlColor\":\"a1b2c3\"},\"expected\":{\"css\":" ++ jsonOptStr colHex ++ "}},\n" ++
+  "    {\"id\":\"bg-highlight-beats-shd\",\"input\":{\"highlight\":\"yellow\",\"shdFill\":\"cccccc\"},\"expected\":{\"bg\":" ++ jsonOptStr bg ++ "}},\n" ++
+  "    {\"id\":\"border-nil-overrides\",\"input\":{\"inheritedBorder\":\"single\",\"directBorder\":\"nil\"},\"expected\":{\"border\":" ++ jsonOptStr bNil ++ "}},\n" ++
+  "    {\"id\":\"vertalign-super\",\"input\":{\"wmlVertAlign\":\"superscript\"},\"expected\":{\"odfTextPosition\":" ++ jsonOptStr vSup ++ "}}\n"
+
+def revisionsCommentsCases : String :=
+  let sample : List RevisionPiece := [.plain "Keep ", .del "old ", .ins "new"]
+  let tFinal := renderRevisions .final sample
+  let tOrig := renderRevisions .original sample
+  let tAll := renderRevisions .allMarkup sample
+  let pOk := commentRangeBalanced [1, 2] [2, 1] 2
+  let pBad := commentRangeBalanced [1] [] 1
+  let piecesJson := "[{\"kind\":\"plain\",\"text\":\"Keep \"},{\"kind\":\"del\",\"text\":\"old \"},{\"kind\":\"ins\",\"text\":\"new\"}]"
+  "    {\"id\":\"rev-final-view\",\"input\":{\"mode\":\"final\",\"pieces\":" ++ piecesJson ++ "},\"expected\":{\"text\":" ++ jsonStr tFinal ++ "}},\n" ++
+  "    {\"id\":\"rev-original-view\",\"input\":{\"mode\":\"original\",\"pieces\":" ++ piecesJson ++ "},\"expected\":{\"text\":" ++ jsonStr tOrig ++ "}},\n" ++
+  "    {\"id\":\"rev-all-markup\",\"input\":{\"mode\":\"allMarkup\",\"pieces\":" ++ piecesJson ++ "},\"expected\":{\"text\":" ++ jsonStr tAll ++ "}},\n" ++
+  "    {\"id\":\"comment-range-paired\",\"input\":{\"starts\":[1,2],\"ends\":[2,1],\"cid\":2},\"expected\":{\"balanced\":" ++ jsonBool pOk ++ "}},\n" ++
+  "    {\"id\":\"comment-range-unclosed\",\"input\":{\"starts\":[1],\"ends\":[],\"cid\":1},\"expected\":{\"balanced\":" ++ jsonBool pBad ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -227,4 +265,6 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "paragraph-layout.json") (header "paragraph-layout" ++ paragraphLayoutCases ++ footer)
   IO.FS.writeFile (root / "links-notes.json") (header "links-notes" ++ linksNotesCases ++ footer)
   IO.FS.writeFile (root / "drawings.json") (header "drawings" ++ drawingsCases ++ footer)
+  IO.FS.writeFile (root / "decorations-borders.json") (header "decorations-borders" ++ decorationsBordersCases ++ footer)
+  IO.FS.writeFile (root / "revisions-comments.json") (header "revisions-comments" ++ revisionsCommentsCases ++ footer)
   IO.println "wrote conformance/*.json"

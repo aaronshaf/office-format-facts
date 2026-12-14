@@ -14,16 +14,25 @@ def main() -> None:
     tokens_true: list[str] = []
     tokens_false: list[str] = []
     fact_ids: list[str] = []
+    unit_nums: dict[str, int] = {}
     for path in sorted(glob.glob(os.path.join(ROOT, "facts", "*.json"))):
         if path.endswith("facts.schema.json"):
             continue
         data = json.load(open(path, encoding="utf-8"))
         for f in data.get("facts", []):
-            fact_ids.append(f["id"])
-            if f.get("id") == "wml.onoff.lexical":
+            fid = f["id"]
+            fact_ids.append(fid)
+            if fid == "wml.onoff.lexical":
                 v = f.get("value", {})
                 tokens_true = v.get("true", [])
                 tokens_false = v.get("false", [])
+            elif fid == "units.twip":
+                unit_nums["twips_per_point"] = int(f["value"]["per_point"])
+            elif fid == "units.emu":
+                unit_nums["emu_per_inch"] = int(f["value"]["per_inch"])
+                unit_nums["emu_per_point"] = int(f["value"]["per_point"])
+            elif fid == "units.eighth-point":
+                unit_nums["eighths_per_point"] = int(f["value"]["per_point"])
     body = """/-
   AUTO-GENERATED from facts/*.json — do not edit by hand.
   Regenerate: make generate
@@ -52,6 +61,10 @@ open OfficeFormatFacts.Units
     body += (
         "theorem factIds_unique : factIds.length == factIds.eraseDups.length := by native_decide\n\n"
     )
+    body += f"theorem fact_twips_per_point : TWIPS_PER_POINT = {unit_nums['twips_per_point']} := by decide\n"
+    body += f"theorem fact_emu_per_inch : EMU_PER_INCH = {unit_nums['emu_per_inch']} := by decide\n"
+    body += f"theorem fact_emu_per_point : EMU_PER_POINT = {unit_nums['emu_per_point']} := by decide\n"
+    body += f"theorem fact_eighths_per_point : EIGHTHS_PER_POINT = {unit_nums['eighths_per_point']} := by decide\n\n"
     body += "end OfficeFormatFacts.FactsGenerated\n"
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:

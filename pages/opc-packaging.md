@@ -3,7 +3,6 @@ id: "opc/packaging"
 title: "Package layout (OPC and ODF ZIP)"
 format: "OOXML OPC + ODF package"
 facts: ["opc.container","opc.part-name.rules","opc.content-types.override","opc.relationships","opc.docx.main","opc.odf.container","opc.odf.mimetype"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

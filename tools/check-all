@@ -13,24 +13,22 @@ log "generate derived artifacts"
 make -s generate
 
 log "staleness check (working tree must match generators)"
+shopt -s nullglob
 STALE_PATHS=(
   pages/_generated_inventory.md
   observations/word-pending.md
   formal/lean/OfficeFormatFacts/FactsGenerated.lean
-  conformance/units.json
-  conformance/opc.json
-  conformance/style-resolution.json
-  conformance/tables.json
-  conformance/fields.json
-  conformance/numbering.json
-  conformance/page-layout.json
-  conformance/paragraph-layout.json
-  conformance/links-notes.json
-  conformance/drawings.json
+  conformance/*.json
 )
+shopt -u nullglob
 if ! git diff --quiet -- "${STALE_PATHS[@]}"; then
   echo "FAIL: generated files differ from committed copies; run: make generate && git add" >&2
   git diff --stat -- "${STALE_PATHS[@]}" || true
+  exit 1
+fi
+if [[ -n "$(git ls-files --others --exclude-standard -- conformance)" ]]; then
+  echo "FAIL: untracked conformance suite files; run: git add conformance/*.json" >&2
+  git ls-files --others --exclude-standard -- conformance >&2 || true
   exit 1
 fi
 if ! git diff --quiet -- corpus/docx/ corpus/odt/ 2>/dev/null; then

@@ -5,7 +5,6 @@ format: "OOXML WordprocessingML"
 elements: ["w:hyperlink","w:bookmarkStart","w:bookmarkEnd","w:footnoteReference","w:endnoteReference"]
 facts: ["wml.hyperlink","wml.hyperlink.anchor","wml.bookmark.range","wml.bookmark.internal","wml.footnotes.part","wml.endnotes.part","wml.footnote.special","wml.footnote.ref","wml.note.pr","wml.linksNotes.viewer"]
 tests: ["corpus/docx/t17-hyperlinks-bookmarks.docx","corpus/docx/t18-footnotes-endnotes.docx"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

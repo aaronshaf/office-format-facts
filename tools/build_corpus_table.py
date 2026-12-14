@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build t06-simple-table fixtures (CC0 hand-authored)."""
+"""Build t06-simple-table hand-authored fixtures."""
 from __future__ import annotations
 
 import os

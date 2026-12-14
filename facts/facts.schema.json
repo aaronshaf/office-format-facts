@@ -3,15 +3,16 @@
   "$id": "https://github.com/office-format-facts/office-format-facts/facts/facts.schema.json",
   "title": "Office format fact set",
   "type": "object",
-  "required": ["fact_set", "license", "facts"],
+  "required": ["fact_set", "facts"],
   "properties": {
+    "$schema": { "type": "string" },
     "fact_set": { "type": "string" },
-    "license": { "const": "CC0-1.0" },
     "facts": {
       "type": "array",
       "items": { "$ref": "#/$defs/fact" }
     }
   },
+  "additionalProperties": false,
   "$defs": {
     "provenance": {
       "type": "object",

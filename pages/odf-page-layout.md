@@ -5,7 +5,6 @@ format: "OpenDocument Text"
 elements: ["style:page-layout","style:page-layout-properties","style:master-page","style:header","style:footer","style:header-first"]
 facts: ["odf.page-layout","odf.page.geometry","odf.master-page","odf.master-page.apply","odf.header-footer","odf.header-footer.display","odf.page.margin-model","odf.page.viewer"]
 tests: ["corpus/odt/t13-page-layout-landscape.odt","corpus/odt/t14-headers-footers-titlepg.odt"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

@@ -5,7 +5,6 @@ format: "OpenDocument Text"
 elements: ["text:a","text:bookmark","text:bookmark-start","text:bookmark-end","text:note"]
 facts: ["odf.link","odf.link.anchor","odf.bookmark.point","odf.bookmark.range","odf.note.inline","odf.note.citationBody","odf.notes-configuration","odf.linksNotes.viewer"]
 tests: ["corpus/odt/t17-hyperlinks-bookmarks.odt","corpus/odt/t18-footnotes-endnotes.odt"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

@@ -1,6 +1,6 @@
 module notes
 
-/** Footnote references must target non-separator definitions in footnotes.xml. CC0 */
+/** Footnote references must target non-separator definitions in footnotes.xml. */
 
 abstract sig NoteKind {}
 one sig Normal extends NoteKind {}

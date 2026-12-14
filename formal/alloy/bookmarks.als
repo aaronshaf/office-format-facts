@@ -1,6 +1,6 @@
 module bookmarks
 
-/** Bookmark markers should pair start/end with matching names. CC0 */
+/** Bookmark markers should pair start/end with matching names. */
 
 sig Marker {
   kind: one Kind,

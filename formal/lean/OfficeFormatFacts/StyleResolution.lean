@@ -1,5 +1,5 @@
 /-
-  Style resolution and toggle rules (CC0). Facts: facts/style-resolution.json
+  Style resolution and toggle rules. Facts: facts/style-resolution.json
 -/
 import OfficeFormatFacts.Mapping
 
