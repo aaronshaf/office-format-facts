@@ -3,18 +3,28 @@
 from __future__ import annotations
 
 import glob
+import hashlib
 import json
 import os
-from datetime import datetime, timezone
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+
+def inventory_digest() -> str:
+    parts: list[str] = []
+    for path in sorted(glob.glob(os.path.join(ROOT, "facts", "*.json"))):
+        if path.endswith("facts.schema.json"):
+            continue
+        with open(path, "rb") as fh:
+            parts.append(fh.read())
+    return hashlib.sha256(b"".join(parts)).hexdigest()[:12]
 
 
 def main() -> None:
     lines = [
         "# Generated inventory (do not edit)",
         "",
-        f"Regenerated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
+        f"facts-digest: {inventory_digest()}",
         "",
         "| fact_set | facts |",
         "|---|---:|",

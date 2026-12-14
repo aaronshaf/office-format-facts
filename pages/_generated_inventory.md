@@ -1,6 +1,6 @@
 # Generated inventory (do not edit)
 
-Regenerated: 2026-12-14 02:09 UTC
+facts-digest: 8d641a5b4261
 
 | fact_set | facts |
 |---|---:|
