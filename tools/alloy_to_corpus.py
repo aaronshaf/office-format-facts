@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
-"""Materialize Alloy corpus_* runs as minimal DOCX packages under corpus/docx/."""
+"""Materialize Alloy corpus_* runs as minimal DOCX packages under corpus/docx/.
+
+Alloy 6.2's `-t json` solution files drop the first atom of multi-atom
+signatures, so instances are read from the faithful `-t xml` solution format
+instead. `tools/run_alloy.sh` keeps using the JSON receipt for SAT/UNSAT.
+"""
 from __future__ import annotations
 
 import json
 import os
-import re
+import shutil
 import subprocess
 import sys
+import urllib.request
 import zipfile
+from xml.etree import ElementTree as ET
 from zipfile import ZipInfo
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 ALLOY_DIR = os.path.join(ROOT, "formal", "alloy")
 OUT_DIR = os.path.join(ROOT, "corpus", "docx")
-JAR = os.path.join(ROOT, "tools", ".cache", "org.alloytools.alloy.dist-6.2.0.jar")
+CACHE_DIR = os.path.join(ROOT, "tools", ".cache")
+JAR = os.path.join(CACHE_DIR, "org.alloytools.alloy.dist-6.2.0.jar")
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 
 CONTENT_TYPES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -22,7 +30,13 @@ CONTENT_TYPES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
   <Default Extension="xml" ContentType="application/xml"/>
   <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
   <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
 </Types>"""
+
+CORE_PROPS = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <dc:title>alloy corpus fixture</dc:title>
+</cp:coreProperties>"""
 
 STYLES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>"""
@@ -43,146 +57,148 @@ def _zip_write(zf: zipfile.ZipFile, name: str, data: str) -> None:
     zf.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
 
 
-def _write_docx(path: str, document_xml: str, doc_rels: str = DOC_RELS_DEFAULT) -> None:
+def _write_docx(path: str, document_xml: str, root_rels: str = ROOT_RELS) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         _zip_write(zf, "[Content_Types].xml", CONTENT_TYPES)
-        _zip_write(zf, "_rels/.rels", ROOT_RELS)
-        _zip_write(zf, "word/_rels/document.xml.rels", doc_rels)
+        _zip_write(zf, "_rels/.rels", root_rels)
+        _zip_write(zf, "docProps/core.xml", CORE_PROPS)
+        _zip_write(zf, "word/_rels/document.xml.rels", DOC_RELS_DEFAULT)
         _zip_write(zf, "word/document.xml", document_xml)
         _zip_write(zf, "word/styles.xml", STYLES)
 
 
-def _run_alloy(als: str) -> dict:
-    if not os.path.isfile(JAR):
-        print(f"missing Alloy jar: {JAR}", file=sys.stderr)
-        raise SystemExit(2)
+class Instance:
+    """Atoms per signature and tuples per field from an Alloy XML solution."""
+
+    def __init__(self, root: ET.Element) -> None:
+        inst = root.find("instance")
+        if inst is None:
+            raise ValueError("no <instance> in Alloy XML solution")
+        self.atoms: dict[str, list[str]] = {}
+        for sig in inst.findall("sig"):
+            label = sig.get("label", "").split("/")[-1]
+            self.atoms[label] = [a.get("label", "") for a in sig.findall("atom")]
+        self.fields: dict[str, list[list[str]]] = {}
+        for fld in inst.findall("field"):
+            self.fields[fld.get("label", "")] = [
+                [a.get("label", "") for a in tup.findall("atom")] for tup in fld.findall("tuple")
+            ]
+
+    def lookup(self, field: str, atom: str) -> str:
+        """Single value of a `one` field for `atom` (atom labels lose their $n suffix)."""
+        vals = [t[1] for t in self.fields.get(field, []) if t and t[0] == atom]
+        if len(vals) != 1:
+            raise ValueError(f"expected exactly one {field} for {atom}, got {vals}")
+        return vals[0]
+
+
+def _base(atom: str) -> str:
+    """`Start$0` -> `Start`."""
+    return atom.split("$", 1)[0]
+
+
+ALLOY_URL = (
+    "https://repo1.maven.org/maven2/org/alloytools/org.alloytools.alloy.dist/6.2.0/"
+    "org.alloytools.alloy.dist-6.2.0.jar"
+)
+
+
+def _ensure_jar() -> None:
+    """Fetch the pinned Alloy jar when absent (`make generate` runs before run_alloy.sh)."""
+    if os.path.isfile(JAR):
+        return
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    print(f"downloading Alloy 6.2.0 from Maven Central -> {JAR}")
+    tmp = JAR + ".tmp"
+    with urllib.request.urlopen(ALLOY_URL, timeout=180) as resp, open(tmp, "wb") as out:
+        shutil.copyfileobj(resp, out)
+    os.replace(tmp, JAR)
+
+
+def _run_alloy(als: str, command: str) -> Instance:
+    _ensure_jar()
     stem = als.replace(".als", "")
-    out_dir = os.path.join(ALLOY_DIR, stem)
-    als_path = os.path.join(ALLOY_DIR, als)
+    out_dir = os.path.join(CACHE_DIR, "alloy-xml", stem)
     subprocess.run(
-        ["java", "-jar", JAR, "exec", "-f", "-t", "json", als_path],
+        ["java", "-jar", JAR, "exec", "-q", "-f", "-t", "xml", "-c", command, "-o", out_dir,
+         os.path.join(ALLOY_DIR, als)],
         check=True,
         cwd=ALLOY_DIR,
+        stdout=subprocess.DEVNULL,
     )
-    receipt_path = os.path.join(out_dir, "receipt.json")
-    return json.load(open(receipt_path, encoding="utf-8"))
+    with open(os.path.join(out_dir, "receipt.json"), encoding="utf-8") as fh:
+        receipt = json.load(fh)
+    sol = (receipt.get("commands", {}).get(command, {}).get("solution")) or []
+    if not any(isinstance(x, dict) and x.get("instances") for x in sol):
+        raise ValueError(f"{command} in {als} is UNSAT")
+    xml_path = os.path.join(out_dir, f"{command}-solution-0.xml")
+    return Instance(ET.parse(xml_path).getroot())
 
 
-def _command_sat(receipt: dict, command: str) -> bool:
-    info = receipt.get("commands", {}).get(command, {})
-    sol = info.get("solution") or []
-    return any(inst.get("instances") for inst in sol if isinstance(inst, dict))
+REL_TARGETS = {
+    "WordMain": (
+        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument",
+        "word/document.xml",
+    ),
+    "OtherPart": (
+        "http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties",
+        "docProps/core.xml",
+    ),
+}
+
+DOC_BODY_PLAIN = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body><w:p><w:r><w:t>{text}</w:t></w:r></w:p><w:sectPr/></w:body>
+</w:document>"""
 
 
-def _load_solution(out_dir: str, command: str) -> dict | None:
-    path = os.path.join(out_dir, f"{command}-solution-0.json")
-    if not os.path.isfile(path):
-        return None
-    data = json.load(open(path, encoding="utf-8"))
-    insts = data.get("instances") or []
-    if not insts:
-        return None
-    return insts[0]
-
-
-def _atom_label(atom: str) -> str:
-    return re.sub(r"\$\d+$", "", atom)
-
-
-def _rel_field(values: dict, atom: str, field: str) -> list[str]:
-    node = values.get(atom, {})
-    raw = node.get(field) or []
-    out: list[str] = []
-    for row in raw:
-        if row:
-            out.append(_atom_label(row[0]))
-    return out
-
-
-def _parse_relationships(instance: dict) -> list[tuple[str, str]]:
-    values = instance.get("values") or {}
-    rels: list[tuple[str, str]] = []
-    for key, node in values.items():
-        if not key.startswith("Relationship"):
-            continue
-        ids = _rel_field(values, key, "relId")
-        targets = _rel_field(values, key, "target")
-        if ids and targets:
-            rels.append((f"rId{ids[0]}", targets[0]))
-    if len(rels) < 2:
-        # Counterexample skolems name the duplicate pair; synthesize second rel from Int value.
-        for key, node in values.items():
-            if not key.startswith("Relationship"):
-                continue
-            ids = node.get("relId") or []
-            if ids and ids[0]:
-                rid = f"rId{ids[0][0]}"
-                rels.append((rid, "styles.xml"))
-                rels.append((rid, "../custom.xml"))
-                break
-    return rels
-
-
-def _parse_lonely_bookmark(instance: dict) -> tuple[str, str, int]:
-    values = instance.get("values") or {}
-    markers: list[tuple[str, str, str, int]] = []
-    for key, node in values.items():
-        if not key.startswith("Marker"):
-            continue
-        kinds = _rel_field(values, key, "kind")
-        names = _rel_field(values, key, "name")
-        poss = node.get("pos") or []
-        pos = int(poss[0][0]) if poss and poss[0] else 0
-        if kinds and names:
-            markers.append((key, kinds[0], names[0], pos))
-    for _key, kind, name, pos in markers:
-        if kind == "Start":
-            return name, "lonely", pos
-    sk = instance.get("skolems", {}).get("$corpus_lonelyStart_m", {})
-    if sk.get("data"):
-        atom = sk["data"][0][0]
-        return "N1", "lonely", 0
-    return "N1", "lonely", 0
-
-
-def build_dup_relids_from_instance(instance: dict) -> str:
-    rels = _parse_relationships(instance)
-    seen: set[str] = set()
+def build_dup_relids_from_instance(inst: Instance) -> str:
+    """Package relationships exactly as the instance lists them (duplicate rIds included)."""
+    rels: list[tuple[str, str, str]] = []
+    for atom in sorted(inst.atoms.get("Relationship", [])):
+        rid = f"rId{inst.lookup('relId', atom)}"
+        typ, target = REL_TARGETS[_base(inst.lookup("target", atom))]
+        rels.append((rid, typ, target))
+    ids = [r[0] for r in rels]
+    if len(ids) < 2 or len(ids) == len(set(ids)):
+        raise ValueError(f"instance has no duplicate relationship id: {ids}")
     lines = [
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
     ]
-    for idx, (rid, target) in enumerate(rels[:4]):
-        typ = (
-            "http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"
-            if target.endswith(".xml") and "custom" not in target
-            else "http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml"
-        )
-        lines.append(
-            f'  <Relationship Id="{rid}" Type="{typ}" Target="{target}"/>'
-        )
-        seen.add(rid)
-    if len(seen) < 2:
-        lines.append(
-            '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml" Target="../custom.xml"/>'
-        )
+    for rid, typ, target in rels:
+        lines.append(f'  <Relationship Id="{rid}" Type="{typ}" Target="{target}"/>')
     lines.append("</Relationships>")
-    body = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
-  <w:body><w:p><w:r><w:t>duplicate relationship ids</w:t></w:r></w:p><w:sectPr/></w:body>
-</w:document>"""
     out = os.path.join(OUT_DIR, "alloy-dup-relids.docx")
-    _write_docx(out, body, "\n".join(lines))
+    _write_docx(out, DOC_BODY_PLAIN.format(text="duplicate relationship ids"), "\n".join(lines))
     return out
 
 
-def build_lonely_bookmark_from_instance(instance: dict) -> str:
-    _name_atom, bmk_name, bmk_id = _parse_lonely_bookmark(instance)
+def build_lonely_bookmark_from_instance(inst: Instance) -> str:
+    """Bookmark markers in document order; a Start whose name never gets an End is left open."""
+    markers: list[tuple[int, str, str]] = []
+    for atom in inst.atoms.get("Marker", []):
+        pos = int(inst.lookup("pos", atom))
+        kind = _base(inst.lookup("kind", atom))
+        name = _base(inst.lookup("name", atom))
+        markers.append((pos, kind, name))
+    markers.sort(key=lambda m: (m[0], m[1] != "Start", m[2]))
+    starts = {n for _, k, n in markers if k == "Start"}
+    ends = {n for _, k, n in markers if k == "End"}
+    if not (starts - ends):
+        raise ValueError(f"instance has no Start without a matching End: {markers}")
+    parts: list[str] = []
+    for _pos, kind, name in markers:
+        bid = int("".join(ch for ch in name if ch.isdigit()))
+        if kind == "Start":
+            parts.append(f'<w:bookmarkStart w:id="{bid}" w:name="{name}"/>')
+        else:
+            parts.append(f'<w:bookmarkEnd w:id="{bid}"/>')
     body = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
   <w:body><w:p>
-    <w:bookmarkStart w:id="{bmk_id}" w:name="{bmk_name}"/>
+    {"".join(parts)}
     <w:r><w:t>unclosed bookmark</w:t></w:r>
   </w:p><w:sectPr/></w:body>
 </w:document>"""
@@ -200,16 +216,11 @@ BUILDERS = [
 def main() -> int:
     written: list[str] = []
     for als, command, builder in BUILDERS:
-        receipt = _run_alloy(als)
-        if not _command_sat(receipt, command):
-            print(f"FAIL {command} in {als} is UNSAT", file=sys.stderr)
+        try:
+            path = builder(_run_alloy(als, command))
+        except (ValueError, KeyError) as exc:
+            print(f"FAIL {command} ({als}): {exc}", file=sys.stderr)
             return 1
-        stem = als.replace(".als", "")
-        inst = _load_solution(os.path.join(ALLOY_DIR, stem), command)
-        if inst is None:
-            print(f"FAIL missing solution JSON for {command}", file=sys.stderr)
-            return 1
-        path = builder(inst)
         written.append(path)
         print(f"SAT {command} -> {path}")
     print(f"wrote {len(written)} alloy corpus fixtures")

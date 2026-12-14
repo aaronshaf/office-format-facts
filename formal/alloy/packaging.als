@@ -11,12 +11,16 @@ sig Relationship {
   target: one RelTarget
 }
 
+/** Relationship ids are positive numbers (rId1, rId2, ...). */
+fact PositiveIds { all r: Relationship | r.relId > 0 }
+
 pred ValidRels {
   all disj a, b: Relationship | a.relId != b.relId
 }
 
+/** relId is injective over all (not just distinct) relationship pairs. */
 assert UniqueRelIds {
-  ValidRels implies (all disj a, b: Relationship | a.relId = b.relId implies a = b)
+  ValidRels implies (all a, b: Relationship | a.relId = b.relId implies a = b)
 }
 
 pred docxMainTarget {
