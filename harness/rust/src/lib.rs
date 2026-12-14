@@ -41,6 +41,7 @@ pub const SUITE_FILES: &[&str] = &[
     "drawing-transforms.json",
     "charts.json",
     "math-equations.json",
+    "security-packaging.json",
 ];
 
 pub trait ViewerOracle {
@@ -954,6 +955,32 @@ fn eval_math_equations(input: &Value) -> Value {
     panic!("math-equations input {:?}", input);
 }
 
+fn eval_security_packaging(input: &Value) -> Value {
+    if let Some(has_ole) = input.get("hasOleEncrypted").and_then(|v| v.as_bool()) {
+        let has_odf = input["hasOdfManifestEnc"].as_bool().unwrap();
+        let container = if has_ole {
+            "ooxml-ole-encrypted"
+        } else if has_odf {
+            "odf-manifest-encrypted"
+        } else {
+            "unencrypted"
+        };
+        return json!({ "container": container });
+    }
+    if let Some(is_ext) = input.get("isExternal").and_then(|v| v.as_bool()) {
+        let opt = input["userOptIn"].as_bool().unwrap();
+        return json!({ "allowed": !is_ext || opt });
+    }
+    if let Some(zp) = input.get("zipPath").and_then(|v| v.as_str()) {
+        let safe = !zp.is_empty()
+            && !zp.starts_with('/')
+            && !zp.contains('\\')
+            && zp.split('/').all(|s| !s.is_empty() && s != "." && s != "..");
+        return json!({ "safe": safe });
+    }
+    panic!("security-packaging input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -979,6 +1006,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "drawing-transforms" => eval_drawing_transforms(input),
         "charts" => eval_charts(input),
         "math-equations" => eval_math_equations(input),
+        "security-packaging" => eval_security_packaging(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1248,6 +1276,10 @@ mod tests {
         assert!(values_equal(
             &reference_evaluate("math-equations", &json!({ "expr": "(x+(y))" })),
             &json!({ "balanced": true })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("security-packaging", &json!({ "zipPath": "../x" })),
+            &json!({ "safe": false })
         ));
     }
 }

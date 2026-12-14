@@ -31,6 +31,7 @@ JSON files list `{ id, input, expected }` cases for:
 | `drawing-transforms.json` | Modular 60,000ths-degree rotation wrapping (`21600000`), `flipH`/`flipV` XOR involution, group `(off, ext, chOff, chExt)` scaling with zero-extent fallback |
 | `charts.json` | Cached `strCache`/`numCache` literal priority, `minMax`/`maxMin` reverse axis boolean mapping & involution, pie `firstSliceAng` modulo 360 and `(90 - deg) mod 360` conversion |
 | `math-equations.json` | Bijective OMML ↔ MathML tag mapping round-trip, default `bar` fraction fallback, balanced parenthesis/delimiter scanning |
+| `security-packaging.json` | Encrypted container classification, external-link default-deny policy, ZIP/OPC traversal (`..`, `\`, leading `/`) rejection |
 
 They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). Both the Rust and TypeScript conformance harnesses (`bash tools/run_harness_stubs.sh` / `make conformance`) mirror the Lean semantics for local verification.
 

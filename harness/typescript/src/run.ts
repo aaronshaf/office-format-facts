@@ -29,6 +29,7 @@ export const SUITE_FILES = [
   "drawing-transforms.json",
   "charts.json",
   "math-equations.json",
+  "security-packaging.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -678,6 +679,28 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           }
         }
         return { balanced: ok && depth === 0 };
+      }
+      break;
+    }
+    case "security-packaging": {
+      if ("hasOleEncrypted" in input) {
+        const hasOle = Boolean(input.hasOleEncrypted);
+        const hasOdf = Boolean(input.hasOdfManifestEnc);
+        return {
+          container: hasOle ? "ooxml-ole-encrypted" : hasOdf ? "odf-manifest-encrypted" : "unencrypted",
+        };
+      }
+      if ("isExternal" in input) {
+        return { allowed: !Boolean(input.isExternal) || Boolean(input.userOptIn) };
+      }
+      if ("zipPath" in input) {
+        const zp = String(input.zipPath);
+        const safe =
+          zp.length > 0 &&
+          !zp.startsWith("/") &&
+          !zp.includes("\\") &&
+          zp.split("/").every((s) => s.length > 0 && s !== "." && s !== "..");
+        return { safe };
       }
       break;
     }

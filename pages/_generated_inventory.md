@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: 226eae3e4303
+facts-digest: d887f400cbbf
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 45 |
-| Unique facts | 353 |
-| Mappings | 22 |
-| Pages | 46 |
-| Conformance suites | 23 |
-| Conformance cases | 165 |
-| Alloy models | 9 |
+| Fact sets | 47 |
+| Unique facts | 362 |
+| Mappings | 23 |
+| Pages | 48 |
+| Conformance suites | 24 |
+| Conformance cases | 175 |
+| Alloy models | 10 |
 | Corpus fixtures (paired) | 68 |
-| Corpus fixtures (Alloy) | 9 |
-| Word-pending facts | 20 |
+| Corpus fixtures (Alloy) | 10 |
+| Word-pending facts | 21 |
 
 ## Fact sets
 
@@ -37,6 +37,7 @@ facts-digest: 226eae3e4303
 | odf-paragraph-layout | 8 | 7 | 0 | 1 | 0 |
 | odf-presentation-slides | 7 | 6 | 0 | 1 | 0 |
 | odf-revisions-comments | 7 | 6 | 0 | 1 | 0 |
+| odf-security-encryption | 4 | 3 | 0 | 1 | 0 |
 | odf-settings-metadata | 6 | 4 | 1 | 1 | 0 |
 | odf-spreadsheet-cells | 8 | 7 | 0 | 1 | 0 |
 | odf-spreadsheet-formats | 6 | 4 | 1 | 1 | 0 |
@@ -46,6 +47,7 @@ facts-digest: 226eae3e4303
 | odf-text-p-span-basic | 11 | 8 | 3 | 0 | 0 |
 | omml-math | 6 | 5 | 0 | 1 | 0 |
 | opc-packaging | 7 | 7 | 0 | 0 | 0 |
+| opc-security-encryption | 5 | 4 | 0 | 1 | 1 |
 | pml-slides-placeholders | 9 | 8 | 0 | 1 | 0 |
 | sml-formats-formulas | 6 | 5 | 0 | 1 | 1 |
 | sml-workbook-cells | 10 | 8 | 0 | 2 | 1 |

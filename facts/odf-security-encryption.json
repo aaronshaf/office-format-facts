@@ -1,0 +1,42 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-security-encryption",
+  "facts": [
+    {
+      "id": "odf.security.manifestEncryption",
+      "kind": "packaging",
+      "subject": ["META-INF/manifest.xml", "manifest:encryption-data", "manifest:key-derivation"],
+      "value": "encrypted ODF documents remain readable ZIP packages where encrypted streams list manifest:encryption-data, algorithm, key-derivation, and unencrypted size in manifest.xml",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §4.8 Encryption, §4.9 Digital Signatures" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.security.externalXlink",
+      "kind": "behavior",
+      "subject": ["xlink:href", "text:section-source", "table:table-source"],
+      "value": "external HTTP/SMB URIs on images, section sources, and sheet sources require explicit user consent before fetching remote content",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.910 xlink:href" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.security.macros",
+      "kind": "packaging",
+      "subject": ["Basic/", "Scripts/", "office:event-listeners"],
+      "value": "StarBasic/Python script folders and office:event-listeners store executable document scripts skipped during static viewing",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §14.4 office:scripts, §3.16 Event Listeners" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.security.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "check META-INF/manifest.xml for manifest:encryption-data before reading encrypted content.xml or styles.xml bytes",
+        "sanitize manifest:full-path and ZIP entry paths against backslash and '..' traversal",
+        "treat external xlink:href targets as blocked unless the host policy opts in"
+      ],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §4.8 Encryption" }],
+      "confidence": "inferred"
+    }
+  ]
+}

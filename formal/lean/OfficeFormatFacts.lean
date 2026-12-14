@@ -22,4 +22,5 @@ import OfficeFormatFacts.SpreadsheetFormats
 import OfficeFormatFacts.DrawingTransforms
 import OfficeFormatFacts.Charts
 import OfficeFormatFacts.MathEquations
+import OfficeFormatFacts.SecurityPackaging
 import OfficeFormatFacts.FactsGenerated

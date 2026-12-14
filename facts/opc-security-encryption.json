@@ -1,0 +1,57 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "opc-security-encryption",
+  "facts": [
+    {
+      "id": "opc.security.oleEncryption",
+      "kind": "packaging",
+      "subject": ["EncryptionInfo", "EncryptedPackage", "OLE Compound File"],
+      "value": "encrypted OOXML containers wrap EncryptionInfo and EncryptedPackage streams inside an OLE Compound File rather than exposing a plaintext ZIP central directory",
+      "provenance": [
+        { "spec": "MS-OFFCRYPTO", "ref": "§2.1 Compound File Container, §2.3 Standard/Agile Encryption" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 2 OPC" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "opc.security.zipTraversal",
+      "kind": "invariant",
+      "subject": ["ZIP entry path", "Target"],
+      "value": "ZIP readers and OPC relationship resolvers must reject empty names, leading '/', backslashes '\\', and any '.' or '..' segment before opening or extracting files",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 2 §9.1.1 Part Name Syntax" },
+        { "spec": "corpus", "ref": "alloy-traversal-part.docx" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "opc.security.externalRels",
+      "kind": "behavior",
+      "subject": "Relationship/@TargetMode='External'",
+      "value": "external hyperlink, subdocument, image, and attached-template targets must default to blocked against automatic network or UNC fetches without explicit user opt-in",
+      "needs": "confirm enterprise Trust Center ExternalContent behavior in Microsoft Word and Excel",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 2 §9.3.2.2 TargetMode" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "opc.security.macros",
+      "kind": "packaging",
+      "subject": ["vbaProject.bin", "macroEnabled content type"],
+      "value": "VBA binary project parts and macro-enabled main part overrides carry executable automation code that read-only viewers never evaluate",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §15.2.10 VBA Project Part" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "opc.security.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "detect OLE CFBF header bytes before invoking ZIP decompression to report encrypted OOXML files cleanly",
+        "reject ZIP entry names containing backslashes, leading slashes, empty segments, or '.' / '..' traversal",
+        "disable network/UNC resolution for TargetMode='External' relationships unless explicitly enabled"
+      ],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 2 §9.1.1, §9.3.2.2" }],
+      "confidence": "inferred"
+    }
+  ]
+}
