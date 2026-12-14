@@ -1,0 +1,44 @@
+{
+  "mapping": "drawings-images",
+  "license": "CC0-1.0",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "wp:inline (wp:extent EMU)",
+      "odf": "draw:frame (text:anchor-type='as-char', svg:width, svg:height)",
+      "rule": "convert EMU extents (12700 EMU/pt, 914400 EMU/in) to lengths and place inline as-char",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "wp:anchor + wp:wrap* children",
+      "odf": "draw:frame + style:graphic-properties (style:wrap, style:run-through)",
+      "rule": "map wrapSquare->parallel, wrapTopAndBottom->none, wrapTight/wrapThrough->dynamic, wrapNone->run-through",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "custom tight wrap polygons approximate to contour wrapping on ODF"
+    },
+    {
+      "ooxml": "a:blip/@r:embed + /word/media/*",
+      "odf": "draw:image/@xlink:href + Pictures/*",
+      "rule": "copy binary image stream and rewrite relationship id target to package relative Pictures/* path",
+      "fidelity": "lossless",
+      "viewer_impact": "metadata"
+    },
+    {
+      "ooxml": "wp:docPr/@title, wp:docPr/@descr",
+      "odf": "svg:title, svg:desc inside draw:frame",
+      "rule": "preserve accessible title and alternative text across element vs attribute storage",
+      "fidelity": "lossless",
+      "viewer_impact": "metadata"
+    },
+    {
+      "ooxml": "a:srcRect (l/t/r/b ST_Percentage)",
+      "odf": "fo:clip rect(top right bottom left)",
+      "rule": "multiply crop percentage ratios against intrinsic image dimensions to convert relative percentages to absolute lengths",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "OOXML relative crop requires intrinsic pixel/size dimensions to materialize exact fo:clip lengths"
+    }
+  ]
+}

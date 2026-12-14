@@ -1,0 +1,38 @@
+{
+  "mapping": "links-notes",
+  "license": "CC0-1.0",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:hyperlink (r:id + w:anchor)",
+      "odf": "text:a (xlink:href)",
+      "rule": "resolve r:id external target and optional w:anchor fragment into a single xlink:href URI or '#anchor' string",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "w:bookmarkStart / w:bookmarkEnd (numeric w:id)",
+      "odf": "text:bookmark-start / text:bookmark-end (string text:name)",
+      "rule": "pair OOXML numeric id markers by name and emit matching ODF text:bookmark-start/end names (or empty text:bookmark when zero-length)",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "hidden underscore bookmarks (_GoBack) may be skipped or normalized during conversion"
+    },
+    {
+      "ooxml": "/word/footnotes.xml + w:footnoteReference",
+      "odf": "inline text:note (text:note-class='footnote')",
+      "rule": "inline each referenced footnote body at its w:footnoteReference site, skipping separator/continuationSeparator entries",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "OOXML separator line rules do not map as inline ODF notes"
+    },
+    {
+      "ooxml": "w:footnotePr / w:endnotePr (w:numRestart)",
+      "odf": "text:notes-configuration (text:start-numbering-at)",
+      "rule": "map continuous->document, eachSect->chapter, eachPage->page",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "section vs chapter reset semantics depend on document heading structure"
+    }
+  ]
+}
