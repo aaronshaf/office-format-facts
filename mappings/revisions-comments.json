@@ -1,0 +1,36 @@
+{
+  "mapping": "revisions-comments",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:ins (inline wrapper around w:r)",
+      "odf": "text:change-start / text:change-end + text:changed-region/text:insertion",
+      "rule": "keep inserted runs in body flow bounded by text:change-start/end and attach metadata to text:changed-region",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "w:del / w:delText (inline deleted run)",
+      "odf": "text:change marker + text:tracked-changes/text:changed-region/text:deletion",
+      "rule": "move deleted text out of body flow into text:changed-region/text:deletion and place an empty text:change marker",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "w:pPr/w:rPr/w:del (deleted paragraph break)",
+      "odf": "text:deletion enclosing partial paragraph break",
+      "rule": "represent deleted paragraph boundaries as merged or split paragraphs inside text:deletion",
+      "fidelity": "structural-loss",
+      "viewer_impact": "structure",
+      "loss_detail": "paragraph-mark deletion semantics differ between inline marker runs and out-of-line ODF regions"
+    },
+    {
+      "ooxml": "/word/comments.xml + w:commentRangeStart/End + w:commentReference",
+      "odf": "inline office:annotation + optional office:annotation-end",
+      "rule": "inline comment content at w:commentReference as office:annotation and pair range spans via office:name",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "OOXML w:initials metadata on comments lacks a standard ODF equivalent"
+    }
+  ]
+}

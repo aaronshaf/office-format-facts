@@ -1,0 +1,53 @@
+{
+  "mapping": "decorations-borders",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:u/@w:val",
+      "odf": "style:text-underline-style + style:text-underline-type",
+      "rule": "map single/double/dotted/dash/wave underline patterns between OOXML enum and ODF style+type pair",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "OOXML composite word-only or thick variants collapse to standard ODF line patterns"
+    },
+    {
+      "ooxml": "w:strike / w:dstrike",
+      "odf": "style:text-line-through-type ('single' | 'double')",
+      "rule": "convert w:strike to single line-through and w:dstrike to double line-through",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "w:vertAlign ('superscript' | 'subscript' | 'baseline')",
+      "odf": "style:text-position ('super 58%' | 'sub 58%' | '0% 100%')",
+      "rule": "map OOXML keyword vertical alignment to ODF vertical offset + glyph scale percentage",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "ODF encodes explicit vertical percentages whereas OOXML lets the renderer pick default offsets"
+    },
+    {
+      "ooxml": "w:color (w:val RGB hex or 'auto')",
+      "odf": "fo:color (#RRGGBB) or style:use-window-font-color='true'",
+      "rule": "normalize OOXML hex RGB to '#RRGGBB'; map 'auto' to style:use-window-font-color='true'",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "OOXML theme color tint/shade references must be flattened to fixed RGB in ODF"
+    },
+    {
+      "ooxml": "w:highlight (17 named colors) / w:shd",
+      "odf": "fo:background-color (#RRGGBB | 'transparent')",
+      "rule": "give non-none w:highlight precedence over w:shd and resolve palette names to '#RRGGBB'",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "ODF combines highlight and shading into fo:background-color, losing the separate override layer"
+    },
+    {
+      "ooxml": "w:pBdr / w:tcBorders (w:sz in 1/8 pt, w:space in pt)",
+      "odf": "fo:border-* ('<width> <style> <color>') + fo:padding-*",
+      "rule": "convert eighth-point w:sz to point width in fo:border shorthand and map w:space to fo:padding",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "OOXML w:val='nil' inheritance clearing vs explicit 'none' becomes edge suppression in ODF"
+    }
+  ]
+}

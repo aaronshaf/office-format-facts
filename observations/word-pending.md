@@ -4,6 +4,7 @@ Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
 
 | Fact ID | Fact Set | Subject | Needs | Linked Corpus Tests | Word build | Observed result |
 |---|---|---|---|---|---|---|
+| `wml.rPr.shd.precedence` | `wml-decorations-borders` | `w:highlight, w:shd` | confirm w:highlight vs w:shd precedence in Microsoft Word | — |  |  |
 | `wml.drawing.srcRect` | `wml-drawings-images` | `a:srcRect` | confirm negative srcRect expansion padding in Microsoft Word | `corpus/docx/t19-inline-image-drawing.docx` |  |  |
 | `wml.field.locked` | `wml-fields-basic` | `w:fldLock` | confirm locked-field display in Microsoft Word | `corpus/docx/t08-fldSimple.docx`, `corpus/docx/t10-complex-nested-field.docx` |  |  |
 | `wml.bookmark.internal` | `wml-links-notes` | `w:bookmarkStart` | confirm hidden underscore bookmark visibility in Microsoft Word | `corpus/docx/t17-hyperlinks-bookmarks.docx`, `corpus/docx/t18-footnotes-endnotes.docx` |  |  |
@@ -12,4 +13,5 @@ Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
 | `wml.pPr.spacing.collapse` | `wml-paragraph-layout` | `w:spacing, w:contextualSpacing` | confirm contextualSpacing with borders in Microsoft Word | `corpus/docx/t15-paragraph-indents-spacing.docx`, `corpus/docx/t16-page-break-keep.docx` |  |  |
 | `wml.szCs.independent` | `wml-paragraph-run-basic` | `w:szCs` | confirm in Microsoft Word | `corpus/docx/t02-bold-italic.docx`, `corpus/docx/t03-onoff-values.docx`, `corpus/docx/t04-sizes.docx`, `corpus/docx/t05-toggle-styles.docx` |  |  |
 | `wml.toggle.xor` | `wml-paragraph-run-basic` | `w:b, w:i` | confirm in Microsoft Word | `corpus/docx/t02-bold-italic.docx`, `corpus/docx/t03-onoff-values.docx`, `corpus/docx/t04-sizes.docx`, `corpus/docx/t05-toggle-styles.docx` |  |  |
+| `wml.del.paraBreak` | `wml-revisions-comments` | `w:pPr/w:rPr/w:del` | confirm deleted paragraph-mark merge rendering in Microsoft Word | — |  |  |
 | `wml.headerFooter.inherit` | `wml-sections-pages` | `w:headerReference, w:footerReference` | confirm empty-header inheritance break in Microsoft Word | `corpus/docx/t13-page-layout-landscape.docx`, `corpus/docx/t14-headers-footers-titlepg.docx` |  |  |
