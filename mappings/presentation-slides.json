@@ -1,0 +1,35 @@
+{
+  "mapping": "presentation-slides",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "p:sldIdLst / p:sldSz (cx, cy in EMU)",
+      "odf": "office:presentation/draw:page + page-layout fo:page-width/height",
+      "rule": "map slide list order to draw:page sequence and convert EMU p:sldSz dimensions to inch or cm lengths",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "p:ph/@type ('title'|'ctrTitle'|'subTitle'|'body'|'dt'|'ftr'|'sldNum')",
+      "odf": "draw:frame/@presentation:class ('title'|'subtitle'|'outline'|'date-time'|'footer'|'page-number')",
+      "rule": "translate PresentationML placeholder types into ODF presentation:class tokens and inherit missing master/layout boxes",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "OOXML supports distinct p:sldLayout tier overrides per placeholder idx beyond ODF's single master-page tier"
+    },
+    {
+      "ooxml": "a:rPr/@sz (hundredths of a point)",
+      "odf": "fo:font-size (pt length)",
+      "rule": "divide OOXML presentation font size by 100 to emit pt units",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "/ppt/notesSlides/notesSlideN.xml",
+      "odf": "draw:page/presentation:notes",
+      "rule": "inline external notesSlide parts into each slide's presentation:notes child",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    }
+  ]
+}

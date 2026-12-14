@@ -11,6 +11,9 @@ formal/alloy/bookmarks/
 formal/alloy/sections/
 formal/alloy/notes/
 formal/alloy/comments/
+formal/alloy/fonts/
+formal/alloy/spreadsheets/
+formal/alloy/presentations/
 formal/alloy/p/
 tools/.cache/
 harness/rust/target/

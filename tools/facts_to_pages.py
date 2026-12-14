@@ -45,19 +45,77 @@ def format_subject(subject: str | list[str]) -> str:
 
 
 def write_inventory() -> None:
+    fact_rows: list[tuple[str, int, int, int, int, int]] = []
+    total_facts = 0
+    total_pending = 0
+    for path in sorted(glob.glob(os.path.join(ROOT, "facts", "*.json"))):
+        if path.endswith("facts.schema.json"):
+            continue
+        data = json.load(open(path, encoding="utf-8"))
+        facts = data.get("facts", [])
+        spec_n = sum(1 for f in facts if f.get("confidence") == "spec-stated")
+        obs_n = sum(
+            1 for f in facts
+            if f.get("confidence") in ("observed-in-LibreOffice", "observed-in-Word")
+        )
+        inf_n = sum(1 for f in facts if f.get("confidence") == "inferred")
+        pend_n = sum(1 for f in facts if f.get("needs"))
+        fact_rows.append((data.get("fact_set", "?"), len(facts), spec_n, obs_n, inf_n, pend_n))
+        total_facts += len(facts)
+        total_pending += pend_n
+
+    mappings_n = len(
+        [p for p in glob.glob(os.path.join(ROOT, "mappings", "*.json")) if not p.endswith("mappings.schema.json")]
+    )
+    pages_n = len(
+        [p for p in glob.glob(os.path.join(ROOT, "pages", "*.md")) if os.path.basename(p) != "_generated_inventory.md"]
+    )
+    suite_paths = sorted(glob.glob(os.path.join(ROOT, "conformance", "*.json")))
+    cases_n = sum(len(json.load(open(p, encoding="utf-8")).get("cases", [])) for p in suite_paths)
+    alloy_n = len(glob.glob(os.path.join(ROOT, "formal", "alloy", "*.als")))
+    corpus_globs = (
+        "corpus/docx/*.docx",
+        "corpus/odt/*.odt",
+        "corpus/xlsx/*.xlsx",
+        "corpus/ods/*.ods",
+        "corpus/pptx/*.pptx",
+        "corpus/odp/*.odp",
+    )
+    all_corpus = [
+        os.path.basename(p)
+        for pat in corpus_globs
+        for p in glob.glob(os.path.join(ROOT, pat))
+    ]
+    alloy_corpus_n = sum(1 for name in all_corpus if name.startswith("alloy-"))
+    paired_corpus_n = len(all_corpus) - alloy_corpus_n
+
     lines = [
         "# Generated inventory (do not edit)",
         "",
         f"facts-digest: {inventory_digest()}",
         "",
-        "| fact_set | facts |",
+        "## Repository totals",
+        "",
+        "| Metric | Count |",
         "|---|---:|",
+        f"| Fact sets | {len(fact_rows)} |",
+        f"| Unique facts | {total_facts} |",
+        f"| Mappings | {mappings_n} |",
+        f"| Pages | {pages_n} |",
+        f"| Conformance suites | {len(suite_paths)} |",
+        f"| Conformance cases | {cases_n} |",
+        f"| Alloy models | {alloy_n} |",
+        f"| Corpus fixtures (paired) | {paired_corpus_n} |",
+        f"| Corpus fixtures (Alloy) | {alloy_corpus_n} |",
+        f"| Word-pending facts | {total_pending} |",
+        "",
+        "## Fact sets",
+        "",
+        "| fact_set | facts | spec-stated | observed | inferred | word-pending |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
-    for path in sorted(glob.glob(os.path.join(ROOT, "facts", "*.json"))):
-        if path.endswith("facts.schema.json"):
-            continue
-        data = json.load(open(path, encoding="utf-8"))
-        lines.append(f"| {data.get('fact_set', '?')} | {len(data.get('facts', []))} |")
+    for fset, cnt, spec_n, obs_n, inf_n, pend_n in fact_rows:
+        lines.append(f"| {fset} | {cnt} | {spec_n} | {obs_n} | {inf_n} | {pend_n} |")
     out = os.path.join(ROOT, "pages", "_generated_inventory.md")
     with open(out, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")

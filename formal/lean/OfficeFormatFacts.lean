@@ -11,4 +11,9 @@ import OfficeFormatFacts.LinksNotes
 import OfficeFormatFacts.Drawings
 import OfficeFormatFacts.DecorationsBorders
 import OfficeFormatFacts.RevisionsComments
+import OfficeFormatFacts.TabsBreaks
+import OfficeFormatFacts.FontsScripts
+import OfficeFormatFacts.ColumnsBidiSdt
+import OfficeFormatFacts.Spreadsheets
+import OfficeFormatFacts.Presentations
 import OfficeFormatFacts.FactsGenerated

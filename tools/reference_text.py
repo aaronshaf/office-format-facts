@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Minimal read-path extraction for corpus DOCX, ODT, and LibreOffice FODT."""
+"""Minimal read-path extraction for corpus DOCX/ODT/FODT, XLSX/ODS/FODS, and PPTX/ODP/FODP."""
 from __future__ import annotations
 
+import datetime
 import re
 import sys
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from xml.etree import ElementTree as ET
 
 W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -19,6 +20,12 @@ DRAW_NS = "{urn:oasis:names:tc:opendocument:xmlns:drawing:1.0}"
 SVG_NS = "{urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0}"
 DC_NS = "{http://purl.org/dc/elements/1.1/}"
 XML_NS = "{http://www.w3.org/XML/1998/namespace}"
+PRES_NS = "{urn:oasis:names:tc:opendocument:xmlns:presentation:1.0}"
+SML_NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+PML_NS = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+A_NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+R_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+REL_NS = "{http://schemas.openxmlformats.org/package/2006/relationships}"
 
 
 def normalize_ws(text: str) -> str:
@@ -193,6 +200,9 @@ class FodtSpanRun:
     underline_style: str = ""
     line_through_style: str = ""
     text_position: str = ""
+    font_name: str = ""
+    font_name_asian: str = ""
+    font_name_complex: str = ""
 
 
 @dataclass
@@ -269,6 +279,10 @@ class FodtDoc:
     frames: list[FodtFrame]
     annotations: list[FodtAnnotation]
     tracked_changes: list[FodtTrackedChange]
+    raw_paragraphs: list[str] = field(default_factory=list)
+    tab_stops: list[list[tuple[str, str]]] = field(default_factory=list)
+    headings: list[tuple[int, str]] = field(default_factory=list)
+    column_layouts: list[tuple[int, str]] = field(default_factory=list)
 
 
 def _collect_odf_styles(
@@ -309,7 +323,35 @@ def _collect_odf_styles(
                 props = {k: v for k, v in tp.attrib.items()} if tp is not None else {}
                 pp = child.find(f"{STYLE_NS}paragraph-properties")
                 pprops = {k.split("}")[-1]: v for k, v in pp.attrib.items()} if pp is not None else {}
-                styles[(fam, name)] = {"parent": parent, "props": props, "p_props": pprops}
+                tstops: list[tuple[str, str]] = []
+                if pp is not None:
+                    ts_parent = pp.find(f"{STYLE_NS}tab-stops")
+                    if ts_parent is not None:
+                        for ts in ts_parent.findall(f"{STYLE_NS}tab-stop"):
+                            tstops.append(
+                                (
+                                    ts.attrib.get(f"{STYLE_NS}position", ""),
+                                    ts.attrib.get(f"{STYLE_NS}type", "left"),
+                                )
+                            )
+                sp = child.find(f"{STYLE_NS}section-properties")
+                sec_cols: list[tuple[int, str]] = []
+                if sp is not None:
+                    cols_el = sp.find(f"{STYLE_NS}columns")
+                    if cols_el is not None:
+                        sec_cols.append(
+                            (
+                                int(cols_el.attrib.get(f"{FO_NS}column-count", "1")),
+                                cols_el.attrib.get(f"{FO_NS}column-gap", "0in"),
+                            )
+                        )
+                styles[(fam, name)] = {
+                    "parent": parent,
+                    "props": props,
+                    "p_props": pprops,
+                    "tab_stops": tstops,
+                    "cols": sec_cols,
+                }
             elif child.tag == f"{TEXT_NS}list-style":
                 lname = child.attrib.get(f"{STYLE_NS}name", "")
                 levels: dict[int, dict[str, str]] = {}
@@ -324,9 +366,13 @@ def _collect_odf_styles(
             elif child.tag == f"{STYLE_NS}page-layout":
                 pl_name = child.attrib.get(f"{STYLE_NS}name", "")
                 plp = child.find(f"{STYLE_NS}page-layout-properties")
-                page_layouts[pl_name] = (
-                    {k.split("}")[-1]: v for k, v in plp.attrib.items()} if plp is not None else {}
-                )
+                pl_props = {k.split("}")[-1]: v for k, v in plp.attrib.items()} if plp is not None else {}
+                if plp is not None:
+                    cols_el = plp.find(f"{STYLE_NS}columns")
+                    if cols_el is not None:
+                        pl_props["_column_count"] = cols_el.attrib.get(f"{FO_NS}column-count", "1")
+                        pl_props["_column_gap"] = cols_el.attrib.get(f"{FO_NS}column-gap", "0in")
+                page_layouts[pl_name] = pl_props
 
     mstyles = root.find(f"{OFFICE_NS}master-styles")
     if mstyles is not None:
@@ -422,6 +468,9 @@ def _walk_styled_runs(
                 underline_style=props.get(f"{STYLE_NS}text-underline-style", ""),
                 line_through_style=props.get(f"{STYLE_NS}text-line-through-style", ""),
                 text_position=props.get(f"{STYLE_NS}text-position", ""),
+                font_name=props.get(f"{STYLE_NS}font-name", ""),
+                font_name_asian=props.get(f"{STYLE_NS}font-name-asian", ""),
+                font_name_complex=props.get(f"{STYLE_NS}font-name-complex", ""),
             )
         )
 
@@ -542,6 +591,25 @@ def _walk_fodt_lists(
             _walk_fodt_lists(child, level, active_style, out)
 
 
+def _resolve_tab_stops_chain(
+    fam: str,
+    name: str,
+    styles: dict[tuple[str, str], dict],
+) -> list[tuple[str, str]]:
+    seen: set[str] = set()
+    cur = name
+    while cur and cur not in seen:
+        seen.add(cur)
+        entry = styles.get((fam, cur))
+        if not entry:
+            break
+        tstops = entry.get("tab_stops", [])
+        if tstops:
+            return list(tstops)
+        cur = entry["parent"]
+    return []
+
+
 def parse_fodt(path: str) -> FodtDoc:
     """Parse a LibreOffice .fodt file into structured paragraphs, styled runs, tables, and lists."""
     with open(path, encoding="utf-8") as fh:
@@ -558,9 +626,19 @@ def parse_fodt(path: str) -> FodtDoc:
 
     deletion_ids = _deletion_region_ids(search_root)
     paragraphs = extract_odf_paragraphs_from_root(root)
+    raw_paragraphs: list[str] = []
     styled_runs: list[list[FodtSpanRun]] = []
     para_props: list[dict[str, str]] = []
+    tab_stops: list[list[tuple[str, str]]] = []
+    headings: list[tuple[int, str]] = []
     for p in _iter_body_paragraphs(search_root):
+        raw_buf: list[str] = []
+        _walk_odf_inline(p, raw_buf, deletion_ids, [])
+        raw_joined = "".join(raw_buf)
+        if normalize_ws(raw_joined):
+            raw_paragraphs.append(raw_joined)
+        if p.tag == f"{TEXT_NS}h":
+            headings.append((int(p.attrib.get(f"{TEXT_NS}outline-level", "1")), normalize_ws(raw_joined)))
         pname = p.attrib.get(f"{TEXT_NS}style-name", "")
         base_props = _resolve_style_chain("paragraph", pname, defaults, styles)
         runs: list[FodtSpanRun] = []
@@ -568,6 +646,14 @@ def parse_fodt(path: str) -> FodtDoc:
         if any(normalize_ws(r.text) for r in runs):
             styled_runs.append(runs)
             para_props.append(_resolve_para_props_chain("paragraph", pname, p_defaults, styles))
+            tab_stops.append(_resolve_tab_stops_chain("paragraph", pname, styles))
+
+    column_layouts: list[tuple[int, str]] = []
+    for pl_props in page_layouts.values():
+        if "_column_count" in pl_props:
+            column_layouts.append((int(pl_props["_column_count"]), pl_props.get("_column_gap", "0in")))
+    for st in styles.values():
+        column_layouts.extend(st.get("cols", []))
 
     tables = _parse_fodt_tables(search_root)
     list_items: list[FodtListItem] = []
@@ -684,7 +770,377 @@ def parse_fodt(path: str) -> FodtDoc:
         frames=frames,
         annotations=annotations,
         tracked_changes=tracked_changes,
+        raw_paragraphs=raw_paragraphs,
+        tab_stops=tab_stops,
+        headings=headings,
+        column_layouts=column_layouts,
     )
+
+
+@dataclass
+class SheetCell:
+    row: int
+    col: int
+    value_type: str
+    value: str
+    formula: str = ""
+
+
+@dataclass
+class SheetData:
+    name: str
+    cells: dict[tuple[int, int], SheetCell]
+    merges: list[str]
+
+
+def _col_letters_to_idx(letters: str) -> int:
+    col = 0
+    for ch in letters.upper():
+        col = col * 26 + (ord(ch) - ord("A") + 1)
+    return col
+
+
+def _idx_to_col_letters(idx: int) -> str:
+    out: list[str] = []
+    n = idx
+    while n > 0:
+        n, rem = divmod(n - 1, 26)
+        out.append(chr(ord("A") + rem))
+    return "".join(reversed(out))
+
+
+def _a1_to_rc(ref: str) -> tuple[int, int]:
+    m = re.match(r"^([A-Za-z]+)(\d+)$", ref)
+    if not m:
+        raise ValueError(f"invalid A1 ref {ref!r}")
+    return int(m.group(2)), _col_letters_to_idx(m.group(1))
+
+
+def _rc_to_a1(row: int, col: int) -> str:
+    return f"{_idx_to_col_letters(col)}{row}"
+
+
+def _excel_1900_serial_to_iso(serial: int) -> str:
+    # Excel 1900 epoch treats 1900 as a leap year; for serial >= 61 day 0 corresponds to 1899-12-30.
+    offset = 0 if serial > 60 else 1
+    d = datetime.date(1899, 12, 30) + datetime.timedelta(days=serial + offset)
+    return d.isoformat()
+
+
+def _resolve_rel_target(base_part: str, target: str) -> str:
+    if target.startswith("/"):
+        return target.lstrip("/")
+    base_dir = base_part.rsplit("/", 1)[0] if "/" in base_part else ""
+    parts = [p for p in (f"{base_dir}/{target}" if base_dir else target).split("/") if p and p != "."]
+    resolved: list[str] = []
+    for p in parts:
+        if p == "..":
+            resolved.pop()
+        else:
+            resolved.append(p)
+    return "/".join(resolved)
+
+
+def _read_rels(zf: zipfile.ZipFile, rels_path: str) -> dict[str, tuple[str, str]]:
+    if rels_path not in zf.namelist():
+        return {}
+    root = ET.fromstring(zf.read(rels_path))
+    out: dict[str, tuple[str, str]] = {}
+    for rel in root.findall(f"{REL_NS}Relationship"):
+        out[rel.attrib["Id"]] = (rel.attrib.get("Type", ""), rel.attrib.get("Target", ""))
+    return out
+
+
+def extract_xlsx_sheets(path: str) -> dict[str, SheetData]:
+    """Parse sheets, cell values/types/formulas, and merges from an XLSX package."""
+    with zipfile.ZipFile(path) as zf:
+        wb_root = ET.fromstring(zf.read("xl/workbook.xml"))
+        wb_rels = _read_rels(zf, "xl/_rels/workbook.xml.rels")
+
+        shared: list[str] = []
+        for _, target in wb_rels.values():
+            if target.endswith("sharedStrings.xml"):
+                sst_root = ET.fromstring(zf.read(_resolve_rel_target("xl/workbook.xml", target)))
+                for si in sst_root.findall(f"{SML_NS}si"):
+                    shared.append("".join(t.text or "" for t in si.iter(f"{SML_NS}t")))
+
+        date_style_ids: set[int] = set()
+        for _, target in wb_rels.values():
+            if target.endswith("styles.xml"):
+                st_root = ET.fromstring(zf.read(_resolve_rel_target("xl/workbook.xml", target)))
+                xfs = st_root.find(f"{SML_NS}cellXfs")
+                if xfs is not None:
+                    for idx, xf in enumerate(xfs.findall(f"{SML_NS}xf")):
+                        num_fmt = int(xf.attrib.get("numFmtId", "0"))
+                        if 14 <= num_fmt <= 22:
+                            date_style_ids.add(idx)
+
+        sheets: dict[str, SheetData] = {}
+        sheets_el = wb_root.find(f"{SML_NS}sheets")
+        if sheets_el is None:
+            return sheets
+        for sh in sheets_el.findall(f"{SML_NS}sheet"):
+            name = sh.attrib["name"]
+            rid = sh.attrib[f"{R_NS}id"]
+            _, target = wb_rels[rid]
+            ws_root = ET.fromstring(zf.read(_resolve_rel_target("xl/workbook.xml", target)))
+            cells: dict[tuple[int, int], SheetCell] = {}
+            sdata = ws_root.find(f"{SML_NS}sheetData")
+            if sdata is not None:
+                for row_el in sdata.findall(f"{SML_NS}row"):
+                    for c_el in row_el.findall(f"{SML_NS}c"):
+                        ref = c_el.attrib["r"]
+                        r_idx, c_idx = _a1_to_rc(ref)
+                        t_attr = c_el.attrib.get("t", "n")
+                        s_attr = c_el.attrib.get("s")
+                        f_el = c_el.find(f"{SML_NS}f")
+                        v_el = c_el.find(f"{SML_NS}v")
+                        formula = normalize_ws(f_el.text or "") if f_el is not None else ""
+                        if t_attr == "s":
+                            idx = int(v_el.text) if v_el is not None and v_el.text else 0
+                            cells[(r_idx, c_idx)] = SheetCell(r_idx, c_idx, "string", shared[idx], formula)
+                        elif t_attr == "inlineStr":
+                            is_el = c_el.find(f"{SML_NS}is")
+                            txt = "".join(t.text or "" for t in is_el.iter(f"{SML_NS}t")) if is_el is not None else ""
+                            cells[(r_idx, c_idx)] = SheetCell(r_idx, c_idx, "string", txt, formula)
+                        elif t_attr == "b":
+                            raw_v = (v_el.text or "").strip() if v_el is not None else "0"
+                            cells[(r_idx, c_idx)] = SheetCell(
+                                r_idx, c_idx, "boolean", "true" if raw_v in ("1", "true") else "false", formula
+                            )
+                        elif t_attr == "str":
+                            val = v_el.text or "" if v_el is not None else ""
+                            cells[(r_idx, c_idx)] = SheetCell(r_idx, c_idx, "string", val, formula)
+                        else:
+                            raw_v = (v_el.text or "").strip() if v_el is not None else ""
+                            if s_attr is not None and int(s_attr) in date_style_ids and raw_v:
+                                iso = _excel_1900_serial_to_iso(int(float(raw_v)))
+                                cells[(r_idx, c_idx)] = SheetCell(r_idx, c_idx, "date", iso, formula)
+                            elif raw_v:
+                                cells[(r_idx, c_idx)] = SheetCell(r_idx, c_idx, "float", raw_v, formula)
+            merges: list[str] = []
+            m_el = ws_root.find(f"{SML_NS}mergeCells")
+            if m_el is not None:
+                for mc in m_el.findall(f"{SML_NS}mergeCell"):
+                    merges.append(mc.attrib["ref"])
+            sheets[name] = SheetData(name=name, cells=cells, merges=merges)
+        return sheets
+
+
+def _parse_odf_spreadsheet(root: ET.Element) -> dict[str, SheetData]:
+    body = root.find(f"{OFFICE_NS}body")
+    if body is None:
+        raise ValueError("ODF spreadsheet missing office:body")
+    sp = body.find(f"{OFFICE_NS}spreadsheet")
+    if sp is None:
+        raise ValueError("ODF spreadsheet missing office:spreadsheet")
+    sheets: dict[str, SheetData] = {}
+    for tbl in sp.findall(f"{TABLE_NS}table"):
+        name = tbl.attrib.get(f"{TABLE_NS}name", "")
+        cells: dict[tuple[int, int], SheetCell] = {}
+        merges: list[str] = []
+        r_idx = 0
+        for row_el in tbl.findall(f"{TABLE_NS}table-row"):
+            row_rep = int(row_el.attrib.get(f"{TABLE_NS}number-rows-repeated", "1"))
+            r_idx += 1
+            c_idx = 0
+            for cell_el in row_el:
+                if cell_el.tag not in (f"{TABLE_NS}table-cell", f"{TABLE_NS}covered-table-cell"):
+                    continue
+                col_rep = int(cell_el.attrib.get(f"{TABLE_NS}number-columns-repeated", "1"))
+                if cell_el.tag == f"{TABLE_NS}covered-table-cell":
+                    c_idx += col_rep
+                    continue
+                vtype = cell_el.attrib.get(f"{OFFICE_NS}value-type", "")
+                formula = cell_el.attrib.get(f"{TABLE_NS}formula", "")
+                cspan = int(cell_el.attrib.get(f"{TABLE_NS}number-columns-spanned", "1"))
+                rspan = int(cell_el.attrib.get(f"{TABLE_NS}number-rows-spanned", "1"))
+                if cspan > 1 or rspan > 1:
+                    merges.append(f"{_rc_to_a1(r_idx, c_idx + 1)}:{_rc_to_a1(r_idx + rspan - 1, c_idx + cspan)}")
+                p_texts = [normalize_ws("".join(p.itertext())) for p in cell_el.findall(f"{TEXT_NS}p")]
+                text_val = "\n".join(t for t in p_texts if t)
+                val = ""
+                if vtype == "float":
+                    val = cell_el.attrib.get(f"{OFFICE_NS}value", text_val)
+                elif vtype == "boolean":
+                    val = cell_el.attrib.get(f"{OFFICE_NS}boolean-value", text_val).lower()
+                elif vtype == "date":
+                    val = cell_el.attrib.get(f"{OFFICE_NS}date-value", text_val)
+                elif vtype or text_val or formula:
+                    vtype = vtype or "string"
+                    val = text_val
+                if val or formula:
+                    for off in range(col_rep):
+                        cells[(r_idx, c_idx + 1 + off)] = SheetCell(r_idx, c_idx + 1 + off, vtype, val, formula)
+                c_idx += col_rep
+            r_idx += row_rep - 1
+        sheets[name] = SheetData(name=name, cells=cells, merges=merges)
+    return sheets
+
+
+def extract_ods_sheets(path: str) -> dict[str, SheetData]:
+    with zipfile.ZipFile(path) as zf:
+        root = ET.fromstring(zf.read("content.xml"))
+    return _parse_odf_spreadsheet(root)
+
+
+def parse_fods(path: str) -> dict[str, SheetData]:
+    root = ET.parse(path).getroot()
+    return _parse_odf_spreadsheet(root)
+
+
+@dataclass
+class SlideShape:
+    name: str
+    placeholder: str
+    text_lines: list[str]
+
+
+@dataclass
+class SlideData:
+    width_emu: int
+    height_emu: int
+    shapes: list[SlideShape]
+    notes: list[str]
+
+
+def _odf_len_to_emu(raw: str) -> int:
+    s = raw.strip()
+    if s.endswith("cm"):
+        return round(float(s[:-2]) * 360000)
+    if s.endswith("in"):
+        return round(float(s[:-2]) * 914400)
+    if s.endswith("pt"):
+        return round(float(s[:-2]) * 12700)
+    raise ValueError(f"unsupported ODF length {raw!r}")
+
+
+def _normalize_ph_role(raw: str) -> str:
+    if raw in ("title", "ctrTitle"):
+        return "title"
+    if raw in ("body", "outline", "subTitle"):
+        return "body"
+    if raw in ("notes",):
+        return "notes"
+    return raw
+
+
+def extract_pptx_slides(path: str) -> list[SlideData]:
+    """Parse slide size, shapes in paint order, placeholders, and speaker notes from PPTX."""
+    with zipfile.ZipFile(path) as zf:
+        pres_root = ET.fromstring(zf.read("ppt/presentation.xml"))
+        pres_rels = _read_rels(zf, "ppt/_rels/presentation.xml.rels")
+        sz_el = pres_root.find(f"{PML_NS}sldSz")
+        width_emu = int(sz_el.attrib["cx"]) if sz_el is not None else 0
+        height_emu = int(sz_el.attrib["cy"]) if sz_el is not None else 0
+
+        slides: list[SlideData] = []
+        sld_list = pres_root.find(f"{PML_NS}sldIdLst")
+        if sld_list is None:
+            return slides
+        for sld_id in sld_list.findall(f"{PML_NS}sldId"):
+            rid = sld_id.attrib[f"{R_NS}id"]
+            _, target = pres_rels[rid]
+            slide_part = _resolve_rel_target("ppt/presentation.xml", target)
+            sld_root = ET.fromstring(zf.read(slide_part))
+            sp_tree = sld_root.find(f".//{PML_NS}spTree")
+            shapes: list[SlideShape] = []
+            if sp_tree is not None:
+                for sp in sp_tree.findall(f"{PML_NS}sp"):
+                    nv = sp.find(f"{PML_NS}nvSpPr")
+                    c_nv = nv.find(f"{PML_NS}cNvPr") if nv is not None else None
+                    name = c_nv.attrib.get("name", "") if c_nv is not None else ""
+                    nv_pr = nv.find(f"{PML_NS}nvPr") if nv is not None else None
+                    ph = nv_pr.find(f"{PML_NS}ph") if nv_pr is not None else None
+                    role = _normalize_ph_role(ph.attrib.get("type", "body") if ph is not None else "")
+                    lines: list[str] = []
+                    tx = sp.find(f"{PML_NS}txBody")
+                    if tx is not None:
+                        for p in tx.findall(f"{A_NS}p"):
+                            txt = normalize_ws("".join(t.text or "" for t in p.iter(f"{A_NS}t")))
+                            if txt:
+                                lines.append(txt)
+                    shapes.append(SlideShape(name=name, placeholder=role, text_lines=lines))
+
+            notes: list[str] = []
+            rels_part = f"{slide_part.rsplit('/', 1)[0]}/_rels/{slide_part.rsplit('/', 1)[1]}.rels"
+            s_rels = _read_rels(zf, rels_part)
+            for rel_type, n_target in s_rels.values():
+                if rel_type.endswith("/notesSlide"):
+                    notes_part = _resolve_rel_target(slide_part, n_target)
+                    n_root = ET.fromstring(zf.read(notes_part))
+                    for sp in n_root.iter(f"{PML_NS}sp"):
+                        tx = sp.find(f"{PML_NS}txBody")
+                        if tx is None:
+                            continue
+                        for p in tx.findall(f"{A_NS}p"):
+                            txt = normalize_ws("".join(t.text or "" for t in p.iter(f"{A_NS}t")))
+                            if txt:
+                                notes.append(txt)
+
+            slides.append(SlideData(width_emu=width_emu, height_emu=height_emu, shapes=shapes, notes=notes))
+        return slides
+
+
+def _parse_odf_presentation(content_root: ET.Element, styles_root: ET.Element | None = None) -> list[SlideData]:
+    style_src = styles_root if styles_root is not None else content_root
+    _, _, _, _, page_layouts, master_pages = _collect_odf_styles(style_src)
+    body = content_root.find(f"{OFFICE_NS}body")
+    if body is None:
+        raise ValueError("ODF presentation missing office:body")
+    pres = body.find(f"{OFFICE_NS}presentation")
+    if pres is None:
+        raise ValueError("ODF presentation missing office:presentation")
+
+    slides: list[SlideData] = []
+    for page in pres.findall(f"{DRAW_NS}page"):
+        mp_name = page.attrib.get(f"{DRAW_NS}master-page-name", "")
+        pl_name = master_pages.get(mp_name, {}).get("page-layout-name", "")
+        pl = page_layouts.get(pl_name, {})
+        width_emu = _odf_len_to_emu(pl["page-width"]) if "page-width" in pl else 0
+        height_emu = _odf_len_to_emu(pl["page-height"]) if "page-height" in pl else 0
+
+        indexed_shapes: list[tuple[int, int, SlideShape]] = []
+        for idx, fr in enumerate(page.findall(f"{DRAW_NS}frame")):
+            z_raw = fr.attrib.get(f"{DRAW_NS}z-index")
+            z_val = int(z_raw) if z_raw is not None else idx
+            name = fr.attrib.get(f"{DRAW_NS}name", "")
+            role = _normalize_ph_role(fr.attrib.get(f"{PRES_NS}class", ""))
+            lines: list[str] = []
+            tb = fr.find(f"{DRAW_NS}text-box")
+            if tb is not None:
+                for p in tb.findall(f"{TEXT_NS}p"):
+                    txt = normalize_ws("".join(p.itertext()))
+                    if txt:
+                        lines.append(txt)
+            indexed_shapes.append((z_val, idx, SlideShape(name=name, placeholder=role, text_lines=lines)))
+        indexed_shapes.sort(key=lambda item: (item[0], item[1]))
+        shapes = [item[2] for item in indexed_shapes]
+
+        notes: list[str] = []
+        notes_el = page.find(f"{PRES_NS}notes")
+        if notes_el is not None:
+            for fr in notes_el.findall(f"{DRAW_NS}frame"):
+                tb = fr.find(f"{DRAW_NS}text-box")
+                if tb is not None:
+                    for p in tb.findall(f"{TEXT_NS}p"):
+                        txt = normalize_ws("".join(p.itertext()))
+                        if txt:
+                            notes.append(txt)
+        slides.append(SlideData(width_emu=width_emu, height_emu=height_emu, shapes=shapes, notes=notes))
+    return slides
+
+
+def extract_odp_slides(path: str) -> list[SlideData]:
+    with zipfile.ZipFile(path) as zf:
+        c_root = ET.fromstring(zf.read("content.xml"))
+        s_root = ET.fromstring(zf.read("styles.xml")) if "styles.xml" in zf.namelist() else None
+    return _parse_odf_presentation(c_root, s_root)
+
+
+def parse_fodp(path: str) -> list[SlideData]:
+    root = ET.parse(path).getroot()
+    return _parse_odf_presentation(root, root)
 
 
 def main(argv: list[str]) -> int:

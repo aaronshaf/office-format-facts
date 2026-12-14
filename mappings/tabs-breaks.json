@@ -1,0 +1,35 @@
+{
+  "mapping": "tabs-breaks",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:tabs/w:tab (w:val, w:pos, w:leader)",
+      "odf": "style:tab-stops/style:tab-stop (style:type, style:position, style:leader-*)",
+      "rule": "convert twip w:pos to length units and map clear/decimal/dot-leader stops to style:tab-stop entries",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "OOXML w:val='bar' vertical divider tabs and w:val='clear' diffs require flattening inherited stops in ODF"
+    },
+    {
+      "ooxml": "w:defaultTabStop (@w:val twips, default 720)",
+      "odf": "style:tab-stop-distance",
+      "rule": "map default tab grid interval in twips to ODF default tab-stop distance length",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:r/w:tab, w:r/w:br (textWrapping), w:r/w:cr",
+      "odf": "text:tab, text:line-break",
+      "rule": "translate inline tabs directly to text:tab and line-wrapping breaks/w:cr to text:line-break",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "w:t/@xml:space='preserve' spaces",
+      "odf": "text:s/@text:c",
+      "rule": "encode consecutive space characters as single space + text:s run with count c - 1",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    }
+  ]
+}

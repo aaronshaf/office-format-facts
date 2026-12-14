@@ -1,8 +1,8 @@
 # office-format-facts
 
-Public facts, tests, and formal models for building **office document viewers** (read/layout, not authoring). Coverage targets **OOXML** as standardized in **ECMA-376** with **Microsoft Office behavior** from the Open Specifications implementation notes, and **ODF** as **OASIS OpenDocument 1.3/1.4** with **LibreOffice** producer behavior where it matters for rendering.
+A public-domain, clean-room, formally verified body of OOXML and ODF facts, Lean/Alloy models, conformance vectors, and differential test fixtures.
 
-This repository does **not** reproduce or replace the standards. It records viewer-oriented facts in our own words, checked against formal models and a similarity gate.
+Coverage targets **OOXML** (**ECMA-376** + Microsoft Open Specifications implementation notes) and **ODF** (**OASIS OpenDocument 1.3/1.4** + LibreOffice producer behavior) across Wordprocessing (`docx`/`odt`), Spreadsheets (`xlsx`/`ods`), and Presentations (`pptx`/`odp`). This repository does **not** reproduce or replace the standards; it records viewer-oriented facts checked against formal models and a similarity gate.
 
 ## Clean room
 
@@ -15,12 +15,13 @@ Only non-copyrightable material is committed: element names, attribute names, en
 | `facts/` | Structured JSON facts + `facts.schema.json` |
 | `pages/` | Original Markdown for implementers (from facts only) |
 | `mappings/` | OOXML ↔ ODF correspondence and what each direction loses |
-| `corpus/` | Tiny hand-authored DOCX/ODT fixtures |
+| `corpus/` | Paired DOCX/ODT, XLSX/ODS, and PPTX/ODP differential fixtures + Alloy counterexamples |
 | `conformance/` | Language-neutral JSON vectors (generated from Lean) |
-| `formal/lean/` | Units, OPC, style resolution, mapping proofs |
-| `formal/alloy/` | Structural invariants (relationships, bookmarks, …) |
-| `tools/` | Fetch specs, generators, similarity gate, `check-all` |
-| `harness/` | Optional Rust / TypeScript stubs loading conformance JSON |
+| `formal/lean/` | Units, OPC, style resolution, layout, spreadsheets, presentations, and mapping proofs |
+| `formal/alloy/` | Structural invariants across OPC, Writer, Calc, and Impress models |
+| `tools/` | Fetch specs, generators, similarity gate, differential checks, `check-all` |
+| `harness/` | Rust / TypeScript harnesses dynamically loading conformance JSON |
+| `docs/coverage-matrix.md` | Matrix of domains across facts, pages, Lean, Alloy, and corpus fixtures |
 | `docs/viewer-integration.md` | How external Rust & TS viewer repos consume this |
 
 Priorities: **packaging → units → style resolution →** text/run basics.
@@ -95,14 +96,19 @@ Proved in `formal/lean/`:
 - EMU-to-pixel scaling, crop bounds clamping, and anchor/wrap mappings (`Drawings.lean`)
 - Border eighth-point clamping, highlight precedence over shading, RGB hex normalization, and vertical alignment (`DecorationsBorders.lean`)
 - Tracked-revision view modes (`final`, `original`, `allMarkup`) and comment-range balance (`RevisionsComments.lean`)
+- Tab stop clearing/default advancement (`TabsBreaks.lean`)
+- Character script routing and theme-vs-literal font precedence (`FontsScripts.lean`)
+- Equal column widths, BiDi section direction, and SDT wrappers (`ColumnsBidiSdt.lean`)
+- Bijective A1 cell coordinates and 1900/1904 spreadsheet epoch conversions (`Spreadsheets.lean`)
+- DrawingML hundredth-point conversions and slide/layout/master inheritance (`Presentations.lean`)
 - ODF/OOXML neutral mapping round-trips and formatting preservation (`Mapping.lean`)
-- Generated on/off lexical counts and unit constants (`twips`, `EMU`, `eighths`) match `facts/` JSON (`FactsGenerated.lean`)
+- Generated on/off lexical counts, default tab stops, and spreadsheet/presentation constants match `facts/` JSON (`FactsGenerated.lean`)
 
 `SanityMustFail.lean` states an intentionally false toggle theorem; `check-all` requires it **not** to compile.
 
 ## Conformance vectors
 
-`conformance/*.json` (twelve suites: units, OPC, style-resolution, tables, fields, numbering, page-layout, paragraph-layout, links-notes, drawings, decorations-borders, revisions-comments) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
+`conformance/*.json` (17 suites across Wordprocessing, Spreadsheets, and Presentations — see [docs/viewer-integration.md](docs/viewer-integration.md) and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 

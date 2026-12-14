@@ -17,11 +17,12 @@ check-all:
 
 generate:
 	python3 tools/facts_to_lean.py
-	python3 tools/facts_to_pages.py
 	cd formal/lean && lake exe exportConformance
 	python3 tools/alloy_to_corpus.py
 	python3 tools/build_corpus_table.py
 	python3 tools/build_corpus_extended.py
+	python3 tools/build_corpus_office.py
+	python3 tools/facts_to_pages.py
 
 fetch-specs:
 	python3 tools/fetch_specs.py

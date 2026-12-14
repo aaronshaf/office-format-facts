@@ -1,0 +1,86 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-spreadsheet-cells",
+  "facts": [
+    {
+      "id": "odf.calc.container",
+      "kind": "content-model",
+      "subject": "office:spreadsheet",
+      "value": {
+        "mimetype": "application/vnd.oasis.opendocument.spreadsheet",
+        "sheets": "direct table:table children named by table:name inside office:body/office:spreadsheet"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.7, §9.1.2 table:table" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.cellTypes",
+      "kind": "attributes",
+      "subject": "table:table-cell/@office:value-type",
+      "value": {
+        "types": ["float", "percentage", "currency", "date", "time", "boolean", "string"],
+        "typed_attrs": ["office:value", "office:boolean-value", "office:date-value", "office:time-value", "office:currency"]
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.387 office:value-type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.displayText",
+      "kind": "behavior",
+      "subject": "table:table-cell/text:p",
+      "value": "cached formatted cell display strings live inline inside child text:p elements for direct viewer rendering",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.4 table:table-cell" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.repeats",
+      "kind": "attributes",
+      "subject": ["table:number-columns-repeated", "table:number-rows-repeated"],
+      "value": "run-length encodes identical consecutive cells or rows; viewers should clip trailing empty repeats (such as 1024 or 16384 empty grid slots) to used sheet bounds",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.676, §19.680" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.formula",
+      "kind": "attributes",
+      "subject": "table:formula",
+      "value": "stores cell formulas prefixed by namespace such as 'of:=...'; read-only viewers display cached office:value and text:p",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.644 table:formula; Part 4 OpenFormula" },
+        { "spec": "corpus", "ref": "s01-cells-strings-formulas" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.merges",
+      "kind": "content-model",
+      "subject": ["table:number-columns-spanned", "table:number-rows-spanned", "table:covered-table-cell"],
+      "value": "top-left cell carries row/column span counts while spanned positions use explicit table:covered-table-cell elements",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.5, §19.677, §19.681" },
+        { "spec": "corpus", "ref": "s02-dates-booleans-merges" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.dateEpoch",
+      "kind": "default",
+      "subject": "table:null-date",
+      "value": "serial date calculations use ISO date inside table:null-date/@table:date-value, defaulting to 1899-12-30 when omitted",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.4.2 table:null-date" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "prune large trailing empty table:number-columns-repeated/rows-repeated runs to populated sheet bounds",
+        "prefer cached text:p strings or formatted typed values instead of executing table:formula",
+        "advance grid column indices across table:covered-table-cell elements after merged spans"
+      ],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1, §19.387" }],
+      "confidence": "inferred"
+    }
+  ]
+}

@@ -71,6 +71,14 @@ test("referenceOracle handles key edge cases across suites", () => {
     }),
     { text: "Keep old " }
   );
+  assert.deepEqual(
+    referenceOracle.evaluate("tabs-breaks", { inherited: [720], cleared: [720], custom: [1800], defaultStep: 720, currentX: 500 }),
+    { nextX: 1800 }
+  );
+  assert.deepEqual(referenceOracle.evaluate("fonts-scripts", { codePoint: 20013 }), { slot: "eastAsia" });
+  assert.deepEqual(referenceOracle.evaluate("columns-bidi-sdt", { wmlOutlineLvl: 9 }), { odfLevel: null });
+  assert.deepEqual(referenceOracle.evaluate("spreadsheet-cells", { colName: "XFD" }), { colIndex: 16384 });
+  assert.deepEqual(referenceOracle.evaluate("presentation-slides", { hundredthPt: 2400 }), { points: 24 });
 });
 
 test("runAllSuites passes all conformance suites", () => {

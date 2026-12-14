@@ -1,0 +1,36 @@
+{
+  "mapping": "fonts-scripts",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:rFonts/@w:ascii, w:hAnsi -> resolved theme/literal",
+      "odf": "style:font-name / fo:font-family",
+      "rule": "resolve theme font slot against /word/theme/theme1.xml when present, else use literal Latin name as ODF Latin font",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "OOXML splits ASCII vs high-ANSI slots and binds theme schemes, which ODF flattens to one Latin face"
+    },
+    {
+      "ooxml": "w:rFonts/@w:eastAsia, w:eastAsiaTheme",
+      "odf": "style:font-name-asian / style:font-family-asian",
+      "rule": "resolve East Asian script slot into ODF asian font properties",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "w:rFonts/@w:cs, w:csTheme",
+      "odf": "style:font-name-complex / style:font-family-complex",
+      "rule": "resolve complex/bidi script slot into ODF complex font properties",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "/word/fontTable.xml w:font (w:family, w:pitch)",
+      "odf": "office:font-face-decls/style:font-face (style:font-family-generic, style:font-pitch)",
+      "rule": "map w:family keywords including auto->system alongside fixed/variable pitch attributes",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "OOXML PANOSE signature and w:altName aliases do not map directly onto ODF style:font-face attributes"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Additional corpus fixtures: paired DOCX + ODT t07..t21 (deterministic ZIP)."""
+"""Additional corpus fixtures: paired DOCX + ODT t07..t24 (deterministic ZIP)."""
 from __future__ import annotations
 
 import base64
@@ -772,7 +772,180 @@ def main() -> None:
     write_docx_extra("t21-revisions-comments.docx", t21_ct, t21_docx, doc_rels=t21_rels, extra_parts={"word/comments.xml": t21_comments})
     write_odt("t21-revisions-comments.odt", t21_odt)
 
-    print("wrote t07..t21 paired DOCX + ODT fixtures")
+    # t22: custom tabs, repeated spaces, line break, and page break
+    t22_docx = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="right" w:pos="2880"/>
+          <w:tab w:val="center" w:pos="5760"/>
+        </w:tabs>
+      </w:pPr>
+      <w:r>
+        <w:t xml:space="preserve">Col1</w:t>
+        <w:tab/>
+        <w:t xml:space="preserve">A   B</w:t>
+        <w:br/>
+        <w:t>Line2</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:r><w:br w:type="page"/><w:t>Page2</w:t></w:r>
+    </w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>"""
+    t22_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="P1" style:family="paragraph">
+      <style:paragraph-properties>
+        <style:tab-stops>
+          <style:tab-stop style:position="2in" style:type="right"/>
+          <style:tab-stop style:position="4in" style:type="center"/>
+        </style:tab-stops>
+      </style:paragraph-properties>
+    </style:style>
+    <style:style style:name="P2" style:family="paragraph">
+      <style:paragraph-properties fo:break-before="page"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <text:p text:style-name="P1">Col1<text:tab/>A <text:s text:c="2"/>B<text:line-break/>Line2</text:p>
+    <text:p text:style-name="P2">Page2</text:p>
+  </office:text></office:body>
+</office:document-content>"""
+    write_basic("t22-tabs-breaks-spaces.docx", t22_docx)
+    write_odt("t22-tabs-breaks-spaces.odt", t22_odt)
+
+    # t23: Latin, East Asian, and Complex Script font slots
+    t23_ct = """<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/>
+</Types>"""
+    t23_rels = """<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/>
+</Relationships>"""
+    t23_fonts = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:font w:name="Liberation Serif"><w:charset w:val="00"/><w:family w:val="roman"/></w:font>
+  <w:font w:name="Noto Sans CJK SC"><w:charset w:val="86"/><w:family w:val="swiss"/></w:font>
+  <w:font w:name="Noto Sans Arabic"><w:charset w:val="B2"/><w:family w:val="swiss"/></w:font>
+</w:fonts>"""
+    t23_docx = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:r>
+        <w:rPr><w:rFonts w:ascii="Liberation Serif" w:hAnsi="Liberation Serif"/></w:rPr>
+        <w:t xml:space="preserve">Latin </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr><w:rFonts w:eastAsia="Noto Sans CJK SC"/></w:rPr>
+        <w:t xml:space="preserve">中文 </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr><w:rFonts w:cs="Noto Sans Arabic"/><w:cs/></w:rPr>
+        <w:t>مرحبا</w:t>
+      </w:r>
+    </w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>"""
+    t23_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+  office:version="1.3">
+  <office:font-face-decls>
+    <style:font-face style:name="Liberation Serif" svg:font-family="&apos;Liberation Serif&apos;"/>
+    <style:font-face style:name="Noto Sans CJK SC" svg:font-family="&apos;Noto Sans CJK SC&apos;"/>
+    <style:font-face style:name="Noto Sans Arabic" svg:font-family="&apos;Noto Sans Arabic&apos;"/>
+  </office:font-face-decls>
+  <office:automatic-styles>
+    <style:style style:name="TF1" style:family="text"><style:text-properties style:font-name="Liberation Serif"/></style:style>
+    <style:style style:name="TF2" style:family="text"><style:text-properties style:font-name-asian="Noto Sans CJK SC"/></style:style>
+    <style:style style:name="TF3" style:family="text"><style:text-properties style:font-name-complex="Noto Sans Arabic"/></style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <text:p><text:span text:style-name="TF1">Latin </text:span><text:span text:style-name="TF2">中文 </text:span><text:span text:style-name="TF3">مرحبا</text:span></text:p>
+  </office:text></office:body>
+</office:document-content>"""
+    write_docx_extra("t23-fonts-scripts.docx", t23_ct, t23_docx, doc_rels=t23_rels, extra_parts={"word/fontTable.xml": t23_fonts})
+    write_odt("t23-fonts-scripts.odt", t23_odt)
+
+    # t24: multi-column section, BiDi RTL paragraph, outline heading, and SDT/section wrapper
+    t24_docx = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:pPr><w:outlineLvl w:val="0"/></w:pPr>
+      <w:r><w:t>Section Heading</w:t></w:r>
+    </w:p>
+    <w:p>
+      <w:pPr><w:bidi/></w:pPr>
+      <w:r><w:rPr><w:rtl/></w:rPr><w:t>RTL text</w:t></w:r>
+    </w:p>
+    <w:sdt>
+      <w:sdtPr><w:alias w:val="Summary"/></w:sdtPr>
+      <w:sdtContent>
+        <w:p><w:r><w:t>Inside SDT</w:t></w:r></w:p>
+      </w:sdtContent>
+    </w:sdt>
+    <w:sectPr>
+      <w:cols w:num="2" w:space="720"/>
+    </w:sectPr>
+  </w:body>
+</w:document>"""
+    t24_styles_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:page-layout style:name="pm1">
+      <style:page-layout-properties fo:page-width="8.5in" fo:page-height="11in" fo:margin-top="1in" fo:margin-bottom="1in" fo:margin-left="1in" fo:margin-right="1in">
+        <style:columns fo:column-count="2" fo:column-gap="0.5in"/>
+      </style:page-layout-properties>
+    </style:page-layout>
+  </office:automatic-styles>
+  <office:master-styles>
+    <style:master-page style:name="Standard" style:page-layout-name="pm1"/>
+  </office:master-styles>
+</office:document-styles>"""
+    t24_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="PRTL" style:family="paragraph">
+      <style:paragraph-properties style:writing-mode="rl-tb"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <text:h text:outline-level="1">Section Heading</text:h>
+    <text:p text:style-name="PRTL">RTL text</text:p>
+    <text:section text:name="Summary">
+      <text:p>Inside SDT</text:p>
+    </text:section>
+  </office:text></office:body>
+</office:document-content>"""
+    write_basic("t24-columns-bidi-sdt.docx", t24_docx)
+    write_odt("t24-columns-bidi-sdt.odt", t24_odt, styles_xml=t24_styles_odt)
+
+    print("wrote t07..t24 paired DOCX + ODT fixtures")
 
 
 if __name__ == "__main__":

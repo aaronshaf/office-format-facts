@@ -31,14 +31,14 @@ if [[ -n "$(git ls-files --others --exclude-standard -- conformance)" ]]; then
   git ls-files --others --exclude-standard -- conformance >&2 || true
   exit 1
 fi
-if ! git diff --quiet -- corpus/docx/ corpus/odt/ 2>/dev/null; then
+if ! git diff --quiet -- corpus/ 2>/dev/null; then
   echo "FAIL: corpus packages differ from committed copies" >&2
-  git diff --stat -- corpus/docx/ corpus/odt/ || true
+  git diff --stat -- corpus/ || true
   exit 1
 fi
-if [[ -n "$(git ls-files --others --exclude-standard -- corpus/docx corpus/odt)" ]]; then
+if [[ -n "$(git ls-files --others --exclude-standard -- corpus)" ]]; then
   echo "FAIL: untracked corpus files; run make generate && git add" >&2
-  git ls-files --others --exclude-standard -- corpus/docx corpus/odt >&2 || true
+  git ls-files --others --exclude-standard -- corpus >&2 || true
   exit 1
 fi
 

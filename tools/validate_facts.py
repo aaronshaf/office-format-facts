@@ -69,12 +69,19 @@ def load_all_facts() -> tuple[dict[str, str], dict[str, dict]]:
         if not p.endswith("facts.schema.json")
     )
     id_owners: dict[str, str] = {}
+    fact_set_owners: dict[str, str] = {}
     loaded: dict[str, dict] = {}
     errors: list[str] = []
     for path in fact_files:
         rel = os.path.relpath(path, ROOT)
         data = json.load(open(path, encoding="utf-8"))
         loaded[rel] = data
+        fset = data.get("fact_set")
+        if fset:
+            if fset in fact_set_owners:
+                errors.append(f"duplicate fact_set {fset!r} in {rel} (already in {fact_set_owners[fset]})")
+            else:
+                fact_set_owners[fset] = rel
         for fact in data.get("facts", []):
             fid = fact.get("id")
             if not fid:
@@ -174,9 +181,17 @@ def check_corpus_links(loaded_facts: dict[str, dict], tested_paths: set[str]) ->
     Fixtures named alloy-* are generated from formal/alloy models and need no page.
     Returns the number of fixtures checked.
     """
+    patterns = (
+        "corpus/docx/*.docx",
+        "corpus/odt/*.odt",
+        "corpus/xlsx/*.xlsx",
+        "corpus/ods/*.ods",
+        "corpus/pptx/*.pptx",
+        "corpus/odp/*.odp",
+    )
     fixtures = sorted(
         os.path.relpath(p, ROOT)
-        for pattern in ("corpus/docx/*.docx", "corpus/odt/*.odt")
+        for pattern in patterns
         for p in glob.glob(os.path.join(ROOT, pattern))
     )
     stems = {os.path.splitext(os.path.basename(f))[0] for f in fixtures}
@@ -191,7 +206,7 @@ def check_corpus_links(loaded_facts: dict[str, dict], tested_paths: set[str]) ->
             for prov in fact.get("provenance", []):
                 if prov.get("spec") != "corpus":
                     continue
-                for tok in re.findall(r"\bt\d\d-[A-Za-z0-9-]+", prov.get("ref", "")):
+                for tok in re.findall(r"\b[tsp]\d\d-[A-Za-z0-9-]+", prov.get("ref", "")):
                     if tok not in stems:
                         raise ValueError(
                             f"{rel}: fact {fact.get('id')!r} cites unknown corpus fixture {tok!r}"

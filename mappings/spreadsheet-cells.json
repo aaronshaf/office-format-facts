@@ -1,0 +1,35 @@
+{
+  "mapping": "spreadsheet-cells",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "workbook sheets/sheet + worksheet c/@r (A1 coordinates)",
+      "odf": "office:spreadsheet/table:table + sequential table:table-row / table:table-cell",
+      "rule": "convert sparse OOXML bijective base-26 A1 coordinates into dense ODF row/column streams using repeat counts for gaps",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "c/@t ('s' + /xl/sharedStrings.xml, 'inlineStr', 'n', 'b', 'e')",
+      "odf": "table:table-cell/@office:value-type + office:value/string-value + text:p",
+      "rule": "dereference OOXML shared strings into inline ODF string cells and match numeric/boolean types directly",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "mergeCells/mergeCell/@ref='A1:B2'",
+      "odf": "table:number-columns-spanned + table:number-rows-spanned + table:covered-table-cell",
+      "rule": "convert A1 range extents into top-left row/col span attributes and emit explicit covered cells",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "workbookPr/@date1904 (serial 60 quirk)",
+      "odf": "table:null-date/@table:date-value (default 1899-12-30)",
+      "rule": "map OOXML date1904=true to null-date 1904-01-01 or shift serials by 1462 days for unified epoch",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "OOXML fake leap day serial 60 (1900-02-29) does not exist in standard calendar dates"
+    }
+  ]
+}
