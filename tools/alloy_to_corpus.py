@@ -91,9 +91,9 @@ class Instance:
             self.atoms[label] = [a.get("label", "") for a in sig.findall("atom")]
         self.fields: dict[str, list[list[str]]] = {}
         for fld in inst.findall("field"):
-            self.fields[fld.get("label", "")] = [
+            self.fields.setdefault(fld.get("label", ""), []).extend(
                 [a.get("label", "") for a in tup.findall("atom")] for tup in fld.findall("tuple")
-            ]
+            )
 
     def lookup(self, field: str, atom: str) -> str:
         """Single value of a `one` field for `atom` (atom labels lose their $n suffix)."""
@@ -338,11 +338,72 @@ def build_dangling_footnote_from_instance(inst: Instance) -> str:
     return out
 
 
+CONTENT_TYPES_COMMENTS = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/>
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+</Types>"""
+
+
+def build_dangling_comment_from_instance(inst: Instance) -> str:
+    """Comment reference targeting an id absent from /word/comments.xml."""
+    def_atoms = sorted(t[1] for t in inst.fields.get("defs", []) if len(t) >= 2)
+    def_ids = sorted(int(inst.lookup("commentId", atom)) for atom in def_atoms)
+    def_set = set(def_ids)
+
+    ref_ids = [int(inst.lookup("targetId", atom)) for atom in sorted(inst.atoms.get("CommentRef", []))]
+    if not any(rid not in def_set for rid in ref_ids):
+        raise ValueError(f"instance has no dangling comment id: refs={ref_ids}, defs={def_ids}")
+
+    cm_lines = [
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+        '<w:comments xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">',
+    ]
+    for cid in def_ids:
+        cm_lines.append(
+            f'  <w:comment w:id="{cid}" w:author="Reviewer"><w:p><w:r><w:t>Comment {cid}</w:t></w:r></w:p></w:comment>'
+        )
+    cm_lines.append("</w:comments>")
+
+    doc_rels = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n'
+        '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>\n'
+        '  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/>\n'
+        '</Relationships>'
+    )
+    refs_xml = "".join(
+        f'<w:commentRangeStart w:id="{rid}"/><w:commentRangeEnd w:id="{rid}"/>'
+        f'<w:r><w:commentReference w:id="{rid}"/></w:r>'
+        for rid in ref_ids
+    )
+    body = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">\n'
+        f'  <w:body><w:p><w:r><w:t>dangling comment reference</w:t></w:r>{refs_xml}</w:p><w:sectPr/></w:body>\n'
+        '</w:document>'
+    )
+    out = os.path.join(OUT_DIR, "alloy-dangling-comment.docx")
+    _write_docx(
+        out,
+        body,
+        doc_rels=doc_rels,
+        extra_parts={"word/comments.xml": "\n".join(cm_lines)},
+        content_types=CONTENT_TYPES_COMMENTS,
+    )
+    return out
+
+
 BUILDERS = [
     ("packaging.als", "corpus_duplicateRelIds", build_dup_relids_from_instance),
     ("bookmarks.als", "corpus_lonelyStart", build_lonely_bookmark_from_instance),
     ("sections.als", "corpus_missingHeaderTarget", build_missing_header_target_from_instance),
     ("notes.als", "corpus_danglingFootnoteRef", build_dangling_footnote_from_instance),
+    ("comments.als", "corpus_danglingCommentRef", build_dangling_comment_from_instance),
 ]
 
 
