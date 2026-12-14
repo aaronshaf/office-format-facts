@@ -1,0 +1,42 @@
+{
+  "mapping": "spreadsheet-pivottables",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "pivotTableDefinition/location/@ref",
+      "odf": "table:data-pilot-table/@table:target-range-address",
+      "rule": "map output target worksheet range coordinates while keeping cached worksheet cells for static display",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "pivotCacheDefinition/cacheSource/worksheetSource[@sheet, @ref]",
+      "odf": "table:source-cell-range/@table:cell-range-address",
+      "rule": "pair OOXML indirect cache source definitions with direct ODF source range references",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "OOXML supports shared workbook caches decoupled from sheets and cached pivotCacheRecords snapshots"
+    },
+    {
+      "ooxml": "pivotField/@axis + rowFields/colFields x=\"-2\"",
+      "odf": "table:data-pilot-field/@table:orientation + @table:is-data-layout-field",
+      "rule": "translate row/column/page/data field orientations and the synthetic Values field sentinel",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "dataField/@subtotal (ST_DataConsolidateFunction)",
+      "odf": "table:data-pilot-field/@table:function",
+      "rule": "normalize camelCase OOXML aggregation names (countNums, stdDev, stdDevp) to lowercase ODF equivalents",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "pivotTableDefinition[@rowGrandTotals, @colGrandTotals]",
+      "odf": "table:data-pilot-grand-total/@table:display",
+      "rule": "combine two independent grand total booleans into ODF's four-way enum (both, row, column, none)",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    }
+  ]
+}

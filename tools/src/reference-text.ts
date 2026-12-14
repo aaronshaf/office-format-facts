@@ -1570,3 +1570,145 @@ export function parseFodp(path: string): SlideData[] {
   const root = parseXml(readFileSync(path, "utf8"));
   return parseOdfPresentation(root, root);
 }
+
+export interface PivotTableSummary {
+  name: string;
+  targetRange: string;
+  sourceRange: string;
+  rowFields: string[];
+  dataFields: Array<{ field: string; fn: string }>;
+  grandTotal: string;
+}
+
+function normalizePivotRange(raw: string, fallbackSheet = ""): string {
+  const clean = raw.replace(/\$/g, "").trim();
+  if (!clean) return "";
+  if (clean.includes(".")) {
+    const parts = clean.split(":");
+    const dot0 = parts[0].lastIndexOf(".");
+    const sh = dot0 >= 0 ? parts[0].slice(0, dot0) : fallbackSheet;
+    const c0 = dot0 >= 0 ? parts[0].slice(dot0 + 1) : parts[0];
+    if (parts.length === 1) return sh ? `${sh}!${c0}` : c0;
+    const dot1 = parts[1].lastIndexOf(".");
+    const c1 = dot1 >= 0 ? parts[1].slice(dot1 + 1) : parts[1];
+    return sh ? `${sh}!${c0}:${c1}` : `${c0}:${c1}`;
+  }
+  if (!clean.includes("!") && fallbackSheet) return `${fallbackSheet}!${clean}`;
+  return clean;
+}
+
+function normalizePivotFn(raw: string): string {
+  const s = raw.trim();
+  if (!s) return "sum";
+  if (s === "countNums") return "countnums";
+  if (s === "stdDev") return "stdev";
+  if (s === "stdDevp") return "stdevp";
+  return s.toLowerCase();
+}
+
+export function extractXlsxPivotTables(path: string): PivotTableSummary[] {
+  const entries = readZip(path);
+  const wbRoot = parseXml(entries.get("xl/workbook.xml")!.toString("utf8"));
+  const wbRels = readRels(entries, "xl/_rels/workbook.xml.rels");
+  const sheetsEl = wbRoot.find(`${SML_NS}sheets`);
+  if (!sheetsEl) return [];
+  const out: PivotTableSummary[] = [];
+
+  for (const sh of sheetsEl.findall(`${SML_NS}sheet`)) {
+    const shName = sh.get("name");
+    const rid = sh.get(`${R_NS}id`);
+    const rel = wbRels.get(rid);
+    if (!rel) continue;
+    const wsPart = resolveRelTarget("xl/workbook.xml", rel[1]);
+    const wsSlash = wsPart.lastIndexOf("/");
+    const wsRelsPath =
+      wsSlash >= 0 ? `${wsPart.slice(0, wsSlash)}/_rels/${wsPart.slice(wsSlash + 1)}.rels` : `_rels/${wsPart}.rels`;
+    const wsRels = readRels(entries, wsRelsPath);
+    for (const [, [relType, relTarget]] of wsRels) {
+      if (!relType.endsWith("/pivotTable")) continue;
+      const ptPart = resolveRelTarget(wsPart, relTarget);
+      const ptBuf = entries.get(ptPart);
+      if (!ptBuf) continue;
+      const ptRoot = parseXml(ptBuf.toString("utf8"));
+      const ptSlash = ptPart.lastIndexOf("/");
+      const ptRelsPath =
+        ptSlash >= 0 ? `${ptPart.slice(0, ptSlash)}/_rels/${ptPart.slice(ptSlash + 1)}.rels` : `_rels/${ptPart}.rels`;
+      const ptRels = readRels(entries, ptRelsPath);
+
+      let sourceRange = "";
+      let cacheFields: string[] = [];
+      for (const [, [cType, cTarget]] of ptRels) {
+        if (!cType.endsWith("/pivotCacheDefinition")) continue;
+        const cPart = resolveRelTarget(ptPart, cTarget);
+        const cBuf = entries.get(cPart);
+        if (!cBuf) continue;
+        const cRoot = parseXml(cBuf.toString("utf8"));
+        const wsSrc = cRoot.find(`${SML_NS}cacheSource`)?.find(`${SML_NS}worksheetSource`);
+        if (wsSrc) {
+          sourceRange = normalizePivotRange(wsSrc.get("ref"), wsSrc.get("sheet"));
+        }
+        cacheFields =
+          cRoot
+            .find(`${SML_NS}cacheFields`)
+            ?.findall(`${SML_NS}cacheField`)
+            .map((cf) => cf.get("name")) ?? [];
+      }
+
+      const locEl = ptRoot.find(`${SML_NS}location`);
+      const targetRange = normalizePivotRange(locEl?.get("ref") ?? "", shName);
+      const rowFields: string[] = [];
+      const rfWrap = ptRoot.find(`${SML_NS}rowFields`);
+      if (rfWrap) {
+        for (const f of rfWrap.findall(`${SML_NS}field`)) {
+          const x = parseInt(f.get("x", "0"), 10);
+          rowFields.push(x === -2 ? "Values" : cacheFields[x] ?? "");
+        }
+      }
+      const dataFields: Array<{ field: string; fn: string }> = [];
+      const dfWrap = ptRoot.find(`${SML_NS}dataFields`);
+      if (dfWrap) {
+        for (const df of dfWrap.findall(`${SML_NS}dataField`)) {
+          const fld = parseInt(df.get("fld", "0"), 10);
+          const fn = normalizePivotFn(df.get("subtotal"));
+          dataFields.push({ field: cacheFields[fld] ?? "", fn });
+        }
+      }
+      const rGtRaw = ptRoot.attrib.rowGrandTotals;
+      const cGtRaw = ptRoot.attrib.colGrandTotals;
+      const rGt = rGtRaw === undefined ? true : rGtRaw !== "0" && rGtRaw !== "false";
+      const cGt = cGtRaw === undefined ? true : cGtRaw !== "0" && cGtRaw !== "false";
+      const grandTotal = rGt && cGt ? "both" : rGt ? "row" : cGt ? "column" : "none";
+      out.push({ name: ptRoot.get("name"), targetRange, sourceRange, rowFields, dataFields, grandTotal });
+    }
+  }
+  return out.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
+export function extractOdsDataPilots(path: string): PivotTableSummary[] {
+  const entries = readZip(path);
+  const root = parseXml(entries.get("content.xml")!.toString("utf8"));
+  const sp = root.find(`${OFFICE_NS}body`)?.find(`${OFFICE_NS}spreadsheet`);
+  if (!sp) return [];
+  const wrap = sp.find(`${TABLE_NS}data-pilot-tables`);
+  if (!wrap) return [];
+  const out: PivotTableSummary[] = [];
+  for (const dpt of wrap.findall(`${TABLE_NS}data-pilot-table`)) {
+    const name = dpt.get(`${TABLE_NS}name`);
+    const targetRange = normalizePivotRange(dpt.get(`${TABLE_NS}target-range-address`));
+    const srcEl = dpt.find(`${TABLE_NS}source-cell-range`);
+    const sourceRange = srcEl ? normalizePivotRange(srcEl.get(`${TABLE_NS}cell-range-address`)) : "";
+    const rowFields: string[] = [];
+    const dataFields: Array<{ field: string; fn: string }> = [];
+    for (const f of dpt.findall(`${TABLE_NS}data-pilot-field`)) {
+      const ori = f.get(`${TABLE_NS}orientation`);
+      const isLayout = f.get(`${TABLE_NS}is-data-layout-field`) === "true";
+      const srcField = isLayout ? "Values" : f.get(`${TABLE_NS}source-field-name`);
+      if (ori === "row") rowFields.push(srcField);
+      else if (ori === "data") dataFields.push({ field: srcField, fn: normalizePivotFn(f.get(`${TABLE_NS}function`)) });
+    }
+    const gtEl = dpt.find(`${TABLE_NS}data-pilot-grand-total`);
+    const grandTotal = gtEl?.get(`${TABLE_NS}display`) || "both";
+    out.push({ name, targetRange, sourceRange, rowFields, dataFields, grandTotal });
+  }
+  return out.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}

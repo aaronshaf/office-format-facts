@@ -49,6 +49,7 @@ pub const SUITE_FILES: &[&str] = &[
     "presentation-transitions.json",
     "spreadsheet-validation.json",
     "presentation-text-layout.json",
+    "spreadsheet-pivottables.json",
 ];
 
 pub trait ViewerOracle {
@@ -1349,6 +1350,76 @@ fn eval_presentation_text_layout(input: &Value) -> Value {
     panic!("presentation-text-layout input {:?}", input);
 }
 
+fn eval_spreadsheet_pivottables(input: &Value) -> Value {
+    let obj = input.as_object().expect("spreadsheet-pivottables expects object");
+    if obj.contains_key("subtotalAttr") {
+        let subtotal = obj.get("subtotalAttr").and_then(|v| v.as_str()).unwrap_or("sum");
+        return json!({ "subtotal": subtotal });
+    }
+    if let Some(sub) = obj.get("ooxmlSubtotal").and_then(|v| v.as_str()) {
+        let mapped = match sub {
+            "average" => Some("average"),
+            "count" => Some("count"),
+            "countNums" => Some("countnums"),
+            "max" => Some("max"),
+            "min" => Some("min"),
+            "product" => Some("product"),
+            "stdDev" => Some("stdev"),
+            "stdDevp" => Some("stdevp"),
+            "sum" => Some("sum"),
+            "var" => Some("var"),
+            "varp" => Some("varp"),
+            _ => None,
+        };
+        return json!({ "odfFunction": mapped });
+    }
+    if let Some(ax) = obj.get("ooxmlAxis").and_then(|v| v.as_str()) {
+        let mapped = match ax {
+            "axisRow" => Some("row"),
+            "axisCol" => Some("column"),
+            "axisPage" => Some("page"),
+            "axisValues" => Some("data"),
+            _ => None,
+        };
+        return json!({ "odfOrientation": mapped });
+    }
+    if let Some(ori) = obj.get("odfOrientation").and_then(|v| v.as_str()) {
+        let mapped = match ori {
+            "row" => Some("axisRow"),
+            "column" => Some("axisCol"),
+            "page" => Some("axisPage"),
+            "data" => Some("axisValues"),
+            _ => None,
+        };
+        return json!({ "ooxmlAxis": mapped });
+    }
+    if obj.contains_key("rowGrandTotals") && obj.contains_key("colGrandTotals") {
+        let row_gt = obj.get("rowGrandTotals").and_then(|v| v.as_bool()).unwrap_or(true);
+        let col_gt = obj.get("colGrandTotals").and_then(|v| v.as_bool()).unwrap_or(true);
+        let display = match (row_gt, col_gt) {
+            (true, true) => "both",
+            (true, false) => "row",
+            (false, true) => "column",
+            (false, false) => "none",
+        };
+        return json!({ "display": display });
+    }
+    if let (Some(fields), Some(idx)) = (
+        obj.get("cacheFields").and_then(|v| v.as_array()),
+        obj.get("fldIdx").and_then(|v| v.as_i64()),
+    ) {
+        let field = if idx == -2 {
+            Some("Values".to_string())
+        } else if idx < 0 {
+            None
+        } else {
+            fields.get(idx as usize).and_then(|v| v.as_str()).map(|s| s.to_string())
+        };
+        return json!({ "field": field });
+    }
+    panic!("spreadsheet-pivottables input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -1382,6 +1453,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "presentation-transitions" => eval_presentation_transitions(input),
         "spreadsheet-validation" => eval_spreadsheet_validation(input),
         "presentation-text-layout" => eval_presentation_text_layout(input),
+        "spreadsheet-pivottables" => eval_spreadsheet_pivottables(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1709,6 +1781,10 @@ mod tests {
             &reference_evaluate("presentation-text-layout", &json!({ "showAttr": false })),
             &json!({ "hidden": true })
         ));
+        assert!(values_equal(
+            &reference_evaluate("spreadsheet-pivottables", &json!({ "cacheFields": ["Region", "Amount"], "fldIdx": -2 })),
+            &json!({ "field": "Values" })
+        ));
     }
 
     fn sha256_hex(input: &[u8]) -> String {
@@ -2002,6 +2078,28 @@ mod tests {
                     &json!({ "buNone": true, "buChar": "*", "buAutoNum": Value::Null, "inherited": "char" })
                 )["kind"],
                 "none"
+            );
+
+            let axes = ["axisRow", "axisCol", "axisPage", "axisValues"];
+            let ax = axes[r as usize % axes.len()];
+            let ori = reference_evaluate("spreadsheet-pivottables", &json!({ "ooxmlAxis": ax }))["odfOrientation"]
+                .as_str()
+                .unwrap()
+                .to_string();
+            assert_eq!(
+                reference_evaluate("spreadsheet-pivottables", &json!({ "odfOrientation": ori }))["ooxmlAxis"],
+                ax
+            );
+            assert_eq!(
+                reference_evaluate("spreadsheet-pivottables", &json!({ "cacheFields": ["A", "B"], "fldIdx": -2 }))["field"],
+                "Values"
+            );
+            assert!(
+                reference_evaluate(
+                    "spreadsheet-pivottables",
+                    &json!({ "cacheFields": ["A", "B"], "fldIdx": 2 + (r % 5) })
+                )["field"]
+                .is_null()
             );
         }
     }

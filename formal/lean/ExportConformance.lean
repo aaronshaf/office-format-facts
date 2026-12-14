@@ -30,6 +30,7 @@ import OfficeFormatFacts.FormulaSemantics
 import OfficeFormatFacts.PresentationTransitions
 import OfficeFormatFacts.SpreadsheetValidation
 import OfficeFormatFacts.PresentationTextLayout
+import OfficeFormatFacts.PivotTables
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -63,6 +64,7 @@ open OfficeFormatFacts.FormulaSemantics
 open OfficeFormatFacts.PresentationTransitions
 open OfficeFormatFacts.SpreadsheetValidation
 open OfficeFormatFacts.PresentationTextLayout
+open OfficeFormatFacts.PivotTables
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -683,6 +685,28 @@ def presentationTextLayoutCases : String :=
   "    {\"id\":\"bullet-buChar-overrides\",\"input\":{\"buNone\":false,\"buChar\":\"*\",\"buAutoNum\":null,\"inherited\":\"none\"},\"expected\":{\"kind\":" ++ jsonStr bkChar ++ "}},\n" ++
   "    {\"id\":\"bullet-buAutoNum-active\",\"input\":{\"buNone\":false,\"buChar\":null,\"buAutoNum\":\"arabicPeriod\",\"inherited\":\"char\"},\"expected\":{\"kind\":" ++ jsonStr bkAuto ++ "}}\n"
 
+def spreadsheetPivotTablesCases : String :=
+  let stDef := resolveSubtotal none
+  let stAvg := resolveSubtotal (some "average")
+  let fnCnt := ooxmlSubtotalToOdf "countNums"
+  let fnStd := ooxmlSubtotalToOdf "stdDevp"
+  let axVal := ooxmlAxisToOdf "axisValues"
+  let orCol := odfOrientationToOxml "column"
+  let gtDef := grandTotalMode none none
+  let gtRow := grandTotalMode (some true) (some false)
+  let pfVal := resolvePivotFieldRef ["Region", "Amount"] (-2)
+  let pfAmt := resolvePivotFieldRef ["Region", "Amount"] 1
+  "    {\"id\":\"subtotal-omitted-default-sum\",\"input\":{\"subtotalAttr\":null},\"expected\":{\"subtotal\":" ++ jsonStr stDef ++ "}},\n" ++
+  "    {\"id\":\"subtotal-explicit-average\",\"input\":{\"subtotalAttr\":\"average\"},\"expected\":{\"subtotal\":" ++ jsonStr stAvg ++ "}},\n" ++
+  "    {\"id\":\"subtotal-countNums-to-odf\",\"input\":{\"ooxmlSubtotal\":\"countNums\"},\"expected\":{\"odfFunction\":" ++ jsonOptStr fnCnt ++ "}},\n" ++
+  "    {\"id\":\"subtotal-stdDevp-to-odf\",\"input\":{\"ooxmlSubtotal\":\"stdDevp\"},\"expected\":{\"odfFunction\":" ++ jsonOptStr fnStd ++ "}},\n" ++
+  "    {\"id\":\"axis-values-to-odf\",\"input\":{\"ooxmlAxis\":\"axisValues\"},\"expected\":{\"odfOrientation\":" ++ jsonOptStr axVal ++ "}},\n" ++
+  "    {\"id\":\"orientation-column-to-ooxml\",\"input\":{\"odfOrientation\":\"column\"},\"expected\":{\"ooxmlAxis\":" ++ jsonOptStr orCol ++ "}},\n" ++
+  "    {\"id\":\"grand-totals-omitted-both\",\"input\":{\"rowGrandTotals\":null,\"colGrandTotals\":null},\"expected\":{\"display\":" ++ jsonStr gtDef ++ "}},\n" ++
+  "    {\"id\":\"grand-totals-row-only\",\"input\":{\"rowGrandTotals\":true,\"colGrandTotals\":false},\"expected\":{\"display\":" ++ jsonStr gtRow ++ "}},\n" ++
+  "    {\"id\":\"field-ref-sentinel-values\",\"input\":{\"cacheFields\":[\"Region\",\"Amount\"],\"fldIdx\":-2},\"expected\":{\"field\":" ++ jsonOptStr pfVal ++ "}},\n" ++
+  "    {\"id\":\"field-ref-index-1\",\"input\":{\"cacheFields\":[\"Region\",\"Amount\"],\"fldIdx\":1},\"expected\":{\"field\":" ++ jsonOptStr pfAmt ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -717,4 +741,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "presentation-transitions.json") (header "presentation-transitions" ++ presentationTransitionsCases ++ footer)
   IO.FS.writeFile (root / "spreadsheet-validation.json") (header "spreadsheet-validation" ++ spreadsheetValidationCases ++ footer)
   IO.FS.writeFile (root / "presentation-text-layout.json") (header "presentation-text-layout" ++ presentationTextLayoutCases ++ footer)
+  IO.FS.writeFile (root / "spreadsheet-pivottables.json") (header "spreadsheet-pivottables" ++ spreadsheetPivotTablesCases ++ footer)
   IO.println "wrote conformance/*.json"

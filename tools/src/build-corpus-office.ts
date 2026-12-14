@@ -1036,6 +1036,178 @@ function buildS07(): void {
   );
 }
 
+function buildS08(): void {
+  const ct = `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  <Override PartName="/xl/pivotTables/pivotTable1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml"/>
+  <Override PartName="/xl/pivotCache/pivotCacheDefinition1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml"/>
+  <Override PartName="/xl/pivotCache/pivotCacheRecords1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheRecords+xml"/>
+</Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheDefinition" Target="pivotCache/pivotCacheDefinition1.xml"/>
+</Relationships>`;
+  const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Data" sheetId="1" r:id="rId1"/>
+    <sheet name="Pivot" sheetId="2" r:id="rId2"/>
+  </sheets>
+  <pivotCaches>
+    <pivotCache cacheId="1" r:id="rId5"/>
+  </pivotCaches>
+</workbook>`;
+  const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>
+    <row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row>
+    <row r="2"><c r="A2" t="s"><v>2</v></c><c r="B2"><v>100</v></c></row>
+    <row r="3"><c r="A3" t="s"><v>3</v></c><c r="B3"><v>50</v></c></row>
+    <row r="4"><c r="A4" t="s"><v>2</v></c><c r="B4"><v>75</v></c></row>
+  </sheetData>
+</worksheet>`;
+  const sheet2 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>
+    <row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>4</v></c></row>
+    <row r="2"><c r="A2" t="s"><v>2</v></c><c r="B2"><v>175</v></c></row>
+    <row r="3"><c r="A3" t="s"><v>3</v></c><c r="B3"><v>50</v></c></row>
+    <row r="4"><c r="A4" t="s"><v>5</v></c><c r="B4"><v>225</v></c></row>
+  </sheetData>
+</worksheet>`;
+  const sheet2Rels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/>
+</Relationships>`;
+  const pivotRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheDefinition" Target="../pivotCache/pivotCacheDefinition1.xml"/>
+</Relationships>`;
+  const pivot1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" name="SalesPivot" cacheId="1" dataCaption="Values">
+  <location ref="A1:B4" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/>
+  <pivotFields count="2">
+    <pivotField axis="axisRow" showAll="0"/>
+    <pivotField dataField="1" showAll="0"/>
+  </pivotFields>
+  <rowFields count="1"><field x="0"/></rowFields>
+  <dataFields count="1"><dataField name="Sum of Amount" fld="1" subtotal="sum" baseField="0" baseItem="0"/></dataFields>
+</pivotTableDefinition>`;
+  const cacheRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheRecords" Target="pivotCacheRecords1.xml"/>
+</Relationships>`;
+  const cacheDef = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1" recordCount="3">
+  <cacheSource type="worksheet"><worksheetSource ref="A1:B4" sheet="Data"/></cacheSource>
+  <cacheFields count="2">
+    <cacheField name="Region" numFmtId="0"/>
+    <cacheField name="Amount" numFmtId="0"/>
+  </cacheFields>
+</pivotCacheDefinition>`;
+  const cacheRecords = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<pivotCacheRecords xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="3">
+  <r><s v="North"/><n v="100"/></r>
+  <r><s v="South"/><n v="50"/></r>
+  <r><s v="North"/><n v="75"/></r>
+</pivotCacheRecords>`;
+  writeDeterministicPkg(
+    join(XLSX_DIR, "s08-pivottable-datapilot.xlsx"),
+    {
+      "[Content_Types].xml": ct,
+      "_rels/.rels": rootRels,
+      "xl/_rels/workbook.xml.rels": wbRels,
+      "xl/workbook.xml": wb,
+      "xl/sharedStrings.xml": sharedStrings(["Region", "Amount", "North", "South", "Sum of Amount", "Grand Total"]),
+      "xl/styles.xml": xlsxStylesDefault(),
+      "xl/worksheets/sheet1.xml": sheet1,
+      "xl/worksheets/sheet2.xml": sheet2,
+      "xl/worksheets/_rels/sheet2.xml.rels": sheet2Rels,
+      "xl/pivotTables/pivotTable1.xml": pivot1,
+      "xl/pivotTables/_rels/pivotTable1.xml.rels": pivotRels,
+      "xl/pivotCache/pivotCacheDefinition1.xml": cacheDef,
+      "xl/pivotCache/_rels/pivotCacheDefinition1.xml.rels": cacheRels,
+      "xl/pivotCache/pivotCacheRecords1.xml": cacheRecords,
+    },
+    FIXED_DT
+  );
+
+  const odsContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:body><office:spreadsheet>
+    <table:table table:name="Data">
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Region</text:p></table:table-cell>
+        <table:table-cell office:value-type="string"><text:p>Amount</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>North</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="100"><text:p>100</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>South</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="50"><text:p>50</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>North</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="75"><text:p>75</text:p></table:table-cell>
+      </table:table-row>
+    </table:table>
+    <table:table table:name="Pivot">
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Region</text:p></table:table-cell>
+        <table:table-cell office:value-type="string"><text:p>Sum of Amount</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>North</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="175"><text:p>175</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>South</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="50"><text:p>50</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Grand Total</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="225"><text:p>225</text:p></table:table-cell>
+      </table:table-row>
+    </table:table>
+    <table:data-pilot-tables>
+      <table:data-pilot-table table:name="SalesPivot" table:target-range-address="Pivot.A1:Pivot.B4">
+        <table:source-cell-range table:cell-range-address="Data.A1:Data.B4"/>
+        <table:data-pilot-field table:source-field-name="Region" table:orientation="row"/>
+        <table:data-pilot-field table:source-field-name="Amount" table:orientation="data" table:function="sum"/>
+        <table:data-pilot-grand-total table:display="both"/>
+      </table:data-pilot-table>
+    </table:data-pilot-tables>
+  </office:spreadsheet></office:body>
+</office:document-content>`;
+  writeOdfPkg(
+    ODS_DIR,
+    "s08-pivottable-datapilot.ods",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    { "content.xml": { payload: odsContent, mime: "text/xml" } },
+    FIXED_DT
+  );
+}
+
 function buildP03(): void {
   const parts = pptxCommonParts(false);
   parts["ppt/slides/_rels/slide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
@@ -1437,10 +1609,11 @@ buildS04();
 buildS05();
 buildS06();
 buildS07();
+buildS08();
 buildP01();
 buildP02();
 buildP03();
 buildP04();
 buildP05();
 buildP06();
-console.log("wrote s01..s07 XLSX+ODS and p01..p06 PPTX+ODP fixtures");
+console.log("wrote s01..s08 XLSX+ODS and p01..p06 PPTX+ODP fixtures");

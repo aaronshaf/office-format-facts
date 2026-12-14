@@ -888,6 +888,87 @@ function buildMissingSlideLayoutFromInstance(inst: Instance): string {
   return outPath;
 }
 
+const PIVOT_CACHE_PARTS: Record<string, string> = {
+  Cache1: "pivotCacheDefinition1.xml",
+  Cache2: "pivotCacheDefinition2.xml",
+};
+
+function buildMissingPivotCacheFromInstance(inst: Instance): string {
+  const presentCaches = new Set(
+    (inst.fields.get("caches") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1]))
+  );
+  const refs = [...(inst.atoms.get("PivotTablePart") ?? [])]
+    .sort(cmpAscii)
+    .map((atom) => base(inst.lookup("cacheRef", atom)));
+  const danglingCache = refs.find((c) => !presentCaches.has(c));
+  if (!danglingCache) {
+    throw new Error(`expected dangling pivot cache ref: refs=${JSON.stringify(refs)} caches=${JSON.stringify([...presentCaches])}`);
+  }
+  const cachePart = PIVOT_CACHE_PARTS[danglingCache];
+  const ctLines = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">',
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+    '  <Default Extension="xml" ContentType="application/xml"/>',
+    '  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>',
+    '  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
+    '  <Override PartName="/xl/pivotTables/pivotTable1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml"/>',
+  ];
+  const pkg: Record<string, string> = {};
+  for (const c of Array.from(presentCaches).sort(cmpAscii)) {
+    const p = PIVOT_CACHE_PARTS[c];
+    ctLines.push(
+      `  <Override PartName="/xl/pivotCache/${p}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml"/>`
+    );
+    pkg[`xl/pivotCache/${p}`] =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" recordCount="0">\n' +
+      '  <cacheSource type="worksheet"><worksheetSource ref="A1:B2" sheet="Sheet1"/></cacheSource>\n' +
+      '  <cacheFields count="1"><cacheField name="Region" numFmtId="0"/></cacheFields>\n' +
+      "</pivotCacheDefinition>";
+  }
+  ctLines.push("</Types>");
+  pkg["[Content_Types].xml"] = ctLines.join("\n");
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/_rels/workbook.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/workbook.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>\n' +
+    "</workbook>";
+  pkg["xl/worksheets/_rels/sheet1.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/worksheets/sheet1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">\n' +
+    '  <sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData>\n' +
+    "</worksheet>";
+  pkg["xl/pivotTables/_rels/pivotTable1.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    `  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheDefinition" Target="../pivotCache/${cachePart}"/>\n` +
+    "</Relationships>";
+  pkg["xl/pivotTables/pivotTable1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" name="DanglingPivot" cacheId="99">\n' +
+    '  <location ref="A1:A1" firstHeaderRow="1" firstDataRow="1" firstDataCol="0"/>\n' +
+    "</pivotTableDefinition>";
+  const outPath = join(XLSX_OUT_DIR, "alloy-missing-pivot-cache.xlsx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -903,6 +984,7 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["slide_links.als", "corpus_danglingSlideJump", buildDanglingSlideJumpFromInstance],
   ["sheet_comments.als", "corpus_badCommentAuthorId", buildBadCommentAuthorFromInstance],
   ["slide_masters.als", "corpus_danglingSlideLayout", buildMissingSlideLayoutFromInstance],
+  ["pivot_caches.als", "corpus_missingPivotCache", buildMissingPivotCacheFromInstance],
 ];
 
 async function main(): Promise<number> {
