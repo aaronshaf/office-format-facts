@@ -12,7 +12,10 @@
         "style:text-underline-width": "auto, normal, bold, or explicit width",
         "style:text-underline-color": "#RRGGBB or font-color"
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §20.380..20.383 text underline" }],
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §20.380..20.383 text underline" },
+        { "spec": "corpus", "ref": "t20-decorations-borders" }
+      ],
       "confidence": "spec-stated"
     },
     {

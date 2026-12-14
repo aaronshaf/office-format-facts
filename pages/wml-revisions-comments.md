@@ -4,7 +4,7 @@ title: "Word tracked changes and comments"
 format: "OOXML WordprocessingML"
 elements: ["w:ins","w:del","w:delText","w:moveFrom","w:moveTo","w:commentRangeStart","w:commentRangeEnd","w:commentReference"]
 facts: ["wml.ins","wml.del","wml.del.paraBreak","wml.move.range","wml.comments.part","wml.comment.range","wml.comment.ref","wml.revisions.viewerMode","wml.revisions.viewer"]
-tests: []
+tests: ["corpus/docx/t21-revisions-comments.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

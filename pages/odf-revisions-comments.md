@@ -4,7 +4,7 @@ title: "ODF tracked changes and annotations"
 format: "OpenDocument Text"
 elements: ["text:tracked-changes","text:changed-region","text:change-start","text:change-end","text:change","office:annotation","office:annotation-end"]
 facts: ["odf.trackedChanges.container","odf.change.insertion","odf.change.deletion","odf.change.formatChange","odf.annotation","odf.annotation.range","odf.revisions.viewer"]
-tests: []
+tests: ["corpus/odt/t21-revisions-comments.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

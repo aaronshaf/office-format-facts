@@ -237,6 +237,27 @@ def verify_fixture(name: str, kind: str, ref_paras: list[str], doc: FodtDoc) -> 
         assert fr.has_image is True, fr
         assert fr.desc == "Sample dot", fr
 
+    elif stem == "t20-decorations-borders":
+        assert doc.paragraphs == ["underlined struck sup redtext hi", "Bordered line"], doc.paragraphs
+        runs = doc.styled_runs[0]
+        assert _find_run(runs, "underlined").underline_style == "solid", runs
+        assert _find_run(runs, "struck").line_through_style == "solid", runs
+        assert _find_run(runs, "sup").text_position == "super 58%", runs
+        assert _find_run(runs, "redtext").color.lower() == "#cc0000", runs
+        assert _find_run(runs, "hi").background_color.lower() == "#ffff00", runs
+        p1_props = doc.para_props[1]
+        assert p1_props.get("border-bottom") == "1.5pt solid #0000ff", p1_props
+
+    elif stem == "t21-revisions-comments":
+        assert doc.paragraphs == ["Keep new"], doc.paragraphs
+        assert "old" not in " ".join(doc.paragraphs), doc.paragraphs
+        assert [(a.creator, a.text) for a in doc.annotations] == [
+            ("Reviewer", "Check wording"),
+        ], doc.annotations
+        changes = {(c.kind, c.creator, c.text) for c in doc.tracked_changes}
+        assert ("deletion", "Reviewer", "old") in changes, doc.tracked_changes
+        assert ("insertion", "Reviewer", "new") in changes, doc.tracked_changes
+
     else:
         raise AssertionError(f"unexpected fixture {name}")
 

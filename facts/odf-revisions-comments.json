@@ -11,7 +11,10 @@
         "region_id": "xml:id and/or text:id attribute matching body change markers",
         "metadata": "office:change-info contains dc:creator and dc:date"
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §5.5.1, §5.5.2, §5.5.3" }],
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §5.5.1, §5.5.2, §5.5.3" },
+        { "spec": "corpus", "ref": "t21-revisions-comments" }
+      ],
       "confidence": "spec-stated"
     },
     {

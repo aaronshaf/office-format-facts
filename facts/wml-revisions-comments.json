@@ -11,7 +11,10 @@
         "attrs": ["w:id", "w:author", "w:date"],
         "children": "wrapped w:r runs or inline objects whose text uses normal w:t elements"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.13.5.18 CT_RunTrackChange" }],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.13.5.18 CT_RunTrackChange" },
+        { "spec": "corpus", "ref": "t21-revisions-comments" }
+      ],
       "confidence": "spec-stated"
     },
     {

@@ -4,7 +4,7 @@ title: "Word run decorations, colors, highlights, and borders"
 format: "OOXML WordprocessingML"
 elements: ["w:u","w:strike","w:dstrike","w:vertAlign","w:color","w:highlight","w:shd","w:pBdr","w:tcBorders"]
 facts: ["wml.rPr.underline","wml.rPr.strike","wml.rPr.vertAlign","wml.rPr.color","wml.rPr.highlight","wml.rPr.shd.precedence","wml.pBdr.edges","wml.border.nil-vs-none","wml.decorations.viewer"]
-tests: []
+tests: ["corpus/docx/t20-decorations-borders.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

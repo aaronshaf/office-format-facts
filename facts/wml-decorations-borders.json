@@ -12,7 +12,10 @@
           "w:color": "6-hex RGB color or auto (defaults to current run foreground color)"
         }
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.3.2.40 CT_Underline" }],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.3.2.40 CT_Underline" },
+        { "spec": "corpus", "ref": "t20-decorations-borders" }
+      ],
       "confidence": "spec-stated"
     },
     {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Additional corpus fixtures: paired DOCX + ODT t07..t19 (deterministic ZIP)."""
+"""Additional corpus fixtures: paired DOCX + ODT t07..t21 (deterministic ZIP)."""
 from __future__ import annotations
 
 import base64
@@ -663,7 +663,116 @@ def main() -> None:
     write_docx_extra("t19-inline-image-drawing.docx", t19_ct, t19_docx, doc_rels=t19_rels, extra_parts={"word/media/image1.png": PNG_1X1})
     write_odt("t19-inline-image-drawing.odt", t19_odt, extra_parts={"Pictures/image1.png": (PNG_1X1, "image/png")})
 
-    print("wrote t07..t19 paired DOCX + ODT fixtures")
+    # t20: run decorations (underline, strike, superscript, RGB color, yellow highlight) + bottom border
+    t20_docx = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:r><w:rPr><w:u w:val="single"/></w:rPr><w:t xml:space="preserve">underlined </w:t></w:r>
+      <w:r><w:rPr><w:strike/></w:rPr><w:t xml:space="preserve">struck </w:t></w:r>
+      <w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:t xml:space="preserve">sup </w:t></w:r>
+      <w:r><w:rPr><w:color w:val="CC0000"/></w:rPr><w:t xml:space="preserve">redtext </w:t></w:r>
+      <w:r><w:rPr><w:highlight w:val="yellow"/></w:rPr><w:t>hi</w:t></w:r>
+    </w:p>
+    <w:p>
+      <w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="0000FF"/></w:pBdr></w:pPr>
+      <w:r><w:t>Bordered line</w:t></w:r>
+    </w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>"""
+    t20_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="TU" style:family="text">
+      <style:text-properties style:text-underline-style="solid" style:text-underline-type="single" style:text-underline-width="auto" style:text-underline-color="font-color"/>
+    </style:style>
+    <style:style style:name="TS" style:family="text">
+      <style:text-properties style:text-line-through-style="solid" style:text-line-through-type="single"/>
+    </style:style>
+    <style:style style:name="TV" style:family="text">
+      <style:text-properties style:text-position="super 58%"/>
+    </style:style>
+    <style:style style:name="TC" style:family="text">
+      <style:text-properties fo:color="#cc0000"/>
+    </style:style>
+    <style:style style:name="TH" style:family="text">
+      <style:text-properties fo:background-color="#ffff00"/>
+    </style:style>
+    <style:style style:name="PB" style:family="paragraph">
+      <style:paragraph-properties fo:border-bottom="1.5pt solid #0000ff" fo:padding-bottom="4pt"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <text:p><text:span text:style-name="TU">underlined</text:span> <text:span text:style-name="TS">struck</text:span> <text:span text:style-name="TV">sup</text:span> <text:span text:style-name="TC">redtext</text:span> <text:span text:style-name="TH">hi</text:span></text:p>
+    <text:p text:style-name="PB">Bordered line</text:p>
+  </office:text></office:body>
+</office:document-content>"""
+    write_basic("t20-decorations-borders.docx", t20_docx)
+    write_odt("t20-decorations-borders.odt", t20_odt)
+
+    # t21: tracked insertion/deletion + comment/annotation
+    t21_ct = """<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/>
+</Types>"""
+    t21_rels = """<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/>
+</Relationships>"""
+    t21_comments = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:comments xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:comment w:id="0" w:author="Reviewer" w:date="2026-01-01T00:00:00Z">
+    <w:p><w:r><w:t>Check wording</w:t></w:r></w:p>
+  </w:comment>
+</w:comments>"""
+    t21_docx = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:commentRangeStart w:id="0"/>
+      <w:r><w:t xml:space="preserve">Keep </w:t></w:r>
+      <w:del w:id="1" w:author="Reviewer" w:date="2026-01-01T00:00:00Z"><w:r><w:delText xml:space="preserve">old </w:delText></w:r></w:del>
+      <w:ins w:id="2" w:author="Reviewer" w:date="2026-01-01T00:00:00Z"><w:r><w:t>new</w:t></w:r></w:ins>
+      <w:commentRangeEnd w:id="0"/>
+      <w:r><w:commentReference w:id="0"/></w:r>
+    </w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>"""
+    t21_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  office:version="1.3">
+  <office:body><office:text>
+    <text:tracked-changes>
+      <text:changed-region xml:id="ct1" text:id="ct1">
+        <text:deletion>
+          <office:change-info><dc:creator>Reviewer</dc:creator><dc:date>2026-01-01T00:00:00</dc:date></office:change-info>
+          <text:p>old </text:p>
+        </text:deletion>
+      </text:changed-region>
+      <text:changed-region xml:id="ct2" text:id="ct2">
+        <text:insertion>
+          <office:change-info><dc:creator>Reviewer</dc:creator><dc:date>2026-01-01T00:00:00</dc:date></office:change-info>
+        </text:insertion>
+      </text:changed-region>
+    </text:tracked-changes>
+    <text:p>Keep <text:change text:change-id="ct1"/><text:change-start text:change-id="ct2"/>new<text:change-end text:change-id="ct2"/><office:annotation><dc:creator>Reviewer</dc:creator><dc:date>2026-01-01T00:00:00</dc:date><text:p>Check wording</text:p></office:annotation></text:p>
+  </office:text></office:body>
+</office:document-content>"""
+    write_docx_extra("t21-revisions-comments.docx", t21_ct, t21_docx, doc_rels=t21_rels, extra_parts={"word/comments.xml": t21_comments})
+    write_odt("t21-revisions-comments.odt", t21_odt)
+
+    print("wrote t07..t21 paired DOCX + ODT fixtures")
 
 
 if __name__ == "__main__":

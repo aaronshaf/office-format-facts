@@ -17,6 +17,8 @@ FO_NS = "{urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0}"
 XLINK_NS = "{http://www.w3.org/1999/xlink}"
 DRAW_NS = "{urn:oasis:names:tc:opendocument:xmlns:drawing:1.0}"
 SVG_NS = "{urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0}"
+DC_NS = "{http://purl.org/dc/elements/1.1/}"
+XML_NS = "{http://www.w3.org/XML/1998/namespace}"
 
 
 def normalize_ws(text: str) -> str:
@@ -26,7 +28,7 @@ def normalize_ws(text: str) -> str:
 
 def _walk_wml_paragraph(el: ET.Element, field_stack: list[str], out: list[str]) -> None:
     tag = el.tag
-    if tag == f"{W_NS}pPr" or tag == f"{W_NS}rPr" or tag == f"{W_NS}instrText":
+    if tag in (f"{W_NS}pPr", f"{W_NS}rPr", f"{W_NS}instrText", f"{W_NS}del", f"{W_NS}commentReference"):
         return
     if tag == f"{W_NS}fldChar":
         ftype = el.attrib.get(f"{W_NS}fldCharType")
@@ -77,33 +79,70 @@ def extract_docx_text(path: str) -> str:
     return "\n".join(extract_docx_paragraphs(path))
 
 
-def _walk_odf_inline(el: ET.Element, out: list[str]) -> None:
-    if el.text:
+def _deletion_region_ids(root: ET.Element) -> set[str]:
+    """Return tracked-change ids in text:tracked-changes whose region is a text:deletion."""
+    ids: set[str] = set()
+    for reg in root.iter(f"{TEXT_NS}changed-region"):
+        if reg.find(f"{TEXT_NS}deletion") is not None:
+            rid = reg.attrib.get(f"{XML_NS}id") or reg.attrib.get(f"{TEXT_NS}id") or ""
+            if rid:
+                ids.add(rid)
+    return ids
+
+
+def _walk_odf_inline(
+    el: ET.Element,
+    out: list[str],
+    deletion_ids: set[str] | None = None,
+    active_deletions: list[str] | None = None,
+) -> None:
+    if deletion_ids is None:
+        deletion_ids = set()
+    if active_deletions is None:
+        active_deletions = []
+    if el.text and not active_deletions:
         out.append(el.text)
     for child in el:
         ctag = child.tag
-        if ctag in (f"{TEXT_NS}note", f"{DRAW_NS}frame"):
-            if child.tail:
+        if ctag in (f"{TEXT_NS}note", f"{DRAW_NS}frame", f"{OFFICE_NS}annotation", f"{TEXT_NS}tracked-changes"):
+            if child.tail and not active_deletions:
                 out.append(child.tail)
             continue
-        if ctag == f"{TEXT_NS}s":
-            count = int(child.attrib.get(f"{TEXT_NS}c", "1"))
-            out.append(" " * count)
+        if ctag == f"{TEXT_NS}change-start":
+            cid = child.attrib.get(f"{TEXT_NS}change-id", "")
+            if cid in deletion_ids:
+                active_deletions.append(cid)
+        elif ctag == f"{TEXT_NS}change-end":
+            cid = child.attrib.get(f"{TEXT_NS}change-id", "")
+            if cid in active_deletions:
+                active_deletions.remove(cid)
+        elif ctag == f"{TEXT_NS}s":
+            if not active_deletions:
+                count = int(child.attrib.get(f"{TEXT_NS}c", "1"))
+                out.append(" " * count)
         elif ctag == f"{TEXT_NS}tab":
-            out.append("\t")
+            if not active_deletions:
+                out.append("\t")
         elif ctag == f"{TEXT_NS}line-break":
-            out.append("\n")
+            if not active_deletions:
+                out.append("\n")
         else:
-            _walk_odf_inline(child, out)
-        if child.tail:
+            _walk_odf_inline(child, out, deletion_ids, active_deletions)
+        if child.tail and not active_deletions:
             out.append(child.tail)
 
 
 def _iter_body_paragraphs(el: ET.Element) -> list[ET.Element]:
-    """Collect body paragraphs while skipping nested note-body and draw:frame subtrees."""
+    """Collect body paragraphs while skipping nested notes, frames, annotations, and tracked-changes."""
     out: list[ET.Element] = []
     for child in el:
-        if child.tag in (f"{TEXT_NS}note", f"{TEXT_NS}note-body", f"{DRAW_NS}frame"):
+        if child.tag in (
+            f"{TEXT_NS}note",
+            f"{TEXT_NS}note-body",
+            f"{DRAW_NS}frame",
+            f"{OFFICE_NS}annotation",
+            f"{TEXT_NS}tracked-changes",
+        ):
             continue
         if child.tag in (f"{TEXT_NS}p", f"{TEXT_NS}h"):
             out.append(child)
@@ -118,10 +157,11 @@ def extract_odf_paragraphs_from_root(root: ET.Element) -> list[str]:
     search_root = body if body is not None else root
     text_body = search_root.find(f"{OFFICE_NS}text")
     para_root = text_body if text_body is not None else search_root
+    deletion_ids = _deletion_region_ids(para_root)
     paragraphs: list[str] = []
     for el in _iter_body_paragraphs(para_root):
         buf: list[str] = []
-        _walk_odf_inline(el, buf)
+        _walk_odf_inline(el, buf, deletion_ids, [])
         norm = normalize_ws("".join(buf))
         if norm:
             paragraphs.append(norm)
@@ -148,6 +188,11 @@ class FodtSpanRun:
     font_style: str
     font_size: str
     font_size_complex: str
+    color: str = ""
+    background_color: str = ""
+    underline_style: str = ""
+    line_through_style: str = ""
+    text_position: str = ""
 
 
 @dataclass
@@ -196,6 +241,19 @@ class FodtFrame:
 
 
 @dataclass
+class FodtAnnotation:
+    creator: str
+    text: str
+
+
+@dataclass
+class FodtTrackedChange:
+    kind: str
+    creator: str
+    text: str
+
+
+@dataclass
 class FodtDoc:
     paragraphs: list[str]
     styled_runs: list[list[FodtSpanRun]]
@@ -209,6 +267,8 @@ class FodtDoc:
     bookmarks: list[str]
     notes: list[FodtNote]
     frames: list[FodtFrame]
+    annotations: list[FodtAnnotation]
+    tracked_changes: list[FodtTrackedChange]
 
 
 def _collect_odf_styles(
@@ -339,9 +399,16 @@ def _walk_styled_runs(
     defaults: dict[str, dict[str, str]],
     styles: dict[tuple[str, str], dict],
     out: list[FodtSpanRun],
+    deletion_ids: set[str] | None = None,
+    active_deletions: list[str] | None = None,
 ) -> None:
+    if deletion_ids is None:
+        deletion_ids = set()
+    if active_deletions is None:
+        active_deletions = []
+
     def emit_text(txt: str | None, props: dict[str, str]) -> None:
-        if not txt:
+        if not txt or active_deletions:
             return
         out.append(
             FodtSpanRun(
@@ -350,29 +417,42 @@ def _walk_styled_runs(
                 font_style=props.get(f"{FO_NS}font-style", "normal"),
                 font_size=props.get(f"{FO_NS}font-size", ""),
                 font_size_complex=props.get(f"{STYLE_NS}font-size-complex", ""),
+                color=props.get(f"{FO_NS}color", ""),
+                background_color=props.get(f"{FO_NS}background-color", ""),
+                underline_style=props.get(f"{STYLE_NS}text-underline-style", ""),
+                line_through_style=props.get(f"{STYLE_NS}text-line-through-style", ""),
+                text_position=props.get(f"{STYLE_NS}text-position", ""),
             )
         )
 
     emit_text(el.text, cur_props)
     for child in el:
         ctag = child.tag
-        if ctag == f"{TEXT_NS}s":
+        if ctag == f"{TEXT_NS}change-start":
+            cid = child.attrib.get(f"{TEXT_NS}change-id", "")
+            if cid in deletion_ids:
+                active_deletions.append(cid)
+        elif ctag == f"{TEXT_NS}change-end":
+            cid = child.attrib.get(f"{TEXT_NS}change-id", "")
+            if cid in active_deletions:
+                active_deletions.remove(cid)
+        elif ctag == f"{TEXT_NS}s":
             count = int(child.attrib.get(f"{TEXT_NS}c", "1"))
             emit_text(" " * count, cur_props)
         elif ctag == f"{TEXT_NS}tab":
             emit_text("\t", cur_props)
         elif ctag == f"{TEXT_NS}line-break":
             emit_text("\n", cur_props)
-        elif ctag in (f"{TEXT_NS}note", f"{DRAW_NS}frame"):
+        elif ctag in (f"{TEXT_NS}note", f"{DRAW_NS}frame", f"{OFFICE_NS}annotation", f"{TEXT_NS}tracked-changes"):
             pass
         elif ctag == f"{TEXT_NS}span":
             sname = child.attrib.get(f"{TEXT_NS}style-name", "")
             span_props = dict(cur_props)
             if sname:
                 span_props.update(_resolve_style_chain("text", sname, defaults, styles))
-            _walk_styled_runs(child, span_props, defaults, styles, out)
+            _walk_styled_runs(child, span_props, defaults, styles, out, deletion_ids, active_deletions)
         else:
-            _walk_styled_runs(child, cur_props, defaults, styles, out)
+            _walk_styled_runs(child, cur_props, defaults, styles, out, deletion_ids, active_deletions)
         emit_text(child.tail, cur_props)
 
 
@@ -476,6 +556,7 @@ def parse_fodt(path: str) -> FodtDoc:
     text_body = body.find(f"{OFFICE_NS}text")
     search_root = text_body if text_body is not None else body
 
+    deletion_ids = _deletion_region_ids(search_root)
     paragraphs = extract_odf_paragraphs_from_root(root)
     styled_runs: list[list[FodtSpanRun]] = []
     para_props: list[dict[str, str]] = []
@@ -483,7 +564,7 @@ def parse_fodt(path: str) -> FodtDoc:
         pname = p.attrib.get(f"{TEXT_NS}style-name", "")
         base_props = _resolve_style_chain("paragraph", pname, defaults, styles)
         runs: list[FodtSpanRun] = []
-        _walk_styled_runs(p, base_props, defaults, styles, runs)
+        _walk_styled_runs(p, base_props, defaults, styles, runs, deletion_ids, [])
         if any(normalize_ws(r.text) for r in runs):
             styled_runs.append(runs)
             para_props.append(_resolve_para_props_chain("paragraph", pname, p_defaults, styles))
@@ -531,6 +612,63 @@ def parse_fodt(path: str) -> FodtDoc:
             )
         )
 
+    annotations: list[FodtAnnotation] = []
+    for ann in search_root.iter(f"{OFFICE_NS}annotation"):
+        creator_el = ann.find(f"{DC_NS}creator")
+        creator = normalize_ws("".join(creator_el.itertext())) if creator_el is not None else ""
+        p_texts = [normalize_ws("".join(p.itertext())) for p in ann.findall(f"{TEXT_NS}p")]
+        annotations.append(FodtAnnotation(creator=creator, text=" ".join(t for t in p_texts if t)))
+
+    inline_change_text: dict[str, list[str]] = {}
+    for p in _iter_body_paragraphs(search_root):
+        active_cids: list[str] = []
+        if p.text:
+            for cid in active_cids:
+                inline_change_text.setdefault(cid, []).append(p.text)
+
+        def _collect_change_spans(el: ET.Element) -> None:
+            for cid in active_cids:
+                if el.text:
+                    inline_change_text.setdefault(cid, []).append(el.text)
+            for child in el:
+                if child.tag in (f"{OFFICE_NS}annotation", f"{TEXT_NS}tracked-changes"):
+                    continue
+                if child.tag == f"{TEXT_NS}change-start":
+                    cid = child.attrib.get(f"{TEXT_NS}change-id", "")
+                    if cid:
+                        active_cids.append(cid)
+                elif child.tag == f"{TEXT_NS}change-end":
+                    cid = child.attrib.get(f"{TEXT_NS}change-id", "")
+                    if cid in active_cids:
+                        active_cids.remove(cid)
+                else:
+                    _collect_change_spans(child)
+                if child.tail:
+                    for cid in active_cids:
+                        inline_change_text.setdefault(cid, []).append(child.tail)
+
+        _collect_change_spans(p)
+
+    tracked_changes: list[FodtTrackedChange] = []
+    for reg in search_root.iter(f"{TEXT_NS}changed-region"):
+        rid = reg.attrib.get(f"{XML_NS}id") or reg.attrib.get(f"{TEXT_NS}id") or ""
+        for kind_tag, kind_name in (
+            (f"{TEXT_NS}deletion", "deletion"),
+            (f"{TEXT_NS}insertion", "insertion"),
+            (f"{TEXT_NS}format-change", "format-change"),
+        ):
+            act = reg.find(kind_tag)
+            if act is None:
+                continue
+            info_el = act.find(f"{OFFICE_NS}change-info")
+            creator_el = info_el.find(f"{DC_NS}creator") if info_el is not None else None
+            creator = normalize_ws("".join(creator_el.itertext())) if creator_el is not None else ""
+            inline_txt = normalize_ws("".join(inline_change_text.get(rid, [])))
+            if not inline_txt:
+                p_texts = [normalize_ws("".join(p.itertext())) for p in act.findall(f"{TEXT_NS}p")]
+                inline_txt = " ".join(t for t in p_texts if t)
+            tracked_changes.append(FodtTrackedChange(kind=kind_name, creator=creator, text=inline_txt))
+
     return FodtDoc(
         paragraphs=paragraphs,
         styled_runs=styled_runs,
@@ -544,6 +682,8 @@ def parse_fodt(path: str) -> FodtDoc:
         bookmarks=bookmarks,
         notes=notes,
         frames=frames,
+        annotations=annotations,
+        tracked_changes=tracked_changes,
     )
 
 

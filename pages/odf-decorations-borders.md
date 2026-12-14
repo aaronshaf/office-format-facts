@@ -4,7 +4,7 @@ title: "ODF run decorations, colors, and borders"
 format: "OpenDocument Text"
 elements: ["style:text-properties","style:paragraph-properties"]
 facts: ["odf.text.underline","odf.text.linethrough","odf.text.position","odf.text.color","odf.text.background","odf.border.shorthand","odf.border.padding","odf.decorations.viewer"]
-tests: []
+tests: ["corpus/odt/t20-decorations-borders.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
 
