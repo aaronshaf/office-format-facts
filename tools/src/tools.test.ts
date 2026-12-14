@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { writeDeterministicPkg, writeOdfPkg } from "./lib/pkg.js";
 import { validateSchema } from "./lib/schema.js";
 import { parseXml } from "./lib/xml.js";
 import { readZip, writeZip } from "./lib/zip.js";
+import { extractDocxParagraphs, extractOdtParagraphs, extractXlsxSheets } from "./reference-text.js";
 
 test("zip writer is deterministic and round-trips stored + deflated entries", () => {
   const tmp = mkdtempSync(join(tmpdir(), "off-fmt-zip-test-"));
@@ -63,4 +65,96 @@ test("schema validator enforces required fields, enums, $ref, and additionalProp
   validateSchema({ items: [{ id: "wml.test" }] }, schema);
   assert.throws(() => validateSchema({ items: [{ id: "wml.test", license: "CC0" }] }, schema));
   assert.throws(() => validateSchema({ items: [] }, schema));
+});
+
+test("xml parser handles comments, CDATA sections, numeric character refs, and self-closing tags", () => {
+  const xml = `<?xml version="1.0"?>
+<root><!-- ignore comment --><val><![CDATA[a < b & c]]></val><ent>&#65;&#x42;</ent><empty k="v"/></root>`;
+  const root = parseXml(xml);
+  assert.equal(root.tag, "root");
+  assert.equal(root.find("val")?.text, "a < b & c");
+  assert.equal(root.find("ent")?.text, "AB");
+  const empty = root.find("empty");
+  assert.ok(empty);
+  assert.equal(empty.attrib.k, "v");
+  assert.equal(empty.text, "");
+  assert.equal(empty.children.length, 0);
+});
+
+test("zip reader rejects corrupted stored entry payload with CRC-32 mismatch", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "off-fmt-crc-test-"));
+  try {
+    const p = join(tmp, "corrupt.zip");
+    writeZip(p, [{ name: "mimetype", data: "application/vnd.oasis.opendocument.text", store: true }]);
+    const raw = Buffer.from(readFileSync(p));
+    const idx = raw.toString("latin1").indexOf("oasis");
+    assert.ok(idx >= 0);
+    raw[idx] ^= 0xff;
+    assert.throws(() => readZip(raw), /CRC-32 mismatch/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("reference-text resolves MCE AlternateContent, ODF process-content, and shared formula A1 shifts cleanly", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "off-fmt-ref-test-"));
+  try {
+    const docxPath = join(tmp, "mce.docx");
+    writeDeterministicPkg(docxPath, {
+      "word/document.xml": `<?xml version="1.0"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:wps="urn:wps" xmlns:ext99="urn:ext99" mc:Ignorable="wps ext99">
+  <w:body>
+    <w:p><mc:AlternateContent><mc:Choice Requires="wps"><w:r><w:t>Chosen</w:t></w:r></mc:Choice><mc:Fallback><w:r><w:t>WrongFallback</w:t></w:r></mc:Fallback></mc:AlternateContent></w:p>
+    <w:p><mc:AlternateContent><mc:Choice Requires="ext99"><w:r><w:t>SkippedChoice</w:t></w:r></mc:Choice><mc:Fallback><w:r><w:t>PickedFallback</w:t></w:r></mc:Fallback></mc:AlternateContent></w:p>
+  </w:body>
+</w:document>`,
+    });
+    assert.deepEqual(extractDocxParagraphs(docxPath), ["Chosen", "PickedFallback"]);
+
+    writeOdfPkg(tmp, "foreign.odt", "application/vnd.oasis.opendocument.text", {
+      "content.xml": {
+        mime: "text/xml",
+        payload: `<?xml version="1.0"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:ext="urn:example:ext" office:version="1.3">
+  <office:body><office:text>
+    <text:p>Head</text:p>
+    <ext:box office:process-content="false"><text:p>Secret</text:p></ext:box>
+    <ext:box office:process-content="true"><text:p>Visible</text:p></ext:box>
+  </office:text></office:body>
+</office:document-content>`,
+      },
+    });
+    assert.deepEqual(extractOdtParagraphs(join(tmp, "foreign.odt")), ["Head", "Visible"]);
+
+    const xlsxPath = join(tmp, "shift.xlsx");
+    writeDeterministicPkg(xlsxPath, {
+      "xl/_rels/workbook.xml.rels": `<?xml version="1.0"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+</Relationships>`,
+      "xl/workbook.xml": `<?xml version="1.0"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>
+  <definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">Sheet1!$A$1:$C$3</definedName></definedNames>
+</workbook>`,
+      "xl/worksheets/sheet1.xml": `<?xml version="1.0"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>
+    <row r="2" hidden="1"><c r="D2"><f t="shared" ref="D2:D3" si="0">$B2+C$1</f><v>10</v></c></row>
+    <row r="3"><c r="D3"><f t="shared" si="0"/><v>12</v></c></row>
+  </sheetData>
+</worksheet>`,
+    });
+    const sheets = extractXlsxSheets(xlsxPath);
+    const s1 = sheets.get("Sheet1");
+    assert.ok(s1);
+    assert.deepEqual(s1.hiddenRows, [2]);
+    assert.deepEqual(s1.printRanges, ["A1:C3"]);
+    assert.equal(s1.cells.get("3,4")?.formula, "$B3+C$1");
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -216,13 +217,122 @@ function checkCorpusLinks(loadedFacts: Map<string, FactFile>, testedPaths: Set<s
   return fixtures.length;
 }
 
+function checkAlloyGitignore(): number {
+  const gitignorePath = join(ROOT, ".gitignore");
+  const lines = new Set(
+    readFileSync(gitignorePath, "utf8")
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+  );
+  const alsFiles = listFiles(join(ROOT, "formal", "alloy"), ".als");
+  for (const als of alsFiles) {
+    const stem = basename(als, ".als");
+    const expected = `formal/alloy/${stem}/`;
+    if (!lines.has(expected)) {
+      throw new Error(`.gitignore missing Alloy output dir '${expected}' for ${relative(ROOT, als)}`);
+    }
+  }
+  return alsFiles.length;
+}
+
+function assertNoLicenseKeys(node: unknown, pathLabel: string): void {
+  if (Array.isArray(node)) {
+    for (let i = 0; i < node.length; i++) {
+      assertNoLicenseKeys(node[i], `${pathLabel}[${i}]`);
+    }
+    return;
+  }
+  if (node !== null && typeof node === "object") {
+    const obj = node as Record<string, unknown>;
+    if (Object.prototype.hasOwnProperty.call(obj, "license")) {
+      throw new Error(`unexpected "license" key in bundle at ${pathLabel}`);
+    }
+    for (const [k, v] of Object.entries(obj)) {
+      assertNoLicenseKeys(v, `${pathLabel}.${k}`);
+    }
+  }
+}
+
+function checkBundleIntegrity(): void {
+  const bundlePath = join(ROOT, "dist", "office-format-facts.bundle.json");
+  const bundle = JSON.parse(readFileSync(bundlePath, "utf8")) as {
+    bundle_version?: unknown;
+    sources_sha256?: unknown;
+    counts?: {
+      fact_sets?: unknown;
+      facts?: unknown;
+      mappings?: unknown;
+      conformance_suites?: unknown;
+      conformance_cases?: unknown;
+    };
+  };
+  if (bundle.bundle_version !== 1) {
+    throw new Error(`unexpected bundle_version: ${String(bundle.bundle_version)}`);
+  }
+  assertNoLicenseKeys(bundle, "bundle");
+
+  const factFiles = listFiles(join(ROOT, "facts"), ".json").filter((p) => !p.endsWith("facts.schema.json"));
+  const mappingFiles = listFiles(join(ROOT, "mappings"), ".json").filter(
+    (p) => !p.endsWith("mappings.schema.json")
+  );
+  const confFiles = listFiles(join(ROOT, "conformance"), ".json");
+
+  const allFiles = [...factFiles, ...mappingFiles, ...confFiles].sort((a, b) =>
+    cmpAscii(relative(ROOT, a), relative(ROOT, b))
+  );
+  const hash = createHash("sha256");
+  for (const abs of allFiles) {
+    const rel = relative(ROOT, abs).replace(/\\/g, "/");
+    hash.update(`${rel}\0`);
+    hash.update(readFileSync(abs));
+    hash.update("\n");
+  }
+  const gotSha = hash.digest("hex");
+  if (bundle.sources_sha256 !== gotSha) {
+    throw new Error(`bundle sources_sha256 mismatch: expected ${gotSha}, got ${String(bundle.sources_sha256)}`);
+  }
+
+  let totalFacts = 0;
+  for (const abs of factFiles) {
+    const parsed = JSON.parse(readFileSync(abs, "utf8")) as { facts?: unknown[] };
+    totalFacts += parsed.facts?.length ?? 0;
+  }
+  let totalCases = 0;
+  for (const abs of confFiles) {
+    const parsed = JSON.parse(readFileSync(abs, "utf8")) as { cases?: unknown[] };
+    totalCases += parsed.cases?.length ?? 0;
+  }
+
+  const expectedCounts = {
+    fact_sets: factFiles.length,
+    facts: totalFacts,
+    mappings: mappingFiles.length,
+    conformance_suites: confFiles.length,
+    conformance_cases: totalCases,
+  };
+  for (const [k, exp] of Object.entries(expectedCounts)) {
+    const got = bundle.counts?.[k as keyof typeof expectedCounts];
+    if (got !== exp) {
+      throw new Error(`bundle counts.${k} mismatch: expected ${exp}, got ${String(got)}`);
+    }
+  }
+}
+
 function main(): number {
   const factSchema = JSON.parse(readFileSync(join(ROOT, "facts", "facts.schema.json"), "utf8")) as JsonSchema;
   const mappingSchema = JSON.parse(readFileSync(join(ROOT, "mappings", "mappings.schema.json"), "utf8")) as JsonSchema;
 
   const rawArgs = process.argv.slice(2);
   const runAll = rawArgs.includes("--all");
+  const checkBundle = rawArgs.includes("--check-bundle");
   const args = rawArgs.filter((a) => !a.startsWith("-"));
+
+  if (checkBundle && !runAll && args.length === 0) {
+    checkBundleIntegrity();
+    console.log("OK  dist/office-format-facts.bundle.json");
+    return 0;
+  }
 
   const { idOwners, loaded } = loadAllFacts();
   const knownFactIds = new Set(idOwners.keys());
@@ -304,10 +414,16 @@ function main(): number {
 
   const fixtureCount = checkCorpusLinks(loaded, testedPaths);
   const suiteCount = checkConformanceSuites();
+  const alloyCount = checkAlloyGitignore();
+  if (checkBundle) {
+    checkBundleIntegrity();
+    console.log("OK  dist/office-format-facts.bundle.json");
+  }
   console.log(
     `validated ${loaded.size} fact file(s) (${knownFactIds.size} unique facts), ` +
       `${mappingFiles.length} mapping file(s), ${pageFiles.length} page(s), ` +
-      `${suiteCount} conformance suite(s), ${fixtureCount} corpus fixture(s), 0 orphans`
+      `${suiteCount} conformance suite(s), ${fixtureCount} corpus fixture(s), ` +
+      `${alloyCount} Alloy .gitignore rule(s), 0 orphans`
   );
   return 0;
 }

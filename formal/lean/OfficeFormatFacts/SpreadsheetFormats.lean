@@ -4,6 +4,9 @@
 -/
 namespace OfficeFormatFacts.SpreadsheetFormats
 
+def CUSTOM_NUMFMT_MIN_ID : Nat := 164
+def MAX_NUMFMT_SECTIONS : Nat := 4
+
 def classifyBuiltinNumFmt (numFmtId : Nat) : String :=
   if numFmtId = 0 then "general"
   else if numFmtId ≥ 1 ∧ numFmtId ≤ 4 then "number"
