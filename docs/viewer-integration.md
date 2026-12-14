@@ -32,6 +32,7 @@ JSON files list `{ id, input, expected }` cases for:
 | `charts.json` | Cached `strCache`/`numCache` literal priority, `minMax`/`maxMin` reverse axis boolean mapping & involution, pie `firstSliceAng` modulo 360 and `(90 - deg) mod 360` conversion |
 | `math-equations.json` | Bijective OMML ↔ MathML tag mapping round-trip, default `bar` fraction fallback, balanced parenthesis/delimiter scanning |
 | `security-packaging.json` | Encrypted container classification, external-link default-deny policy, ZIP/OPC traversal (`..`, `\`, leading `/`) rejection |
+| `theme-colors.json` | Master `clrMap` slot aliasing (`bg1`→`lt1`), `[0, 255]` bounded fixed-point tint/shade channel math, `[0, 100000]` gradient stop clamping |
 
 They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). Both the Rust and TypeScript conformance harnesses (`bash tools/run_harness_stubs.sh` / `make conformance`) mirror the Lean semantics for local verification.
 

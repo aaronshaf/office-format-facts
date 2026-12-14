@@ -1,6 +1,6 @@
 # Coverage Matrix
 
-Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**47 fact sets / 362 facts / 23 mappings / 48 pages / 24 conformance suites (175 cases) / 10 Alloy models / 68 paired corpus fixtures + 10 Alloy fixtures**).
+Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**49 fact sets / 371 facts / 24 mappings / 50 pages / 25 conformance suites (184 cases) / 10 Alloy models / 70 paired corpus fixtures + 10 Alloy fixtures**).
 
 ## Domain matrix
 
@@ -26,6 +26,7 @@ Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (
 | Spreadsheets: formats, formulas & panes | `sml-formats-formulas` | `odf-spreadsheet-formats` | `spreadsheet-formats` | `SpreadsheetFormats.lean` (`spreadsheet-formats.json`) | — | `s03`, `s04` |
 | Presentations: slides & placeholders | `pml-slides-placeholders` | `odf-presentation-slides` | `presentation-slides` | `Presentations.lean` (`presentation-slides.json`) | `presentations.als` | `p01`, `p02`, `alloy-dangling-slide.pptx` |
 | Presentations: transforms, groups & slide tables | `dml-shapes-transforms` | `odf-draw-shapes-tables` | `drawing-transforms` | `DrawingTransforms.lean` (`drawing-transforms.json`) | — | `p03` |
+| Theme colors, tint/shade & gradients | `dml-theme-colors` | `odf-colors-gradients` | `theme-colors` | `ThemeColors.lean` (`theme-colors.json`) | — | `p04` |
 | Charts: caches, axes & pie orientation | `dml-charts` | `odf-charts` | `charts` | `Charts.lean` (`charts.json`) | `charts.als` | `alloy-dangling-chart.xlsx` |
 | Math: OMML ↔ MathML equations | `omml-math` | `odf-math` | `math-equations` | `MathEquations.lean` (`math-equations.json`) | — | `t27` |
 | Security, encryption & path traversal | `opc-security-encryption` | `odf-security-encryption` | `security-packaging` | `SecurityPackaging.lean` (`security-packaging.json`) | `encryption.als` | `alloy-traversal-part.docx` |
@@ -35,4 +36,4 @@ Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (
 - **Schema & referential integrity**: `node tools/dist/validate-facts.js` (`make validate-json`) validates every JSON/mapping/frontmatter file and checks zero orphaned facts or corpus files.
 - **Lean proofs**: `cd formal/lean && lake build` compiles all Lean modules plus checks `SanityMustFail.lean` rejection.
 - **Harnesses**: Rust (`cargo test` + `cargo run`) and TypeScript (`tsc` + `node --test` + `npm run check`) both dynamically load every suite in `conformance/*.json`.
-- **Differential verification**: `node tools/dist/libreoffice-differential.js` verifies `t01`–`t27` (`docx` + `odt`) against headless LibreOffice Writer (`fodt`), cross-verifies paired `s01`–`s04` (`xlsx` ↔ `ods`) and `p01`–`p03` (`pptx` ↔ `odp`), and optionally checks `fods`/`fodp` when LibreOffice Calc/Impress are installed.
+- **Differential verification**: `node tools/dist/libreoffice-differential.js` verifies `t01`–`t27` (`docx` + `odt`) against headless LibreOffice Writer (`fodt`), cross-verifies paired `s01`–`s04` (`xlsx` ↔ `ods`) and `p01`–`p04` (`pptx` ↔ `odp`), and optionally checks `fods`/`fodp` when LibreOffice Calc/Impress are installed.

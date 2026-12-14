@@ -391,8 +391,8 @@ function verifyPresentationPair(
     assertEq(ps.groupCount, os.groupCount, `${stem} slide ${idx} groupCount`);
     assertEq(ps.tables, os.tables, `${stem} slide ${idx} tables`);
     assertEq(
-      ps.shapes.map((s) => [s.placeholder, s.textLines]),
-      os.shapes.map((s) => [s.placeholder, s.textLines]),
+      ps.shapes.map((s) => [s.placeholder, s.fillType, s.textLines]),
+      os.shapes.map((s) => [s.placeholder, s.fillType, s.textLines]),
       `${stem} slide ${idx} shapes`
     );
     if (fodpSlides) {
@@ -417,6 +417,15 @@ function verifyPresentationPair(
     assertEq(pptxSlides[0].groupCount, 1, stem);
     assertEq(pptxSlides[0].shapes.map((s) => s.textLines), [["BoxOne"], ["BoxTwo"]], stem);
     assertEq(pptxSlides[0].tables, [[["Metric", "Value"], ["Score", "98"]]], stem);
+  } else if (stem === "p04-theme-colors-gradients") {
+    assertEq(
+      pptxSlides[0].shapes.map((s) => [s.name, s.fillType, s.textLines]),
+      [
+        ["SchemeBox", "solid", ["AccentBox"]],
+        ["GradientBox", "gradient", ["GradBox"]],
+      ],
+      stem
+    );
   } else {
     throw new Error(`unexpected presentation fixture ${stem}`);
   }

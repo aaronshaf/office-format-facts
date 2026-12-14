@@ -1089,6 +1089,7 @@ export function extractOdsNamedExpressions(path: string): DefinedNameEntry[] {
 export interface SlideShape {
   name: string;
   placeholder: string;
+  fillType: string;
   textLines: string[];
 }
 
@@ -1151,7 +1152,9 @@ export function extractPptxSlides(path: string): SlideData[] {
           if (txt) lines.push(txt);
         }
       }
-      shapes.push({ name, placeholder: role, textLines: lines });
+      const spPr = sp.find(`${PML_NS}spPr`);
+      const fillType = spPr?.find(`${A_NS}gradFill`) ? "gradient" : spPr?.find(`${A_NS}solidFill`) ? "solid" : "";
+      shapes.push({ name, placeholder: role, fillType, textLines: lines });
     };
     const walkSpTree = (node: XmlElement) => {
       for (const ch of node.children) {
@@ -1205,6 +1208,21 @@ export function extractPptxSlides(path: string): SlideData[] {
 
 function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement): SlideData[] {
   const { pageLayouts, masterPages } = collectOdfStyles(stylesRoot ?? contentRoot);
+  const graphicFills: Record<string, string> = {};
+  for (const r of [stylesRoot, contentRoot]) {
+    if (!r) continue;
+    for (const sec of [`${OFFICE_NS}styles`, `${OFFICE_NS}automatic-styles`]) {
+      const sEl = r.find(sec);
+      if (!sEl) continue;
+      for (const st of sEl.findall(`${STYLE_NS}style`)) {
+        if (st.get(`${STYLE_NS}family`) !== "graphic") continue;
+        const sname = st.get(`${STYLE_NS}name`);
+        const gp = st.find(`${STYLE_NS}graphic-properties`);
+        const f = gp ? gp.get(`${DRAW_NS}fill`) : "";
+        if (sname && f) graphicFills[sname] = f;
+      }
+    }
+  }
   const body = contentRoot.find(`${OFFICE_NS}body`);
   if (!body) throw new Error("ODF presentation missing office:body");
   const pres = body.find(`${OFFICE_NS}presentation`);
@@ -1245,6 +1263,7 @@ function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement):
           const zVal = zRaw !== undefined ? parseInt(zRaw, 10) : seq;
           const name = ch.get(`${DRAW_NS}name`);
           const role = normalizePhRole(ch.get(`${PRES_NS}class`));
+          const fillType = graphicFills[ch.get(`${DRAW_NS}style-name`)] ?? "";
           const lines: string[] = [];
           const tb = ch.find(`${DRAW_NS}text-box`);
           if (tb) {
@@ -1253,7 +1272,7 @@ function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement):
               if (txt) lines.push(txt);
             }
           }
-          indexed.push([zVal, seq, { name, placeholder: role, textLines: lines }]);
+          indexed.push([zVal, seq, { name, placeholder: role, fillType, textLines: lines }]);
           seq += 1;
         } else if (ch.tag === `${DRAW_NS}g`) {
           groupCount += 1;

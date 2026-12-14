@@ -1,0 +1,48 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-colors-gradients",
+  "facts": [
+    {
+      "id": "odf.color.hexLiterals",
+      "kind": "value-space",
+      "subject": ["draw:fill-color", "fo:color"],
+      "value": "ODF graphic and text properties encode explicit #rrggbb hexadecimal literals directly in styles rather than dynamically referencing a theme palette table",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §18.3.11 color, §19.120 draw:fill-color" },
+        { "spec": "corpus", "ref": "p04-theme-colors-gradients" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.color.drawOpacity",
+      "kind": "attributes",
+      "subject": "draw:opacity",
+      "value": "shape fill translucency uses percentage strings '0%'..'100%' inside style:graphic-properties",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §20.141 draw:opacity" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.gradient.decl",
+      "kind": "content-model",
+      "subject": ["draw:gradient", "draw:fill-gradient-name", "office:styles"],
+      "value": "two-stop linear/axial/radial gradients declare draw:gradient in office:styles with draw:start-color, draw:end-color, and draw:angle referenced via draw:fill='gradient'",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.40.1 draw:gradient, §20.119 draw:fill" },
+        { "spec": "corpus", "ref": "p04-theme-colors-gradients" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.themeColors.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "look up draw:fill-gradient-name in office:styles draw:gradient elements",
+        "evaluate #rrggbb solid fills directly without external theme lookup",
+        "map draw:fill='solid' vs draw:fill='gradient' consistently across shape styles"
+      ],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.40.1, §19.120" }],
+      "confidence": "inferred"
+    }
+  ]
+}
