@@ -11,6 +11,11 @@ import OfficeFormatFacts.LinksNotes
 import OfficeFormatFacts.Drawings
 import OfficeFormatFacts.DecorationsBorders
 import OfficeFormatFacts.RevisionsComments
+import OfficeFormatFacts.TabsBreaks
+import OfficeFormatFacts.FontsScripts
+import OfficeFormatFacts.ColumnsBidiSdt
+import OfficeFormatFacts.Spreadsheets
+import OfficeFormatFacts.Presentations
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -25,6 +30,11 @@ open OfficeFormatFacts.LinksNotes
 open OfficeFormatFacts.Drawings
 open OfficeFormatFacts.DecorationsBorders
 open OfficeFormatFacts.RevisionsComments
+open OfficeFormatFacts.TabsBreaks
+open OfficeFormatFacts.FontsScripts
+open OfficeFormatFacts.ColumnsBidiSdt
+open OfficeFormatFacts.Spreadsheets
+open OfficeFormatFacts.Presentations
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -252,6 +262,84 @@ def revisionsCommentsCases : String :=
   "    {\"id\":\"comment-range-paired\",\"input\":{\"starts\":[1,2],\"ends\":[2,1],\"cid\":2},\"expected\":{\"balanced\":" ++ jsonBool pOk ++ "}},\n" ++
   "    {\"id\":\"comment-range-unclosed\",\"input\":{\"starts\":[1],\"ends\":[],\"cid\":1},\"expected\":{\"balanced\":" ++ jsonBool pBad ++ "}}\n"
 
+def tabsBreaksCases : String :=
+  let t1 := nextTabStop (effectiveTabStops [720] [] [1440]) 720 800
+  let t2 := nextTabStop (effectiveTabStops [720] [720] [1800]) 720 500
+  let t3 := nextTabStop (effectiveTabStops [] [] []) 720 800
+  let t4 := nextTabStop (effectiveTabStops [720] [] []) 720 720
+  let s0 := odfSpaceCount none
+  let s3 := odfSpaceCount (some 3)
+  let bk := wmlBreakKind none
+  "    {\"id\":\"tab-custom-hit\",\"input\":{\"inherited\":[720],\"cleared\":[],\"custom\":[1440],\"defaultStep\":720,\"currentX\":800},\"expected\":{\"nextX\":" ++ toString t1 ++ "}},\n" ++
+  "    {\"id\":\"tab-cleared-falls-to-custom\",\"input\":{\"inherited\":[720],\"cleared\":[720],\"custom\":[1800],\"defaultStep\":720,\"currentX\":500},\"expected\":{\"nextX\":" ++ toString t2 ++ "}},\n" ++
+  "    {\"id\":\"tab-default-grid\",\"input\":{\"inherited\":[],\"cleared\":[],\"custom\":[],\"defaultStep\":720,\"currentX\":800},\"expected\":{\"nextX\":" ++ toString t3 ++ "}},\n" ++
+  "    {\"id\":\"tab-exact-boundary-advances\",\"input\":{\"inherited\":[720],\"cleared\":[],\"custom\":[],\"defaultStep\":720,\"currentX\":720},\"expected\":{\"nextX\":" ++ toString t4 ++ "}},\n" ++
+  "    {\"id\":\"odf-space-omitted\",\"input\":{\"odfSpaceAttr\":null},\"expected\":{\"spaces\":" ++ toString s0 ++ "}},\n" ++
+  "    {\"id\":\"odf-space-count-3\",\"input\":{\"odfSpaceAttr\":3},\"expected\":{\"spaces\":" ++ toString s3 ++ "}},\n" ++
+  "    {\"id\":\"wml-br-default-type\",\"input\":{\"wmlBreakType\":null},\"expected\":{\"kind\":" ++ jsonStr bk ++ "}}\n"
+
+def fontsScriptsCases : String :=
+  let sa := scriptSlotName (classifyCodePoint 65)
+  let sh := scriptSlotName (classifyCodePoint 233)
+  let se := scriptSlotName (classifyCodePoint 20013)
+  let sc := scriptSlotName (classifyCodePoint 1575)
+  let f1 := resolveFontSlot (some "Calibri") (some "Arial") (some "Liberation Sans")
+  let f2 := resolveFontSlot none (some "Arial") (some "Liberation Sans")
+  let fg := wmlFamilyToOdfGeneric "auto"
+  "    {\"id\":\"script-ascii-a\",\"input\":{\"codePoint\":65},\"expected\":{\"slot\":" ++ jsonStr sa ++ "}},\n" ++
+  "    {\"id\":\"script-hansi-eacute\",\"input\":{\"codePoint\":233},\"expected\":{\"slot\":" ++ jsonStr sh ++ "}},\n" ++
+  "    {\"id\":\"script-eastasia-cjk\",\"input\":{\"codePoint\":20013},\"expected\":{\"slot\":" ++ jsonStr se ++ "}},\n" ++
+  "    {\"id\":\"script-cs-arabic\",\"input\":{\"codePoint\":1575},\"expected\":{\"slot\":" ++ jsonStr sc ++ "}},\n" ++
+  "    {\"id\":\"font-theme-wins\",\"input\":{\"themeFont\":\"Calibri\",\"literalFont\":\"Arial\",\"fallbackFont\":\"Liberation Sans\"},\"expected\":{\"font\":" ++ jsonOptStr f1 ++ "}},\n" ++
+  "    {\"id\":\"font-missing-theme-fallback\",\"input\":{\"themeFont\":null,\"literalFont\":\"Arial\",\"fallbackFont\":\"Liberation Sans\"},\"expected\":{\"font\":" ++ jsonOptStr f2 ++ "}},\n" ++
+  "    {\"id\":\"font-family-auto-to-system\",\"input\":{\"wmlFamily\":\"auto\"},\"expected\":{\"odfGeneric\":" ++ jsonOptStr fg ++ "}}\n"
+
+def columnsBidiSdtCases : String :=
+  let c2 := equalColumnWidthTwips 9360 2 720
+  let c1 := equalColumnWidthTwips 9360 1 720
+  let wm := wmlBidiToOdfWritingMode true
+  let ol0 := wmlOutlineToOdfLevel 0
+  let ol9 := wmlOutlineToOdfLevel 9
+  let mc := selectAlternateBranch ["wml"] [("wps", "shape"), ("wml", "compat")] "plain"
+  "    {\"id\":\"cols-equal-2\",\"input\":{\"contentWidthTwips\":9360,\"numCols\":2,\"gapTwips\":720},\"expected\":{\"colWidthTwips\":" ++ toString c2 ++ "}},\n" ++
+  "    {\"id\":\"cols-single-full\",\"input\":{\"contentWidthTwips\":9360,\"numCols\":1,\"gapTwips\":720},\"expected\":{\"colWidthTwips\":" ++ toString c1 ++ "}},\n" ++
+  "    {\"id\":\"bidi-rtl-to-rl-tb\",\"input\":{\"wmlBidi\":true},\"expected\":{\"writingMode\":" ++ jsonStr wm ++ "}},\n" ++
+  "    {\"id\":\"outline-lvl-0-to-1\",\"input\":{\"wmlOutlineLvl\":0},\"expected\":{\"odfLevel\":" ++ jsonOptNat ol0 ++ "}},\n" ++
+  "    {\"id\":\"outline-lvl-9-body\",\"input\":{\"wmlOutlineLvl\":9},\"expected\":{\"odfLevel\":" ++ jsonOptNat ol9 ++ "}},\n" ++
+  "    {\"id\":\"mc-fallback-when-unsupported\",\"input\":{\"supported\":[\"wml\"],\"choices\":[{\"requires\":\"wps\",\"value\":\"shape\"},{\"requires\":\"wml\",\"value\":\"compat\"}],\"fallback\":\"plain\"},\"expected\":{\"chosen\":" ++ jsonStr mc ++ "}}\n"
+
+def spreadsheetCellsCases : String :=
+  let ca := colNameToIndex "A"
+  let caa := colNameToIndex "AA"
+  let cxfd := colNameToIndex "XFD"
+  let i27 := indexToColName 27
+  let i0 := indexToColName 0
+  let s1900 := serial1904To1900 100
+  let fl := isFake1900LeapSerial false 60
+  let sst := resolveSharedString ["Alpha", "Beta"] 1
+  "    {\"id\":\"col-name-A\",\"input\":{\"colName\":\"A\"},\"expected\":{\"colIndex\":" ++ jsonOptNat ca ++ "}},\n" ++
+  "    {\"id\":\"col-name-AA\",\"input\":{\"colName\":\"AA\"},\"expected\":{\"colIndex\":" ++ jsonOptNat caa ++ "}},\n" ++
+  "    {\"id\":\"col-name-XFD\",\"input\":{\"colName\":\"XFD\"},\"expected\":{\"colIndex\":" ++ jsonOptNat cxfd ++ "}},\n" ++
+  "    {\"id\":\"col-index-27\",\"input\":{\"colIndex\":27},\"expected\":{\"colName\":" ++ jsonOptStr i27 ++ "}},\n" ++
+  "    {\"id\":\"col-index-zero-none\",\"input\":{\"colIndex\":0},\"expected\":{\"colName\":" ++ jsonOptStr i0 ++ "}},\n" ++
+  "    {\"id\":\"date-1904-to-1900\",\"input\":{\"serial1904\":100},\"expected\":{\"serial1900\":" ++ toString s1900 ++ "}},\n" ++
+  "    {\"id\":\"date-1900-fake-leap-60\",\"input\":{\"date1904\":false,\"serial\":60},\"expected\":{\"fakeLeap\":" ++ jsonBool fl ++ "}},\n" ++
+  "    {\"id\":\"sst-lookup-ok\",\"input\":{\"sst\":[\"Alpha\",\"Beta\"],\"idx\":1},\"expected\":{\"value\":" ++ jsonOptStr sst ++ "}}\n"
+
+def presentationSlidesCases : String :=
+  let sz := hundredthPtToPtFloor 2400
+  let pSlide := resolvePlaceholder (some "S") (some "L") (some "M")
+  let pLayout := resolvePlaceholder none (some "L") (some "M")
+  let pMaster := resolvePlaceholder none none (some "M")
+  let phTitle := pmlPhToOdfClass "ctrTitle"
+  let phBody := pmlPhToOdfClass "body"
+  "    {\"id\":\"pml-sz-2400-to-24pt\",\"input\":{\"hundredthPt\":2400},\"expected\":{\"points\":" ++ toString sz ++ "}},\n" ++
+  "    {\"id\":\"ph-slide-wins\",\"input\":{\"slideVal\":\"S\",\"layoutVal\":\"L\",\"masterVal\":\"M\"},\"expected\":{\"resolved\":" ++ jsonOptStr pSlide ++ "}},\n" ++
+  "    {\"id\":\"ph-layout-fallback\",\"input\":{\"slideVal\":null,\"layoutVal\":\"L\",\"masterVal\":\"M\"},\"expected\":{\"resolved\":" ++ jsonOptStr pLayout ++ "}},\n" ++
+  "    {\"id\":\"ph-master-fallback\",\"input\":{\"slideVal\":null,\"layoutVal\":null,\"masterVal\":\"M\"},\"expected\":{\"resolved\":" ++ jsonOptStr pMaster ++ "}},\n" ++
+  "    {\"id\":\"ph-ctrTitle-to-title\",\"input\":{\"pmlPh\":\"ctrTitle\"},\"expected\":{\"odfClass\":" ++ jsonOptStr phTitle ++ "}},\n" ++
+  "    {\"id\":\"ph-body-to-outline\",\"input\":{\"pmlPh\":\"body\"},\"expected\":{\"odfClass\":" ++ jsonOptStr phBody ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -267,4 +355,9 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "drawings.json") (header "drawings" ++ drawingsCases ++ footer)
   IO.FS.writeFile (root / "decorations-borders.json") (header "decorations-borders" ++ decorationsBordersCases ++ footer)
   IO.FS.writeFile (root / "revisions-comments.json") (header "revisions-comments" ++ revisionsCommentsCases ++ footer)
+  IO.FS.writeFile (root / "tabs-breaks.json") (header "tabs-breaks" ++ tabsBreaksCases ++ footer)
+  IO.FS.writeFile (root / "fonts-scripts.json") (header "fonts-scripts" ++ fontsScriptsCases ++ footer)
+  IO.FS.writeFile (root / "columns-bidi-sdt.json") (header "columns-bidi-sdt" ++ columnsBidiSdtCases ++ footer)
+  IO.FS.writeFile (root / "spreadsheet-cells.json") (header "spreadsheet-cells" ++ spreadsheetCellsCases ++ footer)
+  IO.FS.writeFile (root / "presentation-slides.json") (header "presentation-slides" ++ presentationSlidesCases ++ footer)
   IO.println "wrote conformance/*.json"

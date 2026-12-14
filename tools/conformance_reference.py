@@ -20,6 +20,11 @@ CONFORMANCE_FILES = (
     "drawings.json",
     "decorations-borders.json",
     "revisions-comments.json",
+    "tabs-breaks.json",
+    "fonts-scripts.json",
+    "columns-bidi-sdt.json",
+    "spreadsheet-cells.json",
+    "presentation-slides.json",
 )
 
 
@@ -408,6 +413,138 @@ def eval_revisions_comments(case: dict) -> dict:
     raise ValueError(inp)
 
 
+def eval_tabs_breaks(case: dict) -> dict:
+    inp = case["input"]
+    if "inherited" in inp:
+        cleared = set(int(x) for x in inp["cleared"])
+        stops = [int(x) for x in inp["inherited"] if int(x) not in cleared] + [int(x) for x in inp["custom"]]
+        cur = int(inp["currentX"])
+        step = int(inp["defaultStep"])
+        above = [s for s in stops if s > cur]
+        nxt = min(above) if above else (cur if step == 0 else ((cur // step) + 1) * step)
+        return {"nextX": nxt}
+    if "odfSpaceAttr" in inp:
+        c = inp["odfSpaceAttr"]
+        return {"spaces": 1 if c is None else int(c)}
+    if "wmlBreakType" in inp:
+        t = inp["wmlBreakType"]
+        return {"kind": "textWrapping" if t is None else str(t)}
+    raise ValueError(inp)
+
+
+def eval_fonts_scripts(case: dict) -> dict:
+    inp = case["input"]
+    if "codePoint" in inp:
+        cp = int(inp["codePoint"])
+        if cp <= 0x007F:
+            slot = "ascii"
+        elif (0x0590 <= cp <= 0x077F) or (0x0900 <= cp <= 0x0D7F):
+            slot = "cs"
+        elif (0x3000 <= cp <= 0x9FFF) or (0xAC00 <= cp <= 0xD7AF) or (0xF900 <= cp <= 0xFAFF):
+            slot = "eastAsia"
+        else:
+            slot = "hAnsi"
+        return {"slot": slot}
+    if "themeFont" in inp or "literalFont" in inp:
+        font = inp.get("themeFont")
+        if font is None:
+            font = inp.get("literalFont")
+        if font is None:
+            font = inp.get("fallbackFont")
+        return {"font": font}
+    if "wmlFamily" in inp:
+        fmap = {
+            "roman": "roman",
+            "swiss": "swiss",
+            "modern": "modern",
+            "script": "script",
+            "decorative": "decorative",
+            "auto": "system",
+        }
+        return {"odfGeneric": fmap.get(str(inp["wmlFamily"]))}
+    raise ValueError(inp)
+
+
+def eval_columns_bidi_sdt(case: dict) -> dict:
+    inp = case["input"]
+    if "contentWidthTwips" in inp:
+        w = int(inp["contentWidthTwips"])
+        n = int(inp["numCols"])
+        g = int(inp["gapTwips"])
+        cw = w if n <= 1 else max(0, w - (n - 1) * g) // n
+        return {"colWidthTwips": cw}
+    if "wmlBidi" in inp:
+        return {"writingMode": "rl-tb" if inp["wmlBidi"] else "lr-tb"}
+    if "wmlOutlineLvl" in inp:
+        lvl = int(inp["wmlOutlineLvl"])
+        return {"odfLevel": lvl + 1 if lvl < 9 else None}
+    if "choices" in inp and "supported" in inp:
+        sup = set(str(s) for s in inp["supported"])
+        chosen = str(inp["fallback"])
+        for ch in inp["choices"]:
+            if str(ch["requires"]) in sup:
+                chosen = str(ch["value"])
+                break
+        return {"chosen": chosen}
+    raise ValueError(inp)
+
+
+def eval_spreadsheet_cells(case: dict) -> dict:
+    inp = case["input"]
+    if "colName" in inp:
+        s = str(inp["colName"])
+        if not s or not all("A" <= ch <= "Z" for ch in s):
+            return {"colIndex": None}
+        acc = 0
+        for ch in s:
+            acc = acc * 26 + (ord(ch) - ord("A") + 1)
+        return {"colIndex": acc}
+    if "colIndex" in inp:
+        n = int(inp["colIndex"])
+        if n <= 0:
+            return {"colName": None}
+        chars: list[str] = []
+        while n > 0:
+            n -= 1
+            chars.append(chr(ord("A") + (n % 26)))
+            n //= 26
+        return {"colName": "".join(reversed(chars))}
+    if "serial1904" in inp:
+        return {"serial1900": int(inp["serial1904"]) + 1462}
+    if "date1904" in inp and "serial" in inp:
+        return {"fakeLeap": (not bool(inp["date1904"])) and int(inp["serial"]) == 60}
+    if "sst" in inp and "idx" in inp:
+        sst = inp["sst"]
+        idx = int(inp["idx"])
+        return {"value": sst[idx] if 0 <= idx < len(sst) else None}
+    raise ValueError(inp)
+
+
+def eval_presentation_slides(case: dict) -> dict:
+    inp = case["input"]
+    if "hundredthPt" in inp:
+        return {"points": int(inp["hundredthPt"]) // 100}
+    if "slideVal" in inp or "layoutVal" in inp or "masterVal" in inp:
+        val = inp.get("slideVal")
+        if val is None:
+            val = inp.get("layoutVal")
+        if val is None:
+            val = inp.get("masterVal")
+        return {"resolved": val}
+    if "pmlPh" in inp:
+        pmap = {
+            "title": "title",
+            "ctrTitle": "title",
+            "subTitle": "subtitle",
+            "body": "outline",
+            "dt": "date-time",
+            "ftr": "footer",
+            "sldNum": "page-number",
+        }
+        return {"odfClass": pmap.get(str(inp["pmlPh"]))}
+    raise ValueError(inp)
+
+
 _EVALUATORS = {
     "units": eval_units,
     "opc": eval_opc,
@@ -421,6 +558,11 @@ _EVALUATORS = {
     "drawings": eval_drawings,
     "decorations-borders": eval_decorations_borders,
     "revisions-comments": eval_revisions_comments,
+    "tabs-breaks": eval_tabs_breaks,
+    "fonts-scripts": eval_fonts_scripts,
+    "columns-bidi-sdt": eval_columns_bidi_sdt,
+    "spreadsheet-cells": eval_spreadsheet_cells,
+    "presentation-slides": eval_presentation_slides,
 }
 
 

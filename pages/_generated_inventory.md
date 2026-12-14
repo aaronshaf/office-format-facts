@@ -10,8 +10,8 @@ facts-digest: 26d3b42f8b1b
 | Unique facts | 280 |
 | Mappings | 16 |
 | Pages | 34 |
-| Conformance suites | 12 |
-| Conformance cases | 77 |
+| Conformance suites | 17 |
+| Conformance cases | 111 |
 | Alloy models | 5 |
 | Corpus fixtures (paired) | 42 |
 | Corpus fixtures (Alloy) | 5 |

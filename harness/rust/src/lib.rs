@@ -30,6 +30,11 @@ pub const SUITE_FILES: &[&str] = &[
     "drawings.json",
     "decorations-borders.json",
     "revisions-comments.json",
+    "tabs-breaks.json",
+    "fonts-scripts.json",
+    "columns-bidi-sdt.json",
+    "spreadsheet-cells.json",
+    "presentation-slides.json",
 ];
 
 pub trait ViewerOracle {
@@ -539,6 +544,177 @@ fn eval_revisions_comments(input: &Value) -> Value {
     panic!("revisions-comments input {:?}", input);
 }
 
+fn eval_tabs_breaks(input: &Value) -> Value {
+    if let Some(inh) = input.get("inherited").and_then(|v| v.as_array()) {
+        let cleared: Vec<u64> = input["cleared"].as_array().unwrap().iter().map(|v| v.as_u64().unwrap()).collect();
+        let mut stops: Vec<u64> = inh
+            .iter()
+            .map(|v| v.as_u64().unwrap())
+            .filter(|x| !cleared.contains(x))
+            .collect();
+        stops.extend(input["custom"].as_array().unwrap().iter().map(|v| v.as_u64().unwrap()));
+        let cur = input["currentX"].as_u64().unwrap();
+        let step = input["defaultStep"].as_u64().unwrap();
+        let next_x = stops
+            .into_iter()
+            .filter(|&s| s > cur)
+            .min()
+            .unwrap_or_else(|| if step == 0 { cur } else { ((cur / step) + 1) * step });
+        return json!({ "nextX": next_x });
+    }
+    if input.get("odfSpaceAttr").is_some() {
+        let n = input.get("odfSpaceAttr").and_then(|v| v.as_u64()).unwrap_or(1);
+        return json!({ "spaces": n });
+    }
+    if input.get("wmlBreakType").is_some() {
+        let k = input.get("wmlBreakType").and_then(|v| v.as_str()).unwrap_or("textWrapping");
+        return json!({ "kind": k });
+    }
+    panic!("tabs-breaks input {:?}", input);
+}
+
+fn eval_fonts_scripts(input: &Value) -> Value {
+    if let Some(cp) = input.get("codePoint").and_then(|v| v.as_u64()) {
+        let slot = if cp <= 0x007F {
+            "ascii"
+        } else if (0x0590..=0x077F).contains(&cp) || (0x0900..=0x0D7F).contains(&cp) {
+            "cs"
+        } else if (0x3000..=0x9FFF).contains(&cp) || (0xAC00..=0xD7AF).contains(&cp) || (0xF900..=0xFAFF).contains(&cp) {
+            "eastAsia"
+        } else {
+            "hAnsi"
+        };
+        return json!({ "slot": slot });
+    }
+    if input.get("themeFont").is_some() || input.get("literalFont").is_some() {
+        let f = input
+            .get("themeFont")
+            .and_then(|v| v.as_str())
+            .or_else(|| input.get("literalFont").and_then(|v| v.as_str()))
+            .or_else(|| input.get("fallbackFont").and_then(|v| v.as_str()));
+        return json!({ "font": f });
+    }
+    if let Some(fam) = input.get("wmlFamily").and_then(|v| v.as_str()) {
+        let odf = match fam {
+            "roman" => Some("roman"),
+            "swiss" => Some("swiss"),
+            "modern" => Some("modern"),
+            "script" => Some("script"),
+            "decorative" => Some("decorative"),
+            "auto" => Some("system"),
+            _ => None,
+        };
+        return json!({ "odfGeneric": odf });
+    }
+    panic!("fonts-scripts input {:?}", input);
+}
+
+fn eval_columns_bidi_sdt(input: &Value) -> Value {
+    if let Some(w) = input.get("contentWidthTwips").and_then(|v| v.as_u64()) {
+        let n = input["numCols"].as_u64().unwrap();
+        let g = input["gapTwips"].as_u64().unwrap();
+        let cw = if n <= 1 { w } else { w.saturating_sub((n - 1) * g) / n };
+        return json!({ "colWidthTwips": cw });
+    }
+    if let Some(b) = input.get("wmlBidi").and_then(|v| v.as_bool()) {
+        return json!({ "writingMode": if b { "rl-tb" } else { "lr-tb" } });
+    }
+    if let Some(lvl) = input.get("wmlOutlineLvl").and_then(|v| v.as_u64()) {
+        let odf = if lvl < 9 { Some(lvl + 1) } else { None };
+        return json!({ "odfLevel": odf });
+    }
+    if let (Some(sup), Some(choices)) = (
+        input.get("supported").and_then(|v| v.as_array()),
+        input.get("choices").and_then(|v| v.as_array()),
+    ) {
+        let sups: Vec<&str> = sup.iter().filter_map(|v| v.as_str()).collect();
+        let mut chosen = input["fallback"].as_str().unwrap();
+        for ch in choices {
+            if sups.contains(&ch["requires"].as_str().unwrap()) {
+                chosen = ch["value"].as_str().unwrap();
+                break;
+            }
+        }
+        return json!({ "chosen": chosen });
+    }
+    panic!("columns-bidi-sdt input {:?}", input);
+}
+
+fn eval_spreadsheet_cells(input: &Value) -> Value {
+    if let Some(s) = input.get("colName").and_then(|v| v.as_str()) {
+        let idx = if s.is_empty() || !s.bytes().all(|b| b.is_ascii_uppercase()) {
+            None
+        } else {
+            let mut acc: u64 = 0;
+            for b in s.bytes() {
+                acc = acc * 26 + u64::from(b - b'A' + 1);
+            }
+            Some(acc)
+        };
+        return json!({ "colIndex": idx });
+    }
+    if let Some(n) = input.get("colIndex").and_then(|v| v.as_u64()) {
+        let name = if n == 0 {
+            None
+        } else {
+            let mut cur = n;
+            let mut buf = Vec::new();
+            while cur > 0 {
+                cur -= 1;
+                buf.push((b'A' + (cur % 26) as u8) as char);
+                cur /= 26;
+            }
+            buf.reverse();
+            Some(buf.into_iter().collect::<String>())
+        };
+        return json!({ "colName": name });
+    }
+    if let Some(s1904) = input.get("serial1904").and_then(|v| v.as_u64()) {
+        return json!({ "serial1900": s1904 + 1462 });
+    }
+    if let (Some(d1904), Some(serial)) = (
+        input.get("date1904").and_then(|v| v.as_bool()),
+        input.get("serial").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "fakeLeap": !d1904 && serial == 60 });
+    }
+    if let (Some(sst), Some(idx)) = (
+        input.get("sst").and_then(|v| v.as_array()),
+        input.get("idx").and_then(|v| v.as_u64()),
+    ) {
+        let val = sst.get(idx as usize).and_then(|v| v.as_str());
+        return json!({ "value": val });
+    }
+    panic!("spreadsheet-cells input {:?}", input);
+}
+
+fn eval_presentation_slides(input: &Value) -> Value {
+    if let Some(hp) = input.get("hundredthPt").and_then(|v| v.as_u64()) {
+        return json!({ "points": hp / 100 });
+    }
+    if input.get("slideVal").is_some() || input.get("layoutVal").is_some() || input.get("masterVal").is_some() {
+        let val = input
+            .get("slideVal")
+            .and_then(|v| v.as_str())
+            .or_else(|| input.get("layoutVal").and_then(|v| v.as_str()))
+            .or_else(|| input.get("masterVal").and_then(|v| v.as_str()));
+        return json!({ "resolved": val });
+    }
+    if let Some(ph) = input.get("pmlPh").and_then(|v| v.as_str()) {
+        let odf = match ph {
+            "title" | "ctrTitle" => Some("title"),
+            "subTitle" => Some("subtitle"),
+            "body" => Some("outline"),
+            "dt" => Some("date-time"),
+            "ftr" => Some("footer"),
+            "sldNum" => Some("page-number"),
+            _ => None,
+        };
+        return json!({ "odfClass": odf });
+    }
+    panic!("presentation-slides input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -553,6 +729,11 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "drawings" => eval_drawings(input),
         "decorations-borders" => eval_decorations_borders(input),
         "revisions-comments" => eval_revisions_comments(input),
+        "tabs-breaks" => eval_tabs_breaks(input),
+        "fonts-scripts" => eval_fonts_scripts(input),
+        "columns-bidi-sdt" => eval_columns_bidi_sdt(input),
+        "spreadsheet-cells" => eval_spreadsheet_cells(input),
+        "presentation-slides" => eval_presentation_slides(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -772,5 +953,32 @@ mod tests {
             }),
         );
         assert!(values_equal(&got, &json!({ "text": "Keep new" })));
+    }
+
+    #[test]
+    fn tabs_and_columns_and_sheets_and_slides_in_rust() {
+        assert!(values_equal(
+            &reference_evaluate(
+                "tabs-breaks",
+                &json!({ "inherited": [720], "cleared": [720], "custom": [1800], "defaultStep": 720, "currentX": 500 })
+            ),
+            &json!({ "nextX": 1800 })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("fonts-scripts", &json!({ "codePoint": 20013 })),
+            &json!({ "slot": "eastAsia" })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("columns-bidi-sdt", &json!({ "wmlOutlineLvl": 0 })),
+            &json!({ "odfLevel": 1 })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("spreadsheet-cells", &json!({ "colName": "XFD" })),
+            &json!({ "colIndex": 16384 })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("presentation-slides", &json!({ "hundredthPt": 2400 })),
+            &json!({ "points": 24 })
+        ));
     }
 }

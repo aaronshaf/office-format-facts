@@ -18,6 +18,11 @@ export const SUITE_FILES = [
   "drawings.json",
   "decorations-borders.json",
   "revisions-comments.json",
+  "tabs-breaks.json",
+  "fonts-scripts.json",
+  "columns-bidi-sdt.json",
+  "spreadsheet-cells.json",
+  "presentation-slides.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -367,6 +372,128 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const ends = input.ends as number[];
         const cid = Number(input.cid);
         return { balanced: starts.includes(cid) && ends.includes(cid) };
+      }
+      break;
+    }
+    case "tabs-breaks": {
+      if ("inherited" in input) {
+        const cleared = new Set((input.cleared as number[]).map(Number));
+        const stops = [
+          ...(input.inherited as number[]).map(Number).filter((x) => !cleared.has(x)),
+          ...(input.custom as number[]).map(Number),
+        ];
+        const cur = Number(input.currentX);
+        const step = Number(input.defaultStep);
+        const above = stops.filter((s) => s > cur);
+        const nextX = above.length ? Math.min(...above) : step === 0 ? cur : (Math.floor(cur / step) + 1) * step;
+        return { nextX };
+      }
+      if ("odfSpaceAttr" in input) {
+        return { spaces: input.odfSpaceAttr === null || input.odfSpaceAttr === undefined ? 1 : Number(input.odfSpaceAttr) };
+      }
+      if ("wmlBreakType" in input) {
+        return { kind: input.wmlBreakType === null || input.wmlBreakType === undefined ? "textWrapping" : String(input.wmlBreakType) };
+      }
+      break;
+    }
+    case "fonts-scripts": {
+      if ("codePoint" in input) {
+        const cp = Number(input.codePoint);
+        let slot = "hAnsi";
+        if (cp <= 0x007f) slot = "ascii";
+        else if ((cp >= 0x0590 && cp <= 0x077f) || (cp >= 0x0900 && cp <= 0x0d7f)) slot = "cs";
+        else if ((cp >= 0x3000 && cp <= 0x9fff) || (cp >= 0xac00 && cp <= 0xd7af) || (cp >= 0xf900 && cp <= 0xfaff)) {
+          slot = "eastAsia";
+        }
+        return { slot };
+      }
+      if ("themeFont" in input || "literalFont" in input) {
+        return { font: input.themeFont ?? input.literalFont ?? input.fallbackFont ?? null };
+      }
+      if ("wmlFamily" in input) {
+        const fmap: Record<string, string> = {
+          roman: "roman",
+          swiss: "swiss",
+          modern: "modern",
+          script: "script",
+          decorative: "decorative",
+          auto: "system",
+        };
+        return { odfGeneric: fmap[String(input.wmlFamily)] ?? null };
+      }
+      break;
+    }
+    case "columns-bidi-sdt": {
+      if ("contentWidthTwips" in input) {
+        const w = Number(input.contentWidthTwips);
+        const n = Number(input.numCols);
+        const g = Number(input.gapTwips);
+        return { colWidthTwips: n <= 1 ? w : Math.floor(Math.max(0, w - (n - 1) * g) / n) };
+      }
+      if ("wmlBidi" in input) return { writingMode: input.wmlBidi ? "rl-tb" : "lr-tb" };
+      if ("wmlOutlineLvl" in input) {
+        const lvl = Number(input.wmlOutlineLvl);
+        return { odfLevel: lvl < 9 ? lvl + 1 : null };
+      }
+      if ("choices" in input && "supported" in input) {
+        const sup = new Set((input.supported as string[]).map(String));
+        let chosen = String(input.fallback);
+        for (const ch of input.choices as Array<{ requires: string; value: string }>) {
+          if (sup.has(String(ch.requires))) {
+            chosen = String(ch.value);
+            break;
+          }
+        }
+        return { chosen };
+      }
+      break;
+    }
+    case "spreadsheet-cells": {
+      if ("colName" in input) {
+        const s = String(input.colName);
+        if (!s || !/^[A-Z]+$/.test(s)) return { colIndex: null };
+        let acc = 0;
+        for (let i = 0; i < s.length; i++) acc = acc * 26 + (s.charCodeAt(i) - 65 + 1);
+        return { colIndex: acc };
+      }
+      if ("colIndex" in input) {
+        let n = Number(input.colIndex);
+        if (n <= 0) return { colName: null };
+        let out = "";
+        while (n > 0) {
+          n -= 1;
+          out = String.fromCharCode(65 + (n % 26)) + out;
+          n = Math.floor(n / 26);
+        }
+        return { colName: out };
+      }
+      if ("serial1904" in input) return { serial1900: Number(input.serial1904) + 1462 };
+      if ("date1904" in input && "serial" in input) {
+        return { fakeLeap: !Boolean(input.date1904) && Number(input.serial) === 60 };
+      }
+      if ("sst" in input && "idx" in input) {
+        const sst = input.sst as string[];
+        const idx = Number(input.idx);
+        return { value: idx >= 0 && idx < sst.length ? sst[idx] : null };
+      }
+      break;
+    }
+    case "presentation-slides": {
+      if ("hundredthPt" in input) return { points: Math.floor(Number(input.hundredthPt) / 100) };
+      if ("slideVal" in input || "layoutVal" in input || "masterVal" in input) {
+        return { resolved: input.slideVal ?? input.layoutVal ?? input.masterVal ?? null };
+      }
+      if ("pmlPh" in input) {
+        const pmap: Record<string, string> = {
+          title: "title",
+          ctrTitle: "title",
+          subTitle: "subtitle",
+          body: "outline",
+          dt: "date-time",
+          ftr: "footer",
+          sldNum: "page-number",
+        };
+        return { odfClass: pmap[String(input.pmlPh)] ?? null };
       }
       break;
     }
