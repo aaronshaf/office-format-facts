@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import {
   SUITE_FILES,
   conformanceDir,
@@ -93,4 +95,90 @@ test("referenceOracle handles key edge cases across suites", () => {
 
 test("runAllSuites passes all conformance suites", () => {
   assert.equal(runAllSuites(), 0);
+});
+
+test("dist bundle sources_sha256 and embedded conformance match", () => {
+  const root = resolve(conformanceDir, "..");
+  const bundle = JSON.parse(readFileSync(join(root, "dist", "office-format-facts.bundle.json"), "utf8")) as {
+    bundle_version: number;
+    sources_sha256: string;
+    counts: { conformance_cases: number };
+    conformance: Record<string, { suite: string; cases: Array<{ id: string; input: Record<string, unknown>; expected: unknown }> }>;
+  };
+  assert.equal(bundle.bundle_version, 1);
+
+  const pairs: Array<[string, string]> = [];
+  for (const [dir, skip] of [
+    ["facts", "facts.schema.json"],
+    ["mappings", "mappings.schema.json"],
+    ["conformance", ""],
+  ] as const) {
+    for (const f of readdirSync(join(root, dir))) {
+      if (!f.endsWith(".json") || f === skip) continue;
+      pairs.push([`${dir}/${f}`, join(root, dir, f)]);
+    }
+  }
+  pairs.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  const hash = createHash("sha256");
+  for (const [rel, abs] of pairs) {
+    hash.update(`${rel}\0`);
+    hash.update(readFileSync(abs));
+    hash.update("\n");
+  }
+  assert.equal(bundle.sources_sha256, hash.digest("hex"));
+
+  let checked = 0;
+  for (const suite of Object.values(bundle.conformance)) {
+    for (const c of suite.cases) {
+      assert.equal(deepEqual(referenceOracle.evaluate(suite.suite, c.input), c.expected), true, c.id);
+      checked += 1;
+    }
+  }
+  assert.equal(checked, bundle.counts.conformance_cases);
+});
+
+test("deterministic PRNG property sweeps preserve formal invariants", () => {
+  let state = 0x9e3779b9;
+  const nextU32 = (): number => {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    return state >>> 0;
+  };
+  for (let i = 0; i < 500; i++) {
+    const r = nextU32();
+    const base = (r & 1) === 1;
+    const toggle = ((r >>> 1) & 1) === 1;
+    const once = (referenceOracle.evaluate("style-resolution", { paraBold: base, charBold: toggle }) as { bold: boolean }).bold;
+    const twice = (referenceOracle.evaluate("style-resolution", { paraBold: once, charBold: toggle }) as { bold: boolean }).bold;
+    assert.equal(twice, base);
+
+    const rot = (r % 80_000_000) - 40_000_000;
+    const angle = (referenceOracle.evaluate("drawing-transforms", { rot }) as { angle: number }).angle;
+    assert.ok(angle >= 0 && angle < 21_600_000);
+
+    const deg = r % 360;
+    const ccw = (referenceOracle.evaluate("charts", { cw12Deg: deg }) as { ccw3Angle: number }).ccw3Angle;
+    const back = (referenceOracle.evaluate("charts", { cw12Deg: ccw }) as { ccw3Angle: number }).ccw3Angle;
+    assert.equal(back, deg);
+
+    const channel = (r >>> 8) % 300;
+    const amt = (r >>> 16) % 150_000;
+    const tOut = (referenceOracle.evaluate("theme-colors", { channel, tint100k: amt }) as { channel: number }).channel;
+    const sOut = (referenceOracle.evaluate("theme-colors", { channel, shade100k: amt }) as { channel: number }).channel;
+    assert.ok(tOut >= 0 && tOut <= 255);
+    assert.ok(sOut >= 0 && sOut <= 255);
+    if (channel <= 255) {
+      assert.deepEqual(referenceOracle.evaluate("theme-colors", { channel, tint100k: 0 }), { channel });
+      assert.deepEqual(referenceOracle.evaluate("theme-colors", { channel, shade100k: 100000 }), { channel });
+    }
+
+    const coord = r % 500;
+    const delta = (r >>> 10) % 200;
+    const fwd = (referenceOracle.evaluate("spreadsheet-formats", { isAbs: false, coord, delta }) as { coord: number }).coord;
+    const rev = (referenceOracle.evaluate("spreadsheet-formats", { isAbs: false, coord: fwd, delta: -delta }) as { coord: number }).coord;
+    assert.equal(rev, coord);
+
+    assert.deepEqual(referenceOracle.evaluate("security-packaging", { zipPath: `a${r % 17}/../x.xml` }), { safe: false });
+  }
 });
