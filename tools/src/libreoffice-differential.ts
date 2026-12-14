@@ -331,6 +331,8 @@ function verifySpreadsheetPair(
     assertEq(xs.merges, os.merges, `${stem}/${sh}: merges`);
     assertEq(xs.hiddenRows, os.hiddenRows, `${stem}/${sh}: hiddenRows`);
     assertEq(xs.printRanges, os.printRanges, `${stem}/${sh}: printRanges`);
+    assertEq(xs.comments, os.comments, `${stem}/${sh}: comments`);
+    assertEq(xs.hyperlinks, os.hyperlinks, `${stem}/${sh}: hyperlinks`);
     assertEq(Array.from(xs.cells.keys()).sort(cmpAscii), Array.from(os.cells.keys()).sort(cmpAscii), `${stem}/${sh}: coords`);
     for (const coord of xs.cells.keys()) {
       const xc = xs.cells.get(coord)!;
@@ -392,6 +394,13 @@ function verifySpreadsheetPair(
     assertEq([s.cells.get("1,2")?.valueType, s.cells.get("1,2")?.value], ["float", "10"], stem);
     assertEq([s.cells.get("2,1")?.valueType, s.cells.get("2,1")?.value], ["error", "#DIV/0!"], stem);
     assertEq([s.cells.get("2,2")?.valueType, s.cells.get("2,2")?.value], ["float", "20"], stem);
+  } else if (stem === "s07-comments-validation-links") {
+    assertEq(xNames, ["Sheet1"], stem);
+    const s = xlsxSheets.get("Sheet1")!;
+    assertEq(s.comments, [{ ref: "B2", author: "Alice", text: "Check total" }], `${stem}: comments`);
+    assertEq(s.hyperlinks, [{ ref: "A2", target: "https://example.org/spec" }], `${stem}: hyperlinks`);
+    assertEq(s.cells.get("2,1")?.value, "Docs", `${stem}: A2`);
+    assertEq(s.cells.get("2,2")?.value, "Open", `${stem}: B2`);
   } else {
     throw new Error(`unexpected spreadsheet fixture ${stem}`);
   }

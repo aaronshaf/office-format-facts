@@ -1,0 +1,93 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-comments-validation",
+  "facts": [
+    {
+      "id": "sml.comments.part",
+      "kind": "packaging",
+      "subject": ["xl/comments1.xml", "authors/author", "commentList/comment/@ref/@authorId"],
+      "value": "Worksheet comments reside in a linked comments part referenced from sheetN.xml.rels; each comment binds to a cell reference and zero-based authorId indexing into the authors list.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.7 Comments" },
+        { "spec": "corpus", "ref": "s07-comments-validation-links" },
+        { "spec": "corpus", "ref": "alloy-bad-comment-author.xlsx" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.validation.types",
+      "kind": "value-space",
+      "subject": ["dataValidations", "dataValidation/@type"],
+      "value": {
+        "types": ["none", "whole", "decimal", "list", "date", "time", "textLength", "custom"],
+        "count": 8
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.18.21 ST_DataValidationType" },
+        { "spec": "corpus", "ref": "s07-comments-validation-links" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.validation.operators",
+      "kind": "value-space",
+      "subject": ["dataValidation/@operator", "formula1", "formula2"],
+      "value": {
+        "operators": ["between", "notBetween", "equal", "notEqual", "lessThan", "lessThanOrEqual", "greaterThan", "greaterThanOrEqual"],
+        "two_bound_operators": ["between", "notBetween"]
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.18.20 ST_DataValidationOperator, §18.3.1.32 dataValidation" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.protection.cellLockDefault",
+      "kind": "behavior",
+      "subject": ["sheetProtection/@sheet", "xf/protection/@locked"],
+      "value": "Cell locking only takes effect when worksheet sheetProtection/@sheet is enabled; omitted xf/protection/@locked defaults to true so styles must opt out explicitly to allow editing.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.85 sheetProtection, §18.8.33 protection" },
+        { "spec": "corpus", "ref": "s07-comments-validation-links" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.hyperlinks.sheetRels",
+      "kind": "mapping",
+      "subject": ["worksheet/hyperlinks/hyperlink", "@ref", "@r:id", "@location", "@display"],
+      "value": "Worksheet hyperlinks bind @ref ranges to optional external relationship targets via @r:id and optional internal cell/sheet anchors via @location.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.47 hyperlink" },
+        { "spec": "corpus", "ref": "s07-comments-validation-links" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.validation.listFormula",
+      "kind": "behavior",
+      "subject": ["dataValidation[@type='list']/formula1", "quoted list vs range"],
+      "value": "List validations encode inline choices as a single quoted comma-separated literal inside formula1 whereas unquoted values denote formula ranges or defined names.",
+      "needs": "confirm comma vs locale list separator handling in dataValidation formula1 in Microsoft Excel",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.32 dataValidation" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.commentsValidation.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "reject or guard comment authorId lookups when index falls outside comments/authors bounds",
+        "treat cells as unlocked whenever sheetProtection/@sheet is false or absent",
+        "resolve hyperlink @r:id targets from worksheet .rels and preserve @location fragments",
+        "strip outer quotes cleanly when splitting inline list dataValidation formula1 choices"
+      ],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3, §18.7, §18.8" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}

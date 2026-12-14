@@ -834,12 +834,25 @@ export interface SheetCell {
   formula: string;
 }
 
+export interface SheetComment {
+  ref: string;
+  author: string;
+  text: string;
+}
+
+export interface SheetHyperlink {
+  ref: string;
+  target: string;
+}
+
 export interface SheetData {
   name: string;
   cells: Map<string, SheetCell>;
   merges: string[];
   hiddenRows: number[];
   printRanges: string[];
+  comments: SheetComment[];
+  hyperlinks: SheetHyperlink[];
 }
 
 function colLettersToIdx(letters: string): number {
@@ -964,7 +977,41 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
     const name = sh.get("name");
     const rid = sh.get(`${R_NS}id`);
     const [, target] = wbRels.get(rid)!;
-    const wsRoot = parseXml(entries.get(resolveRelTarget("xl/workbook.xml", target))!.toString("utf8"));
+    const wsPart = resolveRelTarget("xl/workbook.xml", target);
+    const wsRoot = parseXml(entries.get(wsPart)!.toString("utf8"));
+    const wsSlash = wsPart.lastIndexOf("/");
+    const wsRelsPath =
+      wsSlash >= 0 ? `${wsPart.slice(0, wsSlash)}/_rels/${wsPart.slice(wsSlash + 1)}.rels` : `_rels/${wsPart}.rels`;
+    const wsRels = readRels(entries, wsRelsPath);
+    const comments: SheetComment[] = [];
+    for (const [, [relType, relTarget]] of wsRels) {
+      if (relType.endsWith("/comments")) {
+        const cPart = resolveRelTarget(wsPart, relTarget);
+        const cBuf = entries.get(cPart);
+        if (cBuf) {
+          const cRoot = parseXml(cBuf.toString("utf8"));
+          const authors =
+            cRoot.find(`${SML_NS}authors`)?.findall(`${SML_NS}author`).map((a) => normalizeWs(a.iterTextJoined())) ?? [];
+          const cList = cRoot.find(`${SML_NS}commentList`);
+          if (cList) {
+            for (const cEl of cList.findall(`${SML_NS}comment`)) {
+              const ref = cEl.get("ref");
+              const authIdx = parseInt(cEl.get("authorId", "0"), 10);
+              const author = authors[authIdx] ?? "";
+              const txt = normalizeWs(
+                Array.from(cEl.iter(`${SML_NS}t`))
+                  .map((t) => t.iterTextJoined())
+                  .join("")
+              );
+              comments.push({ ref, author, text: txt });
+            }
+          }
+        }
+      }
+    }
+    comments.sort((a, b) =>
+      a.ref !== b.ref ? (a.ref < b.ref ? -1 : 1) : a.author < b.author ? -1 : a.author > b.author ? 1 : 0
+    );
     const cells = new Map<string, SheetCell>();
     const hiddenRows: number[] = [];
     const sharedMasters = new Map<string, { anchorRow: number; anchorCol: number; expr: string }>();
@@ -1045,8 +1092,37 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
     if (mEl) {
       for (const mc of mEl.findall(`${SML_NS}mergeCell`)) merges.push(mc.get("ref"));
     }
+    const hyperlinks: SheetHyperlink[] = [];
+    const hlWrap = wsRoot.find(`${SML_NS}hyperlinks`);
+    if (hlWrap) {
+      for (const hl of hlWrap.findall(`${SML_NS}hyperlink`)) {
+        const ref = hl.get("ref");
+        const hRid = hl.get(`${R_NS}id`);
+        const loc = hl.get("location");
+        const relEntry = hRid ? wsRels.get(hRid) : undefined;
+        let linkTarget = relEntry ? relEntry[1] : "";
+        if (linkTarget && !linkTarget.includes("://") && !linkTarget.startsWith("mailto:") && !linkTarget.startsWith("#")) {
+          linkTarget = resolveRelTarget(wsPart, linkTarget);
+        }
+        if (loc) {
+          linkTarget = linkTarget ? `${linkTarget}#${loc}` : `#${loc}`;
+        }
+        if (ref && linkTarget) hyperlinks.push({ ref, target: linkTarget });
+      }
+    }
+    hyperlinks.sort((a, b) =>
+      a.ref !== b.ref ? (a.ref < b.ref ? -1 : 1) : a.target < b.target ? -1 : a.target > b.target ? 1 : 0
+    );
     hiddenRows.sort((a, b) => a - b);
-    sheets.set(name, { name, cells, merges, hiddenRows, printRanges: printAreasBySheetIdx.get(sheetIdx) ?? [] });
+    sheets.set(name, {
+      name,
+      cells,
+      merges,
+      hiddenRows,
+      printRanges: printAreasBySheetIdx.get(sheetIdx) ?? [],
+      comments,
+      hyperlinks,
+    });
   }
   return sheets;
 }
@@ -1063,6 +1139,8 @@ function parseOdfSpreadsheet(root: XmlElement): Map<string, SheetData> {
     const cells = new Map<string, SheetCell>();
     const merges: string[] = [];
     const hiddenRows: number[] = [];
+    const comments: SheetComment[] = [];
+    const hyperlinks: SheetHyperlink[] = [];
     const printRaw = tbl.get(`${TABLE_NS}print-ranges`, "").trim();
     const printRanges = printRaw
       ? printRaw
@@ -1098,8 +1176,24 @@ function parseOdfSpreadsheet(root: XmlElement): Map<string, SheetData> {
         if (cspan > 1 || rspan > 1) {
           merges.push(`${rcToA1(rIdx, cIdx + 1)}:${rcToA1(rIdx + rspan - 1, cIdx + cspan)}`);
         }
-        const textVal = cellEl
-          .findall(`${TEXT_NS}p`)
+        const cellRef = rcToA1(rIdx, cIdx + 1);
+        for (const ann of cellEl.findall(`${OFFICE_NS}annotation`)) {
+          const creator = normalizeWs(ann.find(`${DC_NS}creator`)?.iterTextJoined() ?? "");
+          const annText = ann
+            .findall(`${TEXT_NS}p`)
+            .map((p) => normalizeWs(p.iterTextJoined()))
+            .filter(Boolean)
+            .join("\n");
+          comments.push({ ref: cellRef, author: creator, text: annText });
+        }
+        const directPs = cellEl.findall(`${TEXT_NS}p`);
+        for (const p of directPs) {
+          for (const a of p.iter(`${TEXT_NS}a`)) {
+            const href = a.get(`${XLINK_NS}href`).trim();
+            if (href) hyperlinks.push({ ref: cellRef, target: href });
+          }
+        }
+        const textVal = directPs
           .map((p) => normalizeWs(p.iterTextJoined()))
           .filter(Boolean)
           .join("\n");
@@ -1125,7 +1219,13 @@ function parseOdfSpreadsheet(root: XmlElement): Map<string, SheetData> {
       }
       rIdx += rowRep - 1;
     }
-    sheets.set(name, { name, cells, merges, hiddenRows, printRanges });
+    comments.sort((a, b) =>
+      a.ref !== b.ref ? (a.ref < b.ref ? -1 : 1) : a.author < b.author ? -1 : a.author > b.author ? 1 : 0
+    );
+    hyperlinks.sort((a, b) =>
+      a.ref !== b.ref ? (a.ref < b.ref ? -1 : 1) : a.target < b.target ? -1 : a.target > b.target ? 1 : 0
+    );
+    sheets.set(name, { name, cells, merges, hiddenRows, printRanges, comments, hyperlinks });
   }
   return sheets;
 }

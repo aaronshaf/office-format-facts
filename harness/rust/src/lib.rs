@@ -47,6 +47,7 @@ pub const SUITE_FILES: &[&str] = &[
     "spreadsheet-tables-filters.json",
     "formula-semantics.json",
     "presentation-transitions.json",
+    "spreadsheet-validation.json",
 ];
 
 pub trait ViewerOracle {
@@ -1262,6 +1263,50 @@ fn eval_presentation_transitions(input: &Value) -> Value {
     panic!("presentation-transitions input {:?}", input);
 }
 
+fn eval_spreadsheet_validation(input: &Value) -> Value {
+    if let Some(sp) = input.get("sheetProtected").and_then(|v| v.as_bool()) {
+        if let Some(odf) = input.get("odfProtect").and_then(|v| v.as_str()) {
+            let locked = sp && matches!(odf, "protected" | "formula-hidden" | "hidden-and-protected");
+            return json!({ "locked": locked });
+        }
+        let cell_locked = input.get("cellLockedAttr").and_then(|v| v.as_bool()).unwrap_or(true);
+        return json!({ "locked": sp && cell_locked });
+    }
+    if let (Some(op), Some(val), Some(lo), Some(hi)) = (
+        input.get("op").and_then(|v| v.as_str()),
+        input.get("val").and_then(|v| v.as_i64()),
+        input.get("lo").and_then(|v| v.as_i64()),
+        input.get("hi").and_then(|v| v.as_i64()),
+    ) {
+        let valid = match op {
+            "between" => lo <= val && val <= hi,
+            "notBetween" => !(lo <= val && val <= hi),
+            "equal" => val == lo,
+            "notEqual" => val != lo,
+            "lessThan" => val < lo,
+            "lessThanOrEqual" => val <= lo,
+            "greaterThan" => val > lo,
+            "greaterThanOrEqual" => val >= lo,
+            _ => false,
+        };
+        return json!({ "valid": valid });
+    }
+    if let (Some(authors), Some(aid)) = (
+        input.get("authors").and_then(|v| v.as_array()),
+        input.get("authorId").and_then(|v| v.as_u64()),
+    ) {
+        let author = authors.get(aid as usize).and_then(|v| v.as_str()).map(|s| s.to_string());
+        return json!({ "author": author });
+    }
+    if let Some(raw) = input.get("listRaw").and_then(|v| v.as_str()) {
+        let s = raw.strip_prefix('"').unwrap_or(raw);
+        let s = s.strip_suffix('"').unwrap_or(s);
+        let items: Vec<String> = s.split(',').map(|x| x.trim().to_string()).collect();
+        return json!({ "items": items });
+    }
+    panic!("spreadsheet-validation input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -1293,6 +1338,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "spreadsheet-tables-filters" => eval_spreadsheet_tables_filters(input),
         "formula-semantics" => eval_formula_semantics(input),
         "presentation-transitions" => eval_presentation_transitions(input),
+        "spreadsheet-validation" => eval_spreadsheet_validation(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1612,6 +1658,10 @@ mod tests {
             &reference_evaluate("presentation-transitions", &json!({ "cx": 12192000, "cy": 6858000 })),
             &json!({ "aspect": "16:9" })
         ));
+        assert!(values_equal(
+            &reference_evaluate("spreadsheet-validation", &json!({ "sheetProtected": true, "cellLockedAttr": Value::Null })),
+            &json!({ "locked": true })
+        ));
     }
 
     fn sha256_hex(input: &[u8]) -> String {
@@ -1874,6 +1924,18 @@ mod tests {
                 .as_u64()
                 .unwrap();
             assert!(rev <= 4);
+
+            let v = (r % 100) as i64;
+            let lo = ((r >> 8) % 50) as i64;
+            let hi = lo + ((r >> 16) % 40) as i64;
+            let bet = reference_evaluate("spreadsheet-validation", &json!({ "op": "between", "val": v, "lo": lo, "hi": hi }))["valid"]
+                .as_bool()
+                .unwrap();
+            let nbet = reference_evaluate("spreadsheet-validation", &json!({ "op": "notBetween", "val": v, "lo": lo, "hi": hi }))["valid"]
+                .as_bool()
+                .unwrap();
+            assert_eq!(nbet, !bet);
+            assert!(reference_evaluate("spreadsheet-validation", &json!({ "authors": ["A", "B"], "authorId": 2 + (r % 5) }))["author"].is_null());
         }
     }
 }

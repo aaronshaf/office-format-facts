@@ -926,6 +926,116 @@ function buildS06(): void {
   );
 }
 
+function buildS07(): void {
+  const ct = `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  <Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/>
+</Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+  const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`;
+  const sheetRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.org/spec" TargetMode="External"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/>
+</Relationships>`;
+  const comments1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <authors><author>Alice</author></authors>
+  <commentList>
+    <comment ref="B2" authorId="0">
+      <text><t>Check total</t></text>
+    </comment>
+  </commentList>
+</comments>`;
+  const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheetData>
+    <row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row>
+    <row r="2"><c r="A2" t="s"><v>2</v></c><c r="B2" t="s"><v>3</v></c></row>
+  </sheetData>
+  <sheetProtection sheet="1"/>
+  <dataValidations count="1">
+    <dataValidation type="list" allowBlank="1" sqref="B2"><formula1>"Open,Closed"</formula1></dataValidation>
+  </dataValidations>
+  <hyperlinks>
+    <hyperlink ref="A2" r:id="rId1"/>
+  </hyperlinks>
+</worksheet>`;
+  writeDeterministicPkg(
+    join(XLSX_DIR, "s07-comments-validation-links.xlsx"),
+    {
+      "[Content_Types].xml": ct,
+      "_rels/.rels": rootRels,
+      "xl/_rels/workbook.xml.rels": wbRels,
+      "xl/workbook.xml": wb,
+      "xl/sharedStrings.xml": sharedStrings(["Item", "Status", "Docs", "Open"]),
+      "xl/styles.xml": xlsxStylesDefault(),
+      "xl/comments1.xml": comments1,
+      "xl/worksheets/_rels/sheet1.xml.rels": sheetRels,
+      "xl/worksheets/sheet1.xml": sheet1,
+    },
+    FIXED_DT
+  );
+
+  const odsContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  office:version="1.3">
+  <office:body><office:spreadsheet>
+    <table:content-validations>
+      <table:content-validation table:name="StatusList" table:allow-empty-cell="true" table:condition="of:cell-content-is-in-list(&quot;Open&quot;;&quot;Closed&quot;)">
+        <table:error-message table:message-type="stop" table:display="true"/>
+      </table:content-validation>
+    </table:content-validations>
+    <table:table table:name="Sheet1" table:protected="true">
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Item</text:p></table:table-cell>
+        <table:table-cell office:value-type="string"><text:p>Status</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p><text:a xlink:href="https://example.org/spec">Docs</text:a></text:p></table:table-cell>
+        <table:table-cell office:value-type="string" table:content-validation-name="StatusList">
+          <office:annotation>
+            <dc:creator>Alice</dc:creator>
+            <dc:date>2024-01-01T00:00:00</dc:date>
+            <text:p>Check total</text:p>
+          </office:annotation>
+          <text:p>Open</text:p>
+        </table:table-cell>
+      </table:table-row>
+    </table:table>
+  </office:spreadsheet></office:body>
+</office:document-content>`;
+  writeOdfPkg(
+    ODS_DIR,
+    "s07-comments-validation-links.ods",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    { "content.xml": { payload: odsContent, mime: "text/xml" } },
+    FIXED_DT
+  );
+}
+
 function buildP03(): void {
   const parts = pptxCommonParts(false);
   parts["ppt/slides/_rels/slide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
@@ -1200,9 +1310,10 @@ buildS03();
 buildS04();
 buildS05();
 buildS06();
+buildS07();
 buildP01();
 buildP02();
 buildP03();
 buildP04();
 buildP05();
-console.log("wrote s01..s06 XLSX+ODS and p01..p05 PPTX+ODP fixtures");
+console.log("wrote s01..s07 XLSX+ODS and p01..p05 PPTX+ODP fixtures");

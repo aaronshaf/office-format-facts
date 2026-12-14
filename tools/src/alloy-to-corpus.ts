@@ -724,6 +724,74 @@ function buildDanglingSlideJumpFromInstance(inst: Instance): string {
   return outPath;
 }
 
+function buildBadCommentAuthorFromInstance(inst: Instance): string {
+  const defAtoms = (inst.fields.get("authors") ?? []).filter((t) => t.length >= 2).map((t) => t[1]).sort(cmpAscii);
+  const defIndices = defAtoms.map((a) => parseInt(inst.lookup("idx", a), 10)).sort((a, b) => a - b);
+  const defSet = new Set(defIndices);
+  const commentAuthors = [...(inst.atoms.get("CellComment") ?? [])]
+    .sort(cmpAscii)
+    .map((a) => parseInt(inst.lookup("authorIdx", a), 10));
+  if (!commentAuthors.some((ai) => !defSet.has(ai))) {
+    throw new Error(`expected out-of-bounds authorIdx: ${JSON.stringify(commentAuthors)}`);
+  }
+  const ct =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    '  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>\n' +
+    '  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>\n' +
+    '  <Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/>\n' +
+    "</Types>";
+  const rootRels =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>\n' +
+    "</Relationships>";
+  const wbRels =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>\n' +
+    "</Relationships>";
+  const sheetRels =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/>\n' +
+    "</Relationships>";
+  const wb =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>\n' +
+    "</workbook>";
+  const sheet =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">\n' +
+    '  <sheetData><row r="1"><c r="A1"><v>10</v></c></row></sheetData>\n' +
+    "</worksheet>";
+  const authorsXml = defIndices.map((i) => `<author>Author ${i}</author>`).join("");
+  const commentListXml = commentAuthors
+    .map((ai, i) => `<comment ref="A${i + 1}" authorId="${ai}"><text><t>Invalid author ${ai}</t></text></comment>`)
+    .join("");
+  const commentsXml =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">\n' +
+    `  <authors>${authorsXml}</authors>\n` +
+    `  <commentList>${commentListXml}</commentList>\n` +
+    "</comments>";
+  const outPath = join(XLSX_OUT_DIR, "alloy-bad-comment-author.xlsx");
+  writeDeterministicPkg(outPath, {
+    "[Content_Types].xml": ct,
+    "_rels/.rels": rootRels,
+    "xl/_rels/workbook.xml.rels": wbRels,
+    "xl/workbook.xml": wb,
+    "xl/worksheets/_rels/sheet1.xml.rels": sheetRels,
+    "xl/worksheets/sheet1.xml": sheet,
+    "xl/comments1.xml": commentsXml,
+  });
+  return outPath;
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -737,6 +805,7 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["encryption.als", "corpus_traversalPartPath", buildTraversalPartFromInstance],
   ["markup_compat.als", "corpus_dupFallback", buildDupFallbackFromInstance],
   ["slide_links.als", "corpus_danglingSlideJump", buildDanglingSlideJumpFromInstance],
+  ["sheet_comments.als", "corpus_badCommentAuthorId", buildBadCommentAuthorFromInstance],
 ];
 
 async function main(): Promise<number> {
