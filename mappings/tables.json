@@ -1,0 +1,47 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "tables-basic",
+  "license": "CC0-1.0",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:tbl / w:tr / w:tc",
+      "odf": "table:table / table:table-row / table:table-cell",
+      "rule": "grid tables map 1:1 at element level; cell paragraphs become text:p inside cells",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "row/cell structure matches; width and border defaults differ"
+    },
+    {
+      "ooxml": "w:tblGrid / w:gridCol",
+      "odf": "table:table-column",
+      "rule": "gridCol list becomes repeated or individual table-column elements; twips widths become column style lengths",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "ODF relative column widths and OOXML dxa gridCol widths are approximate across round-trips"
+    },
+    {
+      "ooxml": "w:gridSpan",
+      "odf": "table:number-columns-spanned + <table:covered-table-cell>",
+      "rule": "anchor cell carries table:number-columns-spanned; spanned column slots in the same <table:table-row> must be explicitly occupied by <table:covered-table-cell> elements",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "w:vMerge restart/continue",
+      "odf": "table:number-rows-spanned + <table:covered-table-cell>",
+      "rule": "collapse vertical merge chain into table:number-rows-spanned on anchor cell; covered slots in subsequent <table:table-row> elements must be explicitly occupied by <table:covered-table-cell> elements, not omitted",
+      "fidelity": "structural-loss",
+      "viewer_impact": "structure",
+      "loss_detail": "merged grid geometry matches; OOXML vMerge continue cell properties (e.g. borders) are replaced by explicit <table:covered-table-cell> placeholders"
+    },
+    {
+      "ooxml": "w:tcW dxa/pct",
+      "odf": "style:column-width on column style",
+      "rule": "convert twips to absolute length; percent widths (fiftieths of a percent or %-suffixed) need table width context",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "absolute dxa widths round-trip accurately; percentage widths may drift without fixed table width"
+    }
+  ]
+}

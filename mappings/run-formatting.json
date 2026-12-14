@@ -1,0 +1,83 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "run-formatting-basic",
+  "license": "CC0-1.0",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:p",
+      "odf": "text:p",
+      "rule": "one paragraph to one paragraph; w:pPr/w:pStyle -> text:style-name",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "w:r",
+      "odf": "text:span (or bare text when no formatting)",
+      "rule": "a run with run properties becomes a span with an automatic style; adjacent runs with equal properties may merge",
+      "fidelity": "structural-loss",
+      "viewer_impact": "structure",
+      "loss_detail": "rendered text and formatting match; exact run boundaries may merge or split"
+    },
+    {
+      "ooxml": "w:t",
+      "odf": "character data, text:s, text:tab",
+      "rule": "collapse spaces to text:s c=n on the ODF side",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "w:b (true/false)",
+      "odf": "fo:font-weight + style:font-weight-asian = bold/normal",
+      "rule": "w:b covers Latin and East Asian",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:bCs",
+      "odf": "style:font-weight-complex",
+      "rule": "independent complex-script weight",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:i",
+      "odf": "fo:font-style + style:font-style-asian = italic/normal",
+      "rule": "oblique has no OOXML twin; map oblique -> w:i=true",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "ODF->OOXML collapses oblique into italic"
+    },
+    {
+      "ooxml": "w:iCs",
+      "odf": "style:font-style-complex",
+      "rule": "independent complex-script style",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:sz val=n",
+      "odf": "fo:font-size + style:font-size-asian = (n/2)pt",
+      "rule": "half-points to points; ODF percentages must be resolved against the parent before mapping back",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "OOXML->ODF is exact; ODF->OOXML rounds to nearest half-point"
+    },
+    {
+      "ooxml": "w:szCs val=n",
+      "odf": "style:font-size-complex = (n/2)pt",
+      "rule": "independent complex-script size",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "OOXML->ODF is exact; ODF->OOXML rounds to nearest half-point"
+    },
+    {
+      "ooxml": "toggle styles (b in para + char style)",
+      "odf": "no toggle concept",
+      "rule": "resolve the XOR first, then write an absolute value",
+      "fidelity": "structural-loss",
+      "viewer_impact": "structure",
+      "loss_detail": "effective bold/italic state is preserved, but OOXML style toggle semantics are flattened to absolute ODF properties"
+    }
+  ]
+}

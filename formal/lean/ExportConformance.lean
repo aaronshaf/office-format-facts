@@ -1,0 +1,194 @@
+import OfficeFormatFacts.Units
+import OfficeFormatFacts.OPC
+import OfficeFormatFacts.StyleResolution
+import OfficeFormatFacts.Mapping
+import OfficeFormatFacts.Tables
+import OfficeFormatFacts.Fields
+import OfficeFormatFacts.Numbering
+import OfficeFormatFacts.PageLayout
+import OfficeFormatFacts.ParagraphLayout
+
+open OfficeFormatFacts.Units
+open OfficeFormatFacts.OPC
+open OfficeFormatFacts.StyleResolution
+open OfficeFormatFacts.Mapping
+open OfficeFormatFacts.Tables
+open OfficeFormatFacts.Fields
+open OfficeFormatFacts.Numbering
+open OfficeFormatFacts.PageLayout
+open OfficeFormatFacts.ParagraphLayout
+
+def jsonEsc (s : String) : String :=
+  s.foldl
+    (fun acc c =>
+      if c == '\\' then acc ++ "\\\\"
+      else if c == '"' then acc ++ "\\\""
+      else if c == '\n' then acc ++ "\\n"
+      else acc.push c)
+    ""
+
+def jsonStr (s : String) : String := "\"" ++ jsonEsc s ++ "\""
+
+def jsonBool (b : Bool) : String := if b then "true" else "false"
+
+def jsonOptBool (o : Option Bool) : String :=
+  match o with
+  | some b => jsonBool b
+  | none => "null"
+
+def parseComplexPieces (raw : List String) : List ComplexPiece :=
+  raw.foldl
+    (fun acc s =>
+      if s == "begin" then acc ++ [.marker .begin]
+      else if s == "separate" then acc ++ [.marker .separate]
+      else if s == "end" then acc ++ [.marker .end]
+      else if s.startsWith "instr" then acc ++ [.hiddenInstr s]
+      else if s.startsWith "result:" then acc ++ [.resultText (s.drop 7)]
+      else acc)
+    []
+
+def header (suite : String) : String :=
+  "{\n  \"suite\": " ++ jsonStr suite ++
+  ",\n  \"license\": \"CC0-1.0\",\n  \"source\": \"formal/lean reference model\",\n  \"cases\": [\n"
+
+def footer : String := "  ]\n}\n"
+
+def unitsCases : String :=
+  let hp21 := halfPointsToDecimalStr 21
+  let hp24 := halfPointsToDecimalStr 24
+  let tw240 := twipsToDecimalStr 240
+  let tw30 := twipsToDecimalStr 30
+  "    {\"id\":\"halfPoints-21\",\"input\":{\"halfPoints\":21},\"expected\":{\"points\":" ++ hp21 ++ "}},\n" ++
+  "    {\"id\":\"halfPoints-24\",\"input\":{\"halfPoints\":24},\"expected\":{\"points\":" ++ hp24 ++ "}},\n" ++
+  "    {\"id\":\"twips-240\",\"input\":{\"twips\":240},\"expected\":{\"points\":" ++ tw240 ++ "}},\n" ++
+  "    {\"id\":\"twips-30\",\"input\":{\"twips\":30},\"expected\":{\"points\":" ++ tw30 ++ "}},\n" ++
+  "    {\"id\":\"onoff-true\",\"input\":{\"token\":" ++ jsonStr "on" ++ "},\"expected\":{\"bool\":" ++ jsonBool (Option.get! (parseOnOff "on")) ++ "}},\n" ++
+  "    {\"id\":\"onoff-false\",\"input\":{\"token\":" ++ jsonStr "off" ++ "},\"expected\":{\"bool\":" ++ jsonBool (Option.get! (parseOnOff "off")) ++ "}},\n" ++
+  "    {\"id\":\"onoff-invalid\",\"input\":{\"token\":" ++ jsonStr "maybe" ++ "},\"expected\":{\"bool\":" ++ jsonOptBool (parseOnOff "maybe") ++ "}}\n"
+
+def opcCases : String :=
+  let equiv := partNamesEquivalent "/Word/Document.xml" "/word/document.xml"
+  let u1 := uniqueIds [{ id := "rId1", relType := "t", target := "a" }, { id := "rId2", relType := "t", target := "b" }]
+  let u2 := uniqueIds [{ id := "rId1", relType := "t", target := "a" }, { id := "rId1", relType := "t", target := "b" }]
+  "    {\"id\":\"part-valid-main\",\"input\":{\"partName\":" ++ jsonStr "/word/document.xml" ++ "},\"expected\":{\"valid\":" ++ jsonBool (isValidPartName "/word/document.xml") ++ "}},\n" ++
+  "    {\"id\":\"part-invalid-double-slash\",\"input\":{\"partName\":" ++ jsonStr "/word//document.xml" ++ "},\"expected\":{\"valid\":" ++ jsonBool (isValidPartName "/word//document.xml") ++ "}},\n" ++
+  "    {\"id\":\"part-invalid-trailing-slash\",\"input\":{\"partName\":" ++ jsonStr "/word/" ++ "},\"expected\":{\"valid\":" ++ jsonBool (isValidPartName "/word/") ++ "}},\n" ++
+  "    {\"id\":\"part-equiv-case\",\"input\":{\"partA\":" ++ jsonStr "/Word/Document.xml" ++ ",\"partB\":" ++ jsonStr "/word/document.xml" ++ "},\"expected\":{\"equivalent\":" ++ jsonBool equiv ++ "}},\n" ++
+  "    {\"id\":\"rels-unique\",\"input\":{\"ids\":[\"rId1\",\"rId2\"]},\"expected\":{\"uniqueIds\":" ++ jsonBool u1 ++ "}},\n" ++
+  "    {\"id\":\"rels-duplicate\",\"input\":{\"ids\":[\"rId1\",\"rId1\"]},\"expected\":{\"uniqueIds\":" ++ jsonBool u2 ++ "}}\n"
+
+def styleCases : String :=
+  let r1 := resolveRun 22 { pStyle := { b := some true }, cStyle := { b := some true }, direct := {}, text := "" }
+  let r2 := resolveRun 22 { pStyle := { b := some true }, cStyle := { b := some false }, direct := {}, text := "" }
+  let r3 := resolveRun 22 { pStyle := { b := some true }, cStyle := { b := some true }, direct := { b := some false }, text := "" }
+  let cycleBold := (resolveChain cycleStyleTable "A").b.getD false
+  let missingParent : StyleTable :=
+    [("A", { basedOn := some "Z", props := { b := some true } })]
+  let missingBold := (resolveChain missingParent "A").b.getD false
+  let inherited : StyleTable :=
+    [("A", { basedOn := none, props := { b := some true } }),
+     ("B", { basedOn := some "A", props := {} })]
+  let inheritedBold := (resolveChain inherited "B").b.getD false
+  "    {\"id\":\"toggle-cancel\",\"input\":{\"paraBold\":true,\"charBold\":true},\"expected\":{\"bold\":" ++ jsonBool r1.fmt.bold ++ "}},\n" ++
+  "    {\"id\":\"toggle-para-only\",\"input\":{\"paraBold\":true,\"charBold\":false},\"expected\":{\"bold\":" ++ jsonBool r2.fmt.bold ++ "}},\n" ++
+  "    {\"id\":\"direct-wins\",\"input\":{\"paraBold\":true,\"charBold\":true,\"directBold\":false},\"expected\":{\"bold\":" ++ jsonBool r3.fmt.bold ++ "}},\n" ++
+  "    {\"id\":\"basedOn-cycle\",\"input\":{\"styles\":[{\"id\":\"A\",\"basedOn\":\"B\",\"bold\":true},{\"id\":\"B\",\"basedOn\":\"A\",\"bold\":true}],\"targetStyle\":\"A\"},\"expected\":{\"bold\":" ++ jsonBool cycleBold ++ "}},\n" ++
+  "    {\"id\":\"basedOn-missing-parent\",\"input\":{\"styles\":[{\"id\":\"A\",\"basedOn\":\"Z\",\"bold\":true}],\"targetStyle\":\"A\"},\"expected\":{\"bold\":" ++ jsonBool missingBold ++ "}},\n" ++
+  "    {\"id\":\"basedOn-inherit\",\"input\":{\"styles\":[{\"id\":\"A\",\"bold\":true},{\"id\":\"B\",\"basedOn\":\"A\"}],\"targetStyle\":\"B\"},\"expected\":{\"bold\":" ++ jsonBool inheritedBold ++ "}}\n"
+
+def tablesCases : String :=
+  let gs := gridSpanCols 0
+  let slots := rowColumnSlots [1, 2, 1]
+  let vc := cellVisible (vMergeFromAttr (some "continue"))
+  let vo := cellVisible (vMergeFromAttr none)
+  let vr := cellVisible (vMergeFromAttr (some "restart"))
+  "    {\"id\":\"grid-span-default\",\"input\":{\"gridSpan\":0},\"expected\":{\"cols\":" ++ toString gs ++ "}},\n" ++
+  "    {\"id\":\"row-slots\",\"input\":{\"spans\":[1,2,1]},\"expected\":{\"slots\":" ++ toString slots ++ "}},\n" ++
+  "    {\"id\":\"vmerge-continue\",\"input\":{\"vMerge\":" ++ jsonStr "continue" ++ "},\"expected\":{\"visible\":" ++ jsonBool vc ++ "}},\n" ++
+  "    {\"id\":\"vmerge-omitted-attr\",\"input\":{\"vMerge\":null},\"expected\":{\"visible\":" ++ jsonBool vo ++ "}},\n" ++
+  "    {\"id\":\"vmerge-restart\",\"input\":{\"vMerge\":" ++ jsonStr "restart" ++ "},\"expected\":{\"visible\":" ++ jsonBool vr ++ "}}\n"
+
+def fieldsCases : String :=
+  let nestedInstr := complexDisplayText nestedInInstrPieces
+  let nestedResult := complexDisplayText nestedInResultPieces
+  let simple := simpleFieldDisplay "3" "PAGE"
+  let flatJson := parseComplexPieces ["begin", "instr", "separate", "result:1", "end"]
+  let orphanEnd := complexDisplayText (parseComplexPieces ["end", "begin", "instr", "separate", "result:b", "end"])
+  "    {\"id\":\"simple-result\",\"input\":{\"instr\":" ++ jsonStr "PAGE" ++ ",\"result\":" ++ jsonStr "3" ++ "},\"expected\":{\"text\":" ++ jsonStr simple ++ "}},\n" ++
+  "    {\"id\":\"complex-display\",\"input\":{\"pieces\":[\"begin\",\"instr\",\"separate\",\"result:1\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr (complexDisplayText flatJson) ++ "}},\n" ++
+  "    {\"id\":\"complex-nested-in-instr\",\"input\":{\"pieces\":[\"begin\",\"instr\",\"begin\",\"instr\",\"separate\",\"result:inner\",\"end\",\"separate\",\"result:outer\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr nestedInstr ++ "}},\n" ++
+  "    {\"id\":\"complex-nested-in-result\",\"input\":{\"pieces\":[\"begin\",\"instr\",\"separate\",\"result:A\",\"begin\",\"instr\",\"separate\",\"result:B\",\"end\",\"result:C\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr nestedResult ++ "}},\n" ++
+  "    {\"id\":\"complex-orphan-end\",\"input\":{\"pieces\":[\"end\",\"begin\",\"instr\",\"separate\",\"result:b\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr orphanEnd ++ "}}\n"
+
+def numberingCases : String :=
+  let d5 := resolveStart 1 (some 5)
+  let d0 := resolveStart 1 (some 0)
+  let ilvl := odfLevelIndex 3
+  let ilvl0 := odfLevelIndex 0
+  let (c', v) := bump { next := 2 }
+  "    {\"id\":\"override-start\",\"input\":{\"baseStart\":1,\"overrideStart\":5},\"expected\":{\"display\":" ++ toString d5 ++ "}},\n" ++
+  "    {\"id\":\"override-start-zero\",\"input\":{\"baseStart\":1,\"overrideStart\":0},\"expected\":{\"display\":" ++ toString d0 ++ "}},\n" ++
+  "    {\"id\":\"odf-level-index\",\"input\":{\"levelAttr\":3},\"expected\":{\"ilvl\":" ++ toString ilvl ++ "}},\n" ++
+  "    {\"id\":\"odf-level-index-zero\",\"input\":{\"levelAttr\":0},\"expected\":{\"ilvl\":" ++ toString ilvl0 ++ "}},\n" ++
+  "    {\"id\":\"bump\",\"input\":{\"counter\":2},\"expected\":{\"value\":" ++ toString v ++ ",\"next\":" ++ toString c'.next ++ "}}\n"
+
+def jsonOptNat (o : Option Nat) : String :=
+  match o with
+  | some n => toString n
+  | none => "null"
+
+def jsonOptStr (o : Option String) : String :=
+  match o with
+  | some s => jsonStr s
+  | none => "null"
+
+def pageLayoutCases : String :=
+  let letter : PageBox :=
+    { widthTwips := 12240, heightTwips := 15840, marginLeft := 1440, marginRight := 1440, marginTop := 1440, marginBottom := 1440 }
+  let land : PageBox :=
+    { widthTwips := 15840, heightTwips := 12240, marginLeft := 1080, marginRight := 1080, marginTop := 1440, marginBottom := 1440 }
+  let clamped : PageBox :=
+    { widthTwips := 2000, heightTwips := 2000, marginLeft := 1500, marginRight := 1500, marginTop := 1000, marginBottom := 1000 }
+  let sFirst := headerSlotName (selectHeaderSlot true true true false)
+  let sEven := headerSlotName (selectHeaderSlot true true false true)
+  let sNoEven := headerSlotName (selectHeaderSlot false false false true)
+  let inherited := resolveSectionHeader [{ hasDefault := true }, { hasFirst := true }] 1 .default
+  "    {\"id\":\"content-box-letter\",\"input\":{\"widthTwips\":12240,\"heightTwips\":15840,\"marginLeft\":1440,\"marginRight\":1440,\"marginTop\":1440,\"marginBottom\":1440},\"expected\":{\"widthTwips\":" ++ toString (contentWidth letter) ++ ",\"heightTwips\":" ++ toString (contentHeight letter) ++ "}},\n" ++
+  "    {\"id\":\"content-box-landscape\",\"input\":{\"widthTwips\":15840,\"heightTwips\":12240,\"marginLeft\":1080,\"marginRight\":1080,\"marginTop\":1440,\"marginBottom\":1440},\"expected\":{\"widthTwips\":" ++ toString (contentWidth land) ++ ",\"heightTwips\":" ++ toString (contentHeight land) ++ "}},\n" ++
+  "    {\"id\":\"content-box-clamped\",\"input\":{\"widthTwips\":2000,\"heightTwips\":2000,\"marginLeft\":1500,\"marginRight\":1500,\"marginTop\":1000,\"marginBottom\":1000},\"expected\":{\"widthTwips\":" ++ toString (contentWidth clamped) ++ ",\"heightTwips\":" ++ toString (contentHeight clamped) ++ "}},\n" ++
+  "    {\"id\":\"slot-titlepg-first\",\"input\":{\"evenAndOdd\":true,\"titlePg\":true,\"isFirstPage\":true,\"isEvenPage\":false},\"expected\":{\"slot\":" ++ jsonStr sFirst ++ "}},\n" ++
+  "    {\"id\":\"slot-even-active\",\"input\":{\"evenAndOdd\":true,\"titlePg\":true,\"isFirstPage\":false,\"isEvenPage\":true},\"expected\":{\"slot\":" ++ jsonStr sEven ++ "}},\n" ++
+  "    {\"id\":\"slot-even-disabled\",\"input\":{\"evenAndOdd\":false,\"titlePg\":false,\"isFirstPage\":false,\"isEvenPage\":true},\"expected\":{\"slot\":" ++ jsonStr sNoEven ++ "}},\n" ++
+  "    {\"id\":\"header-inherit-prev\",\"input\":{\"sections\":[{\"hasDefault\":true},{\"hasFirst\":true}],\"sectionIndex\":1,\"slot\":\"default\"},\"expected\":{\"ownerSection\":" ++ jsonOptNat inherited ++ "}}\n"
+
+def paragraphLayoutCases : String :=
+  let iFirst := firstLineOffsetTwips 720 360 0
+  let iHang := firstLineOffsetTwips 720 0 360
+  let iBeats := firstLineOffsetTwips 720 400 360
+  let lAuto := lineAutoPercent 360
+  let gCollapse := ooxmlParaGapTwips 240 120 false
+  let gCtx := ooxmlParaGapTwips 240 120 true
+  let gOdf := odfParaGapTwips 240 120 false
+  let jcBoth := (wmlJcToAlign "both").map alignName
+  "    {\"id\":\"indent-first-line\",\"input\":{\"left\":720,\"firstLine\":360,\"hanging\":0},\"expected\":{\"firstLineX\":" ++ toString iFirst ++ "}},\n" ++
+  "    {\"id\":\"indent-hanging\",\"input\":{\"left\":720,\"firstLine\":0,\"hanging\":360},\"expected\":{\"firstLineX\":" ++ toString iHang ++ "}},\n" ++
+  "    {\"id\":\"indent-hanging-beats-firstline\",\"input\":{\"left\":720,\"firstLine\":400,\"hanging\":360},\"expected\":{\"firstLineX\":" ++ toString iBeats ++ "}},\n" ++
+  "    {\"id\":\"line-auto-360\",\"input\":{\"line\":360,\"lineRule\":\"auto\"},\"expected\":{\"percent\":" ++ toString lAuto ++ "}},\n" ++
+  "    {\"id\":\"line-exact-280\",\"input\":{\"line\":280,\"lineRule\":\"exact\"},\"expected\":{\"twips\":280}},\n" ++
+  "    {\"id\":\"gap-ooxml-collapse\",\"input\":{\"model\":\"ooxml\",\"afterPrev\":240,\"beforeCurr\":120,\"contextual\":false},\"expected\":{\"gapTwips\":" ++ toString gCollapse ++ "}},\n" ++
+  "    {\"id\":\"gap-contextual-zero\",\"input\":{\"model\":\"ooxml\",\"afterPrev\":240,\"beforeCurr\":120,\"contextual\":true},\"expected\":{\"gapTwips\":" ++ toString gCtx ++ "}},\n" ++
+  "    {\"id\":\"gap-odf-additive\",\"input\":{\"model\":\"odf\",\"afterPrev\":240,\"beforeCurr\":120,\"contextual\":false},\"expected\":{\"gapTwips\":" ++ toString gOdf ++ "}},\n" ++
+  "    {\"id\":\"jc-both-to-justify\",\"input\":{\"wmlJc\":\"both\"},\"expected\":{\"align\":" ++ jsonOptStr jcBoth ++ "}}\n"
+
+def main : IO Unit := do
+  let root := System.FilePath.mk "../../conformance"
+  IO.FS.createDirAll root
+  IO.FS.writeFile (root / "units.json") (header "units" ++ unitsCases ++ footer)
+  IO.FS.writeFile (root / "opc.json") (header "opc" ++ opcCases ++ footer)
+  IO.FS.writeFile (root / "style-resolution.json") (header "style-resolution" ++ styleCases ++ footer)
+  IO.FS.writeFile (root / "tables.json") (header "tables" ++ tablesCases ++ footer)
+  IO.FS.writeFile (root / "fields.json") (header "fields" ++ fieldsCases ++ footer)
+  IO.FS.writeFile (root / "numbering.json") (header "numbering" ++ numberingCases ++ footer)
+  IO.FS.writeFile (root / "page-layout.json") (header "page-layout" ++ pageLayoutCases ++ footer)
+  IO.FS.writeFile (root / "paragraph-layout.json") (header "paragraph-layout" ++ paragraphLayoutCases ++ footer)
+  IO.println "wrote conformance/*.json"

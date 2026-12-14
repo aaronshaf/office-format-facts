@@ -1,0 +1,504 @@
+//! Stub harness: load conformance vectors and run against reference semantics.
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::fs;
+use std::path::Path;
+
+#[derive(Debug, Deserialize)]
+pub struct Suite {
+    pub suite: String,
+    pub cases: Vec<Case>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Case {
+    pub id: String,
+    pub input: Value,
+    pub expected: Value,
+}
+
+pub const SUITE_FILES: &[&str] = &[
+    "units.json",
+    "opc.json",
+    "style-resolution.json",
+    "tables.json",
+    "fields.json",
+    "numbering.json",
+    "page-layout.json",
+    "paragraph-layout.json",
+];
+
+pub trait ViewerOracle {
+    fn evaluate(&self, suite: &str, input: &Value) -> Value;
+}
+
+pub struct ReferenceOracle;
+
+fn parse_onoff(tok: &str) -> Option<bool> {
+    match tok {
+        "true" | "1" | "on" => Some(true),
+        "false" | "0" | "off" => Some(false),
+        _ => None,
+    }
+}
+
+fn valid_part(name: &str) -> bool {
+    if !name.starts_with('/') {
+        return false;
+    }
+    if name.len() > 1 && name.ends_with('/') {
+        return false;
+    }
+    if name.contains("//") {
+        return false;
+    }
+    let rest = name.trim_start_matches('/');
+    let segs: Vec<&str> = rest.split('/').collect();
+    segs.iter().all(|s| !s.is_empty() && *s != "." && *s != "..")
+}
+
+fn part_names_equivalent(a: &str, b: &str) -> bool {
+    a.eq_ignore_ascii_case(b)
+}
+
+fn json_float_eq(a: f64, b: f64) -> bool {
+    (a - b).abs() < 1e-9
+}
+
+pub fn values_equal(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Null, Value::Null) => true,
+        (Value::Bool(x), Value::Bool(y)) => x == y,
+        (Value::Number(x), Value::Number(y)) => {
+            json_float_eq(x.as_f64().unwrap_or(0.0), y.as_f64().unwrap_or(0.0))
+        }
+        (Value::String(x), Value::String(y)) => x == y,
+        (Value::Array(x), Value::Array(y)) => {
+            x.len() == y.len() && x.iter().zip(y.iter()).all(|(l, r)| values_equal(l, r))
+        }
+        (Value::Object(x), Value::Object(y)) => {
+            x.len() == y.len()
+                && x.iter().all(|(k, v)| y.get(k).is_some_and(|ov| values_equal(v, ov)))
+        }
+        _ => false,
+    }
+}
+
+fn resolve_chain(input: &Value, target: &str) -> Value {
+    let styles = input["styles"].as_array().unwrap();
+    let fuel = styles.len() + 1; // one per style plus a missing terminal ancestor
+    let mut table: std::collections::HashMap<String, (Option<String>, Option<bool>)> =
+        std::collections::HashMap::new();
+    for s in styles {
+        let id = s["id"].as_str().unwrap().to_string();
+        let based_on = s.get("basedOn").and_then(|v| v.as_str()).map(str::to_string);
+        let bold = s.get("bold").and_then(|v| v.as_bool());
+        table.insert(id, (based_on, bold));
+    }
+
+    fn go(
+        table: &std::collections::HashMap<String, (Option<String>, Option<bool>)>,
+        sid: &str,
+        fuel: usize,
+        vis: &[String],
+    ) -> Option<bool> {
+        if vis.iter().any(|v| v == sid) || fuel == 0 {
+            return None;
+        }
+        // A missing style contributes nothing (same as Lean/Python/TypeScript).
+        let Some((based_on, bold)) = table.get(sid) else {
+            return Some(false);
+        };
+        let mut base = false;
+        if let Some(pid) = based_on {
+            base = go(table, pid, fuel - 1, &[vis, &[sid.to_string()]].concat())?;
+        }
+        Some(bold.unwrap_or(base))
+    }
+
+    let bold = go(&table, target, fuel, &[]).unwrap_or(false);
+    json!({ "bold": bold })
+}
+
+fn complex_display(pieces: &[Value]) -> String {
+    let mut stack: Vec<bool> = Vec::new();
+    let mut out = String::new();
+    for piece in pieces {
+        let s = piece.as_str().unwrap_or("");
+        if s == "begin" {
+            stack.insert(0, false);
+        } else if s == "separate" {
+            if !stack.is_empty() {
+                stack[0] = true;
+            }
+        } else if s == "end" {
+            if !stack.is_empty() {
+                stack.remove(0);
+            }
+        } else if let Some(rest) = s.strip_prefix("result:") {
+            if !stack.is_empty() && stack.iter().all(|&b| b) {
+                out.push_str(rest);
+            }
+        }
+    }
+    out
+}
+
+fn eval_units(input: &Value) -> Value {
+    if let Some(hp) = input.get("halfPoints").and_then(|v| v.as_u64()) {
+        let points = hp as f64 / 2.0;
+        return json!({ "points": points });
+    }
+    if let Some(tok) = input.get("token").and_then(|v| v.as_str()) {
+        match parse_onoff(tok) {
+            Some(b) => return json!({ "bool": b }),
+            None => return json!({ "bool": Value::Null }),
+        }
+    }
+    if let Some(t) = input.get("twips").and_then(|v| v.as_u64()) {
+        let points = t as f64 / 20.0;
+        return json!({ "points": points });
+    }
+    panic!("units input {:?}", input);
+}
+
+fn eval_opc(input: &Value) -> Value {
+    if let Some(name) = input.get("partName").and_then(|v| v.as_str()) {
+        return json!({ "valid": valid_part(name) });
+    }
+    if let (Some(a), Some(b)) = (
+        input.get("partA").and_then(|v| v.as_str()),
+        input.get("partB").and_then(|v| v.as_str()),
+    ) {
+        return json!({ "equivalent": part_names_equivalent(a, b) });
+    }
+    if let Some(ids) = input.get("ids").and_then(|v| v.as_array()) {
+        let mut seen = std::collections::HashSet::new();
+        let unique = ids
+            .iter()
+            .all(|id| id.as_str().map(|s| seen.insert(s)).unwrap_or(false));
+        return json!({ "uniqueIds": unique });
+    }
+    panic!("opc input {:?}", input);
+}
+
+fn eval_style(input: &Value) -> Value {
+    if input.get("styles").is_some() {
+        let target = input["targetStyle"].as_str().unwrap();
+        return resolve_chain(input, target);
+    }
+    if let Some(direct) = input.get("directBold") {
+        return json!({ "bold": direct.as_bool().unwrap() });
+    }
+    let para = input
+        .get("paraBold")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let chr = input
+        .get("charBold")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    json!({ "bold": para ^ chr })
+}
+
+fn eval_tables(input: &Value) -> Value {
+    if let Some(span) = input.get("gridSpan").and_then(|v| v.as_u64()) {
+        return json!({ "cols": std::cmp::max(span, 1) });
+    }
+    if let Some(spans) = input.get("spans").and_then(|v| v.as_array()) {
+        let slots: u64 = spans
+            .iter()
+            .filter_map(|v| v.as_u64())
+            .map(|s| std::cmp::max(s, 1))
+            .sum();
+        return json!({ "slots": slots });
+    }
+    if input.get("vMerge").is_some() {
+        let visible = match input.get("vMerge") {
+            Some(Value::Null) => false,
+            Some(v) => v.as_str().unwrap_or("") != "continue",
+            None => false,
+        };
+        return json!({ "visible": visible });
+    }
+    panic!("tables input {:?}", input);
+}
+
+fn eval_fields(input: &Value) -> Value {
+    if let Some(result) = input.get("result").and_then(|v| v.as_str()) {
+        return json!({ "text": result });
+    }
+    if let Some(pieces) = input.get("pieces").and_then(|v| v.as_array()) {
+        return json!({ "text": complex_display(pieces) });
+    }
+    panic!("fields input {:?}", input);
+}
+
+fn eval_numbering(input: &Value) -> Value {
+    if input.get("baseStart").is_some() {
+        let base = input["baseStart"].as_u64().unwrap();
+        let display = input
+            .get("overrideStart")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(base);
+        return json!({ "display": display });
+    }
+    if let Some(level) = input.get("levelAttr").and_then(|v| v.as_u64()) {
+        return json!({ "ilvl": level.saturating_sub(1) });
+    }
+    if let Some(n) = input.get("counter").and_then(|v| v.as_u64()) {
+        return json!({ "value": n, "next": n + 1 });
+    }
+    panic!("numbering input {:?}", input);
+}
+
+fn eval_page_layout(input: &Value) -> Value {
+    if let Some(w) = input.get("widthTwips").and_then(|v| v.as_u64()) {
+        let h = input["heightTwips"].as_u64().unwrap();
+        let ml = input["marginLeft"].as_u64().unwrap();
+        let mr = input["marginRight"].as_u64().unwrap();
+        let mt = input["marginTop"].as_u64().unwrap();
+        let mb = input["marginBottom"].as_u64().unwrap();
+        return json!({
+            "widthTwips": w.saturating_sub(ml + mr),
+            "heightTwips": h.saturating_sub(mt + mb),
+        });
+    }
+    if let Some(even_and_odd) = input.get("evenAndOdd").and_then(|v| v.as_bool()) {
+        let title_pg = input["titlePg"].as_bool().unwrap();
+        let is_first = input["isFirstPage"].as_bool().unwrap();
+        let is_even = input["isEvenPage"].as_bool().unwrap();
+        let slot = if title_pg && is_first {
+            "first"
+        } else if even_and_odd && is_even {
+            "even"
+        } else {
+            "default"
+        };
+        return json!({ "slot": slot });
+    }
+    if let Some(sections) = input.get("sections").and_then(|v| v.as_array()) {
+        if sections.is_empty() {
+            return json!({ "ownerSection": Value::Null });
+        }
+        let slot = input["slot"].as_str().unwrap();
+        let key = match slot {
+            "first" => "hasFirst",
+            "even" => "hasEven",
+            _ => "hasDefault",
+        };
+        let sec_idx = input["sectionIndex"].as_u64().unwrap() as usize;
+        let start = sec_idx.min(sections.len() - 1);
+        let mut owner: Option<usize> = None;
+        for i in (0..=start).rev() {
+            if sections[i].get(key).and_then(|v| v.as_bool()).unwrap_or(false) {
+                owner = Some(i);
+                break;
+            }
+        }
+        return json!({ "ownerSection": owner });
+    }
+    panic!("page-layout input {:?}", input);
+}
+
+fn eval_paragraph_layout(input: &Value) -> Value {
+    if let Some(left) = input.get("left").and_then(|v| v.as_i64()) {
+        let fl = input["firstLine"].as_i64().unwrap();
+        let hanging = input["hanging"].as_i64().unwrap();
+        let x = if hanging > 0 { left - hanging } else { left + fl };
+        return json!({ "firstLineX": x });
+    }
+    if let Some(rule) = input.get("lineRule").and_then(|v| v.as_str()) {
+        let line = input["line"].as_u64().unwrap();
+        if rule == "auto" {
+            return json!({ "percent": (line * 100) / 240 });
+        }
+        return json!({ "twips": line });
+    }
+    if let Some(model) = input.get("model").and_then(|v| v.as_str()) {
+        let after_prev = input["afterPrev"].as_u64().unwrap();
+        let before_curr = input["beforeCurr"].as_u64().unwrap();
+        let contextual = input["contextual"].as_bool().unwrap();
+        let gap = if contextual {
+            0
+        } else if model == "ooxml" {
+            after_prev.max(before_curr)
+        } else {
+            after_prev + before_curr
+        };
+        return json!({ "gapTwips": gap });
+    }
+    if let Some(jc) = input.get("wmlJc").and_then(|v| v.as_str()) {
+        let align = match jc {
+            "both" | "distribute" => Some("justify"),
+            "center" => Some("center"),
+            "left" | "start" => Some("start"),
+            "right" | "end" => Some("end"),
+            _ => None,
+        };
+        return json!({ "align": align });
+    }
+    panic!("paragraph-layout input {:?}", input);
+}
+
+impl ViewerOracle for ReferenceOracle {
+    fn evaluate(&self, suite: &str, input: &Value) -> Value {
+        reference_evaluate(suite, input)
+    }
+}
+
+pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
+    match suite {
+        "units" => eval_units(input),
+        "opc" => eval_opc(input),
+        "style-resolution" => eval_style(input),
+        "tables" => eval_tables(input),
+        "fields" => eval_fields(input),
+        "numbering" => eval_numbering(input),
+        "page-layout" => eval_page_layout(input),
+        "paragraph-layout" => eval_paragraph_layout(input),
+        other => panic!("unknown suite {other}"),
+    }
+}
+
+pub fn run_suite(path: &Path) -> Result<usize, Box<dyn std::error::Error>> {
+    let suite: Suite = serde_json::from_str(&fs::read_to_string(path)?)?;
+    let oracle = ReferenceOracle;
+    let mut fails = 0;
+    for case in &suite.cases {
+        let got = oracle.evaluate(&suite.suite, &case.input);
+        if !values_equal(&got, &case.expected) {
+            eprintln!(
+                "FAIL {}: expected {:?} got {:?}",
+                case.id, case.expected, got
+            );
+            fails += 1;
+        }
+    }
+    Ok(fails)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn twips_30_to_one_point_five() {
+        let got = reference_evaluate("units", &json!({ "twips": 30 }));
+        assert!(values_equal(&got, &json!({ "points": 1.5 })));
+    }
+
+    #[test]
+    fn vmerge_null_hidden() {
+        let got = reference_evaluate("tables", &json!({ "vMerge": null }));
+        assert!(values_equal(
+            &got,
+            &json!({ "visible": false })
+        ));
+    }
+
+    #[test]
+    fn nested_complex_fields() {
+        let pieces = vec![
+            "begin",
+            "instr",
+            "begin",
+            "instr",
+            "separate",
+            "result:inner",
+            "end",
+            "separate",
+            "result:outer",
+            "end",
+        ];
+        let got = reference_evaluate("fields", &json!({ "pieces": pieces }));
+        assert!(values_equal(&got, &json!({ "text": "outer" })));
+    }
+
+    #[test]
+    fn basedon_cycle_bold_false() {
+        let input = json!({
+            "styles": [{"id": "A", "basedOn": "B"}, {"id": "B", "basedOn": "A"}],
+            "targetStyle": "A"
+        });
+        let got = reference_evaluate("style-resolution", &input);
+        assert!(values_equal(&got, &json!({ "bold": false })));
+    }
+
+    #[test]
+    fn basedon_missing_parent_keeps_child_bold() {
+        let input = json!({
+            "styles": [{"id": "A", "basedOn": "Z", "bold": true}],
+            "targetStyle": "A"
+        });
+        let got = reference_evaluate("style-resolution", &input);
+        assert!(values_equal(&got, &json!({ "bold": true })));
+    }
+
+    #[test]
+    fn orphan_complex_end_is_ignored() {
+        let pieces = vec!["end", "begin", "instr", "separate", "result:b", "end"];
+        let got = reference_evaluate("fields", &json!({ "pieces": pieces }));
+        assert!(values_equal(&got, &json!({ "text": "b" })));
+    }
+
+    #[test]
+    fn odf_level_zero_saturates() {
+        let got = reference_evaluate("numbering", &json!({ "levelAttr": 0 }));
+        assert!(values_equal(&got, &json!({ "ilvl": 0 })));
+    }
+
+    #[test]
+    fn numeric_twelve_equals_twelve_point_zero() {
+        assert!(values_equal(&json!({ "points": 12 }), &json!({ "points": 12.0 })));
+    }
+
+    #[test]
+    fn page_content_box_landscape() {
+        let got = reference_evaluate(
+            "page-layout",
+            &json!({
+                "widthTwips": 15840, "heightTwips": 12240,
+                "marginLeft": 1080, "marginRight": 1080,
+                "marginTop": 1440, "marginBottom": 1440
+            }),
+        );
+        assert!(values_equal(&got, &json!({ "widthTwips": 13680, "heightTwips": 9360 })));
+    }
+
+    #[test]
+    fn header_slot_inheritance() {
+        let got = reference_evaluate(
+            "page-layout",
+            &json!({
+                "sections": [{"hasDefault": true}, {"hasFirst": true}],
+                "sectionIndex": 1,
+                "slot": "default"
+            }),
+        );
+        assert!(values_equal(&got, &json!({ "ownerSection": 0 })));
+    }
+
+    #[test]
+    fn hanging_indent_beats_firstline() {
+        let got = reference_evaluate(
+            "paragraph-layout",
+            &json!({ "left": 720, "firstLine": 400, "hanging": 360 }),
+        );
+        assert!(values_equal(&got, &json!({ "firstLineX": 360 })));
+    }
+
+    #[test]
+    fn ooxml_vs_odf_paragraph_gap() {
+        let ooxml = reference_evaluate(
+            "paragraph-layout",
+            &json!({ "model": "ooxml", "afterPrev": 240, "beforeCurr": 120, "contextual": false }),
+        );
+        let odf = reference_evaluate(
+            "paragraph-layout",
+            &json!({ "model": "odf", "afterPrev": 240, "beforeCurr": 120, "contextual": false }),
+        );
+        assert!(values_equal(&ooxml, &json!({ "gapTwips": 240 })));
+        assert!(values_equal(&odf, &json!({ "gapTwips": 360 })));
+    }
+}

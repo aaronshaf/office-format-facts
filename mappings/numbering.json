@@ -1,0 +1,48 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "numbering-basic",
+  "license": "CC0-1.0",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:numPr w:numId + w:ilvl",
+      "odf": "text:list + nesting depth",
+      "rule": "map numId to list style; ilvl maps to list level (0-based vs 1-based offset)",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "markers match when styles exist; OOXML flat paragraph numPr differs from ODF nested text:list trees"
+    },
+    {
+      "ooxml": "w:abstractNum / w:lvl",
+      "odf": "text:list-style + text:list-level-style-number",
+      "rule": "translate num-format tokens, start values, and prefix/suffix rules into text:list-level-style-number inside text:list-style",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "numbering formats map cleanly; custom bullet glyphs and complex multi-level tabs are approximate"
+    },
+    {
+      "ooxml": "w:lvlOverride / w:startOverride",
+      "odf": "automatic text:list-style variant or text:start-value / text:continue-list",
+      "rule": "encode per-instance level or start overrides as automatic text:list-style variants or text:start-value on list items",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "counter start and marker text survive; override scope metadata differs"
+    },
+    {
+      "ooxml": "w:lvlRestart",
+      "odf": "text:continue-numbering / automatic restart per parent level",
+      "rule": "on w:lvl L, w:lvlRestart restarts level L when the target 1-based level occurs (0 disables); ODF relies on nested list boundaries or text:continue-numbering=false",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "standard parent-level restarts match; non-adjacent level restart targets or disabled restart (0) are approximate"
+    },
+    {
+      "ooxml": "w:numRestart (w:footnotePr / w:endnotePr)",
+      "odf": "text:notes-configuration text:start-numbering-at",
+      "rule": "w:numRestart resets footnote/endnote numbering per document, section, or page (continuous/eachSect/eachPage); list restarts use w:lvlOverride/w:startOverride or w:lvlRestart instead",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "footnote/endnote document/section/page reset modes map to text:start-numbering-at, though section boundaries differ between OOXML and ODF"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# Pending Microsoft Word observations (do not edit)
+
+Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
+
+| Fact ID | Fact Set | Subject | Needs | Linked Corpus Tests | Word build | Observed result |
+|---|---|---|---|---|---|---|
+| `wml.field.locked` | `wml-fields-basic` | `w:fldLock` | confirm locked-field display in Microsoft Word | `corpus/docx/t08-fldSimple.docx`, `corpus/docx/t10-complex-nested-field.docx` |  |  |
+| `wml.lvl.start` | `wml-numbering-basic` | `w:start` | confirm omitted w:start default in Microsoft Word | `corpus/docx/t09-numbered-list.docx`, `corpus/docx/t12-numbering-override.docx` |  |  |
+| `wml.numRestart` | `wml-numbering-basic` | `w:numRestart` | confirm footnote/endnote boundary restart behavior in Microsoft Word | `corpus/docx/t09-numbered-list.docx`, `corpus/docx/t12-numbering-override.docx` |  |  |
+| `wml.pPr.spacing.collapse` | `wml-paragraph-layout` | `w:spacing, w:contextualSpacing` | confirm contextualSpacing with borders in Microsoft Word | `corpus/docx/t15-paragraph-indents-spacing.docx`, `corpus/docx/t16-page-break-keep.docx` |  |  |
+| `wml.szCs.independent` | `wml-paragraph-run-basic` | `w:szCs` | confirm in Microsoft Word | `corpus/docx/t02-bold-italic.docx`, `corpus/docx/t03-onoff-values.docx`, `corpus/docx/t04-sizes.docx`, `corpus/docx/t05-toggle-styles.docx` |  |  |
+| `wml.toggle.xor` | `wml-paragraph-run-basic` | `w:b, w:i` | confirm in Microsoft Word | `corpus/docx/t02-bold-italic.docx`, `corpus/docx/t03-onoff-values.docx`, `corpus/docx/t04-sizes.docx`, `corpus/docx/t05-toggle-styles.docx` |  |  |
+| `wml.headerFooter.inherit` | `wml-sections-pages` | `w:headerReference, w:footerReference` | confirm empty-header inheritance break in Microsoft Word | `corpus/docx/t13-page-layout-landscape.docx`, `corpus/docx/t14-headers-footers-titlepg.docx` |  |  |

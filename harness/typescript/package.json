@@ -1,0 +1,14 @@
+{
+  "name": "office-format-facts-harness",
+  "version": "0.1.0",
+  "private": true,
+  "license": "CC0-1.0",
+  "type": "module",
+  "scripts": {
+    "check": "node dist/run.js",
+    "build": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

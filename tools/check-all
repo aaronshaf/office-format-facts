@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+export PATH="${HOME}/.local/bin:${HOME}/.elan/bin:${PATH}"
+
+log() { echo ""; echo "=== $* ==="; }
+
+log "validate facts JSON"
+python3 tools/validate_facts.py
+
+log "generate derived artifacts"
+make -s generate
+
+log "staleness check (working tree must match generators)"
+STALE_PATHS=(
+  pages/_generated_inventory.md
+  observations/word-pending.md
+  formal/lean/OfficeFormatFacts/FactsGenerated.lean
+  conformance/units.json
+  conformance/opc.json
+  conformance/style-resolution.json
+  conformance/tables.json
+  conformance/fields.json
+  conformance/numbering.json
+  conformance/page-layout.json
+  conformance/paragraph-layout.json
+)
+if ! git diff --quiet -- "${STALE_PATHS[@]}"; then
+  echo "FAIL: generated files differ from committed copies; run: make generate && git add" >&2
+  git diff --stat -- "${STALE_PATHS[@]}" || true
+  exit 1
+fi
+if ! git diff --quiet -- corpus/docx/ corpus/odt/ 2>/dev/null; then
+  echo "FAIL: corpus packages differ from committed copies" >&2
+  git diff --stat -- corpus/docx/ corpus/odt/ || true
+  exit 1
+fi
+if [[ -n "$(git ls-files --others --exclude-standard -- corpus/docx corpus/odt)" ]]; then
+  echo "FAIL: untracked corpus files; run make generate && git add" >&2
+  git ls-files --others --exclude-standard -- corpus/docx corpus/odt >&2 || true
+  exit 1
+fi
+
+log "Lean build (main library)"
+( cd formal/lean && lake build )
+
+log "Lean must-fail sanity (expect compile failure)"
+if ( cd formal/lean && lake env lean SanityMustFail.lean 2>/dev/null ); then
+  echo "FAIL: SanityMustFail.lean unexpectedly compiled" >&2
+  exit 1
+fi
+echo "OK  SanityMustFail rejected as expected"
+
+log "conformance vectors"
+python3 tools/run_conformance_check.py
+
+log "harness stubs (optional rust/node)"
+bash tools/run_harness_stubs.sh
+
+log "Alloy structural checks"
+bash tools/run_alloy.sh
+
+log "LibreOffice differential (optional when soffice present)"
+python3 tools/libreoffice_differential.py
+
+log "fetch specs + similarity gate"
+python3 tools/fetch_specs.py
+python3 tools/similarity_gate.py
+
+log "all local checks passed"

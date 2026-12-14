@@ -1,0 +1,38 @@
+{
+  "mapping": "page-layout",
+  "license": "CC0-1.0",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:pgSz (w:w, w:h, w:orient)",
+      "odf": "style:page-layout-properties (fo:page-width, fo:page-height, style:print-orientation)",
+      "rule": "convert twips to lengths (inches/points); keep physical width and height already oriented for landscape",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:pgMar (w:top, w:bottom, w:header, w:footer)",
+      "odf": "style:page-layout-properties (fo:margin-top, fo:margin-bottom) + header/footer height",
+      "rule": "OOXML top/bottom margins bound the body area while ODF top/bottom margins bound the outer header/footer edge; adjust offsets by header/footer box height during conversion",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "exact vertical body position depends on computed header/footer height when header/footer content varies"
+    },
+    {
+      "ooxml": "w:headerReference / w:footerReference + w:titlePg + w:evenAndOddHeaders",
+      "odf": "style:master-page (style:header, style:header-first, style:header-left, footer twins)",
+      "rule": "map default to style:header, first (with titlePg) to style:header-first or style:next-style-name chain, and even (with evenAndOddHeaders) to style:header-left",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "section inheritance across omitted slots must be materialized explicitly onto each target master page"
+    },
+    {
+      "ooxml": "w:sectPr section transition",
+      "odf": "style:master-page-name on paragraph or table style",
+      "rule": "attach style:master-page-name to the opening block of the new section to switch page layouts",
+      "fidelity": "structural-loss",
+      "viewer_impact": "structure",
+      "loss_detail": "continuous section breaks have no direct master-page breakless equivalent in ODF"
+    }
+  ]
+}

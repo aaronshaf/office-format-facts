@@ -1,0 +1,59 @@
+# Viewer integration (Rust and TypeScript)
+
+This repository is **viewer-neutral**: the same conformance vectors and corpus files are meant for two independent viewer implementations (for example a Rust renderer and a TypeScript renderer in separate repositories).
+
+## Conformance vectors (`conformance/`)
+
+JSON files list `{ id, input, expected }` cases for:
+
+| File | Covers |
+|---|---|
+| `units.json` | Half-points, twips, on/off lexical tokens (including invalid → `null`) |
+| `opc.json` | Part-name validity, ASCII case-insensitive part equivalence, relationship id uniqueness |
+| `style-resolution.json` | Toggle XOR, direct formatting, `basedOn` cycle, inheritance, and missing-parent handling |
+| `tables.json` | Grid span slots, vertical-merge visibility (`vMerge: null` → hidden) |
+| `fields.json` | Simple/complex field display text (nested complex fields via result stack; orphan `end` markers are ignored) |
+| `numbering.json` | Start overrides (`overrideStart: 0` allowed), ODF level indexing (saturates at 0), bump |
+| `page-layout.json` | Page content box bounds, header/footer slot selection (`titlePg`, `evenAndOddHeaders`), section inheritance |
+| `paragraph-layout.json` | Hanging vs first-line indent, auto/exact line spacing, OOXML collapse vs ODF additive vertical gaps, alignment mapping |
+
+They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). The Python checker `tools/run_conformance_check.py` and both harness stubs mirror the Lean semantics for local verification.
+
+### `ViewerOracle` (Rust + TypeScript)
+
+External viewers can reuse the same contract:
+
+- **Rust** (`harness/rust/src/lib.rs`): `pub trait ViewerOracle { fn evaluate(&self, suite: &str, input: &Value) -> Value; }` with `ReferenceOracle` as the checked implementation. Numeric JSON values compare mathematically (`12 == 12.0`).
+- **TypeScript** (`harness/typescript/src/run.ts`): `export interface ViewerOracle` plus `referenceOracle` and key-order-independent `deepEqual`.
+
+Point your viewer’s unit tests at the same JSON files; swap in your implementation behind `ViewerOracle` while keeping `ReferenceOracle` tests green.
+
+### Rust viewer
+
+1. Load the JSON suites in tests (see `harness/rust/`).
+2. Map each case to your parser/resolver API.
+3. **Property tests:** use [proptest](https://docs.rs/proptest) for round-trip laws proven in Lean (half-point ×2÷2, twips×20÷20, on/off token families).
+4. **Proof-assisted parsers (optional):** [Kani](https://model-checking.github.io/kani/) or [Verus](https://verus-lang.github.io/) for bounded `parse_onoff` / unit conversions on `no_std` paths.
+5. **Mutation testing:** [cargo-mutants](https://mutants.rs/) on the units and OPC modules — mutants should fail conformance + proptest.
+
+### TypeScript viewer
+
+1. Import suites as JSON (or copy into `test/fixtures` in your repo).
+2. **Property tests:** [fast-check](https://fast-check.dev/) for the same round-trip invariants as Rust.
+3. **Optional oracles:** [@tanstack/oracles](https://github.com/TanStack/oracles) can wrap conformance cases as labeled oracles in Vitest/Jest.
+4. Run vectors on every PR in *your* repo’s CI (this repo has no GitHub Actions).
+
+### Alloy counterexamples → corpus
+
+When `formal/alloy/` finds a violating instance (`corpus_*` runs), `tools/alloy_to_corpus.py` parses Alloy 6.2 XML solutions (the JSON export omits atoms) and materializes deterministic minimal packages under `corpus/docx/` (fixed ZIP timestamps). `make generate` runs it; `make check-all` verifies tracked corpus bytes are not stale.
+
+### Word observation queue
+
+`observations/word-pending.md` is regenerated with `make generate` alongside `pages/_generated_inventory.md`. Viewer teams can mirror that queue in their issue tracker; entries should cite fact ids, not spec prose.
+
+## Clean boundary
+
+- **Here:** facts, prose pages, formal models, vectors, tiny corpus.
+- **In viewer repos:** UI, layout engine, fonts, PDF export, and your own CI.
+
+Do not copy spec prose into viewers; cite fact ids from this repo instead.

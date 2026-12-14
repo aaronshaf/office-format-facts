@@ -1,0 +1,48 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "fields-basic",
+  "license": "CC0-1.0",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:fldSimple result runs",
+      "odf": "text:span or cached field text",
+      "rule": "export cached field result inside an ODF field element or text:span; drop w:instr unless metadata profile retains it",
+      "fidelity": "display-only",
+      "viewer_impact": "metadata",
+      "loss_detail": "rendered display text survives; original field instruction string is dropped unless kept as metadata"
+    },
+    {
+      "ooxml": "PAGE field",
+      "odf": "text:page-number (with cached display text)",
+      "rule": "both expand to current page index at layout time and carry cached display text for read-only viewing",
+      "fidelity": "display-only",
+      "viewer_impact": "text",
+      "loss_detail": "cached display text and page-number role match; OOXML instruction syntax and switches do not round-trip"
+    },
+    {
+      "ooxml": "DATE field",
+      "odf": "text:date (with cached display text)",
+      "rule": "map to text:date with compatible style:num-format while keeping cached formatted text inside the element",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "cached formatted text survives; picture format flags and timezone rules can differ"
+    },
+    {
+      "ooxml": "complex field (begin/separate/end)",
+      "odf": "field element with cached text content (no begin/separate/end delimiter twin)",
+      "rule": "collapse instruction and result runs into an ODF field element holding cached text (or plain text if unmapped); import may synthesize w:fldSimple or complex field",
+      "fidelity": "structural-loss",
+      "viewer_impact": "structure",
+      "loss_detail": "visible cached result survives; begin/separate/end delimiter structure is lost"
+    },
+    {
+      "ooxml": "nested w:fldSimple",
+      "odf": "nested inline fields or spans with cached text",
+      "rule": "preserve nesting order; read cached inner text when no field evaluator is active",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "inner cached text renders; multi-level field instruction semantics are approximate"
+    }
+  ]
+}
