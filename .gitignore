@@ -8,6 +8,7 @@ reports/similarity.json
 formal/alloy/counterexamples/
 formal/alloy/packaging/
 formal/alloy/bookmarks/
+formal/alloy/sections/
 formal/alloy/p/
 tools/.cache/
 harness/rust/target/

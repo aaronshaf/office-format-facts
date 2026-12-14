@@ -57,15 +57,24 @@ def _zip_write(zf: zipfile.ZipFile, name: str, data: str) -> None:
     zf.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
 
 
-def _write_docx(path: str, document_xml: str, root_rels: str = ROOT_RELS) -> None:
+def _write_docx(
+    path: str,
+    document_xml: str,
+    root_rels: str = ROOT_RELS,
+    doc_rels: str = DOC_RELS_DEFAULT,
+    extra_parts: dict[str, str] | None = None,
+) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         _zip_write(zf, "[Content_Types].xml", CONTENT_TYPES)
         _zip_write(zf, "_rels/.rels", root_rels)
         _zip_write(zf, "docProps/core.xml", CORE_PROPS)
-        _zip_write(zf, "word/_rels/document.xml.rels", DOC_RELS_DEFAULT)
+        _zip_write(zf, "word/_rels/document.xml.rels", doc_rels)
         _zip_write(zf, "word/document.xml", document_xml)
         _zip_write(zf, "word/styles.xml", STYLES)
+        if extra_parts:
+            for part_name, body in sorted(extra_parts.items()):
+                _zip_write(zf, part_name, body)
 
 
 class Instance:
@@ -207,9 +216,70 @@ def build_lonely_bookmark_from_instance(inst: Instance) -> str:
     return out
 
 
+HEADER_PARTS = {
+    "Header1": "header1.xml",
+    "Header2": "header2.xml",
+}
+
+
+def build_missing_header_target_from_instance(inst: Instance) -> str:
+    """Section headerReference pointing to a header part omitted from the ZIP package."""
+    present = {_base(t[1]) for t in inst.fields.get("parts", []) if len(t) >= 2}
+    refs: list[tuple[str, str]] = []
+    for atom in sorted(inst.atoms.get("HeaderRef", [])):
+        slot = _base(inst.lookup("slot", atom)).lower()
+        target = _base(inst.lookup("target", atom))
+        refs.append((slot, target))
+    if not any(target not in present for _, target in refs):
+        raise ValueError(f"instance has no missing header target: refs={refs}, present={present}")
+
+    rel_lines = [
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+        '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>',
+    ]
+    sect_lines: list[str] = []
+    has_first = False
+    for idx, (slot, target) in enumerate(refs, start=2):
+        rid = f"rId{idx}"
+        part = HEADER_PARTS[target]
+        rel_lines.append(
+            f'  <Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="{part}"/>'
+        )
+        sect_lines.append(f'<w:headerReference w:type="{slot}" r:id="{rid}"/>')
+        if slot == "first":
+            has_first = True
+    rel_lines.append("</Relationships>")
+    if has_first:
+        sect_lines.append("<w:titlePg/>")
+
+    extra_parts: dict[str, str] = {}
+    for target in sorted(present):
+        if target in HEADER_PARTS:
+            part = HEADER_PARTS[target]
+            extra_parts[f"word/{part}"] = (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                f"<w:p><w:r><w:t>{part}</w:t></w:r></w:p></w:hdr>"
+            )
+
+    body = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n'
+        '  <w:body><w:p><w:r><w:t>missing header part target</w:t></w:r></w:p>'
+        f'<w:sectPr>{"".join(sect_lines)}</w:sectPr></w:body>\n'
+        "</w:document>"
+    )
+    out = os.path.join(OUT_DIR, "alloy-missing-header-target.docx")
+    _write_docx(out, body, doc_rels="\n".join(rel_lines), extra_parts=extra_parts)
+    return out
+
+
 BUILDERS = [
     ("packaging.als", "corpus_duplicateRelIds", build_dup_relids_from_instance),
     ("bookmarks.als", "corpus_lonelyStart", build_lonely_bookmark_from_instance),
+    ("sections.als", "corpus_missingHeaderTarget", build_missing_header_target_from_instance),
 ]
 
 
