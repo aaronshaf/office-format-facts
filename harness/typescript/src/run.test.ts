@@ -86,6 +86,7 @@ test("referenceOracle handles key edge cases across suites", () => {
   assert.deepEqual(referenceOracle.evaluate("spreadsheet-formats", { isAbs: false, coord: 2, delta: 1 }), { coord: 3 });
   assert.deepEqual(referenceOracle.evaluate("drawing-transforms", { rot: -5400000 }), { angle: 16200000 });
   assert.deepEqual(referenceOracle.evaluate("charts", { cw12Deg: 180 }), { ccw3Angle: 270 });
+  assert.deepEqual(referenceOracle.evaluate("math-equations", { expr: ")(" }), { balanced: false });
 });
 
 test("runAllSuites passes all conformance suites", () => {

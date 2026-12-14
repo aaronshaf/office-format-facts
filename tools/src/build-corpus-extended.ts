@@ -132,14 +132,15 @@ function writeOdt(
   name: string,
   contentXml: string,
   stylesXml?: string,
-  extraParts?: Record<string, { payload: string | Uint8Array; mime: string }>
+  extraParts?: Record<string, { payload: string | Uint8Array; mime: string }>,
+  extraManifest: Array<[string, string]> = []
 ): void {
   const parts: Record<string, { payload: string | Uint8Array; mime: string }> = {
     "content.xml": { payload: contentXml, mime: "text/xml" },
     ...(stylesXml ? { "styles.xml": { payload: stylesXml, mime: "text/xml" } } : {}),
     ...(extraParts ?? {}),
   };
-  writeOdfPkg(ODT, name, "application/vnd.oasis.opendocument.text", parts, FIXED_DT);
+  writeOdfPkg(ODT, name, "application/vnd.oasis.opendocument.text", parts, FIXED_DT, extraManifest);
 }
 
 export function buildExtendedCorpus(): void {
@@ -1086,7 +1087,50 @@ export function buildExtendedCorpus(): void {
     }
   );
 
-  console.log("wrote t07..t26 paired DOCX + ODT fixtures");
+  // t27: OMML block fraction equation <-> ODT embedded MathML Object subdocument
+  writeBasic(
+    "t27-math-equation.docx",
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">
+  <w:body>
+    <w:p><w:r><w:t>Formula:</w:t></w:r></w:p>
+    <w:p>
+      <m:oMathPara><m:oMath>
+        <m:f><m:fPr/><m:num><m:r><m:t>x</m:t></m:r></m:num><m:den><m:r><m:t>2</m:t></m:r></m:den></m:f>
+        <m:r><m:t>+1</m:t></m:r>
+      </m:oMath></m:oMathPara>
+    </w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>`
+  );
+  writeOdt(
+    "t27-math-equation.odt",
+    `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
+  xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  office:version="1.3">
+  <office:body><office:text>
+    <text:p>Formula:</text:p>
+    <text:p><draw:frame svg:width="2cm" svg:height="1cm" text:anchor-type="as-char"><draw:object xlink:href="./Object 1" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame></text:p>
+  </office:text></office:body>
+</office:document-content>`,
+    undefined,
+    {
+      "Object 1/content.xml": {
+        payload: `<?xml version="1.0" encoding="UTF-8"?>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mi>x</mi><mn>2</mn></mfrac><mo>+</mo><mn>1</mn></mrow><annotation encoding="StarMath 5.0">{x} over {2} + 1</annotation></semantics></math>`,
+        mime: "text/xml",
+      },
+    },
+    [["Object 1/", "application/vnd.oasis.opendocument.formula"]]
+  );
+
+  console.log("wrote t07..t27 paired DOCX + ODT fixtures");
 }
 
 buildExtendedCorpus();

@@ -1,0 +1,75 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "omml-math",
+  "facts": [
+    {
+      "id": "omml.ns",
+      "kind": "namespace",
+      "subject": "Office Math Markup Language",
+      "value": {
+        "uri": "http://schemas.openxmlformats.org/officeDocument/2006/math",
+        "block_wrapper": "m:oMathPara",
+        "inline_wrapper": "m:oMath"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §22.1 Math" },
+        { "spec": "corpus", "ref": "t27-math-equation" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "omml.fraction",
+      "kind": "content-model",
+      "subject": ["m:f", "m:fPr/m:type", "m:num", "m:den"],
+      "value": {
+        "types": ["bar", "skw", "lin", "noBar"],
+        "default": "bar",
+        "meaning": "fraction builds numerator m:num over denominator m:den; omitted m:type defaults to horizontal bar fraction"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §22.1.2.36 m:f, §22.1.3.13 ST_FType" },
+        { "spec": "corpus", "ref": "t27-math-equation" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "omml.scripts",
+      "kind": "content-model",
+      "subject": ["m:sSup", "m:sSub", "m:sSubSup", "m:nary"],
+      "value": "superscript, subscript, combined sub-sup, and n-ary operator containers hold explicit m:e base plus m:sub and m:sup argument trees",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §22.1.2.70 m:nary, §22.1.2.95 m:sSup" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "omml.delimiters",
+      "kind": "content-model",
+      "subject": ["m:d", "m:dPr/m:begChr", "m:dPr/m:endChr"],
+      "value": "delimiter object m:d wraps m:e arguments in begChr/endChr fences (defaulting to '(' and ')') whose nesting must remain balanced",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §22.1.2.24 m:d" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "omml.runs",
+      "kind": "content-model",
+      "subject": ["m:r", "m:t", "m:rPr/m:sty"],
+      "value": "math leaf runs store tokens in m:t rather than w:t so plain Word paragraph extractors ignore unrendered equation symbols unless explicitly parsing m:oMath",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §22.1.2.87 m:r, §22.1.2.104 m:t" },
+        { "spec": "corpus", "ref": "t27-math-equation" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "omml.math.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "default m:fPr/m:type to bar when omitted",
+        "keep m:r/m:t math tokens separate from body w:t paragraph text",
+        "verify balanced nesting of delimiter open and close characters"
+      ],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §22.1 Math" }],
+      "confidence": "inferred"
+    }
+  ]
+}

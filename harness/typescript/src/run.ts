@@ -28,6 +28,7 @@ export const SUITE_FILES = [
   "spreadsheet-formats.json",
   "drawing-transforms.json",
   "charts.json",
+  "math-equations.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -647,6 +648,36 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("cw12Deg" in input) {
         const d = 90 - Number(input.cw12Deg);
         return { ccw3Angle: ((d % 360) + 360) % 360 };
+      }
+      break;
+    }
+    case "math-equations": {
+      if ("ommlTag" in input) {
+        const map: Record<string, string> = { f: "mfrac", sSup: "msup", sSub: "msub", sSubSup: "msubsup", r: "mi" };
+        return { mathMlTag: map[String(input.ommlTag)] ?? null };
+      }
+      if ("mathMlTag" in input) {
+        const map: Record<string, string> = { mfrac: "f", msup: "sSup", msub: "sSub", msubsup: "sSubSup", mi: "r" };
+        return { ommlTag: map[String(input.mathMlTag)] ?? null };
+      }
+      if ("rawFracType" in input) {
+        const raw = input.rawFracType;
+        return { fracType: typeof raw === "string" && raw ? raw : "bar" };
+      }
+      if ("expr" in input) {
+        let depth = 0;
+        let ok = true;
+        for (const ch of String(input.expr)) {
+          if (ch === "(") depth += 1;
+          else if (ch === ")") {
+            depth -= 1;
+            if (depth < 0) {
+              ok = false;
+              break;
+            }
+          }
+        }
+        return { balanced: ok && depth === 0 };
       }
       break;
     }

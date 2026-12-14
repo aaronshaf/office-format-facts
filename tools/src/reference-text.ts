@@ -20,6 +20,8 @@ export const PML_NS = "{http://schemas.openxmlformats.org/presentationml/2006/ma
 export const A_NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}";
 export const R_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}";
 export const REL_NS = "{http://schemas.openxmlformats.org/package/2006/relationships}";
+export const M_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/math}";
+export const MATH_NS = "{http://www.w3.org/1998/Math/MathML}";
 
 export function normalizeWs(text: string): string {
   return text.replace(/\ufeff/g, "").replace(/\s+/g, " ").trim();
@@ -261,6 +263,12 @@ export interface FodtDoc {
   columnLayouts: Array<[number, string]>;
   metaTitle: string;
   metaCreator: string;
+  mathExprs: MathExprSummary[];
+}
+
+export interface MathExprSummary {
+  fracs: number;
+  tokens: string[];
 }
 
 interface StyleEntry {
@@ -707,6 +715,22 @@ export function parseFodt(path: string): FodtDoc {
     }
   }
 
+  const mathExprs: MathExprSummary[] = Array.from(searchRoot.iter(`${MATH_NS}math`)).map((mEl) => {
+    const fracs = Array.from(mEl.iter(`${MATH_NS}mfrac`)).length;
+    const tokens: string[] = [];
+    const collect = (node: XmlElement) => {
+      if (node.tag === `${MATH_NS}annotation` || node.tag === `${MATH_NS}annotation-xml`) return;
+      if (node.tag === `${MATH_NS}mi` || node.tag === `${MATH_NS}mn` || node.tag === `${MATH_NS}mo`) {
+        const txt = normalizeWs(node.iterTextJoined());
+        if (txt) tokens.push(txt);
+        return;
+      }
+      for (const ch of node.children) collect(ch);
+    };
+    collect(mEl);
+    return { fracs, tokens };
+  });
+
   return {
     paragraphs,
     styledRuns,
@@ -728,7 +752,46 @@ export function parseFodt(path: string): FodtDoc {
     columnLayouts,
     metaTitle,
     metaCreator,
+    mathExprs,
   };
+}
+
+export function extractDocxMathExprs(path: string): MathExprSummary[] {
+  const entries = readZip(path);
+  const root = parseXml(entries.get("word/document.xml")!.toString("utf8"));
+  return Array.from(root.iter(`${M_NS}oMath`)).map((mEl) => {
+    const fracs = Array.from(mEl.iter(`${M_NS}f`)).length;
+    const tokens = Array.from(mEl.iter(`${M_NS}t`))
+      .flatMap((t) => normalizeWs(t.text).match(/[A-Za-z0-9]+|[+\-*/=<>()]/g) ?? []);
+    return { fracs, tokens };
+  });
+}
+
+export function extractOdtMathExprs(path: string): MathExprSummary[] {
+  const entries = readZip(path);
+  const cRoot = parseXml(entries.get("content.xml")!.toString("utf8"));
+  const exprs: MathExprSummary[] = [];
+  for (const obj of cRoot.iter(`${DRAW_NS}object`)) {
+    const href = obj.get(`${XLINK_NS}href`).replace(/^\.\//, "");
+    const part = href ? `${href}/content.xml` : "";
+    const buf = entries.get(part);
+    if (!buf) continue;
+    const mRoot = parseXml(buf.toString("utf8"));
+    const fracs = Array.from(mRoot.iter(`${MATH_NS}mfrac`)).length;
+    const tokens: string[] = [];
+    const collect = (node: XmlElement) => {
+      if (node.tag === `${MATH_NS}annotation` || node.tag === `${MATH_NS}annotation-xml`) return;
+      if (node.tag === `${MATH_NS}mi` || node.tag === `${MATH_NS}mn` || node.tag === `${MATH_NS}mo`) {
+        const txt = normalizeWs(node.iterTextJoined());
+        if (txt) tokens.push(txt);
+        return;
+      }
+      for (const ch of node.children) collect(ch);
+    };
+    collect(mRoot);
+    exprs.push({ fracs, tokens });
+  }
+  return exprs;
 }
 
 export interface SheetCell {

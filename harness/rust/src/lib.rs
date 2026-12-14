@@ -40,6 +40,7 @@ pub const SUITE_FILES: &[&str] = &[
     "spreadsheet-formats.json",
     "drawing-transforms.json",
     "charts.json",
+    "math-equations.json",
 ];
 
 pub trait ViewerOracle {
@@ -907,6 +908,52 @@ fn eval_charts(input: &Value) -> Value {
     panic!("charts input {:?}", input);
 }
 
+fn eval_math_equations(input: &Value) -> Value {
+    if let Some(tag) = input.get("ommlTag").and_then(|v| v.as_str()) {
+        let out = match tag {
+            "f" => Some("mfrac"),
+            "sSup" => Some("msup"),
+            "sSub" => Some("msub"),
+            "sSubSup" => Some("msubsup"),
+            "r" => Some("mi"),
+            _ => None,
+        };
+        return json!({ "mathMlTag": out });
+    }
+    if let Some(tag) = input.get("mathMlTag").and_then(|v| v.as_str()) {
+        let out = match tag {
+            "mfrac" => Some("f"),
+            "msup" => Some("sSup"),
+            "msub" => Some("sSub"),
+            "msubsup" => Some("sSubSup"),
+            "mi" => Some("r"),
+            _ => None,
+        };
+        return json!({ "ommlTag": out });
+    }
+    if let Some(raw) = input.get("rawFracType") {
+        let out = raw.as_str().filter(|s| !s.is_empty()).unwrap_or("bar");
+        return json!({ "fracType": out });
+    }
+    if let Some(expr) = input.get("expr").and_then(|v| v.as_str()) {
+        let mut depth: i64 = 0;
+        let mut ok = true;
+        for ch in expr.chars() {
+            if ch == '(' {
+                depth += 1;
+            } else if ch == ')' {
+                depth -= 1;
+                if depth < 0 {
+                    ok = false;
+                    break;
+                }
+            }
+        }
+        return json!({ "balanced": ok && depth == 0 });
+    }
+    panic!("math-equations input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -931,6 +978,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "spreadsheet-formats" => eval_spreadsheet_formats(input),
         "drawing-transforms" => eval_drawing_transforms(input),
         "charts" => eval_charts(input),
+        "math-equations" => eval_math_equations(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1196,6 +1244,10 @@ mod tests {
         assert!(values_equal(
             &reference_evaluate("charts", &json!({ "cw12Deg": 180 })),
             &json!({ "ccw3Angle": 270 })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("math-equations", &json!({ "expr": "(x+(y))" })),
+            &json!({ "balanced": true })
         ));
     }
 }

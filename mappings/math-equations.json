@@ -1,0 +1,36 @@
+{
+  "mapping": "math-equations",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "m:oMathPara / m:oMath",
+      "odf": "draw:frame/draw:object -> Object N/content.xml <math display='block|inline'>",
+      "rule": "map block m:oMathPara and inline m:oMath subtrees onto embedded ODF MathML formula subdocuments",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "m:f (m:num, m:den, m:type='bar|noBar|skw|lin')",
+      "odf": "MathML <mfrac linethickness='1|0' bevelled='false|true'>",
+      "rule": "map bar/noBar onto mfrac linethickness and skewed fractions onto bevelled='true'",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "inline linear fraction (m:type='lin') flattens numerator/slash/denominator inside mrow in MathML"
+    },
+    {
+      "ooxml": "m:sSup / m:sSub / m:sSubSup / m:nary",
+      "odf": "MathML <msup> / <msub> / <msubsup> / <munderover>",
+      "rule": "map OMML script base/sub/sup children directly onto MathML presentation script elements",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "m:d (m:begChr, m:endChr, m:e)",
+      "odf": "MathML <mfenced> or <mrow><mo>...</mo></mrow>",
+      "rule": "preserve delimiter fence characters and balanced expression children cleanly across both trees",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "OOXML growth and separator defaults differ slightly from MathML stretchy mo/mfenced rules"
+    }
+  ]
+}

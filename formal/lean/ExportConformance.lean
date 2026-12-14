@@ -21,6 +21,7 @@ import OfficeFormatFacts.SettingsMetadata
 import OfficeFormatFacts.SpreadsheetFormats
 import OfficeFormatFacts.DrawingTransforms
 import OfficeFormatFacts.Charts
+import OfficeFormatFacts.MathEquations
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -45,6 +46,7 @@ open OfficeFormatFacts.SettingsMetadata
 open OfficeFormatFacts.SpreadsheetFormats
 open OfficeFormatFacts.DrawingTransforms
 open OfficeFormatFacts.Charts
+open OfficeFormatFacts.MathEquations
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -452,6 +454,24 @@ def chartsCases : String :=
   "    {\"id\":\"pie-cw12-0-to-ccw3\",\"input\":{\"cw12Deg\":0},\"expected\":{\"ccw3Angle\":" ++ toString pCcw0 ++ "}},\n" ++
   "    {\"id\":\"pie-cw12-90-to-ccw3\",\"input\":{\"cw12Deg\":90},\"expected\":{\"ccw3Angle\":" ++ toString pCcw90 ++ "}}\n"
 
+def mathEquationsCases : String :=
+  let o2mFrac := ommlToMathMl "f"
+  let o2mSup := ommlToMathMl "sSup"
+  let m2oFrac := mathMlToOmml "mfrac"
+  let fDefault := effectiveFracType none
+  let fSkw := effectiveFracType (some "skw")
+  let balOk := isParensBalanced "((a+b)/2)"
+  let balMiss := isParensBalanced "(a+b"
+  let balCloseFirst := isParensBalanced ")a("
+  "    {\"id\":\"omml-f-to-mfrac\",\"input\":{\"ommlTag\":\"f\"},\"expected\":{\"mathMlTag\":" ++ jsonOptStr o2mFrac ++ "}},\n" ++
+  "    {\"id\":\"omml-ssup-to-msup\",\"input\":{\"ommlTag\":\"sSup\"},\"expected\":{\"mathMlTag\":" ++ jsonOptStr o2mSup ++ "}},\n" ++
+  "    {\"id\":\"mathml-mfrac-to-f\",\"input\":{\"mathMlTag\":\"mfrac\"},\"expected\":{\"ommlTag\":" ++ jsonOptStr m2oFrac ++ "}},\n" ++
+  "    {\"id\":\"frac-default-bar\",\"input\":{\"rawFracType\":null},\"expected\":{\"fracType\":" ++ jsonStr fDefault ++ "}},\n" ++
+  "    {\"id\":\"frac-explicit-skw\",\"input\":{\"rawFracType\":\"skw\"},\"expected\":{\"fracType\":" ++ jsonStr fSkw ++ "}},\n" ++
+  "    {\"id\":\"parens-balanced-nested\",\"input\":{\"expr\":\"((a+b)/2)\"},\"expected\":{\"balanced\":" ++ jsonBool balOk ++ "}},\n" ++
+  "    {\"id\":\"parens-unclosed-open\",\"input\":{\"expr\":\"(a+b\"},\"expected\":{\"balanced\":" ++ jsonBool balMiss ++ "}},\n" ++
+  "    {\"id\":\"parens-leading-close\",\"input\":{\"expr\":\")a(\"},\"expected\":{\"balanced\":" ++ jsonBool balCloseFirst ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -477,4 +497,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "spreadsheet-formats.json") (header "spreadsheet-formats" ++ spreadsheetFormatsCases ++ footer)
   IO.FS.writeFile (root / "drawing-transforms.json") (header "drawing-transforms" ++ drawingTransformsCases ++ footer)
   IO.FS.writeFile (root / "charts.json") (header "charts" ++ chartsCases ++ footer)
+  IO.FS.writeFile (root / "math-equations.json") (header "math-equations" ++ mathEquationsCases ++ footer)
   IO.println "wrote conformance/*.json"
