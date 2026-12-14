@@ -16,6 +16,8 @@ export const SUITE_FILES = [
   "paragraph-layout.json",
   "links-notes.json",
   "drawings.json",
+  "decorations-borders.json",
+  "revisions-comments.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -294,6 +296,77 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("wmlAnchor" in input) {
         const map: Record<string, string> = { inline: "as-char", anchor: "paragraph" };
         return { odfAnchor: map[String(input.wmlAnchor)] ?? null };
+      }
+      break;
+    }
+    case "decorations-borders": {
+      const highlightMap: Record<string, string> = {
+        yellow: "#FFFF00",
+        green: "#00FF00",
+        cyan: "#00FFFF",
+        magenta: "#FF00FF",
+        blue: "#0000FF",
+        red: "#FF0000",
+        darkBlue: "#000080",
+        darkCyan: "#008080",
+        darkGreen: "#008000",
+        darkMagenta: "#800080",
+        darkRed: "#800000",
+        darkYellow: "#808000",
+        darkGray: "#808080",
+        lightGray: "#C0C0C0",
+        black: "#000000",
+        white: "#FFFFFF",
+      };
+      const normColor = (val: unknown): string | null => {
+        if (val === null || val === undefined) return null;
+        const s = String(val);
+        if (s === "auto" || !/^[0-9a-fA-F]{6}$/.test(s)) return null;
+        return `#${s.toUpperCase()}`;
+      };
+      if ("borderEighths" in input) {
+        const e = Number(input.borderEighths);
+        return { eighths: e === 0 ? 0 : Math.max(2, Math.min(96, e)) };
+      }
+      if ("eighthsToPt" in input) return { points: Number(input.eighthsToPt) / 8 };
+      if ("ooxmlColor" in input) return { css: normColor(input.ooxmlColor) };
+      if ("highlight" in input || "shdFill" in input) {
+        const hl = input.highlight !== null && input.highlight !== undefined ? highlightMap[String(input.highlight)] ?? null : null;
+        return { bg: hl ?? normColor(input.shdFill) };
+      }
+      if ("directBorder" in input || "inheritedBorder" in input) {
+        const direct = input.directBorder;
+        if (direct === "nil" || direct === "none") return { border: null };
+        if (direct !== null && direct !== undefined) return { border: String(direct) };
+        return { border: input.inheritedBorder ?? null };
+      }
+      if ("wmlVertAlign" in input) {
+        const vmap: Record<string, string> = {
+          superscript: "super 58%",
+          subscript: "sub 58%",
+          baseline: "0% 100%",
+        };
+        return { odfTextPosition: vmap[String(input.wmlVertAlign)] ?? null };
+      }
+      break;
+    }
+    case "revisions-comments": {
+      if ("mode" in input && "pieces" in input) {
+        const mode = String(input.mode);
+        const pieces = input.pieces as Array<{ kind: string; text: string }>;
+        let text = "";
+        for (const p of pieces) {
+          if (p.kind === "plain") text += p.text;
+          else if (p.kind === "ins" && (mode === "final" || mode === "allMarkup")) text += p.text;
+          else if (p.kind === "del" && (mode === "original" || mode === "allMarkup")) text += p.text;
+        }
+        return { text };
+      }
+      if ("starts" in input && "ends" in input && "cid" in input) {
+        const starts = input.starts as number[];
+        const ends = input.ends as number[];
+        const cid = Number(input.cid);
+        return { balanced: starts.includes(cid) && ends.includes(cid) };
       }
       break;
     }

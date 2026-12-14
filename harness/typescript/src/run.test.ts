@@ -56,6 +56,21 @@ test("referenceOracle handles key edge cases across suites", () => {
     referenceOracle.evaluate("drawings", { total: 1000, leftPct1000: 70000, rightPct1000: 40000 }),
     { extent: 0 }
   );
+  assert.deepEqual(
+    referenceOracle.evaluate("decorations-borders", { highlight: "yellow", shdFill: "cccccc" }),
+    { bg: "#FFFF00" }
+  );
+  assert.deepEqual(
+    referenceOracle.evaluate("revisions-comments", {
+      mode: "original",
+      pieces: [
+        { kind: "plain", text: "Keep " },
+        { kind: "del", text: "old " },
+        { kind: "ins", text: "new" },
+      ],
+    }),
+    { text: "Keep old " }
+  );
 });
 
 test("runAllSuites passes all conformance suites", () => {

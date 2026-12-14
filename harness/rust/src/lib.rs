@@ -28,6 +28,8 @@ pub const SUITE_FILES: &[&str] = &[
     "paragraph-layout.json",
     "links-notes.json",
     "drawings.json",
+    "decorations-borders.json",
+    "revisions-comments.json",
 ];
 
 pub trait ViewerOracle {
@@ -428,6 +430,115 @@ impl ViewerOracle for ReferenceOracle {
     }
 }
 
+fn normalize_ooxml_color(val: &str) -> Option<String> {
+    if val != "auto" && val.len() == 6 && val.chars().all(|c| c.is_ascii_hexdigit()) {
+        Some(format!("#{}", val.to_ascii_uppercase()))
+    } else {
+        None
+    }
+}
+
+fn highlight_hex(name: &str) -> Option<&'static str> {
+    match name {
+        "yellow" => Some("#FFFF00"),
+        "green" => Some("#00FF00"),
+        "cyan" => Some("#00FFFF"),
+        "magenta" => Some("#FF00FF"),
+        "blue" => Some("#0000FF"),
+        "red" => Some("#FF0000"),
+        "darkBlue" => Some("#000080"),
+        "darkCyan" => Some("#008080"),
+        "darkGreen" => Some("#008000"),
+        "darkMagenta" => Some("#800080"),
+        "darkRed" => Some("#800000"),
+        "darkYellow" => Some("#808000"),
+        "darkGray" => Some("#808080"),
+        "lightGray" => Some("#C0C0C0"),
+        "black" => Some("#000000"),
+        "white" => Some("#FFFFFF"),
+        _ => None,
+    }
+}
+
+fn eval_decorations_borders(input: &Value) -> Value {
+    if let Some(e) = input.get("borderEighths").and_then(|v| v.as_u64()) {
+        let clamped = if e == 0 { 0 } else { e.clamp(2, 96) };
+        return json!({ "eighths": clamped });
+    }
+    if let Some(e) = input.get("eighthsToPt").and_then(|v| v.as_u64()) {
+        return json!({ "points": (e as f64) / 8.0 });
+    }
+    if let Some(c) = input.get("ooxmlColor").and_then(|v| v.as_str()) {
+        return json!({ "css": normalize_ooxml_color(c) });
+    }
+    if input.get("highlight").is_some() || input.get("shdFill").is_some() {
+        let hl = input
+            .get("highlight")
+            .and_then(|v| v.as_str())
+            .and_then(highlight_hex)
+            .map(str::to_string);
+        let bg = hl.or_else(|| {
+            input
+                .get("shdFill")
+                .and_then(|v| v.as_str())
+                .and_then(normalize_ooxml_color)
+        });
+        return json!({ "bg": bg });
+    }
+    if input.get("directBorder").is_some() || input.get("inheritedBorder").is_some() {
+        let direct = input.get("directBorder").and_then(|v| v.as_str());
+        let inh = input.get("inheritedBorder").and_then(|v| v.as_str());
+        let border = match direct {
+            Some("nil") | Some("none") => None,
+            Some(v) => Some(v),
+            None => inh,
+        };
+        return json!({ "border": border });
+    }
+    if let Some(va) = input.get("wmlVertAlign").and_then(|v| v.as_str()) {
+        let odf = match va {
+            "superscript" => Some("super 58%"),
+            "subscript" => Some("sub 58%"),
+            "baseline" => Some("0% 100%"),
+            _ => None,
+        };
+        return json!({ "odfTextPosition": odf });
+    }
+    panic!("decorations-borders input {:?}", input);
+}
+
+fn eval_revisions_comments(input: &Value) -> Value {
+    if let (Some(mode), Some(pieces)) = (
+        input.get("mode").and_then(|v| v.as_str()),
+        input.get("pieces").and_then(|v| v.as_array()),
+    ) {
+        let mut out = String::new();
+        for p in pieces {
+            let kind = p["kind"].as_str().unwrap();
+            let text = p["text"].as_str().unwrap();
+            match (kind, mode) {
+                ("plain", _)
+                | ("ins", "final")
+                | ("ins", "allMarkup")
+                | ("del", "original")
+                | ("del", "allMarkup") => out.push_str(text),
+                _ => {}
+            }
+        }
+        return json!({ "text": out });
+    }
+    if let (Some(starts), Some(ends), Some(cid)) = (
+        input.get("starts").and_then(|v| v.as_array()),
+        input.get("ends").and_then(|v| v.as_array()),
+        input.get("cid").and_then(|v| v.as_u64()),
+    ) {
+        let has_s = starts.iter().any(|v| v.as_u64() == Some(cid));
+        let has_e = ends.iter().any(|v| v.as_u64() == Some(cid));
+        return json!({ "balanced": has_s && has_e });
+    }
+    panic!("revisions-comments input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -440,6 +551,8 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "paragraph-layout" => eval_paragraph_layout(input),
         "links-notes" => eval_links_notes(input),
         "drawings" => eval_drawings(input),
+        "decorations-borders" => eval_decorations_borders(input),
+        "revisions-comments" => eval_revisions_comments(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -634,5 +747,30 @@ mod tests {
         let mut listed: Vec<String> = SUITE_FILES.iter().map(|s| s.to_string()).collect();
         listed.sort();
         assert_eq!(listed, on_disk);
+    }
+
+    #[test]
+    fn highlight_beats_shading_in_rust() {
+        let got = reference_evaluate(
+            "decorations-borders",
+            &json!({ "highlight": "yellow", "shdFill": "cccccc" }),
+        );
+        assert!(values_equal(&got, &json!({ "bg": "#FFFF00" })));
+    }
+
+    #[test]
+    fn revisions_final_drops_deletions_in_rust() {
+        let got = reference_evaluate(
+            "revisions-comments",
+            &json!({
+                "mode": "final",
+                "pieces": [
+                    { "kind": "plain", "text": "Keep " },
+                    { "kind": "del", "text": "old " },
+                    { "kind": "ins", "text": "new" }
+                ]
+            }),
+        );
+        assert!(values_equal(&got, &json!({ "text": "Keep new" })));
     }
 }

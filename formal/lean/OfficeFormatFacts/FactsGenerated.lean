@@ -26,4 +26,9 @@ theorem onOff_false_tokens_valid :
 
 theorem factIds_unique : factIds.length == factIds.eraseDups.length := by native_decide
 
+theorem fact_twips_per_point : TWIPS_PER_POINT = 20 := by decide
+theorem fact_emu_per_inch : EMU_PER_INCH = 914400 := by decide
+theorem fact_emu_per_point : EMU_PER_POINT = 12700 := by decide
+theorem fact_eighths_per_point : EIGHTHS_PER_POINT = 8 := by decide
+
 end OfficeFormatFacts.FactsGenerated
