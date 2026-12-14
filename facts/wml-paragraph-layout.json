@@ -90,7 +90,7 @@
       "value": {
         "parent": "w:pPr",
         "type": "on-off",
-        "effect": "requests keeping this paragraph on the same page as the following paragraph or block"
+        "effect": "prevents a page break between this paragraph and the next block"
       },
       "provenance": [
         { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.3.1.14 w:keepNext" },
