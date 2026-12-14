@@ -9,4 +9,6 @@ formal/alloy/counterexamples/
 formal/alloy/packaging/
 formal/alloy/bookmarks/
 tools/.cache/
+harness/rust/target/
+harness/typescript/node_modules/
 .DS_Store
