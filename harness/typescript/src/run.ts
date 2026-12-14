@@ -33,6 +33,7 @@ export const SUITE_FILES = [
   "theme-colors.json",
   "markup-compat.json",
   "spreadsheet-tables-filters.json",
+  "formula-semantics.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -825,6 +826,28 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("fitToPage" in input) {
         const chosen = Number(input.fitToPage ? input.fitScalePct : input.rawScale);
         return { scale: Math.max(10, Math.min(400, chosen)) };
+      }
+      break;
+    }
+    case "formula-semantics": {
+      const ERRORS = new Set(["#NULL!", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#NUM!", "#N/A"]);
+      if ("token" in input) {
+        return { canonical: ERRORS.has(String(input.token)) };
+      }
+      if ("leftError" in input) {
+        return { error: input.leftError ?? input.rightError ?? null };
+      }
+      if ("rows" in input && "cols" in input) {
+        return { cells: Number(input.rows) * Number(input.cols) };
+      }
+      if ("sheetName" in input) {
+        const name = String(input.sheetName);
+        const simple = /^[A-Za-z_][A-Za-z0-9_]*$/.test(name);
+        return { quoted: !simple };
+      }
+      if ("date1904" in input && "serial" in input) {
+        const serial = Number(input.serial);
+        return { offsetDays: input.date1904 ? serial + 1462 : serial };
       }
       break;
     }

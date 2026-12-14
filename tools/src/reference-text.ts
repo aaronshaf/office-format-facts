@@ -1018,6 +1018,8 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
             });
           } else if (tAttr === "str") {
             cells.set(key, { row: rIdx, col: cIdx, valueType: "string", value: vEl ? vEl.text : "", formula });
+          } else if (tAttr === "e") {
+            cells.set(key, { row: rIdx, col: cIdx, valueType: "error", value: vEl ? vEl.text.trim() : "", formula });
           } else {
             const rawV = vEl ? vEl.text.trim() : "";
             if (sAttr !== undefined && dateStyleIds.has(parseInt(sAttr, 10)) && rawV) {
@@ -1105,7 +1107,10 @@ function parseOdfSpreadsheet(root: XmlElement): Map<string, SheetData> {
           val = cellEl.get(`${OFFICE_NS}value`, textVal);
         } else if (vtype === "boolean") val = cellEl.get(`${OFFICE_NS}boolean-value`, textVal).toLowerCase();
         else if (vtype === "date") val = cellEl.get(`${OFFICE_NS}date-value`, textVal);
-        else if (vtype || textVal || formula) {
+        else if (formula && /^#(NULL!|DIV\/0!|VALUE!|REF!|NAME\?|NUM!|N\/A)$/.test(textVal)) {
+          vtype = "error";
+          val = textVal;
+        } else if (vtype || textVal || formula) {
           vtype = vtype || "string";
           val = textVal;
         }

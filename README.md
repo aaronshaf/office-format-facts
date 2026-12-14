@@ -104,6 +104,7 @@ Proved in `formal/lean/`:
 - Bijective A1 cell coordinates and 1900/1904 spreadsheet epoch conversions (`Spreadsheets.lean`)
 - Built-in vs custom number formats, 4-section format selectors, shared formula A1 coordinate round-trips, defined name scope visibility, and freeze split bounds (`SpreadsheetFormats.lean`)
 - Spreadsheet structured table row slicing, filtered/collapsed row visibility, `stopIfTrue` CF rule chains, and clamped print scale (`SpreadsheetTablesFilters.lean`)
+- Formula error literal membership, left-to-right error precedence, matrix array counts, worksheet quoting, and 1904/1900 epoch alignment (`FormulaSemantics.lean`)
 - DrawingML hundredth-point conversions and slide/layout/master inheritance (`Presentations.lean`)
 - DrawingML modular angle wrapping, flip involution, and group coordinate transforms (`DrawingTransforms.lean`)
 - Chart series cache priority, axis orientation flip involution, and CW/CCW pie start angle conversions (`Charts.lean`)
@@ -120,7 +121,7 @@ Proved in `formal/lean/`:
 
 ## Conformance vectors
 
-`conformance/*.json` (27 suites, 210 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, Themes, and Compatibility — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
+`conformance/*.json` (28 suites, 220 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, Themes, Compatibility, and Formula semantics — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 

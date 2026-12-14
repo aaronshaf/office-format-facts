@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "1af3f8a54e21181cd74c753f4ea08923441cc395296d5e26a5de02aa071404e5",
+  "sources_sha256": "090e5f4e1b43800f6679656ffbe04f492ad96636ffe938ac3654bcfdc961a28f",
   "counts": {
-    "fact_sets": 53,
-    "facts": 397,
-    "mappings": 26,
-    "conformance_suites": 27,
-    "conformance_cases": 210
+    "fact_sets": 55,
+    "facts": 410,
+    "mappings": 27,
+    "conformance_suites": 28,
+    "conformance_cases": 220
   },
   "facts": {
     "dml-charts": {
@@ -2016,6 +2016,139 @@
             {
               "spec": "observation",
               "ref": "viewer-read-path:odf-list"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-openformula-errors-arrays": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-openformula-errors-arrays",
+      "facts": [
+        {
+          "id": "odf.of.prefixAndErrorTokens",
+          "kind": "value-space",
+          "subject": [
+            "table:formula/@of:",
+            "OpenFormula error literals"
+          ],
+          "value": {
+            "default_prefix": "of:=",
+            "canonical_errors": [
+              "#NULL!",
+              "#DIV/0!",
+              "#VALUE!",
+              "#REF!",
+              "#NAME?",
+              "#NUM!",
+              "#N/A"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 4 §4.6 Error, Part 3 §19.644 table:formula"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s06-errors-arrays-1904"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.matrixArrayAttrs",
+          "kind": "attributes",
+          "subject": [
+            "table:number-matrix-rows-spanned",
+            "table:number-matrix-columns-spanned"
+          ],
+          "value": "Array expressions record row and column matrix span integers on the origin table:table-cell covering evaluated neighbor slots.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §19.676 table:number-matrix-columns-spanned, §19.677 table:number-matrix-rows-spanned"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s06-errors-arrays-1904"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.sheetRefBrackets",
+          "kind": "behavior",
+          "subject": [
+            "[.A1]",
+            "['My Sheet'.B2]"
+          ],
+          "value": "OpenFormula wraps coordinates in square brackets with a dot before the column-row locator and single-quotes sheet names containing spaces or special punctuation.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 4 §5.8 References"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.rangeOperators",
+          "kind": "value-space",
+          "subject": [
+            "OpenFormula reference operators",
+            ":",
+            "!",
+            "~"
+          ],
+          "value": {
+            "range": ":",
+            "intersection": "!",
+            "union": "~"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 4 §5.6 Reference Operators"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.nullDateEpoch",
+          "kind": "element-type",
+          "subject": [
+            "table:calculation-settings",
+            "table:null-date"
+          ],
+          "value": "table:null-date/@table:date-value sets serial zero for workbook calculations (for example 1904-01-01) while individual cells store ISO strings in office:date-value.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §9.4.3 table:null-date"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s06-errors-arrays-1904"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.openFormulaErrorsArrays.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "classify canonical # error text inside formula-evaluated table-cell entries as error values",
+            "read matrix row and column span attributes from the formula anchor cell",
+            "map OpenFormula exclamation/tilde operators onto OOXML intersection space and union comma",
+            "use explicit ISO office:date-value on ODF cells and record table:null-date for serial formulas"
+          ],
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §9, Part 4 §4-5"
             }
           ],
           "confidence": "inferred"
@@ -4615,6 +4748,163 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §18.2.5, §18.3.1.40, §18.8.31"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "sml-formulas-errors-arrays": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-formulas-errors-arrays",
+      "facts": [
+        {
+          "id": "sml.formula.errorTokens",
+          "kind": "value-space",
+          "subject": [
+            "c/@t='e'",
+            "formula error literals"
+          ],
+          "value": {
+            "tokens": [
+              "#NULL!",
+              "#DIV/0!",
+              "#VALUE!",
+              "#REF!",
+              "#NAME?",
+              "#NUM!",
+              "#N/A"
+            ],
+            "count": 7
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.18.11 ST_CellType"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s06-errors-arrays-1904"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.formula.arraySpill",
+          "kind": "content-model",
+          "subject": [
+            "f/@t='array'",
+            "f/@ref"
+          ],
+          "value": "Matrix formulas store f/@t='array' and bounding coordinates f/@ref on the top-left origin cell while dependent target cells store their evaluated results.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.40 f"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s06-errors-arrays-1904"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.formula.sheetRefQuoting",
+          "kind": "behavior",
+          "subject": [
+            "sheet name quoting",
+            "Sheet1!A1"
+          ],
+          "value": "Cross-sheet references enclose worksheet names in single quotes whenever the title begins outside letters or underscore, includes spaces or punctuation, or could clash with A1 names.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.2.3 Cell References"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.formula.rangeOperators",
+          "kind": "value-space",
+          "subject": [
+            "reference operators",
+            ":",
+            ",",
+            "space"
+          ],
+          "value": {
+            "range": ":",
+            "intersection": " ",
+            "union": ","
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.2.2 Operators"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.formula.errorPropagation",
+          "kind": "behavior",
+          "subject": [
+            "left-to-right error precedence",
+            "IF/IFERROR suppression"
+          ],
+          "value": "Strict operators surface the leftmost error operand encountered during evaluation whereas conditional branching functions suppress untaken argument errors.",
+          "needs": "confirm short-circuit IFERROR and volatile evaluation order against circular references in Microsoft Excel",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.7 Functions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.formula.date1904Workbook",
+          "kind": "attributes",
+          "subject": [
+            "workbookPr/@date1904",
+            "1904 epoch serial"
+          ],
+          "value": "Setting workbookPr/@date1904='1' shifts date serial 0 to 1904-01-01 and bypasses the synthetic 1900 leap day.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.2.28 workbookPr"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s06-errors-arrays-1904"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.formulasErrorsArrays.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "interpret c/@t='e' as a typed error token rather than plain string text",
+            "check workbookPr/@date1904 before resolving any date-formatted serial cell",
+            "read f/@ref array extent on the origin cell without failing on trailing cached results",
+            "quote non-simple worksheet names cleanly when formatting cross-sheet citations"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.2, §18.3, §18.17"
             }
           ],
           "confidence": "inferred"
@@ -8754,6 +9044,48 @@
         }
       ]
     },
+    "formulas-errors-arrays": {
+      "mapping": "formulas-errors-arrays",
+      "direction": "both",
+      "rows": [
+        {
+          "ooxml": "c[@t='e']/v (#DIV/0!, #N/A, ...)",
+          "odf": "table:table-cell[@table:formula]/text:p (#DIV/0!, #N/A, ...)",
+          "rule": "normalize the 7 shared spreadsheet error literals cleanly across XML encodings",
+          "fidelity": "lossless",
+          "viewer_impact": "text"
+        },
+        {
+          "ooxml": "c/f[@t='array', @ref]",
+          "odf": "table:table-cell[@table:number-matrix-rows-spanned, @table:number-matrix-columns-spanned]",
+          "rule": "map rectangular matrix formula bounding span from origin cell across both formats",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        },
+        {
+          "ooxml": "SheetName!A1 / 'Sheet Name'!A1",
+          "odf": "[.A1] / ['Sheet Name'.A1]",
+          "rule": "translate between bare/single-quoted OOXML sheet prefixes and OpenFormula bracketed dot locators",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        },
+        {
+          "ooxml": "Reference operators (: range, space intersect, , union)",
+          "odf": "OpenFormula operators (: range, ! intersect, ~ union)",
+          "rule": "rewrite whitespace intersection and comma union into OpenFormula exclamation and tilde operators",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        },
+        {
+          "ooxml": "workbookPr/@date1904='1'",
+          "odf": "table:calculation-settings/table:null-date[@table:date-value='1904-01-01']",
+          "rule": "align 1904 workbook serial epoch across XLSX serials and ODS null-date/ISO dates",
+          "fidelity": "partial",
+          "viewer_impact": "text",
+          "loss_detail": "OOXML 1900 epoch retains synthetic serial 60 leap day whereas ODF null-date uses standard proleptic Gregorian offsets"
+        }
+      ]
+    },
     "links-notes": {
       "mapping": "links-notes",
       "direction": "both",
@@ -10084,6 +10416,106 @@
           },
           "expected": {
             "odfGeneric": "system"
+          }
+        }
+      ]
+    },
+    "formula-semantics": {
+      "suite": "formula-semantics",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "error-div0-valid",
+          "input": {
+            "token": "#DIV/0!"
+          },
+          "expected": {
+            "canonical": true
+          }
+        },
+        {
+          "id": "error-na-valid",
+          "input": {
+            "token": "#N/A"
+          },
+          "expected": {
+            "canonical": true
+          }
+        },
+        {
+          "id": "error-unknown-token",
+          "input": {
+            "token": "Err:502"
+          },
+          "expected": {
+            "canonical": false
+          }
+        },
+        {
+          "id": "combine-left-error-wins",
+          "input": {
+            "leftError": "#DIV/0!",
+            "rightError": "#REF!"
+          },
+          "expected": {
+            "error": "#DIV/0!"
+          }
+        },
+        {
+          "id": "combine-none-takes-right",
+          "input": {
+            "leftError": null,
+            "rightError": "#NAME?"
+          },
+          "expected": {
+            "error": "#NAME?"
+          }
+        },
+        {
+          "id": "array-cell-count-2x3",
+          "input": {
+            "rows": 2,
+            "cols": 3
+          },
+          "expected": {
+            "cells": 6
+          }
+        },
+        {
+          "id": "sheet-quote-simple",
+          "input": {
+            "sheetName": "Sales_2024"
+          },
+          "expected": {
+            "quoted": false
+          }
+        },
+        {
+          "id": "sheet-quote-space",
+          "input": {
+            "sheetName": "Sales Data"
+          },
+          "expected": {
+            "quoted": true
+          }
+        },
+        {
+          "id": "sheet-quote-digit-start",
+          "input": {
+            "sheetName": "2024Q1"
+          },
+          "expected": {
+            "quoted": true
+          }
+        },
+        {
+          "id": "epoch-1904-offset-zero",
+          "input": {
+            "date1904": true,
+            "serial": 0
+          },
+          "expected": {
+            "offsetDays": 1462
           }
         }
       ]

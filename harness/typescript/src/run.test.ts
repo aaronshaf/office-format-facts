@@ -117,6 +117,7 @@ test("referenceOracle handles key edge cases across suites", () => {
     }),
     { scale: 10 }
   );
+  assert.deepEqual(referenceOracle.evaluate("formula-semantics", { token: "#VALUE!" }), { canonical: true });
 });
 
 test("runAllSuites passes all conformance suites", () => {
@@ -243,6 +244,15 @@ test("deterministic PRNG property sweeps preserve formal invariants", () => {
         part: pOk,
       }),
       { contentType: "override/type" }
+    );
+
+    const dSerial = r % 50_000;
+    const o1904 = (referenceOracle.evaluate("formula-semantics", { date1904: true, serial: dSerial }) as { offsetDays: number }).offsetDays;
+    const o1900 = (referenceOracle.evaluate("formula-semantics", { date1904: false, serial: dSerial + 1462 }) as { offsetDays: number }).offsetDays;
+    assert.equal(o1904, o1900);
+    assert.deepEqual(
+      referenceOracle.evaluate("formula-semantics", { leftError: "#DIV/0!", rightError: "#N/A" }),
+      { error: "#DIV/0!" }
     );
   }
 });

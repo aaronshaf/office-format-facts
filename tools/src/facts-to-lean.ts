@@ -51,6 +51,8 @@ function main(): void {
       } else if (f.id === "sml.print.fitToScale") {
         unitNums.min_print_scale = Number(f.value.min_scale);
         unitNums.max_print_scale = Number(f.value.max_scale);
+      } else if (f.id === "sml.formula.errorTokens") {
+        unitNums.canonical_error_count = Number(f.value.count);
       }
     }
   }
@@ -69,6 +71,7 @@ import OfficeFormatFacts.DrawingTransforms
 import OfficeFormatFacts.SpreadsheetFormats
 import OfficeFormatFacts.ThemeColors
 import OfficeFormatFacts.SpreadsheetTablesFilters
+import OfficeFormatFacts.FormulaSemantics
 
 namespace OfficeFormatFacts.FactsGenerated
 
@@ -80,6 +83,7 @@ open OfficeFormatFacts.DrawingTransforms
 open OfficeFormatFacts.SpreadsheetFormats
 open OfficeFormatFacts.ThemeColors
 open OfficeFormatFacts.SpreadsheetTablesFilters
+open OfficeFormatFacts.FormulaSemantics
 
 def factIds : List String := ${fmtList(factIds)}
 
@@ -113,6 +117,7 @@ theorem fact_numfmt_max_sections : MAX_NUMFMT_SECTIONS = ${unitNums.numfmt_max_s
 theorem fact_clr_scheme_slots_count : SCHEME_SLOTS_COUNT = ${unitNums.clr_scheme_slots_count} := by decide
 theorem fact_min_print_scale : MIN_PRINT_SCALE = ${unitNums.min_print_scale} := by decide
 theorem fact_max_print_scale : MAX_PRINT_SCALE = ${unitNums.max_print_scale} := by decide
+theorem fact_canonical_error_count : CANONICAL_ERROR_COUNT = ${unitNums.canonical_error_count} := by decide
 
 end OfficeFormatFacts.FactsGenerated
 `;

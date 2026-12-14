@@ -8,20 +8,20 @@ This guide gets an external **Rust** or **TypeScript** document viewer wired up 
    - Contains `bundle_version`, `sources_sha256`, `counts`, plus every JSON document from `facts/`, `mappings/`, and `conformance/`.
    - Verify `sources_sha256` by hashing sorted `facts/`, `mappings/`, and `conformance/` JSON streams (`"${relPath}\0" + bytes + "\n"`) as shown in `harness/rust/src/lib.rs` and `harness/typescript/src/run.test.ts`.
 2. **Direct directories**:
-   - Read individual files from `conformance/*.json` (27 suites, 210 Lean-emitted vectors), `facts/*.json` (53 sets, 397 facts), and `mappings/*.json` (26 cross-format tables).
+   - Read individual files from `conformance/*.json` (28 suites, 220 Lean-emitted vectors), `facts/*.json` (55 sets, 410 facts), and `mappings/*.json` (27 cross-format tables).
 
 ## 2. Wire `ViewerOracle`
 
-Implement `ViewerOracle` in your own test suite and run all 27 conformance suites plus the 500-trial PRNG property sweeps (`make conformance`):
+Implement `ViewerOracle` in your own test suite and run all 28 conformance suites plus the 500-trial PRNG property sweeps (`make conformance`):
 
 - **Rust**: implement `office_format_facts_harness::ViewerOracle::evaluate(&self, suite: &str, input: &Value) -> Value` alongside `ReferenceOracle` in [harness/rust/src/lib.rs](../harness/rust/src/lib.rs).
 - **TypeScript**: implement `ViewerOracle` in [harness/typescript/src/run.ts](../harness/typescript/src/run.ts) and validate numerical/object parity with `deepEqual`.
 
 ## 3. Run paired corpus and negative Alloy fixtures
 
-- **Positive paired corpus** (`74` archives in `corpus/`):
+- **Positive paired corpus** (`76` archives in `corpus/`):
   - Writer: `t01`–`t28` (`docx` ↔ `odt`, including math equations `t27`, MCE/foreign elements `t28`, nested/advanced tables `t25`, metadata `t26`) verified against LibreOffice FODT via `tools/dist/libreoffice-differential.js`.
-  - Spreadsheets: `s01`–`s05` (`xlsx` ↔ `ods`, including shared formulas, defined names, 4-section formats, structured tables, filtered rows, and print ranges).
+  - Spreadsheets: `s01`–`s06` (`xlsx` ↔ `ods`, including shared formulas, defined names, 4-section formats, structured tables, filtered rows, print ranges, errors, CSE/matrix arrays, and 1904 dates).
   - Presentations: `p01`–`p04` (`pptx` ↔ `odp`, including grouped shapes, slide tables, theme `clrMap`/shade/tint, and gradients).
 - **Adversarial / invalid containers** (`11` Alloy-synthesized `alloy-*.{docx,xlsx,pptx}` packages):
   - Feed these into your parser to assert graceful errors on duplicate relationship ids, lonely bookmarks, missing headers/themes/slides/charts, dangling footnotes/comments, duplicate `mc:Fallback`, out-of-bounds shared-string indices, and `../` ZIP traversal paths (`alloy-traversal-part.docx`).
@@ -33,4 +33,4 @@ export PATH="$HOME/.local/bin:$HOME/.elan/bin:$PATH"
 make check-all
 ```
 
-Review `observations/word-pending.md` (currently 24 open Word confirmation checks) before assuming unverified Edge/Word quirks, and consult [docs/coverage-matrix.md](coverage-matrix.md) and [docs/viewer-integration.md](viewer-integration.md) for the full domain map.
+Review `observations/word-pending.md` (currently 25 open Word confirmation checks) before assuming unverified Edge/Word quirks, and consult [docs/coverage-matrix.md](coverage-matrix.md) and [docs/viewer-integration.md](viewer-integration.md) for the full domain map.

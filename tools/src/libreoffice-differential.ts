@@ -385,6 +385,13 @@ function verifySpreadsheetPair(
     assertEq(s.cells.get("2,2")?.value, "100", stem);
     assertEq(s.cells.get("3,1")?.value, "South", stem);
     assertEq(s.cells.get("4,2")?.value, "150", stem);
+  } else if (stem === "s06-errors-arrays-1904") {
+    assertEq(xNames, ["Sheet1"], stem);
+    const s = xlsxSheets.get("Sheet1")!;
+    assertEq([s.cells.get("1,1")?.valueType, s.cells.get("1,1")?.value], ["date", "2024-03-15"], stem);
+    assertEq([s.cells.get("1,2")?.valueType, s.cells.get("1,2")?.value], ["float", "10"], stem);
+    assertEq([s.cells.get("2,1")?.valueType, s.cells.get("2,1")?.value], ["error", "#DIV/0!"], stem);
+    assertEq([s.cells.get("2,2")?.valueType, s.cells.get("2,2")?.value], ["float", "20"], stem);
   } else {
     throw new Error(`unexpected spreadsheet fixture ${stem}`);
   }
