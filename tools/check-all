@@ -22,6 +22,7 @@ STALE_PATHS=(
   pages/_generated_inventory.md
   observations/word-pending.md
   formal/lean/OfficeFormatFacts/FactsGenerated.lean
+  dist/office-format-facts.bundle.json
   conformance/*.json
 )
 shopt -u nullglob

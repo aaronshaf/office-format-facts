@@ -43,7 +43,7 @@ External viewers can reuse the same contract:
 - **Rust** (`harness/rust/src/lib.rs`): `pub trait ViewerOracle { fn evaluate(&self, suite: &str, input: &Value) -> Value; }` with `ReferenceOracle` as the checked implementation. Numeric JSON values compare mathematically (`12 == 12.0`).
 - **TypeScript** (`harness/typescript/src/run.ts`): `export interface ViewerOracle` plus `referenceOracle` and key-order-independent `deepEqual`; `tools/run_harness_stubs.sh` compiles offline via `tsc` (`npm run build`), runs `node --test dist/run.test.js`, and runs `npm run check`.
 
-Point your viewer’s unit tests at the same JSON files; swap in your implementation behind `ViewerOracle` while keeping `ReferenceOracle` tests green.
+Point your viewer’s unit tests at the same JSON files (or load the single-file `dist/office-format-facts.bundle.json` containing `sources_sha256`, `facts`, `mappings`, and `conformance`); swap in your implementation behind `ViewerOracle` while keeping `ReferenceOracle` tests and the built-in 500-trial PRNG property sweeps in both harnesses green.
 
 ### Rust viewer
 

@@ -29,6 +29,7 @@ generate: tools-build
 	node tools/dist/build-corpus-table.js
 	node tools/dist/build-corpus-extended.js
 	node tools/dist/build-corpus-office.js
+	node tools/dist/export-bundle.js
 	node tools/dist/facts-to-pages.js
 
 fetch-specs: tools-build
