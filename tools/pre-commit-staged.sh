@@ -28,7 +28,7 @@ fi
 if match '^(pages/|facts/|mappings/).*'; then
   mapfile -t SIM_PATHS < <(
     echo "$STAGED" | grep -E '^(pages/.*\.md|facts/.*\.json|mappings/.*\.json)$' \
-      | grep -v '_generated_inventory\.md$' | grep -v 'facts\.schema\.json$' || true
+      | grep -v '_generated_inventory\.md$' | grep -v 'facts\.schema\.json$' | grep -v 'mappings\.schema\.json$' || true
   )
   if [[ ${#SIM_PATHS[@]} -gt 0 ]]; then
     if [[ ! -d spec-cache/gate-text ]] || [[ -z "$(ls -A spec-cache/gate-text 2>/dev/null)" ]]; then
