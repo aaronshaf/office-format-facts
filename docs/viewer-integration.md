@@ -14,6 +14,8 @@ JSON files list `{ id, input, expected }` cases for:
 | `tables.json` | Grid span slots, vertical-merge visibility (`vMerge: null` → hidden) |
 | `fields.json` | Simple/complex field display text (nested complex fields via result stack; orphan `end` markers are ignored) |
 | `numbering.json` | Start overrides (`overrideStart: 0` allowed), ODF level indexing (saturates at 0), bump |
+| `page-layout.json` | Page content box bounds, header/footer slot selection (`titlePg`, `evenAndOddHeaders`), section inheritance |
+| `paragraph-layout.json` | Hanging vs first-line indent, auto/exact line spacing, OOXML collapse vs ODF additive vertical gaps, alignment mapping |
 
 They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). The Python checker `tools/run_conformance_check.py` and both harness stubs mirror the Lean semantics for local verification.
 
@@ -47,7 +49,7 @@ When `formal/alloy/` finds a violating instance (`corpus_*` runs), `tools/alloy_
 
 ### Word observation queue
 
-If `observations/word-pending.md` is tracked (Stage 2+), it is regenerated with `make generate` alongside pages inventory. Viewer teams can mirror that queue in their issue tracker; entries should cite fact ids, not spec prose.
+`observations/word-pending.md` is regenerated with `make generate` alongside `pages/_generated_inventory.md`. Viewer teams can mirror that queue in their issue tracker; entries should cite fact ids, not spec prose.
 
 ## Clean boundary
 

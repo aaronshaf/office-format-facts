@@ -89,6 +89,8 @@ Proved in `formal/lean/`:
 - Half-point, twip, EMU, and OOXML percent value round-trips, plus EMU-per-point/inch/twip consistency (`Units.lean`)
 - OPC part-name validity examples (`OPC.lean`)
 - Toggle cancellation and direct formatting (`StyleResolution.lean`, `Mapping.lean`)
+- Page box bounds, header/footer slot selection, and section inheritance (`PageLayout.lean`)
+- Hanging indent precedence, line-height percentages, and vertical gap rules (`ParagraphLayout.lean`)
 - ODF/OOXML neutral mapping round-trips and formatting preservation (`Mapping.lean`)
 - Generated on/off lexical counts match facts (`FactsGenerated.lean`)
 
@@ -96,7 +98,7 @@ Proved in `formal/lean/`:
 
 ## Conformance vectors
 
-`conformance/*.json` (six suites: units, OPC, style-resolution, tables, fields, numbering) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
+`conformance/*.json` (eight suites: units, OPC, style-resolution, tables, fields, numbering, page-layout, paragraph-layout) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 
