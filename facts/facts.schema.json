@@ -46,7 +46,8 @@
           "description": "Section id, element id, or test id — never quoted spec prose"
         },
         "method": { "type": "string" }
-      }
+      },
+      "additionalProperties": false
     },
     "fact": {
       "type": "object",
@@ -96,7 +97,8 @@
           "minItems": 1,
           "items": { "$ref": "#/$defs/provenance" }
         }
-      }
+      },
+      "additionalProperties": false
     }
   }
 }

@@ -47,6 +47,36 @@ def convert_to_fodt(path: str, soffice: str) -> FodtDoc:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def batch_convert_to_fodt(targets: list[tuple[str, str, str]], soffice: str) -> dict[str, FodtDoc]:
+    """Convert DOCX and ODT batches in two headless soffice calls; fall back per file if omitted."""
+    docs: dict[str, FodtDoc] = {}
+    tmp = tempfile.mkdtemp(prefix="off-fmt-lo-batch-")
+    try:
+        for kind in ("docx", "odt"):
+            batch = [(name, path) for name, k, path in targets if k == kind]
+            if not batch:
+                continue
+            out_dir = os.path.join(tmp, kind)
+            os.makedirs(out_dir, exist_ok=True)
+            proc = subprocess.run(
+                [soffice, "--headless", "--convert-to", "fodt", "--outdir", out_dir, *[p for _, p in batch]],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=180,
+            )
+            if proc.returncode == 0:
+                for name, path in batch:
+                    fodt_path = os.path.join(out_dir, os.path.splitext(name)[0] + ".fodt")
+                    if os.path.isfile(fodt_path) and os.path.getsize(fodt_path) > 0:
+                        try:
+                            docs[path] = parse_fodt(fodt_path)
+                        except Exception:
+                            pass
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return docs
+
+
 def _find_run(runs: list[FodtSpanRun], needle: str) -> FodtSpanRun:
     for r in runs:
         if normalize_ws(r.text) == needle:
@@ -279,11 +309,13 @@ def main() -> int:
         if name.endswith(".odt"):
             targets.append((name, "odt", os.path.join(odt_dir, name)))
 
+    fodt_docs = batch_convert_to_fodt(targets, soffice)
+
     failures = 0
     for name, kind, path in targets:
         try:
             ref_paras = extract_docx_paragraphs(path) if kind == "docx" else extract_odt_paragraphs(path)
-            doc = convert_to_fodt(path, soffice)
+            doc = fodt_docs.get(path) or convert_to_fodt(path, soffice)
             verify_fixture(name, kind, ref_paras, doc)
             print(f"OK   {kind}/{name}")
         except Exception as exc:
