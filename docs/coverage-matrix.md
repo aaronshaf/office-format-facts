@@ -35,7 +35,7 @@ Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (
 
 ## Cross-check automation
 
-- **Schema & referential integrity**: `node tools/dist/validate-facts.js` (`make validate-json`) validates every JSON/mapping/frontmatter file and checks zero orphaned facts or corpus files.
+- **Schema, bundle & referential integrity**: `node tools/dist/validate-facts.js` (`make validate-json`) validates every JSON/mapping/frontmatter file, checks Alloy `.gitignore` rules and zero orphaned facts/corpus files, and (`--check-bundle`) verifies `dist/office-format-facts.bundle.json` SHA-256, counts, and clean-room keys.
 - **Lean proofs**: `cd formal/lean && lake build` compiles all Lean modules plus checks `SanityMustFail.lean` rejection.
 - **Harnesses**: Rust (`cargo test` + `cargo run`) and TypeScript (`tsc` + `node --test` + `npm run check`) both dynamically load every suite in `conformance/*.json`.
 - **Differential verification**: `node tools/dist/libreoffice-differential.js` verifies `t01`–`t28` (`docx` + `odt`) against headless LibreOffice Writer (`fodt`), cross-verifies paired `s01`–`s05` (`xlsx` ↔ `ods`) and `p01`–`p04` (`pptx` ↔ `odp`), and optionally checks `fods`/`fodp` when LibreOffice Calc/Impress are installed.

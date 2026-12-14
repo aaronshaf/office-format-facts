@@ -40,6 +40,17 @@ function main(): void {
         unitNums.excel_fake_leap = Number(f.value.fake_leap_serial);
       } else if (f.id === "pml.textBody") {
         unitNums.pml_hundredth_pt = Number(f.value.per_point);
+      } else if (f.id === "dml.xfrm.angleUnits") {
+        unitNums.dml_full_turn = Number(f.value.full_turn);
+      } else if (f.id === "sml.numFmt.builtinIds") {
+        unitNums.numfmt_custom_min = Number(f.value.custom_min_id);
+      } else if (f.id === "sml.numFmt.sections") {
+        unitNums.numfmt_max_sections = Number(f.value.max_sections);
+      } else if (f.id === "dml.color.schemeSlots") {
+        unitNums.clr_scheme_slots_count = ((f.value.scheme_slots as string[]) ?? []).length;
+      } else if (f.id === "sml.print.fitToScale") {
+        unitNums.min_print_scale = Number(f.value.min_scale);
+        unitNums.max_print_scale = Number(f.value.max_scale);
       }
     }
   }
@@ -54,6 +65,10 @@ import OfficeFormatFacts.Units
 import OfficeFormatFacts.TabsBreaks
 import OfficeFormatFacts.Spreadsheets
 import OfficeFormatFacts.Presentations
+import OfficeFormatFacts.DrawingTransforms
+import OfficeFormatFacts.SpreadsheetFormats
+import OfficeFormatFacts.ThemeColors
+import OfficeFormatFacts.SpreadsheetTablesFilters
 
 namespace OfficeFormatFacts.FactsGenerated
 
@@ -61,6 +76,10 @@ open OfficeFormatFacts.Units
 open OfficeFormatFacts.TabsBreaks
 open OfficeFormatFacts.Spreadsheets
 open OfficeFormatFacts.Presentations
+open OfficeFormatFacts.DrawingTransforms
+open OfficeFormatFacts.SpreadsheetFormats
+open OfficeFormatFacts.ThemeColors
+open OfficeFormatFacts.SpreadsheetTablesFilters
 
 def factIds : List String := ${fmtList(factIds)}
 
@@ -88,6 +107,12 @@ theorem fact_default_tab_stop : DEFAULT_TAB_STOP_TWIPS = ${unitNums.default_tab_
 theorem fact_excel_1904_offset : EXCEL_1904_OFFSET_DAYS = ${unitNums.excel_1904_offset} := by decide
 theorem fact_excel_fake_leap_serial : EXCEL_1900_FAKE_LEAP_SERIAL = ${unitNums.excel_fake_leap} := by decide
 theorem fact_pml_hundredth_pt : HUNDREDTH_PT_PER_PT = ${unitNums.pml_hundredth_pt} := by decide
+theorem fact_dml_full_turn : FULL_TURN_ANGLE = ${unitNums.dml_full_turn} := by decide
+theorem fact_numfmt_custom_min : CUSTOM_NUMFMT_MIN_ID = ${unitNums.numfmt_custom_min} := by decide
+theorem fact_numfmt_max_sections : MAX_NUMFMT_SECTIONS = ${unitNums.numfmt_max_sections} := by decide
+theorem fact_clr_scheme_slots_count : SCHEME_SLOTS_COUNT = ${unitNums.clr_scheme_slots_count} := by decide
+theorem fact_min_print_scale : MIN_PRINT_SCALE = ${unitNums.min_print_scale} := by decide
+theorem fact_max_print_scale : MAX_PRINT_SCALE = ${unitNums.max_print_scale} := by decide
 
 end OfficeFormatFacts.FactsGenerated
 `;

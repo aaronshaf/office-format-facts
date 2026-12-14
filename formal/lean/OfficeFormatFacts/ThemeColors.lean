@@ -4,6 +4,8 @@
 -/
 namespace OfficeFormatFacts.ThemeColors
 
+def SCHEME_SLOTS_COUNT : Nat := 12
+
 def resolveClrMapSlot (slot : String) : String :=
   if slot == "bg1" then "lt1"
   else if slot == "tx1" then "dk1"

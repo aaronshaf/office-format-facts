@@ -47,6 +47,9 @@ if [[ -n "$(git ls-files --others --exclude-standard -- corpus)" ]]; then
   exit 1
 fi
 
+log "bundle integrity"
+node tools/dist/validate-facts.js --check-bundle
+
 log "Lean build (main library)"
 ( cd formal/lean && lake build )
 

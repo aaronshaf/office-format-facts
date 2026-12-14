@@ -114,7 +114,7 @@ Proved in `formal/lean/`:
 - Table edge border conflict resolution, exact/atLeast row heights, leading repeating header counts, and `tblLook` band priority (`AdvancedTables.lean`)
 - Full `docDefaults` style cascade, positive default tab-stop fallback, compatibility mode >= 15, and zoom clamping (`SettingsMetadata.lean`)
 - ODF/OOXML neutral mapping round-trips and formatting preservation (`Mapping.lean`)
-- Generated on/off lexical counts, default tab stops, and spreadsheet/presentation constants match `facts/` JSON (`FactsGenerated.lean`)
+- Generated on/off lexical counts, default tab stops, spreadsheet epochs/number-format/print-scale bounds, DrawingML full turns, and theme slot counts match `facts/` JSON (`FactsGenerated.lean`)
 
 `SanityMustFail.lean` states an intentionally false toggle theorem; `check-all` requires it **not** to compile.
 
