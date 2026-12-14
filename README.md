@@ -21,8 +21,10 @@ Only non-copyrightable material is committed: element names, attribute names, en
 | `formal/alloy/` | Structural invariants across OPC, Writer, Calc, and Impress models |
 | `tools/` | TypeScript/Node 22 tooling (`tools/src/`): validation, generators, similarity gate, differential checks, `check-all` |
 | `harness/` | Rust / TypeScript harnesses dynamically loading conformance JSON |
+| `dist/` | Deterministic single-file bundle (`office-format-facts.bundle.json`) with `sources_sha256` |
 | `docs/coverage-matrix.md` | Matrix of domains across facts, pages, Lean, Alloy, and corpus fixtures |
 | `docs/viewer-integration.md` | How external Rust & TS viewer repos consume this |
+| `docs/viewer-quickstart.md` | Step-by-step Rust/TS onboarding guide for bundle, vectors, and corpus |
 
 Priorities: **packaging → units → style resolution →** text/run basics.
 
@@ -116,7 +118,7 @@ Proved in `formal/lean/`:
 
 ## Conformance vectors
 
-`conformance/*.json` (25 suites across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, and Themes — see [docs/viewer-integration.md](docs/viewer-integration.md) and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
+`conformance/*.json` (25 suites, 184 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, and Themes — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 
