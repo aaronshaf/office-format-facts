@@ -41,4 +41,22 @@ theorem theme_beats_literal (tf lf fb : String) :
 theorem missing_theme_uses_literal (lf : String) (fb : Option String) :
     resolveFontSlot none (some lf) fb = some lf := rfl
 
+/-- ECMA-376 `ST_Pitch` values on `w:font/w:pitch/@w:val`. -/
+def isValidFontPitch (p : String) : Bool :=
+  ["fixed", "variable", "default"].contains p
+
+theorem pitch_fixed_valid : isValidFontPitch "fixed" = true := by native_decide
+
+/-- `w:rFonts/@w:hint` disambiguates ambiguous/neutral characters (`eastAsia` or `cs`). -/
+def resolveHintScriptSlot (isAmbiguous : Bool) (hint fallback : String) : String :=
+  if isAmbiguous && (hint == "eastAsia" || hint == "cs") then hint else fallback
+
+/-- ODF `style:text-properties` attribute suffix for script families. -/
+def odfScriptAttrSuffix : String → String
+  | "eastAsia" => "-asian"
+  | "cs"       => "-complex"
+  | _          => ""
+
+theorem odf_cs_suffix : odfScriptAttrSuffix "cs" = "-complex" := rfl
+
 end OfficeFormatFacts.FontsScripts

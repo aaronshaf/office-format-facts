@@ -25,6 +25,8 @@ formal/alloy/slide_connectors/
 formal/alloy/numbering/
 formal/alloy/styles/
 formal/alloy/sheet_styles/
+formal/alloy/sheet_merges/
+formal/alloy/slide_tables/
 formal/alloy/p/
 tools/.cache/
 tools/dist/

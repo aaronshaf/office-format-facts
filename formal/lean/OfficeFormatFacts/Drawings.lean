@@ -45,4 +45,23 @@ def wmlDrawingAnchorToOdf : String → Option String
   | "anchor" => some "paragraph"
   | _ => none
 
+/-- ODF `style:wrap` modes that flow text alongside a floating frame (`biggest` included). -/
+def odfWrapAllowsSideText (wrap : String) : Bool :=
+  ["parallel", "left", "right", "dynamic", "biggest"].contains wrap
+
+theorem biggest_allows_side_text : odfWrapAllowsSideText "biggest" = true := by native_decide
+
+/-- `wp:anchor/@behindDoc` z-layer placement relative to document text. -/
+def wmlAnchorLayer (behindDoc : Bool) : String :=
+  if behindDoc then "behind-text" else "in-front"
+
+/-- ODF `draw:frame` representation fallback cascade: `draw:object` > `draw:object-ole` > `draw:image`. -/
+def odfFrameFallbackKind (hasObj hasOle hasImg : Bool) : String :=
+  if hasObj then "object"
+  else if hasOle then "object-ole"
+  else if hasImg then "image"
+  else "none"
+
+theorem frameFallback_obj_wins (o i : Bool) : odfFrameFallbackKind true o i = "object" := rfl
+
 end OfficeFormatFacts.Drawings

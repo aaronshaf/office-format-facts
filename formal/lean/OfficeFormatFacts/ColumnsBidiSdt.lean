@@ -32,4 +32,25 @@ theorem no_supported_uses_fallback :
   | _ :: rest, fb => by
     simp [selectAlternateBranch, no_supported_uses_fallback rest fb]
 
+/-- All 10 ODF 1.4 §20.404 `style:writing-mode` tokens. -/
+def isValidOdfWritingMode (wm : String) : Bool :=
+  ["lr-tb", "lr", "rl-tb", "rl", "tb-rl", "tb", "tb-lr", "sideways-rl", "sideways-lr", "page"].contains wm
+
+theorem sideways_lr_valid : isValidOdfWritingMode "sideways-lr" = true := by native_decide
+
+/-- ODF `text:section/@text:display` visibility evaluation. -/
+def sectionDisplayVisible (display : String) (condMet : Bool) : Bool :=
+  match display with
+  | "true" => true
+  | "none" => false
+  | "condition" => condMet
+  | _ => true
+
+/-- WordprocessingML `w:cols` supports 1..45 columns. -/
+def clampWmlColsCount (n : Nat) : Nat := min (max n 1) 45
+
+theorem clampWmlColsCount_bounds (n : Nat) : 1 ≤ clampWmlColsCount n ∧ clampWmlColsCount n ≤ 45 := by
+  unfold clampWmlColsCount
+  omega
+
 end OfficeFormatFacts.ColumnsBidiSdt

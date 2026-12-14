@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "6f9c6977077e789a74b81bfc01a0924a74ff00d24bbeeed1f82c1f57b0544af1",
+  "sources_sha256": "4ab8cda40b8425fc1aa7cb21784cf6ff56ce37545e9b353f35e5275698ca6c10",
   "counts": {
     "fact_sets": 73,
     "facts": 909,
     "mappings": 36,
     "conformance_suites": 37,
-    "conformance_cases": 367
+    "conformance_cases": 391
   },
   "facts": {
     "dml-charts": {
@@ -25532,6 +25532,43 @@
           "expected": {
             "chosen": "compat"
           }
+        },
+        {
+          "id": "odf-writing-mode-sideways-lr",
+          "input": {
+            "odfWritingMode": "sideways-lr"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "odf-section-condition-false",
+          "input": {
+            "displayMode": "condition",
+            "condVal": false
+          },
+          "expected": {
+            "visible": false
+          }
+        },
+        {
+          "id": "wml-cols-clamp-max-45",
+          "input": {
+            "rawCols": 60
+          },
+          "expected": {
+            "cols": 45
+          }
+        },
+        {
+          "id": "wml-cols-clamp-min-1",
+          "input": {
+            "rawCols": 0
+          },
+          "expected": {
+            "cols": 1
+          }
         }
       ]
     },
@@ -25883,6 +25920,46 @@
           "expected": {
             "odfAnchor": "as-char"
           }
+        },
+        {
+          "id": "odf-wrap-biggest-side-text",
+          "input": {
+            "odfWrapMode": "biggest"
+          },
+          "expected": {
+            "allowsSideText": true
+          }
+        },
+        {
+          "id": "wml-anchor-behind-doc",
+          "input": {
+            "behindDoc": true
+          },
+          "expected": {
+            "layer": "behind-text"
+          }
+        },
+        {
+          "id": "odf-frame-fallback-ole",
+          "input": {
+            "hasObj": false,
+            "hasOle": true,
+            "hasImage": true
+          },
+          "expected": {
+            "kind": "object-ole"
+          }
+        },
+        {
+          "id": "odf-frame-fallback-image",
+          "input": {
+            "hasObj": false,
+            "hasOle": false,
+            "hasImage": true
+          },
+          "expected": {
+            "kind": "image"
+          }
         }
       ]
     },
@@ -26092,6 +26169,46 @@
           },
           "expected": {
             "odfGeneric": "system"
+          }
+        },
+        {
+          "id": "font-pitch-fixed-valid",
+          "input": {
+            "fontPitch": "fixed"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "hint-overrides-ambiguous",
+          "input": {
+            "isAmbiguous": true,
+            "hintSlot": "eastAsia",
+            "baseSlot": "ascii"
+          },
+          "expected": {
+            "slot": "eastAsia"
+          }
+        },
+        {
+          "id": "hint-ignored-non-ambiguous",
+          "input": {
+            "isAmbiguous": false,
+            "hintSlot": "eastAsia",
+            "baseSlot": "ascii"
+          },
+          "expected": {
+            "slot": "ascii"
+          }
+        },
+        {
+          "id": "odf-script-suffix-cs",
+          "input": {
+            "scriptSlot": "cs"
+          },
+          "expected": {
+            "suffix": "-complex"
           }
         }
       ]
@@ -26384,6 +26501,42 @@
           },
           "expected": {
             "next": 1
+          }
+        },
+        {
+          "id": "odf-note-restart-chapter",
+          "input": {
+            "odfRestart": "chapter"
+          },
+          "expected": {
+            "wmlRestart": "eachSect"
+          }
+        },
+        {
+          "id": "note-custom-mark-star",
+          "input": {
+            "customMark": "*"
+          },
+          "expected": {
+            "custom": true
+          }
+        },
+        {
+          "id": "footnote-pos-beneathText-valid",
+          "input": {
+            "footnotePos": "beneathText"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "footnote-pos-margin-invalid",
+          "input": {
+            "footnotePos": "margin"
+          },
+          "expected": {
+            "valid": false
           }
         }
       ]
@@ -27050,6 +27203,47 @@
           },
           "expected": {
             "ownerSection": 0
+          }
+        },
+        {
+          "id": "odf-page-usage-mirrored",
+          "input": {
+            "pageUsage": "mirrored",
+            "isRightPage": false
+          },
+          "expected": {
+            "allowed": true
+          }
+        },
+        {
+          "id": "odf-page-usage-left-blocks-right",
+          "input": {
+            "pageUsage": "left",
+            "isRightPage": true
+          },
+          "expected": {
+            "allowed": false
+          }
+        },
+        {
+          "id": "mirror-margins-even-swaps",
+          "input": {
+            "mirrorMargins": true,
+            "isEvenPage": true,
+            "marginLeft": 1440,
+            "marginRight": 1080
+          },
+          "expected": {
+            "effectiveLeftTwips": 1080
+          }
+        },
+        {
+          "id": "section-continuous-no-break",
+          "input": {
+            "sectionType": "continuous"
+          },
+          "expected": {
+            "forcesBreak": false
           }
         }
       ]
@@ -29302,6 +29496,42 @@
           },
           "expected": {
             "kind": "textWrapping"
+          }
+        },
+        {
+          "id": "tab-bar-skipped",
+          "input": {
+            "tabVal": "bar"
+          },
+          "expected": {
+            "skipped": true
+          }
+        },
+        {
+          "id": "tab-leader-middleDot-valid",
+          "input": {
+            "tabLeader": "middleDot"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "tab-leader-wave-invalid",
+          "input": {
+            "tabLeader": "wave"
+          },
+          "expected": {
+            "valid": false
+          }
+        },
+        {
+          "id": "wml-clear-omitted-none",
+          "input": {
+            "wmlClear": null
+          },
+          "expected": {
+            "clear": "none"
           }
         }
       ]
