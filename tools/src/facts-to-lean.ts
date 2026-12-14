@@ -59,6 +59,12 @@ function main(): void {
         unitNums.slide_std_cy_emu = Number(f.value.standard_cy_emu);
       } else if (f.id === "sml.validation.types") {
         unitNums.validation_type_count = Number(f.value.count);
+      } else if (f.id === "dml.text.bullets") {
+        unitNums.max_outline_levels = Number(f.value.level_count);
+      } else if (f.id === "dml.bodyPr.autofit") {
+        unitNums.default_font_scale = Number(f.value.fontScale_default);
+        unitNums.default_lr_inset_emu = Number(f.value.default_lr_inset_emu);
+        unitNums.default_tb_inset_emu = Number(f.value.default_tb_inset_emu);
       }
     }
   }
@@ -80,6 +86,7 @@ import OfficeFormatFacts.SpreadsheetTablesFilters
 import OfficeFormatFacts.FormulaSemantics
 import OfficeFormatFacts.PresentationTransitions
 import OfficeFormatFacts.SpreadsheetValidation
+import OfficeFormatFacts.PresentationTextLayout
 
 namespace OfficeFormatFacts.FactsGenerated
 
@@ -94,6 +101,7 @@ open OfficeFormatFacts.SpreadsheetTablesFilters
 open OfficeFormatFacts.FormulaSemantics
 open OfficeFormatFacts.PresentationTransitions
 open OfficeFormatFacts.SpreadsheetValidation
+open OfficeFormatFacts.PresentationTextLayout
 
 def factIds : List String := ${fmtList(factIds)}
 
@@ -132,6 +140,10 @@ theorem fact_slide_4_3_cx_emu : SLIDE_4_3_CX_EMU = ${unitNums.slide_4_3_cx_emu} 
 theorem fact_slide_16_9_cx_emu : SLIDE_16_9_CX_EMU = ${unitNums.slide_16_9_cx_emu} := by decide
 theorem fact_slide_std_cy_emu : SLIDE_STD_CY_EMU = ${unitNums.slide_std_cy_emu} := by decide
 theorem fact_validation_type_count : VALIDATION_TYPE_COUNT = ${unitNums.validation_type_count} := by decide
+theorem fact_max_outline_levels : MAX_OUTLINE_LEVELS = ${unitNums.max_outline_levels} := by decide
+theorem fact_default_font_scale : DEFAULT_FONT_SCALE = ${unitNums.default_font_scale} := by decide
+theorem fact_default_lr_inset_emu : DEFAULT_LR_INSET_EMU = ${unitNums.default_lr_inset_emu} := by decide
+theorem fact_default_tb_inset_emu : DEFAULT_TB_INSET_EMU = ${unitNums.default_tb_inset_emu} := by decide
 
 end OfficeFormatFacts.FactsGenerated
 `;

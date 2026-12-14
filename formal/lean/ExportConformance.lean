@@ -29,6 +29,7 @@ import OfficeFormatFacts.SpreadsheetTablesFilters
 import OfficeFormatFacts.FormulaSemantics
 import OfficeFormatFacts.PresentationTransitions
 import OfficeFormatFacts.SpreadsheetValidation
+import OfficeFormatFacts.PresentationTextLayout
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -61,6 +62,7 @@ open OfficeFormatFacts.SpreadsheetTablesFilters
 open OfficeFormatFacts.FormulaSemantics
 open OfficeFormatFacts.PresentationTransitions
 open OfficeFormatFacts.SpreadsheetValidation
+open OfficeFormatFacts.PresentationTextLayout
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -659,6 +661,28 @@ def spreadsheetValidationCases : String :=
   "    {\"id\":\"author-out-of-bounds\",\"input\":{\"authors\":[\"Alice\"],\"authorId\":2},\"expected\":{\"author\":" ++ jsonOptStr aOob ++ "}},\n" ++
   "    {\"id\":\"list-items-quoted\",\"input\":{\"listRaw\":" ++ jsonStr "\"Open, Closed, Hold\"" ++ "},\"expected\":{\"items\":" ++ jsonStrList listItems ++ "}}\n"
 
+def presentationTextLayoutCases : String :=
+  let sVis := isSlideHidden none
+  let sHid := isSlideHidden (some false)
+  let hfDef := isHfSlotEnabled none
+  let fsMin := clampFontScale 500
+  let sfScaled := scaledFontHundredthPt 2400 85000
+  let olClamp := clampOutlineLevel 12
+  let odfLvl := odfListDepthToOutlineLevel 2
+  let bkNone := resolveBulletKind true (some "*") none "char"
+  let bkChar := resolveBulletKind false (some "*") none "none"
+  let bkAuto := resolveBulletKind false none (some "arabicPeriod") "char"
+  "    {\"id\":\"slide-omitted-show-visible\",\"input\":{\"showAttr\":null},\"expected\":{\"hidden\":" ++ jsonBool sVis ++ "}},\n" ++
+  "    {\"id\":\"slide-show-false-hidden\",\"input\":{\"showAttr\":false},\"expected\":{\"hidden\":" ++ jsonBool sHid ++ "}},\n" ++
+  "    {\"id\":\"hf-omitted-flag-enabled\",\"input\":{\"hfFlag\":null},\"expected\":{\"enabled\":" ++ jsonBool hfDef ++ "}},\n" ++
+  "    {\"id\":\"autofit-fontscale-min-clamp\",\"input\":{\"rawFontScale\":500},\"expected\":{\"fontScale\":" ++ toString fsMin ++ "}},\n" ++
+  "    {\"id\":\"autofit-scaled-24pt-85pct\",\"input\":{\"baseHundredthPt\":2400,\"fontScale\":85000},\"expected\":{\"scaledPt100\":" ++ toString sfScaled ++ "}},\n" ++
+  "    {\"id\":\"outline-level-clamped-max\",\"input\":{\"outlineLevel\":12},\"expected\":{\"level\":" ++ toString olClamp ++ "}},\n" ++
+  "    {\"id\":\"odf-list-depth-2-lvl-1\",\"input\":{\"odfListDepth\":2},\"expected\":{\"level\":" ++ toString odfLvl ++ "}},\n" ++
+  "    {\"id\":\"bullet-buNone-clears-inherited\",\"input\":{\"buNone\":true,\"buChar\":\"*\",\"buAutoNum\":null,\"inherited\":\"char\"},\"expected\":{\"kind\":" ++ jsonStr bkNone ++ "}},\n" ++
+  "    {\"id\":\"bullet-buChar-overrides\",\"input\":{\"buNone\":false,\"buChar\":\"*\",\"buAutoNum\":null,\"inherited\":\"none\"},\"expected\":{\"kind\":" ++ jsonStr bkChar ++ "}},\n" ++
+  "    {\"id\":\"bullet-buAutoNum-active\",\"input\":{\"buNone\":false,\"buChar\":null,\"buAutoNum\":\"arabicPeriod\",\"inherited\":\"char\"},\"expected\":{\"kind\":" ++ jsonStr bkAuto ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -692,4 +716,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "formula-semantics.json") (header "formula-semantics" ++ formulaSemanticsCases ++ footer)
   IO.FS.writeFile (root / "presentation-transitions.json") (header "presentation-transitions" ++ presentationTransitionsCases ++ footer)
   IO.FS.writeFile (root / "spreadsheet-validation.json") (header "spreadsheet-validation" ++ spreadsheetValidationCases ++ footer)
+  IO.FS.writeFile (root / "presentation-text-layout.json") (header "presentation-text-layout" ++ presentationTextLayoutCases ++ footer)
   IO.println "wrote conformance/*.json"

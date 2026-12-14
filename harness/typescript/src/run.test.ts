@@ -122,6 +122,7 @@ test("referenceOracle handles key edge cases across suites", () => {
   assert.deepEqual(referenceOracle.evaluate("spreadsheet-validation", { sheetProtected: true, cellLockedAttr: null }), {
     locked: true,
   });
+  assert.deepEqual(referenceOracle.evaluate("presentation-text-layout", { showAttr: false }), { hidden: true });
 });
 
 test("runAllSuites passes all conformance suites", () => {
@@ -288,5 +289,21 @@ test("deterministic PRNG property sweeps preserve formal invariants", () => {
     assert.deepEqual(referenceOracle.evaluate("spreadsheet-validation", { authors: ["A", "B"], authorId: 2 + (r % 5) }), {
       author: null,
     });
+
+    const fs = (referenceOracle.evaluate("presentation-text-layout", { rawFontScale: r % 200_000 }) as { fontScale: number })
+      .fontScale;
+    assert.ok(fs >= 1000 && fs <= 100_000);
+    assert.deepEqual(referenceOracle.evaluate("presentation-text-layout", { rawFontScale: fs }), { fontScale: fs });
+    const ol = (referenceOracle.evaluate("presentation-text-layout", { outlineLevel: r % 20 }) as { level: number }).level;
+    assert.ok(ol >= 0 && ol < 9);
+    assert.deepEqual(
+      referenceOracle.evaluate("presentation-text-layout", {
+        buNone: true,
+        buChar: "*",
+        buAutoNum: null,
+        inherited: "char",
+      }),
+      { kind: "none" }
+    );
   }
 });

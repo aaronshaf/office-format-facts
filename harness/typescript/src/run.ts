@@ -36,6 +36,7 @@ export const SUITE_FILES = [
   "formula-semantics.json",
   "presentation-transitions.json",
   "spreadsheet-validation.json",
+  "presentation-text-layout.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -938,6 +939,41 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         if (s.startsWith('"')) s = s.slice(1);
         if (s.endsWith('"')) s = s.slice(0, -1);
         return { items: s.split(",").map((x) => x.trim()) };
+      }
+      break;
+    }
+    case "presentation-text-layout": {
+      if ("showAttr" in input) {
+        const shown = typeof input.showAttr === "boolean" ? input.showAttr : true;
+        return { hidden: !shown };
+      }
+      if ("hfFlag" in input) {
+        const enabled = typeof input.hfFlag === "boolean" ? input.hfFlag : true;
+        return { enabled };
+      }
+      if ("rawFontScale" in input) {
+        const raw = Number(input.rawFontScale);
+        return { fontScale: Math.max(1000, Math.min(100000, raw)) };
+      }
+      if ("baseHundredthPt" in input && "fontScale" in input) {
+        const base = Number(input.baseHundredthPt);
+        const clamped = Math.max(1000, Math.min(100000, Number(input.fontScale)));
+        return { scaledPt100: Math.floor((base * clamped) / 100000) };
+      }
+      if ("outlineLevel" in input) {
+        return { level: Math.min(8, Math.max(0, Number(input.outlineLevel))) };
+      }
+      if ("odfListDepth" in input) {
+        const depth = Number(input.odfListDepth);
+        return { level: Math.min(8, Math.max(0, depth - 1)) };
+      }
+      if ("buNone" in input) {
+        const buNone = Boolean(input.buNone);
+        let kind = String(input.inherited ?? "none");
+        if (buNone) kind = "none";
+        else if (typeof input.buChar === "string") kind = "char";
+        else if (typeof input.buAutoNum === "string") kind = "autoNum";
+        return { kind };
       }
       break;
     }

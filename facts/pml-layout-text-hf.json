@@ -1,0 +1,98 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "pml-layout-text-hf",
+  "facts": [
+    {
+      "id": "pml.slide.hidden",
+      "kind": "attributes",
+      "subject": "p:sld/@show",
+      "value": {
+        "default": true,
+        "hidden_values": ["0", "false"],
+        "behavior": "omitted show renders the slide; show='0' marks a hidden slide skipped during slide-show playback while preserving its p:sldIdLst slot"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §19.3.1.38 p:sld" },
+        { "spec": "corpus", "ref": "p06-hidden-hf-bullets" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "pml.layoutMaster.rels",
+      "kind": "packaging",
+      "subject": ["slide -> slideLayout", "slideLayout -> slideMaster"],
+      "value": {
+        "slide_layout_rel": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout",
+        "slide_master_rel": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster",
+        "rule": "each slide part must reference an existing slideLayout part and each slideLayout must reference an existing slideMaster part"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §13.3.8, §13.3.9, §13.3.10" },
+        { "spec": "corpus", "ref": "alloy-missing-layout.pptx" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "pml.headerFooter.flags",
+      "kind": "attributes",
+      "subject": "p:hf",
+      "value": {
+        "attrs": ["sldNum", "hdr", "ftr", "dt"],
+        "default": true,
+        "behavior": "omitted boolean flags on p:hf in sldMaster or sldLayout default to true (shown) unless explicitly set false"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §19.3.1.24 p:hf" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.bodyPr.autofit",
+      "kind": "value-space",
+      "subject": ["a:bodyPr", "a:noAutofit", "a:normAutofit", "a:spAutoFit"],
+      "value": {
+        "modes": ["noAutofit", "normAutofit", "spAutoFit"],
+        "fontScale_unit": "thousandths of a percent",
+        "fontScale_default": 100000,
+        "fontScale_min": 1000,
+        "fontScale_max": 100000,
+        "lnSpcReduction_default": 0,
+        "default_lr_inset_emu": 91440,
+        "default_tb_inset_emu": 45720
+      },
+      "provenance": [
+        {
+          "spec": "ECMA-376",
+          "edition": "5th",
+          "ref": "Part 1 §21.1.2.1.1 a:bodyPr, §21.1.2.1.2, §21.1.2.1.32, §21.1.2.1.37"
+        }
+      ],
+      "confidence": "spec-stated",
+      "needs": "confirm a:normAutofit fontScale floor and line-spacing reduction clamping in Microsoft PowerPoint"
+    },
+    {
+      "id": "dml.text.bullets",
+      "kind": "attributes",
+      "subject": ["a:pPr/@lvl", "a:buNone", "a:buChar", "a:buAutoNum"],
+      "value": {
+        "lvl_min": 0,
+        "lvl_max": 8,
+        "level_count": 9,
+        "startAt_default": 1,
+        "precedence": "a:buNone clears inherited master/layout bullets; a:buChar renders a literal marker; a:buAutoNum sequences from startAt (default 1)"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §21.1.2.2.7, §21.1.2.4.1–§21.1.2.4.8" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "pml.layoutTextHf.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "skip slides whose p:sld/@show evaluates false during show mode while keeping their deck position",
+        "apply omitted p:hf flags and omitted a:bodyPr insets using their spec defaults rather than zero",
+        "honor a:buNone on slide paragraphs so empty bullet overrides clear inherited master markers"
+      ],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §19.3, §21.1.2" }],
+      "confidence": "inferred"
+    }
+  ]
+}

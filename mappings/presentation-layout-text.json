@@ -1,0 +1,45 @@
+{
+  "mapping": "presentation-layout-text",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "p:sld/@show=\"0\"",
+      "odf": "style:drawing-page-properties/@presentation:visibility=\"hidden\"",
+      "rule": "toggle slide visibility in show playback while keeping the slide in deck index order",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "p:hf + p:ph[@type='ftr'|'dt'|'sldNum']",
+      "odf": "presentation:footer-decl + use-footer-name + display-footer",
+      "rule": "map slide-level header/footer/date/number placeholders and per-slide visibility booleans",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "OOXML places editable per-slide shapes while ODF pairs shared office:presentation declarations with page visibility toggles"
+    },
+    {
+      "ooxml": "slide -> slideLayout -> slideMaster",
+      "odf": "draw:page[@draw:master-page-name, @presentation:presentation-page-layout-name]",
+      "rule": "resolve background/master frame inheritance separately from placeholder geometry templates",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "OOXML supports distinct layout background/color overrides that flatten into ODF master-page bindings"
+    },
+    {
+      "ooxml": "a:bodyPr (noAutofit|normAutofit|spAutoFit, lIns/rIns/tIns/bIns)",
+      "odf": "draw:auto-grow-*, style:shrink-to-fit, fo:padding-*",
+      "rule": "translate text box fit modes and internal padding insets across DrawingML and ODF graphic styles",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "Omitted ODF padding has no fixed 91440/45720 EMU DrawingML inset default and fontScale percentages are heuristic"
+    },
+    {
+      "ooxml": "a:pPr/@lvl + a:buNone|a:buChar|a:buAutoNum",
+      "odf": "draw:text-box//text:list/text:list-item",
+      "rule": "convert 0-based paragraph outline levels and bullet suppression to nested list hierarchy",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "OOXML supports sparse level jumps directly via @lvl without intermediate list wrappers"
+    }
+  ]
+}
