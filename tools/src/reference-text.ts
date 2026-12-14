@@ -1033,6 +1033,8 @@ export interface SlideData {
   widthEmu: number;
   heightEmu: number;
   shapes: SlideShape[];
+  tables: string[][][];
+  groupCount: number;
   notes: string[];
 }
 
@@ -1070,24 +1072,50 @@ export function extractPptxSlides(path: string): SlideData[] {
     const sldRoot = parseXml(entries.get(slidePart)!.toString("utf8"));
     const spTree = sldRoot.find(`.//${PML_NS}spTree`);
     const shapes: SlideShape[] = [];
-    if (spTree) {
-      for (const sp of spTree.findall(`${PML_NS}sp`)) {
-        const nv = sp.find(`${PML_NS}nvSpPr`);
-        const cNv = nv?.find(`${PML_NS}cNvPr`);
-        const name = cNv ? cNv.get("name") : "";
-        const ph = nv?.find(`${PML_NS}nvPr`)?.find(`${PML_NS}ph`);
-        const role = normalizePhRole(ph ? ph.get("type", "body") : "");
-        const lines: string[] = [];
-        const tx = sp.find(`${PML_NS}txBody`);
-        if (tx) {
-          for (const p of tx.findall(`${A_NS}p`)) {
-            const txt = normalizeWs(Array.from(p.iter(`${A_NS}t`)).map((t) => t.text).join(""));
-            if (txt) lines.push(txt);
+    const tables: string[][][] = [];
+    let groupCount = 0;
+    const pushSp = (sp: XmlElement) => {
+      const nv = sp.find(`${PML_NS}nvSpPr`);
+      const cNv = nv?.find(`${PML_NS}cNvPr`);
+      const name = cNv ? cNv.get("name") : "";
+      const ph = nv?.find(`${PML_NS}nvPr`)?.find(`${PML_NS}ph`);
+      const role = normalizePhRole(ph ? ph.get("type", "body") : "");
+      const lines: string[] = [];
+      const tx = sp.find(`${PML_NS}txBody`);
+      if (tx) {
+        for (const p of tx.findall(`${A_NS}p`)) {
+          const txt = normalizeWs(Array.from(p.iter(`${A_NS}t`)).map((t) => t.text).join(""));
+          if (txt) lines.push(txt);
+        }
+      }
+      shapes.push({ name, placeholder: role, textLines: lines });
+    };
+    const walkSpTree = (node: XmlElement) => {
+      for (const ch of node.children) {
+        if (ch.tag === `${PML_NS}sp`) {
+          pushSp(ch);
+        } else if (ch.tag === `${PML_NS}grpSp`) {
+          groupCount += 1;
+          walkSpTree(ch);
+        } else if (ch.tag === `${PML_NS}graphicFrame`) {
+          for (const tbl of ch.iter(`${A_NS}tbl`)) {
+            const rows: string[][] = [];
+            for (const tr of tbl.findall(`${A_NS}tr`)) {
+              const rowCells: string[] = [];
+              for (const tc of tr.findall(`${A_NS}tc`)) {
+                const cellText = normalizeWs(
+                  Array.from(tc.iter(`${A_NS}p`)).map((p) => Array.from(p.iter(`${A_NS}t`)).map((t) => t.text).join("")).join(" ")
+                );
+                rowCells.push(cellText);
+              }
+              rows.push(rowCells);
+            }
+            tables.push(rows);
           }
         }
-        shapes.push({ name, placeholder: role, textLines: lines });
       }
-    }
+    };
+    if (spTree) walkSpTree(spTree);
 
     const notes: string[] = [];
     const lastSlash = slidePart.lastIndexOf("/");
@@ -1107,7 +1135,7 @@ export function extractPptxSlides(path: string): SlideData[] {
         }
       }
     }
-    slides.push({ widthEmu, heightEmu, shapes, notes });
+    slides.push({ widthEmu, heightEmu, shapes, tables, groupCount, notes });
   }
   return slides;
 }
@@ -1127,21 +1155,50 @@ function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement):
     const widthEmu = "page-width" in pl ? odfLenToEmu(pl["page-width"]) : 0;
     const heightEmu = "page-height" in pl ? odfLenToEmu(pl["page-height"]) : 0;
 
-    const indexed = page.findall(`${DRAW_NS}frame`).map((fr, idx): [number, number, SlideShape] => {
-      const zRaw = fr.attrib[`${DRAW_NS}z-index`];
-      const zVal = zRaw !== undefined ? parseInt(zRaw, 10) : idx;
-      const name = fr.get(`${DRAW_NS}name`);
-      const role = normalizePhRole(fr.get(`${PRES_NS}class`));
-      const lines: string[] = [];
-      const tb = fr.find(`${DRAW_NS}text-box`);
-      if (tb) {
-        for (const p of tb.findall(`${TEXT_NS}p`)) {
-          const txt = normalizeWs(p.iterTextJoined());
-          if (txt) lines.push(txt);
+    const indexed: Array<[number, number, SlideShape]> = [];
+    const tables: string[][][] = [];
+    let groupCount = 0;
+    let seq = 0;
+    const walkDrawContainer = (container: XmlElement) => {
+      for (const ch of container.children) {
+        if (ch.tag === `${DRAW_NS}frame`) {
+          const tbl = ch.find(`${TABLE_NS}table`);
+          if (tbl) {
+            const rows: string[][] = [];
+            for (const tr of tbl.findall(`${TABLE_NS}table-row`)) {
+              const rowCells: string[] = [];
+              for (const tc of tr.findall(`${TABLE_NS}table-cell`)) {
+                const cellText = normalizeWs(
+                  tc.findall(`${TEXT_NS}p`).map((p) => p.iterTextJoined()).join(" ")
+                );
+                rowCells.push(cellText);
+              }
+              rows.push(rowCells);
+            }
+            tables.push(rows);
+            continue;
+          }
+          const zRaw = ch.attrib[`${DRAW_NS}z-index`];
+          const zVal = zRaw !== undefined ? parseInt(zRaw, 10) : seq;
+          const name = ch.get(`${DRAW_NS}name`);
+          const role = normalizePhRole(ch.get(`${PRES_NS}class`));
+          const lines: string[] = [];
+          const tb = ch.find(`${DRAW_NS}text-box`);
+          if (tb) {
+            for (const p of tb.findall(`${TEXT_NS}p`)) {
+              const txt = normalizeWs(p.iterTextJoined());
+              if (txt) lines.push(txt);
+            }
+          }
+          indexed.push([zVal, seq, { name, placeholder: role, textLines: lines }]);
+          seq += 1;
+        } else if (ch.tag === `${DRAW_NS}g`) {
+          groupCount += 1;
+          walkDrawContainer(ch);
         }
       }
-      return [zVal, idx, { name, placeholder: role, textLines: lines }];
-    });
+    };
+    walkDrawContainer(page);
     indexed.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     const shapes = indexed.map((item) => item[2]);
 
@@ -1158,7 +1215,7 @@ function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement):
         }
       }
     }
-    slides.push({ widthEmu, heightEmu, shapes, notes });
+    slides.push({ widthEmu, heightEmu, shapes, tables, groupCount, notes });
   }
   return slides;
 }

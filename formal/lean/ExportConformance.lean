@@ -19,6 +19,7 @@ import OfficeFormatFacts.Presentations
 import OfficeFormatFacts.AdvancedTables
 import OfficeFormatFacts.SettingsMetadata
 import OfficeFormatFacts.SpreadsheetFormats
+import OfficeFormatFacts.DrawingTransforms
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -41,6 +42,7 @@ open OfficeFormatFacts.Presentations
 open OfficeFormatFacts.AdvancedTables
 open OfficeFormatFacts.SettingsMetadata
 open OfficeFormatFacts.SpreadsheetFormats
+open OfficeFormatFacts.DrawingTransforms
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -412,6 +414,24 @@ def spreadsheetFormatsCases : String :=
   "    {\"id\":\"freeze-neg-clamped\",\"input\":{\"splitVal\":-3,\"maxBound\":100},\"expected\":{\"split\":" ++ toString fzNeg ++ "}},\n" ++
   "    {\"id\":\"freeze-upper-clamped\",\"input\":{\"splitVal\":250,\"maxBound\":100},\"expected\":{\"split\":" ++ toString fzClamp ++ "}}\n"
 
+def drawingTransformsCases : String :=
+  let aWrap := normDmlAngle 21600000
+  let aNeg := normDmlAngle (-5400000)
+  let a45 := normDmlAngle 2700000
+  let flCancel := applyFlip true true
+  let flApply := applyFlip false true
+  let gcScale := mapGroupCoord 1000 2000 0 1000 250
+  let gcZero := mapGroupCoord 1000 2000 0 0 250
+  let geScale := mapGroupExt 2000 1000 400
+  "    {\"id\":\"angle-wrap-360\",\"input\":{\"rot\":21600000},\"expected\":{\"angle\":" ++ toString aWrap ++ "}},\n" ++
+  "    {\"id\":\"angle-neg-90\",\"input\":{\"rot\":-5400000},\"expected\":{\"angle\":" ++ toString aNeg ++ "}},\n" ++
+  "    {\"id\":\"angle-45deg\",\"input\":{\"rot\":2700000},\"expected\":{\"angle\":" ++ toString a45 ++ "}},\n" ++
+  "    {\"id\":\"flip-cancel\",\"input\":{\"base\":true,\"flip\":true},\"expected\":{\"flipped\":" ++ jsonBool flCancel ++ "}},\n" ++
+  "    {\"id\":\"flip-apply\",\"input\":{\"base\":false,\"flip\":true},\"expected\":{\"flipped\":" ++ jsonBool flApply ++ "}},\n" ++
+  "    {\"id\":\"group-coord-scale\",\"input\":{\"off\":1000,\"ext\":2000,\"chOff\":0,\"chExt\":1000,\"coord\":250},\"expected\":{\"pos\":" ++ toString gcScale ++ "}},\n" ++
+  "    {\"id\":\"group-coord-zero-chext\",\"input\":{\"off\":1000,\"ext\":2000,\"chOff\":0,\"chExt\":0,\"coord\":250},\"expected\":{\"pos\":" ++ toString gcZero ++ "}},\n" ++
+  "    {\"id\":\"group-ext-scale\",\"input\":{\"ext\":2000,\"chExt\":1000,\"childExt\":400},\"expected\":{\"size\":" ++ toString geScale ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -435,4 +455,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "tables-advanced.json") (header "tables-advanced" ++ tablesAdvancedCases ++ footer)
   IO.FS.writeFile (root / "settings-metadata.json") (header "settings-metadata" ++ settingsMetadataCases ++ footer)
   IO.FS.writeFile (root / "spreadsheet-formats.json") (header "spreadsheet-formats" ++ spreadsheetFormatsCases ++ footer)
+  IO.FS.writeFile (root / "drawing-transforms.json") (header "drawing-transforms" ++ drawingTransformsCases ++ footer)
   IO.println "wrote conformance/*.json"

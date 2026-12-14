@@ -1,0 +1,57 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-draw-shapes-tables",
+  "facts": [
+    {
+      "id": "odf.draw.transformList",
+      "kind": "attributes",
+      "subject": "draw:transform",
+      "value": "space-separated 2D transform list using rotate(<radians> CCW), translate(<x> <y>), skewX/Y, and scale functions applied to shape or group geometry",
+      "needs": "confirm combined rotation + flip sign equivalence against PowerPoint OOXML import in LibreOffice Impress",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.228 draw:transform" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.draw.customShape",
+      "kind": "content-model",
+      "subject": ["draw:custom-shape", "draw:enhanced-geometry"],
+      "value": "parametric drawing shapes embed draw:enhanced-geometry (@draw:type, @svg:viewBox, @draw:modifiers) plus inline text:p labels inside draw:custom-shape",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §10.6 draw:custom-shape, §10.6.2 draw:enhanced-geometry" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.draw.group",
+      "kind": "content-model",
+      "subject": "draw:g",
+      "value": "groups nested draw frames and custom shapes in paint order; child shapes carry page-relative svg:x/svg:y coordinates unless enclosed transform alters them",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §10.3.15 draw:g" },
+        { "spec": "corpus", "ref": "p03-shapes-group-table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.draw.frameTable",
+      "kind": "content-model",
+      "subject": ["draw:frame/table:table", "table:table-cell"],
+      "value": "presentation slide tables wrap standard table:table grids inside positioned draw:frame elements sized by svg:width and svg:height",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §10.4.2 draw:frame, §9.1.2 table:table" },
+        { "spec": "corpus", "ref": "p03-shapes-group-table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.shapesTables.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "invert angle sign when converting between ODF CCW radians and OOXML CW 60000ths degrees",
+        "walk draw:g children recursively in document order when building z-ordered display lists",
+        "extract draw:frame/table:table cell text alongside draw:text-box shapes"
+      ],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §10.3.15, §10.4.2, §19.228" }],
+      "confidence": "inferred"
+    }
+  ]
+}

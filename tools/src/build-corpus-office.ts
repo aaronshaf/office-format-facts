@@ -741,10 +741,100 @@ function buildS04(): void {
   );
 }
 
+function buildP03(): void {
+  const parts = pptxCommonParts(false);
+  parts["ppt/slides/_rels/slide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+</Relationships>`;
+  parts["ppt/slides/slide1.xml"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+  <p:cSld>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:grpSp>
+        <p:nvGrpSpPr><p:cNvPr id="2" name="DiagramGroup"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+        <p:grpSpPr><a:xfrm rot="5400000"><a:off x="914400" y="914400"/><a:ext cx="5486400" cy="1828800"/><a:chOff x="0" y="0"/><a:chExt cx="5486400" cy="1828800"/></a:xfrm></p:grpSpPr>
+        <p:sp>
+          <p:nvSpPr><p:cNvPr id="3" name="BoxOne"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+          <p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="2286000" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+          <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>BoxOne</a:t></a:r></a:p></p:txBody>
+        </p:sp>
+        <p:sp>
+          <p:nvSpPr><p:cNvPr id="4" name="BoxTwo"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+          <p:spPr><a:xfrm flipH="1"><a:off x="2743200" y="0"/><a:ext cx="2286000" cy="914400"/></a:xfrm><a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val 16667"/></a:avLst></a:prstGeom></p:spPr>
+          <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>BoxTwo</a:t></a:r></a:p></p:txBody>
+        </p:sp>
+      </p:grpSp>
+      <p:graphicFrame>
+        <p:nvGraphicFramePr><p:cNvPr id="5" name="SlideTable"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>
+        <p:xfrm><a:off x="914400" y="3200400"/><a:ext cx="5486400" cy="1828800"/></p:xfrm>
+        <a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">
+          <a:tbl>
+            <a:tblGrid><a:gridCol w="2743200"/><a:gridCol w="2743200"/></a:tblGrid>
+            <a:tr h="914400">
+              <a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Metric</a:t></a:r></a:p></a:txBody></a:tc>
+              <a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Value</a:t></a:r></a:p></a:txBody></a:tc>
+            </a:tr>
+            <a:tr h="914400">
+              <a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Score</a:t></a:r></a:p></a:txBody></a:tc>
+              <a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>98</a:t></a:r></a:p></a:txBody></a:tc>
+            </a:tr>
+          </a:tbl>
+        </a:graphicData></a:graphic>
+      </p:graphicFrame>
+    </p:spTree>
+  </p:cSld>
+</p:sld>`;
+  writeDeterministicPkg(join(PPTX_DIR, "p03-shapes-group-table.pptx"), parts, FIXED_DT);
+
+  const odpContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
+  xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:body><office:presentation>
+    <draw:page draw:name="page1" draw:master-page-name="Default">
+      <draw:g draw:name="DiagramGroup">
+        <draw:frame draw:name="BoxOne" svg:width="6cm" svg:height="2.5cm" svg:x="2.54cm" svg:y="2.54cm">
+          <draw:text-box><text:p>BoxOne</text:p></draw:text-box>
+        </draw:frame>
+        <draw:frame draw:name="BoxTwo" svg:width="6cm" svg:height="2.5cm" svg:x="10.16cm" svg:y="2.54cm">
+          <draw:text-box><text:p>BoxTwo</text:p></draw:text-box>
+        </draw:frame>
+      </draw:g>
+      <draw:frame draw:name="SlideTable" svg:width="15.24cm" svg:height="5.08cm" svg:x="2.54cm" svg:y="8.89cm">
+        <table:table>
+          <table:table-row>
+            <table:table-cell office:value-type="string"><text:p>Metric</text:p></table:table-cell>
+            <table:table-cell office:value-type="string"><text:p>Value</text:p></table:table-cell>
+          </table:table-row>
+          <table:table-row>
+            <table:table-cell office:value-type="string"><text:p>Score</text:p></table:table-cell>
+            <table:table-cell office:value-type="string"><text:p>98</text:p></table:table-cell>
+          </table:table-row>
+        </table:table>
+      </draw:frame>
+    </draw:page>
+  </office:presentation></office:body>
+</office:document-content>`;
+  writeOdfPkg(
+    ODP_DIR,
+    "p03-shapes-group-table.odp",
+    "application/vnd.oasis.opendocument.presentation",
+    { "content.xml": { payload: odpContent, mime: "text/xml" }, "styles.xml": { payload: odpStyles(), mime: "text/xml" } },
+    FIXED_DT
+  );
+}
+
 buildS01();
 buildS02();
 buildS03();
 buildS04();
 buildP01();
 buildP02();
-console.log("wrote s01..s04 XLSX+ODS and p01..p02 PPTX+ODP fixtures");
+buildP03();
+console.log("wrote s01..s04 XLSX+ODS and p01..p03 PPTX+ODP fixtures");

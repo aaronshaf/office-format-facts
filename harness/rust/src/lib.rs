@@ -38,6 +38,7 @@ pub const SUITE_FILES: &[&str] = &[
     "tables-advanced.json",
     "settings-metadata.json",
     "spreadsheet-formats.json",
+    "drawing-transforms.json",
 ];
 
 pub trait ViewerOracle {
@@ -849,6 +850,39 @@ fn eval_spreadsheet_formats(input: &Value) -> Value {
     panic!("spreadsheet-formats input {:?}", input);
 }
 
+fn eval_drawing_transforms(input: &Value) -> Value {
+    if let Some(rot) = input.get("rot").and_then(|v| v.as_i64()) {
+        return json!({ "angle": rot.rem_euclid(21_600_000) });
+    }
+    if let Some(base) = input.get("base").and_then(|v| v.as_bool()) {
+        let flip = input["flip"].as_bool().unwrap();
+        return json!({ "flipped": base != flip });
+    }
+    if let Some(off) = input.get("off").and_then(|v| v.as_i64()) {
+        let ext = input["ext"].as_i64().unwrap().max(0);
+        let ch_off = input["chOff"].as_i64().unwrap();
+        let ch_ext = input["chExt"].as_i64().unwrap().max(0);
+        let coord = input["coord"].as_i64().unwrap();
+        let pos = if ch_ext == 0 {
+            off + coord
+        } else {
+            off + ((coord - ch_off) * ext).div_euclid(ch_ext)
+        };
+        return json!({ "pos": pos });
+    }
+    if let Some(ext) = input.get("ext").and_then(|v| v.as_i64()) {
+        let ch_ext = input["chExt"].as_i64().unwrap().max(0);
+        let child_ext = input["childExt"].as_i64().unwrap().max(0);
+        let size = if ch_ext == 0 {
+            child_ext
+        } else {
+            (child_ext * ext) / ch_ext
+        };
+        return json!({ "size": size });
+    }
+    panic!("drawing-transforms input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -871,6 +905,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "tables-advanced" => eval_tables_advanced(input),
         "settings-metadata" => eval_settings_metadata(input),
         "spreadsheet-formats" => eval_spreadsheet_formats(input),
+        "drawing-transforms" => eval_drawing_transforms(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1128,6 +1163,10 @@ mod tests {
         assert!(values_equal(
             &reference_evaluate("spreadsheet-formats", &json!({ "numFmtId": 164 })),
             &json!({ "category": "custom" })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("drawing-transforms", &json!({ "rot": -5400000 })),
+            &json!({ "angle": 16200000 })
         ));
     }
 }

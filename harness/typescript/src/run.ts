@@ -26,6 +26,7 @@ export const SUITE_FILES = [
   "tables-advanced.json",
   "settings-metadata.json",
   "spreadsheet-formats.json",
+  "drawing-transforms.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -595,6 +596,33 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("splitVal" in input) {
         const maxBound = Math.max(0, Number(input.maxBound));
         return { split: Math.max(0, Math.min(maxBound, Number(input.splitVal))) };
+      }
+      break;
+    }
+    case "drawing-transforms": {
+      if ("rot" in input) {
+        const mod = 21600000;
+        const r = Number(input.rot);
+        return { angle: ((r % mod) + mod) % mod };
+      }
+      if ("base" in input) {
+        return { flipped: Boolean(input.base) !== Boolean(input.flip) };
+      }
+      if ("off" in input) {
+        const off = Number(input.off);
+        const ext = Math.max(0, Number(input.ext));
+        const chOff = Number(input.chOff);
+        const chExt = Math.max(0, Number(input.chExt));
+        const coord = Number(input.coord);
+        const pos = chExt === 0 ? off + coord : off + Math.floor(((coord - chOff) * ext) / chExt);
+        return { pos };
+      }
+      if ("ext" in input) {
+        const ext = Math.max(0, Number(input.ext));
+        const chExt = Math.max(0, Number(input.chExt));
+        const childExt = Math.max(0, Number(input.childExt));
+        const size = chExt === 0 ? childExt : Math.floor((childExt * ext) / chExt);
+        return { size };
       }
       break;
     }

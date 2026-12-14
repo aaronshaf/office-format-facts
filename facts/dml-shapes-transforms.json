@@ -1,0 +1,68 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "dml-shapes-transforms",
+  "facts": [
+    {
+      "id": "dml.xfrm.angleUnits",
+      "kind": "unit",
+      "subject": "a:xfrm/@rot",
+      "value": {
+        "units_per_degree": 60000,
+        "full_turn": 21600000,
+        "direction": "clockwise around center after optional flip"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.7.6 a:xfrm, §20.1.10.3 ST_Angle" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.xfrm.flipFlags",
+      "kind": "behavior",
+      "subject": ["a:xfrm/@flipH", "a:xfrm/@flipV"],
+      "value": "boolean horizontal and vertical reflection flags compose via exclusive-or involution; two successive flips restore the original axis orientation",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.7.6 CT_Transform2D" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.group.coordSpace",
+      "kind": "behavior",
+      "subject": ["p:grpSp", "a:chOff", "a:chExt"],
+      "value": "group transform maps child coordinates (c - chOff) * ext / chExt + off into parent frame space; guard chExt == 0 by treating scaling as 1:1 offset",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §19.3.1.22 p:grpSp, §20.1.7.5 CT_GroupTransform2D" },
+        { "spec": "corpus", "ref": "p03-shapes-group-table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.presetGeom.adjusts",
+      "kind": "content-model",
+      "subject": ["a:prstGeom", "a:avLst/a:gd"],
+      "value": "named preset shape geometry uses @prst plus guide adjust values in 100000ths inside a:avLst to control corner radii and arrow proportions",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.9.18 a:prstGeom" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.slideTable",
+      "kind": "content-model",
+      "subject": ["p:graphicFrame", "a:tbl", "a:gridCol"],
+      "value": "slide tables sit inside p:graphicFrame/a:graphic/a:graphicData/a:tbl with grid column widths a:gridCol/@w and cell paragraphs a:tc/a:txBody/a:p",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §19.3.1.21 p:graphicFrame, §21.1.3.13 a:tbl" },
+        { "spec": "corpus", "ref": "p03-shapes-group-table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.shapesTransforms.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "normalize a:xfrm/@rot modulo 21600000 and apply flip flags before rotation",
+        "recursively map p:grpSp child boxes using chOff/chExt while guarding zero extents",
+        "traverse p:graphicFrame//a:tbl cells to render slide table text"
+      ],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §19.3.1.22, §20.1.7.6, §21.1.3.13" }],
+      "confidence": "inferred"
+    }
+  ]
+}
