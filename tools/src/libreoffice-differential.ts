@@ -5,10 +5,12 @@ import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cmpAscii } from "./lib/schema.js";
 import {
+  extractDocxMathExprs,
   extractDocxParagraphs,
   extractOdpSlides,
   extractOdsNamedExpressions,
   extractOdsSheets,
+  extractOdtMathExprs,
   extractOdtParagraphs,
   extractPptxSlides,
   extractXlsxDefinedNames,
@@ -302,6 +304,9 @@ function verifyWriterFixture(name: string, kind: string, refParas: string[], doc
     assertEq(findRun(doc.styledRuns[1], "Override ten").fontSize, "10pt", stem);
     assertEq(doc.metaTitle, "Viewer Metadata Spec", stem);
     assertEq(doc.metaCreator, "Author", stem);
+  } else if (stem === "t27-math-equation") {
+    assertEq(doc.paragraphs, ["Formula:"], stem);
+    assertEq(doc.mathExprs, [{ fracs: 1, tokens: ["x", "2", "+", "1"] }], stem);
   } else {
     throw new Error(`unexpected fixture ${name}`);
   }
@@ -451,6 +456,10 @@ function main(): number {
         const refParas = kind === "docx" ? extractDocxParagraphs(path) : extractOdtParagraphs(path);
         const doc = fodtDocs.get(path) ?? convertToFodt(path, soffice);
         verifyWriterFixture(name, kind, refParas, doc);
+        if (name.startsWith("t27-math-equation")) {
+          const refMath = kind === "docx" ? extractDocxMathExprs(path) : extractOdtMathExprs(path);
+          assertEq(refMath, doc.mathExprs, `${name}: math ref vs fodt`);
+        }
         console.log(`OK   ${kind}/${name}`);
       } catch (err) {
         console.error(`FAIL ${kind}/${name}: ${err instanceof Error ? err.message : String(err)}`);

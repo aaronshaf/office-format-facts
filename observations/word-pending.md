@@ -6,6 +6,7 @@ Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
 |---|---|---|---|---|---|---|
 | `dml.chart.pieAngles` | `dml-charts` | `c:firstSliceAng, c:explosion` | confirm default firstSliceAng and 3D pie tilt defaults in Microsoft Excel | `corpus/xlsx/alloy-dangling-chart.xlsx` |  |  |
 | `odf.draw.transformList` | `odf-draw-shapes-tables` | `draw:transform` | confirm combined rotation + flip sign equivalence against PowerPoint OOXML import in LibreOffice Impress | `corpus/odp/p03-shapes-group-table.odp` |  |  |
+| `odf.math.fenced` | `odf-math` | `mfenced, mrow, annotation` | confirm StarMath annotation vs MathML tree edit precedence in LibreOffice Math round-trips | `corpus/odt/t27-math-equation.odt` |  |  |
 | `sml.numFmt.sections` | `sml-formats-formulas` | `numFmt/@formatCode` | confirm locale currency bracket overrides in Microsoft Excel | `corpus/xlsx/s03-number-formats.xlsx`, `corpus/xlsx/s04-shared-formulas-names.xlsx` |  |  |
 | `sml.dates.epoch` | `sml-workbook-cells` | `workbookPr/@date1904` | confirm legacy serial 59/60 rendering outside Excel compatibility tests in Microsoft Excel | `corpus/xlsx/alloy-bad-sst-index.xlsx`, `corpus/xlsx/s01-cells-strings-formulas.xlsx`, `corpus/xlsx/s02-dates-booleans-merges.xlsx` |  |  |
 | `wml.rPr.shd.precedence` | `wml-decorations-borders` | `w:highlight, w:shd` | confirm w:highlight vs w:shd precedence in Microsoft Word | `corpus/docx/t20-decorations-borders.docx` |  |  |

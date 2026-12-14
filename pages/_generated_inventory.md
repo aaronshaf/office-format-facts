@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: 748460ddd9bd
+facts-digest: 226eae3e4303
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 43 |
-| Unique facts | 342 |
-| Mappings | 21 |
-| Pages | 44 |
-| Conformance suites | 22 |
-| Conformance cases | 157 |
+| Fact sets | 45 |
+| Unique facts | 353 |
+| Mappings | 22 |
+| Pages | 46 |
+| Conformance suites | 23 |
+| Conformance cases | 165 |
 | Alloy models | 9 |
-| Corpus fixtures (paired) | 66 |
+| Corpus fixtures (paired) | 68 |
 | Corpus fixtures (Alloy) | 9 |
-| Word-pending facts | 19 |
+| Word-pending facts | 20 |
 
 ## Fact sets
 
@@ -31,6 +31,7 @@ facts-digest: 748460ddd9bd
 | odf-fonts-scripts | 7 | 6 | 0 | 1 | 0 |
 | odf-frames-images | 8 | 7 | 0 | 1 | 0 |
 | odf-links-notes | 8 | 7 | 0 | 1 | 0 |
+| odf-math | 5 | 3 | 1 | 1 | 1 |
 | odf-numbering-basic | 6 | 5 | 0 | 1 | 0 |
 | odf-page-layout | 8 | 7 | 0 | 1 | 0 |
 | odf-paragraph-layout | 8 | 7 | 0 | 1 | 0 |
@@ -43,6 +44,7 @@ facts-digest: 748460ddd9bd
 | odf-tables-basic | 8 | 8 | 0 | 0 | 0 |
 | odf-tabs-breaks | 7 | 6 | 0 | 1 | 0 |
 | odf-text-p-span-basic | 11 | 8 | 3 | 0 | 0 |
+| omml-math | 6 | 5 | 0 | 1 | 0 |
 | opc-packaging | 7 | 7 | 0 | 0 | 0 |
 | pml-slides-placeholders | 9 | 8 | 0 | 1 | 0 |
 | sml-formats-formulas | 6 | 5 | 0 | 1 | 1 |

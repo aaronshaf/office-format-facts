@@ -18,11 +18,15 @@ export function writeOdfPkg(
   name: string,
   mediaType: string,
   parts: Record<string, { payload: string | Uint8Array; mime: string }>,
-  fixedDt: ZipDate = [1980, 1, 1, 0, 0, 0]
+  fixedDt: ZipDate = [1980, 1, 1, 0, 0, 0],
+  extraManifest: Array<[string, string]> = []
 ): void {
   const sortedNames = Object.keys(parts).sort(cmpAscii);
   const manifestEntries = [
     `  <manifest:file-entry manifest:full-path="/" manifest:version="1.3" manifest:media-type="${mediaType}"/>`,
+    ...extraManifest.map(
+      ([fullPath, mime]) => `  <manifest:file-entry manifest:full-path="${fullPath}" manifest:media-type="${mime}"/>`
+    ),
     ...sortedNames.map(
       (p) => `  <manifest:file-entry manifest:full-path="${p}" manifest:media-type="${parts[p].mime}"/>`
     ),
