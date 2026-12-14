@@ -1,0 +1,36 @@
+{
+  "mapping": "security-packaging",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "OLE Compound File wrapping EncryptionInfo + EncryptedPackage",
+      "odf": "Readable ZIP archive with per-part manifest:encryption-data in manifest.xml",
+      "rule": "detect OLE CFBF encryption envelope for OOXML vs per-stream manifest encryption metadata for ODF",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "OOXML encrypts the whole package in one OLE container while ODF encrypts individual ZIP streams with readable manifest and mimetype"
+    },
+    {
+      "ooxml": "Relationship[@TargetMode='External']/@Target",
+      "odf": "xlink:href external URI on draw:image, text:section-source, or table:table-source",
+      "rule": "apply identical default-deny external fetch gating unless explicit user opt-in is configured",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "ZIP entry names + OPC relative Target validation",
+      "odf": "ZIP entry names + manifest:full-path relative resolution",
+      "rule": "enforce uniform path sanitization rejecting empty paths, leading '/', '\\' backslashes, and '.' / '..' traversal segments",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "vbaProject.bin + macroEnabled content type",
+      "odf": "Basic/ and Scripts/ ZIP directories + office:event-listeners",
+      "rule": "ignore executable macro parts in both containers during static layout and conversion",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "macro bytecode/source models do not translate across OOXML VBA and ODF Basic/Python engines"
+    }
+  ]
+}

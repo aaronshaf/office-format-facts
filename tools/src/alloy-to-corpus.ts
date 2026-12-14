@@ -605,6 +605,31 @@ function buildDanglingChartFromInstance(inst: Instance): string {
   return outPath;
 }
 
+function buildTraversalPartFromInstance(inst: Instance): string {
+  const entries = [...(inst.atoms.get("ZipEntry") ?? [])].sort(cmpAscii).map((atom) => ({
+    eid: parseInt(inst.lookup("entryId", atom), 10),
+    kind: base(inst.lookup("kind", atom)),
+  }));
+  if (!entries.some((e) => e.kind === "TraversalPart")) {
+    throw new Error(`expected TraversalPart entry: ${JSON.stringify(entries)}`);
+  }
+  const body =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">\n' +
+    '  <w:body><w:p><w:r><w:t>zip traversal counterexample</w:t></w:r></w:p><w:sectPr/></w:body>\n' +
+    "</w:document>";
+  const docRels =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>\n' +
+    '  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/subDocument" Target="../../escape.xml"/>\n' +
+    "</Relationships>";
+  return writeDocx(join(OUT_DIR, "alloy-traversal-part.docx"), body, {
+    docRels,
+    extraParts: { "../escape.xml": "<escape/>" },
+  });
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -615,6 +640,7 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["spreadsheets.als", "corpus_badSharedStringIndex", buildBadSstIndexFromInstance],
   ["presentations.als", "corpus_danglingSlideTarget", buildDanglingSlideFromInstance],
   ["charts.als", "corpus_danglingChartPart", buildDanglingChartFromInstance],
+  ["encryption.als", "corpus_traversalPartPath", buildTraversalPartFromInstance],
 ];
 
 async function main(): Promise<number> {

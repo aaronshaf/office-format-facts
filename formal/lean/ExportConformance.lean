@@ -22,6 +22,7 @@ import OfficeFormatFacts.SpreadsheetFormats
 import OfficeFormatFacts.DrawingTransforms
 import OfficeFormatFacts.Charts
 import OfficeFormatFacts.MathEquations
+import OfficeFormatFacts.SecurityPackaging
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -47,6 +48,7 @@ open OfficeFormatFacts.SpreadsheetFormats
 open OfficeFormatFacts.DrawingTransforms
 open OfficeFormatFacts.Charts
 open OfficeFormatFacts.MathEquations
+open OfficeFormatFacts.SecurityPackaging
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -472,6 +474,28 @@ def mathEquationsCases : String :=
   "    {\"id\":\"parens-unclosed-open\",\"input\":{\"expr\":\"(a+b\"},\"expected\":{\"balanced\":" ++ jsonBool balMiss ++ "}},\n" ++
   "    {\"id\":\"parens-leading-close\",\"input\":{\"expr\":\")a(\"},\"expected\":{\"balanced\":" ++ jsonBool balCloseFirst ++ "}}\n"
 
+def securityPackagingCases : String :=
+  let cOle := classifyContainerEncryption true false
+  let cOdf := classifyContainerEncryption false true
+  let cPlain := classifyContainerEncryption false false
+  let extDefault := allowExternalFetch true false
+  let extOpt := allowExternalFetch true true
+  let intDefault := allowExternalFetch false false
+  let pValid := isSafeZipEntryPath "word/document.xml"
+  let pTrav := isSafeZipEntryPath "word/../escape.xml"
+  let pBack := isSafeZipEntryPath "word\\escape.xml"
+  let pSlash := isSafeZipEntryPath "/word/document.xml"
+  "    {\"id\":\"encrypt-ole-priority\",\"input\":{\"hasOleEncrypted\":true,\"hasOdfManifestEnc\":false},\"expected\":{\"container\":" ++ jsonStr cOle ++ "}},\n" ++
+  "    {\"id\":\"encrypt-odf-manifest\",\"input\":{\"hasOleEncrypted\":false,\"hasOdfManifestEnc\":true},\"expected\":{\"container\":" ++ jsonStr cOdf ++ "}},\n" ++
+  "    {\"id\":\"encrypt-plain\",\"input\":{\"hasOleEncrypted\":false,\"hasOdfManifestEnc\":false},\"expected\":{\"container\":" ++ jsonStr cPlain ++ "}},\n" ++
+  "    {\"id\":\"external-blocked-default\",\"input\":{\"isExternal\":true,\"userOptIn\":false},\"expected\":{\"allowed\":" ++ jsonBool extDefault ++ "}},\n" ++
+  "    {\"id\":\"external-opt-in\",\"input\":{\"isExternal\":true,\"userOptIn\":true},\"expected\":{\"allowed\":" ++ jsonBool extOpt ++ "}},\n" ++
+  "    {\"id\":\"internal-always-allowed\",\"input\":{\"isExternal\":false,\"userOptIn\":false},\"expected\":{\"allowed\":" ++ jsonBool intDefault ++ "}},\n" ++
+  "    {\"id\":\"zip-valid-part\",\"input\":{\"zipPath\":" ++ jsonStr "word/document.xml" ++ "},\"expected\":{\"safe\":" ++ jsonBool pValid ++ "}},\n" ++
+  "    {\"id\":\"zip-parent-traversal\",\"input\":{\"zipPath\":" ++ jsonStr "word/../escape.xml" ++ "},\"expected\":{\"safe\":" ++ jsonBool pTrav ++ "}},\n" ++
+  "    {\"id\":\"zip-backslash-rejected\",\"input\":{\"zipPath\":" ++ jsonStr "word\\escape.xml" ++ "},\"expected\":{\"safe\":" ++ jsonBool pBack ++ "}},\n" ++
+  "    {\"id\":\"zip-leading-slash-rejected\",\"input\":{\"zipPath\":" ++ jsonStr "/word/document.xml" ++ "},\"expected\":{\"safe\":" ++ jsonBool pSlash ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -498,4 +522,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "drawing-transforms.json") (header "drawing-transforms" ++ drawingTransformsCases ++ footer)
   IO.FS.writeFile (root / "charts.json") (header "charts" ++ chartsCases ++ footer)
   IO.FS.writeFile (root / "math-equations.json") (header "math-equations" ++ mathEquationsCases ++ footer)
+  IO.FS.writeFile (root / "security-packaging.json") (header "security-packaging" ++ securityPackagingCases ++ footer)
   IO.println "wrote conformance/*.json"
