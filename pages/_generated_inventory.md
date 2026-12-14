@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: 87f3f4401612
+facts-digest: d1b19cdbc27a
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 63 |
-| Unique facts | 461 |
-| Mappings | 31 |
-| Pages | 64 |
-| Conformance suites | 32 |
-| Conformance cases | 260 |
-| Alloy models | 15 |
-| Corpus fixtures (paired) | 84 |
-| Corpus fixtures (Alloy) | 15 |
-| Word-pending facts | 29 |
+| Fact sets | 65 |
+| Unique facts | 474 |
+| Mappings | 32 |
+| Pages | 66 |
+| Conformance suites | 33 |
+| Conformance cases | 270 |
+| Alloy models | 16 |
+| Corpus fixtures (paired) | 86 |
+| Corpus fixtures (Alloy) | 16 |
+| Word-pending facts | 30 |
 
 ## Fact sets
 
@@ -34,6 +34,7 @@ facts-digest: 87f3f4401612
 | odf-fields-basic | 6 | 4 | 0 | 2 | 0 |
 | odf-fonts-scripts | 7 | 6 | 0 | 1 | 0 |
 | odf-foreign-fallback | 6 | 4 | 1 | 1 | 0 |
+| odf-forms-controls | 6 | 5 | 0 | 1 | 0 |
 | odf-frames-images | 8 | 7 | 0 | 1 | 0 |
 | odf-links-notes | 8 | 7 | 0 | 1 | 0 |
 | odf-math | 5 | 3 | 1 | 1 | 1 |
@@ -74,6 +75,7 @@ facts-digest: 87f3f4401612
 | wml-drawings-images | 10 | 9 | 0 | 1 | 1 |
 | wml-fields-basic | 8 | 6 | 0 | 2 | 1 |
 | wml-fonts-scripts | 9 | 6 | 0 | 3 | 1 |
+| wml-forms-controls | 7 | 6 | 0 | 1 | 1 |
 | wml-links-notes | 10 | 9 | 0 | 1 | 1 |
 | wml-numbering-basic | 10 | 8 | 1 | 1 | 2 |
 | wml-paragraph-layout | 10 | 10 | 0 | 0 | 1 |

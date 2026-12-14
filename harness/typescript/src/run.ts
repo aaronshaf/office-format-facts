@@ -38,6 +38,7 @@ export const SUITE_FILES = [
   "spreadsheet-validation.json",
   "presentation-text-layout.json",
   "spreadsheet-pivottables.json",
+  "form-controls.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -1029,6 +1030,60 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         if (idx === -2) return { field: "Values" };
         if (idx < 0 || idx >= fields.length) return { field: null };
         return { field: fields[idx] };
+      }
+      break;
+    }
+    case "form-controls": {
+      if ("checkedAttr" in input && "defaultAttr" in input) {
+        const checked =
+          typeof input.checkedAttr === "boolean"
+            ? input.checkedAttr
+            : typeof input.defaultAttr === "boolean"
+              ? input.defaultAttr
+              : false;
+        return { checked };
+      }
+      if ("tristate" in input) {
+        const tristate = Boolean(input.tristate);
+        const raw =
+          typeof input.currentState === "string"
+            ? input.currentState
+            : typeof input.defaultState === "string"
+              ? input.defaultState
+              : "unchecked";
+        const state = raw === "checked" ? "checked" : raw === "unknown" && tristate ? "unknown" : "unchecked";
+        return { state };
+      }
+      if ("entries" in input) {
+        const entries = (input.entries as string[]) ?? [];
+        const idx =
+          typeof input.resultIdx === "number"
+            ? input.resultIdx
+            : typeof input.defaultIdx === "number"
+              ? input.defaultIdx
+              : 0;
+        return { selected: idx >= 0 && idx < entries.length ? entries[idx] : null };
+      }
+      if ("lockMode" in input) {
+        const mode = typeof input.lockMode === "string" ? input.lockMode : null;
+        return {
+          editable: mode !== "contentLocked" && mode !== "sdtContentLocked",
+          deletable: mode !== "sdtLocked" && mode !== "sdtContentLocked",
+        };
+      }
+      if ("textValue" in input) {
+        const txt = String(input.textValue);
+        const maxLen = typeof input.maxLength === "number" ? input.maxLength : 0;
+        return { text: maxLen > 0 ? Array.from(txt).slice(0, maxLen).join("") : txt };
+      }
+      if ("currentValue" in input && "defaultValue" in input) {
+        const val =
+          typeof input.currentValue === "string"
+            ? input.currentValue
+            : typeof input.defaultValue === "string"
+              ? input.defaultValue
+              : "";
+        return { value: val };
       }
       break;
     }

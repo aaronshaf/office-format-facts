@@ -69,6 +69,8 @@ function main(): void {
         unitNums.pivot_subtotal_count = Number(f.value.count);
       } else if (f.id === "sml.pivot.axes") {
         unitNums.pivot_values_field_index = Number(f.value.values_field_index);
+      } else if (f.id === "wml.sdt.locking") {
+        unitNums.sdt_lock_mode_count = Number(f.value.count);
       }
     }
   }
@@ -92,6 +94,7 @@ import OfficeFormatFacts.PresentationTransitions
 import OfficeFormatFacts.SpreadsheetValidation
 import OfficeFormatFacts.PresentationTextLayout
 import OfficeFormatFacts.PivotTables
+import OfficeFormatFacts.FormControls
 
 namespace OfficeFormatFacts.FactsGenerated
 
@@ -108,6 +111,7 @@ open OfficeFormatFacts.PresentationTransitions
 open OfficeFormatFacts.SpreadsheetValidation
 open OfficeFormatFacts.PresentationTextLayout
 open OfficeFormatFacts.PivotTables
+open OfficeFormatFacts.FormControls
 
 def factIds : List String := ${fmtList(factIds)}
 
@@ -152,6 +156,7 @@ theorem fact_default_lr_inset_emu : DEFAULT_LR_INSET_EMU = ${unitNums.default_lr
 theorem fact_default_tb_inset_emu : DEFAULT_TB_INSET_EMU = ${unitNums.default_tb_inset_emu} := by decide
 theorem fact_pivot_subtotal_count : PIVOT_SUBTOTAL_COUNT = ${unitNums.pivot_subtotal_count} := by decide
 theorem fact_pivot_values_field_index : PIVOT_VALUES_FIELD_INDEX = (${unitNums.pivot_values_field_index}) := by decide
+theorem fact_sdt_lock_mode_count : SDT_LOCK_MODE_COUNT = ${unitNums.sdt_lock_mode_count} := by decide
 
 end OfficeFormatFacts.FactsGenerated
 `;

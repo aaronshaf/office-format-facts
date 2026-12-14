@@ -50,6 +50,7 @@ pub const SUITE_FILES: &[&str] = &[
     "spreadsheet-validation.json",
     "presentation-text-layout.json",
     "spreadsheet-pivottables.json",
+    "form-controls.json",
 ];
 
 pub trait ViewerOracle {
@@ -1420,6 +1421,64 @@ fn eval_spreadsheet_pivottables(input: &Value) -> Value {
     panic!("spreadsheet-pivottables input {:?}", input);
 }
 
+fn eval_form_controls(input: &Value) -> Value {
+    let obj = input.as_object().expect("form-controls expects object");
+    if obj.contains_key("checkedAttr") && obj.contains_key("defaultAttr") {
+        let checked = obj
+            .get("checkedAttr")
+            .and_then(|v| v.as_bool())
+            .or_else(|| obj.get("defaultAttr").and_then(|v| v.as_bool()))
+            .unwrap_or(false);
+        return json!({ "checked": checked });
+    }
+    if let Some(tristate) = obj.get("tristate").and_then(|v| v.as_bool()) {
+        let raw = obj
+            .get("currentState")
+            .and_then(|v| v.as_str())
+            .or_else(|| obj.get("defaultState").and_then(|v| v.as_str()))
+            .unwrap_or("unchecked");
+        let state = if raw == "checked" {
+            "checked"
+        } else if raw == "unknown" && tristate {
+            "unknown"
+        } else {
+            "unchecked"
+        };
+        return json!({ "state": state });
+    }
+    if let Some(entries) = obj.get("entries").and_then(|v| v.as_array()) {
+        let idx = obj
+            .get("resultIdx")
+            .and_then(|v| v.as_u64())
+            .or_else(|| obj.get("defaultIdx").and_then(|v| v.as_u64()))
+            .unwrap_or(0) as usize;
+        let selected = entries.get(idx).and_then(|v| v.as_str()).map(|s| s.to_string());
+        return json!({ "selected": selected });
+    }
+    if obj.contains_key("lockMode") {
+        let mode = obj.get("lockMode").and_then(|v| v.as_str());
+        let editable = mode != Some("contentLocked") && mode != Some("sdtContentLocked");
+        let deletable = mode != Some("sdtLocked") && mode != Some("sdtContentLocked");
+        return json!({ "editable": editable, "deletable": deletable });
+    }
+    if let Some(txt) = obj.get("textValue").and_then(|v| v.as_str()) {
+        let out = match obj.get("maxLength").and_then(|v| v.as_u64()) {
+            None | Some(0) => txt.to_string(),
+            Some(n) => txt.chars().take(n as usize).collect(),
+        };
+        return json!({ "text": out });
+    }
+    if obj.contains_key("currentValue") && obj.contains_key("defaultValue") {
+        let val = obj
+            .get("currentValue")
+            .and_then(|v| v.as_str())
+            .or_else(|| obj.get("defaultValue").and_then(|v| v.as_str()))
+            .unwrap_or("");
+        return json!({ "value": val });
+    }
+    panic!("form-controls input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -1454,6 +1513,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "spreadsheet-validation" => eval_spreadsheet_validation(input),
         "presentation-text-layout" => eval_presentation_text_layout(input),
         "spreadsheet-pivottables" => eval_spreadsheet_pivottables(input),
+        "form-controls" => eval_form_controls(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1785,6 +1845,10 @@ mod tests {
             &reference_evaluate("spreadsheet-pivottables", &json!({ "cacheFields": ["Region", "Amount"], "fldIdx": -2 })),
             &json!({ "field": "Values" })
         ));
+        assert!(values_equal(
+            &reference_evaluate("form-controls", &json!({ "checkedAttr": Value::Null, "defaultAttr": true })),
+            &json!({ "checked": true })
+        ));
     }
 
     fn sha256_hex(input: &[u8]) -> String {
@@ -2101,6 +2165,35 @@ mod tests {
                 )["field"]
                 .is_null()
             );
+
+            let cb = (r & 1) == 1;
+            assert_eq!(
+                reference_evaluate("form-controls", &json!({ "checkedAttr": cb, "defaultAttr": !cb }))["checked"],
+                cb
+            );
+            assert_ne!(
+                reference_evaluate(
+                    "form-controls",
+                    &json!({ "tristate": false, "currentState": "unknown", "defaultState": "unknown" })
+                )["state"],
+                "unknown"
+            );
+            assert!(
+                reference_evaluate(
+                    "form-controls",
+                    &json!({ "entries": ["X", "Y"], "resultIdx": 2 + (r % 5), "defaultIdx": 0 })
+                )["selected"]
+                .is_null()
+            );
+            let max_len = 1 + (r % 6);
+            let truncated = reference_evaluate(
+                "form-controls",
+                &json!({ "textValue": "abcdefghij", "maxLength": max_len })
+            )["text"]
+                .as_str()
+                .unwrap()
+                .len() as u64;
+            assert!(truncated <= max_len);
         }
     }
 }

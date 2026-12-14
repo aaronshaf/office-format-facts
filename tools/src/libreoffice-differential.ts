@@ -5,12 +5,14 @@ import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cmpAscii } from "./lib/schema.js";
 import {
+  extractDocxFormControls,
   extractDocxMathExprs,
   extractDocxParagraphs,
   extractOdpSlides,
   extractOdsDataPilots,
   extractOdsNamedExpressions,
   extractOdsSheets,
+  extractOdtFormControls,
   extractOdtMathExprs,
   extractOdtParagraphs,
   extractPptxSlides,
@@ -311,6 +313,8 @@ function verifyWriterFixture(name: string, kind: string, refParas: string[], doc
     assertEq(doc.mathExprs, [{ fracs: 1, tokens: ["x", "2", "+", "1"] }], stem);
   } else if (stem === "t28-mc-alternate-content") {
     assertEq(doc.paragraphs, ["Fallback wins", "Choice wins"], stem);
+  } else if (stem === "t29-form-controls") {
+    assertEq(doc.paragraphs, ["Applicant: Jane Doe", "Status: Approved", "Terms accepted"], stem);
   } else {
     throw new Error(`unexpected fixture ${name}`);
   }
@@ -565,6 +569,18 @@ function main(): number {
         if (name.startsWith("t27-math-equation")) {
           const refMath = kind === "docx" ? extractDocxMathExprs(path) : extractOdtMathExprs(path);
           assertEq(refMath, doc.mathExprs, `${name}: math ref vs fodt`);
+        }
+        if (name.startsWith("t29-form-controls")) {
+          const refForms = kind === "docx" ? extractDocxFormControls(path) : extractOdtFormControls(path);
+          assertEq(
+            refForms,
+            [
+              { name: "Agree", kind: "checkbox", value: "", checked: true, options: [] },
+              { name: "Applicant", kind: "text", value: "Jane Doe", checked: null, options: [] },
+              { name: "Status", kind: "dropdown", value: "Approved", checked: null, options: ["Approved", "Pending"] },
+            ],
+            `${name}: form controls`
+          );
         }
         console.log(`OK   ${kind}/${name}`);
       } catch (err) {

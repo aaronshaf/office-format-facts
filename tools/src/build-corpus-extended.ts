@@ -1170,7 +1170,70 @@ export function buildExtendedCorpus(): void {
 </office:document-content>`
   );
 
-  console.log("wrote t07..t28 paired DOCX + ODT fixtures");
+  // t29: legacy form field checkbox + SDT text & dropdown content controls
+  writeBasic(
+    "t29-form-controls.docx",
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:r><w:t xml:space="preserve">Applicant: </w:t></w:r>
+      <w:sdt>
+        <w:sdtPr><w:id w:val="101"/><w:alias w:val="Applicant"/><w:lock w:val="sdtLocked"/><w:text/></w:sdtPr>
+        <w:sdtContent><w:r><w:t>Jane Doe</w:t></w:r></w:sdtContent>
+      </w:sdt>
+    </w:p>
+    <w:p>
+      <w:r><w:t xml:space="preserve">Status: </w:t></w:r>
+      <w:sdt>
+        <w:sdtPr>
+          <w:id w:val="102"/><w:alias w:val="Status"/>
+          <w:dropDownList>
+            <w:listItem w:displayText="Approved" w:value="approved"/>
+            <w:listItem w:displayText="Pending" w:value="pending"/>
+          </w:dropDownList>
+        </w:sdtPr>
+        <w:sdtContent><w:r><w:t>Approved</w:t></w:r></w:sdtContent>
+      </w:sdt>
+    </w:p>
+    <w:p>
+      <w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:name w:val="Agree"/><w:enabled/><w:checkBox><w:sizeAuto/><w:default w:val="0"/><w:checked w:val="1"/></w:checkBox></w:ffData></w:fldChar></w:r>
+      <w:r><w:instrText xml:space="preserve"> FORMCHECKBOX </w:instrText></w:r>
+      <w:r><w:fldChar w:fldCharType="end"/></w:r>
+      <w:r><w:t>Terms accepted</w:t></w:r>
+    </w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>`
+  );
+  writeOdt(
+    "t29-form-controls.odt",
+    `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
+  xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+  xmlns:form="urn:oasis:names:tc:opendocument:xmlns:form:1.0"
+  office:version="1.3">
+  <office:body><office:text>
+    <office:forms form:automatic-focus="false" form:apply-design-mode="false">
+      <form:form form:name="Form1">
+        <form:checkbox form:name="Agree" form:id="ctrl1" xml:id="ctrl1" form:current-state="checked" form:state="unchecked" form:label="Terms accepted"/>
+        <form:text form:name="Applicant" form:id="ctrl2" xml:id="ctrl2" form:current-value="Jane Doe" form:value=""/>
+        <form:listbox form:name="Status" form:id="ctrl3" xml:id="ctrl3" form:dropdown="true">
+          <form:option form:label="Approved" form:value="approved" form:current-selected="true"/>
+          <form:option form:label="Pending" form:value="pending"/>
+        </form:listbox>
+      </form:form>
+    </office:forms>
+    <text:p>Applicant: Jane Doe</text:p>
+    <text:p>Status: Approved</text:p>
+    <text:p><draw:control draw:control="ctrl1" svg:width="0.4cm" svg:height="0.4cm" text:anchor-type="as-char"/>Terms accepted</text:p>
+  </office:text></office:body>
+</office:document-content>`
+  );
+
+  console.log("wrote t07..t29 paired DOCX + ODT fixtures");
 }
 
 buildExtendedCorpus();

@@ -969,6 +969,31 @@ function buildMissingPivotCacheFromInstance(inst: Instance): string {
   return outPath;
 }
 
+function buildDupSdtIdFromInstance(inst: Instance): string {
+  const ids = [...(inst.atoms.get("SdtControl") ?? [])]
+    .sort(cmpAscii)
+    .map((atom) => parseInt(inst.lookup("sdtId", atom), 10));
+  if (ids.length < 2 || new Set(ids).size === ids.length) {
+    throw new Error(`expected duplicate sdtId in SdtControl: ${JSON.stringify(ids)}`);
+  }
+  const sdtsXml = ids
+    .map(
+      (id, idx) =>
+        `    <w:sdt><w:sdtPr><w:id w:val="${id}"/><w:alias w:val="Ctrl${idx + 1}"/></w:sdtPr>` +
+        `<w:sdtContent><w:p><w:r><w:t>Control ${idx + 1}</w:t></w:r></w:p></w:sdtContent></w:sdt>`
+    )
+    .join("\n");
+  const docXml =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">\n' +
+    "  <w:body>\n" +
+    `${sdtsXml}\n` +
+    "    <w:sectPr/>\n" +
+    "  </w:body>\n" +
+    "</w:document>";
+  return writeDocx(join(OUT_DIR, "alloy-dup-sdt-id.docx"), docXml);
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -985,6 +1010,7 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["sheet_comments.als", "corpus_badCommentAuthorId", buildBadCommentAuthorFromInstance],
   ["slide_masters.als", "corpus_danglingSlideLayout", buildMissingSlideLayoutFromInstance],
   ["pivot_caches.als", "corpus_missingPivotCache", buildMissingPivotCacheFromInstance],
+  ["sdt_controls.als", "corpus_duplicateSdtId", buildDupSdtIdFromInstance],
 ];
 
 async function main(): Promise<number> {
