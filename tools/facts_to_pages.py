@@ -6,9 +6,11 @@ import glob
 import hashlib
 import json
 import os
-import re
+import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(__file__))
+from validate_facts import parse_frontmatter  # noqa: E402
 
 
 def inventory_digest() -> str:
@@ -27,23 +29,9 @@ def parse_page_links() -> dict[str, list[str]]:
     for path in sorted(glob.glob(os.path.join(ROOT, "pages", "*.md"))):
         if os.path.basename(path) == "_generated_inventory.md":
             continue
-        text = open(path, encoding="utf-8").read()
-        m = re.match(r"^---\n(.*?)\n---(?:\n|$)", text, re.S)
-        if not m:
-            continue
-        raw = m.group(1)
-        facts: list[str] = []
-        tests: list[str] = []
-        for line in raw.splitlines():
-            line = line.strip()
-            if line.startswith("facts:"):
-                val = line.split(":", 1)[1].strip()
-                if val.startswith("["):
-                    facts = json.loads(val)
-            elif line.startswith("tests:"):
-                val = line.split(":", 1)[1].strip()
-                if val.startswith("["):
-                    tests = json.loads(val)
+        fm = parse_frontmatter(path)
+        facts = fm.get("facts", [])
+        tests = fm.get("tests", [])
         for fid in facts:
             bucket = fact_tests.setdefault(fid, set())
             bucket.update(tests)

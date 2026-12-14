@@ -16,7 +16,7 @@ if command -v node >/dev/null 2>&1 && [[ -f "$ROOT/harness/typescript/package.js
   if [[ ! -d "$ROOT/harness/typescript/node_modules" ]]; then
     ( cd "$ROOT/harness/typescript" && npm install --silent 2>/dev/null ) || true
   fi
-  if ( cd "$ROOT/harness/typescript" && npx --yes tsx src/run.ts ); then
+  if ( cd "$ROOT/harness/typescript" && npm run build && node --test dist/run.test.js && npm run check ); then
     :
   else
     FAIL=1

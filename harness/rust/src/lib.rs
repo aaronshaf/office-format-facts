@@ -614,4 +614,25 @@ mod tests {
         );
         assert!(values_equal(&got, &json!({ "extent": 0 })));
     }
+
+    #[test]
+    fn suite_files_cover_conformance_dir() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance");
+        let mut on_disk: Vec<String> = fs::read_dir(&dir)
+            .expect("read conformance dir")
+            .filter_map(|e| e.ok())
+            .filter_map(|e| {
+                let p = e.path();
+                if p.extension().and_then(|s| s.to_str()) == Some("json") {
+                    p.file_name().and_then(|s| s.to_str()).map(|s| s.to_string())
+                } else {
+                    None
+                }
+            })
+            .collect();
+        on_disk.sort();
+        let mut listed: Vec<String> = SUITE_FILES.iter().map(|s| s.to_string()).collect();
+        listed.sort();
+        assert_eq!(listed, on_disk);
+    }
 }

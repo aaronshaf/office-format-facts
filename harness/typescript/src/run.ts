@@ -1,11 +1,11 @@
-import { readFileSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 type Case = { id: string; input: Record<string, unknown>; expected: unknown };
 type Suite = { suite: string; cases: Case[] };
 
-const SUITE_FILES = [
+export const SUITE_FILES = [
   "units.json",
   "opc.json",
   "style-resolution.json",
@@ -306,9 +306,9 @@ export const referenceOracle: ViewerOracle = {
 };
 
 const here = dirname(fileURLToPath(import.meta.url));
-const conformanceDir = join(here, "../../../conformance");
+export const conformanceDir = join(here, "../../../conformance");
 
-function runSuite(file: string): number {
+export function runSuite(file: string): number {
   const data = JSON.parse(readFileSync(join(conformanceDir, file), "utf8")) as Suite;
   let fails = 0;
   for (const c of data.cases) {
@@ -321,9 +321,24 @@ function runSuite(file: string): number {
   return fails;
 }
 
-const total = SUITE_FILES.reduce((n, f) => n + runSuite(f), 0);
-if (total > 0) {
-  console.error(`${total} conformance failures`);
-  process.exit(1);
+export function runAllSuites(): number {
+  const onDisk = readdirSync(conformanceDir)
+    .filter((f) => f.endsWith(".json"))
+    .sort();
+  const listed = [...SUITE_FILES].sort();
+  if (!deepEqual(onDisk, listed)) {
+    throw new Error(
+      `SUITE_FILES mismatch with conformance/: disk=${JSON.stringify(onDisk)} listed=${JSON.stringify(listed)}`
+    );
+  }
+  return SUITE_FILES.reduce((n, f) => n + runSuite(f), 0);
 }
-console.log("harness: all reference conformance cases passed");
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  const total = runAllSuites();
+  if (total > 0) {
+    console.error(`${total} conformance failures`);
+    process.exit(1);
+  }
+  console.log("harness: all reference conformance cases passed");
+}

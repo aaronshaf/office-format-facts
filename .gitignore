@@ -10,10 +10,12 @@ formal/alloy/packaging/
 formal/alloy/bookmarks/
 formal/alloy/sections/
 formal/alloy/notes/
+formal/alloy/comments/
 formal/alloy/p/
 tools/.cache/
 harness/rust/target/
 harness/rust/Cargo.lock
+harness/typescript/dist/
 harness/typescript/node_modules/
 harness/typescript/package-lock.json
 .DS_Store

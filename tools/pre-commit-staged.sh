@@ -52,20 +52,13 @@ fi
 if match '^(facts/|tools/facts_to_lean\.py|tools/facts_to_pages\.py|formal/lean/ExportConformance\.lean)'; then
   echo "→ checking generated artifacts are fresh"
   make -s generate
+  shopt -s nullglob
   STALE_PATHS=(
     pages/_generated_inventory.md
     formal/lean/OfficeFormatFacts/FactsGenerated.lean
-    conformance/units.json
-    conformance/opc.json
-    conformance/style-resolution.json
-    conformance/tables.json
-    conformance/fields.json
-    conformance/numbering.json
-    conformance/page-layout.json
-    conformance/paragraph-layout.json
-    conformance/links-notes.json
-    conformance/drawings.json
+    conformance/*.json
   )
+  shopt -u nullglob
   if git ls-files --error-unmatch observations/word-pending.md >/dev/null 2>&1; then
     STALE_PATHS+=(observations/word-pending.md)
   fi
