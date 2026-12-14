@@ -2105,6 +2105,99 @@ function buildP07(): void {
   );
 }
 
+function buildP08(): void {
+  const parts = pptxCommonParts(false);
+  parts["ppt/presentation.xml"] = parts["ppt/presentation.xml"].replace(
+    '<p:sldSz cx="9144000" cy="6858000" type="screen4x3"/>',
+    '<p:sldSz cx="12192000" cy="6858000" type="screen16x9"/>'
+  );
+  parts["ppt/slides/_rels/slide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+</Relationships>`;
+  parts["ppt/slides/slide1.xml"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+  <p:cSld>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Start"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="914400" y="1371600"/><a:ext cx="1828800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Start</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="End"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="5486400" y="2743200"/><a:ext cx="1828800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>End</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+      <p:cxnSp>
+        <p:nvCxnSpPr>
+          <p:cNvPr id="4" name="Conn1"/>
+          <p:cNvCxnSpPr><a:stCxn id="2" idx="3"/><a:endCxn id="3" idx="1"/></p:cNvCxnSpPr>
+          <p:nvPr/>
+        </p:nvCxnSpPr>
+        <p:spPr>
+          <a:xfrm><a:off x="2743200" y="1828800"/><a:ext cx="2743200" cy="1371600"/></a:xfrm>
+          <a:prstGeom prst="bentConnector3"><a:avLst/></a:prstGeom>
+          <a:ln w="19050" cap="rnd">
+            <a:solidFill><a:srgbClr val="1F4E79"/></a:solidFill>
+            <a:prstDash val="dash"/>
+            <a:tailEnd type="triangle" w="med" len="med"/>
+          </a:ln>
+        </p:spPr>
+      </p:cxnSp>
+    </p:spTree>
+  </p:cSld>
+</p:sld>`;
+  writeDeterministicPkg(join(PPTX_DIR, "p08-connectors-lines-arrows.pptx"), parts, FIXED_DT);
+
+  const wideStyles = odpStyles()
+    .replace('fo:page-width="25.4cm"', 'fo:page-width="33.866667cm"')
+    .replace(
+      "</office:styles>",
+      '    <draw:stroke-dash xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" draw:name="Dash1" draw:style="rect" draw:dots1="1" draw:dots1-length="0.2cm" draw:distance="0.15cm"/>\n' +
+        '    <draw:marker xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" draw:name="Triangle" svg:viewBox="0 0 20 30" svg:d="M10 0l10 30h-20z"/>\n' +
+        "  </office:styles>"
+    );
+  const odpContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="grConn" style:family="graphic">
+      <style:graphic-properties draw:stroke="dash" draw:stroke-dash="Dash1"
+        svg:stroke-width="1.5pt" svg:stroke-color="#1f4e79" svg:stroke-linecap="round"
+        draw:marker-end="Triangle" draw:marker-end-width="0.3cm"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:presentation>
+    <draw:page draw:name="page1" draw:master-page-name="Default">
+      <draw:frame draw:id="id2" draw:name="Start" svg:width="5.08cm" svg:height="2.54cm" svg:x="2.54cm" svg:y="3.81cm">
+        <draw:text-box><text:p>Start</text:p></draw:text-box>
+      </draw:frame>
+      <draw:frame draw:id="id3" draw:name="End" svg:width="5.08cm" svg:height="2.54cm" svg:x="15.24cm" svg:y="7.62cm">
+        <draw:text-box><text:p>End</text:p></draw:text-box>
+      </draw:frame>
+      <draw:connector draw:style-name="grConn" draw:type="standard"
+        draw:start-shape="id2" draw:end-shape="id3"
+        draw:start-glue-point="1" draw:end-glue-point="3"
+        svg:x1="7.62cm" svg:y1="5.08cm" svg:x2="15.24cm" svg:y2="8.89cm"/>
+    </draw:page>
+  </office:presentation></office:body>
+</office:document-content>`;
+  writeOdfPkg(
+    ODP_DIR,
+    "p08-connectors-lines-arrows.odp",
+    "application/vnd.oasis.opendocument.presentation",
+    { "content.xml": { payload: odpContent, mime: "text/xml" }, "styles.xml": { payload: wideStyles, mime: "text/xml" } },
+    FIXED_DT
+  );
+}
+
 buildS01();
 buildS02();
 buildS03();
@@ -2122,4 +2215,5 @@ buildP04();
 buildP05();
 buildP06();
 buildP07();
-console.log("wrote s01..s10 XLSX+ODS and p01..p07 PPTX+ODP fixtures");
+buildP08();
+console.log("wrote s01..s10 XLSX+ODS and p01..p08 PPTX+ODP fixtures");

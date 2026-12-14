@@ -54,6 +54,7 @@ pub const SUITE_FILES: &[&str] = &[
     "spreadsheet-views-outlines.json",
     "presentation-comments-shows.json",
     "spreadsheet-page-setup.json",
+    "connectors-lines.json",
 ];
 
 pub trait ViewerOracle {
@@ -1671,6 +1672,69 @@ fn eval_spreadsheet_page_setup(input: &Value) -> Value {
     panic!("spreadsheet-page-setup input {:?}", input);
 }
 
+fn eval_connectors_lines(input: &Value) -> Value {
+    let obj = input.as_object().expect("connectors-lines expects object");
+    if obj.contains_key("lineWidthEmu") {
+        let w = obj.get("lineWidthEmu").and_then(|v| v.as_u64()).unwrap_or(9525).min(20_116_800);
+        return json!({ "widthEmu": w });
+    }
+    if let Some(cap) = obj.get("ooxmlCap").and_then(|v| v.as_str()) {
+        let mapped = match cap {
+            "flat" => Some("butt"),
+            "rnd" => Some("round"),
+            "sq" => Some("square"),
+            _ => None,
+        };
+        return json!({ "svgCap": mapped });
+    }
+    if let Some(cap) = obj.get("svgCap").and_then(|v| v.as_str()) {
+        let mapped = match cap {
+            "butt" => Some("flat"),
+            "round" => Some("rnd"),
+            "square" => Some("sq"),
+            _ => None,
+        };
+        return json!({ "ooxmlCap": mapped });
+    }
+    if let Some(conn) = obj.get("ooxmlConnector").and_then(|v| v.as_str()) {
+        let mapped = match conn {
+            "straightConnector1" => Some("line"),
+            "bentConnector3" => Some("standard"),
+            "curvedConnector3" => Some("curve"),
+            "line" => Some("lines"),
+            _ => None,
+        };
+        return json!({ "odfType": mapped });
+    }
+    if let Some(odf) = obj.get("odfType").and_then(|v| v.as_str()) {
+        let mapped = match odf {
+            "line" => Some("straightConnector1"),
+            "standard" => Some("bentConnector3"),
+            "curve" => Some("curvedConnector3"),
+            "lines" => Some("line"),
+            _ => None,
+        };
+        return json!({ "ooxmlConnector": mapped });
+    }
+    if obj.contains_key("arrowType") {
+        let at = obj.get("arrowType").and_then(|v| v.as_str());
+        let has_marker = matches!(
+            at,
+            Some("triangle") | Some("stealth") | Some("diamond") | Some("oval") | Some("arrow")
+        );
+        return json!({ "hasMarker": has_marker });
+    }
+    if let Some(shape_ids) = obj.get("shapeIds").and_then(|v| v.as_array()) {
+        let ids: Vec<u64> = shape_ids.iter().filter_map(|v| v.as_u64()).collect();
+        let check = |key: &str| match obj.get(key).and_then(|v| v.as_u64()) {
+            None => true,
+            Some(id) => ids.contains(&id),
+        };
+        return json!({ "valid": check("startId") && check("endId") });
+    }
+    panic!("connectors-lines input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -1709,6 +1773,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "spreadsheet-views-outlines" => eval_spreadsheet_views_outlines(input),
         "presentation-comments-shows" => eval_presentation_comments_shows(input),
         "spreadsheet-page-setup" => eval_spreadsheet_page_setup(input),
+        "connectors-lines" => eval_connectors_lines(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -2058,6 +2123,10 @@ mod tests {
         assert!(values_equal(
             &reference_evaluate("spreadsheet-page-setup", &json!({ "headerRaw": "CenterOnly" })),
             &json!({ "left": "", "center": "CenterOnly", "right": "" })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("connectors-lines", &json!({ "lineWidthEmu": Value::Null })),
+            &json!({ "widthEmu": 9525 })
         ));
     }
 
@@ -2510,6 +2579,42 @@ mod tests {
             assert_eq!(
                 reference_evaluate("spreadsheet-page-setup", &json!({ "headerRaw": sec_txt })),
                 json!({ "left": format!("L{r}"), "center": format!("C{r}"), "right": format!("R{r}") })
+            );
+
+            let raw_w = r % 25_000_000;
+            let clamped_w = reference_evaluate(
+                "connectors-lines",
+                &json!({ "lineWidthEmu": raw_w })
+            )["widthEmu"]
+                .as_u64()
+                .unwrap();
+            assert!(clamped_w <= 20_116_800);
+            let caps = ["flat", "rnd", "sq"];
+            let c_in = caps[(r as usize) % caps.len()];
+            let svg_cap = reference_evaluate("connectors-lines", &json!({ "ooxmlCap": c_in }))["svgCap"]
+                .as_str()
+                .unwrap()
+                .to_string();
+            assert_eq!(
+                reference_evaluate("connectors-lines", &json!({ "svgCap": svg_cap }))["ooxmlCap"],
+                c_in
+            );
+            let routes = ["straightConnector1", "bentConnector3", "curvedConnector3", "line"];
+            let rt_in = routes[(r as usize) % routes.len()];
+            let odf_rt = reference_evaluate("connectors-lines", &json!({ "ooxmlConnector": rt_in }))["odfType"]
+                .as_str()
+                .unwrap()
+                .to_string();
+            assert_eq!(
+                reference_evaluate("connectors-lines", &json!({ "odfType": odf_rt }))["ooxmlConnector"],
+                rt_in
+            );
+            assert_eq!(
+                reference_evaluate(
+                    "connectors-lines",
+                    &json!({ "shapeIds": [2, 3], "startId": 2, "endId": 100 + (r % 50) })
+                )["valid"],
+                false
             );
         }
     }

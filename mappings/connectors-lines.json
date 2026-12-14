@@ -1,0 +1,43 @@
+{
+  "mapping": "connectors-lines",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "p:cxnSp a:prstGeom/@prst (straightConnector1|bentConnector3|curvedConnector3|line)",
+      "odf": "draw:connector/@draw:type (line|standard|curve|lines)",
+      "rule": "map bijective OOXML connector preset names onto ODF draw:type routing modes",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "p:cxnSp a:stCxn/@id & a:endCxn/@id (+ @idx)",
+      "odf": "draw:connector/@draw:start-shape & @draw:end-shape (+ glue-point)",
+      "rule": "pair numeric shape connection IDs and anchor indices with ODF IDREF shape names and glue point indices",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "a:ln[@w (EMU), @cap (flat|rnd|sq)]",
+      "odf": "style:graphic-properties[@svg:stroke-width, @svg:stroke-linecap (butt|round|square)]",
+      "rule": "convert EMU stroke widths to physical lengths and translate flat/rnd/sq linecaps cleanly",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "a:prstDash/@val / a:custDash",
+      "odf": "style:graphic-properties[@draw:stroke, @draw:stroke-dash] + draw:stroke-dash",
+      "rule": "translate named OOXML preset dash styles into named ODF draw:stroke-dash records",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "exact OOXML preset dot/dash segment proportions depend on line width scaling differently from fixed ODF dash definitions"
+    },
+    {
+      "ooxml": "a:ln/a:headEnd & a:tailEnd[@type, @w, @len]",
+      "odf": "draw:marker-start / draw:marker-end + office:styles draw:marker[@svg:d]",
+      "rule": "pair OOXML semantic arrowhead tokens (triangle, stealth, oval, etc.) with named SVG path markers in styles.xml",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "ODF represents arrowheads as arbitrary SVG path geometry rather than fixed preset enums, requiring shape recognition on ODF import"
+    }
+  ]
+}

@@ -35,6 +35,7 @@ import OfficeFormatFacts.FormControls
 import OfficeFormatFacts.SpreadsheetViewsOutlines
 import OfficeFormatFacts.PresentationCommentsShows
 import OfficeFormatFacts.SpreadsheetPageSetup
+import OfficeFormatFacts.ConnectorsLines
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -73,6 +74,7 @@ open OfficeFormatFacts.FormControls
 open OfficeFormatFacts.SpreadsheetViewsOutlines
 open OfficeFormatFacts.PresentationCommentsShows
 open OfficeFormatFacts.SpreadsheetPageSetup
+open OfficeFormatFacts.ConnectorsLines
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -807,6 +809,28 @@ def spreadsheetPageSetupCases : String :=
   "    {\"id\":\"header-lcr-split\",\"input\":{\"headerRaw\":\"&LConfidential&C&A&RPage &P of &N\"},\"expected\":{\"left\":" ++ jsonStr hdrLcr.1 ++ ",\"center\":" ++ jsonStr hdrLcr.2.1 ++ ",\"right\":" ++ jsonStr hdrLcr.2.2 ++ "}},\n" ++
   "    {\"id\":\"header-amp-escape-and-default-center\",\"input\":{\"headerRaw\":\"R&&D Summary\"},\"expected\":{\"left\":" ++ jsonStr hdrAmp.1 ++ ",\"center\":" ++ jsonStr hdrAmp.2.1 ++ ",\"right\":" ++ jsonStr hdrAmp.2.2 ++ "}}\n"
 
+def connectorsLinesCases : String :=
+  let wDef := resolveLineWidthEmu none
+  let wMax := resolveLineWidthEmu (some 99999999)
+  let cSvg := ooxmlCapToSvg "rnd"
+  let cOoxml := svgCapToOoxml "butt"
+  let tOdf := ooxmlConnectorToOdf "bentConnector3"
+  let tOoxml := odfConnectorToOoxml "curve"
+  let aTri := hasArrowMarker (some "triangle")
+  let aNone := hasArrowMarker (some "none")
+  let eOk := connectorEndpointsValid [2, 3] (some 2) (some 3)
+  let eBad := connectorEndpointsValid [2, 3] (some 2) (some 99)
+  "    {\"id\":\"line-width-omitted-default\",\"input\":{\"lineWidthEmu\":null},\"expected\":{\"widthEmu\":" ++ toString wDef ++ "}},\n" ++
+  "    {\"id\":\"line-width-clamped-max\",\"input\":{\"lineWidthEmu\":99999999},\"expected\":{\"widthEmu\":" ++ toString wMax ++ "}},\n" ++
+  "    {\"id\":\"cap-rnd-to-round\",\"input\":{\"ooxmlCap\":\"rnd\"},\"expected\":{\"svgCap\":" ++ jsonOptStr cSvg ++ "}},\n" ++
+  "    {\"id\":\"cap-butt-to-flat\",\"input\":{\"svgCap\":\"butt\"},\"expected\":{\"ooxmlCap\":" ++ jsonOptStr cOoxml ++ "}},\n" ++
+  "    {\"id\":\"connector-bent-to-standard\",\"input\":{\"ooxmlConnector\":\"bentConnector3\"},\"expected\":{\"odfType\":" ++ jsonOptStr tOdf ++ "}},\n" ++
+  "    {\"id\":\"connector-curve-to-curved\",\"input\":{\"odfType\":\"curve\"},\"expected\":{\"ooxmlConnector\":" ++ jsonOptStr tOoxml ++ "}},\n" ++
+  "    {\"id\":\"arrow-triangle-present\",\"input\":{\"arrowType\":\"triangle\"},\"expected\":{\"hasMarker\":" ++ jsonBool aTri ++ "}},\n" ++
+  "    {\"id\":\"arrow-none-absent\",\"input\":{\"arrowType\":\"none\"},\"expected\":{\"hasMarker\":" ++ jsonBool aNone ++ "}},\n" ++
+  "    {\"id\":\"endpoints-both-present\",\"input\":{\"shapeIds\":[2,3],\"startId\":2,\"endId\":3},\"expected\":{\"valid\":" ++ jsonBool eOk ++ "}},\n" ++
+  "    {\"id\":\"endpoints-dangling-end\",\"input\":{\"shapeIds\":[2,3],\"startId\":2,\"endId\":99},\"expected\":{\"valid\":" ++ jsonBool eBad ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -846,4 +870,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "spreadsheet-views-outlines.json") (header "spreadsheet-views-outlines" ++ spreadsheetViewsOutlinesCases ++ footer)
   IO.FS.writeFile (root / "presentation-comments-shows.json") (header "presentation-comments-shows" ++ presentationCommentsShowsCases ++ footer)
   IO.FS.writeFile (root / "spreadsheet-page-setup.json") (header "spreadsheet-page-setup" ++ spreadsheetPageSetupCases ++ footer)
+  IO.FS.writeFile (root / "connectors-lines.json") (header "connectors-lines" ++ connectorsLinesCases ++ footer)
   IO.println "wrote conformance/*.json"

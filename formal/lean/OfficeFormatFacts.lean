@@ -35,4 +35,5 @@ import OfficeFormatFacts.FormControls
 import OfficeFormatFacts.SpreadsheetViewsOutlines
 import OfficeFormatFacts.PresentationCommentsShows
 import OfficeFormatFacts.SpreadsheetPageSetup
+import OfficeFormatFacts.ConnectorsLines
 import OfficeFormatFacts.FactsGenerated

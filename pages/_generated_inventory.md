@@ -1,27 +1,28 @@
 # Generated inventory (do not edit)
 
-facts-digest: 4056103001f1
+facts-digest: aeadafff92d2
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 71 |
-| Unique facts | 513 |
-| Mappings | 35 |
-| Pages | 72 |
-| Conformance suites | 36 |
-| Conformance cases | 300 |
-| Alloy models | 19 |
-| Corpus fixtures (paired) | 92 |
-| Corpus fixtures (Alloy) | 19 |
-| Word-pending facts | 33 |
+| Fact sets | 73 |
+| Unique facts | 526 |
+| Mappings | 36 |
+| Pages | 74 |
+| Conformance suites | 37 |
+| Conformance cases | 310 |
+| Alloy models | 20 |
+| Corpus fixtures (paired) | 94 |
+| Corpus fixtures (Alloy) | 20 |
+| Word-pending facts | 34 |
 
 ## Fact sets
 
 | fact_set | facts | spec-stated | observed | inferred | word-pending |
 |---|---:|---:|---:|---:|---:|
 | dml-charts | 6 | 5 | 0 | 1 | 1 |
+| dml-connectors-lines | 7 | 6 | 0 | 1 | 1 |
 | dml-shapes-transforms | 6 | 5 | 0 | 1 | 0 |
 | dml-theme-colors | 5 | 4 | 0 | 1 | 1 |
 | mce-compat | 7 | 6 | 0 | 1 | 1 |
@@ -30,6 +31,7 @@ facts-digest: 4056103001f1
 | odf-columns-bidi-sections | 7 | 6 | 0 | 1 | 0 |
 | odf-datapilot | 6 | 5 | 0 | 1 | 0 |
 | odf-decorations-borders | 8 | 7 | 0 | 1 | 0 |
+| odf-draw-connectors-lines | 6 | 5 | 0 | 1 | 0 |
 | odf-draw-shapes-tables | 5 | 4 | 0 | 1 | 1 |
 | odf-fields-basic | 6 | 4 | 0 | 2 | 0 |
 | odf-fonts-scripts | 7 | 6 | 0 | 1 | 0 |

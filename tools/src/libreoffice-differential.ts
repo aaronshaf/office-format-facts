@@ -9,6 +9,7 @@ import {
   extractDocxMathExprs,
   extractDocxParagraphs,
   extractOdpSlides,
+  extractOdpConnectors,
   extractOdpShowInfo,
   extractOdsCharts,
   extractOdsDataPilots,
@@ -19,6 +20,7 @@ import {
   extractOdtMathExprs,
   extractOdtParagraphs,
   extractPptxSlides,
+  extractPptxConnectors,
   extractPptxShowInfo,
   extractXlsxCharts,
   extractXlsxDefinedNames,
@@ -616,6 +618,33 @@ function verifyPresentationPair(
           loop: true,
           customShows: [{ name: "Executive", slides: [3, 1] }],
         },
+        stem
+      );
+    }
+  } else if (stem === "p08-connectors-lines-arrows") {
+    assertEq(pptxSlides.length, 1, stem);
+    assertEq([pptxSlides[0].widthEmu, pptxSlides[0].heightEmu], [12192000, 6858000], stem);
+    assertEq(pptxSlides[0].shapes.map((s) => s.textLines), [["Start"], ["End"]], stem);
+    if (pptxPath && odpPath) {
+      const xc = extractPptxConnectors(pptxPath);
+      const oc = extractOdpConnectors(odpPath);
+      assertEq(xc, oc, `${stem}: connectors`);
+      assertEq(
+        xc,
+        [
+          [
+            {
+              route: "standard",
+              startShape: "Start",
+              endShape: "End",
+              widthEmu: 19050,
+              cap: "round",
+              dashed: true,
+              startArrow: "",
+              endArrow: "triangle",
+            },
+          ],
+        ],
         stem
       );
     }
