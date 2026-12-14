@@ -45,4 +45,27 @@ theorem commentRange_needs_both (starts ends : List Nat) (cid : Nat)
     starts.contains cid = true ∧ ends.contains cid = true := by
   simpa [commentRangeBalanced, Bool.and_eq_true] using h
 
+/-- ODF `text:tracked-changes/@text:track-changes` defaults to `true` when omitted. -/
+def odfTrackChangesActive (trackAttr : Option Bool) : Bool :=
+  trackAttr.getD true
+
+theorem odfTrackChanges_default_true : odfTrackChangesActive none = true := rfl
+
+/-- Modern comment resolution (`w15:done` / `loext:resolved`) defaults to `false`. -/
+def commentThreadResolved (doneAttr : Option Bool) : Bool :=
+  doneAttr.getD false
+
+/-- Visibility of `ins`/`del`/`moveFrom`/`moveTo` revision wrappers across view modes. -/
+def revisionChangeVisible (mode : String) (kind : String) : Bool :=
+  match mode with
+  | "allMarkup" => true
+  | "final" => kind == "ins" || kind == "moveTo"
+  | "original" => kind == "del" || kind == "moveFrom"
+  | _ => false
+
+theorem move_pair_opposite_final :
+    revisionChangeVisible "final" "moveTo" = true ∧
+    revisionChangeVisible "final" "moveFrom" = false := by
+  decide
+
 end OfficeFormatFacts.RevisionsComments

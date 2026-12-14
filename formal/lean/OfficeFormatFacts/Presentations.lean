@@ -32,4 +32,29 @@ def pmlPhToOdfClass : String → Option String
   | "sldNum"   => some "page-number"
   | _          => none
 
+/-- `p:bgRef/@idx` target list: 0 or 1000 = none, 1..999 = `a:fillStyleLst`, 1001+ = `a:bgFillStyleLst`. -/
+def resolveBgRefKind (idx : Nat) : String :=
+  if idx == 0 || idx == 1000 then "none"
+  else if idx < 1000 then "fillStyleLst"
+  else "bgFillStyleLst"
+
+theorem resolveBgRefKind_zero_and_thousand :
+    resolveBgRefKind 0 = "none" ∧ resolveBgRefKind 1000 = "none" := by
+  decide
+
+/-- Master shapes paint behind a slide only when both layout and slide `@showMasterSp` are true. -/
+def showMasterShapes (layoutShow slideShow : Bool) : Bool :=
+  layoutShow && slideShow
+
+theorem showMasterShapes_false_if_slide_hides (l : Bool) :
+    showMasterShapes l false = false := by
+  cases l <;> rfl
+
+/-- All 16 ECMA-376 `ST_PlaceholderType` tokens. -/
+def isValidPlaceholderType (ph : String) : Bool :=
+  ["title", "body", "ctrTitle", "subTitle", "dt", "sldNum", "ftr", "hdr",
+   "obj", "chart", "tbl", "clipArt", "dgm", "media", "sldImg", "pic"].contains ph
+
+theorem phType_hdr_valid : isValidPlaceholderType "hdr" = true := by native_decide
+
 end OfficeFormatFacts.Presentations

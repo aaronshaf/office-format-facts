@@ -130,7 +130,7 @@ Proved in `formal/lean/`:
 
 ## Conformance vectors
 
-`conformance/*.json` (37 suites, 337 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Connectors/Lines, Math, Security, Themes, Compatibility, Formula semantics, Form controls, Data validation/comments, PivotTables, Sheet views/outlines/page-setup, and Slide transitions/text layout/comments/shows — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
+`conformance/*.json` (37 suites, 367 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Connectors/Lines, Math, Security, Themes, Compatibility, Formula semantics, Form controls, Data validation/comments, PivotTables, Sheet views/outlines/page-setup, and Slide transitions/text layout/comments/shows — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 

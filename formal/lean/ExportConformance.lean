@@ -177,12 +177,22 @@ def styleCases : String :=
     [("A", { basedOn := none, props := { b := some true } }),
      ("B", { basedOn := some "A", props := {} })]
   let inheritedBold := (resolveChain inherited "B").b.getD false
+  let togBCs := isToggleProperty "w:bCs"
+  let togDstrike := isToggleProperty "w:dstrike"
+  let odfPct150 := resolveOdfPercentFontSize 12 150
+  let linkRun := resolveLinkedStyleRole true true
+  let linkPara := resolveLinkedStyleRole false true
   "    {\"id\":\"toggle-cancel\",\"input\":{\"paraBold\":true,\"charBold\":true},\"expected\":{\"bold\":" ++ jsonBool r1.fmt.bold ++ "}},\n" ++
   "    {\"id\":\"toggle-para-only\",\"input\":{\"paraBold\":true,\"charBold\":false},\"expected\":{\"bold\":" ++ jsonBool r2.fmt.bold ++ "}},\n" ++
   "    {\"id\":\"direct-wins\",\"input\":{\"paraBold\":true,\"charBold\":true,\"directBold\":false},\"expected\":{\"bold\":" ++ jsonBool r3.fmt.bold ++ "}},\n" ++
   "    {\"id\":\"basedOn-cycle\",\"input\":{\"styles\":[{\"id\":\"A\",\"basedOn\":\"B\",\"bold\":true},{\"id\":\"B\",\"basedOn\":\"A\",\"bold\":true}],\"targetStyle\":\"A\"},\"expected\":{\"bold\":" ++ jsonBool cycleBold ++ "}},\n" ++
   "    {\"id\":\"basedOn-missing-parent\",\"input\":{\"styles\":[{\"id\":\"A\",\"basedOn\":\"Z\",\"bold\":true}],\"targetStyle\":\"A\"},\"expected\":{\"bold\":" ++ jsonBool missingBold ++ "}},\n" ++
-  "    {\"id\":\"basedOn-inherit\",\"input\":{\"styles\":[{\"id\":\"A\",\"bold\":true},{\"id\":\"B\",\"basedOn\":\"A\"}],\"targetStyle\":\"B\"},\"expected\":{\"bold\":" ++ jsonBool inheritedBold ++ "}}\n"
+  "    {\"id\":\"basedOn-inherit\",\"input\":{\"styles\":[{\"id\":\"A\",\"bold\":true},{\"id\":\"B\",\"basedOn\":\"A\"}],\"targetStyle\":\"B\"},\"expected\":{\"bold\":" ++ jsonBool inheritedBold ++ "}},\n" ++
+  "    {\"id\":\"toggle-prop-bCs-true\",\"input\":{\"toggleProp\":\"w:bCs\"},\"expected\":{\"isToggle\":" ++ jsonBool togBCs ++ "}},\n" ++
+  "    {\"id\":\"toggle-prop-dstrike-false\",\"input\":{\"toggleProp\":\"w:dstrike\"},\"expected\":{\"isToggle\":" ++ jsonBool togDstrike ++ "}},\n" ++
+  "    {\"id\":\"odf-percent-font-size-150\",\"input\":{\"parentPt\":12,\"percent\":150},\"expected\":{\"fontSizePt\":" ++ toString odfPct150 ++ "}},\n" ++
+  "    {\"id\":\"linked-style-run-context\",\"input\":{\"isRunContext\":true,\"hasLinkedChar\":true},\"expected\":{\"role\":" ++ jsonStr linkRun ++ "}},\n" ++
+  "    {\"id\":\"linked-style-para-context\",\"input\":{\"isRunContext\":false,\"hasLinkedChar\":true},\"expected\":{\"role\":" ++ jsonStr linkPara ++ "}}\n"
 
 def tablesCases : String :=
   let gs := gridSpanCols 0
@@ -190,11 +200,21 @@ def tablesCases : String :=
   let vc := cellVisible (vMergeFromAttr (some "continue"))
   let vo := cellVisible (vMergeFromAttr none)
   let vr := cellVisible (vMergeFromAttr (some "restart"))
+  let effSlots := effectiveRowSlots 1 [2, 1] 1
+  let bpsFull := tblWidthPctToBps 5000
+  let bpsHalf := tblWidthPctToBps 2500
+  let covTrue := odfCoveredCellHidden true
+  let covFalse := odfCoveredCellHidden false
   "    {\"id\":\"grid-span-default\",\"input\":{\"gridSpan\":0},\"expected\":{\"cols\":" ++ toString gs ++ "}},\n" ++
   "    {\"id\":\"row-slots\",\"input\":{\"spans\":[1,2,1]},\"expected\":{\"slots\":" ++ toString slots ++ "}},\n" ++
   "    {\"id\":\"vmerge-continue\",\"input\":{\"vMerge\":" ++ jsonStr "continue" ++ "},\"expected\":{\"visible\":" ++ jsonBool vc ++ "}},\n" ++
   "    {\"id\":\"vmerge-omitted-attr\",\"input\":{\"vMerge\":null},\"expected\":{\"visible\":" ++ jsonBool vo ++ "}},\n" ++
-  "    {\"id\":\"vmerge-restart\",\"input\":{\"vMerge\":" ++ jsonStr "restart" ++ "},\"expected\":{\"visible\":" ++ jsonBool vr ++ "}}\n"
+  "    {\"id\":\"vmerge-restart\",\"input\":{\"vMerge\":" ++ jsonStr "restart" ++ "},\"expected\":{\"visible\":" ++ jsonBool vr ++ "}},\n" ++
+  "    {\"id\":\"row-slots-grid-before-after\",\"input\":{\"gridBefore\":1,\"spans\":[2,1],\"gridAfter\":1},\"expected\":{\"slots\":" ++ toString effSlots ++ "}},\n" ++
+  "    {\"id\":\"tbl-width-pct-100\",\"input\":{\"pctFiftieths\":5000},\"expected\":{\"basisPoints\":" ++ toString bpsFull ++ "}},\n" ++
+  "    {\"id\":\"tbl-width-pct-50\",\"input\":{\"pctFiftieths\":2500},\"expected\":{\"basisPoints\":" ++ toString bpsHalf ++ "}},\n" ++
+  "    {\"id\":\"odf-covered-cell-hidden\",\"input\":{\"coveredCell\":true},\"expected\":{\"hidden\":" ++ jsonBool covTrue ++ "}},\n" ++
+  "    {\"id\":\"odf-normal-cell-visible\",\"input\":{\"coveredCell\":false},\"expected\":{\"hidden\":" ++ jsonBool covFalse ++ "}}\n"
 
 def fieldsCases : String :=
   let nestedInstr := complexDisplayText nestedInInstrPieces
@@ -202,11 +222,21 @@ def fieldsCases : String :=
   let simple := simpleFieldDisplay "3" "PAGE"
   let flatJson := parseComplexPieces ["begin", "instr", "separate", "result:1", "end"]
   let orphanEnd := complexDisplayText (parseComplexPieces ["end", "begin", "instr", "separate", "result:b", "end"])
+  let refDirty := fieldDirtyRefresh true false false
+  let refLocked := fieldDirtyRefresh true true true
+  let odfFixed := odfFieldFixedRefresh true
+  let childLink := isSimpleFieldChildAllowed "w:hyperlink"
+  let childPara := isSimpleFieldChildAllowed "w:p"
   "    {\"id\":\"simple-result\",\"input\":{\"instr\":" ++ jsonStr "PAGE" ++ ",\"result\":" ++ jsonStr "3" ++ "},\"expected\":{\"text\":" ++ jsonStr simple ++ "}},\n" ++
   "    {\"id\":\"complex-display\",\"input\":{\"pieces\":[\"begin\",\"instr\",\"separate\",\"result:1\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr (complexDisplayText flatJson) ++ "}},\n" ++
   "    {\"id\":\"complex-nested-in-instr\",\"input\":{\"pieces\":[\"begin\",\"instr\",\"begin\",\"instr\",\"separate\",\"result:inner\",\"end\",\"separate\",\"result:outer\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr nestedInstr ++ "}},\n" ++
   "    {\"id\":\"complex-nested-in-result\",\"input\":{\"pieces\":[\"begin\",\"instr\",\"separate\",\"result:A\",\"begin\",\"instr\",\"separate\",\"result:B\",\"end\",\"result:C\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr nestedResult ++ "}},\n" ++
-  "    {\"id\":\"complex-orphan-end\",\"input\":{\"pieces\":[\"end\",\"begin\",\"instr\",\"separate\",\"result:b\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr orphanEnd ++ "}}\n"
+  "    {\"id\":\"complex-orphan-end\",\"input\":{\"pieces\":[\"end\",\"begin\",\"instr\",\"separate\",\"result:b\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr orphanEnd ++ "}},\n" ++
+  "    {\"id\":\"field-dirty-triggers-refresh\",\"input\":{\"dirty\":true,\"locked\":false,\"updateFields\":false},\"expected\":{\"refresh\":" ++ jsonBool refDirty ++ "}},\n" ++
+  "    {\"id\":\"field-locked-blocks-refresh\",\"input\":{\"dirty\":true,\"locked\":true,\"updateFields\":true},\"expected\":{\"refresh\":" ++ jsonBool refLocked ++ "}},\n" ++
+  "    {\"id\":\"odf-fixed-blocks-refresh\",\"input\":{\"odfFixed\":true},\"expected\":{\"refresh\":" ++ jsonBool odfFixed ++ "}},\n" ++
+  "    {\"id\":\"fldSimple-allows-hyperlink\",\"input\":{\"simpleChildTag\":\"w:hyperlink\"},\"expected\":{\"allowed\":" ++ jsonBool childLink ++ "}},\n" ++
+  "    {\"id\":\"fldSimple-rejects-paragraph\",\"input\":{\"simpleChildTag\":\"w:p\"},\"expected\":{\"allowed\":" ++ jsonBool childPara ++ "}}\n"
 
 def numberingCases : String :=
   let d5 := resolveStart 1 (some 5)
@@ -214,11 +244,21 @@ def numberingCases : String :=
   let ilvl := odfLevelIndex 3
   let ilvl0 := odfLevelIndex 0
   let (c', v) := bump { next := 2 }
+  let cIlvl := clampIlvl 12
+  let supZero := isNumZeroSuppressed 0
+  let supOne := isNumZeroSuppressed 1
+  let contList := odfContinuePrecedence true false
+  let contFlag := odfContinuePrecedence false true
   "    {\"id\":\"override-start\",\"input\":{\"baseStart\":1,\"overrideStart\":5},\"expected\":{\"display\":" ++ toString d5 ++ "}},\n" ++
   "    {\"id\":\"override-start-zero\",\"input\":{\"baseStart\":1,\"overrideStart\":0},\"expected\":{\"display\":" ++ toString d0 ++ "}},\n" ++
   "    {\"id\":\"odf-level-index\",\"input\":{\"levelAttr\":3},\"expected\":{\"ilvl\":" ++ toString ilvl ++ "}},\n" ++
   "    {\"id\":\"odf-level-index-zero\",\"input\":{\"levelAttr\":0},\"expected\":{\"ilvl\":" ++ toString ilvl0 ++ "}},\n" ++
-  "    {\"id\":\"bump\",\"input\":{\"counter\":2},\"expected\":{\"value\":" ++ toString v ++ ",\"next\":" ++ toString c'.next ++ "}}\n"
+  "    {\"id\":\"bump\",\"input\":{\"counter\":2},\"expected\":{\"value\":" ++ toString v ++ ",\"next\":" ++ toString c'.next ++ "}},\n" ++
+  "    {\"id\":\"clamp-ilvl-ceiling\",\"input\":{\"rawIlvl\":12},\"expected\":{\"ilvl\":" ++ toString cIlvl ++ "}},\n" ++
+  "    {\"id\":\"numid-zero-suppressed\",\"input\":{\"numId\":0},\"expected\":{\"suppressed\":" ++ jsonBool supZero ++ "}},\n" ++
+  "    {\"id\":\"numid-positive-active\",\"input\":{\"numId\":1},\"expected\":{\"suppressed\":" ++ jsonBool supOne ++ "}},\n" ++
+  "    {\"id\":\"odf-continue-list-precedence\",\"input\":{\"hasContinueList\":true,\"continueNumbering\":false},\"expected\":{\"mode\":" ++ jsonStr contList ++ "}},\n" ++
+  "    {\"id\":\"odf-continue-flag-fallback\",\"input\":{\"hasContinueList\":false,\"continueNumbering\":true},\"expected\":{\"mode\":" ++ jsonStr contFlag ++ "}}\n"
 
 def pageLayoutCases : String :=
   let letter : PageBox :=
@@ -315,12 +355,22 @@ def revisionsCommentsCases : String :=
   let tAll := renderRevisions .allMarkup sample
   let pOk := commentRangeBalanced [1, 2] [2, 1] 2
   let pBad := commentRangeBalanced [1] [] 1
+  let trDefault := odfTrackChangesActive none
+  let trOff := odfTrackChangesActive (some false)
+  let cDone := commentThreadResolved (some true)
+  let mvToFinal := revisionChangeVisible "final" "moveTo"
+  let mvFromFinal := revisionChangeVisible "final" "moveFrom"
   let piecesJson := "[{\"kind\":\"plain\",\"text\":\"Keep \"},{\"kind\":\"del\",\"text\":\"old \"},{\"kind\":\"ins\",\"text\":\"new\"}]"
   "    {\"id\":\"rev-final-view\",\"input\":{\"mode\":\"final\",\"pieces\":" ++ piecesJson ++ "},\"expected\":{\"text\":" ++ jsonStr tFinal ++ "}},\n" ++
   "    {\"id\":\"rev-original-view\",\"input\":{\"mode\":\"original\",\"pieces\":" ++ piecesJson ++ "},\"expected\":{\"text\":" ++ jsonStr tOrig ++ "}},\n" ++
   "    {\"id\":\"rev-all-markup\",\"input\":{\"mode\":\"allMarkup\",\"pieces\":" ++ piecesJson ++ "},\"expected\":{\"text\":" ++ jsonStr tAll ++ "}},\n" ++
   "    {\"id\":\"comment-range-paired\",\"input\":{\"starts\":[1,2],\"ends\":[2,1],\"cid\":2},\"expected\":{\"balanced\":" ++ jsonBool pOk ++ "}},\n" ++
-  "    {\"id\":\"comment-range-unclosed\",\"input\":{\"starts\":[1],\"ends\":[],\"cid\":1},\"expected\":{\"balanced\":" ++ jsonBool pBad ++ "}}\n"
+  "    {\"id\":\"comment-range-unclosed\",\"input\":{\"starts\":[1],\"ends\":[],\"cid\":1},\"expected\":{\"balanced\":" ++ jsonBool pBad ++ "}},\n" ++
+  "    {\"id\":\"odf-track-changes-default-true\",\"input\":{\"trackChangesAttr\":null},\"expected\":{\"active\":" ++ jsonBool trDefault ++ "}},\n" ++
+  "    {\"id\":\"odf-track-changes-false\",\"input\":{\"trackChangesAttr\":false},\"expected\":{\"active\":" ++ jsonBool trOff ++ "}},\n" ++
+  "    {\"id\":\"comment-resolved-true\",\"input\":{\"resolvedAttr\":true},\"expected\":{\"resolved\":" ++ jsonBool cDone ++ "}},\n" ++
+  "    {\"id\":\"moveTo-visible-in-final\",\"input\":{\"viewMode\":\"final\",\"changeKind\":\"moveTo\"},\"expected\":{\"visible\":" ++ jsonBool mvToFinal ++ "}},\n" ++
+  "    {\"id\":\"moveFrom-hidden-in-final\",\"input\":{\"viewMode\":\"final\",\"changeKind\":\"moveFrom\"},\"expected\":{\"visible\":" ++ jsonBool mvFromFinal ++ "}}\n"
 
 def tabsBreaksCases : String :=
   let t1 := nextTabStop (effectiveTabStops [720] [] [1440]) 720 800
@@ -393,12 +443,22 @@ def presentationSlidesCases : String :=
   let pMaster := resolvePlaceholder none none (some "M")
   let phTitle := pmlPhToOdfClass "ctrTitle"
   let phBody := pmlPhToOdfClass "body"
+  let bgFill := resolveBgRefKind 2
+  let bgBg := resolveBgRefKind 1001
+  let bgNone := resolveBgRefKind 1000
+  let showMaster := showMasterShapes true false
+  let phHdr := isValidPlaceholderType "hdr"
   "    {\"id\":\"pml-sz-2400-to-24pt\",\"input\":{\"hundredthPt\":2400},\"expected\":{\"points\":" ++ toString sz ++ "}},\n" ++
   "    {\"id\":\"ph-slide-wins\",\"input\":{\"slideVal\":\"S\",\"layoutVal\":\"L\",\"masterVal\":\"M\"},\"expected\":{\"resolved\":" ++ jsonOptStr pSlide ++ "}},\n" ++
   "    {\"id\":\"ph-layout-fallback\",\"input\":{\"slideVal\":null,\"layoutVal\":\"L\",\"masterVal\":\"M\"},\"expected\":{\"resolved\":" ++ jsonOptStr pLayout ++ "}},\n" ++
   "    {\"id\":\"ph-master-fallback\",\"input\":{\"slideVal\":null,\"layoutVal\":null,\"masterVal\":\"M\"},\"expected\":{\"resolved\":" ++ jsonOptStr pMaster ++ "}},\n" ++
   "    {\"id\":\"ph-ctrTitle-to-title\",\"input\":{\"pmlPh\":\"ctrTitle\"},\"expected\":{\"odfClass\":" ++ jsonOptStr phTitle ++ "}},\n" ++
-  "    {\"id\":\"ph-body-to-outline\",\"input\":{\"pmlPh\":\"body\"},\"expected\":{\"odfClass\":" ++ jsonOptStr phBody ++ "}}\n"
+  "    {\"id\":\"ph-body-to-outline\",\"input\":{\"pmlPh\":\"body\"},\"expected\":{\"odfClass\":" ++ jsonOptStr phBody ++ "}},\n" ++
+  "    {\"id\":\"bgRef-fillStyleLst\",\"input\":{\"bgRefIdx\":2},\"expected\":{\"list\":" ++ jsonStr bgFill ++ "}},\n" ++
+  "    {\"id\":\"bgRef-bgFillStyleLst\",\"input\":{\"bgRefIdx\":1001},\"expected\":{\"list\":" ++ jsonStr bgBg ++ "}},\n" ++
+  "    {\"id\":\"bgRef-thousand-none\",\"input\":{\"bgRefIdx\":1000},\"expected\":{\"list\":" ++ jsonStr bgNone ++ "}},\n" ++
+  "    {\"id\":\"showMasterSp-slide-hides\",\"input\":{\"layoutShowMaster\":true,\"slideShowMaster\":false},\"expected\":{\"paintMaster\":" ++ jsonBool showMaster ++ "}},\n" ++
+  "    {\"id\":\"ph-type-hdr-valid\",\"input\":{\"checkPhType\":\"hdr\"},\"expected\":{\"valid\":" ++ jsonBool phHdr ++ "}}\n"
 
 def tablesAdvancedCases : String :=
   let bd := resolveEdgeBorder (some "double") (some "single")

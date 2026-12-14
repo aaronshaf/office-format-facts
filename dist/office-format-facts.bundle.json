@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "ce66b366f72911f6a4f7bf3e670927e5ffa1b68061147f1c3e05523e8bab00a6",
+  "sources_sha256": "6f9c6977077e789a74b81bfc01a0924a74ff00d24bbeeed1f82c1f57b0544af1",
   "counts": {
     "fact_sets": 73,
     "facts": 909,
     "mappings": 36,
     "conformance_suites": 37,
-    "conformance_cases": 337
+    "conformance_cases": 367
   },
   "facts": {
     "dml-charts": {
@@ -25971,6 +25971,55 @@
           "expected": {
             "text": "b"
           }
+        },
+        {
+          "id": "field-dirty-triggers-refresh",
+          "input": {
+            "dirty": true,
+            "locked": false,
+            "updateFields": false
+          },
+          "expected": {
+            "refresh": true
+          }
+        },
+        {
+          "id": "field-locked-blocks-refresh",
+          "input": {
+            "dirty": true,
+            "locked": true,
+            "updateFields": true
+          },
+          "expected": {
+            "refresh": false
+          }
+        },
+        {
+          "id": "odf-fixed-blocks-refresh",
+          "input": {
+            "odfFixed": true
+          },
+          "expected": {
+            "refresh": false
+          }
+        },
+        {
+          "id": "fldSimple-allows-hyperlink",
+          "input": {
+            "simpleChildTag": "w:hyperlink"
+          },
+          "expected": {
+            "allowed": true
+          }
+        },
+        {
+          "id": "fldSimple-rejects-paragraph",
+          "input": {
+            "simpleChildTag": "w:p"
+          },
+          "expected": {
+            "allowed": false
+          }
         }
       ]
     },
@@ -26706,6 +26755,53 @@
             "value": 2,
             "next": 3
           }
+        },
+        {
+          "id": "clamp-ilvl-ceiling",
+          "input": {
+            "rawIlvl": 12
+          },
+          "expected": {
+            "ilvl": 8
+          }
+        },
+        {
+          "id": "numid-zero-suppressed",
+          "input": {
+            "numId": 0
+          },
+          "expected": {
+            "suppressed": true
+          }
+        },
+        {
+          "id": "numid-positive-active",
+          "input": {
+            "numId": 1
+          },
+          "expected": {
+            "suppressed": false
+          }
+        },
+        {
+          "id": "odf-continue-list-precedence",
+          "input": {
+            "hasContinueList": true,
+            "continueNumbering": false
+          },
+          "expected": {
+            "mode": "continue-list"
+          }
+        },
+        {
+          "id": "odf-continue-flag-fallback",
+          "input": {
+            "hasContinueList": false,
+            "continueNumbering": true
+          },
+          "expected": {
+            "mode": "continue-numbering"
+          }
         }
       ]
     },
@@ -27272,6 +27368,52 @@
           "expected": {
             "odfClass": "outline"
           }
+        },
+        {
+          "id": "bgRef-fillStyleLst",
+          "input": {
+            "bgRefIdx": 2
+          },
+          "expected": {
+            "list": "fillStyleLst"
+          }
+        },
+        {
+          "id": "bgRef-bgFillStyleLst",
+          "input": {
+            "bgRefIdx": 1001
+          },
+          "expected": {
+            "list": "bgFillStyleLst"
+          }
+        },
+        {
+          "id": "bgRef-thousand-none",
+          "input": {
+            "bgRefIdx": 1000
+          },
+          "expected": {
+            "list": "none"
+          }
+        },
+        {
+          "id": "showMasterSp-slide-hides",
+          "input": {
+            "layoutShowMaster": true,
+            "slideShowMaster": false
+          },
+          "expected": {
+            "paintMaster": false
+          }
+        },
+        {
+          "id": "ph-type-hdr-valid",
+          "input": {
+            "checkPhType": "hdr"
+          },
+          "expected": {
+            "valid": true
+          }
         }
       ]
     },
@@ -27596,6 +27738,53 @@
           },
           "expected": {
             "balanced": false
+          }
+        },
+        {
+          "id": "odf-track-changes-default-true",
+          "input": {
+            "trackChangesAttr": null
+          },
+          "expected": {
+            "active": true
+          }
+        },
+        {
+          "id": "odf-track-changes-false",
+          "input": {
+            "trackChangesAttr": false
+          },
+          "expected": {
+            "active": false
+          }
+        },
+        {
+          "id": "comment-resolved-true",
+          "input": {
+            "resolvedAttr": true
+          },
+          "expected": {
+            "resolved": true
+          }
+        },
+        {
+          "id": "moveTo-visible-in-final",
+          "input": {
+            "viewMode": "final",
+            "changeKind": "moveTo"
+          },
+          "expected": {
+            "visible": true
+          }
+        },
+        {
+          "id": "moveFrom-hidden-in-final",
+          "input": {
+            "viewMode": "final",
+            "changeKind": "moveFrom"
+          },
+          "expected": {
+            "visible": false
           }
         }
       ]
@@ -28755,6 +28944,54 @@
           "expected": {
             "bold": true
           }
+        },
+        {
+          "id": "toggle-prop-bCs-true",
+          "input": {
+            "toggleProp": "w:bCs"
+          },
+          "expected": {
+            "isToggle": true
+          }
+        },
+        {
+          "id": "toggle-prop-dstrike-false",
+          "input": {
+            "toggleProp": "w:dstrike"
+          },
+          "expected": {
+            "isToggle": false
+          }
+        },
+        {
+          "id": "odf-percent-font-size-150",
+          "input": {
+            "parentPt": 12,
+            "percent": 150
+          },
+          "expected": {
+            "fontSizePt": 18
+          }
+        },
+        {
+          "id": "linked-style-run-context",
+          "input": {
+            "isRunContext": true,
+            "hasLinkedChar": true
+          },
+          "expected": {
+            "role": "linked-char"
+          }
+        },
+        {
+          "id": "linked-style-para-context",
+          "input": {
+            "isRunContext": false,
+            "hasLinkedChar": true
+          },
+          "expected": {
+            "role": "para-only"
+          }
         }
       ]
     },
@@ -28918,6 +29155,56 @@
           },
           "expected": {
             "visible": true
+          }
+        },
+        {
+          "id": "row-slots-grid-before-after",
+          "input": {
+            "gridBefore": 1,
+            "spans": [
+              2,
+              1
+            ],
+            "gridAfter": 1
+          },
+          "expected": {
+            "slots": 5
+          }
+        },
+        {
+          "id": "tbl-width-pct-100",
+          "input": {
+            "pctFiftieths": 5000
+          },
+          "expected": {
+            "basisPoints": 10000
+          }
+        },
+        {
+          "id": "tbl-width-pct-50",
+          "input": {
+            "pctFiftieths": 2500
+          },
+          "expected": {
+            "basisPoints": 5000
+          }
+        },
+        {
+          "id": "odf-covered-cell-hidden",
+          "input": {
+            "coveredCell": true
+          },
+          "expected": {
+            "hidden": true
+          }
+        },
+        {
+          "id": "odf-normal-cell-visible",
+          "input": {
+            "coveredCell": false
+          },
+          "expected": {
+            "hidden": false
           }
         }
       ]

@@ -36,4 +36,21 @@ theorem gridSpan_one (n : Nat) : gridSpanCols n ≥ 1 := by
 
 def odfColumnsSpanned (n : Nat) : Nat := n.max 1
 
+/-- Total row slots including `w:gridBefore` and `w:gridAfter` phantom columns. -/
+def effectiveRowSlots (gridBefore : Nat) (spans : List Nat) (gridAfter : Nat) : Nat :=
+  gridBefore + rowColumnSlots spans + gridAfter
+
+theorem effectiveRowSlots_ge_before_after (b a : Nat) (spans : List Nat) :
+    effectiveRowSlots b spans a ≥ b + a := by
+  unfold effectiveRowSlots
+  omega
+
+/-- Convert `w:tblW` `type="pct"` (fiftieths of a percent; 5000 = 100%) to basis points (10000 = 100%). -/
+def tblWidthPctToBps (pctFiftieths : Nat) : Nat := pctFiftieths * 2
+
+theorem tblWidthPct_full : tblWidthPctToBps 5000 = 10000 := rfl
+
+/-- ODF `table:covered-table-cell` marks a spanned slot that must not paint its own box. -/
+def odfCoveredCellHidden (isCovered : Bool) : Bool := isCovered
+
 end OfficeFormatFacts.Tables

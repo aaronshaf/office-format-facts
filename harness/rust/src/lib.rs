@@ -286,6 +286,27 @@ fn eval_opc(input: &Value) -> Value {
 }
 
 fn eval_style(input: &Value) -> Value {
+    if let Some(prop) = input.get("toggleProp").and_then(|v| v.as_str()) {
+        let is_toggle = matches!(
+            prop,
+            "w:b" | "w:bCs" | "w:caps" | "w:emboss" | "w:i" | "w:iCs"
+                | "w:imprint" | "w:outline" | "w:shadow" | "w:smallCaps" | "w:strike" | "w:vanish"
+        );
+        return json!({ "isToggle": is_toggle });
+    }
+    if let (Some(parent), Some(pct)) = (
+        input.get("parentPt").and_then(|v| v.as_u64()),
+        input.get("percent").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "fontSizePt": (parent * pct + 50) / 100 });
+    }
+    if let (Some(is_run), Some(has_linked)) = (
+        input.get("isRunContext").and_then(|v| v.as_bool()),
+        input.get("hasLinkedChar").and_then(|v| v.as_bool()),
+    ) {
+        let role = if is_run && has_linked { "linked-char" } else { "para-only" };
+        return json!({ "role": role });
+    }
     if input.get("styles").is_some() {
         let target = input["targetStyle"].as_str().unwrap();
         return resolve_chain(input, target);
@@ -308,6 +329,18 @@ fn eval_tables(input: &Value) -> Value {
     if let Some(span) = input.get("gridSpan").and_then(|v| v.as_u64()) {
         return json!({ "cols": std::cmp::max(span, 1) });
     }
+    if let (Some(before), Some(spans), Some(after)) = (
+        input.get("gridBefore").and_then(|v| v.as_u64()),
+        input.get("spans").and_then(|v| v.as_array()),
+        input.get("gridAfter").and_then(|v| v.as_u64()),
+    ) {
+        let mid: u64 = spans
+            .iter()
+            .filter_map(|v| v.as_u64())
+            .map(|s| std::cmp::max(s, 1))
+            .sum();
+        return json!({ "slots": before + mid + after });
+    }
     if let Some(spans) = input.get("spans").and_then(|v| v.as_array()) {
         let slots: u64 = spans
             .iter()
@@ -315,6 +348,12 @@ fn eval_tables(input: &Value) -> Value {
             .map(|s| std::cmp::max(s, 1))
             .sum();
         return json!({ "slots": slots });
+    }
+    if let Some(pct) = input.get("pctFiftieths").and_then(|v| v.as_u64()) {
+        return json!({ "basisPoints": pct * 2 });
+    }
+    if let Some(cov) = input.get("coveredCell").and_then(|v| v.as_bool()) {
+        return json!({ "hidden": cov });
     }
     if input.get("vMerge").is_some() {
         let visible = match input.get("vMerge") {
@@ -328,6 +367,20 @@ fn eval_tables(input: &Value) -> Value {
 }
 
 fn eval_fields(input: &Value) -> Value {
+    if let (Some(dirty), Some(locked), Some(upd)) = (
+        input.get("dirty").and_then(|v| v.as_bool()),
+        input.get("locked").and_then(|v| v.as_bool()),
+        input.get("updateFields").and_then(|v| v.as_bool()),
+    ) {
+        return json!({ "refresh": !locked && (dirty || upd) });
+    }
+    if let Some(fixed) = input.get("odfFixed").and_then(|v| v.as_bool()) {
+        return json!({ "refresh": !fixed });
+    }
+    if let Some(tag) = input.get("simpleChildTag").and_then(|v| v.as_str()) {
+        let allowed = matches!(tag, "w:r" | "w:hyperlink" | "w:fldSimple");
+        return json!({ "allowed": allowed });
+    }
     if let Some(result) = input.get("result").and_then(|v| v.as_str()) {
         return json!({ "text": result });
     }
@@ -338,6 +391,25 @@ fn eval_fields(input: &Value) -> Value {
 }
 
 fn eval_numbering(input: &Value) -> Value {
+    if let Some(raw) = input.get("rawIlvl").and_then(|v| v.as_u64()) {
+        return json!({ "ilvl": std::cmp::min(raw, 8) });
+    }
+    if let Some(num_id) = input.get("numId").and_then(|v| v.as_u64()) {
+        return json!({ "suppressed": num_id == 0 });
+    }
+    if let (Some(has_list), Some(cont_num)) = (
+        input.get("hasContinueList").and_then(|v| v.as_bool()),
+        input.get("continueNumbering").and_then(|v| v.as_bool()),
+    ) {
+        let mode = if has_list {
+            "continue-list"
+        } else if cont_num {
+            "continue-numbering"
+        } else {
+            "restart"
+        };
+        return json!({ "mode": mode });
+    }
     if input.get("baseStart").is_some() {
         let base = input["baseStart"].as_u64().unwrap();
         let display = input
@@ -635,6 +707,32 @@ fn eval_revisions_comments(input: &Value) -> Value {
         let has_e = ends.iter().any(|v| v.as_u64() == Some(cid));
         return json!({ "balanced": has_s && has_e });
     }
+    if let Some(attr) = input.get("trackChangesAttr") {
+        let active = match attr {
+            Value::Null => true,
+            v => v.as_bool().unwrap_or(true),
+        };
+        return json!({ "active": active });
+    }
+    if let Some(attr) = input.get("resolvedAttr") {
+        let resolved = match attr {
+            Value::Null => false,
+            v => v.as_bool().unwrap_or(false),
+        };
+        return json!({ "resolved": resolved });
+    }
+    if let (Some(vm), Some(ck)) = (
+        input.get("viewMode").and_then(|v| v.as_str()),
+        input.get("changeKind").and_then(|v| v.as_str()),
+    ) {
+        let vis = match vm {
+            "allMarkup" => true,
+            "final" => ck == "ins" || ck == "moveTo",
+            "original" => ck == "del" || ck == "moveFrom",
+            _ => false,
+        };
+        return json!({ "visible": vis });
+    }
     panic!("revisions-comments input {:?}", input);
 }
 
@@ -805,6 +903,30 @@ fn eval_presentation_slides(input: &Value) -> Value {
             _ => None,
         };
         return json!({ "odfClass": odf });
+    }
+    if let Some(idx) = input.get("bgRefIdx").and_then(|v| v.as_u64()) {
+        let list = if idx == 0 || idx == 1000 {
+            "none"
+        } else if idx < 1000 {
+            "fillStyleLst"
+        } else {
+            "bgFillStyleLst"
+        };
+        return json!({ "list": list });
+    }
+    if let (Some(l), Some(s)) = (
+        input.get("layoutShowMaster").and_then(|v| v.as_bool()),
+        input.get("slideShowMaster").and_then(|v| v.as_bool()),
+    ) {
+        return json!({ "paintMaster": l && s });
+    }
+    if let Some(ph) = input.get("checkPhType").and_then(|v| v.as_str()) {
+        let valid = matches!(
+            ph,
+            "title" | "body" | "ctrTitle" | "subTitle" | "dt" | "sldNum" | "ftr" | "hdr"
+                | "obj" | "chart" | "tbl" | "clipArt" | "dgm" | "media" | "sldImg" | "pic"
+        );
+        return json!({ "valid": valid });
     }
     panic!("presentation-slides input {:?}", input);
 }

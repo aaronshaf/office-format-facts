@@ -42,4 +42,25 @@ theorem odf_level_zero (n : Nat) (h : n ≥ 1) : odfLevelIndex n + 1 = n := by
   simp [odfLevelIndex]
   omega
 
+/-- WordprocessingML `w:ilvl` is bounded to 0..8 (9 levels). -/
+def clampIlvl (lvl : Nat) : Nat := min lvl 8
+
+theorem clampIlvl_le_8 (lvl : Nat) : clampIlvl lvl ≤ 8 := by
+  unfold clampIlvl
+  omega
+
+/-- `w:numId/@w:val="0"` explicitly suppresses list numbering inherited from a style. -/
+def isNumZeroSuppressed (numId : Nat) : Bool := numId == 0
+
+theorem numZero_suppressed : isNumZeroSuppressed 0 = true := rfl
+
+/-- ODF `text:continue-list` (IDREF) takes precedence over boolean `text:continue-numbering`. -/
+def odfContinuePrecedence (hasContinueList : Bool) (continueNumbering : Bool) : String :=
+  if hasContinueList then "continue-list"
+  else if continueNumbering then "continue-numbering"
+  else "restart"
+
+theorem odfContinue_list_beats_flag (f : Bool) :
+    odfContinuePrecedence true f = "continue-list" := rfl
+
 end OfficeFormatFacts.Numbering

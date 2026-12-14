@@ -56,4 +56,21 @@ def nestedInResultPieces : List ComplexPiece :=
 
 theorem complex_nested_in_result : complexDisplayText nestedInResultPieces = "ABC" := by native_decide
 
+/-- Field refresh decision: locked fields never recalculate; otherwise dirty or `w:updateFields` triggers refresh. -/
+def fieldDirtyRefresh (dirty locked updateFields : Bool) : Bool :=
+  !locked && (dirty || updateFields)
+
+theorem fieldDirtyRefresh_locked_false (d u : Bool) :
+    fieldDirtyRefresh d true u = false := rfl
+
+/-- ODF `text:fixed="true"` freezes a date/time/metadata field value against recalculation. -/
+def odfFieldFixedRefresh (isFixed : Bool) : Bool := !isFixed
+
+/-- ECMA-376 `EG_PContent` allows runs, hyperlinks, and nested simple fields inside `w:fldSimple`, not `w:p`. -/
+def isSimpleFieldChildAllowed (tag : String) : Bool :=
+  ["w:r", "w:hyperlink", "w:fldSimple"].contains tag
+
+theorem fldSimple_rejects_p : isSimpleFieldChildAllowed "w:p" = false := by native_decide
+theorem fldSimple_allows_hyperlink : isSimpleFieldChildAllowed "w:hyperlink" = true := by native_decide
+
 end OfficeFormatFacts.Fields

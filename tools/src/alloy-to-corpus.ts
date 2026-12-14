@@ -1258,6 +1258,184 @@ function buildDanglingConnectorFromInstance(inst: Instance): string {
   return outPath;
 }
 
+function buildDanglingAbstractNumFromInstance(inst: Instance): string {
+  const absAtoms = (inst.fields.get("abstracts") ?? []).map((t) => t[1]).sort(cmpAscii);
+  const absIds = absAtoms
+    .map((a) => Number.parseInt(inst.lookup("absId", a) || "0", 10))
+    .filter((v) => v >= 0);
+  const absSet = new Set(absIds);
+  const nums = (inst.atoms.get("NumInstance") ?? [])
+    .slice()
+    .sort(cmpAscii)
+    .map((n) => ({
+      numId: Number.parseInt(inst.lookup("numId", n) || "1", 10),
+      refAbsId: Number.parseInt(inst.lookup("refAbsId", n) || "-1", 10),
+    }))
+    .filter((n) => n.numId >= 1 && n.refAbsId >= 0);
+  const bad = nums.find((n) => !absSet.has(n.refAbsId));
+  if (absIds.length === 0 || !bad) {
+    throw new Error(`expected dangling abstractNumId: absIds=${JSON.stringify(absIds)} nums=${JSON.stringify(nums)}`);
+  }
+  const absXml = absIds
+    .map(
+      (id) =>
+        `  <w:abstractNum w:abstractNumId="${id}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl></w:abstractNum>`
+    )
+    .join("\n");
+  const numXml = nums
+    .map((n) => `  <w:num w:numId="${n.numId}"><w:abstractNumId w:val="${n.refAbsId}"/></w:num>`)
+    .join("\n");
+  const pkg: Record<string, string> = {};
+  pkg["[Content_Types].xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    '  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>\n' +
+    '  <Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>\n' +
+    "</Types>";
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>\n' +
+    "</Relationships>";
+  pkg["word/_rels/document.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>\n' +
+    "</Relationships>";
+  pkg["word/numbering.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">\n' +
+    `${absXml}\n` +
+    `${numXml}\n` +
+    "</w:numbering>";
+  pkg["word/document.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>\n' +
+    `  <w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="${bad.numId}"/></w:numPr></w:pPr><w:r><w:t>Dangling numbering</w:t></w:r></w:p>\n` +
+    "</w:body></w:document>";
+  const outPath = join(OUT_DIR, "alloy-dangling-abstractnum.docx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
+function buildDanglingBasedOnFromInstance(inst: Instance): string {
+  const defAtoms = (inst.fields.get("defs") ?? []).map((t) => t[1]).sort(cmpAscii);
+  const defs = defAtoms.map((d) => ({
+    sid: inst.lookup("sid", d),
+    basedOn: inst.lookup("basedOn", d),
+  }));
+  const sidSet = new Set(defs.map((d) => d.sid));
+  const bad = defs.find((d) => d.basedOn && !sidSet.has(d.basedOn));
+  if (!bad) {
+    throw new Error(`expected dangling basedOn style: defs=${JSON.stringify(defs)}`);
+  }
+  const cleanName = (atom: string) => atom.replace(/[^A-Za-z0-9_]/g, "_");
+  const stylesXml = defs
+    .map(
+      (d) =>
+        `  <w:style w:type="paragraph" w:styleId="${cleanName(d.sid)}"><w:name w:val="${cleanName(d.sid)}"/>` +
+        (d.basedOn ? `<w:basedOn w:val="${cleanName(d.basedOn)}"/>` : "") +
+        "</w:style>"
+    )
+    .join("\n");
+  const pkg: Record<string, string> = {};
+  pkg["[Content_Types].xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    '  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>\n' +
+    '  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>\n' +
+    "</Types>";
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>\n' +
+    "</Relationships>";
+  pkg["word/_rels/document.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>\n' +
+    "</Relationships>";
+  pkg["word/styles.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">\n' +
+    `${stylesXml}\n` +
+    "</w:styles>";
+  pkg["word/document.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>\n' +
+    `  <w:p><w:pPr><w:pStyle w:val="${cleanName(bad.sid)}"/></w:pPr><w:r><w:t>Dangling basedOn</w:t></w:r></w:p>\n` +
+    "</w:body></w:document>";
+  const outPath = join(OUT_DIR, "alloy-dangling-basedon.docx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
+function buildBadCellXfIndexFromInstance(inst: Instance): string {
+  const xfAtoms = (inst.fields.get("xfs") ?? []).map((t) => t[1]).sort(cmpAscii);
+  const xfIndices = xfAtoms
+    .map((x) => Number.parseInt(inst.lookup("xfIdx", x) || "0", 10))
+    .filter((v) => v >= 0);
+  const xfSet = new Set(xfIndices);
+  const cells = (inst.atoms.get("StyledCell") ?? [])
+    .slice()
+    .sort(cmpAscii)
+    .map((c) => Number.parseInt(inst.lookup("sIdx", c) || "-1", 10))
+    .filter((v) => v >= 0);
+  const badIdx = cells.find((v) => !xfSet.has(v));
+  if (xfIndices.length === 0 || badIdx === undefined) {
+    throw new Error(`expected out-of-bounds cellXf sIdx: xfs=${JSON.stringify(xfIndices)} cells=${JSON.stringify(cells)}`);
+  }
+  const xfCount = xfIndices.length;
+  const badS = Math.max(badIdx, xfCount);
+  const xfsXml = xfIndices.map(() => '    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>').join("\n");
+  const pkg: Record<string, string> = {};
+  pkg["[Content_Types].xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    '  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>\n' +
+    '  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>\n' +
+    '  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>\n' +
+    "</Types>";
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/_rels/workbook.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>\n' +
+    '  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/workbook.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>\n' +
+    "</workbook>";
+  pkg["xl/styles.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">\n' +
+    '  <fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts>\n' +
+    '  <fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>\n' +
+    '  <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>\n' +
+    `  <cellXfs count="${xfCount}">\n${xfsXml}\n  </cellXfs>\n` +
+    "</styleSheet>";
+  pkg["xl/worksheets/sheet1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>\n' +
+    `  <row r="1"><c r="A1" s="${badS}"><v>42</v></c></row>\n` +
+    "</sheetData></worksheet>";
+  const outPath = join(XLSX_OUT_DIR, "alloy-bad-cellxf-index.xlsx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -1279,6 +1457,9 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["slide_comments.als", "corpus_badSlideCommentAuthor", buildBadSlideCommentAuthorFromInstance],
   ["sheet_breaks.als", "corpus_invalidBreakSpan", buildInvalidBreakSpanFromInstance],
   ["slide_connectors.als", "corpus_danglingConnector", buildDanglingConnectorFromInstance],
+  ["numbering.als", "corpus_danglingAbstractNum", buildDanglingAbstractNumFromInstance],
+  ["styles.als", "corpus_danglingBasedOn", buildDanglingBasedOnFromInstance],
+  ["sheet_styles.als", "corpus_badCellXfIndex", buildBadCellXfIndexFromInstance],
 ];
 
 async function main(): Promise<number> {

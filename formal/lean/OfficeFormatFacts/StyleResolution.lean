@@ -76,4 +76,26 @@ theorem direct_overrides_toggle (dflt : Nat) (r : WRun) (v : Bool) (h : r.direct
     (resolveRun dflt r).fmt.bold = v := by
   simp [resolveRun, h]
 
+/-- The 12 ECMA-376 Part 1 §17.7.3 toggle properties (excluding non-toggle `w:dstrike`). -/
+def isToggleProperty (prop : String) : Bool :=
+  ["w:b", "w:bCs", "w:caps", "w:emboss", "w:i", "w:iCs", "w:imprint",
+   "w:outline", "w:shadow", "w:smallCaps", "w:strike", "w:vanish"].contains prop
+
+theorem dstrike_not_toggle : isToggleProperty "w:dstrike" = false := by native_decide
+theorem bCs_is_toggle : isToggleProperty "w:bCs" = true := by native_decide
+
+/-- ODF `fo:font-size` percentage resolved against parent style computed point size (rounded). -/
+def resolveOdfPercentFontSize (parentPt : Nat) (pct : Nat) : Nat :=
+  (parentPt * pct + 50) / 100
+
+theorem resolveOdfPercentFontSize_100 (p : Nat) : resolveOdfPercentFontSize p 100 = p := by
+  unfold resolveOdfPercentFontSize
+  omega
+
+/-- Linked paragraph/character style resolution: run context uses linked char style when present. -/
+def resolveLinkedStyleRole (isRunContext : Bool) (hasLinkedChar : Bool) : String :=
+  if isRunContext && hasLinkedChar then "linked-char" else "para-only"
+
+theorem linked_style_para_context (h : Bool) : resolveLinkedStyleRole false h = "para-only" := rfl
+
 end OfficeFormatFacts.StyleResolution
