@@ -1275,11 +1275,17 @@ export function extractOdsNamedExpressions(path: string): DefinedNameEntry[] {
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+export interface SlideBulletItem {
+  level: number;
+  text: string;
+}
+
 export interface SlideShape {
   name: string;
   placeholder: string;
   fillType: string;
   textLines: string[];
+  bulletItems: SlideBulletItem[];
 }
 
 export interface SlideData {
@@ -1290,6 +1296,8 @@ export interface SlideData {
   groupCount: number;
   notes: string[];
   transition: string;
+  hidden: boolean;
+  footerText: string;
 }
 
 function odfLenToEmu(raw: string): number {
@@ -1324,6 +1332,9 @@ export function extractPptxSlides(path: string): SlideData[] {
     const [, target] = presRels.get(rid)!;
     const slidePart = resolveRelTarget("ppt/presentation.xml", target);
     const sldRoot = parseXml(entries.get(slidePart)!.toString("utf8"));
+    const showAttr = sldRoot.attrib["show"];
+    const hidden = showAttr === "0" || showAttr === "false";
+    let footerText = "";
     const spTree = sldRoot.find(`.//${PML_NS}spTree`);
     const shapes: SlideShape[] = [];
     const tables: string[][][] = [];
@@ -1333,18 +1344,31 @@ export function extractPptxSlides(path: string): SlideData[] {
       const cNv = nv?.find(`${PML_NS}cNvPr`);
       const name = cNv ? cNv.get("name") : "";
       const ph = nv?.find(`${PML_NS}nvPr`)?.find(`${PML_NS}ph`);
-      const role = normalizePhRole(ph ? ph.get("type", "body") : "");
+      const phType = ph ? ph.get("type", "body") : "";
+      const role = normalizePhRole(phType);
       const lines: string[] = [];
+      const bulletItems: SlideBulletItem[] = [];
       const tx = sp.find(`${PML_NS}txBody`);
       if (tx) {
         for (const p of tx.findall(`${A_NS}p`)) {
+          const pPr = p.find(`${A_NS}pPr`);
           const txt = normalizeWs(Array.from(p.iter(`${A_NS}t`)).map((t) => t.text).join(""));
-          if (txt) lines.push(txt);
+          if (txt) {
+            lines.push(txt);
+            if (pPr && !pPr.find(`${A_NS}buNone`) && (pPr.find(`${A_NS}buChar`) || pPr.find(`${A_NS}buAutoNum`))) {
+              const lvl = Math.min(8, Math.max(0, parseInt(pPr.get("lvl", "0"), 10) || 0));
+              bulletItems.push({ level: lvl, text: txt });
+            }
+          }
         }
+      }
+      if (phType === "ftr") {
+        if (lines.length > 0) footerText = lines.join(" ");
+        return;
       }
       const spPr = sp.find(`${PML_NS}spPr`);
       const fillType = spPr?.find(`${A_NS}gradFill`) ? "gradient" : spPr?.find(`${A_NS}solidFill`) ? "solid" : "";
-      shapes.push({ name, placeholder: role, fillType, textLines: lines });
+      shapes.push({ name, placeholder: role, fillType, textLines: lines, bulletItems });
     };
     const walkSpTree = (node: XmlElement) => {
       for (const ch of node.children) {
@@ -1394,7 +1418,7 @@ export function extractPptxSlides(path: string): SlideData[] {
     const trEl = sldRoot.find(`${PML_NS}transition`);
     const transition =
       trEl && trEl.children.length > 0 ? trEl.children[0].tag.replace(/^\{[^}]*\}/, "") : "";
-    slides.push({ widthEmu, heightEmu, shapes, tables, groupCount, notes, transition });
+    slides.push({ widthEmu, heightEmu, shapes, tables, groupCount, notes, transition, hidden, footerText });
   }
   return slides;
 }
@@ -1403,6 +1427,8 @@ function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement):
   const { pageLayouts, masterPages } = collectOdfStyles(stylesRoot ?? contentRoot);
   const graphicFills: Record<string, string> = {};
   const drawingPageTransitions: Record<string, string> = {};
+  const drawingPageHidden: Record<string, boolean> = {};
+  const drawingPageDisplayFooter: Record<string, boolean> = {};
   for (const r of [stylesRoot, contentRoot]) {
     if (!r) continue;
     for (const sec of [`${OFFICE_NS}styles`, `${OFFICE_NS}automatic-styles`]) {
@@ -1420,6 +1446,12 @@ function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement):
           const dpp = st.find(`${STYLE_NS}drawing-page-properties`);
           const tr = dpp ? dpp.get(`${SMIL_NS}type`) || dpp.get(`${PRES_NS}transition-style`) : "";
           if (tr) drawingPageTransitions[sname] = tr;
+          if (dpp) {
+            if (dpp.get(`${PRES_NS}visibility`) === "hidden") drawingPageHidden[sname] = true;
+            if (dpp.attrib[`${PRES_NS}display-footer`] !== undefined) {
+              drawingPageDisplayFooter[sname] = dpp.get(`${PRES_NS}display-footer`) !== "false";
+            }
+          }
         }
       }
     }
@@ -1429,6 +1461,12 @@ function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement):
   const pres = body.find(`${OFFICE_NS}presentation`);
   if (!pres) throw new Error("ODF presentation missing office:presentation");
 
+  const footerDecls: Record<string, string> = {};
+  for (const fd of pres.findall(`${PRES_NS}footer-decl`)) {
+    const fName = fd.get(`${PRES_NS}name`);
+    if (fName) footerDecls[fName] = normalizeWs(fd.iterTextJoined());
+  }
+
   const slides: SlideData[] = [];
   for (const page of pres.findall(`${DRAW_NS}page`)) {
     const mpName = page.get(`${DRAW_NS}master-page-name`);
@@ -1436,6 +1474,11 @@ function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement):
     const pl = pageLayouts[plName] ?? {};
     const widthEmu = "page-width" in pl ? odfLenToEmu(pl["page-width"]) : 0;
     const heightEmu = "page-height" in pl ? odfLenToEmu(pl["page-height"]) : 0;
+    const dpStyle = page.get(`${DRAW_NS}style-name`);
+    const hidden = Boolean(drawingPageHidden[dpStyle]);
+    const useFooter = page.get(`${PRES_NS}use-footer-name`);
+    const showFooter = drawingPageDisplayFooter[dpStyle] ?? true;
+    const footerText = useFooter && showFooter ? (footerDecls[useFooter] ?? "") : "";
 
     const indexed: Array<[number, number, SlideShape]> = [];
     const tables: string[][][] = [];
@@ -1466,14 +1509,25 @@ function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement):
           const role = normalizePhRole(ch.get(`${PRES_NS}class`));
           const fillType = graphicFills[ch.get(`${DRAW_NS}style-name`)] ?? "";
           const lines: string[] = [];
-          const tb = ch.find(`${DRAW_NS}text-box`);
-          if (tb) {
-            for (const p of tb.findall(`${TEXT_NS}p`)) {
-              const txt = normalizeWs(p.iterTextJoined());
-              if (txt) lines.push(txt);
+          const bulletItems: SlideBulletItem[] = [];
+          const walkTextBox = (node: XmlElement, listDepth: number) => {
+            for (const child of node.children) {
+              if (child.tag === `${TEXT_NS}p`) {
+                const txt = normalizeWs(child.iterTextJoined());
+                if (txt) {
+                  lines.push(txt);
+                  if (listDepth > 0) bulletItems.push({ level: Math.min(8, listDepth - 1), text: txt });
+                }
+              } else if (child.tag === `${TEXT_NS}list`) {
+                walkTextBox(child, listDepth + 1);
+              } else if (child.tag === `${TEXT_NS}list-item`) {
+                walkTextBox(child, listDepth);
+              }
             }
-          }
-          indexed.push([zVal, seq, { name, placeholder: role, fillType, textLines: lines }]);
+          };
+          const tb = ch.find(`${DRAW_NS}text-box`);
+          if (tb) walkTextBox(tb, 0);
+          indexed.push([zVal, seq, { name, placeholder: role, fillType, textLines: lines, bulletItems }]);
           seq += 1;
         } else if (ch.tag === `${DRAW_NS}g`) {
           groupCount += 1;
@@ -1498,8 +1552,8 @@ function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement):
         }
       }
     }
-    const transition = drawingPageTransitions[page.get(`${DRAW_NS}style-name`)] ?? "";
-    slides.push({ widthEmu, heightEmu, shapes, tables, groupCount, notes, transition });
+    const transition = drawingPageTransitions[dpStyle] ?? "";
+    slides.push({ widthEmu, heightEmu, shapes, tables, groupCount, notes, transition, hidden, footerText });
   }
   return slides;
 }

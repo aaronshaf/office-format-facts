@@ -48,6 +48,7 @@ pub const SUITE_FILES: &[&str] = &[
     "formula-semantics.json",
     "presentation-transitions.json",
     "spreadsheet-validation.json",
+    "presentation-text-layout.json",
 ];
 
 pub trait ViewerOracle {
@@ -1307,6 +1308,47 @@ fn eval_spreadsheet_validation(input: &Value) -> Value {
     panic!("spreadsheet-validation input {:?}", input);
 }
 
+fn eval_presentation_text_layout(input: &Value) -> Value {
+    let obj = input.as_object().expect("presentation-text-layout expects object");
+    if obj.contains_key("showAttr") {
+        let shown = obj.get("showAttr").and_then(|v| v.as_bool()).unwrap_or(true);
+        return json!({ "hidden": !shown });
+    }
+    if obj.contains_key("hfFlag") {
+        let enabled = obj.get("hfFlag").and_then(|v| v.as_bool()).unwrap_or(true);
+        return json!({ "enabled": enabled });
+    }
+    if let Some(raw) = obj.get("rawFontScale").and_then(|v| v.as_u64()) {
+        return json!({ "fontScale": raw.min(100_000).max(1_000) });
+    }
+    if let (Some(base), Some(scale)) = (
+        obj.get("baseHundredthPt").and_then(|v| v.as_u64()),
+        obj.get("fontScale").and_then(|v| v.as_u64()),
+    ) {
+        let clamped = scale.min(100_000).max(1_000);
+        return json!({ "scaledPt100": (base * clamped) / 100_000 });
+    }
+    if let Some(lvl) = obj.get("outlineLevel").and_then(|v| v.as_u64()) {
+        return json!({ "level": lvl.min(8) });
+    }
+    if let Some(depth) = obj.get("odfListDepth").and_then(|v| v.as_u64()) {
+        return json!({ "level": depth.saturating_sub(1).min(8) });
+    }
+    if let Some(bu_none) = obj.get("buNone").and_then(|v| v.as_bool()) {
+        let kind = if bu_none {
+            "none"
+        } else if obj.get("buChar").and_then(|v| v.as_str()).is_some() {
+            "char"
+        } else if obj.get("buAutoNum").and_then(|v| v.as_str()).is_some() {
+            "autoNum"
+        } else {
+            obj.get("inherited").and_then(|v| v.as_str()).unwrap_or("none")
+        };
+        return json!({ "kind": kind });
+    }
+    panic!("presentation-text-layout input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -1339,6 +1381,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "formula-semantics" => eval_formula_semantics(input),
         "presentation-transitions" => eval_presentation_transitions(input),
         "spreadsheet-validation" => eval_spreadsheet_validation(input),
+        "presentation-text-layout" => eval_presentation_text_layout(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1662,6 +1705,10 @@ mod tests {
             &reference_evaluate("spreadsheet-validation", &json!({ "sheetProtected": true, "cellLockedAttr": Value::Null })),
             &json!({ "locked": true })
         ));
+        assert!(values_equal(
+            &reference_evaluate("presentation-text-layout", &json!({ "showAttr": false })),
+            &json!({ "hidden": true })
+        ));
     }
 
     fn sha256_hex(input: &[u8]) -> String {
@@ -1936,6 +1983,26 @@ mod tests {
                 .unwrap();
             assert_eq!(nbet, !bet);
             assert!(reference_evaluate("spreadsheet-validation", &json!({ "authors": ["A", "B"], "authorId": 2 + (r % 5) }))["author"].is_null());
+
+            let fs = reference_evaluate("presentation-text-layout", &json!({ "rawFontScale": r % 200_000 }))["fontScale"]
+                .as_u64()
+                .unwrap();
+            assert!((1_000..=100_000).contains(&fs));
+            let fs_twice = reference_evaluate("presentation-text-layout", &json!({ "rawFontScale": fs }))["fontScale"]
+                .as_u64()
+                .unwrap();
+            assert_eq!(fs_twice, fs);
+            let ol = reference_evaluate("presentation-text-layout", &json!({ "outlineLevel": r % 20 }))["level"]
+                .as_u64()
+                .unwrap();
+            assert!(ol < 9);
+            assert_eq!(
+                reference_evaluate(
+                    "presentation-text-layout",
+                    &json!({ "buNone": true, "buChar": "*", "buAutoNum": Value::Null, "inherited": "char" })
+                )["kind"],
+                "none"
+            );
         }
     }
 }

@@ -420,9 +420,11 @@ function verifyPresentationPair(
     assertEq(ps.groupCount, os.groupCount, `${stem} slide ${idx} groupCount`);
     assertEq(ps.tables, os.tables, `${stem} slide ${idx} tables`);
     assertEq(ps.transition, os.transition, `${stem} slide ${idx} transition`);
+    assertEq(ps.hidden, os.hidden, `${stem} slide ${idx} hidden`);
+    assertEq(ps.footerText, os.footerText, `${stem} slide ${idx} footerText`);
     assertEq(
-      ps.shapes.map((s) => [s.placeholder, s.fillType, s.textLines]),
-      os.shapes.map((s) => [s.placeholder, s.fillType, s.textLines]),
+      ps.shapes.map((s) => [s.placeholder, s.fillType, s.textLines, s.bulletItems]),
+      os.shapes.map((s) => [s.placeholder, s.fillType, s.textLines, s.bulletItems]),
       `${stem} slide ${idx} shapes`
     );
     if (fodpSlides) {
@@ -463,6 +465,34 @@ function verifyPresentationPair(
     assertEq(pptxSlides[1].transition, "", stem);
     assertEq(pptxSlides[0].shapes.map((s) => s.textLines), [["Overview"]], stem);
     assertEq(pptxSlides[1].shapes.map((s) => s.textLines), [["Details"]], stem);
+  } else if (stem === "p06-hidden-hf-bullets") {
+    assertEq(pptxSlides.length, 2, stem);
+    assertEq([pptxSlides[0].widthEmu, pptxSlides[0].heightEmu], [12192000, 6858000], stem);
+    assertEq(pptxSlides[0].hidden, false, `${stem} slide 0 hidden`);
+    assertEq(pptxSlides[0].footerText, "Confidential Q4", `${stem} slide 0 footer`);
+    assertEq(
+      pptxSlides[0].shapes.map((s) => [s.placeholder, s.textLines, s.bulletItems]),
+      [
+        ["title", ["Agenda"], []],
+        [
+          "body",
+          ["Goals", "Sub-goal", "Timeline"],
+          [
+            { level: 0, text: "Goals" },
+            { level: 1, text: "Sub-goal" },
+            { level: 0, text: "Timeline" },
+          ],
+        ],
+      ],
+      `${stem} slide 0 shapes`
+    );
+    assertEq(pptxSlides[1].hidden, true, `${stem} slide 1 hidden`);
+    assertEq(pptxSlides[1].footerText, "", `${stem} slide 1 footer`);
+    assertEq(
+      pptxSlides[1].shapes.map((s) => [s.placeholder, s.textLines, s.bulletItems]),
+      [["title", ["Backup Appendix"], []]],
+      `${stem} slide 1 shapes`
+    );
   } else {
     throw new Error(`unexpected presentation fixture ${stem}`);
   }

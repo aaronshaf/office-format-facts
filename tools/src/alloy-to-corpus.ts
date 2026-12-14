@@ -792,6 +792,102 @@ function buildBadCommentAuthorFromInstance(inst: Instance): string {
   return outPath;
 }
 
+const LAYOUT_PARTS: Record<string, string> = { Layout1: "slideLayout1.xml", Layout2: "slideLayout2.xml" };
+const MASTER_PARTS: Record<string, string> = { Master1: "slideMaster1.xml" };
+
+function buildMissingSlideLayoutFromInstance(inst: Instance): string {
+  const presentSlides = (inst.fields.get("slides") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1])).sort(cmpAscii);
+  const presentLayouts = (inst.fields.get("layouts") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1])).sort(cmpAscii);
+  const presentMasters = (inst.fields.get("masters") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1])).sort(cmpAscii);
+  const slideSet = new Set(presentSlides);
+  const layoutSet = new Set(presentLayouts);
+  const rels = [...(inst.atoms.get("SlideLayoutRel") ?? [])].sort(cmpAscii).map((atom) => ({
+    slide: base(inst.lookup("slide", atom)),
+    layout: base(inst.lookup("layout", atom)),
+  }));
+  if (!rels.some((r) => slideSet.has(r.slide) && !layoutSet.has(r.layout))) {
+    throw new Error(`expected dangling slideLayout rel: ${JSON.stringify(rels)} layouts=${JSON.stringify(presentLayouts)}`);
+  }
+  const ctLines = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">',
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+    '  <Default Extension="xml" ContentType="application/xml"/>',
+    '  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>',
+  ];
+  const presRels = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+  ];
+  const sldIds: string[] = [];
+  const pkg: Record<string, string> = {};
+  presentSlides.forEach((s, idx) => {
+    const rid = `rId${idx + 1}`;
+    const part = SLIDE_PARTS[s];
+    ctLines.push(
+      `  <Override PartName="/ppt/slides/${part}" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`
+    );
+    presRels.push(
+      `  <Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/${part}"/>`
+    );
+    sldIds.push(`<p:sldId id="${256 + idx}" r:id="${rid}"/>`);
+    pkg[`ppt/slides/${part}`] =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">\n' +
+      '  <p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld>\n' +
+      "</p:sld>";
+    const slideRels = rels.filter((r) => r.slide === s);
+    const chosen = slideRels.find((r) => !layoutSet.has(r.layout)) ?? slideRels[0];
+    if (chosen) {
+      pkg[`ppt/slides/_rels/${part}.rels`] =
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+        `  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/${LAYOUT_PARTS[chosen.layout]}"/>\n` +
+        "</Relationships>";
+    }
+  });
+  for (const l of presentLayouts) {
+    const part = LAYOUT_PARTS[l];
+    ctLines.push(
+      `  <Override PartName="/ppt/slideLayouts/${part}" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>`
+    );
+    pkg[`ppt/slideLayouts/${part}`] =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<p:sldLayout xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" type="title">\n' +
+      '  <p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld>\n' +
+      "</p:sldLayout>";
+  }
+  for (const m of presentMasters) {
+    const part = MASTER_PARTS[m];
+    ctLines.push(
+      `  <Override PartName="/ppt/slideMasters/${part}" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>`
+    );
+    pkg[`ppt/slideMasters/${part}`] =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<p:sldMaster xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">\n' +
+      '  <p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld>\n' +
+      "</p:sldMaster>";
+  }
+  ctLines.push("</Types>");
+  presRels.push("</Relationships>");
+  pkg["[Content_Types].xml"] = ctLines.join("\n");
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/_rels/presentation.xml.rels"] = presRels.join("\n");
+  pkg["ppt/presentation.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    `  <p:sldIdLst>${sldIds.join("")}</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/>\n` +
+    "</p:presentation>";
+  const outPath = join(PPTX_OUT_DIR, "alloy-missing-layout.pptx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -806,6 +902,7 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["markup_compat.als", "corpus_dupFallback", buildDupFallbackFromInstance],
   ["slide_links.als", "corpus_danglingSlideJump", buildDanglingSlideJumpFromInstance],
   ["sheet_comments.als", "corpus_badCommentAuthorId", buildBadCommentAuthorFromInstance],
+  ["slide_masters.als", "corpus_danglingSlideLayout", buildMissingSlideLayoutFromInstance],
 ];
 
 async function main(): Promise<number> {

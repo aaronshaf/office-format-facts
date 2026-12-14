@@ -1304,6 +1304,132 @@ function buildP05(): void {
   );
 }
 
+function buildP06(): void {
+  const parts = pptxCommonParts(false);
+  parts["[Content_Types].xml"] = parts["[Content_Types].xml"].replace(
+    '<Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>',
+    '<Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>\n  <Override PartName="/ppt/slides/slide2.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>'
+  );
+  parts["ppt/_rels/presentation.xml.rels"] = parts["ppt/_rels/presentation.xml.rels"].replace(
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>',
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>\n  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide2.xml"/>'
+  );
+  parts["ppt/presentation.xml"] = parts["ppt/presentation.xml"]
+    .replace(
+      '<p:sldIdLst><p:sldId id="256" r:id="rId2"/></p:sldIdLst>',
+      '<p:sldIdLst><p:sldId id="256" r:id="rId2"/><p:sldId id="257" r:id="rId4"/></p:sldIdLst>'
+    )
+    .replace(
+      '<p:sldSz cx="9144000" cy="6858000" type="screen4x3"/>',
+      '<p:sldSz cx="12192000" cy="6858000" type="screen16x9"/>'
+    );
+  parts["ppt/slides/_rels/slide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+</Relationships>`;
+  parts["ppt/slides/_rels/slide2.xml.rels"] = parts["ppt/slides/_rels/slide1.xml.rels"];
+  parts["ppt/slides/slide1.xml"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+  <p:cSld>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 1"/><p:cNvSpPr/><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="685800" y="457200"/><a:ext cx="10820400" cy="1143000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Agenda</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Content 2"/><p:cNvSpPr/><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="685800" y="1828800"/><a:ext cx="10820400" cy="4000000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody>
+          <a:bodyPr><a:normAutofit fontScale="85000"/></a:bodyPr>
+          <a:lstStyle/>
+          <a:p><a:pPr lvl="0"><a:buChar char="*"/></a:pPr><a:r><a:t>Goals</a:t></a:r></a:p>
+          <a:p><a:pPr lvl="1"><a:buChar char="*"/></a:pPr><a:r><a:t>Sub-goal</a:t></a:r></a:p>
+          <a:p><a:pPr lvl="0"><a:buChar char="*"/></a:pPr><a:r><a:t>Timeline</a:t></a:r></a:p>
+        </p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="4" name="Footer 3"/><p:cNvSpPr/><p:nvPr><p:ph type="ftr" idx="11"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="685800" y="6172200"/><a:ext cx="6858000" cy="457200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Confidential Q4</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+</p:sld>`;
+  parts["ppt/slides/slide2.xml"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" show="0">
+  <p:cSld>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title 1"/><p:cNvSpPr/><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="685800" y="457200"/><a:ext cx="10820400" cy="1143000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Backup Appendix</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+</p:sld>`;
+  writeDeterministicPkg(join(PPTX_DIR, "p06-hidden-hf-bullets.pptx"), parts, FIXED_DT);
+
+  const wideStyles = odpStyles().replace('fo:page-width="25.4cm"', 'fo:page-width="33.866667cm"');
+  const odpContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
+  xmlns:presentation="urn:oasis:names:tc:opendocument:xmlns:presentation:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="gr1" style:family="graphic">
+      <style:graphic-properties style:shrink-to-fit="true"/>
+    </style:style>
+    <style:style style:name="dp1" style:family="drawing-page">
+      <style:drawing-page-properties presentation:visibility="visible" presentation:display-footer="true"/>
+    </style:style>
+    <style:style style:name="dp2" style:family="drawing-page">
+      <style:drawing-page-properties presentation:visibility="hidden" presentation:display-footer="false"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:presentation>
+    <presentation:footer-decl presentation:name="ftr1">Confidential Q4</presentation:footer-decl>
+    <draw:page draw:name="page1" draw:master-page-name="Default" draw:style-name="dp1" presentation:use-footer-name="ftr1">
+      <draw:frame draw:name="Title 1" presentation:class="title" svg:width="28cm" svg:height="3cm" svg:x="2cm" svg:y="1.2cm">
+        <draw:text-box><text:p>Agenda</text:p></draw:text-box>
+      </draw:frame>
+      <draw:frame draw:name="Content 2" presentation:class="outline" draw:style-name="gr1" svg:width="28cm" svg:height="11cm" svg:x="2cm" svg:y="5cm">
+        <draw:text-box>
+          <text:list>
+            <text:list-item>
+              <text:p>Goals</text:p>
+              <text:list>
+                <text:list-item><text:p>Sub-goal</text:p></text:list-item>
+              </text:list>
+            </text:list-item>
+            <text:list-item><text:p>Timeline</text:p></text:list-item>
+          </text:list>
+        </draw:text-box>
+      </draw:frame>
+    </draw:page>
+    <draw:page draw:name="page2" draw:master-page-name="Default" draw:style-name="dp2">
+      <draw:frame draw:name="Title 1" presentation:class="title" svg:width="28cm" svg:height="3cm" svg:x="2cm" svg:y="1.2cm">
+        <draw:text-box><text:p>Backup Appendix</text:p></draw:text-box>
+      </draw:frame>
+    </draw:page>
+  </office:presentation></office:body>
+</office:document-content>`;
+  writeOdfPkg(
+    ODP_DIR,
+    "p06-hidden-hf-bullets.odp",
+    "application/vnd.oasis.opendocument.presentation",
+    { "content.xml": { payload: odpContent, mime: "text/xml" }, "styles.xml": { payload: wideStyles, mime: "text/xml" } },
+    FIXED_DT
+  );
+}
+
 buildS01();
 buildS02();
 buildS03();
@@ -1316,4 +1442,5 @@ buildP02();
 buildP03();
 buildP04();
 buildP05();
-console.log("wrote s01..s07 XLSX+ODS and p01..p05 PPTX+ODP fixtures");
+buildP06();
+console.log("wrote s01..s07 XLSX+ODS and p01..p06 PPTX+ODP fixtures");

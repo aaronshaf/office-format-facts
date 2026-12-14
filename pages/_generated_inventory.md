@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: 1b209a43ee46
+facts-digest: 671c63e56c63
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 59 |
-| Unique facts | 436 |
-| Mappings | 29 |
-| Pages | 60 |
-| Conformance suites | 30 |
-| Conformance cases | 240 |
-| Alloy models | 13 |
-| Corpus fixtures (paired) | 80 |
-| Corpus fixtures (Alloy) | 13 |
-| Word-pending facts | 27 |
+| Fact sets | 61 |
+| Unique facts | 448 |
+| Mappings | 30 |
+| Pages | 62 |
+| Conformance suites | 31 |
+| Conformance cases | 250 |
+| Alloy models | 14 |
+| Corpus fixtures (paired) | 82 |
+| Corpus fixtures (Alloy) | 14 |
+| Word-pending facts | 28 |
 
 ## Fact sets
 
@@ -40,6 +40,7 @@ facts-digest: 1b209a43ee46
 | odf-openformula-errors-arrays | 6 | 5 | 0 | 1 | 0 |
 | odf-page-layout | 8 | 7 | 0 | 1 | 0 |
 | odf-paragraph-layout | 8 | 7 | 0 | 1 | 0 |
+| odf-presentation-layout-text-hf | 6 | 5 | 0 | 1 | 0 |
 | odf-presentation-slides | 7 | 6 | 0 | 1 | 0 |
 | odf-presentation-transitions | 6 | 5 | 0 | 1 | 0 |
 | odf-revisions-comments | 7 | 6 | 0 | 1 | 0 |
@@ -56,6 +57,7 @@ facts-digest: 1b209a43ee46
 | omml-math | 6 | 5 | 0 | 1 | 0 |
 | opc-packaging | 7 | 7 | 0 | 0 | 0 |
 | opc-security-encryption | 5 | 4 | 0 | 1 | 1 |
+| pml-layout-text-hf | 6 | 5 | 0 | 1 | 1 |
 | pml-slides-placeholders | 9 | 8 | 0 | 1 | 0 |
 | pml-transitions-timing | 7 | 6 | 0 | 1 | 1 |
 | sml-comments-validation | 7 | 6 | 0 | 1 | 1 |
