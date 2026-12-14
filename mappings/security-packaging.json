@@ -31,6 +31,22 @@
       "fidelity": "partial",
       "viewer_impact": "structure",
       "loss_detail": "macro bytecode/source models do not translate across OOXML VBA and ODF Basic/Python engines"
+    },
+    {
+      "ooxml": "/_xmlsignatures/*.xml (XMLDSig OPC digital signatures)",
+      "odf": "META-INF/documentsignatures.xml (XMLDSig over manifest streams)",
+      "rule": "preserve detached XMLDSig verification boundaries without mutating signed package streams",
+      "fidelity": "partial",
+      "viewer_impact": "metadata",
+      "loss_detail": "OPC relationship-transform references differ from ODF whole-entry manifest references"
+    },
+    {
+      "ooxml": "w:documentProtection / workbookProtection / sheetProtection salted hashes",
+      "odf": "text:protected / table:protected / style:protect + table:protection-key",
+      "rule": "treat edit/sheet protection flags as UI-enforcement hints rather than cryptographic confidentiality",
+      "fidelity": "partial",
+      "viewer_impact": "metadata",
+      "loss_detail": "salted hash algorithms and spin counts differ between OOXML and ODF edit-protection attributes"
     }
   ]
 }

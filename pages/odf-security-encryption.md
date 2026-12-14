@@ -4,7 +4,7 @@ title: "ODF manifest encryption, external URI policies, path safety, and scripts
 format: "ODF 1.4 Packaging"
 elements: ["manifest:encryption-data","manifest:key-derivation","xlink:href","office:event-listeners"]
 facts: ["odf.security.manifestEncryption","odf.security.externalXlink","odf.security.macros","odf.security.viewer","odf.security.cipherAlgorithms","odf.security.keyDerivation","odf.security.startKeyAndChecksum","odf.security.unencryptedStreams","odf.security.digitalSignatures","odf.security.editProtectionHashes","odf.security.pgpRecipientKeys"]
-tests: []
+tests: ["corpus/odt/alloy-odf-missing-manifest.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

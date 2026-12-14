@@ -3,6 +3,7 @@ id: "opc/packaging"
 title: "Package layout (OPC and ODF ZIP)"
 format: "OOXML OPC + ODF package"
 facts: ["opc.container","opc.part-name.rules","opc.content-types.override","opc.relationships","opc.docx.main","opc.odf.container","opc.odf.mimetype","opc.docProps.parts","opc.rels.targetResolution","opc.content-types.normalization","opc.odf.mimetypeZipRules","opc.odf.manifestEntries","opc.odf.xmlStreamsSplit","opc.part-name.nonDerivability","opc.interleaving.pieces"]
+tests: ["corpus/docx/t01-two-plain-runs.docx","corpus/odt/t01-two-plain-runs.odt","corpus/docx/alloy-dup-relids.docx","corpus/odt/alloy-odf-missing-manifest.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

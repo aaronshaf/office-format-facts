@@ -30,6 +30,21 @@
       "rule": "convert angles via (90 - angle) mod 360 in both directions",
       "fidelity": "lossless",
       "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "c:dispBlanksAs ('gap' | 'span' | 'zero')",
+      "odf": "style:chart-properties/@chart:treat-empty-cells ('leave-gap' | 'ignore' | 'use-zero')",
+      "rule": "map gap<->leave-gap, span<->ignore, and zero<->use-zero symmetrically",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "c:scaling/c:logBase/@val (2..1000)",
+      "odf": "style:chart-properties/@chart:logarithmic='true'",
+      "rule": "enable logarithmic axis scaling; ODF uses base-10 by default when logarithmic is true",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "non-base-10 OOXML logBase values cannot be expressed natively in standard ODF 1.4 chart:logarithmic"
     }
   ]
 }

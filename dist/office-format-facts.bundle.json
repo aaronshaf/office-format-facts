@@ -1,6 +1,6 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "4f553743983506b9ac02fccd2a9baffeef39085e4bbdc5a896dd1f9a2f5c52c7",
+  "sources_sha256": "2347d0ba2a027362de15ba17d6b6732d57819489d4eaa6a4b63caf8fc1849f59",
   "counts": {
     "fact_sets": 73,
     "facts": 922,
@@ -1767,6 +1767,10 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §3.8 office:chart, §10.4.6.2 draw:object, §11.1 chart:chart, §11.5 chart:plot-area"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s09-views-outlines-chart"
             }
           ],
           "confidence": "spec-stated"
@@ -3858,6 +3862,10 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §7.3.1–§7.3.4, §7.3.9, §7.5.2, §7.5.3, §7.5.18.2"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t08-fldSimple"
             }
           ],
           "confidence": "spec-stated"
@@ -6098,6 +6106,10 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §5.3.1 text:list, §5.3.3 text:list-header"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t09-numbered-list"
             }
           ],
           "confidence": "spec-stated"
@@ -8771,6 +8783,10 @@
               "spec": "OASIS-ODF-1.4",
               "edition": "1.4",
               "ref": "Part 2 §3.4 Encryption, §4.3 manifest:file-entry, §4.4 manifest:encryption-data"
+            },
+            {
+              "spec": "corpus",
+              "ref": "alloy-odf-missing-manifest.odt"
             }
           ],
           "confidence": "spec-stated"
@@ -11622,6 +11638,10 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §1.5 Namespaces (table)"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t06-simple-table"
             }
           ],
           "confidence": "spec-stated"
@@ -12795,6 +12815,10 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 2 §6.1–6.2, §7.2.3, §7.3 OPC Package"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t01-two-plain-runs"
             }
           ],
           "confidence": "spec-stated"
@@ -18343,6 +18367,10 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §17.18.42 ST_HpsMeasure"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t04-sizes"
             }
           ],
           "confidence": "spec-stated"
@@ -19845,6 +19873,10 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §17.16.19 w:fldSimple"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t08-fldSimple"
             }
           ],
           "confidence": "spec-stated"
@@ -21237,6 +21269,10 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §11.3.11 Numbering Definitions Part, §17.9.16 w:numbering"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t09-numbered-list"
             }
           ],
           "confidence": "spec-stated"
@@ -23573,6 +23609,10 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §17.4.37 w:tbl (CT_Tbl)"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t06-simple-table"
             }
           ],
           "confidence": "spec-stated"
@@ -24217,6 +24257,21 @@
           "rule": "convert angles via (90 - angle) mod 360 in both directions",
           "fidelity": "lossless",
           "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "c:dispBlanksAs ('gap' | 'span' | 'zero')",
+          "odf": "style:chart-properties/@chart:treat-empty-cells ('leave-gap' | 'ignore' | 'use-zero')",
+          "rule": "map gap<->leave-gap, span<->ignore, and zero<->use-zero symmetrically",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "c:scaling/c:logBase/@val (2..1000)",
+          "odf": "style:chart-properties/@chart:logarithmic='true'",
+          "rule": "enable logarithmic axis scaling; ODF uses base-10 by default when logarithmic is true",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "non-base-10 OOXML logBase values cannot be expressed natively in standard ODF 1.4 chart:logarithmic"
         }
       ]
     },
@@ -24730,6 +24785,20 @@
           "fidelity": "partial",
           "viewer_impact": "layout",
           "loss_detail": "OOXML growth and separator defaults differ slightly from MathML stretchy mo/mfenced rules"
+        },
+        {
+          "ooxml": "m:rad (m:deg, m:e, m:degHide)",
+          "odf": "MathML <msqrt> (omitted/hidden degree) or <mroot> (explicit degree)",
+          "rule": "map degree-hidden radicals to msqrt and explicit-degree radicals to mroot (reordering base before index)",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "m:m (m:mPr/m:baseJc, m:mr, m:e)",
+          "odf": "MathML <mtable> / <mtr> / <mtd>",
+          "rule": "map OMML matrix rows and cells onto MathML presentation tables with default center baseline alignment",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
         }
       ]
     },
@@ -24808,6 +24877,29 @@
           "fidelity": "structural-loss",
           "viewer_impact": "metadata",
           "loss_detail": "internal links map; relationship types and External TargetMode metadata have no direct manifest twin"
+        },
+        {
+          "ooxml": "/docProps/core.xml, /docProps/app.xml, /docProps/custom.xml",
+          "odf": "meta.xml (office:document-meta / office:meta)",
+          "rule": "map Dublin Core metadata (title, creator, subject, dates) between OPC core properties and ODF meta.xml",
+          "fidelity": "partial",
+          "viewer_impact": "metadata",
+          "loss_detail": "app.xml statistics and typed custom.xml properties map partially onto meta:user-defined elements"
+        },
+        {
+          "ooxml": "/word/styles.xml + /word/settings.xml",
+          "odf": "styles.xml + settings.xml",
+          "rule": "split common style definitions and application/view settings into sibling XML streams",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "ODF settings.xml stores producer-specific config-item-set bags rather than standardized schema flags"
+        },
+        {
+          "ooxml": "OPC interleaved piece parts (/part/[0].piece .. /[n].last.piece)",
+          "odf": "single contiguous ZIP entry per XML stream",
+          "rule": "reassemble ordered OPC piece streams before XML parsing; ODF streams are never split into pieces",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
         }
       ]
     },
@@ -25208,6 +25300,22 @@
           "fidelity": "partial",
           "viewer_impact": "structure",
           "loss_detail": "macro bytecode/source models do not translate across OOXML VBA and ODF Basic/Python engines"
+        },
+        {
+          "ooxml": "/_xmlsignatures/*.xml (XMLDSig OPC digital signatures)",
+          "odf": "META-INF/documentsignatures.xml (XMLDSig over manifest streams)",
+          "rule": "preserve detached XMLDSig verification boundaries without mutating signed package streams",
+          "fidelity": "partial",
+          "viewer_impact": "metadata",
+          "loss_detail": "OPC relationship-transform references differ from ODF whole-entry manifest references"
+        },
+        {
+          "ooxml": "w:documentProtection / workbookProtection / sheetProtection salted hashes",
+          "odf": "text:protected / table:protected / style:protect + table:protection-key",
+          "rule": "treat edit/sheet protection flags as UI-enforcement hints rather than cryptographic confidentiality",
+          "fidelity": "partial",
+          "viewer_impact": "metadata",
+          "loss_detail": "salted hash algorithms and spin counts differ between OOXML and ODF edit-protection attributes"
         }
       ]
     },
@@ -25689,6 +25797,22 @@
           "fidelity": "partial",
           "viewer_impact": "layout",
           "loss_detail": "multi-stop OOXML gradients (> 2 stops) reduce to two-stop start/end colors in base ODF draw:gradient"
+        },
+        {
+          "ooxml": "a:sysClr (@val, @lastClr)",
+          "odf": "concrete #rrggbb color attribute",
+          "rule": "fall back to @lastClr when resolving OOXML system colors on headless or cross-platform viewers",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "dynamic OS theme reactivity is baked to a static RGB color in ODF"
+        },
+        {
+          "ooxml": "a:lumMod / a:lumOff HSL luminance modifiers",
+          "odf": "pre-computed #rrggbb channel values",
+          "rule": "evaluate HSL luminance scale and offset before converting to RGB hex for ODF",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "luminance modifiers are baked rather than preserved as live theme transforms"
         }
       ]
     }

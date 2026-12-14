@@ -26,6 +26,29 @@
       "fidelity": "structural-loss",
       "viewer_impact": "metadata",
       "loss_detail": "internal links map; relationship types and External TargetMode metadata have no direct manifest twin"
+    },
+    {
+      "ooxml": "/docProps/core.xml, /docProps/app.xml, /docProps/custom.xml",
+      "odf": "meta.xml (office:document-meta / office:meta)",
+      "rule": "map Dublin Core metadata (title, creator, subject, dates) between OPC core properties and ODF meta.xml",
+      "fidelity": "partial",
+      "viewer_impact": "metadata",
+      "loss_detail": "app.xml statistics and typed custom.xml properties map partially onto meta:user-defined elements"
+    },
+    {
+      "ooxml": "/word/styles.xml + /word/settings.xml",
+      "odf": "styles.xml + settings.xml",
+      "rule": "split common style definitions and application/view settings into sibling XML streams",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "ODF settings.xml stores producer-specific config-item-set bags rather than standardized schema flags"
+    },
+    {
+      "ooxml": "OPC interleaved piece parts (/part/[0].piece .. /[n].last.piece)",
+      "odf": "single contiguous ZIP entry per XML stream",
+      "rule": "reassemble ordered OPC piece streams before XML parsing; ODF streams are never split into pieces",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
     }
   ]
 }

@@ -31,6 +31,20 @@
       "fidelity": "partial",
       "viewer_impact": "layout",
       "loss_detail": "OOXML growth and separator defaults differ slightly from MathML stretchy mo/mfenced rules"
+    },
+    {
+      "ooxml": "m:rad (m:deg, m:e, m:degHide)",
+      "odf": "MathML <msqrt> (omitted/hidden degree) or <mroot> (explicit degree)",
+      "rule": "map degree-hidden radicals to msqrt and explicit-degree radicals to mroot (reordering base before index)",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "m:m (m:mPr/m:baseJc, m:mr, m:e)",
+      "odf": "MathML <mtable> / <mtr> / <mtd>",
+      "rule": "map OMML matrix rows and cells onto MathML presentation tables with default center baseline alignment",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
     }
   ]
 }

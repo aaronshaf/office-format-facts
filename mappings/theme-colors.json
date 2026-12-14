@@ -32,6 +32,22 @@
       "fidelity": "partial",
       "viewer_impact": "layout",
       "loss_detail": "multi-stop OOXML gradients (> 2 stops) reduce to two-stop start/end colors in base ODF draw:gradient"
+    },
+    {
+      "ooxml": "a:sysClr (@val, @lastClr)",
+      "odf": "concrete #rrggbb color attribute",
+      "rule": "fall back to @lastClr when resolving OOXML system colors on headless or cross-platform viewers",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "dynamic OS theme reactivity is baked to a static RGB color in ODF"
+    },
+    {
+      "ooxml": "a:lumMod / a:lumOff HSL luminance modifiers",
+      "odf": "pre-computed #rrggbb channel values",
+      "rule": "evaluate HSL luminance scale and offset before converting to RGB hex for ODF",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "luminance modifiers are baked rather than preserved as live theme transforms"
     }
   ]
 }
