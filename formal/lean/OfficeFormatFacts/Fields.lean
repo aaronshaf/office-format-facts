@@ -26,7 +26,7 @@ def complexDisplayText (pieces : List ComplexPiece) : String :=
     | ComplexPiece.marker ComplexMarker.end :: rest =>
       match stack with
       | _ :: tail => go tail acc rest
-      | [] => acc
+      | [] => go stack acc rest
     | ComplexPiece.hiddenInstr _ :: rest => go stack acc rest
     | ComplexPiece.resultText s :: rest =>
       let acc' := if stack ≠ [] && stack.all id then acc ++ s else acc

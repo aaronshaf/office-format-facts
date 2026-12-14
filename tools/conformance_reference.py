@@ -76,7 +76,7 @@ def toggle(a: bool, b: bool) -> bool:
 
 def _resolve_chain(st: dict[str, dict], target: str, fuel: int | None = None) -> dict:
     if fuel is None:
-        fuel = len(st)
+        fuel = len(st) + 1  # one per style plus a missing terminal ancestor
 
     def go2(sid: str, rem: int, vis: list[str]) -> dict | None:
         if sid in vis:
@@ -180,7 +180,7 @@ def eval_numbering(case: dict) -> dict:
             display = base
         return {"display": display}
     if "levelAttr" in inp:
-        return {"ilvl": int(inp["levelAttr"]) - 1}
+        return {"ilvl": max(int(inp["levelAttr"]) - 1, 0)}
     if "counter" in inp:
         n = int(inp["counter"])
         return {"value": n, "next": n + 1}

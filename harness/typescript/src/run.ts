@@ -76,7 +76,7 @@ export function deepEqual(a: unknown, b: unknown): boolean {
 
 function resolveChain(input: Record<string, unknown>): { bold: boolean } {
   const styles = input.styles as Array<Record<string, unknown>>;
-  const fuel = styles.length;
+  const fuel = styles.length + 1; // one per style plus a missing terminal ancestor
   const table = new Map<string, { basedOn?: string; bold?: boolean }>();
   for (const s of styles) {
     table.set(String(s.id), {
@@ -173,7 +173,7 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           display: override !== undefined && override !== null ? Number(override) : base,
         };
       }
-      if ("levelAttr" in input) return { ilvl: Number(input.levelAttr) - 1 };
+      if ("levelAttr" in input) return { ilvl: Math.max(Number(input.levelAttr) - 1, 0) };
       if ("counter" in input) {
         const n = Number(input.counter);
         return { value: n, next: n + 1 };

@@ -47,9 +47,10 @@ def resolveChain.go (st : StyleTable) : Nat → List String → String → Optio
         | none => none
         | some parent => some (mergeWRPr parent node.props)
 
-/-- Fuel-bounded style chain resolution (`st.length` steps); cycles return `default`. -/
+/-- Fuel-bounded style chain resolution (`st.length + 1` steps: one per style plus one
+for a missing terminal ancestor); cycles return `default`. -/
 def resolveChain (st : StyleTable) (id : String) : WRPr :=
-  match resolveChain.go st st.length [] id with
+  match resolveChain.go st (st.length + 1) [] id with
   | none => default
   | some w => w
 
@@ -58,6 +59,11 @@ def cycleStyleTable : StyleTable :=
    ("B", { basedOn := some "A", props := { b := some true } })]
 
 theorem basedOn_two_cycle_bold_false : (resolveChain cycleStyleTable "A").b.getD false = false := by
+  native_decide
+
+/-- A missing ancestor contributes nothing; the child's own properties still apply. -/
+theorem basedOn_missing_parent_keeps_child :
+    (resolveChain [("A", { basedOn := some "Z", props := { b := some true } })] "A").b = some true := by
   native_decide
 
 theorem toggle_cancels : toggle (some true) (some true) = false := by

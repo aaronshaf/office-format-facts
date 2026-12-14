@@ -84,7 +84,7 @@ pub fn values_equal(a: &Value, b: &Value) -> bool {
 
 fn resolve_chain(input: &Value, target: &str) -> Value {
     let styles = input["styles"].as_array().unwrap();
-    let fuel = styles.len();
+    let fuel = styles.len() + 1; // one per style plus a missing terminal ancestor
     let mut table: std::collections::HashMap<String, (Option<String>, Option<bool>)> =
         std::collections::HashMap::new();
     for s in styles {
@@ -103,7 +103,10 @@ fn resolve_chain(input: &Value, target: &str) -> Value {
         if vis.iter().any(|v| v == sid) || fuel == 0 {
             return None;
         }
-        let (based_on, bold) = table.get(sid)?;
+        // A missing style contributes nothing (same as Lean/Python/TypeScript).
+        let Some((based_on, bold)) = table.get(sid) else {
+            return Some(false);
+        };
         let mut base = false;
         if let Some(pid) = based_on {
             base = go(table, pid, fuel - 1, &[vis, &[sid.to_string()]].concat())?;
@@ -239,7 +242,7 @@ fn eval_numbering(input: &Value) -> Value {
         return json!({ "display": display });
     }
     if let Some(level) = input.get("levelAttr").and_then(|v| v.as_u64()) {
-        return json!({ "ilvl": level - 1 });
+        return json!({ "ilvl": level.saturating_sub(1) });
     }
     if let Some(n) = input.get("counter").and_then(|v| v.as_u64()) {
         return json!({ "value": n, "next": n + 1 });
@@ -286,7 +289,7 @@ pub fn run_suite(path: &Path) -> Result<usize, Box<dyn std::error::Error>> {
 mod tests {
     use super::*;
 
-  #[test]
+    #[test]
     fn twips_30_to_one_point_five() {
         let got = reference_evaluate("units", &json!({ "twips": 30 }));
         assert!(values_equal(&got, &json!({ "points": 1.5 })));
@@ -327,6 +330,29 @@ mod tests {
         });
         let got = reference_evaluate("style-resolution", &input);
         assert!(values_equal(&got, &json!({ "bold": false })));
+    }
+
+    #[test]
+    fn basedon_missing_parent_keeps_child_bold() {
+        let input = json!({
+            "styles": [{"id": "A", "basedOn": "Z", "bold": true}],
+            "targetStyle": "A"
+        });
+        let got = reference_evaluate("style-resolution", &input);
+        assert!(values_equal(&got, &json!({ "bold": true })));
+    }
+
+    #[test]
+    fn orphan_complex_end_is_ignored() {
+        let pieces = vec!["end", "begin", "instr", "separate", "result:b", "end"];
+        let got = reference_evaluate("fields", &json!({ "pieces": pieces }));
+        assert!(values_equal(&got, &json!({ "text": "b" })));
+    }
+
+    #[test]
+    fn odf_level_zero_saturates() {
+        let got = reference_evaluate("numbering", &json!({ "levelAttr": 0 }));
+        assert!(values_equal(&got, &json!({ "ilvl": 0 })));
     }
 
     #[test]

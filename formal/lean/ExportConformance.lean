@@ -78,10 +78,19 @@ def styleCases : String :=
   let r2 := resolveRun 22 { pStyle := { b := some true }, cStyle := { b := some false }, direct := {}, text := "" }
   let r3 := resolveRun 22 { pStyle := { b := some true }, cStyle := { b := some true }, direct := { b := some false }, text := "" }
   let cycleBold := (resolveChain cycleStyleTable "A").b.getD false
+  let missingParent : StyleTable :=
+    [("A", { basedOn := some "Z", props := { b := some true } })]
+  let missingBold := (resolveChain missingParent "A").b.getD false
+  let inherited : StyleTable :=
+    [("A", { basedOn := none, props := { b := some true } }),
+     ("B", { basedOn := some "A", props := {} })]
+  let inheritedBold := (resolveChain inherited "B").b.getD false
   "    {\"id\":\"toggle-cancel\",\"input\":{\"paraBold\":true,\"charBold\":true},\"expected\":{\"bold\":" ++ jsonBool r1.fmt.bold ++ "}},\n" ++
   "    {\"id\":\"toggle-para-only\",\"input\":{\"paraBold\":true,\"charBold\":false},\"expected\":{\"bold\":" ++ jsonBool r2.fmt.bold ++ "}},\n" ++
   "    {\"id\":\"direct-wins\",\"input\":{\"paraBold\":true,\"charBold\":true,\"directBold\":false},\"expected\":{\"bold\":" ++ jsonBool r3.fmt.bold ++ "}},\n" ++
-  "    {\"id\":\"basedOn-cycle\",\"input\":{\"styles\":[{\"id\":\"A\",\"basedOn\":\"B\"},{\"id\":\"B\",\"basedOn\":\"A\"}],\"targetStyle\":\"A\"},\"expected\":{\"bold\":" ++ jsonBool cycleBold ++ "}}\n"
+  "    {\"id\":\"basedOn-cycle\",\"input\":{\"styles\":[{\"id\":\"A\",\"basedOn\":\"B\",\"bold\":true},{\"id\":\"B\",\"basedOn\":\"A\",\"bold\":true}],\"targetStyle\":\"A\"},\"expected\":{\"bold\":" ++ jsonBool cycleBold ++ "}},\n" ++
+  "    {\"id\":\"basedOn-missing-parent\",\"input\":{\"styles\":[{\"id\":\"A\",\"basedOn\":\"Z\",\"bold\":true}],\"targetStyle\":\"A\"},\"expected\":{\"bold\":" ++ jsonBool missingBold ++ "}},\n" ++
+  "    {\"id\":\"basedOn-inherit\",\"input\":{\"styles\":[{\"id\":\"A\",\"bold\":true},{\"id\":\"B\",\"basedOn\":\"A\"}],\"targetStyle\":\"B\"},\"expected\":{\"bold\":" ++ jsonBool inheritedBold ++ "}}\n"
 
 def tablesCases : String :=
   let gs := gridSpanCols 0
@@ -100,19 +109,23 @@ def fieldsCases : String :=
   let nestedResult := complexDisplayText nestedInResultPieces
   let simple := simpleFieldDisplay "3" "PAGE"
   let flatJson := parseComplexPieces ["begin", "instr", "separate", "result:1", "end"]
+  let orphanEnd := complexDisplayText (parseComplexPieces ["end", "begin", "instr", "separate", "result:b", "end"])
   "    {\"id\":\"simple-result\",\"input\":{\"instr\":" ++ jsonStr "PAGE" ++ ",\"result\":" ++ jsonStr "3" ++ "},\"expected\":{\"text\":" ++ jsonStr simple ++ "}},\n" ++
   "    {\"id\":\"complex-display\",\"input\":{\"pieces\":[\"begin\",\"instr\",\"separate\",\"result:1\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr (complexDisplayText flatJson) ++ "}},\n" ++
   "    {\"id\":\"complex-nested-in-instr\",\"input\":{\"pieces\":[\"begin\",\"instr\",\"begin\",\"instr\",\"separate\",\"result:inner\",\"end\",\"separate\",\"result:outer\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr nestedInstr ++ "}},\n" ++
-  "    {\"id\":\"complex-nested-in-result\",\"input\":{\"pieces\":[\"begin\",\"instr\",\"separate\",\"result:A\",\"begin\",\"instr\",\"separate\",\"result:B\",\"end\",\"result:C\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr nestedResult ++ "}}\n"
+  "    {\"id\":\"complex-nested-in-result\",\"input\":{\"pieces\":[\"begin\",\"instr\",\"separate\",\"result:A\",\"begin\",\"instr\",\"separate\",\"result:B\",\"end\",\"result:C\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr nestedResult ++ "}},\n" ++
+  "    {\"id\":\"complex-orphan-end\",\"input\":{\"pieces\":[\"end\",\"begin\",\"instr\",\"separate\",\"result:b\",\"end\"]},\"expected\":{\"text\":" ++ jsonStr orphanEnd ++ "}}\n"
 
 def numberingCases : String :=
   let d5 := resolveStart 1 (some 5)
   let d0 := resolveStart 1 (some 0)
   let ilvl := odfLevelIndex 3
+  let ilvl0 := odfLevelIndex 0
   let (c', v) := bump { next := 2 }
   "    {\"id\":\"override-start\",\"input\":{\"baseStart\":1,\"overrideStart\":5},\"expected\":{\"display\":" ++ toString d5 ++ "}},\n" ++
   "    {\"id\":\"override-start-zero\",\"input\":{\"baseStart\":1,\"overrideStart\":0},\"expected\":{\"display\":" ++ toString d0 ++ "}},\n" ++
   "    {\"id\":\"odf-level-index\",\"input\":{\"levelAttr\":3},\"expected\":{\"ilvl\":" ++ toString ilvl ++ "}},\n" ++
+  "    {\"id\":\"odf-level-index-zero\",\"input\":{\"levelAttr\":0},\"expected\":{\"ilvl\":" ++ toString ilvl0 ++ "}},\n" ++
   "    {\"id\":\"bump\",\"input\":{\"counter\":2},\"expected\":{\"value\":" ++ toString v ++ ",\"next\":" ++ toString c'.next ++ "}}\n"
 
 def main : IO Unit := do
