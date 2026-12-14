@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+export PATH="${HOME}/.elan/bin:${PATH}"
+
+log() { echo ""; echo "=== $* ==="; }
+
+log "validate facts JSON"
+python3 tools/validate_facts.py
+
+log "generate derived artifacts"
+python3 tools/facts_to_lean.py
+python3 tools/facts_to_pages.py
+export PATH="${HOME}/.elan/bin:${PATH}"
+( cd formal/lean && lake exe exportConformance )
+
+log "staleness check (working tree must match generators)"
+STALE_PATHS=(pages/_generated_inventory.md formal/lean/OfficeFormatFacts/FactsGenerated.lean conformance/units.json conformance/opc.json conformance/style-resolution.json)
+if ! git diff --quiet -- "${STALE_PATHS[@]}"; then
+  echo "FAIL: generated files differ from committed copies; run: make generate && git add" >&2
+  git diff --stat -- "${STALE_PATHS[@]}" || true
+  exit 1
+fi
+
+log "Lean build (main library)"
+( cd formal/lean && lake build )
+
+log "Lean must-fail sanity (expect compile failure)"
+if ( cd formal/lean && lake env lean SanityMustFail.lean 2>/dev/null ); then
+  echo "FAIL: SanityMustFail.lean unexpectedly compiled" >&2
+  exit 1
+fi
+echo "OK  SanityMustFail rejected as expected"
+
+log "conformance vectors"
+python3 tools/run_conformance_check.py
+
+log "Alloy structural checks"
+bash tools/run_alloy.sh
+
+log "fetch specs + similarity gate"
+python3 tools/fetch_specs.py
+python3 tools/similarity_gate.py
+
+log "all local checks passed"

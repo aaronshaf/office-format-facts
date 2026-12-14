@@ -1,0 +1,11 @@
+{
+  "suite": "units",
+  "license": "CC0-1.0",
+  "source": "formal/lean reference model",
+  "cases": [
+    {"id":"halfPoints-21","input":{"halfPoints":21},"expected":{"points":10.5}},
+    {"id":"onoff-true","input":{"token":"on"},"expected":{"bool":true}},
+    {"id":"onoff-false","input":{"token":"off"},"expected":{"bool":false}},
+    {"id":"twips-240","input":{"twips":240},"expected":{"points":12}}
+  ]
+}

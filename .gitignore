@@ -1,0 +1,12 @@
+spec-cache/
+formal/lean/.lake/
+__pycache__/
+*.pyc
+.python-version
+.venv/
+reports/similarity.json
+formal/alloy/counterexamples/
+formal/alloy/packaging/
+formal/alloy/bookmarks/
+tools/.cache/
+.DS_Store

@@ -1,0 +1,25 @@
+{
+  "mapping": "opc-packaging",
+  "license": "CC0-1.0",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "[Content_Types].xml + OPC parts",
+      "odf": "META-INF/manifest.xml + mimetype",
+      "rule": "both describe package members; MIME strings differ",
+      "lossless": "structure yes; identical MIME vocabulary no"
+    },
+    {
+      "ooxml": "/word/document.xml",
+      "odf": "content.xml (office:body)",
+      "rule": "main story XML",
+      "lossless": "text yes; feature mapping varies by element"
+    },
+    {
+      "ooxml": "word/_rels/*.rels",
+      "odf": "manifest full-path entries",
+      "rule": "relationship targets vs manifest paths",
+      "lossless": "links yes; external relationship metadata differs"
+    }
+  ]
+}

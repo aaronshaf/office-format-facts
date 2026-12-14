@@ -1,0 +1,11 @@
+name = "office-format-facts"
+version = "0.1.0"
+defaultTargets = ["OfficeFormatFacts"]
+
+[[lean_lib]]
+name = "OfficeFormatFacts"
+
+[[lean_exe]]
+name = "exportConformance"
+root = "ExportConformance"
+supportInterpreter = true

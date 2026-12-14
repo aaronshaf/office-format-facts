@@ -1,0 +1,10 @@
+{
+  "suite": "opc",
+  "license": "CC0-1.0",
+  "source": "formal/lean reference model",
+  "cases": [
+    {"id":"part-valid-main","input":{"partName":"/word/document.xml"},"expected":{"valid":true}},
+    {"id":"part-invalid-double-slash","input":{"partName":"/word//document.xml"},"expected":{"valid":false}},
+    {"id":"rels-unique","input":{"ids":["rId1","rId2"]},"expected":{"uniqueIds":true}}
+  ]
+}
