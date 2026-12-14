@@ -86,21 +86,23 @@ Implementation notes and file formats (current revisions on Learn):
 
 Proved in `formal/lean/`:
 
-- Half-point, twip, EMU, and OOXML percent value round-trips, plus EMU-per-point/inch/twip consistency (`Units.lean`)
+- Half-point, eighth-point, twip, EMU, and OOXML percent value round-trips, plus EMU-per-point/inch/twip consistency (`Units.lean`)
 - OPC part-name validity examples (`OPC.lean`)
 - Toggle cancellation and direct formatting (`StyleResolution.lean`, `Mapping.lean`)
 - Page box bounds, header/footer slot selection, and section inheritance (`PageLayout.lean`)
 - Hanging indent precedence, line-height percentages, and vertical gap rules (`ParagraphLayout.lean`)
 - Hyperlink target/anchor composition, separator note filtering, and restart rules (`LinksNotes.lean`)
 - EMU-to-pixel scaling, crop bounds clamping, and anchor/wrap mappings (`Drawings.lean`)
+- Border eighth-point clamping, highlight precedence over shading, RGB hex normalization, and vertical alignment (`DecorationsBorders.lean`)
+- Tracked-revision view modes (`final`, `original`, `allMarkup`) and comment-range balance (`RevisionsComments.lean`)
 - ODF/OOXML neutral mapping round-trips and formatting preservation (`Mapping.lean`)
-- Generated on/off lexical counts match facts (`FactsGenerated.lean`)
+- Generated on/off lexical counts and unit constants (`twips`, `EMU`, `eighths`) match `facts/` JSON (`FactsGenerated.lean`)
 
 `SanityMustFail.lean` states an intentionally false toggle theorem; `check-all` requires it **not** to compile.
 
 ## Conformance vectors
 
-`conformance/*.json` (ten suites: units, OPC, style-resolution, tables, fields, numbering, page-layout, paragraph-layout, links-notes, drawings) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
+`conformance/*.json` (twelve suites: units, OPC, style-resolution, tables, fields, numbering, page-layout, paragraph-layout, links-notes, drawings, decorations-borders, revisions-comments) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 
