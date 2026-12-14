@@ -83,14 +83,14 @@ Implementation notes and file formats (current revisions on Learn):
 - Extension RNG schemas: [LibreOffice `core/schema/libreoffice`](https://git.libreoffice.org/core/tree/schema/libreoffice)
 - Release notes documenting extensions (e.g. ODF 1.2 extensions in 7.0): [ReleaseNotes/7.0](https://wiki.documentfoundation.org/ReleaseNotes/7.0)
 
-`tools/src/fetch-specs.ts` downloads the normative sources (ECMA-376 Parts 1–2 PDFs, ODF 1.3/1.4 Parts 2–3 HTML, [MS-OI29500]/[MS-DOCX]/[MS-OE376] PDFs, LibreOffice 7.0 release notes) into gitignored `spec-cache/` for the similarity gate only. It records each source URL in `spec-cache/.manifest.json`, re-fetches any source whose URL changed, and prunes `gate-text/*.txt` files that are no longer declared.
+`tools/src/fetch-specs.ts` downloads all 17 declared normative sources (ECMA-376 Parts 1–3 PDFs, ODF 1.3/1.4 Parts 2–4 HTML, [MS-OI29500]/[MS-DOCX]/[MS-OE376]/[MS-XLSX]/[MS-PPTX]/[MS-ODRAWXML]/[MS-OFFCRYPTO] PDFs, and LibreOffice 7.0 release notes) into gitignored `spec-cache/` for the similarity gate only. It records each source URL in `spec-cache/.manifest.json`, re-fetches any source whose URL changed, and prunes `gate-text/*.txt` files that are no longer declared.
 
 ## Formal status (Lean)
 
 Proved in `formal/lean/`:
 
 - Half-point, eighth-point, twip, EMU, and OOXML percent value round-trips, plus EMU-per-point/inch/twip consistency (`Units.lean`)
-- OPC part-name validity examples (`OPC.lean`)
+- OPC part-name validity rules (including trailing dots, backslashes, whitespace, `#`/`?`, `%2F`/`%5C`) and `Override`-beats-`Default` content-type resolution (`OPC.lean`)
 - Toggle cancellation and direct formatting (`StyleResolution.lean`, `Mapping.lean`)
 - Page box bounds, header/footer slot selection, and section inheritance (`PageLayout.lean`)
 - Hanging indent precedence, line-height percentages, and vertical gap rules (`ParagraphLayout.lean`)
@@ -120,7 +120,7 @@ Proved in `formal/lean/`:
 
 ## Conformance vectors
 
-`conformance/*.json` (27 suites, 204 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, Themes, and Compatibility — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
+`conformance/*.json` (27 suites, 210 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Math, Security, Themes, and Compatibility — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 

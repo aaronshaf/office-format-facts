@@ -63,7 +63,7 @@ test("schema validator enforces required fields, enums, $ref, and additionalProp
     additionalProperties: false,
   };
   validateSchema({ items: [{ id: "wml.test" }] }, schema);
-  assert.throws(() => validateSchema({ items: [{ id: "wml.test", license: "CC0" }] }, schema));
+  assert.throws(() => validateSchema({ items: [{ id: "wml.test", extraProp: "bad" }] }, schema));
   assert.throws(() => validateSchema({ items: [] }, schema));
 });
 
@@ -154,6 +154,36 @@ test("reference-text resolves MCE AlternateContent, ODF process-content, and sha
     assert.deepEqual(s1.hiddenRows, [2]);
     assert.deepEqual(s1.printRanges, ["A1:C3"]);
     assert.equal(s1.cells.get("3,4")?.formula, "$B3+C$1");
+
+    for (const [fname, date1904Attr, serial, expectedIso] of [
+      ["epoch1900.xlsx", "0", "61", "1900-03-01"],
+      ["epoch1904.xlsx", "1", "0", "1904-01-01"],
+    ] as const) {
+      const epPath = join(tmp, fname);
+      writeDeterministicPkg(epPath, {
+        "xl/_rels/workbook.xml.rels": `<?xml version="1.0"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`,
+        "xl/styles.xml": `<?xml version="1.0"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="14" applyNumberFormat="1"/></cellXfs>
+</styleSheet>`,
+        "xl/workbook.xml": `<?xml version="1.0"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <workbookPr date1904="${date1904Attr}"/>
+  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`,
+        "xl/worksheets/sheet1.xml": `<?xml version="1.0"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData><row r="1"><c r="A1" s="1"><v>${serial}</v></c></row></sheetData>
+</worksheet>`,
+      });
+      const epSheet = extractXlsxSheets(epPath).get("Sheet1")!;
+      assert.equal(epSheet.cells.get("1,1")?.valueType, "date");
+      assert.equal(epSheet.cells.get("1,1")?.value, expectedIso);
+    }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

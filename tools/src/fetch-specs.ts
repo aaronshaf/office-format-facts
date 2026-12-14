@@ -28,13 +28,20 @@ const MIN_GATE_BYTES = 1000;
 export const SOURCES: Array<[string, "html" | "pdf" | "ecma_zip", string]> = [
   ["odf13-part2-packages.txt", "html", "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part2-packages/OpenDocument-v1.3-os-part2-packages.html"],
   ["odf13-part3-schema.txt", "html", "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part3-schema/OpenDocument-v1.3-os-part3-schema.html"],
+  ["odf13-part4-formula.txt", "html", "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part4-formula/OpenDocument-v1.3-os-part4-formula.html"],
   ["odf14-part2-packages.txt", "html", "https://docs.oasis-open.org/office/OpenDocument/v1.4/os/part2-packages/OpenDocument-v1.4-os-part2-packages.html"],
   ["odf14-part3-schema.txt", "html", "https://docs.oasis-open.org/office/OpenDocument/v1.4/os/part3-schema/OpenDocument-v1.4-os-part3-schema.html"],
+  ["odf14-part4-formula.txt", "html", "https://docs.oasis-open.org/office/OpenDocument/v1.4/os/part4-formula/OpenDocument-v1.4-os-part4-formula.html"],
   ["ecma-376-part2-5th.txt", "ecma_zip", "https://ecma-international.org/wp-content/uploads/ECMA-376-2_5th_edition_december_2021.zip"],
   ["ecma-376-part1-5th.txt", "ecma_zip", "https://ecma-international.org/wp-content/uploads/ECMA-376-1_5th_edition_december_2016.zip"],
+  ["ecma-376-part3-5th.txt", "ecma_zip", "https://ecma-international.org/wp-content/uploads/ECMA-376-3_5th_edition_december_2015.zip"],
   ["ms-oi29500.txt", "pdf", "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-OI29500/%5bMS-OI29500%5d.pdf"],
   ["ms-docx.txt", "pdf", "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-DOCX/%5bMS-DOCX%5d.pdf"],
   ["ms-oe376.txt", "pdf", "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-OE376/%5bMS-OE376%5d.pdf"],
+  ["ms-xlsx.txt", "pdf", "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-XLSX/%5bMS-XLSX%5d.pdf"],
+  ["ms-pptx.txt", "pdf", "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-PPTX/%5bMS-PPTX%5d.pdf"],
+  ["ms-odrawxml.txt", "pdf", "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-ODRAWXML/%5bMS-ODRAWXML%5d.pdf"],
+  ["ms-offcrypto.txt", "pdf", "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-OFFCRYPTO/%5bMS-OFFCRYPTO%5d.pdf"],
   ["libreoffice-release-7.0.txt", "html", "https://wiki.documentfoundation.org/ReleaseNotes/7.0"],
 ];
 
@@ -53,11 +60,12 @@ function htmlToText(raw: Buffer): string {
 }
 
 function runPdftotext(pdfPath: string): string {
-  const proc = spawnSync("pdftotext", [pdfPath, "-"], { timeout: 120_000 });
+  const txtPath = `${pdfPath}.txt`;
+  const proc = spawnSync("pdftotext", [pdfPath, txtPath], { timeout: 120_000 });
   if (proc.error || proc.status !== 0) {
     throw new Error(`pdftotext failed: ${proc.error?.message ?? proc.stderr.toString("utf8")}`);
   }
-  return proc.stdout.toString("utf8");
+  return readFileSync(txtPath, "utf8");
 }
 
 async function fetchUrl(url: string): Promise<Buffer> {

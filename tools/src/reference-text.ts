@@ -874,6 +874,11 @@ function excel1900SerialToIso(serial: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
+function excel1904SerialToIso(serial: number): string {
+  const ms = Date.UTC(1904, 0, 1) + serial * 86400_000;
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
 function resolveRelTarget(basePart: string, target: string): string {
   if (target.startsWith("/")) return target.slice(1);
   const baseDir = basePart.includes("/") ? basePart.slice(0, basePart.lastIndexOf("/")) : "";
@@ -901,6 +906,9 @@ function readRels(entries: Map<string, Buffer>, relsPath: string): Map<string, [
 export function extractXlsxSheets(path: string): Map<string, SheetData> {
   const entries = readZip(path);
   const wbRoot = parseXml(entries.get("xl/workbook.xml")!.toString("utf8"));
+  const wbPr = wbRoot.find(`${SML_NS}workbookPr`);
+  const date1904Attr = wbPr?.get("date1904", "") ?? "";
+  const isDate1904 = date1904Attr === "1" || date1904Attr === "true";
   const wbRels = readRels(entries, "xl/_rels/workbook.xml.rels");
 
   const shared: string[] = [];
@@ -1017,7 +1025,7 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
                 row: rIdx,
                 col: cIdx,
                 valueType: "date",
-                value: excel1900SerialToIso(Math.trunc(Number(rawV))),
+                value: (isDate1904 ? excel1904SerialToIso : excel1900SerialToIso)(Math.trunc(Number(rawV))),
                 formula,
               });
             } else if (sAttr !== undefined && percentStyleIds.has(parseInt(sAttr, 10)) && rawV) {

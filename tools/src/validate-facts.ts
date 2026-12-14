@@ -236,6 +236,24 @@ function checkAlloyGitignore(): number {
   return alsFiles.length;
 }
 
+function checkNoLicenseMentionsOutsideReadme(): number {
+  const candidates = [
+    join(ROOT, "CONTRIBUTING.md"),
+    ...listFiles(join(ROOT, "docs"), ".md"),
+    ...listFiles(join(ROOT, "pages"), ".md"),
+    ...listFiles(join(ROOT, "observations"), ".md"),
+  ];
+  const forbidden = /\b(license|cc0|cc-0|public[- ]domain|spdx-license-identifier)\b/i;
+  for (const p of candidates) {
+    const text = readFileSync(p, "utf8");
+    const m = forbidden.exec(text);
+    if (m) {
+      throw new Error(`${relative(ROOT, p)}: forbidden license/public-domain mention '${m[0]}' outside README.md/LICENSE`);
+    }
+  }
+  return candidates.length;
+}
+
 function assertNoLicenseKeys(node: unknown, pathLabel: string): void {
   if (Array.isArray(node)) {
     for (let i = 0; i < node.length; i++) {
@@ -415,6 +433,7 @@ function main(): number {
   const fixtureCount = checkCorpusLinks(loaded, testedPaths);
   const suiteCount = checkConformanceSuites();
   const alloyCount = checkAlloyGitignore();
+  const mdPolicyCount = checkNoLicenseMentionsOutsideReadme();
   if (checkBundle) {
     checkBundleIntegrity();
     console.log("OK  dist/office-format-facts.bundle.json");
@@ -423,7 +442,7 @@ function main(): number {
     `validated ${loaded.size} fact file(s) (${knownFactIds.size} unique facts), ` +
       `${mappingFiles.length} mapping file(s), ${pageFiles.length} page(s), ` +
       `${suiteCount} conformance suite(s), ${fixtureCount} corpus fixture(s), ` +
-      `${alloyCount} Alloy .gitignore rule(s), 0 orphans`
+      `${alloyCount} Alloy .gitignore rule(s), ${mdPolicyCount} clean doc(s), 0 orphans`
   );
   return 0;
 }

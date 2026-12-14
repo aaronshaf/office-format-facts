@@ -35,6 +35,13 @@ test("custom ViewerOracle contract works as a drop-in swap", () => {
 });
 
 test("referenceOracle handles key edge cases across suites", () => {
+  assert.deepEqual(
+    referenceOracle.evaluate("opc", {
+      contentTypes: { defaults: [["xml", "application/xml"]], overrides: [["/Word/Document.xml", "main/xml"]] },
+      part: "/word/document.xml",
+    }),
+    { contentType: "main/xml" }
+  );
   assert.deepEqual(referenceOracle.evaluate("units", { token: "maybe" }), { bool: null });
   assert.deepEqual(
     referenceOracle.evaluate("style-resolution", {
@@ -226,6 +233,16 @@ test("deterministic PRNG property sweeps preserve formal invariants", () => {
         ],
       }),
       { applied: [tag] }
+    );
+
+    const pOk = `/word/part${r % 97}.xml`;
+    assert.deepEqual(referenceOracle.evaluate("opc", { partName: pOk }), { valid: true });
+    assert.deepEqual(
+      referenceOracle.evaluate("opc", {
+        contentTypes: { defaults: [["xml", "application/xml"]], overrides: [[pOk.toUpperCase(), "override/type"]] },
+        part: pOk,
+      }),
+      { contentType: "override/type" }
     );
   }
 });
