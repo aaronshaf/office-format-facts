@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "45829141b6b4e3a15389a390bc3388180a7a3f4e1952402e1ff2d13365305d85",
+  "sources_sha256": "5675217a627148b698c23b23821252cf1a16217a21cffb11fa261ff62cb923e5",
   "counts": {
     "fact_sets": 73,
-    "facts": 526,
+    "facts": 667,
     "mappings": 36,
     "conformance_suites": 37,
     "conformance_cases": 310
@@ -117,6 +117,223 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §21.2.2.93 legendPos"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.chart.plotAreaFamilies",
+          "kind": "content-model",
+          "subject": [
+            "c:plotArea",
+            "c:barChart",
+            "c:lineChart",
+            "c:pieChart",
+            "c:scatterChart",
+            "c:areaChart",
+            "c:doughnutChart",
+            "c:radarChart",
+            "c:bubbleChart"
+          ],
+          "value": {
+            "families_2d": [
+              "c:barChart",
+              "c:lineChart",
+              "c:pieChart",
+              "c:doughnutChart",
+              "c:areaChart",
+              "c:scatterChart",
+              "c:radarChart",
+              "c:bubbleChart"
+            ],
+            "combo_plots": "one c:plotArea can host multiple chart-type elements (e.g. c:barChart beside c:lineChart) linked to primary or secondary axes via child c:axId values"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.2.2.145 c:plotArea, §21.2.2.16 c:barChart, §21.2.2.97 c:lineChart, §21.2.2.141 c:pieChart, §21.2.2.161 c:scatterChart"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.chart.groupingAndBarDir",
+          "kind": "value-space",
+          "subject": [
+            "c:grouping",
+            "c:barDir",
+            "c:overlap"
+          ],
+          "value": {
+            "bar_grouping": [
+              "clustered",
+              "stacked",
+              "percentStacked",
+              "standard"
+            ],
+            "line_area_grouping": [
+              "standard",
+              "stacked",
+              "percentStacked"
+            ],
+            "bar_dir": {
+              "col": "vertical columns",
+              "bar": "horizontal bars"
+            },
+            "bar_dir_default": "col",
+            "stack_overlap": "stacked and percentStacked bar groups typically pair with c:overlap/@val='100' so series segments align in one bar"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.2.2.17 c:barDir, §21.2.2.76 c:grouping, §21.2.3.4 ST_BarDir, §21.2.3.17 ST_Grouping"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.chart.axesAndScaling",
+          "kind": "content-model",
+          "subject": [
+            "c:catAx",
+            "c:valAx",
+            "c:dateAx",
+            "c:serAx",
+            "c:axId",
+            "c:crossAx",
+            "c:scaling/c:logBase"
+          ],
+          "value": {
+            "axis_kinds": [
+              "c:catAx",
+              "c:valAx",
+              "c:dateAx",
+              "c:serAx"
+            ],
+            "cross_wiring": "each chart group cites 2 (or 3 in 3D) c:axId/@val unsigned integers matching axis blocks; paired axes cross-reference each other via c:crossAx/@val",
+            "scaling_fields": [
+              "c:logBase",
+              "c:orientation",
+              "c:min",
+              "c:max"
+            ],
+            "logBase_range": {
+              "min": 2,
+              "max": 1000
+            }
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.2.2.25 c:catAx, §21.2.2.43 c:dateAx, §21.2.2.99 c:logBase, §21.2.2.226 c:valAx, §21.2.3.24 ST_LogBase"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.chart.dataLabelsAndLegendEntries",
+          "kind": "behavior",
+          "subject": [
+            "c:dLbls",
+            "c:dLbl",
+            "c:legend",
+            "c:legendEntry"
+          ],
+          "value": {
+            "visibility_flags": [
+              "c:showVal",
+              "c:showCatName",
+              "c:showSerName",
+              "c:showPercent",
+              "c:showBubbleSize",
+              "c:showLegendKey"
+            ],
+            "positions": [
+              "bestFit",
+              "b",
+              "ctr",
+              "inBase",
+              "inEnd",
+              "l",
+              "outEnd",
+              "r",
+              "t"
+            ],
+            "cascade": "chart-group c:dLbls -> series c:ser/c:dLbls -> point c:dLbl (0-based c:idx/@val); c:delete='1' hides an individual data label or c:legendEntry"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.2.2.47 c:dLbl, §21.2.2.49 c:dLbls, §21.2.2.92 c:legendEntry, §21.2.3.11 ST_DLblPos"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.chart.blanksAndVisibility",
+          "kind": "value-space",
+          "subject": [
+            "c:dispBlanksAs",
+            "c:plotVisOnly"
+          ],
+          "value": {
+            "dispBlanksAs_modes": {
+              "gap": "interrupt line or omit bar at blank point",
+              "span": "bridge line segment across blank point",
+              "zero": "plot blank point as 0"
+            },
+            "schema_default": "zero",
+            "producer_note": "Excel commonly writes explicit val='gap' on new line and bar charts",
+            "plotVisOnly_default": true,
+            "plotVisOnly_effect": "true skips data sourced from hidden worksheet rows or columns"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.2.2.46 c:dispBlanksAs, §21.2.2.146 c:plotVisOnly, §21.2.3.10 ST_DispBlanksAs"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.chart.spPrAndTxPrStyling",
+          "kind": "content-model",
+          "subject": [
+            "c:spPr",
+            "c:txPr",
+            "c:dPt"
+          ],
+          "value": {
+            "spPr_targets": [
+              "c:chartSpace",
+              "c:plotArea",
+              "c:ser",
+              "c:dPt",
+              "c:catAx",
+              "c:valAx",
+              "c:majorGridlines",
+              "c:legend"
+            ],
+            "txPr_targets": [
+              "c:chartSpace",
+              "c:title",
+              "c:dLbls",
+              "c:catAx",
+              "c:valAx",
+              "c:legend"
+            ],
+            "styling_rule": "c:spPr embeds standard DrawingML fills, a:ln strokes, and effects; c:txPr embeds a:bodyPr and a:p run styles; c:dPt (keyed by 0-based c:idx/@val) overrides c:ser styling for single bars or pie slices"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.2.2.52 c:dPt, §21.2.2.197 c:spPr, §21.2.2.217 c:txPr"
             }
           ],
           "confidence": "spec-stated"
@@ -464,6 +681,194 @@
           "confidence": "spec-stated"
         },
         {
+          "id": "dml.presetGeom.catalogAndGuides",
+          "kind": "value-space",
+          "subject": [
+            "a:prstGeom/@prst",
+            "a:avLst/a:gd",
+            "ST_ShapeType"
+          ],
+          "value": {
+            "preset_count": 187,
+            "representative_presets": [
+              "rect",
+              "roundRect",
+              "ellipse",
+              "triangle",
+              "rtTriangle",
+              "diamond",
+              "parallelogram",
+              "trapezoid",
+              "pentagon",
+              "hexagon",
+              "star5",
+              "rightArrow",
+              "leftRightArrow",
+              "wedgeRoundRectCallout",
+              "flowChartProcess"
+            ],
+            "adjust_guides": "a:avLst/a:gd pairs @name (adj, adj1, ...) with @fmla='val <int>' in 1/100000ths of shape extent (or 1/60000 deg for angular presets); empty a:avLst falls back to preset default guides and inscribed text bounds"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.9.11 a:gd, §20.1.9.18 a:prstGeom, §20.1.10.56 ST_ShapeType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.custGeom.paths",
+          "kind": "content-model",
+          "subject": [
+            "a:custGeom",
+            "a:pathLst/a:path",
+            "a:gdLst",
+            "a:rect"
+          ],
+          "value": {
+            "commands": {
+              "a:moveTo": "1 a:pt (@x, @y)",
+              "a:lnTo": "1 a:pt line endpoint",
+              "a:cubicBezTo": "3 a:pt (ctrl1, ctrl2, end)",
+              "a:quadBezTo": "2 a:pt (ctrl, end)",
+              "a:arcTo": "@wR, @hR radii + @stAng, @swAng (1/60000 deg)",
+              "a:close": "close current subpath"
+            },
+            "coordinate_scaling": "positive a:path/@w and @h map path coordinates by (ext.cx / @w, ext.cy / @h); omitted @w/@h interprets coordinates directly in EMUs; @fill ('norm','none','lighten','lightenLess','darken','darkenLess') and @stroke control subpath rendering"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.9.1 a:arcTo, §20.1.9.7 a:cubicBezTo, §20.1.9.8 a:custGeom, §20.1.9.15 a:path"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.bodyPr.layoutAndColumns",
+          "kind": "attributes",
+          "subject": [
+            "a:txBody",
+            "p:txBody",
+            "a:bodyPr"
+          ],
+          "value": {
+            "default_insets_emu": {
+              "lIns": 91440,
+              "rIns": 91440,
+              "tIns": 45720,
+              "bIns": 45720
+            },
+            "anchor": [
+              "t",
+              "ctr",
+              "b",
+              "just",
+              "dist"
+            ],
+            "vert": [
+              "horz",
+              "vert",
+              "vert270",
+              "wordArtVert",
+              "eaVert",
+              "mongolianVert",
+              "wordArtVertRtl"
+            ],
+            "wrap": [
+              "square",
+              "none"
+            ],
+            "columns": "@numCol (1..16, default 1) and @spcCol (EMU gap) flow shape paragraphs across multi-column text boxes; @anchorCtr='1' centers the text block horizontally"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.1.2.1.1 a:bodyPr, §20.1.10.59 ST_TextAnchoringType, §20.1.10.83 ST_TextVerticalType, §20.1.10.84 ST_TextWrappingType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.effectLst.primitives",
+          "kind": "content-model",
+          "subject": [
+            "a:effectLst",
+            "a:outerShdw",
+            "a:innerShdw",
+            "a:glow",
+            "a:softEdge",
+            "a:reflection"
+          ],
+          "value": {
+            "a:outerShdw": "drop shadow with @blurRad (EMU), @dist (EMU), @dir (1/60000 deg CW from +X), @sx/@sy scale, @algn, @rotWithShape, and child color",
+            "a:innerShdw": "inset shadow clipped inside shape boundary (@blurRad, @dist, @dir)",
+            "a:glow": "outer halo of @rad (EMU) using child color + alpha",
+            "a:softEdge": "inward alpha feathering of @rad (EMU) along shape perimeter",
+            "a:reflection": "mirrored alpha-faded copy (@blurRad, @stA, @endA, @endPos, @dist, @dir, @fadeDir, @sy)"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.25 a:effectLst, §20.1.8.32 a:glow, §20.1.8.40 a:innerShdw, §20.1.8.45 a:outerShdw, §20.1.8.50 a:reflection, §20.1.8.53 a:softEdge"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.group.nestedComposition",
+          "kind": "behavior",
+          "subject": [
+            "p:grpSp/p:grpSpPr/a:xfrm",
+            "wpg:grpSp/wpg:grpSpPr/a:xfrm",
+            "xdr:grpSp/xdr:grpSpPr/a:xfrm"
+          ],
+          "value": {
+            "cascade": "nested p:grpSpPr transforms compose inside-out: map local coordinates via (p - chOff) * (ext / chExt) + off, then apply that group's flipH/flipV and @rot about its outer center (off + ext / 2)",
+            "anisotropic_shear": "non-uniform ancestor group scaling (ext.cx/chExt.cx != ext.cy/chExt.cy) combined with child @rot induces affine shear on child geometry while a:ln/@w stroke widths stay in unscaled EMUs"
+          },
+          "needs": "confirm stroke width scaling under anisotropic parent group stretch in PowerPoint",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.3.1.23 p:grpSpPr, §20.1.7.5 CT_GroupTransform2D"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.nvPr.visibilityAndLocks",
+          "kind": "attributes",
+          "subject": [
+            "p:nvSpPr/p:cNvPr",
+            "a:spLocks",
+            "a:cxnSpLocks"
+          ],
+          "value": {
+            "cNvPr": {
+              "id": "part-unique unsigned integer object id",
+              "name": "shape label for selection pane and timing targets",
+              "descr": "alt-text description",
+              "hidden": "boolean; '1' or 'true' suppresses rendering of the shape or group"
+            },
+            "locking": "a:spLocks (@noGrp, @noSelect, @noRot, @noChangeAspect, @noMove, @noResize, @noTextEdit) and a:cxnSpLocks restrict UI edits; cNvSpPr/@txBox='1' flags a dedicated text box"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.3.1.12 p:cNvPr, §20.1.2.2.11 a:cxnSpLocks, §20.1.2.2.34 a:spLocks"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
           "id": "dml.shapesTransforms.viewer",
           "kind": "invariant",
           "subject": "viewer checklist",
@@ -608,6 +1013,159 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "dml.color.altColorSpaces",
+          "kind": "content-model",
+          "subject": [
+            "a:prstClr",
+            "a:hslClr",
+            "a:scrgbClr"
+          ],
+          "value": {
+            "prstClr": "190 named preset tokens mapped to sRGB",
+            "hslClr": "@hue 60000ths deg; @sat/@lum 100000ths",
+            "scrgbClr": "linear RGB 100000ths with sRGB gamma encoding"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.2.3.13 a:hslClr, §20.1.2.3.22 a:prstClr, §20.1.2.3.30 a:scrgbClr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.color.sysClrAndPhClr",
+          "kind": "attributes",
+          "subject": [
+            "a:sysClr",
+            "a:sysClr/@lastClr",
+            "a:schemeClr/@val='phClr'"
+          ],
+          "value": {
+            "sysClr_val": "OS palette slot (windowText, window, btnFace)",
+            "lastClr_cache": "cached 6-hex RGB for deterministic rendering",
+            "fallback_palette": "windowText -> 000000 and window -> FFFFFF",
+            "phClr_binding": "substitutes caller *Ref color inside fmtScheme templates"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.2.3.33 a:sysClr, §20.1.10.54 ST_SchemeColorVal"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.color.modifierPipeline",
+          "kind": "behavior",
+          "subject": [
+            "a:lumMod",
+            "a:lumOff",
+            "a:satMod",
+            "a:alphaMod",
+            "a:comp",
+            "a:inv"
+          ],
+          "value": {
+            "order": "evaluate child modifiers strictly in XML order",
+            "lum_pattern": "L' = L * lumMod + lumOff in HLS",
+            "sat_hue": "a:satMod/a:satOff and a:hueMod/a:hueOff shift HLS",
+            "alpha_chain": "a:alpha sets base; a:alphaMod scales; a:alphaOff shifts",
+            "comp_op": "a:comp rotates hue 180 degrees",
+            "inv_op": "a:inv inverts RGB channels (1 - c)"
+          },
+          "needs": "confirm a:inv/a:comp space in Office apps",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.2.3 Color Transform Elements"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.fill.variants",
+          "kind": "content-model",
+          "subject": [
+            "a:noFill",
+            "a:solidFill",
+            "a:pattFill",
+            "a:blipFill",
+            "a:grpFill"
+          ],
+          "value": {
+            "noFill": "explicit transparency overriding inherited style fill",
+            "solidFill": "uniform fill from single child color",
+            "pattFill": "54 preset hatches using a:fgClr and a:bgClr",
+            "blipFill": "a:blip with a:srcRect and a:stretch or a:tile",
+            "grpFill": "child shape inherits enclosing group fill"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.14 a:blipFill, §20.1.8.35 a:grpFill, §20.1.8.44 a:noFill, §20.1.8.47 a:pattFill, §20.1.8.54 a:solidFill"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.fill.pathGradientAndTile",
+          "kind": "content-model",
+          "subject": [
+            "a:gradFill/a:path",
+            "a:fillToRect",
+            "a:tileRect"
+          ],
+          "value": {
+            "circle_path": "radial/elliptical ramp from a:fillToRect outward",
+            "rect_path": "concentric rectangular ramp toward a:fillToRect",
+            "shape_path": "contour ramp inward from shape outline",
+            "fillToRect": "100000th insets placing pos=0 focus",
+            "tileRect": "sub-box offsets tiled with @flip mode",
+            "rotWithShape_default": true
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.30 a:fillToRect, §20.1.8.33 a:gradFill, §20.1.8.46 a:path, §20.1.8.59 a:tileRect"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.theme.fmtSchemeIndices",
+          "kind": "behavior",
+          "subject": [
+            "a:fmtScheme",
+            "a:fillStyleLst",
+            "a:bgFillStyleLst",
+            "a:lnStyleLst",
+            "a:effectStyleLst"
+          ],
+          "value": {
+            "zero_index": "idx=0 selects empty fill/line/effect",
+            "fill_indices": "1..999 indexes 1-based into a:fillStyleLst",
+            "bg_fill_indices": "idx >= 1001 indexes (idx - 1000) into a:bgFillStyleLst",
+            "line_indices": "idx >= 1 indexes 1-based into a:lnStyleLst",
+            "effect_indices": "idx >= 1 indexes 1-based into a:effectStyleLst",
+            "min_list_len": 3
+          },
+          "viewer_relevance": "subtract 1000 for bgFillStyleLst and bind phClr",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.4.1.14 a:fmtScheme, §20.1.4.2.8 a:fillRef, §19.3.1.3 p:bgRef"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -738,6 +1296,170 @@
           "confidence": "spec-stated"
         },
         {
+          "id": "mce.ignorable.scopingRules",
+          "kind": "behavior",
+          "subject": [
+            "mc:Ignorable",
+            "xmlns prefix bindings"
+          ],
+          "value": {
+            "inheritance": "mc:Ignorable scopes downward across descendant elements; every whitespace-separated prefix token must resolve to an in-scope xmlns:<prefix> binding on the declaring element or an ancestor",
+            "uri_binding": "ignorability attaches to the resolved namespace URI within that subtree (declaring unbound prefixes or the mc namespace URI itself is a non-conformant MCE error)"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 3 §8.1 Scoped Attributes, §10.1.1 Ignorable Attribute"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "mce.mustUnderstand.abort",
+          "kind": "behavior",
+          "subject": "mc:MustUnderstand",
+          "value": {
+            "abort_semantics": "evaluated after AlternateContent branch selection; if any whitespace-separated prefix resolves to a namespace URI not in the viewer's understood set, loading that XML part must fail deterministically",
+            "unselected_branch_exemption": "mc:MustUnderstand inside a skipped mc:Choice or unchosen mc:Fallback branch is pruned first and never triggers an error"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 3 §10.1.4 MustUnderstand Attribute, §10.2 AlternateContent"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "mce.processContent.wildcardsAndAttrs",
+          "kind": "behavior",
+          "subject": [
+            "mc:ProcessContent",
+            "xml:lang",
+            "xml:space",
+            "xml:base"
+          ],
+          "value": {
+            "qname_patterns": "whitespace-separated QNames ('prefix:localName') or namespace wildcards ('prefix:*') whose prefix belongs to an in-scope mc:Ignorable namespace",
+            "unwrapping": "matching unrecognized elements drop their start/end tags and attributes while splicing child nodes inline into the parent for recursive MCE processing",
+            "xml_scoped_attrs": "Part 3 disallows xml:lang, xml:space, and xml:base on elements marked for ProcessContent unwrapping"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 3 §10.1.2 ProcessContent Attribute"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "mce.preserveElementsAndAttributes",
+          "kind": "attributes",
+          "subject": [
+            "mc:PreserveElements",
+            "mc:PreserveAttributes"
+          ],
+          "value": {
+            "role": "legacy Part 3 / MS-OE376 editor hints (QName or 'prefix:*' lists under an in-scope mc:Ignorable prefix) advising round-trip editors to retain unknown elements or attributes on unmodified host nodes",
+            "viewer_handling": "read-only viewers ignore PreserveElements and PreserveAttributes hints and strip the unconsumed ignorable items normally; removed from ECMA-376 3rd-5th edition Part 3 but still present in Office 2007+ files"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "1st",
+              "ref": "Part 3 §10.1.3 PreserveElements, §10.1.4 PreserveAttributes"
+            },
+            {
+              "spec": "MS-OE376",
+              "ref": "Part 3 PreserveElements and PreserveAttributes notes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "mce.officeExtensionNamespaces",
+          "kind": "namespace",
+          "subject": [
+            "w14",
+            "w15",
+            "w16",
+            "wps",
+            "wpg",
+            "a14",
+            "p14",
+            "x14"
+          ],
+          "value": {
+            "base_uri": "http://schemas.microsoft.com/office/",
+            "word_subpaths": {
+              "w14": "word/2010/wordml",
+              "w15": "word/2012/wordml",
+              "w16": "word/2018/wordml",
+              "w16se": "word/2015/wordml/symex",
+              "w16cid": "word/2016/wordml/cid",
+              "w16cex": "word/2018/wordml/cex",
+              "wps": "word/2010/wordprocessingShape",
+              "wpg": "word/2010/wordprocessingGroup",
+              "wpc": "word/2010/wordprocessingCanvas"
+            },
+            "shared_ppt_xl_subpaths": {
+              "a14": "drawing/2010/main",
+              "a16": "drawing/2014/main",
+              "p14": "powerpoint/2010/main",
+              "p15": "powerpoint/2012/main",
+              "x14": "spreadsheetml/2009/9/main",
+              "x15": "spreadsheetml/2010/11/main"
+            }
+          },
+          "provenance": [
+            {
+              "spec": "MS-DOCX",
+              "ref": "§1.3, §2.1 Word Extension Namespaces"
+            },
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.1 PowerPoint Extension Namespaces"
+            },
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1 SpreadsheetML Extension Namespaces"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.1 Drawing Extension Namespaces"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "mce.subsumptionAndChoiceStrategy",
+          "kind": "behavior",
+          "subject": [
+            "namespace subsumption",
+            "mc:Choice/@Requires",
+            "w14/w15/w16/a14/p14/x14"
+          ],
+          "value": {
+            "subsumption_model": "when a newer namespace revision subsumes an older extension URI while preserving local names and semantics, MCE readers map old-namespace tokens onto the newer namespace prior to validation",
+            "capability_gating": "Office roots declare mc:Ignorable='w14 w15 w16 ...' and wrap shapes, ink, equations, and slicer/chart extensions in mc:AlternateContent (e.g. Choice Requires='wps' vs VML w:pict Fallback); viewers must claim a prefix in Choice/@Requires only when they actually implement its rendering"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 3 §9 Namespace Subsumption, §10.2 AlternateContent"
+            },
+            {
+              "spec": "MS-DOCX",
+              "ref": "§2.5 Markup Compatibility Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
           "id": "mce.viewer",
           "kind": "invariant",
           "subject": "viewer checklist",
@@ -820,6 +1542,177 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §20.11 chart:angle-offset"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.chart.classes",
+          "kind": "value-space",
+          "subject": [
+            "chart:chart/@chart:class",
+            "chart:series/@chart:class"
+          ],
+          "value": {
+            "classes": [
+              "chart:bar",
+              "chart:line",
+              "chart:circle",
+              "chart:ring",
+              "chart:area",
+              "chart:scatter",
+              "chart:radar",
+              "chart:filled-radar",
+              "chart:bubble",
+              "chart:stock",
+              "chart:surface",
+              "chart:gantt"
+            ],
+            "combo_override": "chart:chart/@chart:class picks the default plot family while per-series chart:series/@chart:class overrides mix bar and line series inside one plot-area"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §11.1 chart:chart, §19.15.1 chart:class"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.chart.stackingAndOrientation",
+          "kind": "attributes",
+          "subject": [
+            "style:chart-properties/@chart:stacked",
+            "style:chart-properties/@chart:percentage",
+            "style:chart-properties/@chart:vertical"
+          ],
+          "value": {
+            "stack_modes": {
+              "clustered": "stacked=false, percentage=false",
+              "stacked": "stacked=true, percentage=false",
+              "percent_stacked": "percentage=true (overrides stacked)"
+            },
+            "vertical_flag": "chart:vertical='true' flips chart:bar from default vertical columns to horizontal bars (equivalent to OOXML c:barDir='bar')"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §20.46 chart:percentage, §20.55 chart:stacked, §20.63 chart:vertical"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.chart.axisBoundsAndLog",
+          "kind": "attributes",
+          "subject": [
+            "chart:axis/@chart:dimension",
+            "style:chart-properties/@chart:logarithmic",
+            "style:chart-properties/@chart:minimum",
+            "style:chart-properties/@chart:maximum"
+          ],
+          "value": {
+            "dimensions": [
+              "x",
+              "y",
+              "z"
+            ],
+            "scale_attrs": {
+              "chart:logarithmic": "boolean base-10 log scale",
+              "chart:minimum": "explicit numeric lower bound (auto when omitted)",
+              "chart:maximum": "explicit numeric upper bound (auto when omitted)",
+              "chart:interval-major": "major tick interval"
+            },
+            "multi_axis": "secondary axes declare a second chart:axis with chart:dimension='y' and distinct @chart:name referenced by chart:series/@chart:attached-axis"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §11.8 chart:axis, §19.17 chart:dimension, §20.36 chart:logarithmic, §20.38 chart:maximum, §20.39 chart:minimum"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.chart.legendPosition",
+          "kind": "value-space",
+          "subject": [
+            "chart:legend",
+            "chart:legend/@chart:legend-position",
+            "chart:legend/@chart:legend-align"
+          ],
+          "value": {
+            "positions": [
+              "start",
+              "end",
+              "top",
+              "bottom",
+              "top-start",
+              "bottom-start",
+              "top-end",
+              "bottom-end"
+            ],
+            "alignments": [
+              "start",
+              "center",
+              "end"
+            ],
+            "manual_placement": "svg:x and svg:y position chart:legend explicitly inside the chart box; style:legend-expansion adjusts aspect filling"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §11.5 chart:legend, §19.23 chart:legend-align, §19.24 chart:legend-position"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.chart.dataPointsAndLabels",
+          "kind": "content-model",
+          "subject": [
+            "chart:data-point",
+            "chart:data-label",
+            "style:chart-properties/@chart:data-label-number"
+          ],
+          "value": {
+            "point_runs": "sequential chart:data-point children inside chart:series advance across points in order, with @chart:repeated (default 1) covering consecutive identically styled points",
+            "data_label_number": [
+              "none",
+              "value",
+              "percentage",
+              "value-and-percentage"
+            ],
+            "label_overrides": "@chart:data-label-text and @chart:data-label-symbol toggle category names and legend swatches; child chart:data-label carries custom text:p label overrides"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §11.14 chart:data-point, §11.15 chart:data-label, §20.17 chart:data-label-number"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.chart.emptyCellsAndLocalTable",
+          "kind": "behavior",
+          "subject": [
+            "style:chart-properties/@chart:treat-empty-cells",
+            "Object N/content.xml",
+            "table:table"
+          ],
+          "value": {
+            "treat_empty_cells": {
+              "leave-gap": "break line or skip bar (OOXML gap)",
+              "use-zero": "plot 0 for blank cell (OOXML zero)",
+              "ignore": "join line across blank cell (OOXML span)"
+            },
+            "embedded_fallback": "Object N/content.xml stores a local table:table (typically table:name='local-table') using table:table-header-columns for category labels and table:table-header-rows for series titles so standalone viewers render without parent sheet evaluation"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §11.1 chart:chart, §20.61 chart:treat-empty-cells"
             }
           ],
           "confidence": "spec-stated"
@@ -917,6 +1810,188 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "odf.color.drawFillEnum",
+          "kind": "value-space",
+          "subject": "draw:fill",
+          "value": {
+            "none": "unfilled transparent interior",
+            "solid": "flat fill using draw:fill-color",
+            "gradient": "lookup office:styles/draw:gradient via draw:fill-gradient-name",
+            "hatch": "lookup office:styles/draw:hatch via draw:fill-hatch-name",
+            "bitmap": "lookup draw:fill-image via draw:fill-image-name",
+            "hatch_backdrop": "draw:fill-hatch-solid paints draw:fill-color backdrop"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §20.119 draw:fill, §20.123 draw:fill-hatch-solid"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.color.hatchAndFillImage",
+          "kind": "content-model",
+          "subject": [
+            "draw:hatch",
+            "draw:fill-image"
+          ],
+          "value": {
+            "hatch_styles": [
+              "single",
+              "double",
+              "triple"
+            ],
+            "hatch_attrs": [
+              "draw:name",
+              "draw:color",
+              "draw:distance",
+              "draw:rotation"
+            ],
+            "fill_image_src": "xlink:href stream path or inline office:binary-data",
+            "repeat_modes": [
+              "repeat",
+              "no-repeat",
+              "stretch"
+            ],
+            "tile_sizing": [
+              "draw:fill-image-width",
+              "draw:fill-image-height",
+              "draw:fill-image-ref-point"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §16.40.2 draw:hatch, §16.40.3 draw:fill-image, §20.351 style:repeat"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.color.opacityGradient",
+          "kind": "content-model",
+          "subject": [
+            "draw:opacity",
+            "draw:opacity-name"
+          ],
+          "value": {
+            "selector_attr": "draw:opacity-name on style:graphic-properties",
+            "target_element": "office:styles/draw:opacity alpha-ramp declaration",
+            "endpoints": "draw:start and draw:end ('0%'..'100%' opacity)",
+            "geometry": [
+              "draw:style",
+              "draw:cx",
+              "draw:cy",
+              "draw:angle",
+              "draw:border"
+            ],
+            "compositing": "modulates fill alpha over any draw:fill"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §16.40.4 draw:opacity, §20.142 draw:opacity-name"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.gradient.geometryAndIntensity",
+          "kind": "attributes",
+          "subject": [
+            "draw:style",
+            "draw:cx",
+            "draw:cy",
+            "draw:border",
+            "draw:start-intensity",
+            "draw:end-intensity",
+            "draw:angle"
+          ],
+          "value": {
+            "styles": [
+              "linear",
+              "axial",
+              "radial",
+              "ellipsoid",
+              "square",
+              "rectangular"
+            ],
+            "axial_ramp": "symmetric end-color -> start-color -> end-color",
+            "center_coords": "draw:cx and draw:cy ('0%'..'100%') focal point",
+            "border_margin": "draw:border ('0%'..'100%') solid outer band width",
+            "intensity_darken": "start/end-intensity darken RGB, never alpha",
+            "angle_tenths": "unitless tenths deg; or deg|rad|grad"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §19.109 draw:angle, §19.113 draw:border, §19.118–19.119 draw:cx/cy, §19.132/19.216 intensity, §19.218 draw:style"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.gradient.multiStop",
+          "kind": "content-model",
+          "subject": [
+            "loext:gradient-stop",
+            "draw:gradient-stop",
+            "svg:linearGradient",
+            "svg:radialGradient"
+          ],
+          "value": {
+            "mcgr_stops": "child loext:gradient-stop/draw:gradient-stop with svg:offset",
+            "stop_color": "loext:color-type ('rgb'|'theme') and loext:color-value",
+            "two_stop_fallback": "fallback draw:start-color and draw:end-color kept",
+            "svg_alternatives": "office:styles svg:linearGradient and svg:radialGradient with svg:stop"
+          },
+          "provenance": [
+            {
+              "spec": "LibreOffice-ODF-extensions",
+              "ref": "MCGR loext:gradient-stop inside draw:gradient"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §16.40.5–16.40.6 svg:linearGradient, svg:radialGradient"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
+        },
+        {
+          "id": "odf.color.loextTheme",
+          "kind": "content-model",
+          "subject": [
+            "loext:theme",
+            "loext:theme-colors",
+            "loext:complex-color",
+            "loext:fill-complex-color",
+            "loext:char-complex-color"
+          ],
+          "value": {
+            "theme_table": "loext:theme-colors defines 12 named loext:color slots",
+            "property_bindings": [
+              "loext:fill-complex-color",
+              "loext:char-complex-color",
+              "loext:line-complex-color"
+            ],
+            "modifiers": "child loext:transformation (lummod, lumoff, tint, shade)",
+            "static_fallback": "resolved #rrggbb stays on draw:fill-color/fo:color"
+          },
+          "provenance": [
+            {
+              "spec": "LibreOffice-ODF-extensions",
+              "ref": "loext:theme, loext:theme-colors, loext:complex-color"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
         }
       ]
     },
@@ -1184,6 +2259,155 @@
             {
               "spec": "corpus",
               "ref": "s08-pivottable-datapilot"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.dataPilotDatabaseSources",
+          "kind": "content-model",
+          "subject": [
+            "table:source-cell-range",
+            "table:database-source-sql",
+            "table:database-source-table",
+            "table:database-source-query",
+            "table:source-service"
+          ],
+          "value": {
+            "cell_range": "table:source-cell-range[@table:cell-range-address] with optional child table:filter",
+            "database_sql": "table:database-source-sql[@table:database-name, @table:sql-statement, @table:parse-sql-statement]",
+            "database_table": "table:database-source-table[@table:database-name, @table:database-table-name]",
+            "database_query": "table:database-source-query[@table:database-name, @table:query-name]",
+            "external_service": "table:source-service[@table:name, @table:source-name, @table:object-name]"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.4.16–§9.4.18, §9.6.3, §9.6.5, §9.6.6"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.dataPilotFieldAttrs",
+          "kind": "attributes",
+          "subject": "table:data-pilot-field",
+          "value": {
+            "source_binding": "table:source-field-name identifies the source column caption (empty or omitted on the synthetic data-layout field)",
+            "orientation": [
+              "row",
+              "column",
+              "data",
+              "page",
+              "hidden"
+            ],
+            "function": "table:function selects aggregation token ('auto' or explicit sum/count/average/max/min/product/countnums/stdev/stdevp/var/varp)",
+            "page_filter": "table:selected-page records the active member filter string when table:orientation='page'",
+            "hierarchy": "table:used-hierarchy selects a 1-based OLAP or grouped hierarchy index"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.6.7 table:data-pilot-field, §19.639, §19.687, §19.711, §19.718, §19.740"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.dataPilotLevelInfo",
+          "kind": "content-model",
+          "subject": [
+            "table:data-pilot-level",
+            "table:data-pilot-display-info",
+            "table:data-pilot-sort-info",
+            "table:data-pilot-layout-info"
+          ],
+          "value": {
+            "level_attrs": "table:show-empty boolean includes zero-record members on the level",
+            "display_info": "top-N member filter via @table:enabled, @table:data-field, @table:member-count, and @table:display-member-mode ('from-top'|'from-bottom')",
+            "sort_info": "member ordering via @table:sort-mode ('none'|'manual'|'name'|'data'), @table:order ('ascending'|'descending'), and @table:data-field",
+            "layout_info": "axis rendering via @table:layout-mode ('tabular-layout'|'outline-subtotals-top'|'outline-subtotals-bottom') and @table:add-empty-lines"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.6.8, §9.6.14–§9.6.16"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.dataPilotGroups",
+          "kind": "content-model",
+          "subject": [
+            "table:data-pilot-groups",
+            "table:data-pilot-group",
+            "table:data-pilot-group-member"
+          ],
+          "value": {
+            "range_bucketing": "table:data-pilot-groups[@table:source-field-name, @table:start/@table:date-start, @table:end/@table:date-end, @table:step]",
+            "grouped_by_units": [
+              "seconds",
+              "minutes",
+              "hours",
+              "days",
+              "months",
+              "quarters",
+              "years"
+            ],
+            "discrete_buckets": "child table:data-pilot-group[@table:name] elements enumerate explicit table:data-pilot-group-member[@table:name] entries"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.6.17–§9.6.19, §19.648 table:grouped-by"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.dataPilotSubtotalsMembers",
+          "kind": "content-model",
+          "subject": [
+            "table:data-pilot-subtotals",
+            "table:data-pilot-subtotal",
+            "table:data-pilot-members",
+            "table:data-pilot-member"
+          ],
+          "value": {
+            "subtotals": "table:data-pilot-subtotals lists zero or more table:data-pilot-subtotal[@table:function]; empty container suppresses level subtotals",
+            "member_visibility": "table:data-pilot-member/@table:display boolean shows or hides an individual named member",
+            "member_drilldown": "table:data-pilot-member/@table:show-details boolean expands or collapses nested inner-field rows/columns under @table:name"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.6.9–§9.6.12, §19.619, §19.713 table:show-details"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.dataPilotTargetPlacement",
+          "kind": "attributes",
+          "subject": [
+            "table:data-pilot-table/@table:target-range-address",
+            "@table:buttons",
+            "@table:ignore-empty-rows",
+            "@table:identify-categories"
+          ],
+          "value": {
+            "target_range": "sheet-qualified cell range (for example 'Sheet1.A1:Sheet1.D12') bounding materialized output cells inside office:spreadsheet/table:table",
+            "grid_flags": {
+              "table:buttons": "boolean toggling interactive field header button styling",
+              "table:ignore-empty-rows": "boolean skipping blank source rows during refresh",
+              "table:identify-categories": "boolean carrying forward blank category labels from preceding source rows"
+            }
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.6.3 table:data-pilot-table, §19.732 table:target-range-address"
             }
           ],
           "confidence": "spec-stated"
@@ -1590,6 +2814,202 @@
           "confidence": "spec-stated"
         },
         {
+          "id": "odf.draw.enhancedGeometry",
+          "kind": "content-model",
+          "subject": [
+            "draw:custom-shape",
+            "draw:enhanced-geometry",
+            "draw:equation",
+            "@draw:enhanced-path",
+            "@draw:modifiers",
+            "@svg:viewBox"
+          ],
+          "value": {
+            "core_attrs": {
+              "draw:type": "preset name (e.g. rectangle, round-rectangle, ellipse, right-arrow, non-primitive)",
+              "svg:viewBox": "'minX minY w h' integer box (often '0 0 21600 21600') scaled to outer svg:width/svg:height",
+              "draw:modifiers": "space-separated numbers referenced as $0, $1, ...",
+              "draw:text-areas": "inscribed text box bounds in viewBox units"
+            },
+            "path_commands": [
+              "M",
+              "L",
+              "C",
+              "Q",
+              "A",
+              "B",
+              "W",
+              "V",
+              "T",
+              "U",
+              "Z",
+              "N",
+              "F",
+              "S"
+            ],
+            "equations": "child draw:equation (@draw:name='f0', @draw:formula='...') computes trig/if/min/max expressions over $n and built-ins (width, height, logwidth, logheight), referenced as ?f0 in paths"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.6.2 draw:enhanced-geometry, §10.6.3 draw:equation, §19.145 draw:enhanced-path, §19.200 draw:modifiers"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.draw.primitiveShapes",
+          "kind": "content-model",
+          "subject": [
+            "draw:rect",
+            "draw:ellipse",
+            "draw:circle",
+            "draw:line",
+            "draw:polygon",
+            "draw:polyline",
+            "draw:path"
+          ],
+          "value": {
+            "rect_and_ellipse": "draw:rect (@svg:x, @svg:y, @svg:width, @svg:height, @draw:corner-radius) and draw:ellipse/draw:circle (supporting @draw:kind='full|section|cut|arc' with @draw:start-angle/@draw:end-angle)",
+            "poly_and_line": "draw:polygon (closed) and draw:polyline (open) map integer @draw:points ('x,y ...') through @svg:viewBox into @svg:width/@svg:height; draw:line uses @svg:x1, @svg:y1, @svg:x2, @svg:y2",
+            "path": "draw:path evaluates SVG path commands in @svg:d within @svg:viewBox"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.3.2 draw:rect, §10.3.3 draw:line, §10.3.4 draw:polyline, §10.3.5 draw:polygon, §10.3.7 draw:path, §10.3.9 draw:ellipse"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.draw.transformOrderAndMatrix",
+          "kind": "behavior",
+          "subject": [
+            "draw:transform",
+            "@svg:x",
+            "@svg:y"
+          ],
+          "value": {
+            "primitives": [
+              "matrix(a b c d e f)",
+              "translate(tx [ty])",
+              "scale(sx [sy])",
+              "rotate(rad)",
+              "skewX(rad)",
+              "skewY(rad)"
+            ],
+            "point_order": "transforms apply left-to-right to shape-local points (reverse of SVG transform right-to-left point multiplication): 'rotate(r) translate(tx ty)' rotates local [0..w, 0..h] around (0,0) first, then shifts to page (tx, ty)",
+            "length_units": "translate tx/ty and matrix e/f carry explicit length units (cm, mm, in, pt); producers omit svg:x and svg:y when draw:transform encodes translation"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.228 draw:transform"
+            },
+            {
+              "spec": "observation",
+              "ref": "LibreOffice Draw/Impress rotate(rad) translate(x y) serialization"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.draw.textAreaBoxProps",
+          "kind": "attributes",
+          "subject": [
+            "style:graphic-properties/@fo:padding",
+            "style:graphic-properties/@draw:textarea-vertical-align",
+            "style:graphic-properties/@draw:textarea-horizontal-align"
+          ],
+          "value": {
+            "padding_attrs": [
+              "fo:padding",
+              "fo:padding-top",
+              "fo:padding-bottom",
+              "fo:padding-left",
+              "fo:padding-right"
+            ],
+            "vertical_align": [
+              "top",
+              "middle",
+              "bottom",
+              "justify"
+            ],
+            "horizontal_align": [
+              "left",
+              "center",
+              "right",
+              "justify"
+            ],
+            "wrap_and_autofit": "@fo:wrap-option ('wrap' | 'no-wrap') toggles line wrapping; @draw:auto-grow-height and @draw:auto-grow-width resize shape bounds to text"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §20.175 draw:textarea-horizontal-align, §20.176 draw:textarea-vertical-align, §20.217 fo:padding, §20.230 fo:wrap-option"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.draw.shadowProps",
+          "kind": "attributes",
+          "subject": [
+            "style:graphic-properties/@draw:shadow",
+            "style:graphic-properties/@draw:shadow-offset-x",
+            "style:graphic-properties/@draw:shadow-offset-y",
+            "style:graphic-properties/@draw:shadow-color",
+            "style:graphic-properties/@draw:shadow-opacity"
+          ],
+          "value": {
+            "shadow_toggle": [
+              "visible",
+              "hidden"
+            ],
+            "offset_and_color": "@draw:shadow-offset-x and @draw:shadow-offset-y give signed Cartesian lengths (+X right, +Y down), @draw:shadow-color sets #RRGGBB color, and @draw:shadow-opacity sets 0%..100% opacity",
+            "blur_note": "core ODF 1.3 omits shadow blur radius, which LibreOffice stores in loext:shadow-blur"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §20.159 draw:shadow, §20.160 draw:shadow-color, §20.161 draw:shadow-offset-x, §20.162 draw:shadow-offset-y, §20.163 draw:shadow-opacity"
+            },
+            {
+              "spec": "LibreOffice-ODF-extensions",
+              "ref": "loext:shadow-blur"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.draw.layersAndZIndex",
+          "kind": "behavior",
+          "subject": [
+            "draw:layer-set",
+            "draw:layer",
+            "@draw:layer",
+            "@draw:z-index"
+          ],
+          "value": {
+            "layer_display_modes": [
+              "always",
+              "screen",
+              "printer",
+              "none"
+            ],
+            "layer_binding": "draw:layer-set defines named draw:layer entries ('layout', 'background', 'backgroundobjects', 'controls', 'measurelines'); shapes citing a layer with @draw:display='none' (or 'printer' on screen) are hidden",
+            "z_order": "shapes render in ascending non-negative @draw:z-index order, breaking ties by XML document order"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.2.2 draw:layer-set, §10.2.3 draw:layer, §19.132 draw:display, §19.189 draw:layer, §19.231 draw:z-index"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
           "id": "odf.shapesTables.viewer",
           "kind": "invariant",
           "subject": "viewer checklist",
@@ -1935,6 +3355,196 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §4.3.3 meta:user-defined"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.foreign.conformanceClasses",
+          "kind": "invariant",
+          "subject": [
+            "ODF 1.3/1.4 Conforming Document",
+            "ODF 1.3/1.4 Extended Conforming Document"
+          ],
+          "value": {
+            "conforming": "forbids foreign elements and foreign attributes outside office:meta and RDF metadata",
+            "extended_conforming": "permits vendor-namespaced elements and attributes anywhere if removing foreign attributes and resolving foreign elements per office:process-content produces a schema-valid ODF document",
+            "consumer_requirement": "both strict and extended consumers must parse extended-conforming documents gracefully by applying foreign stripping and unwrapping"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §2.2.1, §2.2.2, §3.17"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §2.2.1, §2.2.2, §3.17"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.foreign.processContentDefaults",
+          "kind": "default",
+          "subject": [
+            "office:process-content",
+            "text:p",
+            "text:h",
+            "office:styles",
+            "office:meta"
+          ],
+          "value": {
+            "default_true_ancestors": [
+              "text:p",
+              "text:h",
+              "text:span",
+              "text:a",
+              "text:meta",
+              "text:meta-field",
+              "text:ruby-base"
+            ],
+            "default_false_ancestors": [
+              "office:styles",
+              "office:automatic-styles",
+              "office:master-styles",
+              "style:*-properties",
+              "office:meta",
+              "table:table",
+              "draw:page"
+            ],
+            "resolution": "omitted office:process-content defaults to true inside text-flow elements (unwrapping child text and inline tags) and false everywhere else (dropping the entire foreign subtree including character data)"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §3.17, §19.387 office:process-content"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §3.17, §19.381 office:process-content"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.foreign.libreOfficeNamespaces",
+          "kind": "namespace",
+          "subject": [
+            "loext",
+            "calcext",
+            "drawooo"
+          ],
+          "value": {
+            "loext": {
+              "uri": "urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0",
+              "constructs": [
+                "loext:content-control",
+                "loext:shadow-blur",
+                "loext:glow",
+                "loext:softedge-radius",
+                "loext:qr-code",
+                "loext:resolved"
+              ]
+            },
+            "calcext": {
+              "uri": "urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0",
+              "constructs": [
+                "calcext:conditional-formats",
+                "calcext:data-bar",
+                "calcext:color-scale",
+                "calcext:icon-set",
+                "calcext:value-type"
+              ]
+            },
+            "drawooo": {
+              "uri": "http://openoffice.org/2010/draw",
+              "constructs": [
+                "drawooo:enhanced-path",
+                "drawooo:sub-view-size"
+              ]
+            }
+          },
+          "provenance": [
+            {
+              "spec": "LibreOffice-ODF-extensions",
+              "ref": "loext, calcext, drawooo namespaces in ODF 1.3/1.4 Extended mode"
+            },
+            {
+              "spec": "observation",
+              "ref": "LibreOffice 24.2 default Extended ODF serialization"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
+        },
+        {
+          "id": "odf.frame.representationCascade",
+          "kind": "content-model",
+          "subject": [
+            "draw:frame",
+            "draw:object",
+            "draw:object-ole",
+            "draw:image",
+            "svg:title",
+            "svg:desc"
+          ],
+          "value": {
+            "representation_tags": [
+              "draw:text-box",
+              "draw:object",
+              "draw:object-ole",
+              "draw:image",
+              "table:table",
+              "draw:plugin",
+              "draw:applet",
+              "draw:floating-frame"
+            ],
+            "cascade_order": "producers emit rich representations before fallbacks (e.g. draw:object -> draw:object-ole -> SVG draw:image -> PNG/WMF draw:image); viewers render strictly the first representation child whose element and target media format they support",
+            "non_competing_children": "companion tags inside draw:frame (svg:title, svg:desc, draw:image-map, draw:glue-point, draw:contour-polygon, draw:contour-path) attach metadata or clipping to the selected representation rather than competing as fallbacks"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.4.2 draw:frame, §10.4.6.2 draw:object, §10.4.6.3 draw:object-ole"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.foreign.annotationIsolation",
+          "kind": "behavior",
+          "subject": [
+            "office:annotation",
+            "office:annotation-end",
+            "dc:creator",
+            "dc:date"
+          ],
+          "value": {
+            "anchoring": "office:annotation embeds directly inside text:p, text:h, or table:table-cell, optionally paired with office:annotation-end (@office:name) to span a commented text range",
+            "text_isolation": "viewers and plain-text extractors must keep office:annotation metadata (dc:creator, dc:date, loext:resolved) and comment paragraphs out of the host paragraph's inline body string"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14.1 office:annotation, §14.2 office:annotation-end"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.foreign.unknownPreservationAndDrop",
+          "kind": "behavior",
+          "subject": [
+            "unknown ODF subtrees",
+            "viewer pruning vs editor preservation"
+          ],
+          "value": {
+            "viewer_behavior": "read-only viewers strip unknown attributes and drop process-content='false' foreign subtrees (preventing nested non-ODF text nodes from leaking into body prose) while unwrapping process-content='true' inline children",
+            "editor_behavior": "round-trip editors may preserve unrecognized foreign attributes and opaque extension blocks on untouched scopes so vendor extensions survive save cycles"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §3.17 Foreign Elements and Attributes"
             }
           ],
           "confidence": "spec-stated"
@@ -2541,6 +4151,155 @@
             }
           ],
           "confidence": "observed-in-LibreOffice"
+        },
+        {
+          "id": "odf.math.tokens",
+          "kind": "content-model",
+          "subject": [
+            "mi",
+            "mn",
+            "mo",
+            "mtext",
+            "mspace"
+          ],
+          "value": {
+            "mi": "identifier token; single-character content defaults to italic while multi-character names default to upright normal unless @mathvariant overrides",
+            "mn": "numeric literal rendered upright",
+            "mo": "operator, relation, or fence token governed by operator-dictionary spacing and stretch flags (@stretchy, @fence, @symmetric, @lspace, @rspace)",
+            "mtext": "prose text segment inside a formula (corresponds to OMML m:r with m:nor)",
+            "mspace": "explicit blank box sized by @width, @height, and @depth"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14 Mathematical Content; W3C MathML §3.2 Token Elements"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.math.rootsAndRows",
+          "kind": "content-model",
+          "subject": [
+            "mrow",
+            "msqrt",
+            "mroot",
+            "mstyle",
+            "mpadded",
+            "mphantom"
+          ],
+          "value": {
+            "mrow": "horizontal expression group that also scopes vertical stretching of enclosed <mo> fences",
+            "msqrt": "square root treating its children as an implicit mrow radicand (maps to OMML m:rad with m:degHide)",
+            "mroot": "nth root taking strictly 2 children in order (base, index) — reversed relative to OMML m:rad (m:deg, m:e)",
+            "presentation_wrappers": "mstyle sets @displaystyle/@scriptlevel, mpadded tweaks box metrics, and mphantom reserves layout space invisibly"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14 Mathematical Content; W3C MathML §3.3 General Layout Schemata"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.math.underOverAndPrescripts",
+          "kind": "content-model",
+          "subject": [
+            "msub",
+            "msup",
+            "msubsup",
+            "munder",
+            "mover",
+            "munderover",
+            "mmultiscripts"
+          ],
+          "value": {
+            "munder": "2 children (base, underscript) for lower limits or underbars (@accentunder controls script scaling)",
+            "mover": "2 children (base, overscript) for accents, overbars, or upper limits (@accent='true' preserves full accent size)",
+            "munderover": "3 children (base, underscript, overscript) for display-mode integrals, sums, and products",
+            "mmultiscripts": "encodes pre-scripts via (base, post-pairs*, <mprescripts/>, pre-pairs*) with <none/> placeholders (maps to OMML m:sPre)"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14 Mathematical Content; W3C MathML §3.4 Script and Limit Schemata"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.math.mtable",
+          "kind": "content-model",
+          "subject": [
+            "mtable",
+            "mtr",
+            "mlabeledtr",
+            "mtd"
+          ],
+          "value": {
+            "grid_tree": "mtable contains mtr (or mlabeledtr) rows holding mtd cells for matrices, piecewise cases, and multi-line equation stacks",
+            "alignment": {
+              "columnalign": "left | center | right (space-separated list on mtable or single token on mtr/mtd)",
+              "rowalign": "top | bottom | center | baseline | axis",
+              "spans": "@columnspan and @rowspan merge matrix cells"
+            }
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14 Mathematical Content; W3C MathML §3.5 Tables and Matrices"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.math.stretchyFenceEncoding",
+          "kind": "behavior",
+          "subject": [
+            "mfenced",
+            "mrow",
+            "mo/@fence",
+            "mo/@stretchy"
+          ],
+          "value": {
+            "mfenced_legacy": "MathML 2 wrapper configuring @open (default '('), @close (default ')'), and @separators (default ',') around child expressions",
+            "mo_fences": "MathML 3 and LibreOffice serialize explicit <mrow><mo fence='true' stretchy='true'>...</mo>...</mrow>, supporting asymmetric or one-sided fences such as left braces with no closing glyph"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14 Mathematical Content; W3C MathML 3 §3.3.8"
+            },
+            {
+              "spec": "observation",
+              "ref": "LibreOffice Writer/Math stretchy mo fence output"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
+        },
+        {
+          "id": "odf.math.semanticsAndManifest",
+          "kind": "packaging",
+          "subject": [
+            "draw:frame/draw:object",
+            "META-INF/manifest.xml",
+            "semantics",
+            "annotation"
+          ],
+          "value": {
+            "mathml_ns": "http://www.w3.org/1998/Math/MathML",
+            "media_type": "application/vnd.oasis.opendocument.formula",
+            "frame_and_manifest": "inline equations sit inside draw:frame (@text:anchor-type='as-char') with draw:object/@xlink:href='./Object N' plus a fallback draw:image; manifest.xml must register 'Object N/' with the formula media-type",
+            "starmath_annotation": "<math display='inline|block'> wraps <semantics> pairing the presentation MathML tree (first child) with <annotation encoding='StarMath 5.0'> holding LibreOffice Math command text"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 2 §4.3 manifest:file-entry; Part 3 §10.4.6 draw:object, §14 Mathematical Content"
+            }
+          ],
+          "confidence": "spec-stated"
         },
         {
           "id": "odf.math.viewer",
@@ -3430,6 +5189,184 @@
           "confidence": "spec-stated"
         },
         {
+          "id": "odf.impress.masterOutlineStyles",
+          "kind": "behavior",
+          "subject": [
+            "draw:frame/@presentation:style-name",
+            "style:style[@style:family='presentation']"
+          ],
+          "value": {
+            "roles": [
+              "title",
+              "subtitle",
+              "notes",
+              "backgroundobjects",
+              "outline1",
+              "outline2",
+              "outline3",
+              "outline4",
+              "outline5",
+              "outline6",
+              "outline7",
+              "outline8",
+              "outline9"
+            ],
+            "binding": "master-scoped presentation styles live in styles.xml/office:styles (typically prefixed by master-page name) and cascade outline2..outline9 via @style:parent-style-name",
+            "level_selection": "outline frames select outline1..outline9 according to 1-based text:list nesting depth"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.2 style:style, §19.422 presentation:style-name, §19.480 style:family"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.listLevelStyles",
+          "kind": "content-model",
+          "subject": [
+            "text:list-style",
+            "text:list-level-style-bullet",
+            "text:list-level-style-number",
+            "text:list-level-style-image"
+          ],
+          "value": {
+            "bullet_level": "text:list-level-style-bullet[@text:level, @text:bullet-char, @style:num-prefix, @style:num-suffix]",
+            "number_level": "text:list-level-style-number[@text:level, @style:num-format ('1'|'a'|'A'|'i'|'I'), @text:start-value]",
+            "image_level": "text:list-level-style-image[@text:level, @xlink:href] or inline office:binary-data",
+            "level_metrics": "child style:list-level-properties sets @text:space-before, @text:min-label-width, @fo:width, @fo:height, and child style:text-properties scales bullet font size"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.34–§16.37, §17.19 style:list-level-properties"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.pageLayoutPlaceholders",
+          "kind": "content-model",
+          "subject": [
+            "style:presentation-page-layout",
+            "presentation:placeholder",
+            "@presentation:object"
+          ],
+          "value": {
+            "objects": [
+              "title",
+              "subtitle",
+              "outline",
+              "graphic",
+              "object",
+              "chart",
+              "table",
+              "orgchart",
+              "page",
+              "notes",
+              "handout"
+            ],
+            "geometry_attrs": [
+              "svg:x",
+              "svg:y",
+              "svg:width",
+              "svg:height"
+            ],
+            "coordinate_units": "slot coordinates in styles.xml accept absolute CSS/ODF lengths or slide-relative percentages"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.9.5 presentation:placeholder, §16.15 style:presentation-page-layout, §19.404 presentation:object"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.hfDeclResolution",
+          "kind": "behavior",
+          "subject": [
+            "presentation:header-decl",
+            "presentation:footer-decl",
+            "presentation:date-time-decl",
+            "draw:page/@presentation:use-footer-name"
+          ],
+          "value": {
+            "declarations": "named text declarations under office:presentation; date-time-decl adds @presentation:source ('fixed'|'current-date') and @style:data-style-name",
+            "page_links": "draw:page binds declaration names via @presentation:use-header-name, @presentation:use-footer-name, and @presentation:use-date-time-name",
+            "master_rendering": "master-page frames with presentation:class='header'|'footer'|'date-time'|'page-number' render resolved text when the slide style's presentation:display-* flag is true"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.9.2–§10.9.4, §19.419, §19.423–§19.425, §20.228–§20.231"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.draw.fitAndShrinkModes",
+          "kind": "attributes",
+          "subject": [
+            "draw:fit-to-size",
+            "style:shrink-to-fit",
+            "draw:auto-grow-height",
+            "draw:auto-grow-width"
+          ],
+          "value": {
+            "draw:fit-to-size": "boolean (or 'shrink-to-fit' in ODF 1.4) scaling rendered text glyphs to fill the fixed frame rectangle",
+            "style:shrink-to-fit": "boolean uniformly reducing font metrics only when laid-out text overflows fixed frame bounds",
+            "draw:auto-grow-height": "boolean expanding frame height beyond authored svg:height to fit wrapped lines (supersedes vertical shrink when true)",
+            "draw:auto-grow-width": "boolean expanding frame width to fit unwrapped line length"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §20.104, §20.105, §20.125 draw:fit-to-size, §20.360 style:shrink-to-fit"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.frameClassRoles",
+          "kind": "value-space",
+          "subject": [
+            "draw:frame/@presentation:class",
+            "@presentation:placeholder",
+            "@presentation:user-transformed"
+          ],
+          "value": {
+            "classes": [
+              "title",
+              "subtitle",
+              "outline",
+              "text",
+              "graphic",
+              "object",
+              "chart",
+              "table",
+              "orgchart",
+              "page",
+              "notes",
+              "handout",
+              "header",
+              "footer",
+              "date-time",
+              "page-number"
+            ],
+            "placeholder_flag": "presentation:placeholder='true' marks an empty template prompt frame that must not render prompt text on slide output",
+            "user_transformed": "presentation:user-transformed='true' preserves explicit slide svg:x/y/width/height instead of re-snapping to master layout geometry"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.392 presentation:class, §19.406, §19.427 presentation:user-transformed"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
           "id": "odf.impressLayoutTextHf.viewer",
           "kind": "invariant",
           "subject": "viewer checklist",
@@ -3903,6 +5840,189 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "odf.security.cipherAlgorithms",
+          "kind": "content-model",
+          "subject": [
+            "manifest:encryption-data",
+            "manifest:algorithm"
+          ],
+          "value": {
+            "plaintext_size_attr": "manifest:file-entry/@manifest:size",
+            "stream_order": "DEFLATE-compress first, then encrypt compressed bytes",
+            "legacy_cipher": "Blowfish CFB (128-bit, 8-byte IV)",
+            "xmlenc_prefix": "http://www.w3.org/2001/04/xmlenc#",
+            "odf12_cbc": "aes256-cbc using 16-byte manifest:initialisation-vector",
+            "xmlenc11_prefix": "http://www.w3.org/2009/xmlenc11#",
+            "odf14_gcm": "aes256-gcm AEAD (12B IV, 16B tag)"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "edition": "1.3",
+              "ref": "Part 2 §4.4 manifest:encryption-data, §4.5 manifest:algorithm"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 2 §4.5 AES-GCM Algorithm"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.security.keyDerivation",
+          "kind": "content-model",
+          "subject": "manifest:key-derivation",
+          "value": {
+            "common_attrs": [
+              "manifest:key-derivation-name",
+              "manifest:salt",
+              "manifest:key-size"
+            ],
+            "pbkdf2": "PBKDF2-HMAC-SHA1 scaled by manifest:iteration-count",
+            "odf14_argon2id": "argon2id memory-hard KDF (iterations, memory, lanes)",
+            "loext_precursor": "loext:argon2id and loext:argon2-args in LibreOffice"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "edition": "1.3",
+              "ref": "Part 2 §4.6 manifest:key-derivation"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 2 §4.6 Argon2id Key Derivation"
+            },
+            {
+              "spec": "LibreOffice-ODF-extensions",
+              "ref": "loext:argon2-args"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.security.startKeyAndChecksum",
+          "kind": "attributes",
+          "subject": [
+            "manifest:start-key-generation",
+            "manifest:checksum",
+            "manifest:checksum-type"
+          ],
+          "value": {
+            "default_start_key": "SHA-1 (20 bytes) when omitted",
+            "odf12_start_key": "SHA-256 via manifest:start-key-generation-name",
+            "cbc_checksum": "manifest:checksum over decrypted compressed bytes",
+            "checksum_modes": [
+              "sha256-1k",
+              "SHA1/1K",
+              "sha256"
+            ],
+            "gcm_omission": "omit manifest:checksum when AES-GCM authenticates ciphertext"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "edition": "1.3",
+              "ref": "Part 2 §4.4.3 manifest:checksum, §4.7 manifest:start-key-generation"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 2 §4.4 AEAD Checksum Omission"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.security.unencryptedStreams",
+          "kind": "invariant",
+          "subject": [
+            "mimetype",
+            "META-INF/manifest.xml",
+            "meta.xml",
+            "Thumbnails/thumbnail.png"
+          ],
+          "value": {
+            "always_unencrypted": [
+              "mimetype",
+              "META-INF/manifest.xml"
+            ],
+            "always_encrypted_payloads": [
+              "content.xml",
+              "styles.xml",
+              "settings.xml"
+            ],
+            "meta_variance": "meta.xml usually encrypted; sometimes plaintext",
+            "thumbnails_policy": "plaintext preview omitted when package is encrypted",
+            "viewer_rule": "inspect per-entry manifest:encryption-data; never guess"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "edition": "1.3",
+              "ref": "Part 2 §3.3, §4.2, §4.4 Per-Stream Encryption Entries"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.security.digitalSignatures",
+          "kind": "packaging",
+          "subject": [
+            "META-INF/documentsignatures.xml",
+            "META-INF/macrosignatures.xml"
+          ],
+          "value": {
+            "doc_signatures": "META-INF/documentsignatures.xml",
+            "macro_signatures": "META-INF/macrosignatures.xml",
+            "root_element": "dsig:document-signatures containing W3C ds:Signature blocks",
+            "viewer_rule": "signature verification metadata; skip during layout"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "edition": "1.3",
+              "ref": "Part 2 §5.2–5.3 Document Signatures"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.security.editProtectionHashes",
+          "kind": "attributes",
+          "subject": [
+            "text:protected",
+            "text:protection-key",
+            "table:protected",
+            "table:protection-key",
+            "text:protection-key-digest-algorithm"
+          ],
+          "value": {
+            "writer_attrs": [
+              "text:protected",
+              "text:protection-key",
+              "text:protection-key-digest-algorithm"
+            ],
+            "calc_attrs": [
+              "table:protected",
+              "table:protection-key",
+              "table:protection-key-digest-algorithm"
+            ],
+            "digest_default": "SHA-1 default; SHA-256 option",
+            "confidentiality": "UI edit lock only; XML remains plaintext",
+            "viewer_rule": "render locked sections and sheets directly"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "edition": "1.3",
+              "ref": "Part 3 §19.852–19.854 text:protection-key, §19.701–19.703 table:protection-key"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -3995,6 +6115,203 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §4.3, §7.5"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.meta.coreElements",
+          "kind": "content-model",
+          "subject": [
+            "office:meta",
+            "dc:title",
+            "dc:creator",
+            "meta:initial-creator",
+            "meta:creation-date",
+            "dc:date",
+            "meta:editing-cycles"
+          ],
+          "value": {
+            "descriptive": [
+              "dc:title",
+              "dc:description",
+              "dc:subject",
+              "dc:language",
+              "meta:keyword",
+              "meta:generator"
+            ],
+            "authorship": {
+              "meta:initial-creator": "original document author",
+              "dc:creator": "author of most recent modification"
+            },
+            "timestamps": {
+              "meta:creation-date": "ISO 8601 creation dateTime",
+              "dc:date": "ISO 8601 last-modified dateTime"
+            },
+            "activity": {
+              "meta:editing-cycles": "positive integer save counter",
+              "meta:editing-duration": "ISO 8601 duration (PnDTnHnMnS)"
+            }
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §4.3.1, §4.3.2 Pre-defined Metadata Elements"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.meta.documentStatistic",
+          "kind": "attributes",
+          "subject": "meta:document-statistic",
+          "value": {
+            "counts": [
+              "meta:page-count",
+              "meta:paragraph-count",
+              "meta:word-count",
+              "meta:character-count",
+              "meta:non-whitespace-character-count",
+              "meta:table-count",
+              "meta:image-count",
+              "meta:object-count",
+              "meta:draw-count",
+              "meta:cell-count"
+            ],
+            "viewer_role": "supplies cached summary counts for document info views and static text:page-count/text:word-count field snapshots"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §4.3.2.18 meta:document-statistic, §19.330"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.meta.userDefined",
+          "kind": "attributes",
+          "subject": [
+            "meta:user-defined",
+            "@meta:name",
+            "@meta:value-type"
+          ],
+          "value": {
+            "value_types": [
+              "string",
+              "float",
+              "date",
+              "time",
+              "boolean"
+            ],
+            "default_type": "string",
+            "lexical_storage": "element character content stores the typed value (ISO 8601 for date, ISO 8601 duration for time, 'true'|'false' for boolean)",
+            "field_binding": "resolved inline by text:user-defined[@text:name] fields inside document text"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §4.3.2.19 meta:user-defined, §7.5.6, §19.342, §19.347"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.settings.configItemSets",
+          "kind": "content-model",
+          "subject": [
+            "config:config-item-set",
+            "ooo:view-settings",
+            "ooo:configuration-settings"
+          ],
+          "value": {
+            "item_types": [
+              "boolean",
+              "short",
+              "int",
+              "long",
+              "double",
+              "string",
+              "base64Binary"
+            ],
+            "containers": [
+              "config:config-item-set",
+              "config:config-item-map-indexed",
+              "config:config-item-map-named"
+            ],
+            "view_settings": "ooo:view-settings holds ZoomType, ZoomFactor, and VisibleAreaTop/Left/Width/Height",
+            "compat_flags": [
+              "AddParaTableSpacing",
+              "UseFormerLineSpacing",
+              "TabsRelativeToIndent",
+              "InvertBorderSpacing",
+              "CollapseEmptyCellPara",
+              "ClippedPictures",
+              "BackgroundParaOverDrawings"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §3.10.1–§3.10.5, §19.27 config:type"
+            },
+            {
+              "spec": "LibreOffice-ODF-extensions",
+              "ref": "sw/sc settings.xml ooo:view-settings and ooo:configuration-settings"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
+        },
+        {
+          "id": "odf.package.officeVersion",
+          "kind": "attributes",
+          "subject": "@office:version",
+          "value": {
+            "versions": [
+              "1.2",
+              "1.3",
+              "1.4"
+            ],
+            "roots": [
+              "office:document-content",
+              "office:document-styles",
+              "office:document-meta",
+              "office:document-settings",
+              "office:document"
+            ],
+            "viewer_handling": "ODF 1.2, 1.3, and 1.4 share identical core XML namespace URIs; viewers accept 1.3 and 1.4 packages uniformly while ignoring unrecognized foreign attributes/elements per ODF conformance rules"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §3.1.3, §19.388 office:version"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §3.1.3, §19.388 office:version"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.meta.manifestRdf",
+          "kind": "packaging",
+          "subject": [
+            "/manifest.rdf",
+            "pkg:Document",
+            "pkg:MetadataFile",
+            "text:meta",
+            "text:meta-field"
+          ],
+          "value": {
+            "manifest_entry": "META-INF/manifest.xml registers manifest.rdf and companion RDF/XML parts with manifest:media-type='application/rdf+xml'",
+            "graph_binding": "manifest.rdf links pkg:MetadataFile RDF graphs to content elements carrying @xml:id attributes",
+            "inline_rdfa": "text:meta and text:meta-field attach inline RDFa triples via xhtml:about, xhtml:property, xhtml:content, and xhtml:datatype while rendering enclosed text normally"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §3.6 Metadata Manifest, §4.2 RDF Metadata, §6.1.9 text:meta, §7.5.19 text:meta-field"
             }
           ],
           "confidence": "spec-stated"
@@ -4404,6 +6721,215 @@
             }
           ],
           "confidence": "observed-in-LibreOffice"
+        },
+        {
+          "id": "odf.dataStyle.patternChildren",
+          "kind": "content-model",
+          "subject": [
+            "number:number-style",
+            "number:currency-style",
+            "number:date-style",
+            "number:percentage-style",
+            "number:boolean-style",
+            "number:text-style"
+          ],
+          "value": {
+            "numeric_tokens": [
+              "number:number (@number:decimal-places, @number:min-integer-digits, @number:grouping)",
+              "number:scientific-number",
+              "number:fraction"
+            ],
+            "currency_percent": [
+              "number:currency-symbol (@number:language, @number:country)",
+              "literal '%' via number:text inside number:percentage-style"
+            ],
+            "date_time_tokens": [
+              "number:year",
+              "number:month",
+              "number:day",
+              "number:day-of-week",
+              "number:hours",
+              "number:minutes",
+              "number:seconds",
+              "number:am-pm"
+            ],
+            "boolean_and_text": [
+              "number:boolean",
+              "number:text (literal run)",
+              "number:text-content (input string slot)"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.29.2–§16.29.28 Data Style Elements"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.dataStyle.mapConditions",
+          "kind": "behavior",
+          "subject": [
+            "style:map/@style:condition",
+            "style:map/@style:apply-style-name"
+          ],
+          "value": {
+            "predicate_syntax": "value() OP number where OP is =, !=, <, <=, >, or >= (for example 'value()>=0' or 'value()<0')",
+            "evaluation_order": "evaluates child style:map elements in XML document order and dispatches to the first matching @style:apply-style-name",
+            "fallback": "when no style:map condition matches, the host number:* data style formats the value"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.3 style:map, §19.472 style:condition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.cellStyle.alignmentBorders",
+          "kind": "attributes",
+          "subject": "style:table-cell-properties",
+          "value": {
+            "wrapping": {
+              "fo:wrap-option": [
+                "no-wrap",
+                "wrap"
+              ],
+              "style:shrink-to-fit": "boolean shrinking glyphs to single-line cell width"
+            },
+            "rotation": {
+              "style:rotation-angle": "counterclockwise angle (deg/rad/grad or unitless degrees)",
+              "style:rotation-align": [
+                "none",
+                "bottom",
+                "top",
+                "center"
+              ]
+            },
+            "vertical_align": [
+              "automatic",
+              "top",
+              "middle",
+              "bottom"
+            ],
+            "borders": [
+              "fo:border",
+              "fo:border-top",
+              "fo:border-bottom",
+              "fo:border-left",
+              "fo:border-right"
+            ],
+            "diagonals": [
+              "style:diagonal-bl-tr",
+              "style:diagonal-tl-br"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §17.18 style:table-cell-properties, §20.183, §20.230, §20.267, §20.348, §20.360, §20.396"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.namedRangeVsExpr",
+          "kind": "attributes",
+          "subject": [
+            "table:named-expressions",
+            "table:named-range",
+            "table:named-expression"
+          ],
+          "value": {
+            "named_range_attrs": [
+              "table:name",
+              "table:cell-range-address",
+              "table:base-cell-address",
+              "table:range-usable-as (none|print-range|filter|repeat-row|repeat-column)"
+            ],
+            "named_expression_attrs": [
+              "table:name",
+              "table:expression (prefixed formula such as 'of:=...')",
+              "table:base-cell-address"
+            ],
+            "scope_precedence": "sheet-local table:table/table:named-expressions shadows global office:spreadsheet/table:named-expressions of the same name"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.4.11–§9.4.13, §19.701 table:range-usable-as"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.loViewSplitConfig",
+          "kind": "producer-behavior",
+          "subject": [
+            "settings.xml",
+            "ooo:view-settings",
+            "config:config-item"
+          ],
+          "value": {
+            "path": "ooo:view-settings -> Views -> indexed entry -> Tables -> sheet-named config-item-map-entry",
+            "split_modes": {
+              "0": "unsplit",
+              "1": "movable pixel split",
+              "2": "frozen column/row count"
+            },
+            "keys": [
+              "HorizontalSplitMode",
+              "VerticalSplitMode",
+              "HorizontalSplitPosition",
+              "VerticalSplitPosition",
+              "ActiveSplitRange",
+              "PositionLeft",
+              "PositionRight",
+              "PositionTop",
+              "PositionBottom"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "LibreOffice-ODF-extensions",
+              "ref": "sc settings.xml ViewSettings Tables config-item keys"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §3.10 office:settings"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
+        },
+        {
+          "id": "odf.calc.valueTypeFormatDispatch",
+          "kind": "behavior",
+          "subject": [
+            "table:table-cell/@office:value-type",
+            "table:table-cell/text:p",
+            "@style:data-style-name"
+          ],
+          "value": {
+            "value_map": {
+              "float": "@office:value",
+              "percentage": "@office:value",
+              "currency": "@office:value + @office:currency",
+              "date": "@office:date-value (ISO 8601)",
+              "time": "@office:time-value (ISO 8601 duration)",
+              "boolean": "@office:boolean-value",
+              "string": "@office:string-value or child text:p"
+            },
+            "display_precedence": "static viewers render child text:p directly; recalculating engines format the typed attribute through @style:data-style-name"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.1.4 table:table-cell, §19.387 office:value-type, §19.477 style:data-style-name"
+            }
+          ],
+          "confidence": "spec-stated"
         },
         {
           "id": "odf.spreadsheetFormats.viewer",
@@ -5609,6 +8135,222 @@
           "confidence": "spec-stated"
         },
         {
+          "id": "omml.paraAndJustification",
+          "kind": "content-model",
+          "subject": [
+            "m:oMathPara",
+            "m:oMathParaPr/m:jc",
+            "m:oMath"
+          ],
+          "value": {
+            "containers": "m:oMathPara inside w:p formats one or more m:oMath children as a display block; bare m:oMath beside w:r runs flows inline",
+            "jc_values": [
+              "left",
+              "right",
+              "center",
+              "centerGroup"
+            ],
+            "jc_default": "centerGroup",
+            "centerGroup_rule": "aligns multi-equation stacks relative to each other while centering the group box between paragraph margins"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §22.1.2.51 m:jc, §22.1.2.77 m:oMath, §22.1.2.78 m:oMathPara, §22.1.3.10 ST_Jc"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "omml.radical",
+          "kind": "content-model",
+          "subject": [
+            "m:rad",
+            "m:radPr/m:degHide",
+            "m:deg",
+            "m:e"
+          ],
+          "value": {
+            "child_order": [
+              "m:radPr",
+              "m:deg",
+              "m:e"
+            ],
+            "degHide_behavior": "m:radPr/m:degHide (when present and not false/0) hides the required m:deg child to render a plain square root; otherwise m:deg renders above the radical hook as an nth-root index"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §22.1.2.27 m:degHide, §22.1.2.88 m:rad"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "omml.scriptVariantsAndPre",
+          "kind": "content-model",
+          "subject": [
+            "m:sSup",
+            "m:sSub",
+            "m:sSubSup",
+            "m:sPre",
+            "m:subHide",
+            "m:supHide"
+          ],
+          "value": {
+            "argument_order": {
+              "m:sSub": [
+                "m:e",
+                "m:sub"
+              ],
+              "m:sSup": [
+                "m:e",
+                "m:sup"
+              ],
+              "m:sSubSup": [
+                "m:e",
+                "m:sub",
+                "m:sup"
+              ],
+              "m:sPre": [
+                "m:sub",
+                "m:sup",
+                "m:e"
+              ]
+            },
+            "pre_scripts": "m:sPre attaches pre-subscript and pre-superscript to the left of base m:e; m:sPrePr supports m:subHide and m:supHide when one pre-script slot is unused"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §22.1.2.99 m:sPre, §22.1.2.101 m:sSub, §22.1.2.103 m:sSubSup, §22.1.2.105 m:sSup"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "omml.naryOperators",
+          "kind": "attributes",
+          "subject": [
+            "m:nary",
+            "m:naryPr/m:chr",
+            "m:naryPr/m:limLoc",
+            "m:naryPr/m:subHide",
+            "m:naryPr/m:supHide"
+          ],
+          "value": {
+            "default_chr": "∫",
+            "common_operators": [
+              "∫",
+              "∑",
+              "∏",
+              "⋃",
+              "⋂"
+            ],
+            "limLoc": {
+              "undOvr": "stack m:sub below and m:sup above operator",
+              "subSup": "set m:sub and m:sup to the right of operator"
+            },
+            "limit_hiding": "m:subHide and m:supHide suppress empty limit placeholders while m:e holds the operand expression"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §22.1.2.15 m:chr, §22.1.2.56 m:limLoc, §22.1.2.70 m:nary, §22.1.3.11 ST_LimLoc"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "omml.matrix",
+          "kind": "content-model",
+          "subject": [
+            "m:m",
+            "m:mPr/m:mcs",
+            "m:mr",
+            "m:e"
+          ],
+          "value": {
+            "grid_tree": "m:m holds optional m:mPr plus m:mr rows, each containing m:e cell expressions",
+            "mcs_columns": "m:mPr/m:mcs groups m:mc column descriptors where m:mcPr/m:count repeats column count and m:mcPr/m:mcJc aligns cells ('left', 'center', 'right')",
+            "baseline_and_fences": "m:mPr/m:baseJc ('top', 'bot', or centered default) anchors the grid vertically; brackets or parentheses come from an enclosing m:d delimiter"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §22.1.2.60 m:m, §22.1.2.63 m:mc, §22.1.2.66 m:mcs, §22.1.2.69 m:mr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "omml.accentsFunctionsLimitsBoxes",
+          "kind": "content-model",
+          "subject": [
+            "m:acc",
+            "m:bar",
+            "m:box",
+            "m:borderBox",
+            "m:func",
+            "m:limLow",
+            "m:limUpp"
+          ],
+          "value": {
+            "m:acc": "stretches combining glyph m:accPr/m:chr (default U+0302 circumflex) over m:e",
+            "m:bar": "draws overline or underline across m:e per m:barPr/m:pos ('top' | 'bot')",
+            "m:box_and_borderBox": "m:box marks logical operator/break grouping (m:opEmu, m:noBreak); m:borderBox adds visible box edges and strike diagonals (m:strikeH, m:strikeV, m:strikeBLTR, m:strikeTLBR)",
+            "m:func": "binds upright function name m:fName (e.g. sin, log, lim) to argument m:e",
+            "m:limLow_and_limUpp": "centers m:lim directly beneath (m:limLow) or above (m:limUpp) base m:e"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §22.1.2.1 m:acc, §22.1.2.7 m:bar, §22.1.2.11 m:borderBox, §22.1.2.13 m:box, §22.1.2.39 m:func, §22.1.2.54 m:limLow, §22.1.2.58 m:limUpp"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "omml.runStyleAndNormalText",
+          "kind": "value-space",
+          "subject": [
+            "m:rPr/m:sty",
+            "m:rPr/m:nor",
+            "m:rPr/m:scr"
+          ],
+          "value": {
+            "sty_codes": {
+              "p": "plain upright",
+              "b": "bold upright",
+              "i": "italic",
+              "bi": "bold italic"
+            },
+            "nor_mode": "m:nor marks normal text inside an equation, turning off math auto-italics and math spacing so sibling w:rPr formatting applies",
+            "scripts": [
+              "roman",
+              "script",
+              "fraktur",
+              "double-struck",
+              "sans-serif",
+              "monospace"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §22.1.2.75 m:nor, §22.1.2.91 m:rPr, §22.1.2.96 m:scr, §22.1.2.102 m:sty, §22.1.3.18 ST_Style"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
           "id": "omml.math.viewer",
           "kind": "invariant",
           "subject": "viewer checklist",
@@ -5766,6 +8508,149 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "opc.docProps.parts",
+          "kind": "packaging",
+          "subject": [
+            "/docProps/core.xml",
+            "/docProps/app.xml",
+            "/docProps/custom.xml"
+          ],
+          "value": {
+            "discovery": "follow _rels/.rels Type URIs, not paths",
+            "opc_rel_prefix": "http://schemas.openxmlformats.org/package/2006/relationships",
+            "office_rel_prefix": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+            "core_rel_suffix": "/metadata/core-properties (usually /docProps/core.xml)",
+            "app_rel_suffix": "/extended-properties (usually /docProps/app.xml)",
+            "custom_rel_suffix": "/custom-properties (usually /docProps/custom.xml)"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 2 §11.1 Core Properties, Part 1 §15.2.12.3 Extended Properties"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opc.rels.targetResolution",
+          "kind": "behavior",
+          "subject": [
+            "Relationship/@Target",
+            "Relationship/@TargetMode"
+          ],
+          "value": {
+            "default_mode": "Internal when TargetMode is omitted",
+            "package_base": "/ for root /_rels/.rels",
+            "part_base": "source part URI, never _rels folder",
+            "rooted_target": "leading / resolves from package root",
+            "relative_target": "join with source folder and collapse .. segments",
+            "external_mode": "TargetMode='External' references external URI, not ZIP"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 2 §9.3.2.2 Relationship Markup, §A.3 Relative References"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opc.content-types.normalization",
+          "kind": "behavior",
+          "subject": [
+            "Types/Default/@Extension",
+            "Types/Override/@PartName"
+          ],
+          "value": {
+            "override_step": "match normalized Override/@PartName case-insensitively",
+            "extension_step": "lowercase suffix after final basename dot",
+            "dotless_basename": "requires explicit Override entry",
+            "uniqueness": "duplicate folded PartName or Extension is invalid"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 2 §10.1.2.1–10.1.2.4 Retrieving Content Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opc.odf.mimetypeZipRules",
+          "kind": "invariant",
+          "subject": "ODF ZIP mimetype header",
+          "value": {
+            "entry_index": 0,
+            "compression_method": 0,
+            "extra_field_length": 0,
+            "filename_byte_offset": 30,
+            "payload_byte_offset": 38,
+            "whitespace_rule": "exact ASCII media-type bytes without newline"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "edition": "1.3",
+              "ref": "Part 2 §3.3 MIME Type Stream"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opc.odf.manifestEntries",
+          "kind": "content-model",
+          "subject": [
+            "META-INF/manifest.xml",
+            "manifest:manifest",
+            "manifest:file-entry"
+          ],
+          "value": {
+            "manifest_version": "manifest:version attr holds format version",
+            "root_entry": "manifest:full-path='/' with package manifest:media-type",
+            "member_paths": "package-relative paths without leading slash",
+            "subdocuments": "trailing-slash path with subdocument manifest:media-type",
+            "unlisted_files": [
+              "mimetype",
+              "META-INF/manifest.xml"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "edition": "1.3",
+              "ref": "Part 2 §4.2 manifest:manifest, §4.3 manifest:file-entry"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opc.odf.xmlStreamsSplit",
+          "kind": "packaging",
+          "subject": [
+            "content.xml",
+            "styles.xml",
+            "meta.xml",
+            "settings.xml"
+          ],
+          "value": {
+            "content_xml": "office:document-content for body and auto styles",
+            "styles_xml": "office:document-styles for shared and master styles",
+            "meta_xml": "office:document-meta — Dublin Core metadata and statistics",
+            "settings_xml": "office:document-settings — view state and compatibility flags"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "edition": "1.3",
+              "ref": "Part 3 §3.1.3 Package Document Root Elements"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -5865,6 +8750,195 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "opc.security.cfbAgileVsStandard",
+          "kind": "packaging",
+          "subject": [
+            "EncryptionInfo",
+            "EncryptedPackage"
+          ],
+          "value": {
+            "cfbf_magic_hex": "D0CF11E0A1B11AE1",
+            "package_size_prefix": "8-byte uint64 LE plaintext size prefix",
+            "standard_header": "VersionMinor 2 binary AES-ECB SHA-1",
+            "extensible_header": "VersionMinor 3 custom extensible XML header",
+            "agile_header": "Version 4.4 XML Agile AES-CBC"
+          },
+          "provenance": [
+            {
+              "spec": "MS-OFFCRYPTO",
+              "ref": "§2.1.4 Version, §2.3.4.5 Standard Encryption, §2.3.4.10 Agile Encryption"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opc.security.wmlProtection",
+          "kind": "attributes",
+          "subject": [
+            "w:documentProtection",
+            "w:writeProtection"
+          ],
+          "value": {
+            "part": "/word/settings.xml",
+            "edit_modes": [
+              "none",
+              "readOnly",
+              "comments",
+              "trackedChanges",
+              "forms"
+            ],
+            "enforcement_gate": "active only when @w:enforcement is true",
+            "verifier_attrs": [
+              "w:cryptAlgorithmSid",
+              "w:cryptSpinCount",
+              "w:hash",
+              "w:salt"
+            ],
+            "write_hint": "w:writeProtection/@w:recommended requests read-only editor mode",
+            "confidentiality": "none; ZIP XML remains plaintext"
+          },
+          "viewer_relevance": "render directly without prompting for editing password",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.15.1.29 documentProtection, §17.15.1.93 writeProtection"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opc.security.xmlDigitalSignatures",
+          "kind": "packaging",
+          "subject": [
+            "/_xmlsignatures/origin.sigs",
+            "/_xmlsignatures/sig*.xml"
+          ],
+          "value": {
+            "origin_part": "/_xmlsignatures/origin.sigs",
+            "origin_rel_suffix": "/digital-signature/origin from /_rels/.rels",
+            "sig_rel_suffix": "/digital-signature/signature from origin.sigs.rels",
+            "format": "W3C XML-DSig over parts and rels",
+            "viewer_rule": "non-visual metadata; ignore for layout"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 2 §13.2 Digital Signature Parts and Relationships"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opc.security.macroContentTypes",
+          "kind": "value-space",
+          "subject": [
+            ".docm",
+            ".xlsm",
+            ".pptm",
+            "vbaProject.bin",
+            "vbaData.xml"
+          ],
+          "value": {
+            "mime_prefix": "application/vnd.",
+            "docm_main_suffix": "ms-word.document.macroEnabled.main+xml",
+            "xlsm_main_suffix": "ms-excel.sheet.macroEnabled.main+xml",
+            "pptm_main_suffix": "ms-powerpoint.presentation.macroEnabled.main+xml",
+            "vba_project_suffix": "ms-office.vbaProject (OLE CFBF vbaProject.bin)",
+            "companions": [
+              "vbaData.xml",
+              "vbaProjectSignature.bin"
+            ],
+            "viewer_rule": "render main XML normally; skip vbaProject.bin"
+          },
+          "provenance": [
+            {
+              "spec": "MS-DOCX",
+              "edition": "current",
+              "ref": "§2.1 Content Types and VBA Project Part"
+            },
+            {
+              "spec": "MS-XLSX",
+              "edition": "current",
+              "ref": "§2.1 Macro-Enabled Workbook Content Types"
+            },
+            {
+              "spec": "MS-PPTX",
+              "edition": "current",
+              "ref": "§2.1 Macro-Enabled Presentation Content Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opc.security.ddeAndFieldVectors",
+          "kind": "invariant",
+          "subject": [
+            "DDE",
+            "DDEAUTO",
+            "INCLUDEPICTURE",
+            "INCLUDETEXT",
+            "ddeLink",
+            "oleLink"
+          ],
+          "value": {
+            "wml_fields": [
+              "DDE",
+              "DDEAUTO",
+              "INCLUDETEXT",
+              "INCLUDEPICTURE",
+              "LINK",
+              "DATABASE"
+            ],
+            "sml_elements": [
+              "ddeLink",
+              "oleLink",
+              "externalBook",
+              "WEBSERVICE()"
+            ],
+            "viewer_policy": "never invoke DDE/COM; render cached values"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.16.5 Field Definitions, §18.14 Supplementary Workbook Data"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opc.security.externalVectorsAndXmlSafety",
+          "kind": "invariant",
+          "subject": [
+            "w:attachedTemplate",
+            "w:subDoc",
+            "a:blip/@r:link",
+            "XML DTD"
+          ],
+          "value": {
+            "silent_fetch_rels": [
+              "attachedTemplate",
+              "subDocument",
+              "frame",
+              "a:blip/@r:link",
+              "externalLinkPath"
+            ],
+            "hyperlink_clicks": "allow explicit clicks only on safe schemes",
+            "xml_entities": "forbid DOCTYPE and external entity expansion (XXE)",
+            "zip_quotas": "bound decompressed stream bytes and expansion ratios"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 2 §9.3.2.2 TargetMode, Part 1 §17.15.1.6 attachedTemplate"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -6203,6 +9277,176 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §21.1.2.2.7, §21.1.2.4.1–§21.1.2.4.8"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.master.txStyles",
+          "kind": "content-model",
+          "subject": [
+            "p:sldMaster/p:txStyles",
+            "p:titleStyle",
+            "p:bodyStyle",
+            "p:otherStyle"
+          ],
+          "value": {
+            "titleStyle": "base 9-level paragraph typography for title and ctrTitle placeholders",
+            "bodyStyle": "base 9-level paragraph typography for body, subTitle, and content/object placeholders",
+            "otherStyle": "base 9-level paragraph typography for freeform shapes, table cells, and dt/ftr/sldNum utility boxes"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.3.1.5 p:bodyStyle, §19.3.1.35 p:otherStyle, §19.3.1.49 p:titleStyle, §19.3.1.51 p:txStyles"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lstStyle.nineLevelCascade",
+          "kind": "behavior",
+          "subject": [
+            "a:lstStyle",
+            "a:defPPr",
+            "a:lvl1pPr..a:lvl9pPr"
+          ],
+          "value": {
+            "level_mapping": "paragraph a:pPr/@lvl 0..8 indexes a:lvl1pPr through a:lvl9pPr (omitted @lvl defaults to 0 -> a:lvl1pPr)",
+            "cascade_order": [
+              "1. inline run/paragraph (a:rPr, a:p/a:pPr)",
+              "2. slide shape p:txBody/a:lstStyle",
+              "3. p:sldLayout matching placeholder a:lstStyle",
+              "4. p:sldMaster matching placeholder a:lstStyle",
+              "5. p:sldMaster/p:txStyles bucket (titleStyle/bodyStyle/otherStyle)",
+              "6. presentation.xml/p:defaultTextStyle"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.2.1.8, §19.3.1.51, §21.1.2.4.12 a:lstStyle, §21.1.2.4.13–§21.1.2.4.21"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.bullets.autoNumSchemes",
+          "kind": "value-space",
+          "subject": [
+            "a:buAutoNum/@type",
+            "a:buAutoNum/@startAt"
+          ],
+          "value": {
+            "common_schemes": [
+              "arabicPeriod",
+              "arabicParenR",
+              "arabicParenBoth",
+              "alphaLcParenR",
+              "alphaLcPeriod",
+              "alphaUcParenR",
+              "alphaUcPeriod",
+              "romanLcPeriod",
+              "romanUcPeriod"
+            ],
+            "startAt_bounds": {
+              "min": 1,
+              "max": 32767,
+              "default": 1
+            },
+            "sequencing": "counter increments across consecutive numbered paragraphs at the same @lvl and resets after an enclosing shallower @lvl paragraph"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.10.61 ST_TextAutonumberScheme, §20.1.10.65, §21.1.2.4.1 a:buAutoNum"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.bullets.appearance",
+          "kind": "content-model",
+          "subject": [
+            "a:buChar",
+            "a:buFont",
+            "a:buBlip",
+            "a:buSzPct",
+            "a:buSzPts",
+            "a:buClr"
+          ],
+          "value": {
+            "marker_kind": "mutually exclusive a:buNone | a:buChar/@char | a:buAutoNum | a:buBlip/a:blip",
+            "font_choice": "a:buFont/@typeface overrides run font, whereas a:buFontTx inherits the first text run font",
+            "size_choice": "a:buSzPct/@val (25000..400000 thousandths of a percent of first run size) | a:buSzPts/@val (100..40000 hundredths of a point) | a:buSzTx",
+            "color_choice": "a:buClr explicit DrawingML color child vs a:buClrTx inheriting first run fill color"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.1.2.4.2–§21.1.2.4.11 Bullet Properties"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.bodyPr.autofitModes",
+          "kind": "behavior",
+          "subject": [
+            "a:noAutofit",
+            "a:normAutofit",
+            "a:spAutoFit"
+          ],
+          "value": {
+            "noAutofit": "preserves shape a:xfrm and authored font sizes; overflowing lines clip or spill per @vertOverflow/@horzOverflow",
+            "normAutofit": "preserves shape bounds while scaling run sizes by @fontScale (thousandths of a percent) and tightening line spacing by @lnSpcReduction",
+            "spAutoFit": "dynamically expands shape height to enclose wrapped text lines",
+            "inheritance": "when a:bodyPr omits all three autofit children, placeholder shapes inherit the autofit mode from layout then master before defaulting to noAutofit"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.1.2.1.1 a:bodyPr, §21.1.2.1.2, §21.1.2.1.32, §21.1.2.1.37"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.ph.inheritanceChain",
+          "kind": "behavior",
+          "subject": [
+            "p:nvSpPr/p:nvPr/p:ph",
+            "@type",
+            "@idx",
+            "@sz"
+          ],
+          "value": {
+            "attrs": {
+              "type": "placeholder role token (default 'obj' when omitted)",
+              "idx": "unsigned integer slot identifier (default 0)",
+              "sz": [
+                "full",
+                "half",
+                "quarter"
+              ],
+              "orient": [
+                "horz",
+                "vert"
+              ]
+            },
+            "slide_to_layout": "match slide p:ph to p:sldLayout placeholder by @idx first, falling back to singleton @type (title, ctrTitle, dt, ftr, sldNum)",
+            "layout_to_master": "match p:sldLayout placeholder to p:sldMaster placeholder by @type (mapping ctrTitle -> title and subTitle/obj -> body) to inherit omitted a:xfrm and p:spPr"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.3.1.36 p:ph, §19.7.9 ST_PlaceholderSize, §19.7.10 ST_PlaceholderType"
             }
           ],
           "confidence": "spec-stated"
@@ -6918,6 +10162,204 @@
           "confidence": "spec-stated"
         },
         {
+          "id": "sml.xf.styleInheritance",
+          "kind": "behavior",
+          "subject": [
+            "styleSheet/cellXfs/xf",
+            "styleSheet/cellStyleXfs/xf",
+            "@xfId"
+          ],
+          "value": {
+            "cellStyleXfs": "named-style master records indexed by cellStyles/cellStyle/@xfId and cellXfs/xf/@xfId",
+            "cellXfs": "direct cell records indexed by worksheet c/@s",
+            "apply_flags": [
+              "applyNumberFormat",
+              "applyFont",
+              "applyFill",
+              "applyBorder",
+              "applyAlignment",
+              "applyProtection"
+            ],
+            "resolution": "on cellXfs/xf, apply*='0' inherits that formatting group from cellStyleXfs[@xfId], whereas apply*='1' applies the direct slot on cellXfs/xf"
+          },
+          "needs": "confirm omitted apply* flag precedence over non-zero cellStyleXfs[@xfId] attributes in Microsoft Excel",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.8.9 cellStyleXfs, §18.8.10 cellXfs, §18.8.45 xf"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xf.alignment",
+          "kind": "attributes",
+          "subject": "xf/alignment",
+          "value": {
+            "horizontal": [
+              "general",
+              "left",
+              "center",
+              "right",
+              "fill",
+              "justify",
+              "centerContinuous",
+              "distributed"
+            ],
+            "vertical": [
+              "top",
+              "center",
+              "bottom",
+              "justify",
+              "distributed"
+            ],
+            "wrapText": "boolean enabling multi-line wrapping inside cell width; mutually overrides shrinkToFit",
+            "shrinkToFit": "boolean scaling glyph size down to fit single-line cell width when wrapText is false",
+            "textRotation": "0..90 degrees CCW; 91..180 encodes 1..90 degrees CW as (90 - val); 255 stacks vertical upright glyphs",
+            "indent": "integer indent step count multiplied by three space widths",
+            "readingOrder": {
+              "0": "context",
+              "1": "ltr",
+              "2": "rtl"
+            }
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.8.1 alignment, §18.18.40, §18.18.88"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xf.fillAndBorder",
+          "kind": "content-model",
+          "subject": [
+            "fills/fill/patternFill",
+            "borders/border"
+          ],
+          "value": {
+            "reserved_fills": {
+              "0": "patternType='none'",
+              "1": "patternType='gray125'"
+            },
+            "solid_fill_color": "patternType='solid' paints fgColor across the cell background and ignores bgColor",
+            "border_edges": [
+              "left",
+              "right",
+              "top",
+              "bottom",
+              "diagonal"
+            ],
+            "diagonal_flags": "diagonalUp and diagonalDown booleans on border toggle upward and downward strokes sharing the child diagonal style",
+            "border_styles": [
+              "none",
+              "thin",
+              "medium",
+              "dashed",
+              "dotted",
+              "thick",
+              "double",
+              "hair",
+              "mediumDashed",
+              "dashDot",
+              "mediumDashDot",
+              "dashDotDot",
+              "mediumDashDotDot",
+              "slantDashDot"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.8.4 border, §18.8.20 fill, §18.8.32 patternFill, §18.18.3"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.calcChain.load",
+          "kind": "packaging",
+          "subject": [
+            "/xl/calcChain.xml",
+            "workbook/calcPr/@fullCalcOnLoad",
+            "workbook/calcPr/@calcMode"
+          ],
+          "value": {
+            "calcChain_entries": "ordered c[@r, @i, @l, @s, @a] dependency list where omitted @i reuses the preceding sheetId",
+            "calcMode": [
+              "auto",
+              "autoNoTable",
+              "manual"
+            ],
+            "fullCalcOnLoad": "when true (default false), flags cached c/v values as potentially stale until recalculated on workbook open"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.1, §18.2.2 calcPr, §18.6.1 calcChain"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.formula.externalLinks",
+          "kind": "packaging",
+          "subject": [
+            "[n]Sheet!A1",
+            "workbook/externalReferences",
+            "/xl/externalLinks/externalLink*.xml"
+          ],
+          "value": {
+            "ref_syntax": "1-based bracket index [n] selects the nth externalReference/@r:id in workbook.xml",
+            "part_content": "externalLink/externalBook stores target workbook relationship, sheetNames, definedNames, and sheetDataSet cached cell values",
+            "offline_viewer": "sheetDataSet/sheetData/row/cell/v caches last-saved external results for display without opening the target file"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.8, §18.2.8 externalReference, §18.14.4, §18.17.2.3"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.formula.sheetRange3D",
+          "kind": "behavior",
+          "subject": "FirstSheet:LastSheet!A1",
+          "value": {
+            "syntax": [
+              "Sheet1:Sheet3!A1:B2",
+              "'First Sheet:Last Sheet'!A1"
+            ],
+            "slice_order": "aggregates matching cell coordinates across every worksheet inclusively between endpoints in workbook/sheets tab order",
+            "supported_functions": [
+              "SUM",
+              "AVERAGE",
+              "COUNT",
+              "COUNTA",
+              "MIN",
+              "MAX",
+              "PRODUCT",
+              "STDEV",
+              "VAR"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.2.3 3D References"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
           "id": "sml.formatsFormulas.viewer",
           "kind": "invariant",
           "subject": "viewer checklist",
@@ -7462,6 +10904,168 @@
             {
               "spec": "corpus",
               "ref": "s08-pivottable-datapilot"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pivot.cacheSharedItems",
+          "kind": "content-model",
+          "subject": "pivotCacheDefinition/cacheFields/cacheField/sharedItems",
+          "value": {
+            "item_tags": {
+              "s": "string/@v",
+              "n": "number/@v",
+              "b": "boolean/@v",
+              "d": "ISO 8601 dateTime/@v",
+              "e": "error token/@v",
+              "m": "missing/blank value"
+            },
+            "type_flags": [
+              "containsSemiMixedTypes",
+              "containsNonDate",
+              "containsDate",
+              "containsString",
+              "containsBlank",
+              "containsMixedTypes",
+              "containsNumber",
+              "containsInteger"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.10.1.90 sharedItems"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pivot.cacheRecords",
+          "kind": "behavior",
+          "subject": [
+            "pivotCacheRecords/r",
+            "r/x/@v"
+          ],
+          "value": {
+            "column_alignment": "positional child elements inside each r record map 1:1 to cacheFields/cacheField order",
+            "indexed_lookup": "x/@v carries a zero-based index into the corresponding cacheField/sharedItems list",
+            "inline_values": "fields whose sharedItems list has no pooled entries store inline n, s, b, d, e, or m elements directly inside r"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.10.1.67 pivotCacheRecords, §18.10.1.78 r, §18.10.1.96 x"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pivot.layoutItems",
+          "kind": "content-model",
+          "subject": [
+            "pivotFields",
+            "pageFields",
+            "dataFields",
+            "rowItems/i",
+            "colItems/i"
+          ],
+          "value": {
+            "pivotFields": "per-cacheField axis, sortType, subtotal flags, and items/item mapping",
+            "pageFields": "pageField[@fld, @item, @hier, @name] filter slots above the pivot grid",
+            "dataFields": "dataField[@fld, @subtotal, @numFmtId, @name] value aggregation definitions",
+            "axis_tuples": "rowItems/i and colItems/i tuples carry @t item type (default 'data', 'default' subtotal, 'grand', 'blank'), @r count of leading member slots repeated from the prior tuple, and child x/@v member indices"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.10.1.15 colItems, §18.10.1.22, §18.10.1.44 i, §18.10.1.62, §18.10.1.70, §18.10.1.84 rowItems"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pivot.layoutForms",
+          "kind": "attributes",
+          "subject": [
+            "pivotTableDefinition/@compact",
+            "pivotTableDefinition/@outline",
+            "pivotTableDefinition/@indent",
+            "pivotField/@compact",
+            "pivotField/@outline"
+          ],
+          "value": {
+            "defaults": {
+              "compact": true,
+              "outline": true,
+              "compactData": true,
+              "indent": 1
+            },
+            "compact_form": "compact=true nests outer and inner row fields into one column offset by @indent increments",
+            "outline_form": "compact=false and outline=true places each row field in its own column with hierarchy headers on separate rows",
+            "tabular_form": "compact=false and outline=false places each row field in its own column on shared data rows with bottom subtotals"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.10.1.69 pivotField, §18.10.1.73 pivotTableDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pivot.cacheSourceRefresh",
+          "kind": "attributes",
+          "subject": [
+            "pivotCacheDefinition/cacheSource/@type",
+            "cacheSource/worksheetSource",
+            "pivotCacheDefinition/@refreshOnLoad"
+          ],
+          "value": {
+            "source_types": [
+              "worksheet",
+              "external",
+              "consolidation",
+              "scenario"
+            ],
+            "worksheetSource": "binds either @ref + @sheet or @name (table or definedName identifier)",
+            "refreshOnLoad": "boolean defaulting to false; when true, requests producer cache rebuild from cacheSource on workbook open",
+            "saveData": "boolean defaulting to true; when false, pivotCacheRecords part may be omitted"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.10.1.8 cacheSource, §18.10.1.68 pivotCacheDefinition, §18.10.1.95 worksheetSource, §18.18.74"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pivot.locationPageOffsets",
+          "kind": "attributes",
+          "subject": [
+            "location/@ref",
+            "location/@firstHeaderRow",
+            "location/@firstDataRow",
+            "location/@firstDataCol",
+            "location/@rowPageCount",
+            "location/@colPageCount"
+          ],
+          "value": {
+            "ref": "A1 bounding box covering the main PivotTable header and data body",
+            "body_offsets": "firstHeaderRow, firstDataRow, and firstDataCol are zero-based offsets from the top-left cell of @ref",
+            "page_filter_area": "rowPageCount and colPageCount (default 0) size the pageFields filter block positioned above @ref"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.10.1.49 location"
             }
           ],
           "confidence": "spec-stated"
@@ -8171,6 +11775,187 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "style.ooxml.docDefaults",
+          "kind": "content-model",
+          "subject": [
+            "w:docDefaults",
+            "w:rPrDefault",
+            "w:pPrDefault"
+          ],
+          "value": {
+            "container": "w:styles/w:docDefaults",
+            "paragraph_defaults": "w:pPrDefault/w:pPr base paragraph properties",
+            "run_defaults": "w:rPrDefault/w:rPr base run properties",
+            "precedence_slot": "lowest layer below root styles",
+            "absent_fallback": "10pt size and zero paragraph spacing"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.7.5.1 docDefaults, §17.7.5.3 pPrDefault, §17.7.5.5 rPrDefault"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "style.ooxml.latentStyles",
+          "kind": "attributes",
+          "subject": [
+            "w:latentStyles",
+            "w:lsdException"
+          ],
+          "value": {
+            "catalog_attrs": [
+              "w:defLockedState",
+              "w:defUIPriority",
+              "w:defSemiHidden",
+              "w:defUnhideWhenUsed",
+              "w:defQFormat",
+              "w:count"
+            ],
+            "exception_key": "w:lsdException/@w:name",
+            "formatting_payload": "none; UI picker metadata only"
+          },
+          "viewer_relevance": "ignore during text and paragraph layout",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.7.4.5 latentStyles, §17.7.4.8 lsdException"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "style.ooxml.linkedStyles",
+          "kind": "behavior",
+          "subject": [
+            "w:link",
+            "w:style/@w:type"
+          ],
+          "value": {
+            "pairing": "w:link/@w:val pairs paragraph and character styles",
+            "block_application": "w:pStyle resolves paragraph style w:pPr and w:rPr",
+            "span_application": "w:rStyle resolves paired character style w:rPr",
+            "viewer_rule": "evaluate referenced style ID only"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.7.4.6 link"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "style.ooxml.uiAndNextMetadata",
+          "kind": "attributes",
+          "subject": [
+            "w:next",
+            "w:semiHidden",
+            "w:unhideWhenUsed",
+            "w:uiPriority",
+            "w:qFormat"
+          ],
+          "value": {
+            "follow_style": "w:next/@w:val chooses next style on Enter",
+            "visibility_flags": [
+              "w:semiHidden",
+              "w:unhideWhenUsed",
+              "w:uiPriority",
+              "w:qFormat"
+            ],
+            "rendering_impact": "no effect on static layout"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.7.4.10 next, §17.7.4.16 semiHidden, §17.7.4.20 unhideWhenUsed"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "style.odf.defaultStyle",
+          "kind": "content-model",
+          "subject": "style:default-style",
+          "value": {
+            "container": "office:styles",
+            "selector_attr": "style:family",
+            "omitted_attrs": [
+              "style:name",
+              "style:parent-style-name"
+            ],
+            "cascade_role": "per-family baseline under named styles"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "edition": "1.3",
+              "ref": "Part 3 §16.4 style:default-style"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "style.odf.autoVsCommon",
+          "kind": "packaging",
+          "subject": [
+            "office:styles",
+            "office:automatic-styles"
+          ],
+          "value": {
+            "common_pool": "styles.xml office:styles shared across package streams",
+            "body_auto_pool": "content.xml automatic styles scoped to body",
+            "master_auto_pool": "styles.xml automatic styles for headers/footers",
+            "inheritance_link": "inherits office:styles via style:parent-style-name"
+          },
+          "viewer_relevance": "keep per-stream automatic style maps separate",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "edition": "1.3",
+              "ref": "Part 3 §3.15.2 office:styles, §3.15.3 office:automatic-styles"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "style.odf.familyScoping",
+          "kind": "invariant",
+          "subject": "style:family",
+          "value": {
+            "families": [
+              "paragraph",
+              "text",
+              "section",
+              "table",
+              "table-column",
+              "table-row",
+              "table-cell",
+              "graphic",
+              "presentation",
+              "drawing-page",
+              "chart",
+              "ruby"
+            ],
+            "namespace_key": "(stream_scope, style:family, style:name)",
+            "parent_rule": "style:parent-style-name stays inside matching style:family",
+            "bundled_children": "paragraph/cell styles may hold style:text-properties"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "edition": "1.3",
+              "ref": "Part 3 §16.2 style:style, §19.480 style:family"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -8334,6 +12119,191 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §22.9.2 ST_UniversalMeasure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "units.dml-angle",
+          "kind": "unit",
+          "subject": [
+            "ST_Angle",
+            "ST_PositiveFixedAngle"
+          ],
+          "value": {
+            "per_degree": 60000,
+            "quarter_turn": 5400000,
+            "full_turn": 21600000,
+            "orientation": "clockwise positive from 3 o'clock (+X)",
+            "positive_fixed_bounds": "[0, 21600000)",
+            "to_degrees": "val / 60000"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.10.3 ST_Angle, §20.1.10.44 ST_PositiveFixedAngle"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "units.dml-fixed-percentage",
+          "kind": "unit",
+          "subject": [
+            "ST_PositiveFixedPercentage",
+            "ST_FixedPercentage"
+          ],
+          "value": {
+            "unit_scale_100pct": 100000,
+            "to_unit_ratio": "val / 100000",
+            "positive_bounds": [
+              0,
+              100000
+            ],
+            "signed_bounds": [
+              -100000,
+              100000
+            ],
+            "transitional_form": "integer 100000ths or decimal with trailing %"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.10.22 ST_FixedPercentage, §20.1.10.45 ST_PositiveFixedPercentage"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "units.hundredth-point",
+          "kind": "unit",
+          "subject": [
+            "ST_TextFontSize",
+            "ST_TextPoint"
+          ],
+          "value": {
+            "per_point": 100,
+            "emu_per_unit": 127,
+            "font_size_bounds": [
+              100,
+              400000
+            ],
+            "attributes": [
+              "a:rPr/@sz",
+              "a:defRPr/@sz",
+              "a:spcPts/@val",
+              "a:rPr/@spc",
+              "a:rPr/@kern"
+            ],
+            "to_points": "val / 100"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.10.67 ST_TextFontSize, §20.1.10.73 ST_TextPoint"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "units.wml-tbl-width",
+          "kind": "value-space",
+          "subject": [
+            "CT_TblWidth",
+            "ST_TblWidth",
+            "w:tblW",
+            "w:tcW"
+          ],
+          "value": {
+            "dxa": "width in twips (20 per point)",
+            "pct": "fiftieths of percent (5000 = 100%)",
+            "auto": "algorithmic width; numeric w:w ignored",
+            "nil": "explicit zero width"
+          },
+          "viewer_relevance": "distinguish table pct (5000) from DrawingML (100000)",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.4.88 CT_TblWidth, §17.18.87 ST_TblWidth"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "units.signed-twip",
+          "kind": "value-space",
+          "subject": "ST_SignedTwipsMeasure",
+          "value": {
+            "integer_twips": "signed integer in twips (negative allowed)",
+            "transitional_units": "signed decimal with ST_UniversalMeasure unit suffix",
+            "attributes": [
+              "w:ind/@w:left",
+              "w:ind/@w:right",
+              "w:ind/@w:start",
+              "w:ind/@w:end",
+              "w:rPr/w:spacing/@w:val"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.18.81 ST_SignedTwipsMeasure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "units.odf-lengths",
+          "kind": "unit",
+          "subject": [
+            "ODF length",
+            "nonNegativeLength",
+            "positiveLength"
+          ],
+          "value": {
+            "in": "72 pt (914400 EMU)",
+            "cm": "72 / 2.54 pt (360000 EMU)",
+            "mm": "72 / 25.4 pt (36000 EMU)",
+            "pt": "1/72 inch (12700 EMU)",
+            "pc": "12 pt pica (1/6 inch)",
+            "px": "0.75 pt at 96 dpi baseline",
+            "zero_rule": "unit suffix required; accept bare 0 defensively"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "edition": "1.3",
+              "ref": "Part 3 §18.3.18 length"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "units.odf-rel-star-percent",
+          "kind": "value-space",
+          "subject": [
+            "style:rel-column-width",
+            "style:rel-width",
+            "style:rel-height"
+          ],
+          "value": {
+            "star_proportional": "N* allocates proportional N / sum(weights) share",
+            "container_percent": "N% scales relative to enclosing box",
+            "aspect_keywords": [
+              "scale",
+              "scale-min"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "edition": "1.3",
+              "ref": "Part 3 §20.340 style:rel-column-width, §20.341 style:rel-height, §20.342 style:rel-width"
             }
           ],
           "confidence": "spec-stated"
@@ -11060,6 +15030,207 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §17.7.4.17 w:style"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.docProps.coreDetails",
+          "kind": "content-model",
+          "subject": [
+            "cp:coreProperties",
+            "dc:title",
+            "dc:creator",
+            "dcterms:created",
+            "dcterms:modified",
+            "cp:lastModifiedBy",
+            "cp:revision"
+          ],
+          "value": {
+            "dublin_core": [
+              "dc:title",
+              "dc:subject",
+              "dc:creator",
+              "dc:description",
+              "dc:language"
+            ],
+            "opc_properties": [
+              "cp:lastModifiedBy",
+              "cp:revision (integer save counter)",
+              "cp:keywords",
+              "cp:category",
+              "cp:contentStatus"
+            ],
+            "timestamps": "dcterms:created and dcterms:modified require xsi:type='dcterms:W3CDTF' containing ISO 8601 UTC/offset timestamps"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 2 §11.1 Core Properties"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.docProps.appStats",
+          "kind": "content-model",
+          "subject": [
+            "/docProps/app.xml",
+            "Properties",
+            "Application"
+          ],
+          "value": {
+            "producer_info": [
+              "Application",
+              "AppVersion",
+              "Template",
+              "Company",
+              "DocSecurity"
+            ],
+            "statistics": [
+              "Pages",
+              "Words",
+              "Characters",
+              "CharactersWithSpaces",
+              "Lines",
+              "Paragraphs",
+              "TotalTime"
+            ],
+            "viewer_usage": "informational metadata for document properties UI and unpaginated NUMPAGES/NUMWORDS fallbacks; paginated viewers recompute actual page counts"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §15.2.12.3, §22.2 Extended File Properties"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.docProps.customVt",
+          "kind": "packaging",
+          "subject": [
+            "/docProps/custom.xml",
+            "Properties/property",
+            "vt:*"
+          ],
+          "value": {
+            "rel_type_suffix": "officeDocument/2006/relationships/custom-properties",
+            "property_attrs": [
+              "fmtid (UUID string)",
+              "pid (integer >= 2)",
+              "name (case-insensitive custom property key)"
+            ],
+            "vt_types": {
+              "vt:lpwstr": "UTF-8/Unicode text",
+              "vt:i4": "32-bit signed integer",
+              "vt:r8": "IEEE-754 double",
+              "vt:bool": "boolean ('true'|'false')",
+              "vt:filetime": "ISO 8601 UTC timestamp"
+            },
+            "field_binding": "referenced inline by DOCPROPERTY fields inside document runs"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §15.2.12.2, §22.3 Custom File Properties, §22.4 Variant Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.settings.layoutFlags",
+          "kind": "attributes",
+          "subject": [
+            "w:evenAndOddHeaders",
+            "w:mirrorMargins",
+            "w:trackRevisions",
+            "w:autoHyphenation",
+            "w:displayBackgroundShape",
+            "w:themeFontLang"
+          ],
+          "value": {
+            "w:evenAndOddHeaders": "enables distinct even-page header/footer stories alongside default odd-page stories",
+            "w:mirrorMargins": "treats section left/right margins as inside/outside gutter margins on odd vs even facing pages",
+            "w:trackRevisions": "indicates active revision tracking for edits (existing w:ins/w:del markup renders regardless of this toggle)",
+            "w:autoHyphenation": "enables automatic syllable hyphenation constrained by w:hyphenationZone and w:consecutiveHyphenLimit",
+            "w:displayBackgroundShape": "must evaluate true for w:document/w:background fill or VML watermark shapes to paint in print layout",
+            "w:themeFontLang": "binds @w:val (Latin), @w:eastAsia, and @w:bidi BCP-47 locales for resolving theme major/minor script fonts"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.10.1, §17.15.1.10, §17.15.1.26, §17.15.1.57, §17.15.1.88, §17.15.1.89"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.compat.legacyFlags",
+          "kind": "behavior",
+          "subject": [
+            "w:compat",
+            "w:compatSetting[@w:name='compatibilityMode']"
+          ],
+          "value": {
+            "mode_table": {
+              "11": "Word 2003",
+              "12": "Word 2007 (default when compatibilityMode is omitted)",
+              "14": "Word 2010",
+              "15": "Word 2013 and newer"
+            },
+            "legacy_elements": [
+              "w:doNotExpandShiftReturn",
+              "w:useFELayout",
+              "w:spaceForUL",
+              "w:ulTrailSpace",
+              "w:balanceSingleByteDoubleByteWidth",
+              "w:overrideTableStyleFontSizeAndJustification"
+            ],
+            "rule": "omitting compatibilityMode inside w:compat defaults to mode 12 rather than modern mode 15; legacy boolean children alter line break justification, CJK grid metrics, and table style inheritance"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.15.1.21 w:compat, §17.15.1.22 w:compatSetting"
+            },
+            {
+              "spec": "MS-DOCX",
+              "ref": "§2.5.3.2 compatibilityMode values 11/12/14/15"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.settings.viewAndTemplate",
+          "kind": "attributes",
+          "subject": [
+            "w:view/@w:val",
+            "w:attachedTemplate/@r:id",
+            "w:linkStyles"
+          ],
+          "value": {
+            "views": [
+              "none",
+              "print",
+              "outline",
+              "masterPages",
+              "normal",
+              "web"
+            ],
+            "attachedTemplate": "external relationship in word/_rels/settings.xml.rels (TargetMode='External') naming a .dotx/.dotm template URI",
+            "viewer_safety": "offline and sandboxed viewers render embedded word/styles.xml directly and must not fetch external w:attachedTemplate URIs automatically even when w:linkStyles is present"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.15.1.6 w:attachedTemplate, §17.15.1.55 w:linkStyles, §17.15.1.92 w:view"
             }
           ],
           "confidence": "spec-stated"

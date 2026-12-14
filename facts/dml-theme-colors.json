@@ -58,6 +58,92 @@
       ],
       "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.2, §20.1.6, §20.1.8" }],
       "confidence": "inferred"
+    },
+    {
+      "id": "dml.color.altColorSpaces",
+      "kind": "content-model",
+      "subject": ["a:prstClr", "a:hslClr", "a:scrgbClr"],
+      "value": {
+        "prstClr": "190 named preset tokens mapped to sRGB",
+        "hslClr": "@hue 60000ths deg; @sat/@lum 100000ths",
+        "scrgbClr": "linear RGB 100000ths with sRGB gamma encoding"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.2.3.13 a:hslClr, §20.1.2.3.22 a:prstClr, §20.1.2.3.30 a:scrgbClr" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.color.sysClrAndPhClr",
+      "kind": "attributes",
+      "subject": ["a:sysClr", "a:sysClr/@lastClr", "a:schemeClr/@val='phClr'"],
+      "value": {
+        "sysClr_val": "OS palette slot (windowText, window, btnFace)",
+        "lastClr_cache": "cached 6-hex RGB for deterministic rendering",
+        "fallback_palette": "windowText -> 000000 and window -> FFFFFF",
+        "phClr_binding": "substitutes caller *Ref color inside fmtScheme templates"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.2.3.33 a:sysClr, §20.1.10.54 ST_SchemeColorVal" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.color.modifierPipeline",
+      "kind": "behavior",
+      "subject": ["a:lumMod", "a:lumOff", "a:satMod", "a:alphaMod", "a:comp", "a:inv"],
+      "value": {
+        "order": "evaluate child modifiers strictly in XML order",
+        "lum_pattern": "L' = L * lumMod + lumOff in HLS",
+        "sat_hue": "a:satMod/a:satOff and a:hueMod/a:hueOff shift HLS",
+        "alpha_chain": "a:alpha sets base; a:alphaMod scales; a:alphaOff shifts",
+        "comp_op": "a:comp rotates hue 180 degrees",
+        "inv_op": "a:inv inverts RGB channels (1 - c)"
+      },
+      "needs": "confirm a:inv/a:comp space in Office apps",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.2.3 Color Transform Elements" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.fill.variants",
+      "kind": "content-model",
+      "subject": ["a:noFill", "a:solidFill", "a:pattFill", "a:blipFill", "a:grpFill"],
+      "value": {
+        "noFill": "explicit transparency overriding inherited style fill",
+        "solidFill": "uniform fill from single child color",
+        "pattFill": "54 preset hatches using a:fgClr and a:bgClr",
+        "blipFill": "a:blip with a:srcRect and a:stretch or a:tile",
+        "grpFill": "child shape inherits enclosing group fill"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.8.14 a:blipFill, §20.1.8.35 a:grpFill, §20.1.8.44 a:noFill, §20.1.8.47 a:pattFill, §20.1.8.54 a:solidFill" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.fill.pathGradientAndTile",
+      "kind": "content-model",
+      "subject": ["a:gradFill/a:path", "a:fillToRect", "a:tileRect"],
+      "value": {
+        "circle_path": "radial/elliptical ramp from a:fillToRect outward",
+        "rect_path": "concentric rectangular ramp toward a:fillToRect",
+        "shape_path": "contour ramp inward from shape outline",
+        "fillToRect": "100000th insets placing pos=0 focus",
+        "tileRect": "sub-box offsets tiled with @flip mode",
+        "rotWithShape_default": true
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.8.30 a:fillToRect, §20.1.8.33 a:gradFill, §20.1.8.46 a:path, §20.1.8.59 a:tileRect" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "dml.theme.fmtSchemeIndices",
+      "kind": "behavior",
+      "subject": ["a:fmtScheme", "a:fillStyleLst", "a:bgFillStyleLst", "a:lnStyleLst", "a:effectStyleLst"],
+      "value": {
+        "zero_index": "idx=0 selects empty fill/line/effect",
+        "fill_indices": "1..999 indexes 1-based into a:fillStyleLst",
+        "bg_fill_indices": "idx >= 1001 indexes (idx - 1000) into a:bgFillStyleLst",
+        "line_indices": "idx >= 1 indexes 1-based into a:lnStyleLst",
+        "effect_indices": "idx >= 1 indexes 1-based into a:effectStyleLst",
+        "min_list_len": 3
+      },
+      "viewer_relevance": "subtract 1000 for bgFillStyleLst and bind phClr",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §20.1.4.1.14 a:fmtScheme, §20.1.4.2.8 a:fillRef, §19.3.1.3 p:bgRef" }],
+      "confidence": "spec-stated"
     }
   ]
 }

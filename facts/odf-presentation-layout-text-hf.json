@@ -63,6 +63,80 @@
       "confidence": "spec-stated"
     },
     {
+      "id": "odf.impress.masterOutlineStyles",
+      "kind": "behavior",
+      "subject": ["draw:frame/@presentation:style-name", "style:style[@style:family='presentation']"],
+      "value": {
+        "roles": ["title", "subtitle", "notes", "backgroundobjects", "outline1", "outline2", "outline3", "outline4", "outline5", "outline6", "outline7", "outline8", "outline9"],
+        "binding": "master-scoped presentation styles live in styles.xml/office:styles (typically prefixed by master-page name) and cascade outline2..outline9 via @style:parent-style-name",
+        "level_selection": "outline frames select outline1..outline9 according to 1-based text:list nesting depth"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.2 style:style, §19.422 presentation:style-name, §19.480 style:family" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.impress.listLevelStyles",
+      "kind": "content-model",
+      "subject": ["text:list-style", "text:list-level-style-bullet", "text:list-level-style-number", "text:list-level-style-image"],
+      "value": {
+        "bullet_level": "text:list-level-style-bullet[@text:level, @text:bullet-char, @style:num-prefix, @style:num-suffix]",
+        "number_level": "text:list-level-style-number[@text:level, @style:num-format ('1'|'a'|'A'|'i'|'I'), @text:start-value]",
+        "image_level": "text:list-level-style-image[@text:level, @xlink:href] or inline office:binary-data",
+        "level_metrics": "child style:list-level-properties sets @text:space-before, @text:min-label-width, @fo:width, @fo:height, and child style:text-properties scales bullet font size"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.34–§16.37, §17.19 style:list-level-properties" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.impress.pageLayoutPlaceholders",
+      "kind": "content-model",
+      "subject": ["style:presentation-page-layout", "presentation:placeholder", "@presentation:object"],
+      "value": {
+        "objects": ["title", "subtitle", "outline", "graphic", "object", "chart", "table", "orgchart", "page", "notes", "handout"],
+        "geometry_attrs": ["svg:x", "svg:y", "svg:width", "svg:height"],
+        "coordinate_units": "slot coordinates in styles.xml accept absolute CSS/ODF lengths or slide-relative percentages"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §10.9.5 presentation:placeholder, §16.15 style:presentation-page-layout, §19.404 presentation:object" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.impress.hfDeclResolution",
+      "kind": "behavior",
+      "subject": ["presentation:header-decl", "presentation:footer-decl", "presentation:date-time-decl", "draw:page/@presentation:use-footer-name"],
+      "value": {
+        "declarations": "named text declarations under office:presentation; date-time-decl adds @presentation:source ('fixed'|'current-date') and @style:data-style-name",
+        "page_links": "draw:page binds declaration names via @presentation:use-header-name, @presentation:use-footer-name, and @presentation:use-date-time-name",
+        "master_rendering": "master-page frames with presentation:class='header'|'footer'|'date-time'|'page-number' render resolved text when the slide style's presentation:display-* flag is true"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §10.9.2–§10.9.4, §19.419, §19.423–§19.425, §20.228–§20.231" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.draw.fitAndShrinkModes",
+      "kind": "attributes",
+      "subject": ["draw:fit-to-size", "style:shrink-to-fit", "draw:auto-grow-height", "draw:auto-grow-width"],
+      "value": {
+        "draw:fit-to-size": "boolean (or 'shrink-to-fit' in ODF 1.4) scaling rendered text glyphs to fill the fixed frame rectangle",
+        "style:shrink-to-fit": "boolean uniformly reducing font metrics only when laid-out text overflows fixed frame bounds",
+        "draw:auto-grow-height": "boolean expanding frame height beyond authored svg:height to fit wrapped lines (supersedes vertical shrink when true)",
+        "draw:auto-grow-width": "boolean expanding frame width to fit unwrapped line length"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §20.104, §20.105, §20.125 draw:fit-to-size, §20.360 style:shrink-to-fit" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.impress.frameClassRoles",
+      "kind": "value-space",
+      "subject": ["draw:frame/@presentation:class", "@presentation:placeholder", "@presentation:user-transformed"],
+      "value": {
+        "classes": ["title", "subtitle", "outline", "text", "graphic", "object", "chart", "table", "orgchart", "page", "notes", "handout", "header", "footer", "date-time", "page-number"],
+        "placeholder_flag": "presentation:placeholder='true' marks an empty template prompt frame that must not render prompt text on slide output",
+        "user_transformed": "presentation:user-transformed='true' preserves explicit slide svg:x/y/width/height instead of re-snapping to master layout geometry"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.392 presentation:class, §19.406, §19.427 presentation:user-transformed" }],
+      "confidence": "spec-stated"
+    },
+    {
       "id": "odf.impressLayoutTextHf.viewer",
       "kind": "invariant",
       "subject": "viewer checklist",
