@@ -18,8 +18,8 @@
         "toggle_properties": ["w:b", "w:i", "w:strike", "w:dstrike", "w:smallCaps", "w:caps", "w:outline", "w:shadow", "w:emboss", "w:imprint"]
       },
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "style application ordering" },
-        { "spec": "MS-OI29500", "edition": "current", "ref": "toggle behavior notes" }
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.7.2 Style Hierarchy" },
+        { "spec": "MS-OI29500", "edition": "current", "ref": "MS-OI29500 CT_RPr toggle properties" }
       ],
       "confidence": "spec-stated"
     },
@@ -29,7 +29,7 @@
       "subject": "toggle properties in OOXML",
       "value": "when a toggle property appears in both paragraph and character style chains, effective boolean is XOR of the two chain contributions; direct formatting sets absolute on/off",
       "provenance": [
-        { "spec": "MS-OI29500", "edition": "current", "ref": "toggle property interaction" },
+        { "spec": "MS-OI29500", "edition": "current", "ref": "MS-OI29500 CT_RPr toggle properties" },
         { "spec": "corpus", "ref": "t05-toggle-styles" }
       ],
       "confidence": "observed-in-LibreOffice"
@@ -39,7 +39,7 @@
       "kind": "behavior",
       "subject": "w:basedOn chains",
       "value": "basedOn forms a directed graph; resolution must terminate — a cycle without a fixed point is treated as invalid or broken by implementations",
-      "provenance": [{ "spec": "MS-OI29500", "edition": "current", "ref": "style inheritance" }],
+      "provenance": [{ "spec": "MS-OI29500", "edition": "current", "ref": "MS-OI29500 w:basedOn" }],
       "confidence": "inferred"
     },
     {
@@ -54,7 +54,7 @@
         ],
         "no_toggle": "ODF stores absolute property values on styles"
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.3", "edition": "1.3", "ref": "style inheritance" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.3", "edition": "1.3", "ref": "Part 3 §16.2 style:style" }],
       "confidence": "spec-stated"
     },
     {
@@ -62,7 +62,7 @@
       "kind": "behavior",
       "subject": "percentage font sizes",
       "value": "resolve fo:font-size percent against parent style computed size before using the value",
-      "provenance": [{ "spec": "OASIS-ODF-1.3", "edition": "1.3", "ref": "font-size percent" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.3", "edition": "1.3", "ref": "Part 3 §20.183 fo:font-size" }],
       "confidence": "spec-stated"
     }
   ]

@@ -8,7 +8,8 @@
       "kind": "namespace",
       "subject": "w",
       "value": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 4 WordprocessingML targetNamespace" }],
+      "note": "Transitional WordprocessingML namespace (Part 4 uses 2006/main; Part 1 Strict uses http://purl.oclc.org/ooxml/wordprocessingml/main)",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 4 §11.2, Part 1 §11.2 WordprocessingML targetNamespace" }],
       "confidence": "spec-stated"
     },
     {
@@ -26,7 +27,7 @@
           }
         ]
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_P, EG_PContent" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.3.1.22 CT_P, EG_PContent" }],
       "confidence": "spec-stated"
     },
     {
@@ -35,7 +36,7 @@
       "subject": "w:p",
       "value": ["w:rsidRPr", "w:rsidR", "w:rsidDel", "w:rsidP", "w:rsidRDefault"],
       "viewer_relevance": "ignore (revision-session ids, 4-byte hex)",
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_P attributes" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.3.1.22 CT_P" }],
       "confidence": "spec-stated"
     },
     {
@@ -53,7 +54,7 @@
           }
         ]
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_R, EG_RunInnerContent" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.3.2.25 CT_R, EG_RunInnerContent" }],
       "confidence": "spec-stated"
     },
     {
@@ -78,7 +79,7 @@
         "absent_attr_means": true
       },
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "CT_OnOff" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.17.4 CT_OnOff" },
         { "spec": "corpus", "ref": "t03-onoff-values" }
       ],
       "confidence": "spec-stated"
@@ -93,7 +94,7 @@
       },
       "note": "strict profile allows only true/false/1/0",
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "ST_OnOff transitional union" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 4 §14.12.2 ST_OnOff" },
         { "spec": "corpus", "ref": "t03-onoff-values" }
       ],
       "confidence": "observed-in-LibreOffice"
@@ -116,7 +117,7 @@
         "example": { "21": "10.5pt", "28": "14pt" }
       },
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "ST_HpsMeasure" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.18.42 ST_HpsMeasure" },
         { "spec": "corpus", "ref": "t04-sizes" }
       ],
       "confidence": "spec-stated"
@@ -126,7 +127,7 @@
       "kind": "value-space",
       "subject": "ST_HpsMeasure (transitional)",
       "value": "unsigned integer, or a positive number with unit suffix (mm|cm|in|pt|pc|pi)",
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "ST_HpsMeasure union" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 4 §14.18 ST_HpsMeasure" }],
       "confidence": "spec-stated"
     },
     {

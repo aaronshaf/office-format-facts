@@ -15,7 +15,7 @@
         },
         "children": ["text:list-item", "text:list-header"]
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "text:list" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §5.3.1 text:list" }],
       "confidence": "spec-stated"
     },
     {
@@ -26,7 +26,7 @@
         "children": ["text:p", "text:h", "text:list"],
         "effect": "paragraphs at this item share the same list level until a nested list opens"
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "text:list-item" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §5.3.4 text:list-item" }],
       "confidence": "spec-stated"
     },
     {
@@ -34,14 +34,18 @@
       "kind": "content-model",
       "subject": "text:list-level-style-number",
       "value": {
-        "parent": "style:list-level-properties inside list style",
+        "parent": "text:list-style",
+        "children": ["style:list-level-properties", "style:text-properties"],
         "attrs": {
           "text:level": "1-based level number",
           "style:num-format": "1|a|A|i|I|…",
-          "text:start-value": "optional starting counter"
+          "text:start-value": "optional starting counter",
+          "style:num-prefix": "optional text before number",
+          "style:num-suffix": "optional text after number",
+          "text:display-levels": "count of ancestor levels included in marker"
         }
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "text:list-level-style-number" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.30 text:list-style, §16.32 text:list-level-style-number" }],
       "confidence": "spec-stated"
     },
     {
@@ -49,7 +53,7 @@
       "kind": "behavior",
       "subject": ["text:continue-numbering", "text:continue-list"],
       "value": "when continue-numbering is false the list restarts its counter; continue-list resumes numbering from another list with matching style",
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "list continuation attributes" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §5.3.1 text:continue-numbering, text:continue-list" }],
       "confidence": "spec-stated"
     },
     {
@@ -57,15 +61,15 @@
       "kind": "behavior",
       "subject": "text:list",
       "value": "nested list inside list-item increases effective level; level styles come from the list style definition",
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "nested lists" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §5.3.1, §5.3.4 nested text:list" }],
       "confidence": "spec-stated"
     },
     {
       "id": "odf.list.viewer",
       "kind": "behavior",
       "subject": "text:list",
-      "value": "viewer maintains counters per (list-style, level) key unless continue attributes break the chain; prefix text comes from style:number-prefix and style:display-label",
-      "provenance": [{ "spec": "observation", "ref": "viewer-read-path" }],
+      "value": "viewer maintains counters per (list-style, level) key unless continue attributes break the chain; marker formatting combines style:num-prefix, style:num-suffix, and text:display-levels",
+      "provenance": [{ "spec": "observation", "ref": "viewer-read-path:odf-list" }],
       "confidence": "inferred"
     }
   ]

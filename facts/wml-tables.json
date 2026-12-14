@@ -19,7 +19,7 @@
           }
         ]
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_Tbl" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.4 CT_Tbl" }],
       "confidence": "spec-stated"
     },
     {
@@ -31,7 +31,7 @@
           { "name": "w:gridCol", "min": 0, "max": "unbounded" }
         ]
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_TblGrid, CT_GridCol" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.4 CT_TblGrid, CT_GridCol" }],
       "confidence": "spec-stated"
     },
     {
@@ -44,7 +44,7 @@
         "optional": true,
         "note": "preferred width for the grid column; absence leaves width to layout"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_GridCol w attribute" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.4 CT_GridCol/@w:w" }],
       "confidence": "spec-stated"
     },
     {
@@ -62,7 +62,7 @@
           }
         ]
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_Row" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.4 CT_Row" }],
       "confidence": "spec-stated"
     },
     {
@@ -80,7 +80,7 @@
           }
         ]
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_Tc" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.4 CT_Tc" }],
       "confidence": "spec-stated"
     },
     {
@@ -94,7 +94,7 @@
         "default_when_absent": 1,
         "effect": "logical cell spans this many adjacent grid columns"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_DecimalNumber gridSpan" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.4 CT_DecimalNumber (w:gridSpan)" }],
       "confidence": "spec-stated"
     },
     {
@@ -105,17 +105,17 @@
         "parent": "w:tcPr",
         "attr": "w:val",
         "values": ["restart", "continue"],
-        "absent_attr_means": "restart"
+        "absent_attr_means": "continue"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_VMerge, ST_Merge" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.4.85 CT_VMerge, ST_Merge" }],
       "confidence": "spec-stated"
     },
     {
       "id": "wml.tc.vMerge.viewer",
       "kind": "behavior",
       "subject": "w:vMerge",
-      "value": "restart begins a vertical merge; continue occupies the merge slot but normally carries no visible block content—viewer lays out one cell height spanning rows",
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "vertical merge layout semantics" }],
+      "value": "restart begins a vertical merge; continue (explicit or omitted w:val) occupies the merge slot but normally carries no visible block content—viewer lays out one cell height spanning rows",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.4.85 CT_VMerge" }],
       "confidence": "spec-stated"
     },
     {
@@ -126,10 +126,10 @@
         "parent": "w:tcPr",
         "attr": "w:val",
         "values": ["restart", "continue"],
-        "absent_attr_means": "restart"
+        "absent_attr_means": "continue"
       },
       "note": "legacy horizontal merge; prefer gridSpan for new files",
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_HMerge, ST_Merge" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.4 CT_HMerge, ST_Merge" }],
       "confidence": "spec-stated"
     },
     {
@@ -139,12 +139,13 @@
       "value": {
         "parent": "w:tcPr",
         "attrs": {
-          "w:w": "width magnitude",
+          "w:w": "width magnitude (ST_MeasurementOrPercent)",
           "w:type": ["auto", "dxa", "pct", "nil"]
         },
-        "effect": "preferred cell width; dxa is twips, pct is fiftieths of a percent in OOXML table percent encoding"
+        "pct_encoding": "integer fiftieths of a percent (5000 = 100%) or %-suffixed string in ECMA-376 5th ed (ST_TblWidth / ST_MeasurementOrPercent)",
+        "effect": "preferred cell width; dxa is twips, pct supports integer fiftieths of a percent (5000 = 100%) or %-suffixed strings"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "CT_TblWidth" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §17.4 CT_TblWidth, ST_TblWidth, ST_MeasurementOrPercent" }],
       "confidence": "spec-stated"
     },
     {
@@ -152,8 +153,8 @@
       "kind": "behavior",
       "subject": ["w:tblGrid", "w:gridCol", "w:tcW", "w:tblW"],
       "value": "column grid defines logical columns; cell gridSpan allocates consecutive columns; widths from gridCol and tcW guide auto-layout but nested tables and merged cells can defer exact pixel assignment",
-      "viewer_relevance": "build column grid before row layout; skip continue-merge cells when counting columns",
-      "provenance": [{ "spec": "observation", "ref": "viewer-layout" }],
+      "viewer_relevance": "build column grid before row layout; continue-merge cells still occupy their gridSpan column slots—skip only their body content, not their column slot count",
+      "provenance": [{ "spec": "observation", "ref": "viewer-layout:wml-table-grid" }],
       "confidence": "inferred"
     }
   ]
