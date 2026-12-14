@@ -1,6 +1,6 @@
 # office-format-facts
 
-Public **CC0-1.0** facts, tests, and formal models for building **office document viewers** (read/layout, not authoring). Coverage targets **OOXML** as standardized in **ECMA-376** with **Microsoft Office behavior** from the Open Specifications implementation notes, and **ODF** as **OASIS OpenDocument 1.3/1.4** with **LibreOffice** producer behavior where it matters for rendering.
+Public facts, tests, and formal models for building **office document viewers** (read/layout, not authoring). Coverage targets **OOXML** as standardized in **ECMA-376** with **Microsoft Office behavior** from the Open Specifications implementation notes, and **ODF** as **OASIS OpenDocument 1.3/1.4** with **LibreOffice** producer behavior where it matters for rendering.
 
 This repository does **not** reproduce or replace the standards. It records viewer-oriented facts in our own words, checked against formal models and a similarity gate.
 
@@ -104,4 +104,4 @@ Proved in `formal/lean/`:
 
 ## License
 
-CC0 1.0 Universal — see [LICENSE](LICENSE).
+The entire repository (facts, pages, mappings, formal models, corpus fixtures, conformance vectors, and tooling) is dedicated to the public domain under **CC0 1.0 Universal** — see [LICENSE](LICENSE). Individual files intentionally omit per-file license headers or metadata fields.

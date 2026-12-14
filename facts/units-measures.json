@@ -1,7 +1,6 @@
 {
   "$schema": "./facts.schema.json",
   "fact_set": "units-measures",
-  "license": "CC0-1.0",
   "facts": [
     {
       "id": "units.half-point",

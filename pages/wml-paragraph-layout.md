@@ -5,7 +5,6 @@ format: "OOXML WordprocessingML"
 elements: ["w:pPr","w:jc","w:ind","w:spacing","w:keepNext","w:keepLines","w:pageBreakBefore","w:br"]
 facts: ["wml.pPr.jc","wml.pPr.ind","wml.pPr.spacing.beforeAfter","wml.pPr.spacing.collapse","wml.pPr.spacing.line","wml.pPr.keepNext","wml.pPr.keepLines","wml.pPr.pageBreakBefore","wml.r.br.page","wml.pPr.bidi"]
 tests: ["corpus/docx/t15-paragraph-indents-spacing.docx","corpus/docx/t16-page-break-keep.docx"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

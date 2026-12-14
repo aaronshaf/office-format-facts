@@ -6,10 +6,7 @@ elements: ["w:r","w:rPr","w:t","w:b","w:bCs","w:i","w:iCs","w:sz","w:szCs"]
 facts: ["wml.r.children","wml.t.space","wml.b.type","wml.onoff.lexical","wml.b.scope","wml.sz.unit","wml.sz.lexical","wml.szCs.independent","wml.toggle.xor","wml.default.size"]
 tests: ["corpus/docx/t02-bold-italic.docx","corpus/docx/t03-onoff-values.docx","corpus/docx/t04-sizes.docx","corpus/docx/t05-toggle-styles.docx"]
 open_questions: ["Confirm szCs and toggle results in Microsoft Word (needs Microsoft Word)"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
-writer: "poc-writer-v0"
-similarity_gate: "see reports/similarity.json"
 ---
 
 # Word runs and basic character formatting

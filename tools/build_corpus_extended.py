@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Additional CC0 corpus fixtures: paired DOCX + ODT t07..t12 (deterministic ZIP)."""
+"""Additional corpus fixtures: paired DOCX + ODT t07..t19 (deterministic ZIP)."""
 from __future__ import annotations
 
 import base64

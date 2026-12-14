@@ -1,5 +1,5 @@
 /-
-  Table grid helpers for viewers (CC0). Facts: facts/wml-tables.json, facts/odf-tables.json
+  Table grid helpers for viewers. Facts: facts/wml-tables.json, facts/odf-tables.json
 -/
 namespace OfficeFormatFacts.Tables
 

@@ -1,5 +1,5 @@
 /-
-  OOXML ↔ ODF mapping core (CC0). Facts: facts/wml-paragraph-run.json, mappings/run-formatting.json
+  OOXML ↔ ODF mapping core. Facts: facts/wml-paragraph-run.json, mappings/run-formatting.json
 -/
 namespace OfficeFormatFacts.Mapping
 

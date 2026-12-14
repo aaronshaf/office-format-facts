@@ -61,7 +61,6 @@ ALLOW_TOKEN = frozenset(
 SKIP_JSON_KEYS = frozenset(
     {
         "$schema",
-        "license",
         "id",
         "kind",
         "confidence",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download public reference specs into spec-cache/ (gitignored). CC0 tooling."""
+"""Download public reference specs into spec-cache/ (gitignored)."""
 from __future__ import annotations
 
 import argparse

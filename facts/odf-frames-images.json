@@ -1,7 +1,6 @@
 {
   "$schema": "./facts.schema.json",
   "fact_set": "odf-frames-images",
-  "license": "CC0-1.0",
   "facts": [
     {
       "id": "odf.draw.frame",

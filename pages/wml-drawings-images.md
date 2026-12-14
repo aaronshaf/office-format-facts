@@ -5,7 +5,6 @@ format: "OOXML WordprocessingML"
 elements: ["w:drawing","wp:inline","wp:anchor","wp:extent","a:blip"]
 facts: ["wml.drawing.root","wml.drawing.inline","wml.drawing.anchor","wml.drawing.extent","wml.drawing.blip","wml.drawing.wrap","wml.drawing.srcRect","wml.drawing.docPr","wml.media.part","wml.drawing.viewer"]
 tests: ["corpus/docx/t19-inline-image-drawing.docx"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

@@ -5,7 +5,6 @@ format: "OpenDocument Text"
 elements: ["text:list","text:list-item","text:list-style"]
 facts: ["odf.list.structure","odf.list-item","odf.list-level-style","odf.list.continue","odf.list.nesting","odf.list.viewer"]
 tests: ["corpus/odt/t09-numbered-list.odt","corpus/odt/t12-numbering-override.odt"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

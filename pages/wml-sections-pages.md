@@ -5,7 +5,6 @@ format: "OOXML WordprocessingML"
 elements: ["w:sectPr","w:pgSz","w:pgMar","w:headerReference","w:footerReference","w:titlePg","w:cols"]
 facts: ["wml.sectPr.placement","wml.sectPr.type","wml.pgSz","wml.pgMar","wml.headerFooter.refs","wml.titlePg","wml.evenAndOddHeaders","wml.headerFooter.inherit","wml.cols","wml.sectPr.viewer"]
 tests: ["corpus/docx/t13-page-layout-landscape.docx","corpus/docx/t14-headers-footers-titlepg.docx"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

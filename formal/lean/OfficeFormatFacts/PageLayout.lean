@@ -1,5 +1,5 @@
 /-
-  Page geometry and header/footer slot rules (CC0). Facts: facts/wml-sections-pages.json, facts/odf-page-layout.json
+  Page geometry and header/footer slot rules. Facts: facts/wml-sections-pages.json, facts/odf-page-layout.json
 -/
 namespace OfficeFormatFacts.PageLayout
 

@@ -5,7 +5,6 @@ format: "OpenDocument Text"
 elements: ["style:paragraph-properties"]
 facts: ["odf.p.align","odf.p.indents","odf.p.margins","odf.p.line-height","odf.p.keep","odf.p.breaks","odf.p.writing-mode","odf.p.layout.viewer"]
 tests: ["corpus/odt/t15-paragraph-indents-spacing.odt","corpus/odt/t16-page-break-keep.odt"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

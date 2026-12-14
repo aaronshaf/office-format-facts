@@ -53,7 +53,7 @@ def parseComplexPieces (raw : List String) : List ComplexPiece :=
 
 def header (suite : String) : String :=
   "{\n  \"suite\": " ++ jsonStr suite ++
-  ",\n  \"license\": \"CC0-1.0\",\n  \"source\": \"formal/lean reference model\",\n  \"cases\": [\n"
+  ",\n  \"source\": \"formal/lean reference model\",\n  \"cases\": [\n"
 
 def footer : String := "  ]\n}\n"
 

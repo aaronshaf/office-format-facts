@@ -3,7 +3,6 @@ id: "units/measures"
 title: "Units and typed values"
 format: "OOXML + ODF"
 facts: ["units.half-point","units.twip","units.emu","units.percent-ooxml","units.percent-odf","units.color.hex-rgb","units.universal-measure"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

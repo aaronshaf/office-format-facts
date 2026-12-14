@@ -1,5 +1,5 @@
 /-
-  Measurement units for office viewers (CC0). Facts: facts/units-measures.json
+  Measurement units for office viewers. Facts: facts/units-measures.json
 -/
 namespace OfficeFormatFacts.Units
 

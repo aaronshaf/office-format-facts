@@ -5,7 +5,6 @@ format: "OOXML WordprocessingML"
 elements: ["w:tbl","w:tr","w:tc","w:tblGrid"]
 facts: ["wml.tbl.children","wml.tblGrid.children","wml.gridCol.w","wml.tr.children","wml.tc.children","wml.tc.gridSpan","wml.tc.vMerge","wml.tc.vMerge.viewer","wml.tc.hMerge","wml.tc.tcW","wml.tbl.width.layout"]
 tests: ["corpus/docx/t06-simple-table.docx","corpus/docx/t07-merge-span.docx","corpus/docx/t11-vmerge-omitted-val.docx"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

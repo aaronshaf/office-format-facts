@@ -5,7 +5,6 @@ format: "OpenDocument Text"
 elements: ["text:page-number","text:sequence","text:date","text:user-field-get"]
 facts: ["odf.field.simple","odf.field.sequence","odf.field.sequence-decl","odf.field.user","odf.field.nesting","odf.field.viewer"]
 tests: ["corpus/odt/t08-fldSimple.odt","corpus/odt/t10-complex-nested-field.odt"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

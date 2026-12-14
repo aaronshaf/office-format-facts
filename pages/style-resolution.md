@@ -3,7 +3,6 @@ id: "style/resolution"
 title: "Style resolution and toggles"
 format: "OOXML + ODF"
 facts: ["style.ooxml.order","style.ooxml.toggle","style.ooxml.basedOn.cycle","style.odf.order","style.odf.percent"]
-license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 

@@ -9,6 +9,8 @@ import re
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(__file__))
+from conformance_reference import CONFORMANCE_FILES  # noqa: E402
 
 
 def parse_frontmatter(path: str) -> dict:
@@ -98,13 +100,19 @@ def check_fact_data(data: dict, schema: dict, rel: str, jsonschema_mod: object) 
                 )
 
 
-def check_page_frontmatter(path: str, known_fact_ids: set[str]) -> set[str]:
+def check_page_frontmatter(path: str, known_fact_ids: set[str]) -> tuple[str, set[str]]:
     rel = os.path.relpath(path, ROOT)
     fm = parse_frontmatter(path)
+    if "license" in fm:
+        raise ValueError(f"{rel}: per-file frontmatter 'license' is disallowed (see README/LICENSE)")
+    for req in ("id", "title", "format", "written_from"):
+        val = fm.get(req)
+        if not isinstance(val, str) or not val.strip():
+            raise ValueError(f"{rel}: frontmatter {req!r} must be a non-empty string")
     referenced: set[str] = set()
     facts_list = fm.get("facts", [])
-    if not isinstance(facts_list, list):
-        raise ValueError(f"{rel}: frontmatter 'facts' must be a list")
+    if not isinstance(facts_list, list) or not facts_list:
+        raise ValueError(f"{rel}: frontmatter 'facts' must be a non-empty list")
     for fid in facts_list:
         if fid not in known_fact_ids:
             raise ValueError(f"{rel}: unknown fact id {fid!r} in frontmatter")
@@ -116,7 +124,48 @@ def check_page_frontmatter(path: str, known_fact_ids: set[str]) -> set[str]:
         test_abs = os.path.join(ROOT, test_rel)
         if not os.path.isfile(test_abs):
             raise ValueError(f"{rel}: test path does not exist on disk: {test_rel}")
-    return referenced
+    return str(fm["id"]), referenced
+
+
+def check_conformance_suites() -> int:
+    cdir = os.path.join(ROOT, "conformance")
+    actual = sorted(
+        f for f in os.listdir(cdir)
+        if f.endswith(".json") and os.path.isfile(os.path.join(cdir, f))
+    )
+    if set(actual) != set(CONFORMANCE_FILES):
+        missing = sorted(set(CONFORMANCE_FILES) - set(actual))
+        extra = sorted(set(actual) - set(CONFORMANCE_FILES))
+        raise ValueError(
+            f"conformance/ files out of sync with CONFORMANCE_FILES: missing={missing}, extra={extra}"
+        )
+    for fname in actual:
+        rel = os.path.join("conformance", fname)
+        data = json.load(open(os.path.join(cdir, fname), encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError(f"{rel}: root must be an object")
+        if "license" in data:
+            raise ValueError(f"{rel}: per-file 'license' field is disallowed (see README/LICENSE)")
+        if set(data.keys()) != {"suite", "source", "cases"}:
+            raise ValueError(f"{rel}: unexpected keys {sorted(data.keys())}")
+        if not isinstance(data["suite"], str) or not data["suite"].strip():
+            raise ValueError(f"{rel}: 'suite' must be a non-empty string")
+        if not isinstance(data["source"], str) or not data["source"].strip():
+            raise ValueError(f"{rel}: 'source' must be a non-empty string")
+        cases = data["cases"]
+        if not isinstance(cases, list) or not cases:
+            raise ValueError(f"{rel}: 'cases' must be a non-empty list")
+        seen_ids: set[str] = set()
+        for case in cases:
+            if not isinstance(case, dict) or set(case.keys()) != {"id", "input", "expected"}:
+                raise ValueError(f"{rel}: malformed case entry {case!r}")
+            cid = case["id"]
+            if not isinstance(cid, str) or not cid.strip():
+                raise ValueError(f"{rel}: empty case id")
+            if cid in seen_ids:
+                raise ValueError(f"{rel}: duplicate case id {cid!r}")
+            seen_ids.add(cid)
+    return len(actual)
 
 
 def check_corpus_links(loaded_facts: dict[str, dict], tested_paths: set[str]) -> int:
@@ -209,10 +258,15 @@ def main() -> int:
         p for p in glob.glob(os.path.join(ROOT, "mappings", "*.json"))
         if not p.endswith("mappings.schema.json")
     )
+    seen_mappings: dict[str, str] = {}
     for path in mapping_files:
         rel = os.path.relpath(path, ROOT)
         data = json.load(open(path, encoding="utf-8"))
         jsonschema.validate(data, mapping_schema)
+        mname = data["mapping"]
+        if mname in seen_mappings:
+            raise ValueError(f"duplicate mapping name {mname!r} in {rel} (already in {seen_mappings[mname]})")
+        seen_mappings[mname] = rel
         print(f"OK  {rel}")
 
     page_files = sorted(
@@ -221,9 +275,14 @@ def main() -> int:
     )
     covered_fact_ids: set[str] = set()
     tested_paths: set[str] = set()
+    seen_page_ids: dict[str, str] = {}
     for path in page_files:
         rel = os.path.relpath(path, ROOT)
-        covered_fact_ids |= check_page_frontmatter(path, known_fact_ids)
+        page_id, refs = check_page_frontmatter(path, known_fact_ids)
+        if page_id in seen_page_ids:
+            raise ValueError(f"duplicate page id {page_id!r} in {rel} (already in {seen_page_ids[page_id]})")
+        seen_page_ids[page_id] = rel
+        covered_fact_ids |= refs
         tested_paths.update(parse_frontmatter(path).get("tests", []))
         print(f"OK  {rel}")
 
@@ -232,11 +291,12 @@ def main() -> int:
         raise ValueError(f"orphaned fact IDs not referenced in any page frontmatter: {orphaned}")
 
     fixture_count = check_corpus_links(loaded_facts, tested_paths)
+    suite_count = check_conformance_suites()
 
     print(
         f"validated {len(loaded_facts)} fact file(s) ({len(known_fact_ids)} unique facts), "
         f"{len(mapping_files)} mapping file(s), {len(page_files)} page(s), "
-        f"{fixture_count} corpus fixture(s), 0 orphans"
+        f"{suite_count} conformance suite(s), {fixture_count} corpus fixture(s), 0 orphans"
     )
     return 0
 

@@ -1,7 +1,6 @@
 {
   "$schema": "./facts.schema.json",
   "fact_set": "style-resolution",
-  "license": "CC0-1.0",
   "facts": [
     {
       "id": "style.ooxml.order",

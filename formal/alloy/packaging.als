@@ -1,6 +1,6 @@
 module packaging
 
-/** Package relationship identifiers must be unique within a rels part. CC0 */
+/** Package relationship identifiers must be unique within a rels part. */
 
 abstract sig RelTarget {}
 one sig WordMain extends RelTarget {}

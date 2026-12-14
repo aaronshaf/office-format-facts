@@ -1,7 +1,6 @@
 {
   "$schema": "./facts.schema.json",
   "fact_set": "odf-text-p-span-basic",
-  "license": "CC0-1.0",
   "facts": [
     {
       "id": "odf.ns.text",
