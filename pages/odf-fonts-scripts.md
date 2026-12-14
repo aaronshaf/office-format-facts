@@ -3,25 +3,33 @@ id: "odf/fonts-scripts"
 title: "ODF font declarations and script slots"
 format: "OpenDocument Text"
 elements: ["office:font-face-decls","style:font-face","style:text-properties"]
-facts: ["odf.fontFaceDecls","odf.font.latin","odf.font.asian","odf.font.complex","odf.font.genericFallback","odf.font.charsetQuote","odf.fonts.viewer"]
+facts: ["odf.fontFaceDecls","odf.font.latin","odf.font.asian","odf.font.complex","odf.font.genericFallback","odf.font.charsetQuote","odf.fonts.viewer","odf.font.scriptTriplets","odf.font.localeTriplets","odf.font.embeddedSrc","odf.font.scriptClassification","odf.font.adornmentsAndCharset"]
 tests: ["corpus/odt/t23-fonts-scripts.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
 
 # ODF font declarations and script slots
 
-**What a viewer does with it:** build a lookup table from `office:font-face-decls/style:font-face`, match script-specific Latin, East Asian, and complex font slots, and map generic family keywords when local fonts are absent.
+**What a viewer does with it:** index `office:font-face-decls/style:font-face` (including embedded font sources), classify characters into Latin, Asian, or complex scripts, resolve matching font/size/weight/style/locale triplets, and fall back via generic families and pitch when local faces are missing.
 
-## Declarations and lookups
+## Font declarations, adornments, and embedded sources
 
-`office:font-face-decls` lists `style:font-face` entries keyed by `style:name`, carrying `svg:font-family`, optional `style:font-family-generic` (`roman`, `swiss`, `modern`, `decorative`, `script`, `system`), and `style:font-pitch` (`fixed` or `variable`). Family strings often wrap multi-word names in single quotes such as `'Liberation Serif'`.
+`office:font-face-decls` lists `style:font-face` entries keyed by `style:name`. Each entry defines `svg:font-family` (multi-word names often wrap in single quotes such as `'Liberation Serif'`; strip outer single quotes when matching system fonts), optional `style:font-adornments` (sub-family variant hint such as `Regular` or `Bold`), `style:font-family-generic` (`roman` → `serif`, `swiss` → `sans-serif`, `modern` → `monospace`, `script` → `cursive`, `decorative` → `fantasy`, plus `system`), `style:font-pitch` (`fixed` or `variable`), and `style:font-charset` (`x-symbol` flags legacy non-Unicode symbol glyph tables, while standard fonts use Unicode XML encoding names).
 
-## Three script families
+Embedded fonts add a `svg:font-face-src` child holding `svg:font-face-name/@svg:name` or `svg:font-face-uri/@xlink:href` pointing to a `Fonts/` package binary stream with optional `svg:font-face-format/@svg:string`.
 
-Text properties reference named declarations or direct families separately per script: `style:font-name` / `fo:font-family` for Latin text, `style:font-name-asian` / `style:font-family-asian` for East Asian runs, and `style:font-name-complex` / `style:font-family-complex` for complex/RTL scripts.
+## Script triplets and classification
+
+`style:text-properties` splits typeface, metrics, and locale properties into three parallel script buckets:
+
+- **Latin:** `style:font-name` / `fo:font-family`, `fo:font-size`, `fo:font-weight`, `fo:font-style`, `fo:language`, `fo:country`, `fo:script`, and `style:rfc-language-tag`.
+- **East Asian:** `style:font-name-asian` / `style:font-family-asian`, `style:font-size-asian`, `style:font-weight-asian`, `style:font-style-asian`, `style:language-asian`, `style:country-asian`, `style:script-asian`, and `style:rfc-language-tag-asian`.
+- **Complex / RTL:** `style:font-name-complex` / `style:font-family-complex`, `style:font-size-complex`, `style:font-weight-complex`, `style:font-style-complex`, `style:language-complex`, `style:country-complex`, `style:script-complex`, and `style:rfc-language-tag-complex`.
+
+`style:font-name*` resolves through `office:font-face-decls`, whereas `fo:font-family` / `style:font-family-*` specifies the family directly when the named declaration is absent. `style:rfc-language-tag*` supplies full BCP 47 identifiers beyond language/script/country triplets. `style:script-type` (`latin`, `asian`, `complex`, `ignore`) guides classification: ODF Table 23 maps strong Unicode blocks into `latin`, `asian`, or `complex` while weak punctuation uses consumer context, and `ignore` is valid only inside `style:default-style` to collapse all scripts to a single slot.
 
 ## Viewer checklist
 
-- Parse `office:font-face-decls` first and strip surrounding single quotes from family names.
-- Resolve separate Latin, Asian, and complex font properties by character script.
-- Fall back via `style:font-family-generic` and `style:font-pitch` if the named font is uninstalled.
+- Index `office:font-face-decls` by `style:name` before resolving `style:text-properties`, stripping outer single quotes around `svg:font-family`.
+- Resolve Latin, Asian, and complex font, size, weight, style, and locale triplets per character script.
+- Consult `style:font-family-generic` and `style:font-pitch` when primary system or embedded font lookup fails.

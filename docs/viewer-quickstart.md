@@ -8,7 +8,7 @@ This guide gets an external **Rust** or **TypeScript** document viewer wired up 
    - Contains `bundle_version`, `sources_sha256`, `counts`, plus every JSON document from `facts/`, `mappings/`, and `conformance/`.
    - Verify `sources_sha256` by hashing sorted `facts/`, `mappings/`, and `conformance/` JSON streams (`"${relPath}\0" + bytes + "\n"`) as shown in `harness/rust/src/lib.rs` and `harness/typescript/src/run.test.ts`.
 2. **Direct directories**:
-   - Read individual files from `conformance/*.json` (37 suites, 310 Lean-emitted vectors), `facts/*.json` (73 sets, 667 facts), and `mappings/*.json` (36 cross-format tables).
+   - Read individual files from `conformance/*.json` (37 suites, 310 Lean-emitted vectors), `facts/*.json` (73 sets, 909 facts), and `mappings/*.json` (36 cross-format tables).
 
 ## 2. Wire `ViewerOracle`
 
@@ -33,4 +33,4 @@ export PATH="$HOME/.local/bin:$HOME/.elan/bin:$PATH"
 make check-all
 ```
 
-Review `observations/word-pending.md` (currently 37 open Word confirmation checks) before assuming unverified Edge/Word quirks, and consult [docs/coverage-matrix.md](coverage-matrix.md) and [docs/viewer-integration.md](viewer-integration.md) for the full domain map.
+Review `observations/word-pending.md` (currently 35 open Word confirmation checks) before assuming unverified Edge/Word quirks, and consult [docs/coverage-matrix.md](coverage-matrix.md) and [docs/viewer-integration.md](viewer-integration.md) for the full domain map.

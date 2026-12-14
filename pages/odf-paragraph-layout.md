@@ -3,33 +3,33 @@ id: "odf/paragraph-layout"
 title: "ODF paragraph layout (alignment, indents, spacing, breaks)"
 format: "OpenDocument Text"
 elements: ["style:paragraph-properties"]
-facts: ["odf.p.align","odf.p.indents","odf.p.margins","odf.p.line-height","odf.p.keep","odf.p.breaks","odf.p.writing-mode","odf.p.layout.viewer"]
+facts: ["odf.p.align","odf.p.indents","odf.p.margins","odf.p.line-height","odf.p.keep","odf.p.breaks","odf.p.writing-mode","odf.p.layout.viewer","odf.p.autoTextIndent","odf.p.contextualSpacingRules","odf.p.textAlignLast","odf.p.orphansAndWidows"]
 tests: ["corpus/odt/t15-paragraph-indents-spacing.odt","corpus/odt/t16-page-break-keep.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
 
 # ODF paragraph layout
 
-**What a viewer does with it:** merge `style:paragraph-properties` down the paragraph's style chain and apply FO-based margins, line height, and break properties.
+**What a viewer does with it:** merge `style:paragraph-properties` down the default, parent, and automatic style chain, then compute alignment, first-line indents, additive/contextual vertical margins, line height, and orphan/widow/keep/break constraints.
 
 ## Alignment, direction, and indents
 
-`fo:text-align` picks `start`, `end`, `left`, `right`, `center`, or `justify`, while `style:writing-mode` (`lr-tb`, `rl-tb`, `page`, etc.) governs directionality.
+`fo:text-align` selects `start` (default), `end`, `left`, `right`, `center`, or `justify`. When `fo:text-align` is present (ignored otherwise), `fo:text-align-last` aligns the final line (`start` default, `center`, `justify`), and `style:justify-single-word` (boolean, default `false`) governs single-word stretching on justified lines. `style:writing-mode` on `style:paragraph-properties` accepts all 10 ODF 1.4 tokens: horizontal (`lr-tb`, `lr`, `rl-tb`, `rl`), vertical (`tb-rl`, `tb`, `tb-lr`), sideways (`sideways-lr`, `sideways-rl`), and inherited (`page`).
 
-`fo:margin-left`, `fo:margin-right`, and `fo:text-indent` hold signed lengths. A negative `fo:text-indent` creates a hanging first line relative to `fo:margin-left`.
+`fo:margin-left`, `fo:margin-right`, and `fo:text-indent` hold signed lengths (or percentages referencing the parent style); a negative `fo:text-indent` pulls line 1 left for hanging indents. When `style:auto-text-indent="true"`, the layout computes the first-line indent from font metrics and ignores `fo:text-indent` on the same element.
 
 ## Vertical margins and line height
 
-Unlike OOXML, `fo:margin-bottom` and the following paragraph's `fo:margin-top` add together vertically in LibreOffice Writer unless `style:contextual-spacing="true"` zeroes spacing between consecutive paragraphs sharing the same style.
+Unlike OOXML, `fo:margin-bottom` adds to the next paragraph's `fo:margin-top` rather than collapsing. Setting `style:contextual-spacing="true"` drops spacing to zero only when both consecutive paragraphs evaluate `style:contextual-spacing="true"`, occupy the same content area, and share matching resolved common styles (via `style:parent-style-name` or `text:cond-style-name`).
 
-`fo:line-height` accepts percentages (such as `150%`) or fixed lengths; `style:line-height-at-least` sets a floor and `style:line-spacing` adds extra leading.
+`fo:line-height` accepts `'normal'`, a percentage (such as `150%`), or a `nonNegativeLength`; `'normal'` disables both `style:line-height-at-least` (minimum line box height) and `style:line-spacing` (fixed extra inter-line gap).
 
-## Keep and break properties
+## Keep, orphans/widows, and breaks
 
-`fo:keep-with-next="always"` binds a block to the next block across page boundaries, `fo:keep-together="always"` prevents splitting a paragraph across pages, and `fo:break-before` / `fo:break-after` (`auto`, `column`, `page`) trigger explicit breaks.
+`fo:keep-with-next` and `fo:keep-together` accept `auto` or `always` (linking to the next block or preventing intra-paragraph page splits). `fo:break-before` and `fo:break-after` accept `auto`, `column`, or `page`. `fo:orphans` and `fo:widows` specify `nonNegativeInteger` minimum trailing lines before a break and opening lines after a break (XSL `'inherit'` is disallowed).
 
 ## Viewer checklist
 
-- Inherit `style:paragraph-properties` from default and parent styles before reading automatic style overrides.
-- Sum consecutive vertical paragraph margins unless `style:contextual-spacing="true"` applies.
-- Translate negative `fo:text-indent` directly into a left-shifted first line box.
+- Inherit `style:paragraph-properties` from default and parent styles before applying automatic style overrides.
+- Sum consecutive `fo:margin-bottom` + `fo:margin-top` values unless all three `style:contextual-spacing` conditions hold.
+- Let `style:auto-text-indent="true"` override `fo:text-indent`, and let `fo:line-height="normal"` suppress `style:line-height-at-least` and `style:line-spacing`.

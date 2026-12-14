@@ -23,7 +23,7 @@
       "subject": ["table:table-row/@table:visibility", "table:filter"],
       "value": "Filtered or manually collapsed rows record table:visibility='filter' or table:visibility='collapse' on table:table-row alongside optional table:filter conditions inside table:database-range.",
       "provenance": [
-        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §9.1.3 table-row, §19.749 table:visibility" },
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §9.1.3 table:table-row, §9.5.2 table:filter, §19.754 table:visibility" },
         { "spec": "corpus", "ref": "s05-tables-filters-print" }
       ],
       "confidence": "spec-stated"
@@ -45,7 +45,7 @@
       "subject": ["table:table/@table:print-ranges", "table:table-header-rows", "table:table-header-columns"],
       "value": "Worksheet print regions sit directly on table:table/@table:print-ranges as space-separated dot-qualified cell ranges while repeated header bands use table:table-header-rows and table:table-header-columns.",
       "provenance": [
-        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §9.1.2 table, §9.1.7 table-header-rows, §19.698 table:print-ranges" },
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §9.1.2 table:table, §9.1.7 table:table-header-rows, §9.1.11 table:table-header-columns, §19.698 table:print-ranges" },
         { "spec": "corpus", "ref": "s05-tables-filters-print" }
       ],
       "confidence": "spec-stated"
@@ -60,7 +60,98 @@
       ],
       "value": "ODF print page scaling uses style:scale-to for explicit percentage zoom or style:scale-to-X and style:scale-to-Y on page layout properties for fit-to-page grids.",
       "provenance": [
-        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §20.349-351 style:scale-to attributes" }
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §20.352 style:scale-to, §20.353 style:scale-to-pages, §20.354 style:scale-to-X, §20.355 style:scale-to-Y" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.databaseRangeSortFilterFlags",
+      "kind": "attributes",
+      "subject": ["table:database-range", "table:sort", "table:sort-by", "table:subtotal-rules"],
+      "value": {
+        "range_address": "table:target-range-address stores a sheet-qualified rectangular region (such as 'Sheet1.A1:Sheet1.F50')",
+        "defaults": {
+          "table:contains-header": true,
+          "table:display-filter-buttons": false,
+          "table:has-persistent-data": true,
+          "table:orientation": "row",
+          "table:on-update-keep-styles": false,
+          "table:on-update-keep-size": true
+        },
+        "children": [
+          "table:filter",
+          "table:sort/table:sort-by[@table:field-number, @table:data-type, @table:order]",
+          "table:subtotal-rules/table:subtotal-rule"
+        ],
+        "field_indexing": "table:field-number is a 0-based nonNegativeInteger offset relative to the database range start row or column"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §9.4.15 table:database-range, §9.4.19–§9.4.21, §19.604, §19.624, §19.641, §19.651, §19.690, §19.736" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.filterTreeOperators",
+      "kind": "value-space",
+      "subject": ["table:filter", "table:filter-and", "table:filter-or", "table:filter-condition", "table:filter-set-item"],
+      "value": {
+        "boolean_tree": "table:filter nests one root table:filter-condition, table:filter-and, or table:filter-or combining arbitrary AND/OR subtrees",
+        "non_regex_operators": ["=", "!=", "<", ">", "<=", ">=", "begins", "!begins", "ends", "!ends", "contains", "!contains", "empty", "!empty", "top values", "bottom values", "top percent", "bottom percent"],
+        "regex_operators": ["match", "!match"],
+        "data_types": ["text", "number"],
+        "set_items": "when child table:filter-set-item[@table:value] elements appear under table:filter-condition, set membership overrides @table:operator, @table:value, and @table:data-type"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §9.5.2–§9.5.6, §19.594, §19.615, §19.641, §19.688 table:operator, §19.752" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.condFormatRulesAndExt",
+      "kind": "content-model",
+      "subject": ["style:style/style:map", "calcext:conditional-formats", "calcext:conditional-format"],
+      "value": {
+        "standard_style_map": "ODF 1.3 style:map[@style:condition, @style:apply-style-name, @style:base-cell-address] inside cell style:style evaluates cell-content() or is-true-formula() predicates in document order",
+        "calcext_container": "LibreOffice Extended stores range-based rules under table:table/calcext:conditional-formats/calcext:conditional-format[@calcext:target-range-address]",
+        "calcext_rule_kinds": [
+          "calcext:condition (@calcext:value, @calcext:apply-style-name, @calcext:base-cell-address)",
+          "calcext:color-scale (calcext:color-scale-entry)",
+          "calcext:data-bar (calcext:formatting-entry)",
+          "calcext:icon-set (@calcext:icon-set-type)"
+        ]
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §16.3 style:map, §19.466, §19.468, §19.472" },
+        { "spec": "LibreOffice-ODF-extensions", "ref": "calcext:conditional-formats range rules, color-scale, data-bar, icon-set" }
+      ],
+      "confidence": "observed-in-LibreOffice"
+    },
+    {
+      "id": "odf.calc.headerBandsAndPrintFlag",
+      "kind": "content-model",
+      "subject": ["table:table-header-rows", "table:table-header-columns", "table:table/@table:print", "table:table/@table:print-ranges"],
+      "value": {
+        "structural_wrappers": "table:table-header-rows wraps table:table-row elements and table:table-header-columns wraps table:table-column elements that repeat across paginated print sheets",
+        "print_toggle": "table:table/@table:print defaults to true; false omits the sheet from printing, and style:table-properties/@table:display='false' suppresses printing even when @table:print is true",
+        "multi_range_syntax": "table:print-ranges holds a whitespace-separated cellRangeAddressList on table:table"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §9.1.2 table:table, §9.1.7 table:table-header-rows, §9.1.11 table:table-header-columns, §19.697 table:print, §19.698 table:print-ranges" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.tablePropertiesDisplay",
+      "kind": "attributes",
+      "subject": ["style:table-properties", "@table:display", "@table:border-model", "@table:align", "@style:master-page-name"],
+      "value": {
+        "sheet_visibility": "style:table-properties/@table:display boolean controls worksheet tab visibility (false hides the sheet, analogous to OOXML sheet/@state='hidden')",
+        "border_models": ["collapsing", "separating"],
+        "table_align": ["left", "center", "right", "margins"],
+        "page_style_link": "style:style[@style:family='table']/@style:master-page-name binds the worksheet to its style:master-page print headers, footers, and page-layout"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.3", "ref": "Part 3 §16.2 style:style, §17.15 style:table-properties, §19.501 style:master-page-name, §20.414 table:align, §20.415 table:border-model, §20.416 table:display" }
       ],
       "confidence": "spec-stated"
     },

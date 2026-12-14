@@ -19,9 +19,9 @@
       "subject": "table:table-cell/@office:value-type",
       "value": {
         "types": ["float", "percentage", "currency", "date", "time", "boolean", "string"],
-        "typed_attrs": ["office:value", "office:boolean-value", "office:date-value", "office:time-value", "office:currency"]
+        "typed_attrs": ["office:value", "office:boolean-value", "office:date-value", "office:time-value", "office:currency", "office:string-value"]
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.387 office:value-type" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.371, §19.373, §19.374, §19.383, §19.386, §19.388, §19.389 office:value-type" }],
       "confidence": "spec-stated"
     },
     {
@@ -37,7 +37,7 @@
       "kind": "attributes",
       "subject": ["table:number-columns-repeated", "table:number-rows-repeated"],
       "value": "run-length encodes identical consecutive cells or rows; viewers should clip trailing empty repeats (such as 1024 or 16384 empty grid slots) to used sheet bounds",
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.676, §19.680" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.679 table:number-columns-repeated, §19.681 table:number-rows-repeated" }],
       "confidence": "spec-stated"
     },
     {
@@ -46,7 +46,7 @@
       "subject": "table:formula",
       "value": "stores cell formulas prefixed by namespace such as 'of:=...'; read-only viewers display cached office:value and text:p",
       "provenance": [
-        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.644 table:formula; Part 4 OpenFormula" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.646 table:formula; Part 4 §2.2" },
         { "spec": "corpus", "ref": "s01-cells-strings-formulas" }
       ],
       "confidence": "spec-stated"
@@ -57,7 +57,7 @@
       "subject": ["table:number-columns-spanned", "table:number-rows-spanned", "table:covered-table-cell"],
       "value": "top-left cell carries row/column span counts while spanned positions use explicit table:covered-table-cell elements",
       "provenance": [
-        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.5, §19.677, §19.681" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.4, §9.1.5 table:covered-table-cell, §19.680 table:number-columns-spanned, §19.682 table:number-rows-spanned" },
         { "spec": "corpus", "ref": "s02-dates-booleans-merges" }
       ],
       "confidence": "spec-stated"
@@ -67,7 +67,77 @@
       "kind": "default",
       "subject": "table:null-date",
       "value": "serial date calculations use ISO date inside table:null-date/@table:date-value, defaulting to 1899-12-30 when omitted",
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.4.2 table:null-date" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.4.2 table:null-date, §19.618 table:date-value" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.cellValueTypeAttrs",
+      "kind": "value-space",
+      "subject": ["table:table-cell/@office:value-type", "typed value attributes"],
+      "value": {
+        "float": { "required_attrs": ["office:value"], "lexical": "xsd:double decimal number" },
+        "percentage": { "required_attrs": ["office:value"], "lexical": "xsd:double fraction where 0.15 represents 15%" },
+        "currency": { "required_attrs": ["office:value"], "optional_attrs": ["office:currency"], "lexical": "numeric amount paired with 3-letter ISO 4217 code or currency token" },
+        "date": { "required_attrs": ["office:date-value"], "lexical": "ISO 8601 xsd:date (YYYY-MM-DD) or xsd:dateTime" },
+        "time": { "required_attrs": ["office:time-value"], "lexical": "ISO 8601 xsd:duration (PTnHnMnS)" },
+        "boolean": { "required_attrs": ["office:boolean-value"], "lexical": "true or false" },
+        "string": { "optional_attrs": ["office:string-value"], "fallback": "when office:string-value is absent, cell string equals paragraph character content" }
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.4 table:table-cell, §19.371, §19.373, §19.374, §19.383, §19.386, §19.388, §19.389 office:value-type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.repeatExpansionBounds",
+      "kind": "behavior",
+      "subject": ["table:table-column/@table:number-columns-repeated", "table:table-row/@table:number-rows-repeated", "table:table-cell/@table:number-columns-repeated", "table:covered-table-cell/@table:number-columns-repeated"],
+      "value": {
+        "default_count": 1,
+        "column_defs": "table:table-column expands default cell styles and widths across @table:number-columns-repeated consecutive columns",
+        "cell_and_covered_runs": "both table:table-cell and table:covered-table-cell advance the 0-based column cursor by @table:number-columns-repeated",
+        "row_runs": "table:table-row duplicates its entire cell sequence across @table:number-rows-repeated consecutive rows",
+        "sparse_grid_clipping": "producers pad sheets out to max grid capacity (such as 1024 or 16384 columns and 1048576 rows) with trailing blank repeated nodes that consumers trim to non-empty or styled bounds"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.3, §9.1.4, §9.1.5, §9.1.6, §19.679, §19.681" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.coveredCellSpans",
+      "kind": "invariant",
+      "subject": ["table:table-cell/@table:number-columns-spanned", "table:table-cell/@table:number-rows-spanned", "table:covered-table-cell"],
+      "value": {
+        "default_col_span": 1,
+        "default_row_span": 1,
+        "anchor_rule": "merged rectangle origin table:table-cell declares positiveInteger column and row span counts (>= 1)",
+        "placeholder_rule": "every non-origin grid coordinate inside the spanned rectangle must be occupied in row/column stream order by table:covered-table-cell (optionally compressed via @table:number-columns-repeated)"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.4 table:table-cell, §9.1.5 table:covered-table-cell, §19.680, §19.682" },
+        { "spec": "corpus", "ref": "s02-dates-booleans-merges" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.matrixCellSpans",
+      "kind": "attributes",
+      "subject": ["table:table-cell/@table:number-matrix-columns-spanned", "table:table-cell/@table:number-matrix-rows-spanned"],
+      "value": {
+        "origin_attrs": ["table:number-matrix-columns-spanned", "table:number-matrix-rows-spanned"],
+        "data_type": "positiveInteger",
+        "neighbor_cells": "unlike visual merges using table:covered-table-cell, matrix spill neighbors remain ordinary table:table-cell elements carrying cached typed values and text:p results"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.4 table:table-cell, §19.683 table:number-matrix-columns-spanned, §19.684 table:number-matrix-rows-spanned" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.richTextAndFormulaPrefix",
+      "kind": "content-model",
+      "subject": ["table:table-cell/text:p", "text:span", "text:s", "table:formula"],
+      "value": {
+        "multi_paragraph_cells": "multiple child text:p elements inside one table:table-cell represent hard line breaks joined by '\\n'",
+        "inline_runs": "styled substrings nest text:span[@text:style-name], text:s[@text:c] run-length spaces, and text:tab inside text:p",
+        "formula_namespace": "table:formula carries a QName namespace prefix defaulting to OpenFormula urn:oasis:names:tc:opendocument:xmlns:of:1.2 (for example 'of:=SUM([.A1:.A5])' or forced-recalc 'of:==NOW()')"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §5.1.3 text:p, §6.1.3 text:s, §6.1.7 text:span, §9.1.4 table:table-cell, §19.646 table:formula; Part 4 §5.2" }],
       "confidence": "spec-stated"
     },
     {
@@ -79,7 +149,7 @@
         "prefer cached text:p strings or formatted typed values instead of executing table:formula",
         "advance grid column indices across table:covered-table-cell elements after merged spans"
       ],
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1, §19.387" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1, §19.389" }],
       "confidence": "inferred"
     }
   ]

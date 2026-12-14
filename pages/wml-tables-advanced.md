@@ -3,30 +3,38 @@ id: "wml/tables-advanced"
 title: "Word table headers, row height rules, border precedence, and nesting"
 format: "OOXML WordprocessingML"
 elements: ["w:tblLook","w:tblBorders","w:tcBorders","w:cantSplit","w:tblHeader","w:trHeight","w:tblCellMar","w:tcMar"]
-facts: ["wml.tblLook.flags","wml.tblBorders.conflict","wml.trPr.cantSplit","wml.trPr.tblHeader","wml.trPr.trHeight","wml.tblCellMar.defaults","wml.tbl.nested","wml.tblAdv.viewer"]
+facts: ["wml.tblLook.flags","wml.tblBorders.conflict","wml.trPr.cantSplit","wml.trPr.tblHeader","wml.trPr.trHeight","wml.tblCellMar.defaults","wml.tbl.nested","wml.tblStyle.banding","wml.tbl.cnfStyle","wml.tblLayout.mode","wml.tblpPr.floating","wml.tcPr.fitAndWrap","wml.tblAdv.viewer"]
 tests: ["corpus/docx/t25-advanced-tables.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 
 # Word advanced table rules
 
-**What a viewer does with it:** repeat leading header rows on page splits, keep intact rows together, apply `exact` vs `atLeast` row height rules, resolve cell borders over table grid strokes, and measure nested tables inside parent cells.
+**What a viewer does with it:** resolve conditional style bands, cell-over-table borders, row pagination/height rules, fixed vs autofit layout modes, floating table anchors, and nested tables inside cells.
 
-## Conditional look and border precedence
+## Conditional look, banding, and borders
 
-`w:tblLook` toggles conditional row and column style bands (`firstRow`, `lastRow`, `firstColumn`, `lastColumn`, `noHBand`, `noVBand`). Concrete cell edges in `w:tcBorders` always beat inherited band strokes and table-level `w:tblBorders` (`top`, `bottom`, `left`, `right`, `insideH`, `insideV`); a direct `w:val="nil"` cancels an inherited stroke cleanly.
+`w:tblStyle/@w:val` on `w:tblPr` binds a table to `w:style[@w:type="table"]`, whose `w:tblStylePr` children override formatting for `wholeTable`, `firstRow`, `lastRow`, `firstCol`, `lastCol`, `band1Vert`, `band2Vert`, `band1Horz`, `band2Horz`, `neCell`, `nwCell`, `seCell`, and `swCell` (`w:tblStyleRowBandSize` and `w:tblStyleColBandSize` default to `1` per stripe).
 
-Cell padding flows similarly: cell-level `w:tcMar` edges override table-wide `w:tblCellMar` defaults measured in twips.
+`w:tblLook` activates those conditional regions via explicit boolean attributes (`w:firstRow`, `w:lastRow`, `w:firstColumn`, `w:lastColumn`, `w:noHBand`, `w:noVBand`), which supersede the Transitional `@w:val` hex bitmask (`0x0020`, `0x0040`, `0x0080`, `0x0100`, `0x0200`, `0x0400`). When omitted, the spec defaults to `0x0000` (banding enabled), whereas Word defaults to `0x04A0` (`firstRow`, `firstColumn`, `noVBand`). Row and cell `w:cnfStyle` elements record the 12 resolved condition flags (`firstRow`, `lastRow`, `firstColumn`, `lastColumn`, `oddVBand`, `evenVBand`, `oddHBand`, `evenHBand`, `firstRowFirstColumn`, `firstRowLastColumn`, `lastRowFirstColumn`, `lastRowLastColumn`), superseding Transitional 12-character `'0'`/`'1'` `@w:val` bitstrings.
+
+Cell-level `w:tcBorders` always beats table-level `w:tblBorders` (and `w:tblPrEx/w:tblBorders`) across outer (`top`, `bottom`, `left`, `right`) and interior (`insideH`, `insideV`) strokes; `w:val="nil"` clears an inherited stroke. Cell-level `w:tcMar` twip edges similarly override `w:tblCellMar` defaults.
+
+## Layout modes, floating tables, and cell fitting
+
+`w:tblLayout/@w:type` (inside `w:tblPr` or `w:tblPrEx`) selects `autofit` (default, sizing columns dynamically from content metrics within `w:tblW`) or `fixed` (locking column widths from `w:tblGrid` and `w:tcW` without expanding for wide text).
+
+Floating tables use `w:tblpPr` to anchor horizontally (`w:horzAnchor`: `text`, `margin`, `page`) and vertically (`w:vertAnchor`: `text`, `margin`, `page`) via twip coordinates (`w:tblpX`, `w:tblpY`) or relative alignment (`w:tblpXSpec`, `w:tblpYSpec`), with twip clearance (`w:leftFromText`, `w:rightFromText`, `w:topFromText`, `w:bottomFromText`) and `w:tblOverlap` (`never` or `overlap`). On `w:tcPr`, `w:tcFitText` scales glyph advance/spacing for single-line fit, `w:noWrap` disables word wrapping, and `w:hideMark` excludes a trailing empty cell paragraph mark from row height.
 
 ## Pagination, row heights, and nesting
 
-- `w:tblHeader` repeats a contiguous prefix starting at the top row whenever a table crosses a page break; non-leading marked rows are ignored (Word confirmation queued).
-- `w:cantSplit` prevents page breaks inside a single row box.
-- `w:trHeight` computes row height from `w:hRule`: `exact` locks height at `w:val`, `atLeast` picks `max(val, content)`, and `auto` fits content freely.
-- Nested `w:tbl` elements sit directly inside parent `w:tc` cells followed by a closing sibling `w:p`.
+- `w:trPr/w:tblHeader` repeats contiguous rows starting at row 0 on every continuation page; non-leading rows marked `tblHeader` are ignored.
+- `w:trPr/w:cantSplit` keeps a single table row intact on one page.
+- `w:trPr/w:trHeight` computes height from `w:val` (twips) and `w:hRule`: `exact` locks height and clips overflow, `atLeast` uses `max(val, content)`, and `auto` fits content freely.
+- Nested `w:tbl` blocks sit directly inside parent `w:tc` cells sized to the parent inner width and require a trailing sibling `w:p` (commonly `<w:p/>`) before `</w:tc>` in Word.
 
 ## Viewer checklist
 
-- Paint `w:tcBorders` ahead of `w:tblBorders` and conditional table style bands.
-- Repeat only the leading contiguous prefix of `w:tblHeader` rows across pages.
-- Branch row box height on `w:hRule` (`exact`, `atLeast`, `auto`).
+- Paint `w:tcBorders` ahead of `w:tblBorders` (`insideH`/`insideV`/outer) and conditional table style bands.
+- Repeat only the leading contiguous prefix of `w:tblHeader` rows across page breaks.
+- Respect `w:trHeight/@w:hRule` (`exact`, `atLeast`, `auto`) and `w:tblLayout/@w:type` (`fixed`, `autofit`).

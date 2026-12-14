@@ -8,7 +8,7 @@
       "subject": ["xl/comments1.xml", "authors/author", "commentList/comment/@ref/@authorId"],
       "value": "Worksheet comments reside in a linked comments part referenced from sheetN.xml.rels; each comment binds to a cell reference and zero-based authorId indexing into the authors list.",
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.7 Comments" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.3 Comments Part, §18.7.2 authors, §18.7.3 comment, §18.7.4 commentList, §18.7.6 comments, §18.7.7 text" },
         { "spec": "corpus", "ref": "s07-comments-validation-links" },
         { "spec": "corpus", "ref": "alloy-bad-comment-author.xlsx" }
       ],
@@ -58,7 +58,7 @@
       "subject": ["worksheet/hyperlinks/hyperlink", "@ref", "@r:id", "@location", "@display"],
       "value": "Worksheet hyperlinks bind @ref ranges to optional external relationship targets via @r:id and optional internal cell/sheet anchors via @location.",
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.47 hyperlink" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.47 hyperlink, §18.3.1.48 hyperlinks" },
         { "spec": "corpus", "ref": "s07-comments-validation-links" }
       ],
       "confidence": "spec-stated"
@@ -71,6 +71,109 @@
       "needs": "confirm comma vs locale list separator handling in dataValidation formula1 in Microsoft Excel",
       "provenance": [
         { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.32 dataValidation" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.comments.vmlAnchorShape",
+      "kind": "packaging",
+      "subject": ["comments/commentList/comment", "worksheet/legacyDrawing", "/xl/drawings/vmlDrawing*.vml", "x:ClientData"],
+      "value": {
+        "comment_structure": "comments/commentList/comment[@ref, @authorId, @guid, @shapeId]/text holds CT_Rst plain t or styled r runs",
+        "vml_link": "worksheet/legacyDrawing/@r:id links to /xl/drawings/vmlDrawingN.vml rendering classic note callout boxes",
+        "client_data": "v:shape/x:ClientData[@ObjectType='Note'] binds 0-based x:Row and x:Column coordinates, optional x:Visible flag, and 8-integer x:Anchor [leftCol, leftOffsetPx, topRow, topOffsetPx, rightCol, rightOffsetPx, bottomRow, bottomOffsetPx]"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.7.3 comment, §18.7.5 commentPr, §18.7.7 text" },
+        { "spec": "MS-OI29500", "ref": "§2.1.615 legacyDrawing, §2.1.1863 VML ClientData/Anchor" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.comments.threadedAndPersons",
+      "kind": "packaging",
+      "subject": ["/xl/threadedComments/threadedComment*.xml", "/xl/persons/person.xml", "ThreadedComments/threadedComment"],
+      "value": {
+        "namespace_host": "http://schemas.microsoft.com",
+        "namespace_path": "office/spreadsheetml/2018/threadedcomments",
+        "worksheet_part": "ThreadedComments/threadedComment[@id, @parentId, @personId, @ref, @dT, @done] with plain text child and optional @mentions list; replies set @parentId to the root thread @id and @done='1' marks resolved threads",
+        "workbook_persons_part": "/xl/persons/person.xml (linked from workbook.xml.rels) stores personList/person[@id, @displayName, @userId, @providerId]",
+        "legacy_fallback": "Excel often co-writes a synthesized legacy commentsN.xml placeholder warning older readers alongside threadedCommentN.xml"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.17 Threaded Comments, §2.1.18 Persons, §2.4.85 personList, §2.4.86 ThreadedComments, §2.6.203 CT_Person, §2.6.205 CT_ThreadedComment" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.validation.alertStylesAndPrompts",
+      "kind": "attributes",
+      "subject": ["dataValidation/@errorStyle", "@allowBlank", "@showDropDown", "@showInputMessage", "@showErrorMessage", "@sqref"],
+      "value": {
+        "error_styles": ["stop", "warning", "information"],
+        "defaults": {
+          "type": "none",
+          "errorStyle": "stop",
+          "operator": "between",
+          "allowBlank": false,
+          "showDropDown": false,
+          "showInputMessage": false,
+          "showErrorMessage": false
+        },
+        "dropdown_inversion": "on list validations, showDropDown='0' (default false) displays the in-cell dropdown arrow, whereas showDropDown='1' suppresses the arrow",
+        "prompts": "promptTitle/prompt configure hover/focus input help when showInputMessage='1'; errorTitle/error configure alert dialog text when showErrorMessage='1' across space-separated @sqref ranges"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.32 dataValidation, §18.3.1.33 dataValidations, §18.18.18 ST_DataValidationErrorStyle, §18.18.76 ST_Sqref" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.protection.passwordHashAndPermissions",
+      "kind": "attributes",
+      "subject": ["worksheet/sheetProtection", "@algorithmName", "@hashValue", "@saltValue", "@spinCount", "@scenarios", "@selectLockedCells"],
+      "value": {
+        "salted_hash_attrs": ["algorithmName (SHA-256, SHA-512, SHA-384, SHA-1, ...)", "hashValue (base64)", "saltValue (base64)", "spinCount (iteration count)"],
+        "legacy_hash_attr": "Transitional saves may instead carry legacy 4-hex-digit password verifier attribute",
+        "inverted_boolean_polarity": "permission attributes specify what is LOCKED (true = blocked, false = permitted) once sheet='1'",
+        "defaults": {
+          "sheet": false,
+          "objects": false,
+          "scenarios": false,
+          "selectLockedCells": false,
+          "selectUnlockedCells": false,
+          "formatCells": true,
+          "formatColumns": true,
+          "formatRows": true,
+          "insertColumns": true,
+          "insertRows": true,
+          "insertHyperlinks": true,
+          "deleteColumns": true,
+          "deleteRows": true,
+          "sort": true,
+          "autoFilter": true,
+          "pivotTables": true
+        }
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.85 sheetProtection" },
+        { "spec": "MS-OI29500", "ref": "§2.1.653 sheetProtection password verifier" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.hyperlinks.attributesAndTargets",
+      "kind": "attributes",
+      "subject": ["worksheet/hyperlinks/hyperlink", "@ref", "@r:id", "@location", "@display", "@tooltip"],
+      "value": {
+        "required_attrs": ["ref"],
+        "optional_attrs": ["r:id", "location", "display", "tooltip"],
+        "external_uri": "r:id resolves an External TargetMode relationship in sheetN.xml.rels (http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink), optionally paired with @location fragment",
+        "internal_jump": "workbook-internal hyperlinks omit @r:id and store sheet/cell or definedName targets directly in @location (such as \"Sheet2!A1\" or \"'Q1 Summary'!B5\")",
+        "ui_text": "@tooltip supplies hover hint text while @display records link label metadata (cell text in sheetData/c remains the primary rendered glyph string)"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.47 hyperlink, §18.3.1.48 hyperlinks" }
       ],
       "confidence": "spec-stated"
     },

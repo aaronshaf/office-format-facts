@@ -19,7 +19,7 @@
         "binding": "table:table-cell references a style:style via @table:style-name whose @style:data-style-name points to one named number:* style"
       },
       "provenance": [
-        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.29 Data Styles, §19.477 style:data-style-name" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.29 Data Styles, §19.473 style:data-style-name" },
         { "spec": "corpus", "ref": "s03-number-formats" }
       ],
       "confidence": "spec-stated"
@@ -41,7 +41,7 @@
       "subject": ["table:named-expressions", "table:named-range", "table:named-expression"],
       "value": "table:named-expressions inside office:spreadsheet holds workbook-global names while inside table:table holds sheet-local names; table:named-range binds table:cell-range-address and table:base-cell-address",
       "provenance": [
-        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.4.11 table:named-expressions, §9.4.12 table:named-range" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.4.11 table:named-expressions, §9.4.12 table:named-range, §9.4.13 table:named-expression" },
         { "spec": "corpus", "ref": "s04-shared-formulas-names" }
       ],
       "confidence": "spec-stated"
@@ -52,7 +52,7 @@
       "subject": ["table:formula", "OpenFormula references"],
       "value": "each formula cell writes an explicit OpenFormula string prefixed with 'of:=' using bracketed refs ([.A1], [.$A$1]); ODF does not omit formula strings on follower cells via master/follower ids",
       "provenance": [
-        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §5.8 References, Part 3 §19.644 table:formula" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §5.8 References, Part 3 §19.646 table:formula" },
         { "spec": "corpus", "ref": "s04-shared-formulas-names" }
       ],
       "confidence": "spec-stated"
@@ -101,7 +101,7 @@
         "borders": ["fo:border", "fo:border-top", "fo:border-bottom", "fo:border-left", "fo:border-right"],
         "diagonals": ["style:diagonal-bl-tr", "style:diagonal-tl-br"]
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.18 style:table-cell-properties, §20.183, §20.230, §20.267, §20.348, §20.360, §20.396" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.18 style:table-cell-properties, §20.183, §20.230, §20.259, §20.261, §20.346, §20.347, §20.360, §20.396" }],
       "confidence": "spec-stated"
     },
     {
@@ -109,11 +109,11 @@
       "kind": "attributes",
       "subject": ["table:named-expressions", "table:named-range", "table:named-expression"],
       "value": {
-        "named_range_attrs": ["table:name", "table:cell-range-address", "table:base-cell-address", "table:range-usable-as (none|print-range|filter|repeat-row|repeat-column)"],
+        "named_range_attrs": ["table:name", "table:cell-range-address", "table:base-cell-address", "table:range-usable-as ('none' default or whitespace-separated list of print-range, filter, repeat-row, repeat-column)"],
         "named_expression_attrs": ["table:name", "table:expression (prefixed formula such as 'of:=...')", "table:base-cell-address"],
         "scope_precedence": "sheet-local table:table/table:named-expressions shadows global office:spreadsheet/table:named-expressions of the same name"
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.4.11–§9.4.13, §19.701 table:range-usable-as" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.4.11–§9.4.13, §19.704 table:range-usable-as" }],
       "confidence": "spec-stated"
     },
     {
@@ -147,7 +147,7 @@
         },
         "display_precedence": "static viewers render child text:p directly; recalculating engines format the typed attribute through @style:data-style-name"
       },
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.4 table:table-cell, §19.387 office:value-type, §19.477 style:data-style-name" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.4 table:table-cell, §19.389 office:value-type, §19.473 style:data-style-name" }],
       "confidence": "spec-stated"
     },
     {

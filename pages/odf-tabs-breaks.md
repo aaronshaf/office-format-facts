@@ -3,25 +3,31 @@ id: "odf/tabs-breaks"
 title: "ODF tab stops, inline spaces, and line breaks"
 format: "OpenDocument Text"
 elements: ["style:tab-stops","style:tab-stop","text:tab","text:line-break","text:s","text:soft-page-break"]
-facts: ["odf.tabStops","odf.tabStopDistance","odf.tab.inline","odf.lineBreak","odf.spaces.repeated","odf.softPageBreak","odf.tabsBreaks.viewer"]
+facts: ["odf.tabStops","odf.tabStopDistance","odf.tab.inline","odf.lineBreak","odf.spaces.repeated","odf.softPageBreak","odf.tabsBreaks.viewer","odf.tabStops.inheritanceOverride","odf.breaks.lineVsBlockPageColumn","odf.spaces.whitespaceNormalization","odf.hyphens.unicodeChars","odf.hyphenation.properties"]
 tests: ["corpus/odt/t22-tabs-breaks-spaces.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
 
-# ODF tab stops, spaces, and breaks
+# ODF tab stops, inline spaces, and line breaks
 
-**What a viewer does with it:** resolve custom `style:tab-stop` positions and `style:tab-stop-distance` fallback spacing, expand `text:s` space runs safely after XML whitespace folding, and treat `text:soft-page-break` as a non-binding hint.
+**What a viewer does with it:** replace (rather than merge) inherited `style:tab-stops`, honor `style:tab-stop-distance` from `style:default-style`, normalize XML whitespace while expanding `text:s`, distinguish line breaks from block breaks, and handle Unicode hyphens and hyphenation properties.
 
-## Tab stops
+## Tab stops and inheritance
 
-Paragraph properties define `style:tab-stops/style:tab-stop` with `style:position`, `style:type` (`left`, `center`, `right`, `char`), optional decimal alignment character (`style:char`), and leader styling (`style:leader-style`, `style:leader-text`). Automatic fallback intervals come from `style:tab-stop-distance`.
+`style:paragraph-properties/style:tab-stops` lists `style:tab-stop` entries (`style:position` `nonNegativeLength` from paragraph start, `style:type` in `left|center|right|char`, alignment character `style:char`, `style:leader-style` in `none|solid|dotted|dash|long-dash|dot-dash|dot-dot-dash|wave`, `style:leader-type` in `none|single|double`, `style:leader-width` as `auto|bold|thin|medium|thick|dash|percent|length`, `style:leader-color` as `'font-color'|#rrggbb`, and `style:leader-text`). A child style that declares `style:tab-stops` replaces its parent's `style:tab-stops` list completely with zero inherited entries carried over; only an absent `style:tab-stops` inherits the parent's list.
 
-## Inline spaces and breaks
+`style:tab-stop-distance` (`nonNegativeLength` automatic stop interval) is evaluated only inside `style:default-style`. Inline `<text:tab/>` inside `text:p` accepts an optional non-negative `text:tab-ref` hint (`0` = paragraph start margin, `1+` = 1-based stop index; layout engines compute effective stops from styles).
 
-Because ODF follows standard XML whitespace folding, repeated spaces live inside `<text:s text:c="N"/>` (default `c = 1` when omitted). `<text:tab/>` jumps to the next stop, `<text:line-break/>` forces a line break within `text:p`, and `<text:soft-page-break/>` is a writer pagination cache ignored during fresh layout.
+## Whitespace folding, breaks, and hyphenation
+
+Raw XML whitespace (`U+0009`, `U+000D`, `U+000A`) converts to `U+0020`, paragraph boundaries trim, and adjacent spaces collapse to one. Consequently, `N` repeated spaces serialize as one literal space plus `<text:s text:c="N-1"/>` (omitted `text:c` defaults to `1`).
+
+Empty `<text:line-break/>` forces a line wrap inside the current paragraph, whereas hard page/column breaks live on `style:paragraph-properties` or `style:table-properties` via `fo:break-before` and `fo:break-after` (`auto`, `column`, `page`). `<text:soft-page-break/>` is a cached writer pagination marker ignored during reflow.
+
+Soft hyphens (`U+00AD`), non-breaking hyphens (`U+2011`), and non-breaking spaces (`U+00A0`) are encoded directly as Unicode text characters inside `text:p` and `text:span` without wrapper elements. Hyphenation controls use `fo:hyphenate` (boolean), `fo:hyphenation-remain-char-count`, and `fo:hyphenation-push-char-count` on `style:text-properties`, alongside `fo:hyphenation-ladder-count` (`no-limit` or `positiveInteger`) and `fo:hyphenation-keep` (`auto` or `page`) on `style:paragraph-properties`.
 
 ## Viewer checklist
 
-- Expand `<text:s/>` with omitted `text:c` to one space character.
-- Honor `<text:line-break/>` inside the current paragraph without ending paragraph spacing rules.
-- Ignore cached `<text:soft-page-break/>` markers during layout reflow.
+- Replace parent `style:tab-stops` wholesale when a child style defines its own `style:tab-stops`, and read `style:tab-stop-distance` from `style:default-style`.
+- Expand `<text:s/>` with omitted `text:c` to `1` space while folding raw XML whitespace outside `text:s`.
+- Honor `<text:line-break/>` inside the current paragraph and ignore cached `<text:soft-page-break/>` markers during layout reflow.

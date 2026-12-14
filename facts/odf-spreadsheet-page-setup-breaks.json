@@ -18,7 +18,7 @@
         "dimensions": "explicit physical page width and height replace OOXML integer paperSize enums"
       },
       "provenance": [
-        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.2 style:page-layout-properties, §20.335, §20.336" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.5 style:page-layout, §17.2 style:page-layout-properties, §20.215 fo:page-height, §20.216 fo:page-width, §20.332 style:print-page-order, §20.333 style:print-orientation" },
         { "spec": "corpus", "ref": "s10-page-setup-breaks" }
       ],
       "confidence": "spec-stated"
@@ -34,7 +34,7 @@
       ],
       "value": "Calc page margins and header/footer minimum heights live on style:page-layout-properties and style:header-footer-properties in physical CSS/FO units",
       "provenance": [
-        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.2, §17.5, §20.205-20.208" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.2, §17.5, §20.205–§20.209 fo:margin*" },
         { "spec": "corpus", "ref": "s10-page-setup-breaks" }
       ],
       "confidence": "spec-stated"
@@ -46,10 +46,10 @@
       "value": {
         "regions": ["style:region-left", "style:region-center", "style:region-right"],
         "fields": ["text:sheet-name", "text:page-number", "text:page-count", "text:date", "text:time"],
-        "variants": ["style:header-left", "style:footer-left"]
+        "variants": ["style:header-left", "style:header-first", "style:footer-left", "style:footer-first"]
       },
       "provenance": [
-        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.10 style:header, §16.11 style:footer, §7.3.10 text:sheet-name" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §7.3.11 text:sheet-name, §16.10–§16.18" },
         { "spec": "corpus", "ref": "s10-page-setup-breaks" }
       ],
       "confidence": "spec-stated"
@@ -63,7 +63,7 @@
         "offset_rule": "fo:break-before='page' sits on the first row or column AFTER the break, equating row N to OOXML brk/@id = N - 1"
       },
       "provenance": [
-        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.16, §17.17, §20.184 fo:break-before" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.16, §17.17, §20.185 fo:break-before" },
         { "spec": "corpus", "ref": "s10-page-setup-breaks" }
       ],
       "confidence": "spec-stated"
@@ -74,8 +74,89 @@
       "subject": ["table:table-header-rows", "table:table-header-columns"],
       "value": "Calc wraps repeating print title rows and columns structurally inside table:table-header-rows and table:table-header-columns containers",
       "provenance": [
-        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.7 table:table-header-rows, §9.1.8 table:table-header-columns" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.7 table:table-header-rows, §9.1.11 table:table-header-columns" },
         { "spec": "corpus", "ref": "s10-page-setup-breaks" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.pageScalingModes",
+      "kind": "attributes",
+      "subject": ["style:page-layout-properties/@style:scale-to", "@style:scale-to-pages", "@style:scale-to-X", "@style:scale-to-Y"],
+      "value": {
+        "modes": {
+          "style:scale-to": "percentage zoom factor (e.g. '85%')",
+          "style:scale-to-pages": "positiveInteger cap on total printed pages across the sheet",
+          "style:scale-to-X": "positiveInteger horizontal page-width cap (may omit Y for unconstrained height)",
+          "style:scale-to-Y": "positiveInteger vertical page-height cap (may omit X for unconstrained width)"
+        },
+        "ooxml_alignment": "style:scale-to-X and style:scale-to-Y map directly to OOXML fitToWidth and fitToHeight with fitToPage='1'"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.2 style:page-layout-properties, §20.352–§20.355" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.centeringAndFirstPage",
+      "kind": "value-space",
+      "subject": ["style:page-layout-properties/@style:table-centering", "style:page-layout-properties/@style:first-page-number", "style:page-layout-properties/@style:num-format"],
+      "value": {
+        "table_centering": ["none", "horizontal", "vertical", "both"],
+        "default_table_centering": "none",
+        "first_page_number": "positive integer or 'continue' (default 1; 'continue' resumes sequential numbering from prior printed sheet)"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.2, §20.266 style:first-page-number, §20.322 style:num-format, §20.363 style:table-centering" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.printComponentFlags",
+      "kind": "value-space",
+      "subject": "style:page-layout-properties/@style:print",
+      "value": {
+        "tokens": ["annotations", "charts", "drawings", "formulas", "grid", "headers", "objects", "zero-values"],
+        "list_syntax": "whitespace-separated token list enabling each named spreadsheet layer during printing; omitting a token suppresses that layer (note singular 'grid' token)"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.2, §20.330 style:print" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.breakBeforeAfter",
+      "kind": "value-space",
+      "subject": ["fo:break-before", "fo:break-after", "style:table-row-properties", "style:table-column-properties"],
+      "value": {
+        "values": ["auto", "column", "page"],
+        "default": "auto",
+        "equivalence": "fo:break-after='page' on 1-based row or column N produces the same split boundary as fo:break-before='page' on row or column N + 1 and OOXML brk/@id = N"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.16, §17.17, §20.184 fo:break-after, §20.185 fo:break-before" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.headerFooterVariantsAndDisplay",
+      "kind": "content-model",
+      "subject": ["style:master-page", "style:header", "style:header-left", "style:header-first", "style:footer", "style:footer-left", "style:footer-first", "@style:display"],
+      "value": {
+        "elements": ["style:header", "style:header-first", "style:header-left", "style:footer", "style:footer-first", "style:footer-left"],
+        "default_display": true,
+        "display_semantics": "style:display='false' on style:header or style:footer disables the entire banner; omitting style:header-left or setting its @style:display='false' shares the main style:header across even and odd pages",
+        "content_choice": "each banner contains either style:region-left/style:region-center/style:region-right blocks or direct text:p paragraphs"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.9–§16.18, §19.475 style:display" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.tablePrintRanges",
+      "kind": "attributes",
+      "subject": ["table:table/@table:print-ranges", "table:table/@table:print", "style:style/@style:master-page-name", "style:master-page/@style:page-layout-name"],
+      "value": {
+        "default_table_print": true,
+        "print_ranges_syntax": "whitespace-separated cell range addresses (e.g. 'Sheet1.A1:Sheet1.G30 Sheet1.A40:Sheet1.G60')",
+        "master_chain": "table:table/@table:style-name resolves a table-family style whose @style:master-page-name selects the style:master-page (headers/footers) and its @style:page-layout-name (paper size, margins, scaling)"
+      },
+      "provenance": [
+        {
+          "spec": "OASIS-ODF-1.4",
+          "ref": "Part 3 §9.1.2 table:table, §19.501 style:master-page-name, §19.508 style:page-layout-name, §19.697 table:print, §19.698 table:print-ranges"
+        }
       ],
       "confidence": "spec-stated"
     },
@@ -88,7 +169,7 @@
         "walk style:region-left/center/right inside style:header and style:footer for three-column print banners",
         "map fo:break-before='page' on row N (>= 2) back to OOXML break-after index N - 1"
       ],
-      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1, §16.10-16.11, §17.2" }],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1, §16.10–§16.18, §17.2" }],
       "confidence": "inferred"
     }
   ]

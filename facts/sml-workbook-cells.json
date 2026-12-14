@@ -11,7 +11,7 @@
         "workbook_part": "/xl/workbook.xml",
         "worksheet_parts": "/xl/worksheets/sheetN.xml"
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3 Workbook, §18" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.23 Workbook Part, §12.3.24 Worksheet Part, §18.2.27 workbook" }],
       "confidence": "spec-stated"
     },
     {
@@ -23,10 +23,11 @@
           "name": "visible worksheet tab caption",
           "sheetId": "stable numeric sheet identifier",
           "r:id": "relationship id resolving worksheet part in workbook.xml.rels",
-          "state": ["visible", "hidden", "veryHidden"]
+          "state": ["visible", "hidden", "veryHidden"],
+          "default_state": "visible"
         }
       },
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.19 CT_Sheet" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.19 sheet, §18.2.20 sheets, §18.18.68 ST_SheetState" }],
       "confidence": "spec-stated"
     },
     {
@@ -34,7 +35,7 @@
       "kind": "value-space",
       "subject": "c/@r",
       "value": "bijective base-26 uppercase column letters (A=1..Z=26, AA=27..XFD=16384) concatenated with 1-based row integer",
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.18.62 ST_CellRef" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.18.7 ST_CellRef" }],
       "confidence": "spec-stated"
     },
     {
@@ -45,6 +46,7 @@
         "n": "numeric value (default when @t omitted)",
         "s": "zero-based index into sharedStrings.xml",
         "b": "boolean '0' or '1'",
+        "d": "ISO 8601 date or date-time string inside v",
         "e": "error token such as #DIV/0! or #N/A",
         "str": "cached formula string value inside v",
         "inlineStr": "inline rich or plain string under c/is"
@@ -61,7 +63,7 @@
         "entry": "zero-based si children indexed by numeric v when cell c/@t='s'; each si contains plain t or formatted r runs"
       },
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.15, §18.4.8 si" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.15, §18.4.8 si, §18.4.9 sst" },
         { "spec": "corpus", "ref": "s01-cells-strings-formulas" },
         { "spec": "corpus", "ref": "alloy-bad-sst-index.xlsx" }
       ],
@@ -72,7 +74,7 @@
       "kind": "behavior",
       "subject": ["c/f", "c/v"],
       "value": "read-only viewers display cached c/v interpreted per c/@t without re-evaluating c/f expressions unless building a recalculation engine",
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.4 c (Cell)" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.4 c, §18.3.1.40 f, §18.3.1.96 v" }],
       "confidence": "inferred"
     },
     {
@@ -94,7 +96,7 @@
       "subject": ["mergeCells", "mergeCell"],
       "value": "each mergeCell/@ref specifies an A1:B2 range whose top-left cell holds displayed content while spanned slots render empty",
       "provenance": [
-        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.55 CT_MergeCell" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.54 mergeCell, §18.3.1.55 mergeCells" },
         { "spec": "corpus", "ref": "s02-dates-booleans-merges" }
       ],
       "confidence": "spec-stated"
@@ -105,6 +107,35 @@
       "subject": "/xl/styles.xml",
       "value": "cell attribute c/@s indexes styleSheet/cellXfs/xf binding numFmtId, fontId, fillId, borderId, and alignment",
       "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.20, §18.8.45 xf" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.worksheet.rowAndImplicitRef",
+      "kind": "behavior",
+      "subject": ["dimension/@ref", "sheetData/row/@r", "c/@r"],
+      "value": {
+        "dimension_advisory": "optional worksheet/dimension/@ref records an advisory A1 bounding box that may lag actual populated cells",
+        "row_index": "row/@r stores 1-based ascending row numbers (1..1048576); omitted @r advances by 1 from the prior row",
+        "cell_index": "omitted c/@r places the cell one column right of the preceding c in that row (or column A for the first c)"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.4 c, §18.3.1.35 dimension, §18.3.1.73 row, §18.3.1.80 sheetData" },
+        { "spec": "MS-OI29500", "ref": "§2.1.588 c/@r omission, §2.1.644 row/@r bounds" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.richText.runsAndPreserve",
+      "kind": "content-model",
+      "subject": ["si", "c/is", "r/rPr", "t/@xml:space", "rPh"],
+      "value": {
+        "containers": ["sst/si", "c[@t='inlineStr']/is"],
+        "plain_vs_runs": "holds either one unstyled t child or an ordered sequence of r rich-text runs pairing rPr formatting with t text",
+        "run_props": ["rFont", "sz", "color", "b", "i", "u", "strike", "vertAlign"],
+        "whitespace": "t/@xml:space='preserve' retains leading, trailing, and repeated spaces",
+        "phonetic_exclusion": "optional rPh furigana runs store pronunciation readings and must stay excluded when concatenating display text"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.53 is, §18.4.4 r, §18.4.6 rPh, §18.4.7 rPr, §18.4.8 si, §18.4.12 t" }],
       "confidence": "spec-stated"
     },
     {

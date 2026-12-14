@@ -12,7 +12,8 @@
         "meaning": "Calc stores active sheet name, split/freeze coordinates, zoom percent, and per-sheet gridline toggle in settings.xml"
       },
       "provenance": [
-        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.10 office:settings, §19.44 config:name" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.10 office:settings, §3.10.2–§3.10.6, §19.29 config:name, §19.30 config:type" },
+        { "spec": "LibreOffice-ODF-extensions", "ref": "sc settings.xml ooo:view-settings Tables config-item keys" },
         { "spec": "corpus", "ref": "s09-views-outlines-chart" }
       ],
       "confidence": "spec-stated"
@@ -54,7 +55,7 @@
         "meaning": "ODF defines column widths in absolute physical lengths rather than font-dependent character counts"
       },
       "provenance": [
-        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.16 style:table-column-properties, §20.264 style:column-width" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.16 style:table-column-properties, §20.254 style:column-width, §20.393 style:use-optimal-column-width" },
         { "spec": "corpus", "ref": "s09-views-outlines-chart" }
       ],
       "confidence": "spec-stated"
@@ -69,9 +70,101 @@
         "meaning": "row height styles specify explicit lengths or enable optimal automatic height calculation"
       },
       "provenance": [
-        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.17 style:table-row-properties, §20.343 style:row-height" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.17 style:table-row-properties, §20.348 style:row-height, §20.394 style:use-optimal-row-height" },
         { "spec": "corpus", "ref": "s09-views-outlines-chart" }
       ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.splitFreezeModes",
+      "kind": "value-space",
+      "subject": ["settings.xml", "HorizontalSplitMode", "VerticalSplitMode", "PositionLeft", "PositionRight", "PositionTop", "PositionBottom", "ActiveSplitRange"],
+      "value": {
+        "split_mode_codes": {
+          "0": "unsplit",
+          "1": "movable pixel/twip splitter",
+          "2": "frozen row or column count"
+        },
+        "split_positions": ["HorizontalSplitPosition", "VerticalSplitPosition"],
+        "quadrant_scroll_origins": ["PositionLeft", "PositionRight", "PositionTop", "PositionBottom"],
+        "cursor_and_quadrant": "ActiveSplitRange (0..3) selects the focused split quadrant while CursorPositionX and CursorPositionY store 0-based active cell coordinates"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.10 office:settings, §3.10.6 config:config-item-map-named" },
+        { "spec": "LibreOffice-ODF-extensions", "ref": "sc settings.xml Tables HorizontalSplitMode/VerticalSplitMode" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.displayAndZoomSettings",
+      "kind": "attributes",
+      "subject": ["settings.xml", "ActiveTable", "ShowGrid", "ShowZeroValues", "ZoomValue", "PageViewZoomValue", "ShowPageBreakPreview"],
+      "value": {
+        "view_keys": ["ActiveTable", "ShowGrid", "ShowZeroValues", "HasColumnRowHeaders", "IsOutlineSymbolsSet", "ShowPageBreakPreview"],
+        "zoom_keys": {
+          "ZoomType": "0 = explicit percent",
+          "ZoomValue": "normal sheet zoom percentage (typically 100)",
+          "PageViewZoomValue": "page-break preview zoom percentage (typically 60)"
+        },
+        "override_scope": "per-sheet entries inside config:config-item-map-named[@config:name='Tables'] override view-wide defaults for ShowGrid and zoom"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.10 office:settings, §19.29 config:name, §19.30 config:type" },
+        { "spec": "LibreOffice-ODF-extensions", "ref": "sc settings.xml ViewSettings and per-sheet Tables display items" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.groupDisplayFlag",
+      "kind": "attributes",
+      "subject": ["table:table-row-group/@table:display", "table:table-column-group/@table:display"],
+      "value": {
+        "default": true,
+        "values": [true, false],
+        "collapse_interaction": "table:display='false' collapses the group header state; Calc also sets table:visibility='collapse' on member table:table-row or table:table-column elements so table renderers skip hidden bands without re-evaluating group state",
+        "nesting_limit": "ODF grammar permits arbitrary recursive group depth, whereas round-tripping to OOXML clamps nesting above 7"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.9 table:table-row-group, §9.1.10 table:table-column-group, §19.621 table:display" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.colVisibilityAndRepeat",
+      "kind": "attributes",
+      "subject": ["table:table-column", "@table:visibility", "@table:number-columns-repeated", "@table:default-cell-style-name", "style:table-column-properties"],
+      "value": {
+        "visibility_tokens": ["visible", "collapse", "filter"],
+        "default_visibility": "visible",
+        "default_repeated": 1,
+        "sizing_props": ["style:column-width", "style:rel-column-width", "style:use-optimal-column-width"],
+        "repeat_rule": "one table:table-column element with @table:number-columns-repeated=N supplies width, visibility ('collapse' for manual/outline hide, 'filter' for filter hide), and fallback @table:default-cell-style-name across N consecutive columns"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.6 table:table-column, §17.16, §19.619, §19.679.4, §19.754 table:visibility, §20.254, §20.338, §20.393" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.rowVisibilityAndRepeat",
+      "kind": "attributes",
+      "subject": ["table:table-row", "@table:visibility", "@table:number-rows-repeated", "style:table-row-properties/@style:min-row-height"],
+      "value": {
+        "visibility_tokens": ["visible", "collapse", "filter"],
+        "default_visibility": "visible",
+        "default_repeated": 1,
+        "height_props": ["style:row-height", "style:min-row-height", "style:use-optimal-row-height"],
+        "precedence": "explicit style:row-height fixes exact height unless style:use-optimal-row-height='true' triggers content-driven expansion; trailing empty rows often carry large @table:number-rows-repeated counts that viewers must trim to used extent"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.3 table:table-row, §17.17, §19.681, §19.754 table:visibility, §20.320, §20.348, §20.394" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.tableSheetVisibility",
+      "kind": "attributes",
+      "subject": ["style:table-properties/@table:display", "style:table-properties/@table:tab-color"],
+      "value": {
+        "default_display": true,
+        "tab_color_format": "#RRGGBB hex color string (ODF 1.4)",
+        "behavior": "style:table-properties/@table:display='false' on a worksheet's automatic table style hides the entire sheet tab while keeping cell values addressable by cross-sheet formulas"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.15 style:table-properties, §20.416 table:display, §20.442 table:tab-color" }],
       "confidence": "spec-stated"
     },
     {

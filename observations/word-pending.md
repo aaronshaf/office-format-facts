@@ -4,7 +4,7 @@ Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
 
 | Fact ID | Fact Set | Subject | Needs | Linked Corpus Tests | Word build | Observed result |
 |---|---|---|---|---|---|---|
-| `dml.chart.pieAngles` | `dml-charts` | `c:firstSliceAng, c:explosion` | confirm default firstSliceAng and 3D pie tilt defaults in Microsoft Excel | `corpus/xlsx/alloy-dangling-chart.xlsx`, `corpus/xlsx/s09-views-outlines-chart.xlsx` |  |  |
+| `dml.chart.pieAngles` | `dml-charts` | `c:firstSliceAng, c:explosion` | confirm 3D pie view3D tilt defaults in Microsoft Excel | `corpus/xlsx/alloy-dangling-chart.xlsx`, `corpus/xlsx/s09-views-outlines-chart.xlsx` |  |  |
 | `dml.line.arrows` | `dml-connectors-lines` | `a:headEnd, a:tailEnd` | confirm exact arrowhead geometry scaling multipliers for sm/med/lg in Microsoft PowerPoint | `corpus/pptx/alloy-dangling-connector.pptx`, `corpus/pptx/p08-connectors-lines-arrows.pptx` |  |  |
 | `dml.group.nestedComposition` | `dml-shapes-transforms` | `p:grpSp/p:grpSpPr/a:xfrm, wpg:grpSp/wpg:grpSpPr/a:xfrm, xdr:grpSp/xdr:grpSpPr/a:xfrm` | confirm stroke width scaling under anisotropic parent group stretch in PowerPoint | `corpus/pptx/p03-shapes-group-table.pptx` |  |  |
 | `dml.color.tintShade` | `dml-theme-colors` | `a:tint, a:shade` | confirm OOXML a:tint factor vs HLS luminance behavior across Word, Excel, and PowerPoint | `corpus/pptx/p04-theme-colors-gradients.pptx` |  |  |
@@ -25,7 +25,6 @@ Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
 | `sml.cf.priorityStopIfTrue` | `sml-tables-filters-print` | `conditionalFormatting, cfRule/@priority, cfRule/@stopIfTrue` | confirm tie-breaking precedence in Microsoft Excel when distinct conditionalFormatting blocks assign identical priority integers to cfRule entries | `corpus/xlsx/s05-tables-filters-print.xlsx` |  |  |
 | `sml.sizing.columns` | `sml-views-outlines` | `col/@min, col/@max, col/@width, col/@customWidth` | confirm Normal-font zero-digit width rounding and defaultRowHeight auto-sizing in Microsoft Excel | `corpus/xlsx/alloy-invalid-outline-level.xlsx`, `corpus/xlsx/s09-views-outlines-chart.xlsx` |  |  |
 | `sml.dates.epoch` | `sml-workbook-cells` | `workbookPr/@date1904` | confirm legacy serial 59/60 rendering outside Excel compatibility tests in Microsoft Excel | `corpus/xlsx/alloy-bad-sst-index.xlsx`, `corpus/xlsx/s01-cells-strings-formulas.xlsx`, `corpus/xlsx/s02-dates-booleans-merges.xlsx` |  |  |
-| `wml.rPr.shd.precedence` | `wml-decorations-borders` | `w:highlight, w:shd` | confirm w:highlight vs w:shd precedence in Microsoft Word | `corpus/docx/t20-decorations-borders.docx` |  |  |
 | `wml.drawing.srcRect` | `wml-drawings-images` | `a:srcRect` | confirm negative srcRect expansion padding in Microsoft Word | `corpus/docx/t19-inline-image-drawing.docx` |  |  |
 | `wml.field.locked` | `wml-fields-basic` | `w:fldLock` | confirm locked-field display in Microsoft Word | `corpus/docx/t08-fldSimple.docx`, `corpus/docx/t10-complex-nested-field.docx` |  |  |
 | `wml.rFonts.themePrecedence` | `wml-fonts-scripts` | `w:rFonts` | confirm w:rFonts theme vs literal precedence edge cases in Microsoft Word | `corpus/docx/alloy-missing-theme.docx`, `corpus/docx/t23-fonts-scripts.docx` |  |  |
@@ -39,5 +38,4 @@ Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
 | `wml.del.paraBreak` | `wml-revisions-comments` | `w:pPr/w:rPr/w:del` | confirm deleted paragraph-mark merge rendering in Microsoft Word | `corpus/docx/t21-revisions-comments.docx` |  |  |
 | `wml.headerFooter.inherit` | `wml-sections-pages` | `w:headerReference, w:footerReference` | confirm empty-header inheritance break in Microsoft Word | `corpus/docx/t13-page-layout-landscape.docx`, `corpus/docx/t14-headers-footers-titlepg.docx` |  |  |
 | `wml.compat.mode` | `wml-settings-metadata` | `w:compat/w:compatSetting[@w:name='compatibilityMode']` | confirm compatibilityMode 11 vs 12 vs 15 edge behavior in Microsoft Word | `corpus/docx/t26-doc-defaults-meta.docx` |  |  |
-| `wml.trPr.tblHeader` | `wml-tables-advanced` | `w:trPr/w:tblHeader` | confirm non-contiguous tblHeader handling in Microsoft Word | `corpus/docx/t25-advanced-tables.docx` |  |  |
 | `wml.sym` | `wml-tabs-breaks` | `w:sym` | confirm Private Use Area F0xx remapping for Symbol/Wingdings in Microsoft Word | `corpus/docx/t22-tabs-breaks-spaces.docx` |  |  |

@@ -2,36 +2,52 @@
 id: "opc/packaging"
 title: "Package layout (OPC and ODF ZIP)"
 format: "OOXML OPC + ODF package"
-facts: ["opc.container","opc.part-name.rules","opc.content-types.override","opc.relationships","opc.docx.main","opc.odf.container","opc.odf.mimetype","opc.docProps.parts","opc.rels.targetResolution","opc.content-types.normalization","opc.odf.mimetypeZipRules","opc.odf.manifestEntries","opc.odf.xmlStreamsSplit"]
+facts: ["opc.container","opc.part-name.rules","opc.content-types.override","opc.relationships","opc.docx.main","opc.odf.container","opc.odf.mimetype","opc.docProps.parts","opc.rels.targetResolution","opc.content-types.normalization","opc.odf.mimetypeZipRules","opc.odf.manifestEntries","opc.odf.xmlStreamsSplit","opc.part-name.nonDerivability","opc.interleaving.pieces"]
 written_from: "facts only (no spec text in writer context)"
 ---
 
 # Package layout
 
-**What a viewer does first:** open the ZIP, read how parts are typed, follow relationships to the main document stream, then parse XML.
+**What a viewer does with it:** open the ZIP, reassemble any interleaved physical piece streams, validate part URIs and media types, follow relationships to the main document stream, then parse XML.
 
 ## OOXML (OPC)
 
-An Office Open XML file is a ZIP. Two roots matter for every format:
+An Office Open XML file is a ZIP archive following OPC conventions. Two roots anchor every package:
 
-1. `[Content_Types].xml` — assigns media types by extension (`Default`, extracted after the final basename dot and ASCII-lowercased) and exact path (`Override`). Normalization validates part URIs first; matching `Override/@PartName` entries win using ASCII case-insensitive comparison, and dotless basenames require an explicit `Override`. Duplicate folded `PartName` or `Extension` keys are invalid.
-2. `_rels/.rels` — package relationships linking to the main document, thumbnails, and metadata parts. Core properties use OPC relationship suffix `/metadata/core-properties` (usually `/docProps/core.xml`), while extended and custom properties use OfficeDocument suffixes `/extended-properties` (`/docProps/app.xml`) and `/custom-properties` (`/docProps/custom.xml`). Always follow `Type` URIs rather than guessing paths.
+1. `[Content_Types].xml` — maps part names to MIME types via exact `Override/@PartName` entries or extension-based `Default/@Extension` entries. Matching `Override` entries win over `Default` using ASCII case-insensitive comparison. `Default` matches the suffix after the rightmost dot in the final path segment (ASCII case-insensitively); dotless basenames require an explicit `Override`. Duplicate folded `PartName` or `Extension` keys are invalid. Relationships parts are exempt from `[Content_Types].xml`, though packages commonly include a `Default` mapping for `Extension="rels"`.
+2. `_rels/.rels` — package relationships linking to the main officeDocument, thumbnails, and metadata parts. Core properties use OPC relationship prefix `http://schemas.openxmlformats.org/package/2006/relationships` with suffix `/metadata/core-properties` (usually `/docProps/core.xml`), while extended and custom properties use OfficeDocument prefix `http://schemas.openxmlformats.org/officeDocument/2006/relationships` with suffixes `/extended-properties` (`/docProps/app.xml`) and `/custom-properties` (`/docProps/custom.xml`). Always discover parts by following relationship `Type` URIs rather than guessing paths.
 
-WordprocessingML keeps the body in `/word/document.xml`. That part has its own `document.xml.rels` for styles, numbering, headers, images, and other linked parts. Part names are absolute paths starting with `/`, matched using ASCII case-insensitive equivalence, rejecting `.`, `..`, trailing dots in segments, backslashes, whitespace, `#`, `?`, control bytes, and `%2F`/`%5C` escapes.
+WordprocessingML places the main body in `/word/document.xml` (content type `application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml`), typically accompanied by `styles.xml`, `numbering.xml`, `settings.xml`, `fontTable.xml`, and `theme/theme1.xml`. Per-part relationships live at `{dir}/_rels/{filename}.rels` (inserting `_rels` before the final segment and appending `.rels`), and `Relationship/@Id` (`xsd:ID`) values must be unique within each `.rels` part.
 
-When resolving a `<Relationship>`, omitted `TargetMode` defaults to `Internal`. Resolve `Internal` `@Target` relative to the owning source part URI (or `/` for `/_rels/.rels`, never the `_rels/` directory): a leading `/` anchors at package root, while relative targets resolve against the source directory and collapse `..` segments. `TargetMode="External"` points outside the package and never maps to a ZIP stream.
+### Part naming, non-derivability, and piece interleaving
 
-A viewer should reject or skip malformed part names early rather than mis-resolving targets.
+Part URIs use ASCII case-insensitive equivalence and must:
+
+- Start with `/` (and never end with `/` except the package root), using forward slashes only.
+- Have non-empty segments containing no `.` or `..` and no trailing dot.
+- Forbid whitespace, control characters, `\`, `#`, `?`, percent-encoded slash (`%2F`) or backslash (`%5C`), and percent-encoded unreserved IRI characters.
+- Satisfy non-derivability: no part name may equal another part name plus `/` and additional segments under ASCII case-insensitive comparison. `/_rels/.rels` and any path whose penultimate segment is `_rels` and whose final segment ends with `.rels` are reserved strictly for Relationships parts. Distinct part names should also remain distinct and non-derivable after NFC or NFD Unicode normalization.
+
+Physical OPC packages may interleave streams—applying to physical part streams and `/[Content_Types].xml`—by splitting a logical stream into `{logical_name}/[0].piece` through `{logical_name}/[n].last.piece` using 0-based decimal indices without leading zeros. Pieces are never addressable in abstract OPC; concatenate contiguous piece payloads `0..n` in ascending order before parsing XML or media bytes.
+
+### Relationship target resolution
+
+When resolving `<Relationship>`, omitted `@TargetMode` defaults to `Internal`. Resolve `Internal` `@Target` values relative to the owning source part URI (or `/` for `/_rels/.rels`, never the `_rels/` directory): a leading `/` anchors at package root, while relative targets join with the source folder and collapse `..` segments. `TargetMode="External"` references an external URI outside the ZIP archive.
 
 ## ODF
 
-ODF is also ZIP-based, starting with an uncompressed `mimetype` entry at index 0 (`method = 0`, zero extra-field bytes) so the ASCII media-type string begins directly at offset 38 with no trailing newline.
+ODF packages are also ZIP archives, beginning at entry index `0` with an uncompressed `mimetype` file (`compression method = 0`, `extra_field_length = 0`, filename starting at byte offset `30`, payload starting at byte offset `38`) holding exact ASCII media-type bytes without a trailing newline (e.g., `application/vnd.oasis.opendocument.text`).
 
-`META-INF/manifest.xml` declares `manifest:version` and lists `<manifest:file-entry>` rows with `manifest:media-type` and package-relative `manifest:full-path` (using `"/"` for the package root and trailing slashes for embedded subdocuments; `mimetype` and the manifest itself are omitted). Document XML splits cleanly across four root streams: `content.xml` (body tree and body auto styles), `styles.xml` (shared styles and master headers/footers), `meta.xml` (Dublin Core metadata and statistics), and `settings.xml` (view state and compatibility flags).
+`META-INF/manifest.xml` (`<manifest:manifest>`) declares `manifest:version` and lists `<manifest:file-entry>` rows with `manifest:media-type` and package-relative `manifest:full-path` without a leading slash (using `"/"` for the package root and trailing slashes for embedded subdocuments; `mimetype` and `META-INF/manifest.xml` themselves are unlisted). Document XML splits across four root streams:
+
+- `content.xml` (`office:document-content`) — body tree and body automatic styles.
+- `styles.xml` (`office:document-styles`) — shared styles and master page styles.
+- `meta.xml` (`office:document-meta`) — Dublin Core metadata and document statistics.
+- `settings.xml` (`office:document-settings`) — view state and compatibility flags.
 
 ## Viewer checklist
 
-- Resolve the main document part and `docProps` parts by relationship `Type` URI before loading auxiliary streams.
-- Resolve `Internal` `.rels` targets against the source part URI and treat `TargetMode="External"` as non-package references.
-- Lowercase extensions after the final dot for `[Content_Types].xml` `Default` fallback only after checking normalized `Override` paths.
-- Keep part-name validation separate from XML parsing so bad packages fail fast.
+- Reassemble `{logical_name}/[0].piece`..`[n].last.piece` streams in ascending `0..n` order before reading OPC XML or media.
+- Validate part-name syntax and prefix non-derivability separately from XML parsing so malformed packages fail fast.
+- Resolve the main document and `docProps` parts by relationship `Type` URI, and resolve `Internal` targets against the source part URI.
+- Check normalized `Override/@PartName` entries before falling back to lowercased `Default/@Extension` mappings.

@@ -3,7 +3,7 @@ id: "wml/run-formatting-basic"
 title: "Word runs and basic character formatting (w:r, w:b, w:i, w:sz)"
 format: "OOXML WordprocessingML"
 elements: ["w:r","w:rPr","w:t","w:b","w:bCs","w:i","w:iCs","w:sz","w:szCs"]
-facts: ["wml.r.children","wml.t.space","wml.b.type","wml.onoff.lexical","wml.b.scope","wml.sz.unit","wml.sz.lexical","wml.szCs.independent","wml.toggle.xor","wml.default.size"]
+facts: ["wml.r.children","wml.t.space","wml.b.type","wml.onoff.lexical","wml.b.scope","wml.sz.unit","wml.sz.lexical","wml.szCs.independent","wml.toggle.xor","wml.default.size","wml.r.attrs"]
 tests: ["corpus/docx/t02-bold-italic.docx","corpus/docx/t03-onoff-values.docx","corpus/docx/t04-sizes.docx","corpus/docx/t05-toggle-styles.docx"]
 open_questions: ["Confirm szCs and toggle results in Microsoft Word (needs Microsoft Word)"]
 written_from: "facts only (no spec text in writer context)"
@@ -11,34 +11,32 @@ written_from: "facts only (no spec text in writer context)"
 
 # Word runs and basic character formatting
 
-A run is a stretch of text that shares one set of character settings. `w:r` holds an optional `w:rPr` followed by its content, most often `w:t` text, but also tabs, breaks, symbols, drawings and field codes.
+A run (`w:r`) is a sequence sharing one set of character properties. Its content sequence is an optional `w:rPr` (`0..1`) followed by zero or more run-content elements: `w:t`, `w:tab`, `w:br`, `w:sym`, `w:drawing`, `w:fldChar`, and `w:instrText`. Like paragraphs, `w:r` carries revision-session stamps (`w:rsidRPr`, `w:rsidDel`, `w:rsidR`—4-byte `ST_LongHexNumber` identifiers) that viewers can ignore.
 
 ## Text and spaces
 
-Put `xml:space="preserve"` on `w:t` whenever the text starts or ends with a space. Without it, a reader is allowed to trim those spaces, so "Hello, " followed by "viewer." could come out as "Hello,viewer.".
+Put `xml:space="preserve"` on `w:t` whenever text begins or ends with spaces; without it, XML consumers may trim leading or trailing whitespace.
 
 ## Bold and italic
 
-`w:b` and `w:i` are on/off switches. Writing the element with no `w:val` means on. In files Office writes (the transitional flavor), the value can be any of these:
+`w:b`, `w:bCs`, `w:i`, and `w:iCs` are `CT_OnOff` switches. Writing the element with no `@w:val` means `true`. In Transitional documents, `ST_OnOff` accepts six lexical spellings (Strict permits only `true`, `false`, `1`, and `0`):
 
 | Means on | Means off |
 |---|---|
 | `true`, `1`, `on` | `false`, `0`, `off` |
 
-The strict flavor only uses true, false, 1 and 0. In our tests LibreOffice read all six spellings the same way.
-
-There are two switches for each style: `w:b` and `w:i` cover Latin and East Asian characters, while `w:bCs` and `w:iCs` cover complex scripts such as Arabic and Hebrew. Pick the switch by the script of each character, not by the run.
+`w:b` and `w:i` apply to Latin and East Asian characters, whereas `w:bCs` and `w:iCs` govern complex-script text independently.
 
 ## Size
 
-`w:sz` is measured in half points, so divide by two: 24 is 12 pt, 28 is 14 pt and 21 is 10.5 pt. `w:szCs` is the complex-script size and is separate. If it is missing, it does not copy `w:sz`; it falls back through styles to the document default. When no run or style gives a size, use `w:docDefaults`, then the application's own default.
+`w:sz` and `w:szCs` use `ST_HpsMeasure` (half-points, so `points = val / 2`; e.g., `21` = `10.5pt`, `28` = `14pt`), or a positive decimal number with an `ST_PositiveUniversalMeasure` suffix (`mm`, `cm`, `in`, `pt`, `pc`, `pi`). `w:szCs` is independent of `w:sz`—when absent it does not copy `w:sz`, instead resolving through styles to `w:docDefaults/w:rPrDefault` and then to an application default.
 
 ## The toggle trap
 
-Bold and italic behave as toggles inside styles. If the paragraph's style turns bold on and the run's character style also turns it on, the two cancel out and the text shows as regular weight. Only settings inherited from styles toggle; a `w:b` written directly on the run sets the value outright. LibreOffice follows this rule on import (test t05). We still need to confirm it in Word.
+`w:b` and `w:i` behave as toggle properties across style layers: when `true` in both the paragraph style chain and the character style chain, the effective value flips (canceling out), whereas direct formatting on `w:rPr` sets an absolute on or off.
 
 ## Viewer checklist
 
-- Resolve style chains first, then apply the toggle rule, then apply direct run settings.
-- Keep four separate flags (b, bCs, i, iCs) and two sizes (sz, szCs).
-- Parse sizes as half points; also accept a number with a unit suffix such as `12pt`.
+- Resolve style chains first, apply the XOR toggle rule across paragraph/character styles, and let direct `w:rPr` override outright.
+- Ignore `w:rsidRPr`, `w:rsidDel`, and `w:rsidR` on `w:r`, and honor `xml:space="preserve"` on `w:t`.
+- Track four separate flags (`w:b`, `w:bCs`, `w:i`, `w:iCs`) and two independent sizes (`w:sz`, `w:szCs`) parsed as half-points or universal-measure units.

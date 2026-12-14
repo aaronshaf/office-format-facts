@@ -2,28 +2,43 @@
 id: "pml/layout-text-hf"
 title: "OOXML PresentationML Hidden Slides, Masters/Layouts, Headers/Footers, Text Autofit, and Bullets"
 format: "OOXML PresentationML"
-elements: ["p:sld","p:ph","p:txStyles","p:hf","a:bodyPr","a:normAutofit","a:lstStyle","a:pPr","a:buNone","a:buChar","a:buAutoNum"]
-facts: ["pml.slide.hidden","pml.layoutMaster.rels","pml.headerFooter.flags","dml.bodyPr.autofit","dml.text.bullets","pml.master.txStyles","dml.lstStyle.nineLevelCascade","dml.bullets.autoNumSchemes","dml.bullets.appearance","dml.bodyPr.autofitModes","pml.ph.inheritanceChain","pml.layoutTextHf.viewer"]
+elements: ["p:sld","p:ph","p:txStyles","p:hf","p:notes","p:notesMaster","p:handoutMaster","a:bodyPr","a:normAutofit","a:lstStyle","a:pPr","a:buNone","a:buChar","a:buAutoNum"]
+facts: ["pml.slide.hidden","pml.layoutMaster.rels","pml.headerFooter.flags","dml.bodyPr.autofit","dml.text.bullets","pml.master.txStyles","dml.lstStyle.nineLevelCascade","dml.bullets.autoNumSchemes","dml.bullets.appearance","dml.bodyPr.autofitModes","pml.ph.inheritanceChain","pml.notesHandout.masterHf","pml.layoutTextHf.viewer"]
 tests: ["corpus/pptx/p06-hidden-hf-bullets.pptx","corpus/pptx/alloy-missing-layout.pptx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 
 # OOXML PresentationML Hidden Slides, Masters/Layouts, Headers/Footers, Text Autofit, and Bullets
 
-**What a viewer does with it:** filter hidden slides (`show="0"`) during presentation playback, verify intact slide → slideLayout → slideMaster relationship chains, apply `p:hf` slot visibility defaults, compute `a:normAutofit` scaling and `a:bodyPr` insets, and resolve 0-based paragraph outline levels and bullet overrides.
+**What a viewer does with it:** filter hidden slides (`show="0"`) during presentation playback, verify intact slide → slideLayout → slideMaster relationship chains, apply `p:hf` slot visibility defaults (on slide, notes, and handout masters), compute `a:normAutofit` scaling and `a:bodyPr` insets, and resolve 9-level `a:lstStyle` cascades and bullet overrides.
 
 ## Slide visibility, placeholders, and master/layout links
 
-Omitted `p:sld/@show` defaults to visible, whereas `show="0"` marks the slide hidden in show mode while preserving its index inside `p:sldIdLst`. Each slide links via `slideLayout` relationship to a layout part that in turn links via `slideMaster` relationship to a master part (missing-layout case modeled in [slide_masters.als](../formal/alloy/slide_masters.als)). Slide `p:ph` slots match layout placeholders by `@idx` first then singleton `@type` (`sz`=`full`/`half`/`quarter`), while layout placeholders pair to master placeholders by `@type` (`ctrTitle` → `title`, `subTitle`/`obj` → `body`) for omitted `a:xfrm` geometry.
+Omitted `p:sld/@show` defaults to `true` (visible), whereas `show="0"` or `"false"` marks the slide hidden during slide-show playback while preserving its index inside `p:sldIdLst`. Each slide part links via a `slideLayout` relationship to a layout part, which in turn links via `slideMaster` to a master part (missing-layout error modeled in [slide_masters.als](../formal/alloy/slide_masters.als)).
+
+On `p:nvSpPr/p:nvPr/p:ph`, `@type` defaults to `'obj'`, `@idx` defaults to `0`, `@sz` accepts `full`/`half`/`quarter`, `@orient` accepts `horz`/`vert`, and `@hasCustomPrompt` defaults to `false`. Slide placeholders match `p:sldLayout` placeholders by `@idx` first, falling back to singleton `@type` (`title`, `ctrTitle`, `dt`, `ftr`, `sldNum`), while layout placeholders match `p:sldMaster` placeholders by `@type` (mapping `ctrTitle` → `title` and `subTitle`/`obj` → `body`) to inherit omitted `a:xfrm` and `p:spPr`.
 
 ## Master `txStyles`, `a:lstStyle` cascade, and bullet styling
 
-`p:sldMaster/p:txStyles` supplies three 9-level style buckets: `p:titleStyle`, `p:bodyStyle`, and `p:otherStyle`. Paragraph typography (`@lvl` `0..8` → `a:lvl1pPr`..`a:lvl9pPr`) cascades from inline `a:pPr`/`a:rPr` through shape `a:lstStyle`, layout placeholder, master placeholder, master `txStyles`, and `p:defaultTextStyle`. Bullet markers choose among `a:buNone`, literal `a:buChar`, `a:buBlip` images, and `a:buAutoNum` schemes (`arabicPeriod`, `alphaLcParenR`, `romanUcPeriod`, `@startAt` `1..32767`), styled via `a:buFont`, `a:buSzPct`/`a:buSzPts`, and `a:buClr` (or `*Tx` inheritance).
+`p:sldMaster/p:txStyles` holds three 9-level buckets: `p:titleStyle` (`title`, `ctrTitle`), `p:bodyStyle` (`body`, `subTitle`, content/`obj`), and `p:otherStyle` (freeform shapes, table cells, `dt`/`ftr`/`sldNum` utility boxes). Paragraph `a:pPr/@lvl` (`0..8`, default `0`) indexes `a:lvl1pPr`..`a:lvl9pPr` (plus `a:defPPr`) along a six-tier cascade:
 
-## Headers/footers, text auto-fit, and checklist
+1. inline run/paragraph (`a:rPr`, `a:p/a:pPr`)
+2. slide shape `p:txBody/a:lstStyle`
+3. `p:sldLayout` matching placeholder `a:lstStyle`
+4. `p:sldMaster` matching placeholder `a:lstStyle`
+5. `p:sldMaster/p:txStyles` bucket (`titleStyle`/`bodyStyle`/`otherStyle`)
+6. `presentation.xml/p:defaultTextStyle`
 
-Omitted flags on `p:hf` (`sldNum`, `hdr`, `ftr`, `dt`) default to `true`. DrawingML `a:bodyPr` selects among `noAutofit` (fixed box, clip/overflow), `normAutofit` (`fontScale` bounded to `[1000, 100000]` and `lnSpcReduction`), and `spAutoFit` (auto-expanding box height), inheriting omitted autofit modes from layout then master and defaulting margins to `91440` EMU left/right and `45720` EMU top/bottom.
+Bullet marker nodes are mutually exclusive: `a:buNone` clears inherited markers, `a:buChar/@char` draws a literal glyph, `a:buBlip/a:blip` draws an image, and `a:buAutoNum` sequences across schemes (`arabicPeriod`, `arabicParenR`, `arabicParenBoth`, `alphaLcParenR`, `alphaLcPeriod`, `alphaUcParenR`, `alphaUcPeriod`, `romanLcPeriod`, `romanUcPeriod`) with `@startAt` bounded to `1..32767` (default `1`), resetting after an enclosing shallower `@lvl` paragraph. Bullet styling selects `a:buFont/@typeface` vs `a:buFontTx`, `a:buSzPct/@val` (`25000..400000` thousandths of a percent of first run size) vs `a:buSzPts/@val` (`100..400000` hundredths of a point) vs `a:buSzTx`, and `a:buClr` vs `a:buClrTx`.
 
-- Honor `a:buNone` so explicit bullet suppression clears inherited master markers.
-- Clamp `@lvl` to `0..8` when resolving outline typography.
-- Default `a:buAutoNum/@startAt` to `1` when omitted.
+## Headers/footers, notes/handouts, and text auto-fit
+
+Omitted boolean flags on `p:hf` (`sldNum`, `hdr`, `ftr`, `dt`) default to `true`. `ppt/notesSlides/notesSlideN.xml` pairs reciprocally with `slideN.xml` via `notesSlide`/`slide` relationships using placeholders (`sldImg`, `body`, `hdr`, `ftr`, `dt`, `sldNum`); `p:notesMaster` and `p:handoutMaster` each carry their own `p:hf` flags (all defaulting to `true`) and `p:notesStyle`/default formatting independent of `p:sldMaster`.
+
+DrawingML `a:bodyPr` selects among `a:noAutofit` (fixed shape `a:xfrm` and font size; clip/overflow per `@vertOverflow`/`@horzOverflow`), `a:normAutofit` (`@fontScale` bounded to `[1000, 100000]` thousandths of a percent, default `100000`; `@lnSpcReduction` default `0`), and `a:spAutoFit` (auto-expanding shape height). When `a:bodyPr` omits all three autofit children, placeholders inherit from layout then master before defaulting to `noAutofit`, and omitted body insets default to `91440` EMU left/right and `45720` EMU top/bottom.
+
+## Viewer checklist
+
+- Skip slides whose `p:sld/@show` evaluates false during show mode while keeping their `p:sldIdLst` deck position.
+- Apply omitted `p:hf` flags and omitted `a:bodyPr` insets using spec defaults rather than zero.
+- Honor `a:buNone` on slide paragraphs so empty bullet overrides clear inherited master markers.
