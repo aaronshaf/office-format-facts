@@ -85,6 +85,86 @@
       "confidence": "spec-stated"
     },
     {
+      "id": "sml.xf.styleInheritance",
+      "kind": "behavior",
+      "subject": ["styleSheet/cellXfs/xf", "styleSheet/cellStyleXfs/xf", "@xfId"],
+      "value": {
+        "cellStyleXfs": "named-style master records indexed by cellStyles/cellStyle/@xfId and cellXfs/xf/@xfId",
+        "cellXfs": "direct cell records indexed by worksheet c/@s",
+        "apply_flags": ["applyNumberFormat", "applyFont", "applyFill", "applyBorder", "applyAlignment", "applyProtection"],
+        "resolution": "on cellXfs/xf, apply*='0' inherits that formatting group from cellStyleXfs[@xfId], whereas apply*='1' applies the direct slot on cellXfs/xf"
+      },
+      "needs": "confirm omitted apply* flag precedence over non-zero cellStyleXfs[@xfId] attributes in Microsoft Excel",
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.8.9 cellStyleXfs, §18.8.10 cellXfs, §18.8.45 xf" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xf.alignment",
+      "kind": "attributes",
+      "subject": "xf/alignment",
+      "value": {
+        "horizontal": ["general", "left", "center", "right", "fill", "justify", "centerContinuous", "distributed"],
+        "vertical": ["top", "center", "bottom", "justify", "distributed"],
+        "wrapText": "boolean enabling multi-line wrapping inside cell width; mutually overrides shrinkToFit",
+        "shrinkToFit": "boolean scaling glyph size down to fit single-line cell width when wrapText is false",
+        "textRotation": "0..90 degrees CCW; 91..180 encodes 1..90 degrees CW as (90 - val); 255 stacks vertical upright glyphs",
+        "indent": "integer indent step count multiplied by three space widths",
+        "readingOrder": { "0": "context", "1": "ltr", "2": "rtl" }
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.8.1 alignment, §18.18.40, §18.18.88" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xf.fillAndBorder",
+      "kind": "content-model",
+      "subject": ["fills/fill/patternFill", "borders/border"],
+      "value": {
+        "reserved_fills": { "0": "patternType='none'", "1": "patternType='gray125'" },
+        "solid_fill_color": "patternType='solid' paints fgColor across the cell background and ignores bgColor",
+        "border_edges": ["left", "right", "top", "bottom", "diagonal"],
+        "diagonal_flags": "diagonalUp and diagonalDown booleans on border toggle upward and downward strokes sharing the child diagonal style",
+        "border_styles": ["none", "thin", "medium", "dashed", "dotted", "thick", "double", "hair", "mediumDashed", "dashDot", "mediumDashDot", "dashDotDot", "mediumDashDotDot", "slantDashDot"]
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.8.4 border, §18.8.20 fill, §18.8.32 patternFill, §18.18.3" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.calcChain.load",
+      "kind": "packaging",
+      "subject": ["/xl/calcChain.xml", "workbook/calcPr/@fullCalcOnLoad", "workbook/calcPr/@calcMode"],
+      "value": {
+        "calcChain_entries": "ordered c[@r, @i, @l, @s, @a] dependency list where omitted @i reuses the preceding sheetId",
+        "calcMode": ["auto", "autoNoTable", "manual"],
+        "fullCalcOnLoad": "when true (default false), flags cached c/v values as potentially stale until recalculated on workbook open"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.1, §18.2.2 calcPr, §18.6.1 calcChain" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.externalLinks",
+      "kind": "packaging",
+      "subject": ["[n]Sheet!A1", "workbook/externalReferences", "/xl/externalLinks/externalLink*.xml"],
+      "value": {
+        "ref_syntax": "1-based bracket index [n] selects the nth externalReference/@r:id in workbook.xml",
+        "part_content": "externalLink/externalBook stores target workbook relationship, sheetNames, definedNames, and sheetDataSet cached cell values",
+        "offline_viewer": "sheetDataSet/sheetData/row/cell/v caches last-saved external results for display without opening the target file"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.8, §18.2.8 externalReference, §18.14.4, §18.17.2.3" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.formula.sheetRange3D",
+      "kind": "behavior",
+      "subject": "FirstSheet:LastSheet!A1",
+      "value": {
+        "syntax": ["Sheet1:Sheet3!A1:B2", "'First Sheet:Last Sheet'!A1"],
+        "slice_order": "aggregates matching cell coordinates across every worksheet inclusively between endpoints in workbook/sheets tab order",
+        "supported_functions": ["SUM", "AVERAGE", "COUNT", "COUNTA", "MIN", "MAX", "PRODUCT", "STDEV", "VAR"]
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.2.3 3D References" }],
+      "confidence": "spec-stated"
+    },
+    {
       "id": "sml.formatsFormulas.viewer",
       "kind": "invariant",
       "subject": "viewer checklist",

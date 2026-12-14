@@ -72,6 +72,86 @@
       "confidence": "spec-stated"
     },
     {
+      "id": "odf.calc.dataPilotDatabaseSources",
+      "kind": "content-model",
+      "subject": ["table:source-cell-range", "table:database-source-sql", "table:database-source-table", "table:database-source-query", "table:source-service"],
+      "value": {
+        "cell_range": "table:source-cell-range[@table:cell-range-address] with optional child table:filter",
+        "database_sql": "table:database-source-sql[@table:database-name, @table:sql-statement, @table:parse-sql-statement]",
+        "database_table": "table:database-source-table[@table:database-name, @table:database-table-name]",
+        "database_query": "table:database-source-query[@table:database-name, @table:query-name]",
+        "external_service": "table:source-service[@table:name, @table:source-name, @table:object-name]"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.4.16–§9.4.18, §9.6.3, §9.6.5, §9.6.6" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.dataPilotFieldAttrs",
+      "kind": "attributes",
+      "subject": "table:data-pilot-field",
+      "value": {
+        "source_binding": "table:source-field-name identifies the source column caption (empty or omitted on the synthetic data-layout field)",
+        "orientation": ["row", "column", "data", "page", "hidden"],
+        "function": "table:function selects aggregation token ('auto' or explicit sum/count/average/max/min/product/countnums/stdev/stdevp/var/varp)",
+        "page_filter": "table:selected-page records the active member filter string when table:orientation='page'",
+        "hierarchy": "table:used-hierarchy selects a 1-based OLAP or grouped hierarchy index"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.7 table:data-pilot-field, §19.639, §19.687, §19.711, §19.718, §19.740" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.dataPilotLevelInfo",
+      "kind": "content-model",
+      "subject": ["table:data-pilot-level", "table:data-pilot-display-info", "table:data-pilot-sort-info", "table:data-pilot-layout-info"],
+      "value": {
+        "level_attrs": "table:show-empty boolean includes zero-record members on the level",
+        "display_info": "top-N member filter via @table:enabled, @table:data-field, @table:member-count, and @table:display-member-mode ('from-top'|'from-bottom')",
+        "sort_info": "member ordering via @table:sort-mode ('none'|'manual'|'name'|'data'), @table:order ('ascending'|'descending'), and @table:data-field",
+        "layout_info": "axis rendering via @table:layout-mode ('tabular-layout'|'outline-subtotals-top'|'outline-subtotals-bottom') and @table:add-empty-lines"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.8, §9.6.14–§9.6.16" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.dataPilotGroups",
+      "kind": "content-model",
+      "subject": ["table:data-pilot-groups", "table:data-pilot-group", "table:data-pilot-group-member"],
+      "value": {
+        "range_bucketing": "table:data-pilot-groups[@table:source-field-name, @table:start/@table:date-start, @table:end/@table:date-end, @table:step]",
+        "grouped_by_units": ["seconds", "minutes", "hours", "days", "months", "quarters", "years"],
+        "discrete_buckets": "child table:data-pilot-group[@table:name] elements enumerate explicit table:data-pilot-group-member[@table:name] entries"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.17–§9.6.19, §19.648 table:grouped-by" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.dataPilotSubtotalsMembers",
+      "kind": "content-model",
+      "subject": ["table:data-pilot-subtotals", "table:data-pilot-subtotal", "table:data-pilot-members", "table:data-pilot-member"],
+      "value": {
+        "subtotals": "table:data-pilot-subtotals lists zero or more table:data-pilot-subtotal[@table:function]; empty container suppresses level subtotals",
+        "member_visibility": "table:data-pilot-member/@table:display boolean shows or hides an individual named member",
+        "member_drilldown": "table:data-pilot-member/@table:show-details boolean expands or collapses nested inner-field rows/columns under @table:name"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.9–§9.6.12, §19.619, §19.713 table:show-details" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.dataPilotTargetPlacement",
+      "kind": "attributes",
+      "subject": ["table:data-pilot-table/@table:target-range-address", "@table:buttons", "@table:ignore-empty-rows", "@table:identify-categories"],
+      "value": {
+        "target_range": "sheet-qualified cell range (for example 'Sheet1.A1:Sheet1.D12') bounding materialized output cells inside office:spreadsheet/table:table",
+        "grid_flags": {
+          "table:buttons": "boolean toggling interactive field header button styling",
+          "table:ignore-empty-rows": "boolean skipping blank source rows during refresh",
+          "table:identify-categories": "boolean carrying forward blank category labels from preceding source rows"
+        }
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.3 table:data-pilot-table, §19.732 table:target-range-address" }],
+      "confidence": "spec-stated"
+    },
+    {
       "id": "odf.calcDataPilot.viewer",
       "kind": "invariant",
       "subject": "viewer checklist",

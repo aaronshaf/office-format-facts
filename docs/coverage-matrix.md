@@ -1,6 +1,6 @@
 # Coverage Matrix
 
-Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**73 fact sets / 526 facts / 36 mappings / 74 pages / 37 conformance suites (310 cases) / 20 Alloy models / 94 paired corpus fixtures + 20 Alloy fixtures**).
+Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**73 fact sets / 667 facts / 36 mappings / 74 pages / 37 conformance suites (310 cases) / 20 Alloy models / 94 paired corpus fixtures + 20 Alloy fixtures**).
 
 ## Domain matrix
 

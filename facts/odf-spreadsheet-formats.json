@@ -66,6 +66,91 @@
       "confidence": "observed-in-LibreOffice"
     },
     {
+      "id": "odf.dataStyle.patternChildren",
+      "kind": "content-model",
+      "subject": ["number:number-style", "number:currency-style", "number:date-style", "number:percentage-style", "number:boolean-style", "number:text-style"],
+      "value": {
+        "numeric_tokens": ["number:number (@number:decimal-places, @number:min-integer-digits, @number:grouping)", "number:scientific-number", "number:fraction"],
+        "currency_percent": ["number:currency-symbol (@number:language, @number:country)", "literal '%' via number:text inside number:percentage-style"],
+        "date_time_tokens": ["number:year", "number:month", "number:day", "number:day-of-week", "number:hours", "number:minutes", "number:seconds", "number:am-pm"],
+        "boolean_and_text": ["number:boolean", "number:text (literal run)", "number:text-content (input string slot)"]
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.29.2–§16.29.28 Data Style Elements" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.dataStyle.mapConditions",
+      "kind": "behavior",
+      "subject": ["style:map/@style:condition", "style:map/@style:apply-style-name"],
+      "value": {
+        "predicate_syntax": "value() OP number where OP is =, !=, <, <=, >, or >= (for example 'value()>=0' or 'value()<0')",
+        "evaluation_order": "evaluates child style:map elements in XML document order and dispatches to the first matching @style:apply-style-name",
+        "fallback": "when no style:map condition matches, the host number:* data style formats the value"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.3 style:map, §19.472 style:condition" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.cellStyle.alignmentBorders",
+      "kind": "attributes",
+      "subject": "style:table-cell-properties",
+      "value": {
+        "wrapping": { "fo:wrap-option": ["no-wrap", "wrap"], "style:shrink-to-fit": "boolean shrinking glyphs to single-line cell width" },
+        "rotation": { "style:rotation-angle": "counterclockwise angle (deg/rad/grad or unitless degrees)", "style:rotation-align": ["none", "bottom", "top", "center"] },
+        "vertical_align": ["automatic", "top", "middle", "bottom"],
+        "borders": ["fo:border", "fo:border-top", "fo:border-bottom", "fo:border-left", "fo:border-right"],
+        "diagonals": ["style:diagonal-bl-tr", "style:diagonal-tl-br"]
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §17.18 style:table-cell-properties, §20.183, §20.230, §20.267, §20.348, §20.360, §20.396" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.namedRangeVsExpr",
+      "kind": "attributes",
+      "subject": ["table:named-expressions", "table:named-range", "table:named-expression"],
+      "value": {
+        "named_range_attrs": ["table:name", "table:cell-range-address", "table:base-cell-address", "table:range-usable-as (none|print-range|filter|repeat-row|repeat-column)"],
+        "named_expression_attrs": ["table:name", "table:expression (prefixed formula such as 'of:=...')", "table:base-cell-address"],
+        "scope_precedence": "sheet-local table:table/table:named-expressions shadows global office:spreadsheet/table:named-expressions of the same name"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.4.11–§9.4.13, §19.701 table:range-usable-as" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.loViewSplitConfig",
+      "kind": "producer-behavior",
+      "subject": ["settings.xml", "ooo:view-settings", "config:config-item"],
+      "value": {
+        "path": "ooo:view-settings -> Views -> indexed entry -> Tables -> sheet-named config-item-map-entry",
+        "split_modes": { "0": "unsplit", "1": "movable pixel split", "2": "frozen column/row count" },
+        "keys": ["HorizontalSplitMode", "VerticalSplitMode", "HorizontalSplitPosition", "VerticalSplitPosition", "ActiveSplitRange", "PositionLeft", "PositionRight", "PositionTop", "PositionBottom"]
+      },
+      "provenance": [
+        { "spec": "LibreOffice-ODF-extensions", "ref": "sc settings.xml ViewSettings Tables config-item keys" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.10 office:settings" }
+      ],
+      "confidence": "observed-in-LibreOffice"
+    },
+    {
+      "id": "odf.calc.valueTypeFormatDispatch",
+      "kind": "behavior",
+      "subject": ["table:table-cell/@office:value-type", "table:table-cell/text:p", "@style:data-style-name"],
+      "value": {
+        "value_map": {
+          "float": "@office:value",
+          "percentage": "@office:value",
+          "currency": "@office:value + @office:currency",
+          "date": "@office:date-value (ISO 8601)",
+          "time": "@office:time-value (ISO 8601 duration)",
+          "boolean": "@office:boolean-value",
+          "string": "@office:string-value or child text:p"
+        },
+        "display_precedence": "static viewers render child text:p directly; recalculating engines format the typed attribute through @style:data-style-name"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.1.4 table:table-cell, §19.387 office:value-type, §19.477 style:data-style-name" }],
+      "confidence": "spec-stated"
+    },
+    {
       "id": "odf.spreadsheetFormats.viewer",
       "kind": "invariant",
       "subject": "viewer checklist",

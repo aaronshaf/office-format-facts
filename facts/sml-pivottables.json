@@ -97,6 +97,87 @@
       "confidence": "spec-stated"
     },
     {
+      "id": "sml.pivot.cacheSharedItems",
+      "kind": "content-model",
+      "subject": "pivotCacheDefinition/cacheFields/cacheField/sharedItems",
+      "value": {
+        "item_tags": {
+          "s": "string/@v",
+          "n": "number/@v",
+          "b": "boolean/@v",
+          "d": "ISO 8601 dateTime/@v",
+          "e": "error token/@v",
+          "m": "missing/blank value"
+        },
+        "type_flags": ["containsSemiMixedTypes", "containsNonDate", "containsDate", "containsString", "containsBlank", "containsMixedTypes", "containsNumber", "containsInteger"]
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.90 sharedItems" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pivot.cacheRecords",
+      "kind": "behavior",
+      "subject": ["pivotCacheRecords/r", "r/x/@v"],
+      "value": {
+        "column_alignment": "positional child elements inside each r record map 1:1 to cacheFields/cacheField order",
+        "indexed_lookup": "x/@v carries a zero-based index into the corresponding cacheField/sharedItems list",
+        "inline_values": "fields whose sharedItems list has no pooled entries store inline n, s, b, d, e, or m elements directly inside r"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.67 pivotCacheRecords, §18.10.1.78 r, §18.10.1.96 x" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pivot.layoutItems",
+      "kind": "content-model",
+      "subject": ["pivotFields", "pageFields", "dataFields", "rowItems/i", "colItems/i"],
+      "value": {
+        "pivotFields": "per-cacheField axis, sortType, subtotal flags, and items/item mapping",
+        "pageFields": "pageField[@fld, @item, @hier, @name] filter slots above the pivot grid",
+        "dataFields": "dataField[@fld, @subtotal, @numFmtId, @name] value aggregation definitions",
+        "axis_tuples": "rowItems/i and colItems/i tuples carry @t item type (default 'data', 'default' subtotal, 'grand', 'blank'), @r count of leading member slots repeated from the prior tuple, and child x/@v member indices"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.15 colItems, §18.10.1.22, §18.10.1.44 i, §18.10.1.62, §18.10.1.70, §18.10.1.84 rowItems" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pivot.layoutForms",
+      "kind": "attributes",
+      "subject": ["pivotTableDefinition/@compact", "pivotTableDefinition/@outline", "pivotTableDefinition/@indent", "pivotField/@compact", "pivotField/@outline"],
+      "value": {
+        "defaults": { "compact": true, "outline": true, "compactData": true, "indent": 1 },
+        "compact_form": "compact=true nests outer and inner row fields into one column offset by @indent increments",
+        "outline_form": "compact=false and outline=true places each row field in its own column with hierarchy headers on separate rows",
+        "tabular_form": "compact=false and outline=false places each row field in its own column on shared data rows with bottom subtotals"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.69 pivotField, §18.10.1.73 pivotTableDefinition" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pivot.cacheSourceRefresh",
+      "kind": "attributes",
+      "subject": ["pivotCacheDefinition/cacheSource/@type", "cacheSource/worksheetSource", "pivotCacheDefinition/@refreshOnLoad"],
+      "value": {
+        "source_types": ["worksheet", "external", "consolidation", "scenario"],
+        "worksheetSource": "binds either @ref + @sheet or @name (table or definedName identifier)",
+        "refreshOnLoad": "boolean defaulting to false; when true, requests producer cache rebuild from cacheSource on workbook open",
+        "saveData": "boolean defaulting to true; when false, pivotCacheRecords part may be omitted"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.8 cacheSource, §18.10.1.68 pivotCacheDefinition, §18.10.1.95 worksheetSource, §18.18.74" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pivot.locationPageOffsets",
+      "kind": "attributes",
+      "subject": ["location/@ref", "location/@firstHeaderRow", "location/@firstDataRow", "location/@firstDataCol", "location/@rowPageCount", "location/@colPageCount"],
+      "value": {
+        "ref": "A1 bounding box covering the main PivotTable header and data body",
+        "body_offsets": "firstHeaderRow, firstDataRow, and firstDataCol are zero-based offsets from the top-left cell of @ref",
+        "page_filter_area": "rowPageCount and colPageCount (default 0) size the pageFields filter block positioned above @ref"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.49 location" }],
+      "confidence": "spec-stated"
+    },
+    {
       "id": "sml.pivot.viewer",
       "kind": "invariant",
       "subject": "viewer checklist",
