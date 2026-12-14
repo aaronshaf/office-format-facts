@@ -28,7 +28,7 @@ fi
 if match '^(pages/|facts/|mappings/).*'; then
   mapfile -t SIM_PATHS < <(
     echo "$STAGED" | grep -E '^(pages/.*\.md|facts/.*\.json|mappings/.*\.json)$' \
-      | grep -v '_generated_inventory\.md$' | grep -v 'facts\.schema\.json$' || true
+      | grep -v '_generated_inventory\.md$' | grep -v 'facts\.schema\.json$' | grep -v 'mappings\.schema\.json$' || true
   )
   if [[ ${#SIM_PATHS[@]} -gt 0 ]]; then
     if [[ ! -d spec-cache/gate-text ]] || [[ -z "$(ls -A spec-cache/gate-text 2>/dev/null)" ]]; then
@@ -63,6 +63,8 @@ if match '^(facts/|tools/facts_to_lean\.py|tools/facts_to_pages\.py|formal/lean/
     conformance/numbering.json
     conformance/page-layout.json
     conformance/paragraph-layout.json
+    conformance/links-notes.json
+    conformance/drawings.json
   )
   if git ls-files --error-unmatch observations/word-pending.md >/dev/null 2>&1; then
     STALE_PATHS+=(observations/word-pending.md)

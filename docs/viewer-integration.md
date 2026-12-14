@@ -16,6 +16,8 @@ JSON files list `{ id, input, expected }` cases for:
 | `numbering.json` | Start overrides (`overrideStart: 0` allowed), ODF level indexing (saturates at 0), bump |
 | `page-layout.json` | Page content box bounds, header/footer slot selection (`titlePg`, `evenAndOddHeaders`), section inheritance |
 | `paragraph-layout.json` | Hanging vs first-line indent, auto/exact line spacing, OOXML collapse vs ODF additive vertical gaps, alignment mapping |
+| `links-notes.json` | Hyperlink target + anchor resolution, `_` internal bookmark detection, separator note filtering, note restarts |
+| `drawings.json` | EMU-to-pixel conversion at DPI, `a:srcRect` crop extent bounds, wrap & anchor mode mappings |
 
 They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). The Python checker `tools/run_conformance_check.py` and both harness stubs mirror the Lean semantics for local verification.
 

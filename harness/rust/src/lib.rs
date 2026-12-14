@@ -26,6 +26,8 @@ pub const SUITE_FILES: &[&str] = &[
     "numbering.json",
     "page-layout.json",
     "paragraph-layout.json",
+    "links-notes.json",
+    "drawings.json",
 ];
 
 pub trait ViewerOracle {
@@ -341,6 +343,85 @@ fn eval_paragraph_layout(input: &Value) -> Value {
     panic!("paragraph-layout input {:?}", input);
 }
 
+fn eval_links_notes(input: &Value) -> Value {
+    if input.get("relTarget").is_some() || input.get("anchor").is_some() {
+        let rel = input.get("relTarget").and_then(|v| v.as_str());
+        let anchor = input.get("anchor").and_then(|v| v.as_str());
+        let href = match (rel, anchor) {
+            (Some(t), Some(a)) => Some(format!("{t}#{a}")),
+            (Some(t), None) => Some(t.to_string()),
+            (None, Some(a)) => Some(format!("#{a}")),
+            (None, None) => None,
+        };
+        return json!({ "href": href });
+    }
+    if let Some(bm) = input.get("bookmarkName").and_then(|v| v.as_str()) {
+        return json!({ "internal": bm.starts_with('_') });
+    }
+    if input.get("noteType").is_some() {
+        let nt = input.get("noteType").and_then(|v| v.as_str());
+        let vis = !matches!(
+            nt,
+            Some("separator") | Some("continuationSeparator") | Some("continuationNotice")
+        );
+        return json!({ "visible": vis });
+    }
+    if let Some(restart) = input.get("restart").and_then(|v| v.as_str()) {
+        let start_at = input["startAt"].as_u64().unwrap();
+        let current = input["current"].as_u64().unwrap();
+        let new_page = input["newPage"].as_bool().unwrap();
+        let new_sect = input["newSect"].as_bool().unwrap();
+        let nxt = match restart {
+            "continuous" => current + 1,
+            "eachSect" => {
+                if new_sect { start_at } else { current + 1 }
+            }
+            "eachPage" => {
+                if new_page || new_sect { start_at } else { current + 1 }
+            }
+            _ => panic!("unknown restart {restart}"),
+        };
+        return json!({ "next": nxt });
+    }
+    panic!("links-notes input {:?}", input);
+}
+
+fn eval_drawings(input: &Value) -> Value {
+    if let Some(emu) = input.get("emu").and_then(|v| v.as_u64()) {
+        let dpi = input["dpi"].as_u64().unwrap();
+        return json!({ "px": (emu * dpi) / 914400 });
+    }
+    if let Some(total) = input.get("total").and_then(|v| v.as_u64()) {
+        let l = input["leftPct1000"].as_u64().unwrap();
+        let r = input["rightPct1000"].as_u64().unwrap();
+        let extent = if l + r >= 100000 {
+            0
+        } else {
+            (total * (100000 - (l + r))) / 100000
+        };
+        return json!({ "extent": extent });
+    }
+    if let Some(wrap) = input.get("wmlWrap").and_then(|v| v.as_str()) {
+        let odf = match wrap {
+            "wrapNone" => Some("run-through"),
+            "wrapSquare" => Some("parallel"),
+            "wrapTopAndBottom" => Some("none"),
+            "wrapTight" | "wrapThrough" => Some("dynamic"),
+            _ => None,
+        };
+        return json!({ "odfWrap": odf });
+    }
+    if let Some(anchor) = input.get("wmlAnchor").and_then(|v| v.as_str()) {
+        let odf = match anchor {
+            "inline" => Some("as-char"),
+            "anchor" => Some("paragraph"),
+            _ => None,
+        };
+        return json!({ "odfAnchor": odf });
+    }
+    panic!("drawings input {:?}", input);
+}
+
 impl ViewerOracle for ReferenceOracle {
     fn evaluate(&self, suite: &str, input: &Value) -> Value {
         reference_evaluate(suite, input)
@@ -357,6 +438,8 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "numbering" => eval_numbering(input),
         "page-layout" => eval_page_layout(input),
         "paragraph-layout" => eval_paragraph_layout(input),
+        "links-notes" => eval_links_notes(input),
+        "drawings" => eval_drawings(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -500,5 +583,35 @@ mod tests {
         );
         assert!(values_equal(&ooxml, &json!({ "gapTwips": 240 })));
         assert!(values_equal(&odf, &json!({ "gapTwips": 360 })));
+    }
+
+    #[test]
+    fn link_combines_rel_and_anchor() {
+        let got = reference_evaluate(
+            "links-notes",
+            &json!({ "relTarget": "https://example.org", "anchor": "Sec2" }),
+        );
+        assert!(values_equal(&got, &json!({ "href": "https://example.org#Sec2" })));
+    }
+
+    #[test]
+    fn special_note_separator_hidden() {
+        let got = reference_evaluate("links-notes", &json!({ "noteType": "continuationSeparator" }));
+        assert!(values_equal(&got, &json!({ "visible": false })));
+    }
+
+    #[test]
+    fn emu_to_96dpi_pixels() {
+        let got = reference_evaluate("drawings", &json!({ "emu": 914400, "dpi": 96 }));
+        assert!(values_equal(&got, &json!({ "px": 96 })));
+    }
+
+    #[test]
+    fn crop_over_100_percent_clamps_to_zero() {
+        let got = reference_evaluate(
+            "drawings",
+            &json!({ "total": 1000, "leftPct1000": 70000, "rightPct1000": 40000 }),
+        );
+        assert!(values_equal(&got, &json!({ "extent": 0 })));
     }
 }

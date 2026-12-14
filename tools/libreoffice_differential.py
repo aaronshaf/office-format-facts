@@ -210,6 +210,33 @@ def verify_fixture(name: str, kind: str, ref_paras: list[str], doc: FodtDoc) -> 
         assert p0.get("keep-together") == "always", p0
         assert p1.get("break-before") == "page", p1
 
+    elif stem == "t17-hyperlinks-bookmarks":
+        assert doc.paragraphs == ["See Example and Jump"], doc.paragraphs
+        assert "TargetSection" in doc.bookmarks, doc.bookmarks
+        assert [(l.href, l.text) for l in doc.links] == [
+            ("https://example.org/docs", "Example"),
+            ("#TargetSection", "Jump"),
+        ], doc.links
+
+    elif stem == "t18-footnotes-endnotes":
+        assert doc.paragraphs == ["Body with note"], doc.paragraphs
+        assert len(doc.notes) == 1, doc.notes
+        note = doc.notes[0]
+        assert (note.note_class, note.citation, note.body) == (
+            "footnote",
+            "1",
+            "Footnote body text",
+        ), note
+
+    elif stem == "t19-inline-image-drawing":
+        assert doc.paragraphs == ["Inline image:"], doc.paragraphs
+        assert len(doc.frames) == 1, doc.frames
+        fr = doc.frames[0]
+        assert fr.anchor_type == "as-char", fr
+        assert fr.width == "1in" and fr.height == "0.5in", fr
+        assert fr.has_image is True, fr
+        assert fr.desc == "Sample dot", fr
+
     else:
         raise AssertionError(f"unexpected fixture {name}")
 

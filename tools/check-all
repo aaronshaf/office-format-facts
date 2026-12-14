@@ -25,6 +25,8 @@ STALE_PATHS=(
   conformance/numbering.json
   conformance/page-layout.json
   conformance/paragraph-layout.json
+  conformance/links-notes.json
+  conformance/drawings.json
 )
 if ! git diff --quiet -- "${STALE_PATHS[@]}"; then
   echo "FAIL: generated files differ from committed copies; run: make generate && git add" >&2

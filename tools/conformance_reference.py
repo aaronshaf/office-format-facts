@@ -16,6 +16,8 @@ CONFORMANCE_FILES = (
     "numbering.json",
     "page-layout.json",
     "paragraph-layout.json",
+    "links-notes.json",
+    "drawings.json",
 )
 
 
@@ -255,6 +257,68 @@ def eval_paragraph_layout(case: dict) -> dict:
     raise ValueError(inp)
 
 
+def eval_links_notes(case: dict) -> dict:
+    inp = case["input"]
+    if "relTarget" in inp or "anchor" in inp:
+        rel = inp.get("relTarget")
+        anchor = inp.get("anchor")
+        if rel is not None and anchor is not None:
+            href: str | None = f"{rel}#{anchor}"
+        elif rel is not None:
+            href = str(rel)
+        elif anchor is not None:
+            href = f"#{anchor}"
+        else:
+            href = None
+        return {"href": href}
+    if "bookmarkName" in inp:
+        return {"internal": str(inp["bookmarkName"]).startswith("_")}
+    if "noteType" in inp:
+        nt = inp["noteType"]
+        return {"visible": nt not in ("separator", "continuationSeparator", "continuationNotice")}
+    if "restart" in inp:
+        restart = str(inp["restart"])
+        start_at = int(inp["startAt"])
+        current = int(inp["current"])
+        new_page = bool(inp["newPage"])
+        new_sect = bool(inp["newSect"])
+        if restart == "continuous":
+            nxt = current + 1
+        elif restart == "eachSect":
+            nxt = start_at if new_sect else current + 1
+        elif restart == "eachPage":
+            nxt = start_at if (new_page or new_sect) else current + 1
+        else:
+            raise ValueError(inp)
+        return {"next": nxt}
+    raise ValueError(inp)
+
+
+def eval_drawings(case: dict) -> dict:
+    inp = case["input"]
+    if "emu" in inp:
+        return {"px": (int(inp["emu"]) * int(inp["dpi"])) // 914400}
+    if "total" in inp:
+        total = int(inp["total"])
+        crop = int(inp["leftPct1000"]) + int(inp["rightPct1000"])
+        if crop >= 100000:
+            return {"extent": 0}
+        return {"extent": (total * (100000 - crop)) // 100000}
+    if "wmlWrap" in inp:
+        wmap = {
+            "wrapNone": "run-through",
+            "wrapSquare": "parallel",
+            "wrapTopAndBottom": "none",
+            "wrapTight": "dynamic",
+            "wrapThrough": "dynamic",
+        }
+        return {"odfWrap": wmap.get(str(inp["wmlWrap"]))}
+    if "wmlAnchor" in inp:
+        amap = {"inline": "as-char", "anchor": "paragraph"}
+        return {"odfAnchor": amap.get(str(inp["wmlAnchor"]))}
+    raise ValueError(inp)
+
+
 _EVALUATORS = {
     "units": eval_units,
     "opc": eval_opc,
@@ -264,6 +328,8 @@ _EVALUATORS = {
     "numbering": eval_numbering,
     "page-layout": eval_page_layout,
     "paragraph-layout": eval_paragraph_layout,
+    "links-notes": eval_links_notes,
+    "drawings": eval_drawings,
 }
 
 

@@ -258,7 +258,7 @@ def score_label(
         hits_n = sum(1 for g in grams if g and g in seen[n])
         res[f"containment_{n}gram"] = round(hits_n / max(1, len(grams)), 4)
         if n == 8:
-            res["sample_8gram_hits"] = []
+            res["sample_8gram_hits"] = sorted(seen[8])[:8]
     res["longest_shared_run_words"] = run_len
     res["longest_shared_run"] = run_ex
     res["gate"] = (
@@ -274,9 +274,11 @@ def main() -> int:
     args = sys.argv[1:]
     i = 0
     while i < len(args):
-        if args[i] == "--only" and i + 1 < len(args):
-            only.append(args[i + 1])
-            i += 2
+        if args[i] == "--only":
+            i += 1
+            while i < len(args) and not args[i].startswith("--"):
+                only.append(args[i])
+                i += 1
         else:
             i += 1
     if not os.path.isdir(GATE):
