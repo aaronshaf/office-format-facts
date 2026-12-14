@@ -8,12 +8,14 @@ import {
   extractDocxMathExprs,
   extractDocxParagraphs,
   extractOdpSlides,
+  extractOdsDataPilots,
   extractOdsNamedExpressions,
   extractOdsSheets,
   extractOdtMathExprs,
   extractOdtParagraphs,
   extractPptxSlides,
   extractXlsxDefinedNames,
+  extractXlsxPivotTables,
   extractXlsxSheets,
   normalizeWs,
   parseFodp,
@@ -401,6 +403,34 @@ function verifySpreadsheetPair(
     assertEq(s.hyperlinks, [{ ref: "A2", target: "https://example.org/spec" }], `${stem}: hyperlinks`);
     assertEq(s.cells.get("2,1")?.value, "Docs", `${stem}: A2`);
     assertEq(s.cells.get("2,2")?.value, "Open", `${stem}: B2`);
+  } else if (stem === "s08-pivottable-datapilot") {
+    assertEq(xNames, ["Data", "Pivot"], stem);
+    const p = xlsxSheets.get("Pivot")!;
+    assertEq(p.cells.get("2,1")?.value, "North", `${stem}: A2`);
+    assertEq(p.cells.get("2,2")?.value, "175", `${stem}: B2`);
+    assertEq(p.cells.get("3,1")?.value, "South", `${stem}: A3`);
+    assertEq(p.cells.get("3,2")?.value, "50", `${stem}: B3`);
+    assertEq(p.cells.get("4,1")?.value, "Grand Total", `${stem}: A4`);
+    assertEq(p.cells.get("4,2")?.value, "225", `${stem}: B4`);
+    if (xlsxPath && odsPath) {
+      const xp = extractXlsxPivotTables(xlsxPath);
+      const op = extractOdsDataPilots(odsPath);
+      assertEq(xp, op, `${stem}: pivot tables`);
+      assertEq(
+        xp,
+        [
+          {
+            name: "SalesPivot",
+            targetRange: "Pivot!A1:B4",
+            sourceRange: "Data!A1:B4",
+            rowFields: ["Region"],
+            dataFields: [{ field: "Amount", fn: "sum" }],
+            grandTotal: "both",
+          },
+        ],
+        stem
+      );
+    }
   } else {
     throw new Error(`unexpected spreadsheet fixture ${stem}`);
   }

@@ -37,6 +37,7 @@ export const SUITE_FILES = [
   "presentation-transitions.json",
   "spreadsheet-validation.json",
   "presentation-text-layout.json",
+  "spreadsheet-pivottables.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -974,6 +975,60 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         else if (typeof input.buChar === "string") kind = "char";
         else if (typeof input.buAutoNum === "string") kind = "autoNum";
         return { kind };
+      }
+      break;
+    }
+    case "spreadsheet-pivottables": {
+      if ("subtotalAttr" in input) {
+        const subtotal = typeof input.subtotalAttr === "string" ? input.subtotalAttr : "sum";
+        return { subtotal };
+      }
+      if ("ooxmlSubtotal" in input) {
+        const map: Record<string, string> = {
+          average: "average",
+          count: "count",
+          countNums: "countnums",
+          max: "max",
+          min: "min",
+          product: "product",
+          stdDev: "stdev",
+          stdDevp: "stdevp",
+          sum: "sum",
+          var: "var",
+          varp: "varp",
+        };
+        return { odfFunction: map[String(input.ooxmlSubtotal)] ?? null };
+      }
+      if ("ooxmlAxis" in input) {
+        const map: Record<string, string> = {
+          axisRow: "row",
+          axisCol: "column",
+          axisPage: "page",
+          axisValues: "data",
+        };
+        return { odfOrientation: map[String(input.ooxmlAxis)] ?? null };
+      }
+      if ("odfOrientation" in input) {
+        const map: Record<string, string> = {
+          row: "axisRow",
+          column: "axisCol",
+          page: "axisPage",
+          data: "axisValues",
+        };
+        return { ooxmlAxis: map[String(input.odfOrientation)] ?? null };
+      }
+      if ("rowGrandTotals" in input && "colGrandTotals" in input) {
+        const r = typeof input.rowGrandTotals === "boolean" ? input.rowGrandTotals : true;
+        const c = typeof input.colGrandTotals === "boolean" ? input.colGrandTotals : true;
+        const display = r && c ? "both" : r ? "row" : c ? "column" : "none";
+        return { display };
+      }
+      if ("cacheFields" in input && "fldIdx" in input) {
+        const fields = (input.cacheFields as string[]) ?? [];
+        const idx = Number(input.fldIdx);
+        if (idx === -2) return { field: "Values" };
+        if (idx < 0 || idx >= fields.length) return { field: null };
+        return { field: fields[idx] };
       }
       break;
     }

@@ -123,6 +123,9 @@ test("referenceOracle handles key edge cases across suites", () => {
     locked: true,
   });
   assert.deepEqual(referenceOracle.evaluate("presentation-text-layout", { showAttr: false }), { hidden: true });
+  assert.deepEqual(referenceOracle.evaluate("spreadsheet-pivottables", { cacheFields: ["Region", "Amount"], fldIdx: -2 }), {
+    field: "Values",
+  });
 });
 
 test("runAllSuites passes all conformance suites", () => {
@@ -305,5 +308,17 @@ test("deterministic PRNG property sweeps preserve formal invariants", () => {
       }),
       { kind: "none" }
     );
+
+    const axes = ["axisRow", "axisCol", "axisPage", "axisValues"];
+    const ax = axes[r % axes.length];
+    const ori = (referenceOracle.evaluate("spreadsheet-pivottables", { ooxmlAxis: ax }) as { odfOrientation: string })
+      .odfOrientation;
+    assert.deepEqual(referenceOracle.evaluate("spreadsheet-pivottables", { odfOrientation: ori }), { ooxmlAxis: ax });
+    assert.deepEqual(referenceOracle.evaluate("spreadsheet-pivottables", { cacheFields: ["A", "B"], fldIdx: -2 }), {
+      field: "Values",
+    });
+    assert.deepEqual(referenceOracle.evaluate("spreadsheet-pivottables", { cacheFields: ["A", "B"], fldIdx: 2 + (r % 5) }), {
+      field: null,
+    });
   }
 });

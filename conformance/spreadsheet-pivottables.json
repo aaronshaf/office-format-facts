@@ -1,0 +1,16 @@
+{
+  "suite": "spreadsheet-pivottables",
+  "source": "formal/lean reference model",
+  "cases": [
+    {"id":"subtotal-omitted-default-sum","input":{"subtotalAttr":null},"expected":{"subtotal":"sum"}},
+    {"id":"subtotal-explicit-average","input":{"subtotalAttr":"average"},"expected":{"subtotal":"average"}},
+    {"id":"subtotal-countNums-to-odf","input":{"ooxmlSubtotal":"countNums"},"expected":{"odfFunction":"countnums"}},
+    {"id":"subtotal-stdDevp-to-odf","input":{"ooxmlSubtotal":"stdDevp"},"expected":{"odfFunction":"stdevp"}},
+    {"id":"axis-values-to-odf","input":{"ooxmlAxis":"axisValues"},"expected":{"odfOrientation":"data"}},
+    {"id":"orientation-column-to-ooxml","input":{"odfOrientation":"column"},"expected":{"ooxmlAxis":"axisCol"}},
+    {"id":"grand-totals-omitted-both","input":{"rowGrandTotals":null,"colGrandTotals":null},"expected":{"display":"both"}},
+    {"id":"grand-totals-row-only","input":{"rowGrandTotals":true,"colGrandTotals":false},"expected":{"display":"row"}},
+    {"id":"field-ref-sentinel-values","input":{"cacheFields":["Region","Amount"],"fldIdx":-2},"expected":{"field":"Values"}},
+    {"id":"field-ref-index-1","input":{"cacheFields":["Region","Amount"],"fldIdx":1},"expected":{"field":"Amount"}}
+  ]
+}

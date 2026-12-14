@@ -1,0 +1,87 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-datapilot",
+  "facts": [
+    {
+      "id": "odf.calc.dataPilotTables",
+      "kind": "content-model",
+      "subject": ["table:data-pilot-tables", "table:data-pilot-table"],
+      "value": {
+        "container": "office:spreadsheet/table:data-pilot-tables",
+        "attrs": ["table:name", "table:target-range-address", "table:show-empty", "table:drill-down-on-double-click"]
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.2, §9.6.3 table:data-pilot-table" },
+        { "spec": "corpus", "ref": "s08-pivottable-datapilot" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.dataPilotSource",
+      "kind": "content-model",
+      "subject": ["table:source-cell-range", "table:source-service"],
+      "value": "table:source-cell-range/@table:cell-range-address binds a worksheet source range while table:source-service references external OLAP or database providers",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.5, §9.6.6" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.dataPilotField",
+      "kind": "value-space",
+      "subject": ["table:data-pilot-field/@table:orientation", "table:data-pilot-field/@table:function"],
+      "value": {
+        "orientations": ["row", "column", "page", "data", "hidden"],
+        "functions": [
+          "auto",
+          "average",
+          "count",
+          "countnums",
+          "max",
+          "min",
+          "product",
+          "stdev",
+          "stdevp",
+          "sum",
+          "var",
+          "varp"
+        ],
+        "data_field_marker": "table:is-data-layout-field='true' marks the synthetic Values layout field"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.7, §19.639, §19.687" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.dataPilotGrandTotal",
+      "kind": "value-space",
+      "subject": "table:data-pilot-grand-total/@table:display",
+      "value": {
+        "values": ["both", "row", "column", "none"],
+        "default": "both"
+      },
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.13, §19.619" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.dataPilotMaterialized",
+      "kind": "behavior",
+      "subject": "table:table cells at table:target-range-address",
+      "value": "ODF stores rendered DataPilot output as standard worksheet cells inside the target range so read-only viewers display results without executing aggregation",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6.3" },
+        { "spec": "corpus", "ref": "s08-pivottable-datapilot" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calcDataPilot.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "display worksheet cells at table:target-range-address directly for static DataPilot snapshots",
+        "recognize table:is-data-layout-field='true' as the DataPilot counterpart of OOXML -2 field references",
+        "default omitted table:data-pilot-grand-total/@table:display to both"
+      ],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.6" }],
+      "confidence": "inferred"
+    }
+  ]
+}

@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: 671c63e56c63
+facts-digest: 87f3f4401612
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 61 |
-| Unique facts | 448 |
-| Mappings | 30 |
-| Pages | 62 |
-| Conformance suites | 31 |
-| Conformance cases | 250 |
-| Alloy models | 14 |
-| Corpus fixtures (paired) | 82 |
-| Corpus fixtures (Alloy) | 14 |
-| Word-pending facts | 28 |
+| Fact sets | 63 |
+| Unique facts | 461 |
+| Mappings | 31 |
+| Pages | 64 |
+| Conformance suites | 32 |
+| Conformance cases | 260 |
+| Alloy models | 15 |
+| Corpus fixtures (paired) | 84 |
+| Corpus fixtures (Alloy) | 15 |
+| Word-pending facts | 29 |
 
 ## Fact sets
 
@@ -28,6 +28,7 @@ facts-digest: 671c63e56c63
 | odf-charts | 5 | 4 | 0 | 1 | 0 |
 | odf-colors-gradients | 4 | 3 | 0 | 1 | 0 |
 | odf-columns-bidi-sections | 7 | 6 | 0 | 1 | 0 |
+| odf-datapilot | 6 | 5 | 0 | 1 | 0 |
 | odf-decorations-borders | 8 | 7 | 0 | 1 | 0 |
 | odf-draw-shapes-tables | 5 | 4 | 0 | 1 | 1 |
 | odf-fields-basic | 6 | 4 | 0 | 2 | 0 |
@@ -63,6 +64,7 @@ facts-digest: 671c63e56c63
 | sml-comments-validation | 7 | 6 | 0 | 1 | 1 |
 | sml-formats-formulas | 6 | 5 | 0 | 1 | 1 |
 | sml-formulas-errors-arrays | 7 | 6 | 0 | 1 | 1 |
+| sml-pivottables | 7 | 6 | 0 | 1 | 1 |
 | sml-tables-filters-print | 7 | 6 | 0 | 1 | 1 |
 | sml-workbook-cells | 10 | 8 | 0 | 2 | 1 |
 | style-resolution | 5 | 3 | 1 | 1 | 0 |

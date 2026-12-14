@@ -16,6 +16,7 @@ formal/alloy/markup_compat/
 formal/alloy/slide_links/
 formal/alloy/sheet_comments/
 formal/alloy/slide_masters/
+formal/alloy/pivot_caches/
 formal/alloy/p/
 tools/.cache/
 tools/dist/

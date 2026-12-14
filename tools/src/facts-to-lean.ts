@@ -65,6 +65,10 @@ function main(): void {
         unitNums.default_font_scale = Number(f.value.fontScale_default);
         unitNums.default_lr_inset_emu = Number(f.value.default_lr_inset_emu);
         unitNums.default_tb_inset_emu = Number(f.value.default_tb_inset_emu);
+      } else if (f.id === "sml.pivot.subtotals") {
+        unitNums.pivot_subtotal_count = Number(f.value.count);
+      } else if (f.id === "sml.pivot.axes") {
+        unitNums.pivot_values_field_index = Number(f.value.values_field_index);
       }
     }
   }
@@ -87,6 +91,7 @@ import OfficeFormatFacts.FormulaSemantics
 import OfficeFormatFacts.PresentationTransitions
 import OfficeFormatFacts.SpreadsheetValidation
 import OfficeFormatFacts.PresentationTextLayout
+import OfficeFormatFacts.PivotTables
 
 namespace OfficeFormatFacts.FactsGenerated
 
@@ -102,6 +107,7 @@ open OfficeFormatFacts.FormulaSemantics
 open OfficeFormatFacts.PresentationTransitions
 open OfficeFormatFacts.SpreadsheetValidation
 open OfficeFormatFacts.PresentationTextLayout
+open OfficeFormatFacts.PivotTables
 
 def factIds : List String := ${fmtList(factIds)}
 
@@ -144,6 +150,8 @@ theorem fact_max_outline_levels : MAX_OUTLINE_LEVELS = ${unitNums.max_outline_le
 theorem fact_default_font_scale : DEFAULT_FONT_SCALE = ${unitNums.default_font_scale} := by decide
 theorem fact_default_lr_inset_emu : DEFAULT_LR_INSET_EMU = ${unitNums.default_lr_inset_emu} := by decide
 theorem fact_default_tb_inset_emu : DEFAULT_TB_INSET_EMU = ${unitNums.default_tb_inset_emu} := by decide
+theorem fact_pivot_subtotal_count : PIVOT_SUBTOTAL_COUNT = ${unitNums.pivot_subtotal_count} := by decide
+theorem fact_pivot_values_field_index : PIVOT_VALUES_FIELD_INDEX = (${unitNums.pivot_values_field_index}) := by decide
 
 end OfficeFormatFacts.FactsGenerated
 `;

@@ -1,0 +1,112 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-pivottables",
+  "facts": [
+    {
+      "id": "sml.pivot.parts",
+      "kind": "packaging",
+      "subject": [
+        "xl/pivotTables/pivotTable*.xml",
+        "xl/pivotCache/pivotCacheDefinition*.xml",
+        "xl/pivotCache/pivotCacheRecords*.xml"
+      ],
+      "value": {
+        "workbook_registry": "workbook/pivotCaches/pivotCache[@cacheId, @r:id]",
+        "sheet_rel_type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable",
+        "cache_rel_type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheDefinition",
+        "records_rel_type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheRecords"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.12, §12.3.13, §12.3.14, §18.10" },
+        { "spec": "corpus", "ref": "s08-pivottable-datapilot" },
+        { "spec": "corpus", "ref": "alloy-missing-pivot-cache.xlsx" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pivot.location",
+      "kind": "attributes",
+      "subject": "pivotTableDefinition/location",
+      "value": {
+        "attrs": ["ref", "firstHeaderRow", "firstDataRow", "firstDataCol"],
+        "offsets": "zero-based row and column offsets from the top-left cell of location/@ref"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.49 location" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pivot.axes",
+      "kind": "value-space",
+      "subject": ["pivotField/@axis", "rowFields", "colFields", "pageFields", "dataFields"],
+      "value": {
+        "axes": ["axisRow", "axisCol", "axisPage", "axisValues"],
+        "values_field_index": -2,
+        "meaning": "negative index -2 inside rowFields or colFields places the synthetic Values axis"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.69, §18.18.1 ST_Axis" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pivot.subtotals",
+      "kind": "value-space",
+      "subject": "dataField/@subtotal",
+      "value": {
+        "count": 11,
+        "default": "sum",
+        "functions": [
+          "average",
+          "count",
+          "countNums",
+          "max",
+          "min",
+          "product",
+          "stdDev",
+          "stdDevp",
+          "sum",
+          "var",
+          "varp"
+        ]
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.22, §18.18.20 ST_DataConsolidateFunction" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pivot.grandTotals",
+      "kind": "attributes",
+      "subject": ["pivotTableDefinition/@rowGrandTotals", "pivotTableDefinition/@colGrandTotals"],
+      "value": {
+        "default_rowGrandTotals": true,
+        "default_colGrandTotals": true,
+        "behavior": "rowGrandTotals and colGrandTotals both default to true when omitted on pivotTableDefinition"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.73 pivotTableDefinition" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pivot.cachedGrid",
+      "kind": "behavior",
+      "subject": ["sheetData materialized cells", "pivotCacheRecords"],
+      "value": "worksheet sheetData inside location/@ref holds pre-computed pivot labels and aggregates so static viewers render summary grids without recalculating pivotCacheRecords",
+      "needs": "confirm refreshOnLoad cache invalidation and missing-record fallback behavior in Microsoft Excel",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10.1.67, §18.10.1.73" },
+        { "spec": "corpus", "ref": "s08-pivottable-datapilot" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.pivot.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "verify pivotTable -> pivotCacheDefinition relationships before reading field metadata",
+        "treat x='-2' inside rowFields or colFields as the synthetic Values orientation sentinel rather than an array index",
+        "default omitted dataField/@subtotal to sum and omitted grand total booleans to true"
+      ],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.10" }],
+      "confidence": "inferred"
+    }
+  ]
+}

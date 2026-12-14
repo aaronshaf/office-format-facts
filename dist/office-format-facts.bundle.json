@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "de0e2db225478c01d999e86e1aededf0b95bd88a0af10f981acd8a643c0bc02c",
+  "sources_sha256": "cdcb3f825fd3015f7aa75fd3e9f452ad1ba6a85310228285398a0119acb2ee92",
   "counts": {
-    "fact_sets": 61,
-    "facts": 448,
-    "mappings": 30,
-    "conformance_suites": 31,
-    "conformance_cases": 250
+    "fact_sets": 63,
+    "facts": 461,
+    "mappings": 31,
+    "conformance_suites": 32,
+    "conformance_cases": 260
   },
   "facts": {
     "dml-charts": {
@@ -835,6 +835,150 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §5.4, §8.3, §20.404"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-datapilot": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-datapilot",
+      "facts": [
+        {
+          "id": "odf.calc.dataPilotTables",
+          "kind": "content-model",
+          "subject": [
+            "table:data-pilot-tables",
+            "table:data-pilot-table"
+          ],
+          "value": {
+            "container": "office:spreadsheet/table:data-pilot-tables",
+            "attrs": [
+              "table:name",
+              "table:target-range-address",
+              "table:show-empty",
+              "table:drill-down-on-double-click"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.6.2, §9.6.3 table:data-pilot-table"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s08-pivottable-datapilot"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.dataPilotSource",
+          "kind": "content-model",
+          "subject": [
+            "table:source-cell-range",
+            "table:source-service"
+          ],
+          "value": "table:source-cell-range/@table:cell-range-address binds a worksheet source range while table:source-service references external OLAP or database providers",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.6.5, §9.6.6"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.dataPilotField",
+          "kind": "value-space",
+          "subject": [
+            "table:data-pilot-field/@table:orientation",
+            "table:data-pilot-field/@table:function"
+          ],
+          "value": {
+            "orientations": [
+              "row",
+              "column",
+              "page",
+              "data",
+              "hidden"
+            ],
+            "functions": [
+              "auto",
+              "average",
+              "count",
+              "countnums",
+              "max",
+              "min",
+              "product",
+              "stdev",
+              "stdevp",
+              "sum",
+              "var",
+              "varp"
+            ],
+            "data_field_marker": "table:is-data-layout-field='true' marks the synthetic Values layout field"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.6.7, §19.639, §19.687"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.dataPilotGrandTotal",
+          "kind": "value-space",
+          "subject": "table:data-pilot-grand-total/@table:display",
+          "value": {
+            "values": [
+              "both",
+              "row",
+              "column",
+              "none"
+            ],
+            "default": "both"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.6.13, §19.619"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.dataPilotMaterialized",
+          "kind": "behavior",
+          "subject": "table:table cells at table:target-range-address",
+          "value": "ODF stores rendered DataPilot output as standard worksheet cells inside the target range so read-only viewers display results without executing aggregation",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.6.3"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s08-pivottable-datapilot"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calcDataPilot.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "display worksheet cells at table:target-range-address directly for static DataPilot snapshots",
+            "recognize table:is-data-layout-field='true' as the DataPilot counterpart of OOXML -2 field references",
+            "default omitted table:data-pilot-grand-total/@table:display to both"
+          ],
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.6"
             }
           ],
           "confidence": "inferred"
@@ -5777,6 +5921,185 @@
         }
       ]
     },
+    "sml-pivottables": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-pivottables",
+      "facts": [
+        {
+          "id": "sml.pivot.parts",
+          "kind": "packaging",
+          "subject": [
+            "xl/pivotTables/pivotTable*.xml",
+            "xl/pivotCache/pivotCacheDefinition*.xml",
+            "xl/pivotCache/pivotCacheRecords*.xml"
+          ],
+          "value": {
+            "workbook_registry": "workbook/pivotCaches/pivotCache[@cacheId, @r:id]",
+            "sheet_rel_type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable",
+            "cache_rel_type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheDefinition",
+            "records_rel_type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheRecords"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.12, §12.3.13, §12.3.14, §18.10"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s08-pivottable-datapilot"
+            },
+            {
+              "spec": "corpus",
+              "ref": "alloy-missing-pivot-cache.xlsx"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pivot.location",
+          "kind": "attributes",
+          "subject": "pivotTableDefinition/location",
+          "value": {
+            "attrs": [
+              "ref",
+              "firstHeaderRow",
+              "firstDataRow",
+              "firstDataCol"
+            ],
+            "offsets": "zero-based row and column offsets from the top-left cell of location/@ref"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.10.1.49 location"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pivot.axes",
+          "kind": "value-space",
+          "subject": [
+            "pivotField/@axis",
+            "rowFields",
+            "colFields",
+            "pageFields",
+            "dataFields"
+          ],
+          "value": {
+            "axes": [
+              "axisRow",
+              "axisCol",
+              "axisPage",
+              "axisValues"
+            ],
+            "values_field_index": -2,
+            "meaning": "negative index -2 inside rowFields or colFields places the synthetic Values axis"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.10.1.69, §18.18.1 ST_Axis"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pivot.subtotals",
+          "kind": "value-space",
+          "subject": "dataField/@subtotal",
+          "value": {
+            "count": 11,
+            "default": "sum",
+            "functions": [
+              "average",
+              "count",
+              "countNums",
+              "max",
+              "min",
+              "product",
+              "stdDev",
+              "stdDevp",
+              "sum",
+              "var",
+              "varp"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.10.1.22, §18.18.20 ST_DataConsolidateFunction"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pivot.grandTotals",
+          "kind": "attributes",
+          "subject": [
+            "pivotTableDefinition/@rowGrandTotals",
+            "pivotTableDefinition/@colGrandTotals"
+          ],
+          "value": {
+            "default_rowGrandTotals": true,
+            "default_colGrandTotals": true,
+            "behavior": "rowGrandTotals and colGrandTotals both default to true when omitted on pivotTableDefinition"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.10.1.73 pivotTableDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pivot.cachedGrid",
+          "kind": "behavior",
+          "subject": [
+            "sheetData materialized cells",
+            "pivotCacheRecords"
+          ],
+          "value": "worksheet sheetData inside location/@ref holds pre-computed pivot labels and aggregates so static viewers render summary grids without recalculating pivotCacheRecords",
+          "needs": "confirm refreshOnLoad cache invalidation and missing-record fallback behavior in Microsoft Excel",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.10.1.67, §18.10.1.73"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s08-pivottable-datapilot"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.pivot.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "verify pivotTable -> pivotCacheDefinition relationships before reading field metadata",
+            "treat x='-2' inside rowFields or colFields as the synthetic Values orientation sentinel rather than an array index",
+            "default omitted dataField/@subtotal to sum and omitted grand total booleans to true"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.10"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "sml-tables-filters-print": {
       "$schema": "./facts.schema.json",
       "fact_set": "sml-tables-filters-print",
@@ -10609,6 +10932,48 @@
         }
       ]
     },
+    "spreadsheet-pivottables": {
+      "mapping": "spreadsheet-pivottables",
+      "direction": "both",
+      "rows": [
+        {
+          "ooxml": "pivotTableDefinition/location/@ref",
+          "odf": "table:data-pilot-table/@table:target-range-address",
+          "rule": "map output target worksheet range coordinates while keeping cached worksheet cells for static display",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        },
+        {
+          "ooxml": "pivotCacheDefinition/cacheSource/worksheetSource[@sheet, @ref]",
+          "odf": "table:source-cell-range/@table:cell-range-address",
+          "rule": "pair OOXML indirect cache source definitions with direct ODF source range references",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "OOXML supports shared workbook caches decoupled from sheets and cached pivotCacheRecords snapshots"
+        },
+        {
+          "ooxml": "pivotField/@axis + rowFields/colFields x=\"-2\"",
+          "odf": "table:data-pilot-field/@table:orientation + @table:is-data-layout-field",
+          "rule": "translate row/column/page/data field orientations and the synthetic Values field sentinel",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        },
+        {
+          "ooxml": "dataField/@subtotal (ST_DataConsolidateFunction)",
+          "odf": "table:data-pilot-field/@table:function",
+          "rule": "normalize camelCase OOXML aggregation names (countNums, stdDev, stdDevp) to lowercase ODF equivalents",
+          "fidelity": "lossless",
+          "viewer_impact": "text"
+        },
+        {
+          "ooxml": "pivotTableDefinition[@rowGrandTotals, @colGrandTotals]",
+          "odf": "table:data-pilot-grand-total/@table:display",
+          "rule": "combine two independent grand total booleans into ODF's four-way enum (both, row, column, none)",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        }
+      ]
+    },
     "spreadsheet-tables-filters": {
       "mapping": "spreadsheet-tables-filters",
       "direction": "both",
@@ -13047,6 +13412,112 @@
           },
           "expected": {
             "split": 100
+          }
+        }
+      ]
+    },
+    "spreadsheet-pivottables": {
+      "suite": "spreadsheet-pivottables",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "subtotal-omitted-default-sum",
+          "input": {
+            "subtotalAttr": null
+          },
+          "expected": {
+            "subtotal": "sum"
+          }
+        },
+        {
+          "id": "subtotal-explicit-average",
+          "input": {
+            "subtotalAttr": "average"
+          },
+          "expected": {
+            "subtotal": "average"
+          }
+        },
+        {
+          "id": "subtotal-countNums-to-odf",
+          "input": {
+            "ooxmlSubtotal": "countNums"
+          },
+          "expected": {
+            "odfFunction": "countnums"
+          }
+        },
+        {
+          "id": "subtotal-stdDevp-to-odf",
+          "input": {
+            "ooxmlSubtotal": "stdDevp"
+          },
+          "expected": {
+            "odfFunction": "stdevp"
+          }
+        },
+        {
+          "id": "axis-values-to-odf",
+          "input": {
+            "ooxmlAxis": "axisValues"
+          },
+          "expected": {
+            "odfOrientation": "data"
+          }
+        },
+        {
+          "id": "orientation-column-to-ooxml",
+          "input": {
+            "odfOrientation": "column"
+          },
+          "expected": {
+            "ooxmlAxis": "axisCol"
+          }
+        },
+        {
+          "id": "grand-totals-omitted-both",
+          "input": {
+            "rowGrandTotals": null,
+            "colGrandTotals": null
+          },
+          "expected": {
+            "display": "both"
+          }
+        },
+        {
+          "id": "grand-totals-row-only",
+          "input": {
+            "rowGrandTotals": true,
+            "colGrandTotals": false
+          },
+          "expected": {
+            "display": "row"
+          }
+        },
+        {
+          "id": "field-ref-sentinel-values",
+          "input": {
+            "cacheFields": [
+              "Region",
+              "Amount"
+            ],
+            "fldIdx": -2
+          },
+          "expected": {
+            "field": "Values"
+          }
+        },
+        {
+          "id": "field-ref-index-1",
+          "input": {
+            "cacheFields": [
+              "Region",
+              "Amount"
+            ],
+            "fldIdx": 1
+          },
+          "expected": {
+            "field": "Amount"
           }
         }
       ]
