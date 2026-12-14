@@ -82,6 +82,7 @@ test("referenceOracle handles key edge cases across suites", () => {
   assert.deepEqual(referenceOracle.evaluate("tables-advanced", { headerFlags: [true, false, true] }), {
     repeatCount: 1,
   });
+  assert.deepEqual(referenceOracle.evaluate("settings-metadata", { defaultTabStop: 0 }), { twips: 720 });
 });
 
 test("runAllSuites passes all conformance suites", () => {

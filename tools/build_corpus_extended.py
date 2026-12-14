@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Additional corpus fixtures: paired DOCX + ODT t07..t24 (deterministic ZIP)."""
+"""Additional corpus fixtures: paired DOCX + ODT t07..t26 (deterministic ZIP)."""
 from __future__ import annotations
 
 import base64
@@ -1036,7 +1036,105 @@ def main() -> None:
     write_basic("t25-advanced-tables.docx", t25_docx)
     write_odt("t25-advanced-tables.odt", t25_odt)
 
-    print("wrote t07..t25 paired DOCX + ODT fixtures")
+    # t26: docDefaults / style:default-style font size + core metadata title/creator
+    t26_ct = """<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>
+</Types>"""
+    t26_root_rels = """<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
+</Relationships>"""
+    t26_doc_rels = """<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>
+</Relationships>"""
+    t26_core = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties"
+  xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <dc:title>Viewer Metadata Spec</dc:title>
+  <dc:creator>Author</dc:creator>
+</cp:coreProperties>"""
+    t26_styles = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault><w:rPr><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:rPrDefault>
+    <w:pPrDefault/>
+  </w:docDefaults>
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
+</w:styles>"""
+    t26_settings = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:defaultTabStop w:val="720"/>
+</w:settings>"""
+    t26_docx = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:t>Default sized line</w:t></w:r></w:p>
+    <w:p><w:r><w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t>Override ten</w:t></w:r></w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>"""
+    t26_meta_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  office:version="1.3">
+  <office:meta>
+    <dc:title>Viewer Metadata Spec</dc:title>
+    <dc:creator>Author</dc:creator>
+  </office:meta>
+</office:document-meta>"""
+    t26_styles_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.3">
+  <office:styles>
+    <style:default-style style:family="paragraph">
+      <style:text-properties fo:font-size="14pt" style:font-size-complex="14pt"/>
+    </style:default-style>
+    <style:style style:name="Standard" style:family="paragraph"/>
+  </office:styles>
+</office:document-styles>"""
+    t26_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="T10" style:family="text">
+      <style:text-properties fo:font-size="10pt" style:font-size-complex="10pt"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <text:p>Default sized line</text:p>
+    <text:p><text:span text:style-name="T10">Override ten</text:span></text:p>
+  </office:text></office:body>
+</office:document-content>"""
+    with zipfile.ZipFile(os.path.join(DOCX, "t26-doc-defaults-meta.docx"), "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zip_put(zf, "[Content_Types].xml", t26_ct)
+        zip_put(zf, "_rels/.rels", t26_root_rels)
+        zip_put(zf, "docProps/core.xml", t26_core)
+        zip_put(zf, "word/_rels/document.xml.rels", t26_doc_rels)
+        zip_put(zf, "word/document.xml", t26_docx)
+        zip_put(zf, "word/settings.xml", t26_settings)
+        zip_put(zf, "word/styles.xml", t26_styles)
+    write_odt(
+        "t26-doc-defaults-meta.odt",
+        t26_odt,
+        styles_xml=t26_styles_odt,
+        extra_parts={"meta.xml": (t26_meta_odt, "text/xml")},
+    )
+
+    print("wrote t07..t26 paired DOCX + ODT fixtures")
 
 
 if __name__ == "__main__":

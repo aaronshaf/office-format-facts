@@ -26,6 +26,7 @@ CONFORMANCE_FILES = (
     "spreadsheet-cells.json",
     "presentation-slides.json",
     "tables-advanced.json",
+    "settings-metadata.json",
 )
 
 
@@ -589,6 +590,25 @@ def eval_tables_advanced(case: dict) -> dict:
     raise ValueError(inp)
 
 
+def eval_settings_metadata(case: dict) -> dict:
+    inp = case["input"]
+    if "docDefault" in inp:
+        for k in ("direct", "runStyle", "paraStyle", "tblStyle", "docDefault"):
+            if inp.get(k) is not None:
+                return {"resolved": inp[k]}
+        return {"resolved": None}
+    if "defaultTabStop" in inp:
+        val = inp["defaultTabStop"]
+        twips = int(val) if val is not None and int(val) > 0 else 720
+        return {"twips": twips}
+    if "compatMode" in inp:
+        return {"modern": int(inp["compatMode"]) >= 15}
+    if "zoom" in inp:
+        z = max(10, min(500, int(inp["zoom"])))
+        return {"percent": z}
+    raise ValueError(inp)
+
+
 _EVALUATORS = {
     "units": eval_units,
     "opc": eval_opc,
@@ -608,6 +628,7 @@ _EVALUATORS = {
     "spreadsheet-cells": eval_spreadsheet_cells,
     "presentation-slides": eval_presentation_slides,
     "tables-advanced": eval_tables_advanced,
+    "settings-metadata": eval_settings_metadata,
 }
 
 

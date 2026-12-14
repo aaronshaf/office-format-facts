@@ -24,6 +24,7 @@ export const SUITE_FILES = [
   "spreadsheet-cells.json",
   "presentation-slides.json",
   "tables-advanced.json",
+  "settings-metadata.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -535,6 +536,24 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
                     ? "band"
                     : "table";
         return { band };
+      }
+      break;
+    }
+    case "settings-metadata": {
+      if ("docDefault" in input) {
+        const resolved =
+          input.direct ?? input.runStyle ?? input.paraStyle ?? input.tblStyle ?? input.docDefault ?? null;
+        return { resolved };
+      }
+      if ("defaultTabStop" in input) {
+        const raw = input.defaultTabStop;
+        const twips = raw !== null && raw !== undefined && Number(raw) > 0 ? Number(raw) : 720;
+        return { twips };
+      }
+      if ("compatMode" in input) return { modern: Number(input.compatMode) >= 15 };
+      if ("zoom" in input) {
+        const z = Math.max(10, Math.min(500, Number(input.zoom)));
+        return { percent: z };
       }
       break;
     }

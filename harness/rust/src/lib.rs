@@ -36,6 +36,7 @@ pub const SUITE_FILES: &[&str] = &[
     "spreadsheet-cells.json",
     "presentation-slides.json",
     "tables-advanced.json",
+    "settings-metadata.json",
 ];
 
 pub trait ViewerOracle {
@@ -770,6 +771,26 @@ fn eval_tables_advanced(input: &Value) -> Value {
     panic!("tables-advanced input {:?}", input);
 }
 
+fn eval_settings_metadata(input: &Value) -> Value {
+    if input.get("docDefault").is_some() {
+        let resolved = ["direct", "runStyle", "paraStyle", "tblStyle", "docDefault"]
+            .iter()
+            .find_map(|k| input.get(*k).and_then(|v| v.as_str()));
+        return json!({ "resolved": resolved });
+    }
+    if let Some(v) = input.get("defaultTabStop") {
+        let twips = v.as_u64().filter(|&n| n > 0).unwrap_or(720);
+        return json!({ "twips": twips });
+    }
+    if let Some(mode) = input.get("compatMode").and_then(|v| v.as_u64()) {
+        return json!({ "modern": mode >= 15 });
+    }
+    if let Some(z) = input.get("zoom").and_then(|v| v.as_u64()) {
+        return json!({ "percent": z.max(10).min(500) });
+    }
+    panic!("settings-metadata input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -790,6 +811,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "spreadsheet-cells" => eval_spreadsheet_cells(input),
         "presentation-slides" => eval_presentation_slides(input),
         "tables-advanced" => eval_tables_advanced(input),
+        "settings-metadata" => eval_settings_metadata(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1039,6 +1061,10 @@ mod tests {
         assert!(values_equal(
             &reference_evaluate("tables-advanced", &json!({ "hRule": "atLeast", "specTwips": 720, "contentTwips": 1200 })),
             &json!({ "heightTwips": 1200 })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("settings-metadata", &json!({ "zoom": 800 })),
+            &json!({ "percent": 500 })
         ));
     }
 }

@@ -20,6 +20,7 @@ DRAW_NS = "{urn:oasis:names:tc:opendocument:xmlns:drawing:1.0}"
 SVG_NS = "{urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0}"
 DC_NS = "{http://purl.org/dc/elements/1.1/}"
 XML_NS = "{http://www.w3.org/XML/1998/namespace}"
+META_NS = "{urn:oasis:names:tc:opendocument:xmlns:meta:1.0}"
 PRES_NS = "{urn:oasis:names:tc:opendocument:xmlns:presentation:1.0}"
 SML_NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 PML_NS = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
@@ -284,6 +285,8 @@ class FodtDoc:
     tab_stops: list[list[tuple[str, str]]] = field(default_factory=list)
     headings: list[tuple[int, str]] = field(default_factory=list)
     column_layouts: list[tuple[int, str]] = field(default_factory=list)
+    meta_title: str = ""
+    meta_creator: str = ""
 
 
 def _collect_odf_styles(
@@ -661,6 +664,17 @@ def parse_fodt(path: str) -> FodtDoc:
     for st in styles.values():
         column_layouts.extend(st.get("cols", []))
 
+    meta_el = root.find(f"{OFFICE_NS}meta")
+    meta_title = ""
+    meta_creator = ""
+    if meta_el is not None:
+        t_el = meta_el.find(f"{DC_NS}title")
+        c_el = meta_el.find(f"{DC_NS}creator")
+        if c_el is None:
+            c_el = meta_el.find(f"{META_NS}initial-creator")
+        meta_title = normalize_ws("".join(t_el.itertext())) if t_el is not None else ""
+        meta_creator = normalize_ws("".join(c_el.itertext())) if c_el is not None else ""
+
     tables = _parse_fodt_tables(search_root)
     list_items: list[FodtListItem] = []
     _walk_fodt_lists(search_root, 0, "", list_items)
@@ -780,6 +794,8 @@ def parse_fodt(path: str) -> FodtDoc:
         tab_stops=tab_stops,
         headings=headings,
         column_layouts=column_layouts,
+        meta_title=meta_title,
+        meta_creator=meta_creator,
     )
 
 

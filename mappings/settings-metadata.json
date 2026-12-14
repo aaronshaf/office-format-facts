@@ -1,0 +1,36 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "settings-metadata",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "/docProps/core.xml Dublin Core properties (dc:title, dc:creator)",
+      "odf": "/meta.xml office:meta child elements",
+      "rule": "Map Dublin Core title, creator, subject, description, and timestamps directly between core.xml and meta.xml.",
+      "fidelity": "lossless",
+      "viewer_impact": "metadata"
+    },
+    {
+      "ooxml": "w:styles/w:docDefaults (w:rPrDefault + w:pPrDefault)",
+      "odf": "office:styles/style:default-style[@style:family='paragraph']",
+      "rule": "Treat both as the lowest-precedence cascade root before named styles and direct properties.",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "word/settings.xml w:compat/w:compatSetting[@w:name='compatibilityMode']",
+      "odf": "settings.xml config-item-set 'ooo:configuration-settings' boolean flags",
+      "rule": "Translate discrete OOXML compatibility mode versions into explicit layout boolean switches where supported.",
+      "fidelity": "partial",
+      "loss_detail": "Unmapped compatibility mode nuances fall back to the viewer's modern layout defaults.",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "word/settings.xml w:zoom/@w:percent",
+      "odf": "settings.xml ooo:view-settings ZoomFactor",
+      "rule": "Clamp persisted zoom percentage to practical viewer display bounds [10, 500].",
+      "fidelity": "lossless",
+      "viewer_impact": "metadata"
+    }
+  ]
+}
