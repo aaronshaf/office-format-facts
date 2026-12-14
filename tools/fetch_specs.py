@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -16,6 +17,7 @@ from html.parser import HTMLParser
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 CACHE = os.path.join(ROOT, "spec-cache")
 GATE = os.path.join(CACHE, "gate-text")
+MANIFEST = os.path.join(CACHE, ".manifest.json")
 MIN_GATE_BYTES = 1000
 
 SOURCES: list[tuple[str, str, str]] = [
@@ -98,6 +100,41 @@ def gate_ready(stem: str) -> bool:
     return os.path.isfile(path) and os.path.getsize(path) > MIN_GATE_BYTES
 
 
+def load_manifest() -> dict[str, str]:
+    """Return {stem: url} recorded by earlier fetches (empty when absent/corrupt)."""
+    try:
+        with open(MANIFEST, encoding="utf-8") as f:
+            data = json.load(f)
+        sources = data.get("sources", {})
+        if isinstance(sources, dict):
+            return {str(k): str(v) for k, v in sources.items()}
+    except (OSError, ValueError, AttributeError):
+        pass
+    return {}
+
+
+def save_manifest(sources: dict[str, str]) -> None:
+    os.makedirs(CACHE, exist_ok=True)
+    tmp = MANIFEST + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"sources": dict(sorted(sources.items()))}, f, indent=1)
+        f.write("\n")
+    os.replace(tmp, MANIFEST)
+
+
+def prune_stale(known: set[str]) -> list[str]:
+    """Remove gate-text/*.txt files that are not declared in SOURCES."""
+    removed: list[str] = []
+    if not os.path.isdir(GATE):
+        return removed
+    for name in sorted(os.listdir(GATE)):
+        path = os.path.join(GATE, name)
+        if name.endswith(".txt") and name not in known and os.path.isfile(path):
+            os.remove(path)
+            removed.append(name)
+    return removed
+
+
 def materialize(stem: str, kind: str, url: str) -> None:
     os.makedirs(GATE, exist_ok=True)
     dest = os.path.join(GATE, stem)
@@ -112,7 +149,12 @@ def materialize(stem: str, kind: str, url: str) -> None:
         text = extract_pdf_from_zip(fetch_url(url))
     else:
         raise ValueError(kind)
-    open(dest, "w", encoding="utf-8").write(text)
+    if len(text.encode("utf-8")) <= MIN_GATE_BYTES:
+        raise RuntimeError(f"extracted text too small ({len(text)} chars); refusing to cache")
+    tmp = dest + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, dest)
     digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
     print(f"gate-text  {stem}  {len(text)} chars  sha256:{digest}")
 
@@ -122,16 +164,37 @@ def main() -> int:
     parser.add_argument("--refresh", action="store_true", help="Re-fetch even when gate-text is cached")
     args = parser.parse_args()
     os.makedirs(CACHE, exist_ok=True)
+
+    for name in prune_stale({stem for stem, _, _ in SOURCES}):
+        print(f"prune      {name}  (not in SOURCES)")
+
+    manifest = load_manifest()
+    # Forget manifest entries for sources that no longer exist.
+    manifest = {k: v for k, v in manifest.items() if k in {s for s, _, _ in SOURCES}}
+
     for stem, kind, url in SOURCES:
-        if not args.refresh and gate_ready(stem):
+        url_changed = manifest.get(stem) != url
+        if not args.refresh and not url_changed and gate_ready(stem):
             print(f"cache-hit  {stem}")
             continue
+        reason = "refresh" if args.refresh else ("url changed/unrecorded" if url_changed else "missing/small")
         try:
-            print(f"fetch      {stem}  <- {url}")
+            print(f"fetch      {stem}  <- {url}  [{reason}]")
             materialize(stem, kind, url)
         except Exception as e:
             print(f"FAIL {stem}: {e}", file=sys.stderr)
+            # Drop any stale text from an older URL so the gate never trusts it.
+            manifest.pop(stem, None)
+            save_manifest(manifest)
+            if url_changed:
+                try:
+                    os.remove(os.path.join(GATE, stem))
+                except OSError:
+                    pass
             return 1
+        manifest[stem] = url
+        save_manifest(manifest)
+    save_manifest(manifest)
     return 0
 
 

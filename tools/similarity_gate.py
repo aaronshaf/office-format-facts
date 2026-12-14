@@ -40,6 +40,35 @@ ALLOW_TOKEN = frozenset(
         "ooxml",
         "1",
         "0",
+        # Standard OPC / ODF MIME-type vocabulary (exact normative identifiers).
+        "application",
+        "vnd",
+        "officedocument",
+        "document",
+        "styles",
+        "numbering",
+        "settings",
+        "fonttable",
+        "theme",
+        "relationships",
+        "package",
+        "xml",
+    }
+)
+
+# Non-prose metadata keys in facts/mappings JSON: identifiers and enum values
+# chosen from a closed vocabulary, never free text. Skipped outside `value`.
+SKIP_JSON_KEYS = frozenset(
+    {
+        "$schema",
+        "license",
+        "id",
+        "kind",
+        "confidence",
+        "direction",
+        "fidelity",
+        "viewer_impact",
+        "provenance",
     }
 )
 
@@ -77,14 +106,23 @@ def allow_8gram(g: str) -> bool:
     return all(t in ALLOW_TOKEN for t in toks)
 
 
-def iter_strings(obj, prefix: str = "") -> list[tuple[str, str]]:
+def iter_strings(obj, prefix: str = "", skip_meta: bool = True) -> list[tuple[str, str]]:
+    """Yield (path, text) for prose-bearing strings.
+
+    Metadata keys in SKIP_JSON_KEYS are skipped, except beneath a `value` key,
+    where every string is checked regardless of its key name.
+    """
     out: list[tuple[str, str]] = []
     if isinstance(obj, dict):
         for k, v in obj.items():
-            out.extend(iter_strings(v, f"{prefix}.{k}" if prefix else k))
+            if skip_meta and k in SKIP_JSON_KEYS:
+                continue
+            out.extend(
+                iter_strings(v, f"{prefix}.{k}" if prefix else k, skip_meta and k != "value")
+            )
     elif isinstance(obj, list):
         for i, v in enumerate(obj):
-            out.extend(iter_strings(v, f"{prefix}[{i}]"))
+            out.extend(iter_strings(v, f"{prefix}[{i}]", skip_meta))
     elif isinstance(obj, str) and obj.strip():
         out.append((prefix or "value", obj))
     return out
@@ -247,6 +285,15 @@ def main() -> int:
     spec_paths = sorted(glob.glob(os.path.join(GATE, "*.txt")))
     if not spec_paths:
         print("empty gate-text corpus", file=sys.stderr)
+        return 2
+    # A gate run against a partial corpus silently weakens the check, so every
+    # declared source must be present (fetch_specs.py is the single source of truth).
+    sys.path.insert(0, os.path.dirname(__file__))
+    from fetch_specs import SOURCES  # noqa: E402
+
+    missing = [stem for stem, _, _ in SOURCES if not os.path.isfile(os.path.join(GATE, stem))]
+    if missing:
+        print(f"spec-cache/gate-text incomplete (missing: {', '.join(missing)}); run: make fetch-specs", file=sys.stderr)
         return 2
     targets = collect_targets(only)
     if not targets:
