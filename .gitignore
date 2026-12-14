@@ -1,9 +1,5 @@
 spec-cache/
 formal/lean/.lake/
-__pycache__/
-*.pyc
-.python-version
-.venv/
 reports/similarity.json
 formal/alloy/counterexamples/
 formal/alloy/packaging/
@@ -16,6 +12,7 @@ formal/alloy/spreadsheets/
 formal/alloy/presentations/
 formal/alloy/p/
 tools/.cache/
+tools/dist/
 harness/rust/target/
 harness/rust/Cargo.lock
 harness/typescript/dist/

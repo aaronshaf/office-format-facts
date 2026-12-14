@@ -6,8 +6,12 @@ export PATH="${HOME}/.local/bin:${HOME}/.elan/bin:${PATH}"
 
 log() { echo ""; echo "=== $* ==="; }
 
+log "build TS tooling & run unit tests"
+make -s tools-build
+node --test tools/dist/tools.test.js
+
 log "validate facts JSON"
-python3 tools/validate_facts.py
+node tools/dist/validate-facts.js
 
 log "generate derived artifacts"
 make -s generate
@@ -52,20 +56,17 @@ if ( cd formal/lean && lake env lean SanityMustFail.lean 2>/dev/null ); then
 fi
 echo "OK  SanityMustFail rejected as expected"
 
-log "conformance vectors"
-python3 tools/run_conformance_check.py
-
-log "harness stubs (optional rust/node)"
+log "conformance harnesses (Rust + TypeScript)"
 bash tools/run_harness_stubs.sh
 
 log "Alloy structural checks"
 bash tools/run_alloy.sh
 
 log "LibreOffice differential (optional when soffice present)"
-python3 tools/libreoffice_differential.py
+node tools/dist/libreoffice-differential.js
 
 log "fetch specs + similarity gate"
-python3 tools/fetch_specs.py
-python3 tools/similarity_gate.py
+node tools/dist/fetch-specs.js
+node tools/dist/similarity-gate.js
 
 log "all local checks passed"

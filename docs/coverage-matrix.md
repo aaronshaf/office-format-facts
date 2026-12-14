@@ -27,7 +27,7 @@ Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (
 
 ## Cross-check automation
 
-- **Schema & referential integrity**: `python3 tools/validate_facts.py` validates every JSON/mapping/frontmatter file and checks zero orphaned facts or corpus files.
-- **Lean proofs**: `cd formal/lean && lake build` compiles all 19 modules plus checks `SanityMustFail.lean` rejection.
-- **Harnesses**: Python reference checker, Rust (`cargo test` + `cargo run`), and TypeScript (`tsc` + `node --test` + `npm run check`) all dynamically load every suite in `conformance/*.json`.
-- **Differential verification**: `tools/libreoffice_differential.py` verifies `t01`–`t26` (`docx` + `odt`) against headless LibreOffice Writer (`fodt`), cross-verifies paired `s01`–`s02` (`xlsx` ↔ `ods`) and `p01`–`p02` (`pptx` ↔ `odp`), and optionally checks `fods`/`fodp` when LibreOffice Calc/Impress are installed.
+- **Schema & referential integrity**: `node tools/dist/validate-facts.js` (`make validate-json`) validates every JSON/mapping/frontmatter file and checks zero orphaned facts or corpus files.
+- **Lean proofs**: `cd formal/lean && lake build` compiles all Lean modules plus checks `SanityMustFail.lean` rejection.
+- **Harnesses**: Rust (`cargo test` + `cargo run`) and TypeScript (`tsc` + `node --test` + `npm run check`) both dynamically load every suite in `conformance/*.json`.
+- **Differential verification**: `node tools/dist/libreoffice-differential.js` verifies `t01`–`t26` (`docx` + `odt`) against headless LibreOffice Writer (`fodt`), cross-verifies paired `s01`–`s02` (`xlsx` ↔ `ods`) and `p01`–`p02` (`pptx` ↔ `odp`), and optionally checks `fods`/`fodp` when LibreOffice Calc/Impress are installed.

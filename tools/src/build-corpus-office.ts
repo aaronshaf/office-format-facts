@@ -1,18 +1,16 @@
-#!/usr/bin/env python3
-"""Spreadsheet (XLSX + ODS) and presentation (PPTX + ODP) corpus builders."""
-from __future__ import annotations
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { writeDeterministicPkg, writeOdfPkg } from "./lib/pkg.js";
 
-import os
-import zipfile
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, "../..");
+const XLSX_DIR = join(ROOT, "corpus", "xlsx");
+const ODS_DIR = join(ROOT, "corpus", "ods");
+const PPTX_DIR = join(ROOT, "corpus", "pptx");
+const ODP_DIR = join(ROOT, "corpus", "odp");
+const FIXED_DT: [number, number, number, number, number, number] = [2024, 1, 1, 0, 0, 0];
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-XLSX_DIR = os.path.join(ROOT, "corpus", "xlsx")
-ODS_DIR = os.path.join(ROOT, "corpus", "ods")
-PPTX_DIR = os.path.join(ROOT, "corpus", "pptx")
-ODP_DIR = os.path.join(ROOT, "corpus", "odp")
-FIXED_DT = (2024, 1, 1, 0, 0, 0)
-
-THEME_MIN = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+const THEME_MIN = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office Theme">
   <a:themeElements>
     <a:clrScheme name="Office">
@@ -40,59 +38,10 @@ THEME_MIN = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
       <a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst>
     </a:fmtScheme>
   </a:themeElements>
-</a:theme>"""
+</a:theme>`;
 
-
-def zip_put(
-    zf: zipfile.ZipFile,
-    name: str,
-    data: str | bytes,
-    compress_type: int = zipfile.ZIP_DEFLATED,
-) -> None:
-    zi = zipfile.ZipInfo(name, date_time=FIXED_DT)
-    zi.compress_type = compress_type
-    zi.external_attr = 0o644 << 16
-    zf.writestr(zi, data.encode("utf-8") if isinstance(data, str) else data)
-
-
-def write_ooxml(out_dir: str, name: str, parts: dict[str, str | bytes]) -> None:
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, name)
-    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for part_name in sorted(parts):
-            zip_put(zf, part_name, parts[part_name])
-
-
-def write_odf(
-    out_dir: str,
-    name: str,
-    media_type: str,
-    parts: dict[str, tuple[str | bytes, str]],
-) -> None:
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, name)
-    manifest_entries = [
-        f'  <manifest:file-entry manifest:full-path="/" manifest:version="1.3" manifest:media-type="{media_type}"/>',
-    ]
-    for p, (_, mime) in sorted(parts.items()):
-        manifest_entries.append(
-            f'  <manifest:file-entry manifest:full-path="{p}" manifest:media-type="{mime}"/>'
-        )
-    manifest = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3">\n'
-        + "\n".join(manifest_entries)
-        + "\n</manifest:manifest>"
-    )
-    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zip_put(zf, "mimetype", media_type.encode("ascii"), compress_type=zipfile.ZIP_STORED)
-        zip_put(zf, "META-INF/manifest.xml", manifest)
-        for p, (payload, _) in sorted(parts.items()):
-            zip_put(zf, p, payload)
-
-
-def _xlsx_styles_default() -> str:
-    return """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+function xlsxStylesDefault(): string {
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <fonts count="1"><font><sz val="11"/><name val="Liberation Sans"/></font></fonts>
   <fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>
@@ -103,19 +52,19 @@ def _xlsx_styles_default() -> str:
     <xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
   </cellXfs>
   <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
-</styleSheet>"""
+</styleSheet>`;
+}
 
+function sharedStrings(items: string[]): string {
+  const si = items.map((s) => `<si><t>${s}</t></si>`).join("");
+  return (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    `<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="${items.length}" uniqueCount="${items.length}">${si}</sst>`
+  );
+}
 
-def _shared_strings(items: list[str]) -> str:
-    si = "".join(f"<si><t>{s}</t></si>" for s in items)
-    return (
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-        f'<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="{len(items)}" uniqueCount="{len(items)}">{si}</sst>'
-    )
-
-
-def build_s01() -> None:
-    ct = """<?xml version="1.0" encoding="UTF-8"?>
+function buildS01(): void {
+  const ct = `<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
@@ -124,26 +73,26 @@ def build_s01() -> None:
   <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>
   <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
-</Types>"""
-    root_rels = """<?xml version="1.0" encoding="UTF-8"?>
+</Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
-</Relationships>"""
-    wb_rels = """<?xml version="1.0" encoding="UTF-8"?>
+</Relationships>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
   <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>
   <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
-</Relationships>"""
-    wb = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+</Relationships>`;
+  const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets>
     <sheet name="Summary" sheetId="1" r:id="rId1"/>
     <sheet name="Data" sheetId="2" r:id="rId2"/>
   </sheets>
-</workbook>"""
-    sheet1 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+</workbook>`;
+  const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <sheetData>
     <row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row>
@@ -151,29 +100,29 @@ def build_s01() -> None:
     <row r="3"><c r="A3" t="s"><v>3</v></c><c r="B3"><v>20</v></c></row>
     <row r="4"><c r="A4" t="inlineStr"><is><t>Total</t></is></c><c r="B4"><f>SUM(B2:B3)</f><v>30</v></c></row>
   </sheetData>
-</worksheet>"""
-    sheet2 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+</worksheet>`;
+  const sheet2 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <sheetData>
     <row r="1"><c r="A1" t="s"><v>4</v></c></row>
   </sheetData>
-</worksheet>"""
-    write_ooxml(
-        XLSX_DIR,
-        "s01-cells-strings-formulas.xlsx",
-        {
-            "[Content_Types].xml": ct,
-            "_rels/.rels": root_rels,
-            "xl/_rels/workbook.xml.rels": wb_rels,
-            "xl/workbook.xml": wb,
-            "xl/sharedStrings.xml": _shared_strings(["Item", "Amount", "Alpha", "Beta", "Second sheet note"]),
-            "xl/styles.xml": _xlsx_styles_default(),
-            "xl/worksheets/sheet1.xml": sheet1,
-            "xl/worksheets/sheet2.xml": sheet2,
-        },
-    )
+</worksheet>`;
+  writeDeterministicPkg(
+    join(XLSX_DIR, "s01-cells-strings-formulas.xlsx"),
+    {
+      "[Content_Types].xml": ct,
+      "_rels/.rels": rootRels,
+      "xl/_rels/workbook.xml.rels": wbRels,
+      "xl/workbook.xml": wb,
+      "xl/sharedStrings.xml": sharedStrings(["Item", "Amount", "Alpha", "Beta", "Second sheet note"]),
+      "xl/styles.xml": xlsxStylesDefault(),
+      "xl/worksheets/sheet1.xml": sheet1,
+      "xl/worksheets/sheet2.xml": sheet2,
+    },
+    FIXED_DT
+  );
 
-    ods_content = """<?xml version="1.0" encoding="UTF-8"?>
+  const odsContent = `<?xml version="1.0" encoding="UTF-8"?>
 <office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
   xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
   xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
@@ -203,17 +152,18 @@ def build_s01() -> None:
       </table:table-row>
     </table:table>
   </office:spreadsheet></office:body>
-</office:document-content>"""
-    write_odf(
-        ODS_DIR,
-        "s01-cells-strings-formulas.ods",
-        "application/vnd.oasis.opendocument.spreadsheet",
-        {"content.xml": (ods_content, "text/xml")},
-    )
+</office:document-content>`;
+  writeOdfPkg(
+    ODS_DIR,
+    "s01-cells-strings-formulas.ods",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    { "content.xml": { payload: odsContent, mime: "text/xml" } },
+    FIXED_DT
+  );
+}
 
-
-def build_s02() -> None:
-    ct = """<?xml version="1.0" encoding="UTF-8"?>
+function buildS02(): void {
+  const ct = `<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
@@ -221,25 +171,24 @@ def build_s02() -> None:
   <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>
   <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
-</Types>"""
-    root_rels = """<?xml version="1.0" encoding="UTF-8"?>
+</Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
-</Relationships>"""
-    wb_rels = """<?xml version="1.0" encoding="UTF-8"?>
+</Relationships>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>
   <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
-</Relationships>"""
-    wb = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+</Relationships>`;
+  const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets>
     <sheet name="Sheet1" sheetId="1" r:id="rId1"/>
   </sheets>
-</workbook>"""
-    # Excel 1900 epoch serial 45366 = 2024-03-15
-    sheet1 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+</workbook>`;
+  const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <sheetData>
     <row r="1"><c r="A1" t="s"><v>0</v></c></row>
@@ -247,22 +196,22 @@ def build_s02() -> None:
     <row r="3"><c r="A3" t="s"><v>2</v></c><c r="B3" s="1"><v>45366</v></c></row>
   </sheetData>
   <mergeCells count="1"><mergeCell ref="A1:B1"/></mergeCells>
-</worksheet>"""
-    write_ooxml(
-        XLSX_DIR,
-        "s02-dates-booleans-merges.xlsx",
-        {
-            "[Content_Types].xml": ct,
-            "_rels/.rels": root_rels,
-            "xl/_rels/workbook.xml.rels": wb_rels,
-            "xl/workbook.xml": wb,
-            "xl/sharedStrings.xml": _shared_strings(["Merged Banner", "Flag", "Date"]),
-            "xl/styles.xml": _xlsx_styles_default(),
-            "xl/worksheets/sheet1.xml": sheet1,
-        },
-    )
+</worksheet>`;
+  writeDeterministicPkg(
+    join(XLSX_DIR, "s02-dates-booleans-merges.xlsx"),
+    {
+      "[Content_Types].xml": ct,
+      "_rels/.rels": rootRels,
+      "xl/_rels/workbook.xml.rels": wbRels,
+      "xl/workbook.xml": wb,
+      "xl/sharedStrings.xml": sharedStrings(["Merged Banner", "Flag", "Date"]),
+      "xl/styles.xml": xlsxStylesDefault(),
+      "xl/worksheets/sheet1.xml": sheet1,
+    },
+    FIXED_DT
+  );
 
-    ods_content = """<?xml version="1.0" encoding="UTF-8"?>
+  const odsContent = `<?xml version="1.0" encoding="UTF-8"?>
 <office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
   xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
   xmlns:number="urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0"
@@ -293,23 +242,22 @@ def build_s02() -> None:
       </table:table-row>
     </table:table>
   </office:spreadsheet></office:body>
-</office:document-content>"""
-    write_odf(
-        ODS_DIR,
-        "s02-dates-booleans-merges.ods",
-        "application/vnd.oasis.opendocument.spreadsheet",
-        {"content.xml": (ods_content, "text/xml")},
-    )
+</office:document-content>`;
+  writeOdfPkg(
+    ODS_DIR,
+    "s02-dates-booleans-merges.ods",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    { "content.xml": { payload: odsContent, mime: "text/xml" } },
+    FIXED_DT
+  );
+}
 
-
-def _pptx_common_parts(has_notes: bool = False) -> dict[str, str]:
-    notes_ct = (
-        '\n  <Override PartName="/ppt/notesMasters/notesMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.notesMaster+xml"/>'
-        '\n  <Override PartName="/ppt/notesSlides/notesSlide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.notesSlide+xml"/>'
-        if has_notes
-        else ""
-    )
-    ct = f"""<?xml version="1.0" encoding="UTF-8"?>
+function pptxCommonParts(hasNotes = false): Record<string, string> {
+  const notesCt = hasNotes
+    ? '\n  <Override PartName="/ppt/notesMasters/notesMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.notesMaster+xml"/>' +
+      '\n  <Override PartName="/ppt/notesSlides/notesSlide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.notesSlide+xml"/>'
+    : "";
+  const ct = `<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
@@ -317,40 +265,38 @@ def _pptx_common_parts(has_notes: bool = False) -> dict[str, str]:
   <Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>
   <Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>
   <Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>
-  <Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>{notes_ct}
-</Types>"""
-    root_rels = """<?xml version="1.0" encoding="UTF-8"?>
+  <Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>${notesCt}
+</Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>
-</Relationships>"""
-    notes_pres_rel = (
-        '\n  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesMaster" Target="notesMasters/notesMaster1.xml"/>'
-        if has_notes
-        else ""
-    )
-    pres_rels = f"""<?xml version="1.0" encoding="UTF-8"?>
+</Relationships>`;
+  const notesPresRel = hasNotes
+    ? '\n  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesMaster" Target="notesMasters/notesMaster1.xml"/>'
+    : "";
+  const presRels = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>
-  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>{notes_pres_rel}
-</Relationships>"""
-    notes_master_lst = "<p:notesMasterIdLst><p:notesMasterId r:id=\"rId4\"/></p:notesMasterIdLst>" if has_notes else ""
-    pres = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>${notesPresRel}
+</Relationships>`;
+  const notesMasterLst = hasNotes ? '<p:notesMasterIdLst><p:notesMasterId r:id="rId4"/></p:notesMasterIdLst>' : "";
+  const pres = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
   xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
   xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
   <p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>
-  {notes_master_lst}
+  ${notesMasterLst}
   <p:sldIdLst><p:sldId id="256" r:id="rId2"/></p:sldIdLst>
   <p:sldSz cx="9144000" cy="6858000" type="screen4x3"/>
   <p:notesSz cx="6858000" cy="9144000"/>
-</p:presentation>"""
-    master_rels = """<?xml version="1.0" encoding="UTF-8"?>
+</p:presentation>`;
+  const masterRels = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>
-</Relationships>"""
-    master = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+</Relationships>`;
+  const master = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sldMaster xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
   xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
   xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
@@ -363,12 +309,12 @@ def _pptx_common_parts(has_notes: bool = False) -> dict[str, str]:
   </p:cSld>
   <p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>
   <p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst>
-</p:sldMaster>"""
-    layout_rels = """<?xml version="1.0" encoding="UTF-8"?>
+</p:sldMaster>`;
+  const layoutRels = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>
-</Relationships>"""
-    layout = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+</Relationships>`;
+  const layout = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sldLayout xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
   xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" type="titleObj">
   <p:cSld name="Title and Content">
@@ -387,22 +333,22 @@ def _pptx_common_parts(has_notes: bool = False) -> dict[str, str]:
       </p:sp>
     </p:spTree>
   </p:cSld>
-</p:sldLayout>"""
-    return {
-        "[Content_Types].xml": ct,
-        "_rels/.rels": root_rels,
-        "ppt/_rels/presentation.xml.rels": pres_rels,
-        "ppt/presentation.xml": pres,
-        "ppt/slideMasters/_rels/slideMaster1.xml.rels": master_rels,
-        "ppt/slideMasters/slideMaster1.xml": master,
-        "ppt/slideLayouts/_rels/slideLayout1.xml.rels": layout_rels,
-        "ppt/slideLayouts/slideLayout1.xml": layout,
-        "ppt/theme/theme1.xml": THEME_MIN,
-    }
+</p:sldLayout>`;
+  return {
+    "[Content_Types].xml": ct,
+    "_rels/.rels": rootRels,
+    "ppt/_rels/presentation.xml.rels": presRels,
+    "ppt/presentation.xml": pres,
+    "ppt/slideMasters/_rels/slideMaster1.xml.rels": masterRels,
+    "ppt/slideMasters/slideMaster1.xml": master,
+    "ppt/slideLayouts/_rels/slideLayout1.xml.rels": layoutRels,
+    "ppt/slideLayouts/slideLayout1.xml": layout,
+    "ppt/theme/theme1.xml": THEME_MIN,
+  };
+}
 
-
-def _odp_styles() -> str:
-    return """<?xml version="1.0" encoding="UTF-8"?>
+function odpStyles(): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
 <office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
   xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
   xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
@@ -419,16 +365,16 @@ def _odp_styles() -> str:
     <style:master-page style:name="Default" style:page-layout-name="PM1"/>
     <style:master-page style:name="NotesDefault" style:page-layout-name="PMNotes"/>
   </office:master-styles>
-</office:document-styles>"""
+</office:document-styles>`;
+}
 
-
-def build_p01() -> None:
-    parts = _pptx_common_parts(has_notes=False)
-    parts["ppt/slides/_rels/slide1.xml.rels"] = """<?xml version="1.0" encoding="UTF-8"?>
+function buildP01(): void {
+  const parts = pptxCommonParts(false);
+  parts["ppt/slides/_rels/slide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
-</Relationships>"""
-    parts["ppt/slides/slide1.xml"] = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+</Relationships>`;
+  parts["ppt/slides/slide1.xml"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
   <p:cSld>
     <p:spTree>
@@ -446,10 +392,10 @@ def build_p01() -> None:
       </p:sp>
     </p:spTree>
   </p:cSld>
-</p:sld>"""
-    write_ooxml(PPTX_DIR, "p01-title-body-slide.pptx", parts)
+</p:sld>`;
+  writeDeterministicPkg(join(PPTX_DIR, "p01-title-body-slide.pptx"), parts, FIXED_DT);
 
-    odp_content = """<?xml version="1.0" encoding="UTF-8"?>
+  const odpContent = `<?xml version="1.0" encoding="UTF-8"?>
 <office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
   xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
   xmlns:presentation="urn:oasis:names:tc:opendocument:xmlns:presentation:1.0"
@@ -466,23 +412,24 @@ def build_p01() -> None:
       </draw:frame>
     </draw:page>
   </office:presentation></office:body>
-</office:document-content>"""
-    write_odf(
-        ODP_DIR,
-        "p01-title-body-slide.odp",
-        "application/vnd.oasis.opendocument.presentation",
-        {"content.xml": (odp_content, "text/xml"), "styles.xml": (_odp_styles(), "text/xml")},
-    )
+</office:document-content>`;
+  writeOdfPkg(
+    ODP_DIR,
+    "p01-title-body-slide.odp",
+    "application/vnd.oasis.opendocument.presentation",
+    { "content.xml": { payload: odpContent, mime: "text/xml" }, "styles.xml": { payload: odpStyles(), mime: "text/xml" } },
+    FIXED_DT
+  );
+}
 
-
-def build_p02() -> None:
-    parts = _pptx_common_parts(has_notes=True)
-    parts["ppt/slides/_rels/slide1.xml.rels"] = """<?xml version="1.0" encoding="UTF-8"?>
+function buildP02(): void {
+  const parts = pptxCommonParts(true);
+  parts["ppt/slides/_rels/slide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide" Target="../notesSlides/notesSlide1.xml"/>
-</Relationships>"""
-    parts["ppt/slides/slide1.xml"] = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+</Relationships>`;
+  parts["ppt/slides/slide1.xml"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
   <p:cSld>
     <p:spTree>
@@ -506,12 +453,12 @@ def build_p02() -> None:
       </p:sp>
     </p:spTree>
   </p:cSld>
-</p:sld>"""
-    parts["ppt/notesMasters/_rels/notesMaster1.xml.rels"] = """<?xml version="1.0" encoding="UTF-8"?>
+</p:sld>`;
+  parts["ppt/notesMasters/_rels/notesMaster1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>
-</Relationships>"""
-    parts["ppt/notesMasters/notesMaster1.xml"] = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+</Relationships>`;
+  parts["ppt/notesMasters/notesMaster1.xml"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:notesMaster xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
   <p:cSld>
     <p:spTree>
@@ -520,13 +467,13 @@ def build_p02() -> None:
     </p:spTree>
   </p:cSld>
   <p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>
-</p:notesMaster>"""
-    parts["ppt/notesSlides/_rels/notesSlide1.xml.rels"] = """<?xml version="1.0" encoding="UTF-8"?>
+</p:notesMaster>`;
+  parts["ppt/notesSlides/_rels/notesSlide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesMaster" Target="../notesMasters/notesMaster1.xml"/>
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="../slides/slide1.xml"/>
-</Relationships>"""
-    parts["ppt/notesSlides/notesSlide1.xml"] = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+</Relationships>`;
+  parts["ppt/notesSlides/notesSlide1.xml"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:notes xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
   <p:cSld>
     <p:spTree>
@@ -539,10 +486,10 @@ def build_p02() -> None:
       </p:sp>
     </p:spTree>
   </p:cSld>
-</p:notes>"""
-    write_ooxml(PPTX_DIR, "p02-notes-zorder.pptx", parts)
+</p:notes>`;
+  writeDeterministicPkg(join(PPTX_DIR, "p02-notes-zorder.pptx"), parts, FIXED_DT);
 
-    odp_content = """<?xml version="1.0" encoding="UTF-8"?>
+  const odpContent = `<?xml version="1.0" encoding="UTF-8"?>
 <office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
   xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
   xmlns:presentation="urn:oasis:names:tc:opendocument:xmlns:presentation:1.0"
@@ -564,22 +511,18 @@ def build_p02() -> None:
       </presentation:notes>
     </draw:page>
   </office:presentation></office:body>
-</office:document-content>"""
-    write_odf(
-        ODP_DIR,
-        "p02-notes-zorder.odp",
-        "application/vnd.oasis.opendocument.presentation",
-        {"content.xml": (odp_content, "text/xml"), "styles.xml": (_odp_styles(), "text/xml")},
-    )
+</office:document-content>`;
+  writeOdfPkg(
+    ODP_DIR,
+    "p02-notes-zorder.odp",
+    "application/vnd.oasis.opendocument.presentation",
+    { "content.xml": { payload: odpContent, mime: "text/xml" }, "styles.xml": { payload: odpStyles(), mime: "text/xml" } },
+    FIXED_DT
+  );
+}
 
-
-def main() -> None:
-    build_s01()
-    build_s02()
-    build_p01()
-    build_p02()
-    print("wrote s01..s02 XLSX+ODS and p01..p02 PPTX+ODP fixtures")
-
-
-if __name__ == "__main__":
-    main()
+buildS01();
+buildS02();
+buildP01();
+buildP02();
+console.log("wrote s01..s02 XLSX+ODS and p01..p02 PPTX+ODP fixtures");

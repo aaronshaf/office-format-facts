@@ -28,7 +28,7 @@ JSON files list `{ id, input, expected }` cases for:
 | `tables-advanced.json` | Cell/table border precedence (`nil` clearing), `exact`/`atLeast`/`auto` row heights, contiguous leading `tblHeader` prefix, conditional `tblLook` priority |
 | `settings-metadata.json` | Cascade with `docDefaults`, default tab stop positive fallback (720), compatibility mode >= 15 gating, zoom `[10, 500]` clamping |
 
-They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). The Python checker `tools/run_conformance_check.py` and both harness stubs mirror the Lean semantics for local verification.
+They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). Both the Rust and TypeScript conformance harnesses (`bash tools/run_harness_stubs.sh` / `make conformance`) mirror the Lean semantics for local verification.
 
 ### `ViewerOracle` (Rust + TypeScript)
 
@@ -56,7 +56,7 @@ Point your viewer’s unit tests at the same JSON files; swap in your implementa
 
 ### Alloy counterexamples → corpus
 
-When `formal/alloy/` finds a violating instance (`corpus_*` runs), `tools/alloy_to_corpus.py` parses Alloy 6.2 XML solutions (the JSON export omits atoms) and materializes deterministic minimal packages under `corpus/docx/`, `corpus/xlsx/`, and `corpus/pptx/` (fixed ZIP timestamps). `make generate` runs it; `make check-all` verifies tracked corpus bytes are not stale. For paired corpus fixtures, `tools/libreoffice_differential.py` verifies `t01`–`t26` against headless LibreOffice Writer (`fodt`), cross-verifies XLSX ↔ ODS and PPTX ↔ ODP pairs, and optionally runs `fods`/`fodp` when `localc`/`loimpress` are installed.
+When `formal/alloy/` finds a violating instance (`corpus_*` runs), `tools/src/alloy-to-corpus.ts` parses Alloy 6.2 XML solutions (the JSON export omits atoms) and materializes deterministic minimal packages under `corpus/docx/`, `corpus/xlsx/`, and `corpus/pptx/` (fixed ZIP timestamps). `make generate` runs it; `make check-all` verifies tracked corpus bytes are not stale. For paired corpus fixtures, `tools/src/libreoffice-differential.ts` verifies `t01`–`t26` against headless LibreOffice Writer (`fodt`), cross-verifies XLSX ↔ ODS and PPTX ↔ ODP pairs, and optionally runs `fods`/`fodp` when `localc`/`loimpress` are installed.
 
 ### Word observation queue
 

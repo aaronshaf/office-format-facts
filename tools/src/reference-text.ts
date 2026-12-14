@@ -1,0 +1,1118 @@
+import { readFileSync } from "node:fs";
+import { parseXml, type XmlElement } from "./lib/xml.js";
+import { readZip } from "./lib/zip.js";
+
+export const W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}";
+export const OFFICE_NS = "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}";
+export const STYLE_NS = "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}";
+export const TEXT_NS = "{urn:oasis:names:tc:opendocument:xmlns:text:1.0}";
+export const TABLE_NS = "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}";
+export const FO_NS = "{urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0}";
+export const XLINK_NS = "{http://www.w3.org/1999/xlink}";
+export const DRAW_NS = "{urn:oasis:names:tc:opendocument:xmlns:drawing:1.0}";
+export const SVG_NS = "{urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0}";
+export const DC_NS = "{http://purl.org/dc/elements/1.1/}";
+export const XML_NS = "{http://www.w3.org/XML/1998/namespace}";
+export const META_NS = "{urn:oasis:names:tc:opendocument:xmlns:meta:1.0}";
+export const PRES_NS = "{urn:oasis:names:tc:opendocument:xmlns:presentation:1.0}";
+export const SML_NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}";
+export const PML_NS = "{http://schemas.openxmlformats.org/presentationml/2006/main}";
+export const A_NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}";
+export const R_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}";
+export const REL_NS = "{http://schemas.openxmlformats.org/package/2006/relationships}";
+
+export function normalizeWs(text: string): string {
+  return text.replace(/\ufeff/g, "").replace(/\s+/g, " ").trim();
+}
+
+function walkWmlParagraph(el: XmlElement, fieldStack: string[], out: string[]): void {
+  const tag = el.tag;
+  if (
+    tag === `${W_NS}pPr` ||
+    tag === `${W_NS}rPr` ||
+    tag === `${W_NS}instrText` ||
+    tag === `${W_NS}del` ||
+    tag === `${W_NS}commentReference`
+  ) {
+    return;
+  }
+  if (tag === `${W_NS}fldChar`) {
+    const ftype = el.get(`${W_NS}fldCharType`);
+    if (ftype === "begin") fieldStack.push("instr");
+    else if (ftype === "separate" && fieldStack.length > 0) fieldStack[fieldStack.length - 1] = "result";
+    else if (ftype === "end" && fieldStack.length > 0) fieldStack.pop();
+    return;
+  }
+  const visible = !fieldStack.includes("instr");
+  if (tag === `${W_NS}t`) {
+    if (visible && el.text) out.push(el.text);
+    return;
+  }
+  if (tag === `${W_NS}tab`) {
+    if (visible) out.push("\t");
+    return;
+  }
+  if (tag === `${W_NS}br`) {
+    if (visible) out.push("\n");
+    return;
+  }
+  for (const child of el.children) {
+    walkWmlParagraph(child, fieldStack, out);
+  }
+}
+
+export function extractDocxParagraphs(path: string): string[] {
+  const entries = readZip(path);
+  const xmlBuf = entries.get("word/document.xml");
+  if (!xmlBuf) throw new Error(`Missing word/document.xml in ${path}`);
+  const root = parseXml(xmlBuf.toString("utf8"));
+  const paragraphs: string[] = [];
+  const fieldStack: string[] = [];
+  for (const p of root.iter(`${W_NS}p`)) {
+    const buf: string[] = [];
+    walkWmlParagraph(p, fieldStack, buf);
+    const norm = normalizeWs(buf.join(""));
+    if (norm) paragraphs.push(norm);
+  }
+  return paragraphs;
+}
+
+function deletionRegionIds(root: XmlElement): Set<string> {
+  const ids = new Set<string>();
+  for (const reg of root.iter(`${TEXT_NS}changed-region`)) {
+    if (reg.find(`${TEXT_NS}deletion`)) {
+      const rid = reg.get(`${XML_NS}id`) || reg.get(`${TEXT_NS}id`) || "";
+      if (rid) ids.add(rid);
+    }
+  }
+  return ids;
+}
+
+function walkOdfInline(
+  el: XmlElement,
+  out: string[],
+  deletionIds: Set<string> = new Set(),
+  activeDeletions: string[] = []
+): void {
+  if (el.text && activeDeletions.length === 0) out.push(el.text);
+  for (const child of el.children) {
+    const ctag = child.tag;
+    if (
+      ctag === `${TEXT_NS}note` ||
+      ctag === `${DRAW_NS}frame` ||
+      ctag === `${OFFICE_NS}annotation` ||
+      ctag === `${TEXT_NS}tracked-changes`
+    ) {
+      if (child.tail && activeDeletions.length === 0) out.push(child.tail);
+      continue;
+    }
+    if (ctag === `${TEXT_NS}change-start`) {
+      const cid = child.get(`${TEXT_NS}change-id`);
+      if (deletionIds.has(cid)) activeDeletions.push(cid);
+    } else if (ctag === `${TEXT_NS}change-end`) {
+      const cid = child.get(`${TEXT_NS}change-id`);
+      const idx = activeDeletions.indexOf(cid);
+      if (idx >= 0) activeDeletions.splice(idx, 1);
+    } else if (ctag === `${TEXT_NS}s`) {
+      if (activeDeletions.length === 0) {
+        const count = parseInt(child.get(`${TEXT_NS}c`, "1"), 10);
+        out.push(" ".repeat(count));
+      }
+    } else if (ctag === `${TEXT_NS}tab`) {
+      if (activeDeletions.length === 0) out.push("\t");
+    } else if (ctag === `${TEXT_NS}line-break`) {
+      if (activeDeletions.length === 0) out.push("\n");
+    } else {
+      walkOdfInline(child, out, deletionIds, activeDeletions);
+    }
+    if (child.tail && activeDeletions.length === 0) out.push(child.tail);
+  }
+}
+
+function iterBodyParagraphs(el: XmlElement): XmlElement[] {
+  const out: XmlElement[] = [];
+  for (const child of el.children) {
+    if (
+      child.tag === `${TEXT_NS}note` ||
+      child.tag === `${TEXT_NS}note-body` ||
+      child.tag === `${DRAW_NS}frame` ||
+      child.tag === `${OFFICE_NS}annotation` ||
+      child.tag === `${TEXT_NS}tracked-changes`
+    ) {
+      continue;
+    }
+    if (child.tag === `${TEXT_NS}p` || child.tag === `${TEXT_NS}h`) {
+      out.push(child);
+    } else {
+      out.push(...iterBodyParagraphs(child));
+    }
+  }
+  return out;
+}
+
+export function extractOdfParagraphsFromRoot(root: XmlElement): string[] {
+  const body = root.find(`${OFFICE_NS}body`);
+  const searchRoot = body ?? root;
+  const textBody = searchRoot.find(`${OFFICE_NS}text`);
+  const paraRoot = textBody ?? searchRoot;
+  const delIds = deletionRegionIds(paraRoot);
+  const paragraphs: string[] = [];
+  for (const el of iterBodyParagraphs(paraRoot)) {
+    const buf: string[] = [];
+    walkOdfInline(el, buf, delIds, []);
+    const norm = normalizeWs(buf.join(""));
+    if (norm) paragraphs.push(norm);
+  }
+  return paragraphs;
+}
+
+export function extractOdtParagraphs(path: string): string[] {
+  const entries = readZip(path);
+  const xmlBuf = entries.get("content.xml");
+  if (!xmlBuf) throw new Error(`Missing content.xml in ${path}`);
+  return extractOdfParagraphsFromRoot(parseXml(xmlBuf.toString("utf8")));
+}
+
+export interface FodtSpanRun {
+  text: string;
+  fontWeight: string;
+  fontStyle: string;
+  fontSize: string;
+  fontSizeComplex: string;
+  color: string;
+  backgroundColor: string;
+  underlineStyle: string;
+  lineThroughStyle: string;
+  textPosition: string;
+  fontName: string;
+  fontNameAsian: string;
+  fontNameComplex: string;
+}
+
+export interface FodtTableCell {
+  covered: boolean;
+  rowsSpanned: number;
+  colsSpanned: number;
+  text: string;
+}
+
+export interface FodtTable {
+  numCols: number;
+  rows: FodtTableCell[][];
+  headerRowCount: number;
+}
+
+export interface FodtListItem {
+  level: number;
+  styleName: string;
+  startValue: number | null;
+  text: string;
+}
+
+export interface FodtLink {
+  href: string;
+  text: string;
+}
+
+export interface FodtNote {
+  noteClass: string;
+  citation: string;
+  body: string;
+}
+
+export interface FodtFrame {
+  name: string;
+  anchorType: string;
+  width: string;
+  height: string;
+  desc: string;
+  hasImage: boolean;
+}
+
+export interface FodtAnnotation {
+  creator: string;
+  text: string;
+}
+
+export interface FodtTrackedChange {
+  kind: string;
+  creator: string;
+  text: string;
+}
+
+export interface FodtDoc {
+  paragraphs: string[];
+  styledRuns: FodtSpanRun[][];
+  tables: FodtTable[];
+  listItems: FodtListItem[];
+  listStyles: Record<string, Record<number, Record<string, string>>>;
+  pageLayouts: Record<string, Record<string, string>>;
+  masterPages: Record<string, Record<string, string>>;
+  paraProps: Record<string, string>[];
+  links: FodtLink[];
+  bookmarks: string[];
+  notes: FodtNote[];
+  frames: FodtFrame[];
+  annotations: FodtAnnotation[];
+  trackedChanges: FodtTrackedChange[];
+  rawParagraphs: string[];
+  tabStops: Array<[string, string]>[];
+  headings: Array<[number, string]>;
+  columnLayouts: Array<[number, string]>;
+  metaTitle: string;
+  metaCreator: string;
+}
+
+interface StyleEntry {
+  parent: string;
+  props: Record<string, string>;
+  pProps: Record<string, string>;
+  tabStops: Array<[string, string]>;
+  cols: Array<[number, string]>;
+}
+
+function collectOdfStyles(root: XmlElement) {
+  const defaults: Record<string, Record<string, string>> = {};
+  const pDefaults: Record<string, Record<string, string>> = {};
+  const styles = new Map<string, StyleEntry>();
+  const listStyles: Record<string, Record<number, Record<string, string>>> = {};
+  const pageLayouts: Record<string, Record<string, string>> = {};
+  const masterPages: Record<string, Record<string, string>> = {};
+
+  for (const section of [`${OFFICE_NS}styles`, `${OFFICE_NS}automatic-styles`]) {
+    const secEl = root.find(section);
+    if (!secEl) continue;
+    for (const child of secEl.children) {
+      if (child.tag === `${STYLE_NS}default-style`) {
+        const fam = child.get(`${STYLE_NS}family`);
+        const tp = child.find(`${STYLE_NS}text-properties`);
+        if (tp) defaults[fam] = { ...tp.attrib };
+        const pp = child.find(`${STYLE_NS}paragraph-properties`);
+        if (pp) {
+          const pd: Record<string, string> = {};
+          for (const [k, v] of Object.entries(pp.attrib)) pd[k.split("}").pop()!] = v;
+          pDefaults[fam] = pd;
+        }
+      } else if (child.tag === `${STYLE_NS}style`) {
+        const fam = child.get(`${STYLE_NS}family`);
+        const name = child.get(`${STYLE_NS}name`);
+        const parent = child.get(`${STYLE_NS}parent-style-name`);
+        const tp = child.find(`${STYLE_NS}text-properties`);
+        const props = tp ? { ...tp.attrib } : {};
+        const pp = child.find(`${STYLE_NS}paragraph-properties`);
+        const pProps: Record<string, string> = {};
+        if (pp) {
+          for (const [k, v] of Object.entries(pp.attrib)) pProps[k.split("}").pop()!] = v;
+        }
+        const tabStops: Array<[string, string]> = [];
+        const tsParent = pp?.find(`${STYLE_NS}tab-stops`);
+        if (tsParent) {
+          for (const ts of tsParent.findall(`${STYLE_NS}tab-stop`)) {
+            tabStops.push([ts.get(`${STYLE_NS}position`), ts.get(`${STYLE_NS}type`, "left")]);
+          }
+        }
+        const sp = child.find(`${STYLE_NS}section-properties`);
+        const cols: Array<[number, string]> = [];
+        const colsEl = sp?.find(`${STYLE_NS}columns`);
+        if (colsEl) {
+          cols.push([
+            parseInt(colsEl.get(`${FO_NS}column-count`, "1"), 10),
+            colsEl.get(`${FO_NS}column-gap`, "0in"),
+          ]);
+        }
+        styles.set(`${fam}\0${name}`, { parent, props, pProps, tabStops, cols });
+      } else if (child.tag === `${TEXT_NS}list-style`) {
+        const lname = child.get(`${STYLE_NS}name`);
+        const levels: Record<number, Record<string, string>> = {};
+        for (const lvlEl of child.children) {
+          if (lvlEl.tag === `${TEXT_NS}list-level-style-number` || lvlEl.tag === `${TEXT_NS}list-level-style-bullet`) {
+            const lvlNum = parseInt(lvlEl.get(`${TEXT_NS}level`, "1"), 10);
+            const lv: Record<string, string> = {};
+            for (const [k, v] of Object.entries(lvlEl.attrib)) lv[k.split("}").pop()!] = v;
+            levels[lvlNum] = lv;
+          }
+        }
+        listStyles[lname] = levels;
+      } else if (child.tag === `${STYLE_NS}page-layout`) {
+        const plName = child.get(`${STYLE_NS}name`);
+        const plp = child.find(`${STYLE_NS}page-layout-properties`);
+        const plProps: Record<string, string> = {};
+        if (plp) {
+          for (const [k, v] of Object.entries(plp.attrib)) plProps[k.split("}").pop()!] = v;
+          const colsEl = plp.find(`${STYLE_NS}columns`);
+          if (colsEl) {
+            plProps._column_count = colsEl.get(`${FO_NS}column-count`, "1");
+            plProps._column_gap = colsEl.get(`${FO_NS}column-gap`, "0in");
+          }
+        }
+        pageLayouts[plName] = plProps;
+      }
+    }
+  }
+
+  const mstyles = root.find(`${OFFICE_NS}master-styles`);
+  if (mstyles) {
+    for (const mp of mstyles.findall(`${STYLE_NS}master-page`)) {
+      const mpName = mp.get(`${STYLE_NS}name`);
+      const info: Record<string, string> = {
+        "page-layout-name": mp.get(`${STYLE_NS}page-layout-name`),
+        "next-style-name": mp.get(`${STYLE_NS}next-style-name`),
+      };
+      for (const slot of ["header", "header-left", "header-first", "footer", "footer-left", "footer-first"]) {
+        const slotEl = mp.find(`${STYLE_NS}${slot}`);
+        if (slotEl) info[slot] = normalizeWs(slotEl.iterTextJoined());
+      }
+      masterPages[mpName] = info;
+    }
+  }
+
+  return { defaults, pDefaults, styles, listStyles, pageLayouts, masterPages };
+}
+
+function resolveChain(
+  fam: string,
+  name: string,
+  base: Record<string, string> | undefined,
+  styles: Map<string, StyleEntry>,
+  pick: (e: StyleEntry) => Record<string, string>
+): Record<string, string> {
+  const merged: Record<string, string> = { ...(base ?? {}) };
+  const chain: Record<string, string>[] = [];
+  const seen = new Set<string>();
+  let cur = name;
+  while (cur && !seen.has(cur)) {
+    seen.add(cur);
+    const entry = styles.get(`${fam}\0${cur}`);
+    if (!entry) break;
+    chain.push(pick(entry));
+    cur = entry.parent;
+  }
+  for (let i = chain.length - 1; i >= 0; i--) {
+    Object.assign(merged, chain[i]);
+  }
+  return merged;
+}
+
+function resolveTabStopsChain(fam: string, name: string, styles: Map<string, StyleEntry>): Array<[string, string]> {
+  const seen = new Set<string>();
+  let cur = name;
+  while (cur && !seen.has(cur)) {
+    seen.add(cur);
+    const entry = styles.get(`${fam}\0${cur}`);
+    if (!entry) break;
+    if (entry.tabStops.length > 0) return [...entry.tabStops];
+    cur = entry.parent;
+  }
+  return [];
+}
+
+function walkStyledRuns(
+  el: XmlElement,
+  curProps: Record<string, string>,
+  defaults: Record<string, Record<string, string>>,
+  styles: Map<string, StyleEntry>,
+  out: FodtSpanRun[],
+  deletionIds: Set<string>,
+  activeDeletions: string[]
+): void {
+  const emit = (txt: string, props: Record<string, string>) => {
+    if (!txt || activeDeletions.length > 0) return;
+    out.push({
+      text: txt,
+      fontWeight: props[`${FO_NS}font-weight`] ?? "normal",
+      fontStyle: props[`${FO_NS}font-style`] ?? "normal",
+      fontSize: props[`${FO_NS}font-size`] ?? "",
+      fontSizeComplex: props[`${STYLE_NS}font-size-complex`] ?? "",
+      color: props[`${FO_NS}color`] ?? "",
+      backgroundColor: props[`${FO_NS}background-color`] ?? "",
+      underlineStyle: props[`${STYLE_NS}text-underline-style`] ?? "",
+      lineThroughStyle: props[`${STYLE_NS}text-line-through-style`] ?? "",
+      textPosition: props[`${STYLE_NS}text-position`] ?? "",
+      fontName: props[`${STYLE_NS}font-name`] ?? "",
+      fontNameAsian: props[`${STYLE_NS}font-name-asian`] ?? "",
+      fontNameComplex: props[`${STYLE_NS}font-name-complex`] ?? "",
+    });
+  };
+
+  emit(el.text, curProps);
+  for (const child of el.children) {
+    const ctag = child.tag;
+    if (ctag === `${TEXT_NS}change-start`) {
+      const cid = child.get(`${TEXT_NS}change-id`);
+      if (deletionIds.has(cid)) activeDeletions.push(cid);
+    } else if (ctag === `${TEXT_NS}change-end`) {
+      const cid = child.get(`${TEXT_NS}change-id`);
+      const idx = activeDeletions.indexOf(cid);
+      if (idx >= 0) activeDeletions.splice(idx, 1);
+    } else if (ctag === `${TEXT_NS}s`) {
+      emit(" ".repeat(parseInt(child.get(`${TEXT_NS}c`, "1"), 10)), curProps);
+    } else if (ctag === `${TEXT_NS}tab`) {
+      emit("\t", curProps);
+    } else if (ctag === `${TEXT_NS}line-break`) {
+      emit("\n", curProps);
+    } else if (
+      ctag === `${TEXT_NS}note` ||
+      ctag === `${DRAW_NS}frame` ||
+      ctag === `${OFFICE_NS}annotation` ||
+      ctag === `${TEXT_NS}tracked-changes`
+    ) {
+      // skip out-of-line elements
+    } else if (ctag === `${TEXT_NS}span`) {
+      const sname = child.get(`${TEXT_NS}style-name`);
+      const spanProps = { ...curProps };
+      if (sname) Object.assign(spanProps, resolveChain("text", sname, defaults.text, styles, (e) => e.props));
+      walkStyledRuns(child, spanProps, defaults, styles, out, deletionIds, activeDeletions);
+    } else {
+      walkStyledRuns(child, curProps, defaults, styles, out, deletionIds, activeDeletions);
+    }
+    emit(child.tail, curProps);
+  }
+}
+
+function parseFodtTables(body: XmlElement): FodtTable[] {
+  const tables: FodtTable[] = [];
+  for (const tbl of body.iter(`${TABLE_NS}table`)) {
+    let numCols = 0;
+    for (const child of tbl.children) {
+      if (child.tag === `${TABLE_NS}table-column`) {
+        numCols += parseInt(child.get(`${TABLE_NS}number-columns-repeated`, "1"), 10);
+      } else if (child.tag === `${TABLE_NS}table-columns` || child.tag === `${TABLE_NS}table-header-columns`) {
+        for (const col of child.findall(`${TABLE_NS}table-column`)) {
+          numCols += parseInt(col.get(`${TABLE_NS}number-columns-repeated`, "1"), 10);
+        }
+      }
+    }
+
+    const rowEls: XmlElement[] = [];
+    let headerRowCount = 0;
+    for (const child of tbl.children) {
+      if (child.tag === `${TABLE_NS}table-row`) {
+        rowEls.push(child);
+      } else if (child.tag === `${TABLE_NS}table-header-rows`) {
+        const hrows = child.findall(`${TABLE_NS}table-row`);
+        headerRowCount += hrows.length;
+        rowEls.push(...hrows);
+      } else if (child.tag === `${TABLE_NS}table-rows`) {
+        rowEls.push(...child.findall(`${TABLE_NS}table-row`));
+      }
+    }
+
+    const rows: FodtTableCell[][] = [];
+    for (const rowEl of rowEls) {
+      const rowCells: FodtTableCell[] = [];
+      for (const cellEl of rowEl.children) {
+        if (cellEl.tag === `${TABLE_NS}table-cell`) {
+          const rep = parseInt(cellEl.get(`${TABLE_NS}number-columns-repeated`, "1"), 10);
+          const rspan = parseInt(cellEl.get(`${TABLE_NS}number-rows-spanned`, "1"), 10);
+          const cspan = parseInt(cellEl.get(`${TABLE_NS}number-columns-spanned`, "1"), 10);
+          const parts: string[] = [];
+          for (const p of cellEl.children) {
+            if (p.tag === `${TEXT_NS}p` || p.tag === `${TEXT_NS}h`) {
+              const buf: string[] = [];
+              walkOdfInline(p, buf);
+              const s = normalizeWs(buf.join(""));
+              if (s) parts.push(s);
+            }
+          }
+          const cell: FodtTableCell = { covered: false, rowsSpanned: rspan, colsSpanned: cspan, text: parts.join("\n") };
+          for (let r = 0; r < rep; r++) rowCells.push(cell);
+        } else if (cellEl.tag === `${TABLE_NS}covered-table-cell`) {
+          const rep = parseInt(cellEl.get(`${TABLE_NS}number-columns-repeated`, "1"), 10);
+          const cell: FodtTableCell = { covered: true, rowsSpanned: 1, colsSpanned: 1, text: "" };
+          for (let r = 0; r < rep; r++) rowCells.push(cell);
+        }
+      }
+      rows.push(rowCells);
+    }
+    tables.push({ numCols, rows, headerRowCount });
+  }
+  return tables;
+}
+
+function walkFodtLists(el: XmlElement, level: number, activeStyle: string, out: FodtListItem[]): void {
+  for (const child of el.children) {
+    if (child.tag === `${TEXT_NS}list`) {
+      const sname = child.get(`${TEXT_NS}style-name`, activeStyle);
+      for (const item of child.children) {
+        if (item.tag === `${TEXT_NS}list-item` || item.tag === `${TEXT_NS}list-header`) {
+          const svRaw = item.attrib[`${TEXT_NS}start-value`];
+          const startValue = svRaw !== undefined ? parseInt(svRaw, 10) : null;
+          const itemTexts: string[] = [];
+          for (const sub of item.children) {
+            if (sub.tag === `${TEXT_NS}p` || sub.tag === `${TEXT_NS}h`) {
+              const buf: string[] = [];
+              walkOdfInline(sub, buf);
+              const s = normalizeWs(buf.join(""));
+              if (s) itemTexts.push(s);
+            }
+          }
+          out.push({ level: level + 1, styleName: sname, startValue, text: itemTexts.join(" ") });
+          walkFodtLists(item, level + 1, sname, out);
+        }
+      }
+    } else {
+      walkFodtLists(child, level, activeStyle, out);
+    }
+  }
+}
+
+export function parseFodt(path: string): FodtDoc {
+  const raw = readFileSync(path, "utf8");
+  if (!raw.trim()) throw new Error(`empty FODT file: ${path}`);
+  const root = parseXml(raw);
+  const { defaults, pDefaults, styles, listStyles, pageLayouts, masterPages } = collectOdfStyles(root);
+  const body = root.find(`${OFFICE_NS}body`);
+  if (!body) throw new Error(`FODT missing office:body: ${path}`);
+  const searchRoot = body.find(`${OFFICE_NS}text`) ?? body;
+
+  const delIds = deletionRegionIds(searchRoot);
+  const paragraphs = extractOdfParagraphsFromRoot(root);
+  const rawParagraphs: string[] = [];
+  const styledRuns: FodtSpanRun[][] = [];
+  const paraProps: Record<string, string>[] = [];
+  const tabStops: Array<[string, string]>[] = [];
+  const headings: Array<[number, string]> = [];
+
+  for (const p of iterBodyParagraphs(searchRoot)) {
+    const rawBuf: string[] = [];
+    walkOdfInline(p, rawBuf, delIds, []);
+    const rawJoined = rawBuf.join("");
+    if (normalizeWs(rawJoined)) rawParagraphs.push(rawJoined);
+    if (p.tag === `${TEXT_NS}h`) {
+      headings.push([parseInt(p.get(`${TEXT_NS}outline-level`, "1"), 10), normalizeWs(rawJoined)]);
+    }
+    const pname = p.get(`${TEXT_NS}style-name`);
+    const baseProps = resolveChain("paragraph", pname, defaults.paragraph, styles, (e) => e.props);
+    const runs: FodtSpanRun[] = [];
+    walkStyledRuns(p, baseProps, defaults, styles, runs, delIds, []);
+    if (runs.some((r) => Boolean(normalizeWs(r.text)))) {
+      styledRuns.push(runs);
+      paraProps.push(resolveChain("paragraph", pname, pDefaults.paragraph, styles, (e) => e.pProps));
+      tabStops.push(resolveTabStopsChain("paragraph", pname, styles));
+    }
+  }
+
+  const columnLayouts: Array<[number, string]> = [];
+  for (const plProps of Object.values(pageLayouts)) {
+    if ("_column_count" in plProps) {
+      columnLayouts.push([parseInt(plProps._column_count, 10), plProps._column_gap ?? "0in"]);
+    }
+  }
+  for (const st of styles.values()) columnLayouts.push(...st.cols);
+
+  const metaEl = root.find(`${OFFICE_NS}meta`);
+  let metaTitle = "";
+  let metaCreator = "";
+  if (metaEl) {
+    const tEl = metaEl.find(`${DC_NS}title`);
+    const cEl = metaEl.find(`${DC_NS}creator`) ?? metaEl.find(`${META_NS}initial-creator`);
+    metaTitle = tEl ? normalizeWs(tEl.iterTextJoined()) : "";
+    metaCreator = cEl ? normalizeWs(cEl.iterTextJoined()) : "";
+  }
+
+  const tables = parseFodtTables(searchRoot);
+  const listItems: FodtListItem[] = [];
+  walkFodtLists(searchRoot, 0, "", listItems);
+
+  const links: FodtLink[] = Array.from(searchRoot.iter(`${TEXT_NS}a`)).map((a) => ({
+    href: a.get(`${XLINK_NS}href`),
+    text: normalizeWs(a.iterTextJoined()),
+  }));
+
+  const bookmarks: string[] = [];
+  for (const el of searchRoot.iter()) {
+    if (el.tag === `${TEXT_NS}bookmark` || el.tag === `${TEXT_NS}bookmark-start`) {
+      const bm = el.get(`${TEXT_NS}name`);
+      if (bm) bookmarks.push(bm);
+    }
+  }
+
+  const notes: FodtNote[] = Array.from(searchRoot.iter(`${TEXT_NS}note`)).map((n) => ({
+    noteClass: n.get(`${TEXT_NS}note-class`, "footnote"),
+    citation: normalizeWs(n.find(`${TEXT_NS}note-citation`)?.iterTextJoined() ?? ""),
+    body: normalizeWs(n.find(`${TEXT_NS}note-body`)?.iterTextJoined() ?? ""),
+  }));
+
+  const frames: FodtFrame[] = Array.from(searchRoot.iter(`${DRAW_NS}frame`)).map((fr) => ({
+    name: fr.get(`${DRAW_NS}name`),
+    anchorType: fr.get(`${TEXT_NS}anchor-type`),
+    width: fr.get(`${SVG_NS}width`),
+    height: fr.get(`${SVG_NS}height`),
+    desc: normalizeWs(fr.find(`${SVG_NS}desc`)?.iterTextJoined() ?? ""),
+    hasImage: fr.find(`${DRAW_NS}image`) !== null,
+  }));
+
+  const annotations: FodtAnnotation[] = Array.from(searchRoot.iter(`${OFFICE_NS}annotation`)).map((ann) => ({
+    creator: normalizeWs(ann.find(`${DC_NS}creator`)?.iterTextJoined() ?? ""),
+    text: ann
+      .findall(`${TEXT_NS}p`)
+      .map((p) => normalizeWs(p.iterTextJoined()))
+      .filter(Boolean)
+      .join(" "),
+  }));
+
+  const inlineChangeText = new Map<string, string[]>();
+  const appendChange = (cid: string, txt: string) => {
+    let arr = inlineChangeText.get(cid);
+    if (!arr) {
+      arr = [];
+      inlineChangeText.set(cid, arr);
+    }
+    arr.push(txt);
+  };
+  for (const p of iterBodyParagraphs(searchRoot)) {
+    const activeCids: string[] = [];
+    const walkChange = (el: XmlElement) => {
+      if (el.text) for (const cid of activeCids) appendChange(cid, el.text);
+      for (const child of el.children) {
+        if (child.tag === `${OFFICE_NS}annotation` || child.tag === `${TEXT_NS}tracked-changes`) continue;
+        if (child.tag === `${TEXT_NS}change-start`) {
+          const cid = child.get(`${TEXT_NS}change-id`);
+          if (cid) activeCids.push(cid);
+        } else if (child.tag === `${TEXT_NS}change-end`) {
+          const cid = child.get(`${TEXT_NS}change-id`);
+          const idx = activeCids.indexOf(cid);
+          if (idx >= 0) activeCids.splice(idx, 1);
+        } else {
+          walkChange(child);
+        }
+        if (child.tail) for (const cid of activeCids) appendChange(cid, child.tail);
+      }
+    };
+    walkChange(p);
+  }
+
+  const trackedChanges: FodtTrackedChange[] = [];
+  for (const reg of searchRoot.iter(`${TEXT_NS}changed-region`)) {
+    const rid = reg.get(`${XML_NS}id`) || reg.get(`${TEXT_NS}id`);
+    for (const [kindTag, kindName] of [
+      [`${TEXT_NS}deletion`, "deletion"],
+      [`${TEXT_NS}insertion`, "insertion"],
+      [`${TEXT_NS}format-change`, "format-change"],
+    ] as const) {
+      const act = reg.find(kindTag);
+      if (!act) continue;
+      const infoEl = act.find(`${OFFICE_NS}change-info`);
+      const creatorEl = infoEl?.find(`${DC_NS}creator`);
+      const creator = creatorEl ? normalizeWs(creatorEl.iterTextJoined()) : "";
+      let inlineTxt = normalizeWs((inlineChangeText.get(rid) ?? []).join(""));
+      if (!inlineTxt) {
+        inlineTxt = act
+          .findall(`${TEXT_NS}p`)
+          .map((p) => normalizeWs(p.iterTextJoined()))
+          .filter(Boolean)
+          .join(" ");
+      }
+      trackedChanges.push({ kind: kindName, creator, text: inlineTxt });
+    }
+  }
+
+  return {
+    paragraphs,
+    styledRuns,
+    tables,
+    listItems,
+    listStyles,
+    pageLayouts,
+    masterPages,
+    paraProps,
+    links,
+    bookmarks,
+    notes,
+    frames,
+    annotations,
+    trackedChanges,
+    rawParagraphs,
+    tabStops,
+    headings,
+    columnLayouts,
+    metaTitle,
+    metaCreator,
+  };
+}
+
+export interface SheetCell {
+  row: number;
+  col: number;
+  valueType: string;
+  value: string;
+  formula: string;
+}
+
+export interface SheetData {
+  name: string;
+  cells: Map<string, SheetCell>;
+  merges: string[];
+}
+
+function colLettersToIdx(letters: string): number {
+  let col = 0;
+  for (const ch of letters.toUpperCase()) col = col * 26 + (ch.charCodeAt(0) - 64);
+  return col;
+}
+
+function idxToColLetters(idx: number): string {
+  const out: string[] = [];
+  let n = idx;
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    n = Math.floor((n - 1) / 26);
+    out.push(String.fromCharCode(65 + rem));
+  }
+  return out.reverse().join("");
+}
+
+function a1ToRc(ref: string): [number, number] {
+  const m = /^([A-Za-z]+)(\d+)$/.exec(ref);
+  if (!m) throw new Error(`invalid A1 ref ${ref}`);
+  return [parseInt(m[2], 10), colLettersToIdx(m[1])];
+}
+
+function rcToA1(row: number, col: number): string {
+  return `${idxToColLetters(col)}${row}`;
+}
+
+function excel1900SerialToIso(serial: number): string {
+  const offset = serial > 60 ? 0 : 1;
+  const ms = Date.UTC(1899, 11, 30) + (serial + offset) * 86400_000;
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+function resolveRelTarget(basePart: string, target: string): string {
+  if (target.startsWith("/")) return target.slice(1);
+  const baseDir = basePart.includes("/") ? basePart.slice(0, basePart.lastIndexOf("/")) : "";
+  const combined = baseDir ? `${baseDir}/${target}` : target;
+  const out: string[] = [];
+  for (const p of combined.split("/")) {
+    if (!p || p === ".") continue;
+    if (p === "..") out.pop();
+    else out.push(p);
+  }
+  return out.join("/");
+}
+
+function readRels(entries: Map<string, Buffer>, relsPath: string): Map<string, [string, string]> {
+  const buf = entries.get(relsPath);
+  const out = new Map<string, [string, string]>();
+  if (!buf) return out;
+  const root = parseXml(buf.toString("utf8"));
+  for (const rel of root.findall(`${REL_NS}Relationship`)) {
+    out.set(rel.get("Id"), [rel.get("Type"), rel.get("Target")]);
+  }
+  return out;
+}
+
+export function extractXlsxSheets(path: string): Map<string, SheetData> {
+  const entries = readZip(path);
+  const wbRoot = parseXml(entries.get("xl/workbook.xml")!.toString("utf8"));
+  const wbRels = readRels(entries, "xl/_rels/workbook.xml.rels");
+
+  const shared: string[] = [];
+  for (const [, target] of wbRels.values()) {
+    if (target.endsWith("sharedStrings.xml")) {
+      const sstRoot = parseXml(entries.get(resolveRelTarget("xl/workbook.xml", target))!.toString("utf8"));
+      for (const si of sstRoot.findall(`${SML_NS}si`)) {
+        shared.push(Array.from(si.iter(`${SML_NS}t`)).map((t) => t.text).join(""));
+      }
+    }
+  }
+
+  const dateStyleIds = new Set<number>();
+  for (const [, target] of wbRels.values()) {
+    if (target.endsWith("styles.xml")) {
+      const stRoot = parseXml(entries.get(resolveRelTarget("xl/workbook.xml", target))!.toString("utf8"));
+      const xfs = stRoot.find(`${SML_NS}cellXfs`);
+      if (xfs) {
+        xfs.findall(`${SML_NS}xf`).forEach((xf, idx) => {
+          const nf = parseInt(xf.get("numFmtId", "0"), 10);
+          if (nf >= 14 && nf <= 22) dateStyleIds.add(idx);
+        });
+      }
+    }
+  }
+
+  const sheets = new Map<string, SheetData>();
+  const sheetsEl = wbRoot.find(`${SML_NS}sheets`);
+  if (!sheetsEl) return sheets;
+
+  for (const sh of sheetsEl.findall(`${SML_NS}sheet`)) {
+    const name = sh.get("name");
+    const rid = sh.get(`${R_NS}id`);
+    const [, target] = wbRels.get(rid)!;
+    const wsRoot = parseXml(entries.get(resolveRelTarget("xl/workbook.xml", target))!.toString("utf8"));
+    const cells = new Map<string, SheetCell>();
+    const sdata = wsRoot.find(`${SML_NS}sheetData`);
+    if (sdata) {
+      for (const rowEl of sdata.findall(`${SML_NS}row`)) {
+        for (const cEl of rowEl.findall(`${SML_NS}c`)) {
+          const [rIdx, cIdx] = a1ToRc(cEl.get("r"));
+          const key = `${rIdx},${cIdx}`;
+          const tAttr = cEl.get("t", "n");
+          const sAttr = cEl.attrib.s;
+          const fEl = cEl.find(`${SML_NS}f`);
+          const vEl = cEl.find(`${SML_NS}v`);
+          const formula = fEl ? normalizeWs(fEl.text) : "";
+          if (tAttr === "s") {
+            const idx = vEl && vEl.text ? parseInt(vEl.text, 10) : 0;
+            cells.set(key, { row: rIdx, col: cIdx, valueType: "string", value: shared[idx], formula });
+          } else if (tAttr === "inlineStr") {
+            const isEl = cEl.find(`${SML_NS}is`);
+            const txt = isEl ? Array.from(isEl.iter(`${SML_NS}t`)).map((t) => t.text).join("") : "";
+            cells.set(key, { row: rIdx, col: cIdx, valueType: "string", value: txt, formula });
+          } else if (tAttr === "b") {
+            const rawV = vEl ? vEl.text.trim() : "0";
+            cells.set(key, {
+              row: rIdx,
+              col: cIdx,
+              valueType: "boolean",
+              value: rawV === "1" || rawV === "true" ? "true" : "false",
+              formula,
+            });
+          } else if (tAttr === "str") {
+            cells.set(key, { row: rIdx, col: cIdx, valueType: "string", value: vEl ? vEl.text : "", formula });
+          } else {
+            const rawV = vEl ? vEl.text.trim() : "";
+            if (sAttr !== undefined && dateStyleIds.has(parseInt(sAttr, 10)) && rawV) {
+              cells.set(key, {
+                row: rIdx,
+                col: cIdx,
+                valueType: "date",
+                value: excel1900SerialToIso(Math.trunc(Number(rawV))),
+                formula,
+              });
+            } else if (rawV) {
+              cells.set(key, { row: rIdx, col: cIdx, valueType: "float", value: rawV, formula });
+            }
+          }
+        }
+      }
+    }
+    const merges: string[] = [];
+    const mEl = wsRoot.find(`${SML_NS}mergeCells`);
+    if (mEl) {
+      for (const mc of mEl.findall(`${SML_NS}mergeCell`)) merges.push(mc.get("ref"));
+    }
+    sheets.set(name, { name, cells, merges });
+  }
+  return sheets;
+}
+
+function parseOdfSpreadsheet(root: XmlElement): Map<string, SheetData> {
+  const body = root.find(`${OFFICE_NS}body`);
+  if (!body) throw new Error("ODF spreadsheet missing office:body");
+  const sp = body.find(`${OFFICE_NS}spreadsheet`);
+  if (!sp) throw new Error("ODF spreadsheet missing office:spreadsheet");
+
+  const sheets = new Map<string, SheetData>();
+  for (const tbl of sp.findall(`${TABLE_NS}table`)) {
+    const name = tbl.get(`${TABLE_NS}name`);
+    const cells = new Map<string, SheetCell>();
+    const merges: string[] = [];
+    let rIdx = 0;
+    for (const rowEl of tbl.findall(`${TABLE_NS}table-row`)) {
+      const rowRep = parseInt(rowEl.get(`${TABLE_NS}number-rows-repeated`, "1"), 10);
+      rIdx += 1;
+      let cIdx = 0;
+      for (const cellEl of rowEl.children) {
+        if (cellEl.tag !== `${TABLE_NS}table-cell` && cellEl.tag !== `${TABLE_NS}covered-table-cell`) continue;
+        const colRep = parseInt(cellEl.get(`${TABLE_NS}number-columns-repeated`, "1"), 10);
+        if (cellEl.tag === `${TABLE_NS}covered-table-cell`) {
+          cIdx += colRep;
+          continue;
+        }
+        let vtype = cellEl.get(`${OFFICE_NS}value-type`);
+        const formula = cellEl.get(`${TABLE_NS}formula`);
+        const cspan = parseInt(cellEl.get(`${TABLE_NS}number-columns-spanned`, "1"), 10);
+        const rspan = parseInt(cellEl.get(`${TABLE_NS}number-rows-spanned`, "1"), 10);
+        if (cspan > 1 || rspan > 1) {
+          merges.push(`${rcToA1(rIdx, cIdx + 1)}:${rcToA1(rIdx + rspan - 1, cIdx + cspan)}`);
+        }
+        const textVal = cellEl
+          .findall(`${TEXT_NS}p`)
+          .map((p) => normalizeWs(p.iterTextJoined()))
+          .filter(Boolean)
+          .join("\n");
+        let val = "";
+        if (vtype === "float") val = cellEl.get(`${OFFICE_NS}value`, textVal);
+        else if (vtype === "boolean") val = cellEl.get(`${OFFICE_NS}boolean-value`, textVal).toLowerCase();
+        else if (vtype === "date") val = cellEl.get(`${OFFICE_NS}date-value`, textVal);
+        else if (vtype || textVal || formula) {
+          vtype = vtype || "string";
+          val = textVal;
+        }
+        if (val || formula) {
+          for (let off = 0; off < colRep; off++) {
+            const c = cIdx + 1 + off;
+            cells.set(`${rIdx},${c}`, { row: rIdx, col: c, valueType: vtype, value: val, formula });
+          }
+        }
+        cIdx += colRep;
+      }
+      rIdx += rowRep - 1;
+    }
+    sheets.set(name, { name, cells, merges });
+  }
+  return sheets;
+}
+
+export function extractOdsSheets(path: string): Map<string, SheetData> {
+  const entries = readZip(path);
+  return parseOdfSpreadsheet(parseXml(entries.get("content.xml")!.toString("utf8")));
+}
+
+export function parseFods(path: string): Map<string, SheetData> {
+  return parseOdfSpreadsheet(parseXml(readFileSync(path, "utf8")));
+}
+
+export interface SlideShape {
+  name: string;
+  placeholder: string;
+  textLines: string[];
+}
+
+export interface SlideData {
+  widthEmu: number;
+  heightEmu: number;
+  shapes: SlideShape[];
+  notes: string[];
+}
+
+function odfLenToEmu(raw: string): number {
+  const s = raw.trim();
+  if (s.endsWith("cm")) return Math.round(parseFloat(s.slice(0, -2)) * 360000);
+  if (s.endsWith("in")) return Math.round(parseFloat(s.slice(0, -2)) * 914400);
+  if (s.endsWith("pt")) return Math.round(parseFloat(s.slice(0, -2)) * 12700);
+  throw new Error(`unsupported ODF length ${raw}`);
+}
+
+function normalizePhRole(raw: string): string {
+  if (raw === "title" || raw === "ctrTitle") return "title";
+  if (raw === "body" || raw === "outline" || raw === "subTitle") return "body";
+  if (raw === "notes") return "notes";
+  return raw;
+}
+
+export function extractPptxSlides(path: string): SlideData[] {
+  const entries = readZip(path);
+  const presRoot = parseXml(entries.get("ppt/presentation.xml")!.toString("utf8"));
+  const presRels = readRels(entries, "ppt/_rels/presentation.xml.rels");
+  const szEl = presRoot.find(`${PML_NS}sldSz`);
+  const widthEmu = szEl ? parseInt(szEl.get("cx", "0"), 10) : 0;
+  const heightEmu = szEl ? parseInt(szEl.get("cy", "0"), 10) : 0;
+
+  const slides: SlideData[] = [];
+  const sldList = presRoot.find(`${PML_NS}sldIdLst`);
+  if (!sldList) return slides;
+
+  for (const sldId of sldList.findall(`${PML_NS}sldId`)) {
+    const rid = sldId.get(`${R_NS}id`);
+    const [, target] = presRels.get(rid)!;
+    const slidePart = resolveRelTarget("ppt/presentation.xml", target);
+    const sldRoot = parseXml(entries.get(slidePart)!.toString("utf8"));
+    const spTree = sldRoot.find(`.//${PML_NS}spTree`);
+    const shapes: SlideShape[] = [];
+    if (spTree) {
+      for (const sp of spTree.findall(`${PML_NS}sp`)) {
+        const nv = sp.find(`${PML_NS}nvSpPr`);
+        const cNv = nv?.find(`${PML_NS}cNvPr`);
+        const name = cNv ? cNv.get("name") : "";
+        const ph = nv?.find(`${PML_NS}nvPr`)?.find(`${PML_NS}ph`);
+        const role = normalizePhRole(ph ? ph.get("type", "body") : "");
+        const lines: string[] = [];
+        const tx = sp.find(`${PML_NS}txBody`);
+        if (tx) {
+          for (const p of tx.findall(`${A_NS}p`)) {
+            const txt = normalizeWs(Array.from(p.iter(`${A_NS}t`)).map((t) => t.text).join(""));
+            if (txt) lines.push(txt);
+          }
+        }
+        shapes.push({ name, placeholder: role, textLines: lines });
+      }
+    }
+
+    const notes: string[] = [];
+    const lastSlash = slidePart.lastIndexOf("/");
+    const relsPart = `${slidePart.slice(0, lastSlash)}/_rels/${slidePart.slice(lastSlash + 1)}.rels`;
+    const sRels = readRels(entries, relsPart);
+    for (const [relType, nTarget] of sRels.values()) {
+      if (relType.endsWith("/notesSlide")) {
+        const notesPart = resolveRelTarget(slidePart, nTarget);
+        const nRoot = parseXml(entries.get(notesPart)!.toString("utf8"));
+        for (const sp of nRoot.iter(`${PML_NS}sp`)) {
+          const tx = sp.find(`${PML_NS}txBody`);
+          if (!tx) continue;
+          for (const p of tx.findall(`${A_NS}p`)) {
+            const txt = normalizeWs(Array.from(p.iter(`${A_NS}t`)).map((t) => t.text).join(""));
+            if (txt) notes.push(txt);
+          }
+        }
+      }
+    }
+    slides.push({ widthEmu, heightEmu, shapes, notes });
+  }
+  return slides;
+}
+
+function parseOdfPresentation(contentRoot: XmlElement, stylesRoot?: XmlElement): SlideData[] {
+  const { pageLayouts, masterPages } = collectOdfStyles(stylesRoot ?? contentRoot);
+  const body = contentRoot.find(`${OFFICE_NS}body`);
+  if (!body) throw new Error("ODF presentation missing office:body");
+  const pres = body.find(`${OFFICE_NS}presentation`);
+  if (!pres) throw new Error("ODF presentation missing office:presentation");
+
+  const slides: SlideData[] = [];
+  for (const page of pres.findall(`${DRAW_NS}page`)) {
+    const mpName = page.get(`${DRAW_NS}master-page-name`);
+    const plName = masterPages[mpName]?.["page-layout-name"] ?? "";
+    const pl = pageLayouts[plName] ?? {};
+    const widthEmu = "page-width" in pl ? odfLenToEmu(pl["page-width"]) : 0;
+    const heightEmu = "page-height" in pl ? odfLenToEmu(pl["page-height"]) : 0;
+
+    const indexed = page.findall(`${DRAW_NS}frame`).map((fr, idx): [number, number, SlideShape] => {
+      const zRaw = fr.attrib[`${DRAW_NS}z-index`];
+      const zVal = zRaw !== undefined ? parseInt(zRaw, 10) : idx;
+      const name = fr.get(`${DRAW_NS}name`);
+      const role = normalizePhRole(fr.get(`${PRES_NS}class`));
+      const lines: string[] = [];
+      const tb = fr.find(`${DRAW_NS}text-box`);
+      if (tb) {
+        for (const p of tb.findall(`${TEXT_NS}p`)) {
+          const txt = normalizeWs(p.iterTextJoined());
+          if (txt) lines.push(txt);
+        }
+      }
+      return [zVal, idx, { name, placeholder: role, textLines: lines }];
+    });
+    indexed.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const shapes = indexed.map((item) => item[2]);
+
+    const notes: string[] = [];
+    const notesEl = page.find(`${PRES_NS}notes`);
+    if (notesEl) {
+      for (const fr of notesEl.findall(`${DRAW_NS}frame`)) {
+        const tb = fr.find(`${DRAW_NS}text-box`);
+        if (tb) {
+          for (const p of tb.findall(`${TEXT_NS}p`)) {
+            const txt = normalizeWs(p.iterTextJoined());
+            if (txt) notes.push(txt);
+          }
+        }
+      }
+    }
+    slides.push({ widthEmu, heightEmu, shapes, notes });
+  }
+  return slides;
+}
+
+export function extractOdpSlides(path: string): SlideData[] {
+  const entries = readZip(path);
+  const cRoot = parseXml(entries.get("content.xml")!.toString("utf8"));
+  const sBuf = entries.get("styles.xml");
+  const sRoot = sBuf ? parseXml(sBuf.toString("utf8")) : undefined;
+  return parseOdfPresentation(cRoot, sRoot);
+}
+
+export function parseFodp(path: string): SlideData[] {
+  const root = parseXml(readFileSync(path, "utf8"));
+  return parseOdfPresentation(root, root);
+}

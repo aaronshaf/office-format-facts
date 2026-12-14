@@ -1,0 +1,504 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, extname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { cmpAscii } from "./lib/schema.js";
+import {
+  extractDocxParagraphs,
+  extractOdpSlides,
+  extractOdsSheets,
+  extractOdtParagraphs,
+  extractPptxSlides,
+  extractXlsxSheets,
+  normalizeWs,
+  parseFodp,
+  parseFods,
+  parseFodt,
+  type FodtDoc,
+  type FodtSpanRun,
+  type SheetData,
+  type SlideData,
+} from "./reference-text.js";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, "../..");
+
+function which(cmd: string): string | null {
+  const proc = spawnSync("which", [cmd], { timeout: 5000 });
+  if (proc.status === 0) {
+    const out = proc.stdout.toString("utf8").trim().split("\n")[0];
+    return out || null;
+  }
+  return null;
+}
+
+function assert(cond: boolean, msg: string): void {
+  if (!cond) throw new Error(msg);
+}
+
+function assertEq<T>(actual: T, expected: T, context: string): void {
+  const a = JSON.stringify(actual);
+  const b = JSON.stringify(expected);
+  if (a !== b) throw new Error(`${context}: expected ${b}, got ${a}`);
+}
+
+function findRun(runs: FodtSpanRun[], needle: string): FodtSpanRun {
+  for (const r of runs) {
+    if (normalizeWs(r.text) === needle) return r;
+  }
+  throw new Error(`expected run '${needle}' not found in ${JSON.stringify(runs.map((r) => r.text))}`);
+}
+
+function batchConvert<T>(
+  targets: Array<[string, string, string]>,
+  soffice: string,
+  targetExt: string,
+  parser: (p: string) => T
+): Map<string, T> {
+  const docs = new Map<string, T>();
+  const tmp = mkdtempSync(join(tmpdir(), `off-fmt-lo-${targetExt}-`));
+  try {
+    const kinds = Array.from(new Set(targets.map(([, k]) => k))).sort(cmpAscii);
+    for (const kind of kinds) {
+      const batch = targets.filter(([, k]) => k === kind);
+      if (batch.length === 0) continue;
+      const outDir = join(tmp, kind);
+      mkdirSync(outDir, { recursive: true });
+      const proc = spawnSync(
+        soffice,
+        ["--headless", "--convert-to", targetExt, "--outdir", outDir, ...batch.map(([, , p]) => p)],
+        { stdio: "ignore", timeout: 180_000 }
+      );
+      if (proc.status === 0) {
+        for (const [name, , path] of batch) {
+          const outPath = join(outDir, `${basename(name, extname(name))}.${targetExt}`);
+          if (existsSync(outPath) && statSync(outPath).size > 0) {
+            try {
+              docs.set(path, parser(outPath));
+            } catch {
+              // per-file fallback handles any isolated parse issue
+            }
+          }
+        }
+      }
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+  return docs;
+}
+
+function convertToFodt(path: string, soffice: string): FodtDoc {
+  const tmp = mkdtempSync(join(tmpdir(), "off-fmt-lo-"));
+  try {
+    const proc = spawnSync(soffice, ["--headless", "--convert-to", "fodt", "--outdir", tmp, path], {
+      stdio: "ignore",
+      timeout: 120_000,
+    });
+    if (proc.status !== 0) throw new Error(`soffice failed on ${path}`);
+    const outPath = join(tmp, `${basename(path, extname(path))}.fodt`);
+    if (!existsSync(outPath) || statSync(outPath).size === 0) {
+      throw new Error(`missing or empty FODT output for ${path}`);
+    }
+    return parseFodt(outPath);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+function verifyWriterFixture(name: string, kind: string, refParas: string[], doc: FodtDoc): void {
+  const stem = basename(name, extname(name));
+  assertEq(doc.paragraphs, refParas, `${stem} (${kind}): paragraph text mismatch`);
+
+  if (stem === "t01-two-plain-runs") {
+    assertEq(doc.paragraphs, ["Hello, viewer."], stem);
+  } else if (stem === "t02-bold-italic") {
+    assertEq(doc.paragraphs, ["plain bold italic both"], stem);
+    const runs = doc.styledRuns[0];
+    const rPlain = findRun(runs, "plain");
+    const rBold = findRun(runs, "bold");
+    const rItalic = findRun(runs, "italic");
+    const rBoth = findRun(runs, "both");
+    assertEq([rPlain.fontWeight, rPlain.fontStyle], ["normal", "normal"], "t02 plain");
+    assertEq([rBold.fontWeight, rBold.fontStyle], ["bold", "normal"], "t02 bold");
+    assertEq([rItalic.fontWeight, rItalic.fontStyle], ["normal", "italic"], "t02 italic");
+    assertEq([rBoth.fontWeight, rBoth.fontStyle], ["bold", "italic"], "t02 both");
+  } else if (stem === "t03-onoff-values") {
+    const expected: Array<[string, string]> = [
+      ["b-no-val", "bold"],
+      ["b-val-1", "bold"],
+      ["b-val-true", "bold"],
+      ["b-val-on", "bold"],
+      ["b-val-0", "normal"],
+      ["b-val-false", "normal"],
+      ["b-val-off", "normal"],
+    ];
+    assertEq(doc.styledRuns.length, expected.length, stem);
+    expected.forEach(([txt, weight], idx) => {
+      assertEq(findRun(doc.styledRuns[idx], txt).fontWeight, weight, `${stem}:${txt}`);
+    });
+  } else if (stem === "t04-sizes") {
+    const expected: Array<[string, string, string | null]> = [
+      ["default-size", "11pt", null],
+      ["sz-24", "12pt", null],
+      ["sz-28", "14pt", null],
+      ["sz-21-odd", "10.5pt", null],
+      ["sz-28-szCs-40", "14pt", "20pt"],
+    ];
+    assertEq(doc.styledRuns.length, expected.length, stem);
+    expected.forEach(([txt, sz, szCs], idx) => {
+      const r = findRun(doc.styledRuns[idx], txt);
+      assertEq(r.fontSize, sz, `${stem}:${txt}`);
+      if (szCs !== null) assertEq(r.fontSizeComplex, szCs, `${stem}:${txt}:szCs`);
+    });
+  } else if (stem === "t05-toggle-styles") {
+    assertEq(doc.paragraphs, ["para-style-only para+char-style direct-b-0", "char-style-only"], stem);
+    const p0 = doc.styledRuns[0];
+    const p1 = doc.styledRuns[1];
+    assertEq(findRun(p0, "para-style-only").fontWeight, "bold", stem);
+    assertEq(findRun(p0, "para+char-style").fontWeight, "normal", stem);
+    assertEq(findRun(p0, "direct-b-0").fontWeight, "normal", stem);
+    assertEq(findRun(p1, "char-style-only").fontWeight, "bold", stem);
+  } else if (stem === "t06-simple-table") {
+    assertEq(doc.paragraphs, ["A1", "B1", "A2", "B2"], stem);
+    assertEq(doc.tables.length, 1, stem);
+    const tbl = doc.tables[0];
+    assert(tbl.numCols === 2 && tbl.rows.length === 2, stem);
+    assertEq(tbl.rows.map((r) => r.map((c) => c.text)), [["A1", "B1"], ["A2", "B2"]], stem);
+    assertEq(tbl.rows.flat().filter((c) => c.covered).length, 0, stem);
+  } else if (stem === "t07-merge-span") {
+    assertEq(doc.paragraphs, ["merged", "top-right", "bottom-right"], stem);
+    assertEq(doc.tables.length, 1, stem);
+    const tbl = doc.tables[0];
+    assert(tbl.rows[0][0].rowsSpanned === 2 && tbl.rows[0][0].text === "merged", stem);
+    assertEq(tbl.rows[0][1].text, "top-right", stem);
+    assert(tbl.rows[1][0].covered, stem);
+    assertEq(tbl.rows[1][1].text, "bottom-right", stem);
+  } else if (stem === "t08-fldSimple") {
+    assertEq(doc.paragraphs, ["1"], stem);
+    assert(!doc.paragraphs.join(" ").includes("PAGE"), stem);
+  } else if (stem === "t09-numbered-list") {
+    assertEq(doc.paragraphs, ["First", "Second"], stem);
+    assertEq(doc.listItems.map((it) => [it.level, it.text]), [[1, "First"], [1, "Second"]], stem);
+  } else if (stem === "t10-complex-nested-field") {
+    if (kind === "docx") {
+      assertEq(doc.paragraphs, ["Result: First"], stem);
+      const joined = doc.paragraphs.join(" ");
+      for (const bad of ["IF", "PAGE", "Other"]) assert(!joined.includes(bad), `${stem}: leaked ${bad}`);
+    } else {
+      assertEq(doc.paragraphs, ["Result: First (1)"], stem);
+    }
+  } else if (stem === "t11-vmerge-omitted-val") {
+    assertEq(doc.paragraphs, ["top-span", "r0c2", "r1c2", "r2c0", "r2c1", "r2c2"], stem);
+    const tbl = doc.tables[0];
+    assert(tbl.numCols === 3 && tbl.rows.length === 3, stem);
+    const anchor = tbl.rows[0][0];
+    assert(anchor.text === "top-span" && anchor.rowsSpanned === 2 && anchor.colsSpanned === 2, stem);
+    assert(tbl.rows[0][1].covered && tbl.rows[0][2].text === "r0c2", stem);
+    assert(tbl.rows[1][0].covered && tbl.rows[1][1].covered && tbl.rows[1][2].text === "r1c2", stem);
+    assertEq(tbl.rows[2].map((c) => c.text), ["r2c0", "r2c1", "r2c2"], stem);
+  } else if (stem === "t12-numbering-override") {
+    assertEq(doc.paragraphs, ["Item five", "Sub a", "Item six"], stem);
+    assertEq(
+      doc.listItems.map((it) => [it.level, it.text]),
+      [[1, "Item five"], [2, "Sub a"], [1, "Item six"]],
+      stem
+    );
+    const firstItem = doc.listItems[0];
+    const lvl1 = doc.listStyles[firstItem.styleName]?.[1] ?? {};
+    assert(firstItem.startValue === 5 || lvl1["start-value"] === "5", stem);
+  } else if (stem === "t13-page-layout-landscape") {
+    assertEq(doc.paragraphs, ["Landscape page"], stem);
+    const mp = doc.masterPages.Standard;
+    assert(mp !== undefined, stem);
+    const pl = doc.pageLayouts[mp["page-layout-name"]] ?? {};
+    assertEq(pl["page-width"], "11in", stem);
+    assertEq(pl["page-height"], "8.5in", stem);
+    assertEq(pl["print-orientation"], "landscape", stem);
+    assertEq(pl["margin-left"], "0.75in", stem);
+    assertEq(pl["margin-right"], "0.75in", stem);
+  } else if (stem === "t14-headers-footers-titlepg") {
+    assertEq(doc.paragraphs, ["Page one body", "Page two body"], stem);
+    const mp = doc.masterPages.Standard;
+    assert(mp !== undefined, stem);
+    assertEq(mp.header, "Default Header", stem);
+    assertEq(mp["header-first"], "First Page Header", stem);
+  } else if (stem === "t15-paragraph-indents-spacing") {
+    assertEq(doc.paragraphs, ["Hanging justify"], stem);
+    const pp = doc.paraProps[0];
+    assertEq(pp["text-align"], "justify", stem);
+    assertEq(pp["margin-left"], "0.5in", stem);
+    assertEq(pp["text-indent"], "-0.25in", stem);
+    assertEq(pp["line-height"], "150%", stem);
+  } else if (stem === "t16-page-break-keep") {
+    assertEq(doc.paragraphs, ["Keep heading", "Page break block"], stem);
+    assertEq(doc.paraProps[0]["keep-with-next"], "always", stem);
+    assertEq(doc.paraProps[0]["keep-together"], "always", stem);
+    assertEq(doc.paraProps[1]["break-before"], "page", stem);
+  } else if (stem === "t17-hyperlinks-bookmarks") {
+    assertEq(doc.paragraphs, ["See Example and Jump"], stem);
+    assert(doc.bookmarks.includes("TargetSection"), stem);
+    assertEq(
+      doc.links.map((l) => [l.href, l.text]),
+      [["https://example.org/docs", "Example"], ["#TargetSection", "Jump"]],
+      stem
+    );
+  } else if (stem === "t18-footnotes-endnotes") {
+    assertEq(doc.paragraphs, ["Body with note"], stem);
+    assertEq(doc.notes.length, 1, stem);
+    const n = doc.notes[0];
+    assertEq([n.noteClass, n.citation, n.body], ["footnote", "1", "Footnote body text"], stem);
+  } else if (stem === "t19-inline-image-drawing") {
+    assertEq(doc.paragraphs, ["Inline image:"], stem);
+    assertEq(doc.frames.length, 1, stem);
+    const fr = doc.frames[0];
+    assert(fr.anchorType === "as-char" && fr.width === "1in" && fr.height === "0.5in" && fr.hasImage && fr.desc === "Sample dot", stem);
+  } else if (stem === "t20-decorations-borders") {
+    assertEq(doc.paragraphs, ["underlined struck sup redtext hi", "Bordered line"], stem);
+    const runs = doc.styledRuns[0];
+    assertEq(findRun(runs, "underlined").underlineStyle, "solid", stem);
+    assertEq(findRun(runs, "struck").lineThroughStyle, "solid", stem);
+    assertEq(findRun(runs, "sup").textPosition, "super 58%", stem);
+    assertEq(findRun(runs, "redtext").color.toLowerCase(), "#cc0000", stem);
+    assertEq(findRun(runs, "hi").backgroundColor.toLowerCase(), "#ffff00", stem);
+    assertEq(doc.paraProps[1]["border-bottom"], "1.5pt solid #0000ff", stem);
+  } else if (stem === "t21-revisions-comments") {
+    assertEq(doc.paragraphs, ["Keep new"], stem);
+    assert(!doc.paragraphs.join(" ").includes("old"), stem);
+    assertEq(doc.annotations.map((a) => [a.creator, a.text]), [["Reviewer", "Check wording"]], stem);
+    const chSet = new Set(doc.trackedChanges.map((c) => `${c.kind}|${c.creator}|${c.text}`));
+    assert(chSet.has("deletion|Reviewer|old"), stem);
+    assert(chSet.has("insertion|Reviewer|new"), stem);
+  } else if (stem === "t22-tabs-breaks-spaces") {
+    assertEq(doc.paragraphs, ["Col1 A B Line2", "Page2"], stem);
+    assertEq(doc.rawParagraphs[0], "Col1\tA   B\nLine2", stem);
+    assertEq(doc.tabStops[0], [["2in", "right"], ["4in", "center"]], stem);
+    assertEq(doc.paraProps[1]["break-before"], "page", stem);
+  } else if (stem === "t23-fonts-scripts") {
+    assertEq(doc.paragraphs, ["Latin 中文 مرحبا"], stem);
+    const runs = doc.styledRuns[0];
+    assertEq(findRun(runs, "Latin").fontName, "Liberation Serif", stem);
+    assertEq(findRun(runs, "中文").fontNameAsian, "Noto Sans CJK SC", stem);
+    assertEq(findRun(runs, "مرحبا").fontNameComplex, "Noto Sans Arabic", stem);
+  } else if (stem === "t24-columns-bidi-sdt") {
+    assertEq(doc.paragraphs, ["Section Heading", "RTL text", "Inside SDT"], stem);
+    assertEq(doc.headings, [[1, "Section Heading"]], stem);
+    assertEq(doc.paraProps[1]["writing-mode"], "rl-tb", stem);
+    assert(doc.columnLayouts.some(([cnt, gap]) => cnt === 2 && gap === "0.5in"), stem);
+  } else if (stem === "t25-advanced-tables") {
+    assertEq(doc.paragraphs, ["HdrA", "HdrB", "BodyA", "Nested1", "AfterNested"], stem);
+    assertEq(doc.tables.length, 2, stem);
+    const [outer, inner] = doc.tables;
+    assertEq(outer.headerRowCount, 1, stem);
+    assertEq(outer.rows[0].map((c) => c.text), ["HdrA", "HdrB"], stem);
+    assert(outer.rows[1][0].text === "BodyA" && outer.rows[1][1].text === "AfterNested", stem);
+    assertEq(inner.rows[0][0].text, "Nested1", stem);
+  } else if (stem === "t26-doc-defaults-meta") {
+    assertEq(doc.paragraphs, ["Default sized line", "Override ten"], stem);
+    assertEq(findRun(doc.styledRuns[0], "Default sized line").fontSize, "14pt", stem);
+    assertEq(findRun(doc.styledRuns[1], "Override ten").fontSize, "10pt", stem);
+    assertEq(doc.metaTitle, "Viewer Metadata Spec", stem);
+    assertEq(doc.metaCreator, "Author", stem);
+  } else {
+    throw new Error(`unexpected fixture ${name}`);
+  }
+}
+
+function verifySpreadsheetPair(
+  stem: string,
+  xlsxSheets: Map<string, SheetData>,
+  odsSheets: Map<string, SheetData>,
+  fodsSheets?: Map<string, SheetData>
+): void {
+  const xNames = Array.from(xlsxSheets.keys());
+  const oNames = Array.from(odsSheets.keys());
+  assertEq(xNames, oNames, `${stem}: sheet names`);
+  for (const sh of xNames) {
+    const xs = xlsxSheets.get(sh)!;
+    const os = odsSheets.get(sh)!;
+    assertEq(xs.merges, os.merges, `${stem}/${sh}: merges`);
+    assertEq(Array.from(xs.cells.keys()).sort(cmpAscii), Array.from(os.cells.keys()).sort(cmpAscii), `${stem}/${sh}: coords`);
+    for (const coord of xs.cells.keys()) {
+      const xc = xs.cells.get(coord)!;
+      const oc = os.cells.get(coord)!;
+      assertEq([xc.valueType, xc.value], [oc.valueType, oc.value], `${stem}/${sh}:${coord}`);
+      assert(Boolean(xc.formula) === Boolean(oc.formula), `${stem}/${sh}:${coord} formula mismatch`);
+    }
+    if (fodsSheets) {
+      const fs = fodsSheets.get(sh);
+      assert(fs !== undefined, `${stem}: FODS missing ${sh}`);
+      for (const [coord, xc] of xs.cells.entries()) {
+        assertEq(fs!.cells.get(coord)?.value, xc.value, `${stem} FODS ${coord}`);
+      }
+    }
+  }
+  if (stem === "s01-cells-strings-formulas") {
+    assertEq(xNames, ["Summary", "Data"], stem);
+    assertEq(xlsxSheets.get("Summary")!.cells.get("4,1")?.value, "Total", stem);
+    const b4 = xlsxSheets.get("Summary")!.cells.get("4,2")!;
+    assert(b4.value === "30" && b4.formula.includes("SUM"), stem);
+    assertEq(xlsxSheets.get("Data")!.cells.get("1,1")?.value, "Second sheet note", stem);
+  } else if (stem === "s02-dates-booleans-merges") {
+    const s = xlsxSheets.get("Sheet1")!;
+    assertEq(s.merges, ["A1:B1"], stem);
+    assertEq(s.cells.get("1,1")?.value, "Merged Banner", stem);
+    assertEq([s.cells.get("2,2")?.valueType, s.cells.get("2,2")?.value], ["boolean", "true"], stem);
+    assertEq([s.cells.get("3,2")?.valueType, s.cells.get("3,2")?.value], ["date", "2024-03-15"], stem);
+  } else {
+    throw new Error(`unexpected spreadsheet fixture ${stem}`);
+  }
+}
+
+function verifyPresentationPair(
+  stem: string,
+  pptxSlides: SlideData[],
+  odpSlides: SlideData[],
+  fodpSlides?: SlideData[]
+): void {
+  assertEq(pptxSlides.length, odpSlides.length, `${stem}: slide count`);
+  pptxSlides.forEach((ps, idx) => {
+    const os = odpSlides[idx];
+    assertEq([ps.widthEmu, ps.heightEmu], [os.widthEmu, os.heightEmu], `${stem} slide ${idx} size`);
+    assertEq(ps.notes, os.notes, `${stem} slide ${idx} notes`);
+    assertEq(
+      ps.shapes.map((s) => [s.placeholder, s.textLines]),
+      os.shapes.map((s) => [s.placeholder, s.textLines]),
+      `${stem} slide ${idx} shapes`
+    );
+    if (fodpSlides) {
+      assertEq(
+        ps.shapes.map((s) => s.textLines),
+        fodpSlides[idx].shapes.map((s) => s.textLines),
+        `${stem} slide ${idx} fodp`
+      );
+    }
+  });
+  if (stem === "p01-title-body-slide") {
+    assertEq([pptxSlides[0].widthEmu, pptxSlides[0].heightEmu], [9144000, 6858000], stem);
+    assertEq(
+      pptxSlides[0].shapes.map((s) => [s.placeholder, s.textLines]),
+      [["title", ["Quarterly Review"]], ["body", ["Point A", "Point B"]]],
+      stem
+    );
+  } else if (stem === "p02-notes-zorder") {
+    assertEq(pptxSlides[0].shapes.map((s) => s.textLines), [["Back"], ["Front"]], stem);
+    assertEq(pptxSlides[0].notes, ["Presenter note"], stem);
+  } else {
+    throw new Error(`unexpected presentation fixture ${stem}`);
+  }
+}
+
+function stemMap(dir: string, ext: string): Map<string, string> {
+  const m = new Map<string, string>();
+  if (!existsSync(dir)) return m;
+  for (const name of readdirSync(dir).sort(cmpAscii)) {
+    if (name.endsWith(ext) && !name.startsWith("alloy-")) {
+      m.set(basename(name, ext), join(dir, name));
+    }
+  }
+  return m;
+}
+
+function main(): number {
+  let failures = 0;
+  const soffice = which("soffice");
+  if (!soffice) {
+    console.log("SKIP libreoffice writer differential (soffice not found)");
+  } else {
+    const targets: Array<[string, string, string]> = [];
+    for (const name of readdirSync(join(ROOT, "corpus", "docx")).sort(cmpAscii)) {
+      if (name.endsWith(".docx") && !name.startsWith("alloy-")) {
+        targets.push([name, "docx", join(ROOT, "corpus", "docx", name)]);
+      }
+    }
+    for (const name of readdirSync(join(ROOT, "corpus", "odt")).sort(cmpAscii)) {
+      if (name.endsWith(".odt")) {
+        targets.push([name, "odt", join(ROOT, "corpus", "odt", name)]);
+      }
+    }
+    const fodtDocs = batchConvert(targets, soffice, "fodt", parseFodt);
+    for (const [name, kind, path] of targets) {
+      try {
+        const refParas = kind === "docx" ? extractDocxParagraphs(path) : extractOdtParagraphs(path);
+        const doc = fodtDocs.get(path) ?? convertToFodt(path, soffice);
+        verifyWriterFixture(name, kind, refParas, doc);
+        console.log(`OK   ${kind}/${name}`);
+      } catch (err) {
+        console.error(`FAIL ${kind}/${name}: ${err instanceof Error ? err.message : String(err)}`);
+        failures++;
+      }
+    }
+  }
+
+  const xlsxStems = stemMap(join(ROOT, "corpus", "xlsx"), ".xlsx");
+  const odsStems = stemMap(join(ROOT, "corpus", "ods"), ".ods");
+  const ssShared = Array.from(xlsxStems.keys()).filter((k) => odsStems.has(k)).sort(cmpAscii);
+  if (xlsxStems.size !== odsStems.size || ssShared.length !== xlsxStems.size) {
+    console.error("FAIL spreadsheet stem mismatch");
+    failures++;
+  }
+  const localc = which("localc");
+  let fodsMap = new Map<string, Map<string, SheetData>>();
+  if (soffice && localc) {
+    const ssTargets: Array<[string, string, string]> = [
+      ...Array.from(xlsxStems.values()).map((p): [string, string, string] => [basename(p), "xlsx", p]),
+      ...Array.from(odsStems.values()).map((p): [string, string, string] => [basename(p), "ods", p]),
+    ];
+    fodsMap = batchConvert(ssTargets, soffice, "fods", parseFods);
+  } else {
+    console.log("SKIP libreoffice fods (localc not installed)");
+  }
+  for (const stem of ssShared) {
+    try {
+      const xs = extractXlsxSheets(xlsxStems.get(stem)!);
+      const os = extractOdsSheets(odsStems.get(stem)!);
+      verifySpreadsheetPair(stem, xs, os, fodsMap.get(xlsxStems.get(stem)!));
+      if (fodsMap.has(odsStems.get(stem)!)) verifySpreadsheetPair(stem, xs, os, fodsMap.get(odsStems.get(stem)!));
+      console.log(`OK   spreadsheet/${stem}`);
+    } catch (err) {
+      console.error(`FAIL spreadsheet/${stem}: ${err instanceof Error ? err.message : String(err)}`);
+      failures++;
+    }
+  }
+
+  const pptxStems = stemMap(join(ROOT, "corpus", "pptx"), ".pptx");
+  const odpStems = stemMap(join(ROOT, "corpus", "odp"), ".odp");
+  const prShared = Array.from(pptxStems.keys()).filter((k) => odpStems.has(k)).sort(cmpAscii);
+  if (pptxStems.size !== odpStems.size || prShared.length !== pptxStems.size) {
+    console.error("FAIL presentation stem mismatch");
+    failures++;
+  }
+  const loimpress = which("loimpress");
+  let fodpMap = new Map<string, SlideData[]>();
+  if (soffice && loimpress) {
+    const prTargets: Array<[string, string, string]> = [
+      ...Array.from(pptxStems.values()).map((p): [string, string, string] => [basename(p), "pptx", p]),
+      ...Array.from(odpStems.values()).map((p): [string, string, string] => [basename(p), "odp", p]),
+    ];
+    fodpMap = batchConvert(prTargets, soffice, "fodp", parseFodp);
+  } else {
+    console.log("SKIP libreoffice fodp (loimpress not installed)");
+  }
+  for (const stem of prShared) {
+    try {
+      const ps = extractPptxSlides(pptxStems.get(stem)!);
+      const os = extractOdpSlides(odpStems.get(stem)!);
+      verifyPresentationPair(stem, ps, os, fodpMap.get(pptxStems.get(stem)!));
+      if (fodpMap.has(odpStems.get(stem)!)) verifyPresentationPair(stem, ps, os, fodpMap.get(odpStems.get(stem)!));
+      console.log(`OK   presentation/${stem}`);
+    } catch (err) {
+      console.error(`FAIL presentation/${stem}: ${err instanceof Error ? err.message : String(err)}`);
+      failures++;
+    }
+  }
+
+  if (failures > 0) {
+    console.error(`${failures} differential failure(s)`);
+    return 1;
+  }
+  console.log("Differential verification passed for all corpus fixtures");
+  return 0;
+}
+
+process.exit(main());

@@ -1,34 +1,41 @@
-.PHONY: check-all generate fetch-specs validate-json lean alloy similarity conformance hooks help
+.PHONY: check-all tools-build generate fetch-specs validate-json lean alloy similarity conformance hooks help
+
+TSC := ./harness/typescript/node_modules/.bin/tsc
 
 help:
 	@echo "Targets:"
 	@echo "  check-all      Run full local verification (same as tools/check-all)"
+	@echo "  tools-build    Compile tools/src/*.ts into tools/dist/"
 	@echo "  generate       Regenerate FactsGenerated, inventory, conformance JSON, corpus"
 	@echo "  fetch-specs    Download upstream specs into spec-cache/gate-text"
-	@echo "  validate-json  JSON Schema validation for facts/"
+	@echo "  validate-json  JSON Schema validation for facts/, mappings/, pages/"
 	@echo "  lean           Build formal/lean library"
 	@echo "  alloy          Run formal/alloy models"
 	@echo "  similarity     Similarity gate (needs fetch-specs)"
-	@echo "  conformance    Run conformance/ vectors against reference interpreter"
+	@echo "  conformance    Run Rust & TypeScript conformance harnesses"
 	@echo "  hooks          Enable .githooks/pre-commit (staged checks)"
 
 check-all:
 	bash tools/check-all
 
-generate:
-	python3 tools/facts_to_lean.py
+tools-build:
+	@if [ ! -x "$(TSC)" ]; then npm --prefix harness/typescript install --silent; fi
+	"$(TSC)" -p tools/tsconfig.json
+
+generate: tools-build
+	node tools/dist/facts-to-lean.js
 	cd formal/lean && lake exe exportConformance
-	python3 tools/alloy_to_corpus.py
-	python3 tools/build_corpus_table.py
-	python3 tools/build_corpus_extended.py
-	python3 tools/build_corpus_office.py
-	python3 tools/facts_to_pages.py
+	node tools/dist/alloy-to-corpus.js
+	node tools/dist/build-corpus-table.js
+	node tools/dist/build-corpus-extended.js
+	node tools/dist/build-corpus-office.js
+	node tools/dist/facts-to-pages.js
 
-fetch-specs:
-	python3 tools/fetch_specs.py
+fetch-specs: tools-build
+	node tools/dist/fetch-specs.js
 
-validate-json:
-	python3 tools/validate_facts.py
+validate-json: tools-build
+	node tools/dist/validate-facts.js
 
 lean:
 	cd formal/lean && lake build
@@ -37,10 +44,10 @@ alloy:
 	bash tools/run_alloy.sh
 
 similarity: fetch-specs
-	python3 tools/similarity_gate.py
+	node tools/dist/similarity-gate.js
 
 conformance:
-	python3 tools/run_conformance_check.py
+	bash tools/run_harness_stubs.sh
 
 hooks:
 	chmod +x .githooks/pre-commit tools/pre-commit-staged.sh

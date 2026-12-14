@@ -48,7 +48,7 @@ Flagged pages need a human writer review even if metrics pass.
 This repository intentionally has **no** `.github/workflows`. Before pushing:
 
 ```bash
-pip install -r requirements-dev.txt
+npm --prefix harness/typescript install
 make check-all
 ```
 
@@ -64,9 +64,8 @@ The hook validates staged `facts/` JSON, runs the similarity gate on staged `pag
 
 | Tool | Purpose |
 |---|---|
-| Python 3.10+ | Validation, generators, gate |
-| Node 18+ (optional) | TypeScript harness stub |
-| Rust toolchain (optional) | Rust harness stub |
+| Node 22+ | Validation, generators, corpus/differential checks, similarity gate, TS harness |
+| Rust toolchain (optional) | Rust conformance harness |
 | [elan](https://github.com/leanprover/elan) + Lean 4.20 | `formal/lean` proofs |
 | Java 17+ | Alloy analyzer |
 

@@ -1,0 +1,100 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { listFiles } from "./lib/schema.js";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, "../..");
+const OUT = join(ROOT, "formal", "lean", "OfficeFormatFacts", "FactsGenerated.lean");
+
+interface FactItem {
+  id: string;
+  value: Record<string, unknown>;
+}
+
+function main(): void {
+  let tokensTrue: string[] = [];
+  let tokensFalse: string[] = [];
+  const factIds: string[] = [];
+  const unitNums: Record<string, number> = {};
+
+  for (const path of listFiles(join(ROOT, "facts"), ".json")) {
+    if (path.endsWith("facts.schema.json")) continue;
+    const data = JSON.parse(readFileSync(path, "utf8")) as { facts?: FactItem[] };
+    for (const f of data.facts ?? []) {
+      factIds.push(f.id);
+      if (f.id === "wml.onoff.lexical") {
+        tokensTrue = (f.value.true as string[]) ?? [];
+        tokensFalse = (f.value.false as string[]) ?? [];
+      } else if (f.id === "units.twip") {
+        unitNums.twips_per_point = Number(f.value.per_point);
+      } else if (f.id === "units.emu") {
+        unitNums.emu_per_inch = Number(f.value.per_inch);
+        unitNums.emu_per_point = Number(f.value.per_point);
+      } else if (f.id === "units.eighth-point") {
+        unitNums.eighths_per_point = Number(f.value.per_point);
+      } else if (f.id === "wml.tabs.default") {
+        unitNums.default_tab_stop = Number(f.value.default_twips);
+      } else if (f.id === "sml.dates.epoch") {
+        unitNums.excel_1904_offset = Number(f.value.offset_days);
+        unitNums.excel_fake_leap = Number(f.value.fake_leap_serial);
+      } else if (f.id === "pml.textBody") {
+        unitNums.pml_hundredth_pt = Number(f.value.per_point);
+      }
+    }
+  }
+
+  const fmtList = (xs: string[]) => `[${xs.map((s) => JSON.stringify(s)).join(", ")}]`;
+
+  const body = `/-
+  AUTO-GENERATED from facts/*.json — do not edit by hand.
+  Regenerate: make generate
+-/
+import OfficeFormatFacts.Units
+import OfficeFormatFacts.TabsBreaks
+import OfficeFormatFacts.Spreadsheets
+import OfficeFormatFacts.Presentations
+
+namespace OfficeFormatFacts.FactsGenerated
+
+open OfficeFormatFacts.Units
+open OfficeFormatFacts.TabsBreaks
+open OfficeFormatFacts.Spreadsheets
+open OfficeFormatFacts.Presentations
+
+def factIds : List String := ${fmtList(factIds)}
+
+def onOffTrueTokens : List String := ${fmtList(tokensTrue)}
+def onOffFalseTokens : List String := ${fmtList(tokensFalse)}
+
+def onOffLexicalComplete : Bool :=
+  onOffTrueTokens.length = ${tokensTrue.length} ∧ onOffFalseTokens.length = ${tokensFalse.length}
+
+theorem onOff_lexical_count : onOffLexicalComplete := by decide
+
+theorem onOff_true_tokens_valid :
+    onOffTrueTokens.all (fun s => parseOnOff s == some true) = true := by decide
+
+theorem onOff_false_tokens_valid :
+    onOffFalseTokens.all (fun s => parseOnOff s == some false) = true := by decide
+
+theorem factIds_unique : factIds.length == factIds.eraseDups.length := by native_decide
+
+theorem fact_twips_per_point : TWIPS_PER_POINT = ${unitNums.twips_per_point} := by decide
+theorem fact_emu_per_inch : EMU_PER_INCH = ${unitNums.emu_per_inch} := by decide
+theorem fact_emu_per_point : EMU_PER_POINT = ${unitNums.emu_per_point} := by decide
+theorem fact_eighths_per_point : EIGHTHS_PER_POINT = ${unitNums.eighths_per_point} := by decide
+theorem fact_default_tab_stop : DEFAULT_TAB_STOP_TWIPS = ${unitNums.default_tab_stop} := by decide
+theorem fact_excel_1904_offset : EXCEL_1904_OFFSET_DAYS = ${unitNums.excel_1904_offset} := by decide
+theorem fact_excel_fake_leap_serial : EXCEL_1900_FAKE_LEAP_SERIAL = ${unitNums.excel_fake_leap} := by decide
+theorem fact_pml_hundredth_pt : HUNDREDTH_PT_PER_PT = ${unitNums.pml_hundredth_pt} := by decide
+
+end OfficeFormatFacts.FactsGenerated
+`;
+
+  mkdirSync(dirname(OUT), { recursive: true });
+  writeFileSync(OUT, body);
+  console.log(`wrote ${OUT}`);
+}
+
+main();
