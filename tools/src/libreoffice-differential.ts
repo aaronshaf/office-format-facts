@@ -329,6 +329,8 @@ function verifySpreadsheetPair(
     const xs = xlsxSheets.get(sh)!;
     const os = odsSheets.get(sh)!;
     assertEq(xs.merges, os.merges, `${stem}/${sh}: merges`);
+    assertEq(xs.hiddenRows, os.hiddenRows, `${stem}/${sh}: hiddenRows`);
+    assertEq(xs.printRanges, os.printRanges, `${stem}/${sh}: printRanges`);
     assertEq(Array.from(xs.cells.keys()).sort(cmpAscii), Array.from(os.cells.keys()).sort(cmpAscii), `${stem}/${sh}: coords`);
     for (const coord of xs.cells.keys()) {
       const xc = xs.cells.get(coord)!;
@@ -374,6 +376,15 @@ function verifySpreadsheetPair(
       assertEq(xd, od, `${stem}: defined names`);
       assertEq(xd, [{ name: "LocalCap", localSheetId: 0 }, { name: "Prices", localSheetId: null }], stem);
     }
+  } else if (stem === "s05-tables-filters-print") {
+    assertEq(xNames, ["Sales"], stem);
+    const s = xlsxSheets.get("Sales")!;
+    assertEq(s.hiddenRows, [3], `${stem}: hiddenRows`);
+    assertEq(s.printRanges, ["A1:B4"], `${stem}: printRanges`);
+    assertEq(s.cells.get("1,1")?.value, "Region", stem);
+    assertEq(s.cells.get("2,2")?.value, "100", stem);
+    assertEq(s.cells.get("3,1")?.value, "South", stem);
+    assertEq(s.cells.get("4,2")?.value, "150", stem);
   } else {
     throw new Error(`unexpected spreadsheet fixture ${stem}`);
   }

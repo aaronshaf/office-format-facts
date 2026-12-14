@@ -32,6 +32,7 @@ export const SUITE_FILES = [
   "security-packaging.json",
   "theme-colors.json",
   "markup-compat.json",
+  "spreadsheet-tables-filters.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -754,6 +755,40 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const children = (input.children as string[]) ?? [];
         const idx = children.findIndex((c) => sup.has(c));
         return { index: idx >= 0 ? idx : null };
+      }
+      break;
+    }
+    case "spreadsheet-tables-filters": {
+      const isVisible = (vis: unknown, hid: unknown): boolean =>
+        hid === true ? false : vis !== "filter" && vis !== "collapse";
+      if ("ooxmlHidden" in input) {
+        return { visible: isVisible(input.odfVis, input.ooxmlHidden) };
+      }
+      if ("rows" in input) {
+        const rows = (input.rows as Array<{ odfVis: unknown; ooxmlHidden: unknown }>) ?? [];
+        return { visibleCount: rows.filter((r) => isVisible(r.odfVis, r.ooxmlHidden)).length };
+      }
+      if ("cfRules" in input) {
+        const rules =
+          (input.cfRules as Array<{ stopIfTrue: boolean; styleTag: string; matched: boolean }>) ?? [];
+        const applied: string[] = [];
+        for (const r of rules) {
+          if (!r.matched) continue;
+          applied.push(r.styleTag);
+          if (r.stopIfTrue) break;
+        }
+        return { applied };
+      }
+      if ("totalRows" in input) {
+        const total = Number(input.totalRows);
+        const header = Number(input.headerRows);
+        const totals = Number(input.totalsRows);
+        const active = input.totalsShown ? totals : 0;
+        return { dataRows: Math.max(0, total - (header + active)) };
+      }
+      if ("fitToPage" in input) {
+        const chosen = Number(input.fitToPage ? input.fitScalePct : input.rawScale);
+        return { scale: Math.max(10, Math.min(400, chosen)) };
       }
       break;
     }

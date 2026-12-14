@@ -44,6 +44,7 @@ pub const SUITE_FILES: &[&str] = &[
     "security-packaging.json",
     "theme-colors.json",
     "markup-compat.json",
+    "spreadsheet-tables-filters.json",
 ];
 
 pub trait ViewerOracle {
@@ -1055,6 +1056,62 @@ fn eval_markup_compat(input: &Value) -> Value {
     panic!("markup-compat input {:?}", input);
 }
 
+fn eval_spreadsheet_tables_filters(input: &Value) -> Value {
+    let row_visible = |odf_vis: Option<&str>, ooxml_hidden: bool| -> bool {
+        if ooxml_hidden {
+            false
+        } else {
+            !matches!(odf_vis, Some("filter") | Some("collapse"))
+        }
+    };
+    if let Some(hid) = input.get("ooxmlHidden").and_then(|v| v.as_bool()) {
+        let vis = input.get("odfVis").and_then(|v| v.as_str());
+        return json!({ "visible": row_visible(vis, hid) });
+    }
+    if let Some(rows) = input.get("rows").and_then(|v| v.as_array()) {
+        let count = rows
+            .iter()
+            .filter(|r| {
+                let vis = r.get("odfVis").and_then(|v| v.as_str());
+                let hid = r["ooxmlHidden"].as_bool().unwrap_or(false);
+                row_visible(vis, hid)
+            })
+            .count();
+        return json!({ "visibleCount": count });
+    }
+    if let Some(rules) = input.get("cfRules").and_then(|v| v.as_array()) {
+        let mut applied: Vec<String> = Vec::new();
+        for rule in rules {
+            if !rule["matched"].as_bool().unwrap_or(false) {
+                continue;
+            }
+            if let Some(tag) = rule["styleTag"].as_str() {
+                applied.push(tag.to_string());
+            }
+            if rule["stopIfTrue"].as_bool().unwrap_or(false) {
+                break;
+            }
+        }
+        return json!({ "applied": applied });
+    }
+    if let Some(total) = input.get("totalRows").and_then(|v| v.as_u64()) {
+        let header = input["headerRows"].as_u64().unwrap_or(0);
+        let totals = input["totalsRows"].as_u64().unwrap_or(0);
+        let shown = input["totalsShown"].as_bool().unwrap_or(false);
+        let active = if shown { totals } else { 0 };
+        return json!({ "dataRows": total.saturating_sub(header + active) });
+    }
+    if let Some(fit) = input.get("fitToPage").and_then(|v| v.as_bool()) {
+        let chosen = if fit {
+            input["fitScalePct"].as_u64().unwrap_or(100)
+        } else {
+            input["rawScale"].as_u64().unwrap_or(100)
+        };
+        return json!({ "scale": chosen.clamp(10, 400) });
+    }
+    panic!("spreadsheet-tables-filters input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -1083,6 +1140,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "security-packaging" => eval_security_packaging(input),
         "theme-colors" => eval_theme_colors(input),
         "markup-compat" => eval_markup_compat(input),
+        "spreadsheet-tables-filters" => eval_spreadsheet_tables_filters(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1372,6 +1430,18 @@ mod tests {
             ),
             &json!({ "branch": "yes" })
         ));
+        assert!(values_equal(
+            &reference_evaluate(
+                "spreadsheet-tables-filters",
+                &json!({
+                    "cfRules": [
+                        { "priority": 1, "stopIfTrue": true, "styleTag": "hi", "matched": true },
+                        { "priority": 2, "stopIfTrue": false, "styleTag": "lo", "matched": true }
+                    ]
+                })
+            ),
+            &json!({ "applied": ["hi"] })
+        ));
     }
 
     fn sha256_hex(input: &[u8]) -> String {
@@ -1562,6 +1632,30 @@ mod tests {
                 .as_u64()
                 .unwrap();
             assert!(idx_val < 3);
+
+            let sc_val = reference_evaluate(
+                "spreadsheet-tables-filters",
+                &json!({
+                    "fitToPage": (r & 8) != 0,
+                    "rawScale": (r >> 10) % 600,
+                    "fitScalePct": (r >> 20) % 600
+                })
+            )["scale"]
+                .as_u64()
+                .unwrap();
+            assert!((10..=400).contains(&sc_val));
+
+            let tag = format!("t{}", r % 19);
+            let cf_out = reference_evaluate(
+                "spreadsheet-tables-filters",
+                &json!({
+                    "cfRules": [
+                        { "priority": 1, "stopIfTrue": true, "styleTag": tag, "matched": true },
+                        { "priority": 2, "stopIfTrue": false, "styleTag": "tail", "matched": true }
+                    ]
+                })
+            );
+            assert_eq!(cf_out["applied"], json!([tag]));
         }
     }
 }

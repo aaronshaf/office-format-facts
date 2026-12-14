@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "03f7c6ebb399adc833755d83c40cb8907c84028f9ae87fd09d5fac0265dbb763",
+  "sources_sha256": "c7937bfe987b076b65001ad2057452e79ce3339439bd4591b6bd7a01e70ce5aa",
   "counts": {
-    "fact_sets": 51,
-    "facts": 384,
-    "mappings": 25,
-    "conformance_suites": 26,
-    "conformance_cases": 194
+    "fact_sets": 53,
+    "facts": 397,
+    "mappings": 26,
+    "conformance_suites": 27,
+    "conformance_cases": 204
   },
   "facts": {
     "dml-charts": {
@@ -3118,6 +3118,136 @@
         }
       ]
     },
+    "odf-spreadsheet-tables-filters": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-spreadsheet-tables-filters",
+      "facts": [
+        {
+          "id": "odf.calc.databaseRange",
+          "kind": "element-type",
+          "subject": [
+            "table:database-ranges",
+            "table:database-range"
+          ],
+          "value": {
+            "container": "table:database-ranges",
+            "entry": "table:database-range",
+            "attrs": [
+              "table:name",
+              "table:target-range-address",
+              "table:contains-header",
+              "table:has-persistent-data"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §9.4.14 database-ranges, §9.4.15 database-range"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s05-tables-filters-print"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.rowVisibility",
+          "kind": "attributes",
+          "subject": [
+            "table:table-row/@table:visibility",
+            "table:filter"
+          ],
+          "value": "Filtered or manually collapsed rows record table:visibility='filter' or table:visibility='collapse' on table:table-row alongside optional table:filter conditions inside table:database-range.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §9.1.3 table-row, §19.749 table:visibility"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s05-tables-filters-print"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.condFormatMap",
+          "kind": "content-model",
+          "subject": [
+            "calcext:conditional-formats",
+            "style:map"
+          ],
+          "value": "Conditional appearance in ODF uses ordered style:map rules inside automatic cell styles or Calc calcext:conditional-formats containers evaluated in document order.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §16.3 style:map"
+            },
+            {
+              "spec": "LibreOffice-ODF-extensions",
+              "ref": "calcext:conditional-formats"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.printRanges",
+          "kind": "attributes",
+          "subject": [
+            "table:table/@table:print-ranges",
+            "table:table-header-rows",
+            "table:table-header-columns"
+          ],
+          "value": "Worksheet print regions sit directly on table:table/@table:print-ranges as space-separated dot-qualified cell ranges while repeated header bands use table:table-header-rows and table:table-header-columns.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §9.1.2 table, §9.1.7 table-header-rows, §19.698 table:print-ranges"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s05-tables-filters-print"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.scaleToPages",
+          "kind": "attributes",
+          "subject": [
+            "style:page-layout-properties/@style:scale-to",
+            "style:page-layout-properties/@style:scale-to-X",
+            "style:page-layout-properties/@style:scale-to-Y"
+          ],
+          "value": "ODF print page scaling uses style:scale-to for explicit percentage zoom or style:scale-to-X and style:scale-to-Y on page layout properties for fit-to-page grids.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §20.349-351 style:scale-to attributes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.tablesFiltersPrint.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "read table:database-range header flags before treating the top row as data",
+            "skip table:table-row entries with visibility 'filter' or 'collapse' when counting visible rows",
+            "strip leading sheet qualifiers cleanly when normalizing table:print-ranges"
+          ],
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §9, §19, §20"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "odf-tables-advanced": {
       "$schema": "./facts.schema.json",
       "fact_set": "odf-tables-advanced",
@@ -4483,6 +4613,170 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §18.2.5, §18.3.1.40, §18.8.31"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "sml-tables-filters-print": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-tables-filters-print",
+      "facts": [
+        {
+          "id": "sml.table.part",
+          "kind": "packaging",
+          "subject": [
+            "tableParts",
+            "xl/tables/table*.xml",
+            "structured table range"
+          ],
+          "value": {
+            "worksheet_ref": "worksheet/tableParts/tablePart/@r:id",
+            "table_root": "table/@ref/@headerRowCount/@totalsRowCount/@totalsRowShown",
+            "rel_type_suffix": "table"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.5.1.2 table, §18.3.1.94 tableParts"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s05-tables-filters-print"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.table.rowBands",
+          "kind": "behavior",
+          "subject": [
+            "table/@headerRowCount",
+            "table/@totalsRowCount",
+            "data row slice"
+          ],
+          "value": "A structured table splits its total row span into leading header rows (default 1), optional trailing totals rows when totalsRowShown is enabled, and interior data rows.",
+          "note": "Viewers subtract headerRowCount and active totalsRowCount from total spanned rows before slicing table body records.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.5.1.2 table"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s05-tables-filters-print"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.autoFilter.hiddenRows",
+          "kind": "attributes",
+          "subject": [
+            "autoFilter",
+            "row/@hidden"
+          ],
+          "value": "Worksheet autoFilter stores active column filter rules while sheetData row elements carry cached visibility via hidden='1', allowing viewers to omit filtered rows without re-evaluating every predicate.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.2 autoFilter, §18.3.1.73 row"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s05-tables-filters-print"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.cf.priorityStopIfTrue",
+          "kind": "behavior",
+          "subject": [
+            "conditionalFormatting",
+            "cfRule/@priority",
+            "cfRule/@stopIfTrue"
+          ],
+          "value": "Conditional formatting rules evaluate in ascending integer priority order for each target cell; matching a rule with stopIfTrue set prevents later rules from contributing additional formatting.",
+          "needs": "confirm tie-breaking precedence in Microsoft Excel when distinct conditionalFormatting blocks assign identical priority integers to cfRule entries",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.18 conditionalFormatting, §18.3.1.10 cfRule"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.print.areaTitles",
+          "kind": "mapping",
+          "subject": [
+            "_xlnm.Print_Area",
+            "_xlnm.Print_Titles",
+            "localSheetId"
+          ],
+          "value": {
+            "print_area_name": "_xlnm.Print_Area",
+            "print_titles_name": "_xlnm.Print_Titles",
+            "scope": "workbook definedName scoped by zero-based localSheetId onto a target worksheet"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.2.5 definedName"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s05-tables-filters-print"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.print.fitToScale",
+          "kind": "value-space",
+          "subject": [
+            "pageSetup/@scale",
+            "pageSetup/@fitToWidth",
+            "pageSetup/@fitToHeight",
+            "pageSetUpPr/@fitToPage"
+          ],
+          "value": {
+            "explicit_scale_default": 100,
+            "min_scale": 10,
+            "max_scale": 400,
+            "fit_to_page_overrides_scale": true
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.64 pageSetup, §18.3.1.65 pageSetUpPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.tablesFiltersPrint.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "exclude headerRowCount and active totalsRowCount before slicing table data records",
+            "omit rows marked hidden='1' from visible row counts and filtered summaries",
+            "evaluate sorted cfRule entries in ascending priority order and halt on matching stopIfTrue",
+            "map _xlnm.Print_Area by localSheetId index and clamp print scaling within 10..400 percent"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.2, §18.3, §18.5"
             }
           ],
           "confidence": "inferred"
@@ -9028,6 +9322,49 @@
         }
       ]
     },
+    "spreadsheet-tables-filters": {
+      "mapping": "spreadsheet-tables-filters",
+      "direction": "both",
+      "rows": [
+        {
+          "ooxml": "xl/tables/table*.xml + table/@headerRowCount",
+          "odf": "table:database-range[@table:target-range-address, @table:contains-header]",
+          "rule": "map structured data tables to named database ranges preserving header presence",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "OOXML structured tables carry banded style presets, totals-row functions, and structured references beyond plain ODF database ranges"
+        },
+        {
+          "ooxml": "worksheet/autoFilter + row/@hidden='1'",
+          "odf": "table:database-range/table:filter + table:table-row/@table:visibility='filter'",
+          "rule": "preserve active filter criteria and per-row cached hidden visibility state",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "conditionalFormatting/cfRule[@priority, @stopIfTrue]",
+          "odf": "style:map / calcext:conditional-format",
+          "rule": "order conditional formatting rules by ascending priority and stop on matching first/stopIfTrue rule",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "Multi-rule composition with stopIfTrue=false has no exact equivalent in single-match ODF style:map evaluation"
+        },
+        {
+          "ooxml": "definedName[@name='_xlnm.Print_Area', @localSheetId]",
+          "odf": "table:table/@table:print-ranges",
+          "rule": "translate local _xlnm.Print_Area cell range references to space-separated ODF table:print-ranges",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "pageSetUpPr/@fitToPage + pageSetup[@scale, @fitToWidth, @fitToHeight]",
+          "odf": "style:page-layout-properties[@style:scale-to, @style:scale-to-X, @style:scale-to-Y]",
+          "rule": "map explicit scale percentage or page-fit dimensions between worksheet pageSetup and ODF page layout properties",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        }
+      ]
+    },
     "tables-advanced": {
       "$schema": "./mappings.schema.json",
       "mapping": "tables-advanced",
@@ -10984,6 +11321,173 @@
           },
           "expected": {
             "split": 100
+          }
+        }
+      ]
+    },
+    "spreadsheet-tables-filters": {
+      "suite": "spreadsheet-tables-filters",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "row-visible-default",
+          "input": {
+            "odfVis": null,
+            "ooxmlHidden": false
+          },
+          "expected": {
+            "visible": true
+          }
+        },
+        {
+          "id": "row-hidden-ooxml",
+          "input": {
+            "odfVis": null,
+            "ooxmlHidden": true
+          },
+          "expected": {
+            "visible": false
+          }
+        },
+        {
+          "id": "row-hidden-odf-filter",
+          "input": {
+            "odfVis": "filter",
+            "ooxmlHidden": false
+          },
+          "expected": {
+            "visible": false
+          }
+        },
+        {
+          "id": "row-hidden-odf-collapse",
+          "input": {
+            "odfVis": "collapse",
+            "ooxmlHidden": false
+          },
+          "expected": {
+            "visible": false
+          }
+        },
+        {
+          "id": "count-visible-mixed",
+          "input": {
+            "rows": [
+              {
+                "odfVis": null,
+                "ooxmlHidden": false
+              },
+              {
+                "odfVis": "filter",
+                "ooxmlHidden": false
+              },
+              {
+                "odfVis": null,
+                "ooxmlHidden": true
+              },
+              {
+                "odfVis": "visible",
+                "ooxmlHidden": false
+              }
+            ]
+          },
+          "expected": {
+            "visibleCount": 2
+          }
+        },
+        {
+          "id": "cf-stop-if-true-halts",
+          "input": {
+            "cfRules": [
+              {
+                "priority": 1,
+                "stopIfTrue": true,
+                "styleTag": "high",
+                "matched": true
+              },
+              {
+                "priority": 2,
+                "stopIfTrue": false,
+                "styleTag": "accent",
+                "matched": true
+              }
+            ]
+          },
+          "expected": {
+            "applied": [
+              "high"
+            ]
+          }
+        },
+        {
+          "id": "cf-multi-match-continues",
+          "input": {
+            "cfRules": [
+              {
+                "priority": 1,
+                "stopIfTrue": false,
+                "styleTag": "bold",
+                "matched": true
+              },
+              {
+                "priority": 2,
+                "stopIfTrue": false,
+                "styleTag": "red",
+                "matched": false
+              },
+              {
+                "priority": 3,
+                "stopIfTrue": true,
+                "styleTag": "fill",
+                "matched": true
+              },
+              {
+                "priority": 4,
+                "stopIfTrue": false,
+                "styleTag": "border",
+                "matched": true
+              }
+            ]
+          },
+          "expected": {
+            "applied": [
+              "bold",
+              "fill"
+            ]
+          }
+        },
+        {
+          "id": "table-data-rows-with-totals",
+          "input": {
+            "totalRows": 10,
+            "headerRows": 1,
+            "totalsRows": 1,
+            "totalsShown": true
+          },
+          "expected": {
+            "dataRows": 8
+          }
+        },
+        {
+          "id": "print-scale-clamped-low",
+          "input": {
+            "fitToPage": false,
+            "rawScale": 5,
+            "fitScalePct": 75
+          },
+          "expected": {
+            "scale": 10
+          }
+        },
+        {
+          "id": "print-scale-fit-to-page-clamped-high",
+          "input": {
+            "fitToPage": true,
+            "rawScale": 100,
+            "fitScalePct": 500
+          },
+          "expected": {
+            "scale": 400
           }
         }
       ]

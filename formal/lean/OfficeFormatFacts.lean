@@ -25,4 +25,5 @@ import OfficeFormatFacts.MathEquations
 import OfficeFormatFacts.SecurityPackaging
 import OfficeFormatFacts.ThemeColors
 import OfficeFormatFacts.MarkupCompat
+import OfficeFormatFacts.SpreadsheetTablesFilters
 import OfficeFormatFacts.FactsGenerated
