@@ -1,0 +1,10 @@
+# Pending Microsoft Word observations (do not edit)
+
+Generated from `facts/*.json` entries with `needs` and linked page `tests:`.
+
+| Fact ID | Fact Set | Subject | Needs | Linked Corpus Tests | Word build | Observed result |
+|---|---|---|---|---|---|---|
+| `wml.field.locked` | `wml-fields-basic` | `w:fldLock` | confirm locked-field display in Microsoft Word | `corpus/docx/t08-fldSimple.docx`, `corpus/docx/t10-complex-nested-field.docx` |  |  |
+| `wml.numRestart` | `wml-numbering-basic` | `w:numRestart` | confirm footnote/endnote boundary restart behavior in Microsoft Word | `corpus/docx/t09-numbered-list.docx`, `corpus/docx/t12-numbering-override.docx` |  |  |
+| `wml.szCs.independent` | `wml-paragraph-run-basic` | `w:szCs` | confirm in Microsoft Word | `corpus/docx/t02-bold-italic.docx`, `corpus/docx/t03-onoff-values.docx`, `corpus/docx/t04-sizes.docx`, `corpus/docx/t05-toggle-styles.docx` |  |  |
+| `wml.toggle.xor` | `wml-paragraph-run-basic` | `w:b, w:i` | confirm in Microsoft Word | `corpus/docx/t02-bold-italic.docx`, `corpus/docx/t03-onoff-values.docx`, `corpus/docx/t04-sizes.docx`, `corpus/docx/t05-toggle-styles.docx` |  |  |

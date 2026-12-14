@@ -3,8 +3,8 @@ id: "odf/text-paragraph-span"
 title: "ODF paragraphs and spans (text:p, text:span)"
 format: "ODF text"
 elements: ["text:p","text:span","text:s","style:style","style:text-properties"]
-facts: ["odf.p.attrs","odf.p.content","odf.span","odf.s","odf.weight","odf.style","odf.size","odf.style.resolution","odf.lo.autostyles","odf.lo.toggle-import"]
-tests: ["corpus/odt/t02-bold-italic.odt","corpus/odt/t05-toggle-styles.odt"]
+facts: ["odf.ns.text","odf.p.attrs","odf.p.content","odf.span","odf.s","odf.weight","odf.style","odf.size","odf.style.resolution","odf.lo.autostyles","odf.lo.toggle-import"]
+tests: ["corpus/odt/t01-two-plain-runs.odt","corpus/odt/t02-bold-italic.odt","corpus/odt/t03-onoff-values.odt","corpus/odt/t04-sizes.odt","corpus/odt/t05-toggle-styles.odt"]
 license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 writer: "poc-writer-v0"

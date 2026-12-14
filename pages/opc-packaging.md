@@ -18,7 +18,7 @@ An Office Open XML file is a ZIP. Two roots matter for every format:
 1. `[Content_Types].xml` — maps extensions and specific part names to MIME types.
 2. `_rels/.rels` — package relationships, usually pointing at the main document part and core properties.
 
-WordprocessingML keeps the body in `/word/document.xml`. That part has its own `document.xml.rels` for styles, numbering, headers, images, and other linked parts. Part names are absolute paths starting with `/`, case-sensitive, with no `..` segments.
+WordprocessingML keeps the body in `/word/document.xml`. That part has its own `document.xml.rels` for styles, numbering, headers, images, and other linked parts. Part names are absolute paths starting with `/`, matched using ASCII case-insensitive equivalence, with no `..` segments.
 
 A viewer should reject or skip malformed part names early rather than mis-resolving targets.
 

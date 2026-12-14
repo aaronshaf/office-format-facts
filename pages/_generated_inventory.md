@@ -1,6 +1,6 @@
 # Generated inventory (do not edit)
 
-facts-digest: 622a0bf300c3
+facts-digest: 443283d7de5c
 
 | fact_set | facts |
 |---|---:|

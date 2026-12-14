@@ -2,30 +2,31 @@
 id: "odf/tables"
 title: "ODF tables"
 format: "OpenDocument Text"
-elements: ["table:table","table:table-row","table:table-cell"]
-facts: ["odf.table.children","odf.table-cell.spans","odf.table-column.width"]
+elements: ["table:table","table:table-row","table:table-cell","table:covered-table-cell"]
+facts: ["odf.table.ns","odf.table.children","odf.table-column.attrs","odf.table-row.children","odf.table-cell.attrs","odf.table-cell.spans","odf.table-column.width","odf.table-cell.content"]
+tests: ["corpus/odt/t06-simple-table.odt","corpus/odt/t07-merge-span.odt","corpus/odt/t11-vmerge-omitted-val.odt"]
 license: "CC0-1.0"
 written_from: "facts only (no spec text in writer context)"
 ---
 
 # ODF tables
 
-**What a viewer does with it:** build a column grid from table-column definitions, place cells in rows, respect spanning attributes, then lay out paragraph content inside each cell.
+**What a viewer does with it:** build a column grid from table-column definitions, place cells and covered-cell placeholders in rows, respect spanning attributes, then lay out paragraph content inside each cell.
 
 ## Shape
 
-`table:table` may declare `table:table-column` elements (often with `table:number-columns-repeated`) and then `table:table-row` lines. Each row holds `table:table-cell` elements containing block content such as `text:p`.
+`table:table` declares column definitions (`table:table-column`, optionally grouped in `table:table-columns` or `table:table-header-columns`) before row definitions. Optional `table:table-header-rows` precedes body rows (`table:table-row` or `table:table-rows`). Each row holds `table:table-cell` and `table:covered-table-cell` elements; cells hold block content such as `text:p`, `text:h`, nested `table:table`, `draw:frame`, or `office:annotation`.
 
-Column widths are not inline on the cell: they come from the style referenced by `table:style-name` on the column (for example `style:column-width`).
+Column widths are not inline on the cell: they come from the style referenced by `table:style-name` on `table:table-column` (`style:column-width` or `style:rel-column-width`). Repeated columns share the same style.
 
-## Spans
+## Spans and covered cells
 
-`table:number-columns-spanned` and `table:number-rows-spanned` default to 1. A cell with row span greater than one anchors the merge; following rows leave the covered column positions empty.
+`table:number-columns-spanned` and `table:number-rows-spanned` default to 1. Spanned column and row slots must be explicitly occupied by `<table:covered-table-cell>` elements inside `<table:table-row>`, rather than omitted from the row grid.
 
 Repeated cells (`table:number-columns-repeated`) expand into multiple grid slots sharing the same cell payload.
 
 ## Viewer checklist
 
-- Expand column repeats before assigning grid indices.
-- Subtract covered slots from later rows when row spans are active.
+- Expand `table:number-columns-repeated` on columns and cells before assigning grid indices.
+- Advance the row column cursor across `<table:covered-table-cell>` elements without rendering duplicate content for covered slots.
 - Allow nested `table:table` inside a cell.
