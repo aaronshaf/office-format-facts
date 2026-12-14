@@ -521,8 +521,230 @@ function buildP02(): void {
   );
 }
 
+function buildS03(): void {
+  const ct = `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="1">
+    <numFmt numFmtId="164" formatCode="#,##0;(#,##0);&quot;zero&quot;"/>
+  </numFmts>
+  <fonts count="1"><font><sz val="11"/><name val="Liberation Sans"/></font></fonts>
+  <fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>
+  <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="5">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+    <xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+    <xf numFmtId="10" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+  </cellXfs>
+  <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+  const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Formats" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`;
+  const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetViews>
+    <sheetView workbookViewId="0">
+      <pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>
+    </sheetView>
+  </sheetViews>
+  <sheetData>
+    <row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" s="2"><v>1234.5</v></c></row>
+    <row r="2"><c r="A2" t="s"><v>1</v></c><c r="B2" s="3"><v>0.25</v></c></row>
+    <row r="3"><c r="A3" t="s"><v>2</v></c><c r="B3" s="4"><v>-42</v></c></row>
+    <row r="4"><c r="A4" t="s"><v>3</v></c><c r="B4" s="4"><v>0</v></c></row>
+  </sheetData>
+</worksheet>`;
+  writeDeterministicPkg(
+    join(XLSX_DIR, "s03-number-formats.xlsx"),
+    {
+      "[Content_Types].xml": ct,
+      "_rels/.rels": rootRels,
+      "xl/_rels/workbook.xml.rels": wbRels,
+      "xl/workbook.xml": wb,
+      "xl/sharedStrings.xml": sharedStrings(["Fixed", "Percent", "Negative", "Zero"]),
+      "xl/styles.xml": styles,
+      "xl/worksheets/sheet1.xml": sheet1,
+    },
+    FIXED_DT
+  );
+
+  const odsContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:number="urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0"
+  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <number:number-style style:name="NFmt2">
+      <number:number number:decimal-places="2" number:min-integer-digits="1" number:grouping="true"/>
+    </number:number-style>
+    <number:percentage-style style:name="NPct">
+      <number:number number:decimal-places="2" number:min-integer-digits="1"/><number:text>%</number:text>
+    </number:percentage-style>
+    <number:number-style style:name="NNeg">
+      <number:text>(</number:text><number:number number:min-integer-digits="1" number:grouping="true"/><number:text>)</number:text>
+    </number:number-style>
+    <number:number-style style:name="NCust">
+      <number:number number:min-integer-digits="1" number:grouping="true"/>
+      <style:map style:condition="value()&lt;0" style:apply-style-name="NNeg"/>
+    </number:number-style>
+    <style:style style:name="ce2" style:family="table-cell" style:data-style-name="NFmt2"/>
+    <style:style style:name="cePct" style:family="table-cell" style:data-style-name="NPct"/>
+    <style:style style:name="ceCust" style:family="table-cell" style:data-style-name="NCust"/>
+  </office:automatic-styles>
+  <office:body><office:spreadsheet>
+    <table:table table:name="Formats">
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Fixed</text:p></table:table-cell>
+        <table:table-cell table:style-name="ce2" office:value-type="float" office:value="1234.5"><text:p>1,234.50</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Percent</text:p></table:table-cell>
+        <table:table-cell table:style-name="cePct" office:value-type="percentage" office:value="0.25"><text:p>25.00%</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Negative</text:p></table:table-cell>
+        <table:table-cell table:style-name="ceCust" office:value-type="float" office:value="-42"><text:p>(42)</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Zero</text:p></table:table-cell>
+        <table:table-cell table:style-name="ceCust" office:value-type="float" office:value="0"><text:p>0</text:p></table:table-cell>
+      </table:table-row>
+    </table:table>
+  </office:spreadsheet></office:body>
+</office:document-content>`;
+  writeOdfPkg(
+    ODS_DIR,
+    "s03-number-formats.ods",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    { "content.xml": { payload: odsContent, mime: "text/xml" } },
+    FIXED_DT
+  );
+}
+
+function buildS04(): void {
+  const ct = `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+  const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>
+  <definedNames>
+    <definedName name="Prices">Sheet1!$B$2:$B$3</definedName>
+    <definedName name="LocalCap" localSheetId="0">Sheet1!$C$2</definedName>
+  </definedNames>
+</workbook>`;
+  const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>
+    <row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c></row>
+    <row r="2"><c r="A2" t="s"><v>3</v></c><c r="B2"><v>10</v></c><c r="C2"><f t="shared" ref="C2:C3" si="0">B2*2</f><v>20</v></c></row>
+    <row r="3"><c r="A3" t="s"><v>4</v></c><c r="B3"><v>15</v></c><c r="C3"><f t="shared" si="0"/><v>30</v></c></row>
+    <row r="4"><c r="A4" t="s"><v>5</v></c><c r="B4"><f>SUM(Prices)</f><v>25</v></c></row>
+  </sheetData>
+</worksheet>`;
+  writeDeterministicPkg(
+    join(XLSX_DIR, "s04-shared-formulas-names.xlsx"),
+    {
+      "[Content_Types].xml": ct,
+      "_rels/.rels": rootRels,
+      "xl/_rels/workbook.xml.rels": wbRels,
+      "xl/workbook.xml": wb,
+      "xl/sharedStrings.xml": sharedStrings(["Item", "Price", "Doubled", "Pen", "Book", "Total"]),
+      "xl/styles.xml": xlsxStylesDefault(),
+      "xl/worksheets/sheet1.xml": sheet1,
+    },
+    FIXED_DT
+  );
+
+  const odsContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:body><office:spreadsheet>
+    <table:table table:name="Sheet1">
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Item</text:p></table:table-cell>
+        <table:table-cell office:value-type="string"><text:p>Price</text:p></table:table-cell>
+        <table:table-cell office:value-type="string"><text:p>Doubled</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Pen</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="10"><text:p>10</text:p></table:table-cell>
+        <table:table-cell table:formula="of:=[.B2]*2" office:value-type="float" office:value="20"><text:p>20</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Book</text:p></table:table-cell>
+        <table:table-cell office:value-type="float" office:value="15"><text:p>15</text:p></table:table-cell>
+        <table:table-cell table:formula="of:=[.B3]*2" office:value-type="float" office:value="30"><text:p>30</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell office:value-type="string"><text:p>Total</text:p></table:table-cell>
+        <table:table-cell table:formula="of:=SUM(Prices)" office:value-type="float" office:value="25"><text:p>25</text:p></table:table-cell>
+      </table:table-row>
+      <table:named-expressions>
+        <table:named-range table:name="LocalCap" table:cell-range-address="$Sheet1.$C$2" table:base-cell-address="$Sheet1.$A$1"/>
+      </table:named-expressions>
+    </table:table>
+    <table:named-expressions>
+      <table:named-range table:name="Prices" table:cell-range-address="$Sheet1.$B$2:$B$3" table:base-cell-address="$Sheet1.$A$1"/>
+    </table:named-expressions>
+  </office:spreadsheet></office:body>
+</office:document-content>`;
+  writeOdfPkg(
+    ODS_DIR,
+    "s04-shared-formulas-names.ods",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    { "content.xml": { payload: odsContent, mime: "text/xml" } },
+    FIXED_DT
+  );
+}
+
 buildS01();
 buildS02();
+buildS03();
+buildS04();
 buildP01();
 buildP02();
-console.log("wrote s01..s02 XLSX+ODS and p01..p02 PPTX+ODP fixtures");
+console.log("wrote s01..s04 XLSX+ODS and p01..p02 PPTX+ODP fixtures");

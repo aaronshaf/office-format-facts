@@ -37,6 +37,7 @@ pub const SUITE_FILES: &[&str] = &[
     "presentation-slides.json",
     "tables-advanced.json",
     "settings-metadata.json",
+    "spreadsheet-formats.json",
 ];
 
 pub trait ViewerOracle {
@@ -791,6 +792,63 @@ fn eval_settings_metadata(input: &Value) -> Value {
     panic!("settings-metadata input {:?}", input);
 }
 
+fn eval_spreadsheet_formats(input: &Value) -> Value {
+    if let Some(id) = input.get("numFmtId").and_then(|v| v.as_u64()) {
+        let cat = if id == 0 {
+            "general"
+        } else if (1..=4).contains(&id) {
+            "number"
+        } else if id == 9 || id == 10 {
+            "percent"
+        } else if (14..=17).contains(&id) || id == 22 {
+            "datetime"
+        } else if (18..=21).contains(&id) {
+            "time"
+        } else if id == 49 {
+            "text"
+        } else if id >= 164 {
+            "custom"
+        } else {
+            "other"
+        };
+        return json!({ "category": cat });
+    }
+    if let Some(sec_count) = input.get("secCount").and_then(|v| v.as_u64()) {
+        let val = input["val"].as_i64().unwrap();
+        let is_text = input["isText"].as_bool().unwrap();
+        let section = if sec_count <= 1 {
+            0
+        } else if is_text {
+            if sec_count >= 4 { 3 } else { 0 }
+        } else if sec_count == 2 {
+            if val < 0 { 1 } else { 0 }
+        } else if val > 0 {
+            0
+        } else if val < 0 {
+            1
+        } else {
+            2
+        };
+        return json!({ "section": section });
+    }
+    if let Some(is_abs) = input.get("isAbs").and_then(|v| v.as_bool()) {
+        let coord = input["coord"].as_i64().unwrap();
+        let delta = input["delta"].as_i64().unwrap();
+        let out = if is_abs { coord } else { (coord + delta).max(0) };
+        return json!({ "coord": out });
+    }
+    if let Some(has_local) = input.get("hasLocalSheet").and_then(|v| v.as_bool()) {
+        let lid = input["localSheetId"].as_u64().unwrap();
+        let aid = input["activeSheetId"].as_u64().unwrap();
+        return json!({ "visible": !has_local || lid == aid });
+    }
+    if let Some(split_val) = input.get("splitVal").and_then(|v| v.as_i64()) {
+        let max_bound = input["maxBound"].as_i64().unwrap().max(0);
+        return json!({ "split": split_val.max(0).min(max_bound) });
+    }
+    panic!("spreadsheet-formats input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -812,6 +870,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "presentation-slides" => eval_presentation_slides(input),
         "tables-advanced" => eval_tables_advanced(input),
         "settings-metadata" => eval_settings_metadata(input),
+        "spreadsheet-formats" => eval_spreadsheet_formats(input),
         other => panic!("unknown suite {other}"),
     }
 }
@@ -1065,6 +1124,10 @@ mod tests {
         assert!(values_equal(
             &reference_evaluate("settings-metadata", &json!({ "zoom": 800 })),
             &json!({ "percent": 500 })
+        ));
+        assert!(values_equal(
+            &reference_evaluate("spreadsheet-formats", &json!({ "numFmtId": 164 })),
+            &json!({ "category": "custom" })
         ));
     }
 }

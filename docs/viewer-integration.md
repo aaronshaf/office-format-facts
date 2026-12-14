@@ -27,6 +27,7 @@ JSON files list `{ id, input, expected }` cases for:
 | `presentation-slides.json` | `sldIdLst` ordering, DrawingML hundredth-point conversions, slide → layout → master placeholder fallback, paint-order `z-index` sorting |
 | `tables-advanced.json` | Cell/table border precedence (`nil` clearing), `exact`/`atLeast`/`auto` row heights, contiguous leading `tblHeader` prefix, conditional `tblLook` priority |
 | `settings-metadata.json` | Cascade with `docDefaults`, default tab stop positive fallback (720), compatibility mode >= 15 gating, zoom `[10, 500]` clamping |
+| `spreadsheet-formats.json` | Built-in vs custom `numFmtId`, 4-section positive/negative/zero/text selector, relative vs `$`-anchored shared formula shifts, workbook vs local sheet name scoping, freeze split clamping |
 
 They are emitted from the Lean reference model (`make generate` / `lake exe exportConformance`). Both the Rust and TypeScript conformance harnesses (`bash tools/run_harness_stubs.sh` / `make conformance`) mirror the Lean semantics for local verification.
 

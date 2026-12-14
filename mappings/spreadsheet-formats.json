@@ -1,0 +1,43 @@
+{
+  "mapping": "spreadsheet-formats",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "styles/cellXfs/xf/@numFmtId + numFmts/numFmt/@formatCode",
+      "odf": "style:style/@style:data-style-name + number:number-style / percentage-style / currency-style",
+      "rule": "map builtin numFmtId codes and custom format patterns onto typed ODF number:* data styles referenced from cell styles",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "numFmt/@formatCode multi-section pattern (pos;neg;zero;text)",
+      "odf": "number:*-style/style:map[@style:condition][@style:apply-style-name]",
+      "rule": "translate semicolon-separated sign sections into style:map conditions referencing alternate ODF data styles",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "OOXML fourth text-section overrides and locale color tokens need explicit conditional branch decomposition"
+    },
+    {
+      "ooxml": "c/f[@t='shared'][@ref][@si] master and omitted follower formulas",
+      "odf": "table:table-cell/@table:formula='of:=...' on every formula cell",
+      "rule": "expand shared formula follower cells using (dr, dc) offset shifts from the @si anchor when converting to ODF",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "workbook/definedNames/definedName[@name][@localSheetId]",
+      "odf": "table:named-expressions/(table:named-range | table:named-expression)",
+      "rule": "place global defined names on office:spreadsheet and localSheetId-scoped names inside the matching table:table",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "sheetView/pane[@state='frozen'][@xSplit][@ySplit]",
+      "odf": "settings.xml config-item HorizontalSplitMode=2 / VerticalSplitMode=2",
+      "rule": "map frozen OOXML worksheet pane split counts onto per-table split modes and positions in ODF settings.xml",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "ODF view settings live in optional settings.xml rather than spreadsheet content.xml"
+    }
+  ]
+}

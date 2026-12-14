@@ -7,9 +7,11 @@ import { cmpAscii } from "./lib/schema.js";
 import {
   extractDocxParagraphs,
   extractOdpSlides,
+  extractOdsNamedExpressions,
   extractOdsSheets,
   extractOdtParagraphs,
   extractPptxSlides,
+  extractXlsxDefinedNames,
   extractXlsxSheets,
   normalizeWs,
   parseFodp,
@@ -309,7 +311,9 @@ function verifySpreadsheetPair(
   stem: string,
   xlsxSheets: Map<string, SheetData>,
   odsSheets: Map<string, SheetData>,
-  fodsSheets?: Map<string, SheetData>
+  fodsSheets?: Map<string, SheetData>,
+  xlsxPath?: string,
+  odsPath?: string
 ): void {
   const xNames = Array.from(xlsxSheets.keys());
   const oNames = Array.from(odsSheets.keys());
@@ -345,6 +349,24 @@ function verifySpreadsheetPair(
     assertEq(s.cells.get("1,1")?.value, "Merged Banner", stem);
     assertEq([s.cells.get("2,2")?.valueType, s.cells.get("2,2")?.value], ["boolean", "true"], stem);
     assertEq([s.cells.get("3,2")?.valueType, s.cells.get("3,2")?.value], ["date", "2024-03-15"], stem);
+  } else if (stem === "s03-number-formats") {
+    const s = xlsxSheets.get("Formats")!;
+    assertEq([s.cells.get("1,2")?.valueType, s.cells.get("1,2")?.value], ["float", "1234.5"], stem);
+    assertEq([s.cells.get("2,2")?.valueType, s.cells.get("2,2")?.value], ["percentage", "0.25"], stem);
+    assertEq([s.cells.get("3,2")?.valueType, s.cells.get("3,2")?.value], ["float", "-42"], stem);
+    assertEq([s.cells.get("4,2")?.valueType, s.cells.get("4,2")?.value], ["float", "0"], stem);
+  } else if (stem === "s04-shared-formulas-names") {
+    const s = xlsxSheets.get("Sheet1")!;
+    assertEq(s.cells.get("2,3")?.value, "20", stem);
+    assertEq(s.cells.get("3,3")?.formula, "B3*2", stem);
+    assertEq(s.cells.get("3,3")?.value, "30", stem);
+    assertEq(s.cells.get("4,2")?.value, "25", stem);
+    if (xlsxPath && odsPath) {
+      const xd = extractXlsxDefinedNames(xlsxPath).sort((a, b) => a.name.localeCompare(b.name));
+      const od = extractOdsNamedExpressions(odsPath).sort((a, b) => a.name.localeCompare(b.name));
+      assertEq(xd, od, `${stem}: defined names`);
+      assertEq(xd, [{ name: "LocalCap", localSheetId: 0 }, { name: "Prices", localSheetId: null }], stem);
+    }
   } else {
     throw new Error(`unexpected spreadsheet fixture ${stem}`);
   }
@@ -453,8 +475,10 @@ function main(): number {
     try {
       const xs = extractXlsxSheets(xlsxStems.get(stem)!);
       const os = extractOdsSheets(odsStems.get(stem)!);
-      verifySpreadsheetPair(stem, xs, os, fodsMap.get(xlsxStems.get(stem)!));
-      if (fodsMap.has(odsStems.get(stem)!)) verifySpreadsheetPair(stem, xs, os, fodsMap.get(odsStems.get(stem)!));
+      verifySpreadsheetPair(stem, xs, os, fodsMap.get(xlsxStems.get(stem)!), xlsxStems.get(stem)!, odsStems.get(stem)!);
+      if (fodsMap.has(odsStems.get(stem)!)) {
+        verifySpreadsheetPair(stem, xs, os, fodsMap.get(odsStems.get(stem)!), xlsxStems.get(stem)!, odsStems.get(stem)!);
+      }
       console.log(`OK   spreadsheet/${stem}`);
     } catch (err) {
       console.error(`FAIL spreadsheet/${stem}: ${err instanceof Error ? err.message : String(err)}`);

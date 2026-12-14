@@ -25,6 +25,7 @@ export const SUITE_FILES = [
   "presentation-slides.json",
   "tables-advanced.json",
   "settings-metadata.json",
+  "spreadsheet-formats.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -554,6 +555,46 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("zoom" in input) {
         const z = Math.max(10, Math.min(500, Number(input.zoom)));
         return { percent: z };
+      }
+      break;
+    }
+    case "spreadsheet-formats": {
+      if ("numFmtId" in input) {
+        const id = Number(input.numFmtId);
+        let category = "other";
+        if (id === 0) category = "general";
+        else if (id >= 1 && id <= 4) category = "number";
+        else if (id === 9 || id === 10) category = "percent";
+        else if ((id >= 14 && id <= 17) || id === 22) category = "datetime";
+        else if (id >= 18 && id <= 21) category = "time";
+        else if (id === 49) category = "text";
+        else if (id >= 164) category = "custom";
+        return { category };
+      }
+      if ("secCount" in input) {
+        const sc = Number(input.secCount);
+        const val = Number(input.val);
+        const isText = Boolean(input.isText);
+        let section = 0;
+        if (sc <= 1) section = 0;
+        else if (isText) section = sc >= 4 ? 3 : 0;
+        else if (sc === 2) section = val < 0 ? 1 : 0;
+        else section = val > 0 ? 0 : val < 0 ? 1 : 2;
+        return { section };
+      }
+      if ("isAbs" in input) {
+        const isAbs = Boolean(input.isAbs);
+        const coord = Number(input.coord);
+        const delta = Number(input.delta);
+        return { coord: isAbs ? coord : Math.max(0, coord + delta) };
+      }
+      if ("hasLocalSheet" in input) {
+        const hasLocal = Boolean(input.hasLocalSheet);
+        return { visible: !hasLocal || Number(input.localSheetId) === Number(input.activeSheetId) };
+      }
+      if ("splitVal" in input) {
+        const maxBound = Math.max(0, Number(input.maxBound));
+        return { split: Math.max(0, Math.min(maxBound, Number(input.splitVal))) };
       }
       break;
     }

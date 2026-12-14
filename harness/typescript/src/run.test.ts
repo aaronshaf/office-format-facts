@@ -83,6 +83,7 @@ test("referenceOracle handles key edge cases across suites", () => {
     repeatCount: 1,
   });
   assert.deepEqual(referenceOracle.evaluate("settings-metadata", { defaultTabStop: 0 }), { twips: 720 });
+  assert.deepEqual(referenceOracle.evaluate("spreadsheet-formats", { isAbs: false, coord: 2, delta: 1 }), { coord: 3 });
 });
 
 test("runAllSuites passes all conformance suites", () => {

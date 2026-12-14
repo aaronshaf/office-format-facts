@@ -1,0 +1,81 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-spreadsheet-formats",
+  "facts": [
+    {
+      "id": "odf.dataStyle.kinds",
+      "kind": "content-model",
+      "subject": ["style:style/@style:data-style-name", "number:number-style", "number:percentage-style", "number:currency-style"],
+      "value": {
+        "style_elements": [
+          "number:number-style",
+          "number:percentage-style",
+          "number:currency-style",
+          "number:date-style",
+          "number:time-style",
+          "number:boolean-style",
+          "number:text-style"
+        ],
+        "binding": "table:table-cell references a style:style via @table:style-name whose @style:data-style-name points to one named number:* style"
+      },
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.29 Data Styles, §19.477 style:data-style-name" },
+        { "spec": "corpus", "ref": "s03-number-formats" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.dataStyle.styleMap",
+      "kind": "behavior",
+      "subject": ["style:map", "@style:condition", "@style:apply-style-name"],
+      "value": "conditional number branches (negative or zero formatting) attach style:map children inside number:* data styles selecting an alternate named data style when style:condition matches",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §16.3 style:map" },
+        { "spec": "corpus", "ref": "s03-number-formats" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.namedExpressions",
+      "kind": "content-model",
+      "subject": ["table:named-expressions", "table:named-range", "table:named-expression"],
+      "value": "table:named-expressions inside office:spreadsheet holds workbook-global names while inside table:table holds sheet-local names; table:named-range binds table:cell-range-address and table:base-cell-address",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.4.11 table:named-expressions, §9.4.12 table:named-range" },
+        { "spec": "corpus", "ref": "s04-shared-formulas-names" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.formulaRelShift",
+      "kind": "behavior",
+      "subject": ["table:formula", "OpenFormula references"],
+      "value": "each formula cell writes an explicit OpenFormula string prefixed with 'of:=' using bracketed refs ([.A1], [.$A$1]); ODF does not omit formula strings on follower cells via master/follower ids",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §5.8 References, Part 3 §19.644 table:formula" },
+        { "spec": "corpus", "ref": "s04-shared-formulas-names" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.calc.freezeSplit",
+      "kind": "behavior",
+      "subject": ["settings.xml", "HorizontalSplitMode", "VerticalSplitMode"],
+      "value": "Calc stores freeze and split counts in settings.xml per-table config maps (SplitMode=2 for frozen, SplitPosition >= 0)",
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §3.10 settings.xml" }],
+      "confidence": "observed-in-LibreOffice"
+    },
+    {
+      "id": "odf.spreadsheetFormats.viewer",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "follow table:style-name -> style:data-style-name and evaluate child style:map conditions by cell value",
+        "read workbook-level table:named-expressions on office:spreadsheet plus per-sheet children on table:table",
+        "treat each cell table:formula as self-contained rather than reconstructing shared-id inheritance"
+      ],
+      "provenance": [{ "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.4.11, §16.3, §16.29" }],
+      "confidence": "inferred"
+    }
+  ]
+}

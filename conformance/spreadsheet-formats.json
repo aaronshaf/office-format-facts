@@ -1,0 +1,18 @@
+{
+  "suite": "spreadsheet-formats",
+  "source": "formal/lean reference model",
+  "cases": [
+    {"id":"numfmt-builtin-general","input":{"numFmtId":0},"expected":{"category":"general"}},
+    {"id":"numfmt-builtin-datetime","input":{"numFmtId":14},"expected":{"category":"datetime"}},
+    {"id":"numfmt-custom-threshold","input":{"numFmtId":164},"expected":{"category":"custom"}},
+    {"id":"numfmt-sec2-negative","input":{"secCount":2,"val":-5,"isText":false},"expected":{"section":1}},
+    {"id":"numfmt-sec3-zero","input":{"secCount":3,"val":0,"isText":false},"expected":{"section":2}},
+    {"id":"numfmt-sec4-text","input":{"secCount":4,"val":0,"isText":true},"expected":{"section":3}},
+    {"id":"shared-shift-relative","input":{"isAbs":false,"coord":2,"delta":1},"expected":{"coord":3}},
+    {"id":"shared-shift-absolute","input":{"isAbs":true,"coord":3,"delta":5},"expected":{"coord":3}},
+    {"id":"defined-name-global","input":{"hasLocalSheet":false,"localSheetId":0,"activeSheetId":2},"expected":{"visible":true}},
+    {"id":"defined-name-local-miss","input":{"hasLocalSheet":true,"localSheetId":0,"activeSheetId":1},"expected":{"visible":false}},
+    {"id":"freeze-neg-clamped","input":{"splitVal":-3,"maxBound":100},"expected":{"split":0}},
+    {"id":"freeze-upper-clamped","input":{"splitVal":250,"maxBound":100},"expected":{"split":100}}
+  ]
+}

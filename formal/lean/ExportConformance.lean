@@ -18,6 +18,7 @@ import OfficeFormatFacts.Spreadsheets
 import OfficeFormatFacts.Presentations
 import OfficeFormatFacts.AdvancedTables
 import OfficeFormatFacts.SettingsMetadata
+import OfficeFormatFacts.SpreadsheetFormats
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -39,6 +40,7 @@ open OfficeFormatFacts.Spreadsheets
 open OfficeFormatFacts.Presentations
 open OfficeFormatFacts.AdvancedTables
 open OfficeFormatFacts.SettingsMetadata
+open OfficeFormatFacts.SpreadsheetFormats
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -384,6 +386,32 @@ def settingsMetadataCases : String :=
   "    {\"id\":\"zoom-clamp-low\",\"input\":{\"zoom\":2},\"expected\":{\"percent\":" ++ toString zLow ++ "}},\n" ++
   "    {\"id\":\"zoom-clamp-high\",\"input\":{\"zoom\":800},\"expected\":{\"percent\":" ++ toString zHigh ++ "}}\n"
 
+def spreadsheetFormatsCases : String :=
+  let nf0 := classifyBuiltinNumFmt 0
+  let nf14 := classifyBuiltinNumFmt 14
+  let nf164 := classifyBuiltinNumFmt 164
+  let sec2Neg := selectNumFmtSection 2 (-5) false
+  let sec3Zero := selectNumFmtSection 3 0 false
+  let sec4Text := selectNumFmtSection 4 0 true
+  let shRelRow := shiftAxis false 2 1
+  let shAbsCol := shiftAxis true 3 5
+  let scopeGlobal := resolveDefinedNameScope false 0 2
+  let scopeLocalMiss := resolveDefinedNameScope true 0 1
+  let fzNeg := effectiveFreezeSplit (-3) 100
+  let fzClamp := effectiveFreezeSplit 250 100
+  "    {\"id\":\"numfmt-builtin-general\",\"input\":{\"numFmtId\":0},\"expected\":{\"category\":" ++ jsonStr nf0 ++ "}},\n" ++
+  "    {\"id\":\"numfmt-builtin-datetime\",\"input\":{\"numFmtId\":14},\"expected\":{\"category\":" ++ jsonStr nf14 ++ "}},\n" ++
+  "    {\"id\":\"numfmt-custom-threshold\",\"input\":{\"numFmtId\":164},\"expected\":{\"category\":" ++ jsonStr nf164 ++ "}},\n" ++
+  "    {\"id\":\"numfmt-sec2-negative\",\"input\":{\"secCount\":2,\"val\":-5,\"isText\":false},\"expected\":{\"section\":" ++ toString sec2Neg ++ "}},\n" ++
+  "    {\"id\":\"numfmt-sec3-zero\",\"input\":{\"secCount\":3,\"val\":0,\"isText\":false},\"expected\":{\"section\":" ++ toString sec3Zero ++ "}},\n" ++
+  "    {\"id\":\"numfmt-sec4-text\",\"input\":{\"secCount\":4,\"val\":0,\"isText\":true},\"expected\":{\"section\":" ++ toString sec4Text ++ "}},\n" ++
+  "    {\"id\":\"shared-shift-relative\",\"input\":{\"isAbs\":false,\"coord\":2,\"delta\":1},\"expected\":{\"coord\":" ++ toString shRelRow ++ "}},\n" ++
+  "    {\"id\":\"shared-shift-absolute\",\"input\":{\"isAbs\":true,\"coord\":3,\"delta\":5},\"expected\":{\"coord\":" ++ toString shAbsCol ++ "}},\n" ++
+  "    {\"id\":\"defined-name-global\",\"input\":{\"hasLocalSheet\":false,\"localSheetId\":0,\"activeSheetId\":2},\"expected\":{\"visible\":" ++ jsonBool scopeGlobal ++ "}},\n" ++
+  "    {\"id\":\"defined-name-local-miss\",\"input\":{\"hasLocalSheet\":true,\"localSheetId\":0,\"activeSheetId\":1},\"expected\":{\"visible\":" ++ jsonBool scopeLocalMiss ++ "}},\n" ++
+  "    {\"id\":\"freeze-neg-clamped\",\"input\":{\"splitVal\":-3,\"maxBound\":100},\"expected\":{\"split\":" ++ toString fzNeg ++ "}},\n" ++
+  "    {\"id\":\"freeze-upper-clamped\",\"input\":{\"splitVal\":250,\"maxBound\":100},\"expected\":{\"split\":" ++ toString fzClamp ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -406,4 +434,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "presentation-slides.json") (header "presentation-slides" ++ presentationSlidesCases ++ footer)
   IO.FS.writeFile (root / "tables-advanced.json") (header "tables-advanced" ++ tablesAdvancedCases ++ footer)
   IO.FS.writeFile (root / "settings-metadata.json") (header "settings-metadata" ++ settingsMetadataCases ++ footer)
+  IO.FS.writeFile (root / "spreadsheet-formats.json") (header "spreadsheet-formats" ++ spreadsheetFormatsCases ++ footer)
   IO.println "wrote conformance/*.json"

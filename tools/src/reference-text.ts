@@ -818,6 +818,7 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
   }
 
   const dateStyleIds = new Set<number>();
+  const percentStyleIds = new Set<number>();
   for (const [, target] of wbRels.values()) {
     if (target.endsWith("styles.xml")) {
       const stRoot = parseXml(entries.get(resolveRelTarget("xl/workbook.xml", target))!.toString("utf8"));
@@ -826,6 +827,7 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
         xfs.findall(`${SML_NS}xf`).forEach((xf, idx) => {
           const nf = parseInt(xf.get("numFmtId", "0"), 10);
           if (nf >= 14 && nf <= 22) dateStyleIds.add(idx);
+          if (nf === 9 || nf === 10) percentStyleIds.add(idx);
         });
       }
     }
@@ -841,6 +843,13 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
     const [, target] = wbRels.get(rid)!;
     const wsRoot = parseXml(entries.get(resolveRelTarget("xl/workbook.xml", target))!.toString("utf8"));
     const cells = new Map<string, SheetCell>();
+    const sharedMasters = new Map<string, { anchorRow: number; anchorCol: number; expr: string }>();
+    const shiftFormulaA1 = (expr: string, dr: number, dc: number): string =>
+      expr.replace(/(\$?)([A-Za-z]{1,3})(\$?)(\d+)/g, (_m, absC: string, colL: string, absR: string, rowS: string) => {
+        const nextCol = absC ? colL : idxToColLetters(Math.max(1, colLettersToIdx(colL) + dc));
+        const nextRow = absR ? rowS : String(Math.max(1, parseInt(rowS, 10) + dr));
+        return `${absC}${nextCol}${absR}${nextRow}`;
+      });
     const sdata = wsRoot.find(`${SML_NS}sheetData`);
     if (sdata) {
       for (const rowEl of sdata.findall(`${SML_NS}row`)) {
@@ -851,7 +860,18 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
           const sAttr = cEl.attrib.s;
           const fEl = cEl.find(`${SML_NS}f`);
           const vEl = cEl.find(`${SML_NS}v`);
-          const formula = fEl ? normalizeWs(fEl.text) : "";
+          let formula = fEl ? normalizeWs(fEl.text) : "";
+          if (fEl && fEl.get("t") === "shared") {
+            const si = fEl.get("si");
+            if (formula) {
+              sharedMasters.set(si, { anchorRow: rIdx, anchorCol: cIdx, expr: formula });
+            } else {
+              const master = sharedMasters.get(si);
+              if (master) {
+                formula = shiftFormulaA1(master.expr, rIdx - master.anchorRow, cIdx - master.anchorCol);
+              }
+            }
+          }
           if (tAttr === "s") {
             const idx = vEl && vEl.text ? parseInt(vEl.text, 10) : 0;
             cells.set(key, { row: rIdx, col: cIdx, valueType: "string", value: shared[idx], formula });
@@ -880,6 +900,8 @@ export function extractXlsxSheets(path: string): Map<string, SheetData> {
                 value: excel1900SerialToIso(Math.trunc(Number(rawV))),
                 formula,
               });
+            } else if (sAttr !== undefined && percentStyleIds.has(parseInt(sAttr, 10)) && rawV) {
+              cells.set(key, { row: rIdx, col: cIdx, valueType: "percentage", value: rawV, formula });
             } else if (rawV) {
               cells.set(key, { row: rIdx, col: cIdx, valueType: "float", value: rawV, formula });
             }
@@ -933,8 +955,9 @@ function parseOdfSpreadsheet(root: XmlElement): Map<string, SheetData> {
           .filter(Boolean)
           .join("\n");
         let val = "";
-        if (vtype === "float") val = cellEl.get(`${OFFICE_NS}value`, textVal);
-        else if (vtype === "boolean") val = cellEl.get(`${OFFICE_NS}boolean-value`, textVal).toLowerCase();
+        if (vtype === "float" || vtype === "percentage" || vtype === "currency") {
+          val = cellEl.get(`${OFFICE_NS}value`, textVal);
+        } else if (vtype === "boolean") val = cellEl.get(`${OFFICE_NS}boolean-value`, textVal).toLowerCase();
         else if (vtype === "date") val = cellEl.get(`${OFFICE_NS}date-value`, textVal);
         else if (vtype || textVal || formula) {
           vtype = vtype || "string";
@@ -962,6 +985,42 @@ export function extractOdsSheets(path: string): Map<string, SheetData> {
 
 export function parseFods(path: string): Map<string, SheetData> {
   return parseOdfSpreadsheet(parseXml(readFileSync(path, "utf8")));
+}
+
+export interface DefinedNameEntry {
+  name: string;
+  localSheetId: number | null;
+}
+
+export function extractXlsxDefinedNames(path: string): DefinedNameEntry[] {
+  const entries = readZip(path);
+  const wbRoot = parseXml(entries.get("xl/workbook.xml")!.toString("utf8"));
+  const dnWrap = wbRoot.find(`${SML_NS}definedNames`);
+  if (!dnWrap) return [];
+  return dnWrap.findall(`${SML_NS}definedName`).map((el) => ({
+    name: el.get("name"),
+    localSheetId: el.attrib.localSheetId !== undefined ? parseInt(el.attrib.localSheetId, 10) : null,
+  }));
+}
+
+export function extractOdsNamedExpressions(path: string): DefinedNameEntry[] {
+  const entries = readZip(path);
+  const root = parseXml(entries.get("content.xml")!.toString("utf8"));
+  const sp = root.find(`${OFFICE_NS}body`)?.find(`${OFFICE_NS}spreadsheet`);
+  if (!sp) return [];
+  const out: DefinedNameEntry[] = [];
+  const collect = (wrap: XmlElement, localSheetId: number | null) => {
+    for (const ch of wrap.children) {
+      if (ch.tag === `${TABLE_NS}named-range` || ch.tag === `${TABLE_NS}named-expression`) {
+        out.push({ name: ch.get(`${TABLE_NS}name`), localSheetId });
+      }
+    }
+  };
+  sp.findall(`${TABLE_NS}table`).forEach((tbl, idx) => {
+    for (const ne of tbl.findall(`${TABLE_NS}named-expressions`)) collect(ne, idx);
+  });
+  for (const ne of sp.findall(`${TABLE_NS}named-expressions`)) collect(ne, null);
+  return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export interface SlideShape {
