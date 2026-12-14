@@ -326,6 +326,15 @@ def verify_fixture(name: str, kind: str, ref_paras: list[str], doc: FodtDoc) -> 
         assert doc.para_props[1].get("writing-mode") == "rl-tb", doc.para_props
         assert (2, "0.5in") in doc.column_layouts, doc.column_layouts
 
+    elif stem == "t25-advanced-tables":
+        assert doc.paragraphs == ["HdrA", "HdrB", "BodyA", "Nested1", "AfterNested"], doc.paragraphs
+        assert len(doc.tables) == 2, doc.tables
+        outer, inner = doc.tables[0], doc.tables[1]
+        assert outer.header_row_count == 1, outer
+        assert [c.text for c in outer.rows[0]] == ["HdrA", "HdrB"], outer.rows[0]
+        assert outer.rows[1][0].text == "BodyA" and outer.rows[1][1].text == "AfterNested", outer.rows[1]
+        assert inner.rows[0][0].text == "Nested1", inner.rows
+
     else:
         raise AssertionError(f"unexpected fixture {name}")
 

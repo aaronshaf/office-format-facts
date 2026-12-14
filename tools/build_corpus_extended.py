@@ -945,7 +945,98 @@ def main() -> None:
     write_basic("t24-columns-bidi-sdt.docx", t24_docx)
     write_odt("t24-columns-bidi-sdt.odt", t24_odt, styles_xml=t24_styles_odt)
 
-    print("wrote t07..t24 paired DOCX + ODT fixtures")
+    # t25: repeating header row, cantSplit, row height rules, padding, and nested table
+    t25_docx = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:tbl>
+      <w:tblPr>
+        <w:tblW w:w="7200" w:type="dxa"/>
+        <w:tblBorders>
+          <w:top w:val="single" w:sz="6" w:space="0" w:color="000000"/>
+          <w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/>
+          <w:insideH w:val="single" w:sz="4" w:space="0" w:color="000000"/>
+          <w:insideV w:val="single" w:sz="4" w:space="0" w:color="000000"/>
+        </w:tblBorders>
+        <w:tblCellMar>
+          <w:left w:w="108" w:type="dxa"/>
+          <w:right w:w="108" w:type="dxa"/>
+        </w:tblCellMar>
+      </w:tblPr>
+      <w:tblGrid><w:gridCol w:w="3600"/><w:gridCol w:w="3600"/></w:tblGrid>
+      <w:tr>
+        <w:trPr><w:tblHeader/><w:cantSplit/><w:trHeight w:val="720" w:hRule="exact"/></w:trPr>
+        <w:tc><w:p><w:r><w:t>HdrA</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>HdrB</w:t></w:r></w:p></w:tc>
+      </w:tr>
+      <w:tr>
+        <w:trPr><w:cantSplit/><w:trHeight w:val="1080" w:hRule="atLeast"/></w:trPr>
+        <w:tc><w:p><w:r><w:t>BodyA</w:t></w:r></w:p></w:tc>
+        <w:tc>
+          <w:tbl>
+            <w:tblPr><w:tblW w:w="2400" w:type="dxa"/></w:tblPr>
+            <w:tblGrid><w:gridCol w:w="2400"/></w:tblGrid>
+            <w:tr><w:tc><w:p><w:r><w:t>Nested1</w:t></w:r></w:p></w:tc></w:tr>
+          </w:tbl>
+          <w:p><w:r><w:t>AfterNested</w:t></w:r></w:p>
+        </w:tc>
+      </w:tr>
+    </w:tbl>
+    <w:sectPr/>
+  </w:body>
+</w:document>"""
+    t25_odt = """<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="TMain" style:family="table">
+      <style:table-properties style:width="5in" table:align="left" table:border-model="collapsing"/>
+    </style:style>
+    <style:style style:name="TSub" style:family="table">
+      <style:table-properties style:width="1.6667in" table:align="left"/>
+    </style:style>
+    <style:style style:name="RHdr" style:family="table-row">
+      <style:table-row-properties style:row-height="0.5in" fo:keep-together="always"/>
+    </style:style>
+    <style:style style:name="RBod" style:family="table-row">
+      <style:table-row-properties style:min-row-height="0.75in" fo:keep-together="always"/>
+    </style:style>
+    <style:style style:name="CBod" style:family="table-cell">
+      <style:table-cell-properties fo:padding="0.075in" fo:border="0.5pt solid #000000"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <table:table table:name="TMain" table:style-name="TMain">
+      <table:table-column table:number-columns-repeated="2"/>
+      <table:table-header-rows>
+        <table:table-row table:style-name="RHdr">
+          <table:table-cell table:style-name="CBod" office:value-type="string"><text:p>HdrA</text:p></table:table-cell>
+          <table:table-cell table:style-name="CBod" office:value-type="string"><text:p>HdrB</text:p></table:table-cell>
+        </table:table-row>
+      </table:table-header-rows>
+      <table:table-row table:style-name="RBod">
+        <table:table-cell table:style-name="CBod" office:value-type="string"><text:p>BodyA</text:p></table:table-cell>
+        <table:table-cell table:style-name="CBod">
+          <table:table table:name="TSub" table:style-name="TSub">
+            <table:table-column/>
+            <table:table-row>
+              <table:table-cell table:style-name="CBod" office:value-type="string"><text:p>Nested1</text:p></table:table-cell>
+            </table:table-row>
+          </table:table>
+          <text:p>AfterNested</text:p>
+        </table:table-cell>
+      </table:table-row>
+    </table:table>
+  </office:text></office:body>
+</office:document-content>"""
+    write_basic("t25-advanced-tables.docx", t25_docx)
+    write_odt("t25-advanced-tables.odt", t25_odt)
+
+    print("wrote t07..t25 paired DOCX + ODT fixtures")
 
 
 if __name__ == "__main__":

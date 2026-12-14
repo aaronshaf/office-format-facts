@@ -16,4 +16,5 @@ import OfficeFormatFacts.FontsScripts
 import OfficeFormatFacts.ColumnsBidiSdt
 import OfficeFormatFacts.Spreadsheets
 import OfficeFormatFacts.Presentations
+import OfficeFormatFacts.AdvancedTables
 import OfficeFormatFacts.FactsGenerated

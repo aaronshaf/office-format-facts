@@ -16,6 +16,7 @@ import OfficeFormatFacts.FontsScripts
 import OfficeFormatFacts.ColumnsBidiSdt
 import OfficeFormatFacts.Spreadsheets
 import OfficeFormatFacts.Presentations
+import OfficeFormatFacts.AdvancedTables
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -35,6 +36,7 @@ open OfficeFormatFacts.FontsScripts
 open OfficeFormatFacts.ColumnsBidiSdt
 open OfficeFormatFacts.Spreadsheets
 open OfficeFormatFacts.Presentations
+open OfficeFormatFacts.AdvancedTables
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -340,6 +342,26 @@ def presentationSlidesCases : String :=
   "    {\"id\":\"ph-ctrTitle-to-title\",\"input\":{\"pmlPh\":\"ctrTitle\"},\"expected\":{\"odfClass\":" ++ jsonOptStr phTitle ++ "}},\n" ++
   "    {\"id\":\"ph-body-to-outline\",\"input\":{\"pmlPh\":\"body\"},\"expected\":{\"odfClass\":" ++ jsonOptStr phBody ++ "}}\n"
 
+def tablesAdvancedCases : String :=
+  let bd := resolveEdgeBorder (some "double") (some "single")
+  let bn := resolveEdgeBorder (some "nil") (some "single")
+  let bf := resolveEdgeBorder none (some "single")
+  let rhExact := resolveRowHeight "exact" 720 1200
+  let rhAtLeast := resolveRowHeight "atLeast" 720 1200
+  let rhAuto := resolveRowHeight "auto" 720 1200
+  let hdrLead := leadingHeaderCount [true, true, false, true]
+  let hdrNonLead := leadingHeaderCount [false, true]
+  let band := resolveLookBandPriority false true false true false true
+  "    {\"id\":\"border-direct-wins\",\"input\":{\"cellBorder\":\"double\",\"tableBorder\":\"single\"},\"expected\":{\"resolved\":" ++ jsonOptStr bd ++ "}},\n" ++
+  "    {\"id\":\"border-nil-clears\",\"input\":{\"cellBorder\":\"nil\",\"tableBorder\":\"single\"},\"expected\":{\"resolved\":" ++ jsonOptStr bn ++ "}},\n" ++
+  "    {\"id\":\"border-table-fallback\",\"input\":{\"cellBorder\":null,\"tableBorder\":\"single\"},\"expected\":{\"resolved\":" ++ jsonOptStr bf ++ "}},\n" ++
+  "    {\"id\":\"row-height-exact\",\"input\":{\"hRule\":\"exact\",\"specTwips\":720,\"contentTwips\":1200},\"expected\":{\"heightTwips\":" ++ toString rhExact ++ "}},\n" ++
+  "    {\"id\":\"row-height-atLeast\",\"input\":{\"hRule\":\"atLeast\",\"specTwips\":720,\"contentTwips\":1200},\"expected\":{\"heightTwips\":" ++ toString rhAtLeast ++ "}},\n" ++
+  "    {\"id\":\"row-height-auto\",\"input\":{\"hRule\":\"auto\",\"specTwips\":720,\"contentTwips\":1200},\"expected\":{\"heightTwips\":" ++ toString rhAuto ++ "}},\n" ++
+  "    {\"id\":\"header-contiguous-prefix\",\"input\":{\"headerFlags\":[true,true,false,true]},\"expected\":{\"repeatCount\":" ++ toString hdrLead ++ "}},\n" ++
+  "    {\"id\":\"header-nonleading-ignored\",\"input\":{\"headerFlags\":[false,true]},\"expected\":{\"repeatCount\":" ++ toString hdrNonLead ++ "}},\n" ++
+  "    {\"id\":\"look-firstRow-band\",\"input\":{\"hasDirect\":false,\"hasFirstRow\":true,\"hasLastRow\":false,\"hasFirstCol\":true,\"hasLastCol\":false,\"hasBand\":true},\"expected\":{\"band\":" ++ jsonStr band ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -360,4 +382,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "columns-bidi-sdt.json") (header "columns-bidi-sdt" ++ columnsBidiSdtCases ++ footer)
   IO.FS.writeFile (root / "spreadsheet-cells.json") (header "spreadsheet-cells" ++ spreadsheetCellsCases ++ footer)
   IO.FS.writeFile (root / "presentation-slides.json") (header "presentation-slides" ++ presentationSlidesCases ++ footer)
+  IO.FS.writeFile (root / "tables-advanced.json") (header "tables-advanced" ++ tablesAdvancedCases ++ footer)
   IO.println "wrote conformance/*.json"

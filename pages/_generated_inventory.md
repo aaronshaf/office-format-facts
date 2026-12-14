@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: 74cdbd5df8a3
+facts-digest: 8ef6c7be5471
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 33 |
-| Unique facts | 280 |
-| Mappings | 16 |
-| Pages | 34 |
-| Conformance suites | 17 |
-| Conformance cases | 111 |
+| Fact sets | 35 |
+| Unique facts | 295 |
+| Mappings | 17 |
+| Pages | 36 |
+| Conformance suites | 18 |
+| Conformance cases | 120 |
 | Alloy models | 8 |
-| Corpus fixtures (paired) | 56 |
+| Corpus fixtures (paired) | 58 |
 | Corpus fixtures (Alloy) | 8 |
-| Word-pending facts | 14 |
+| Word-pending facts | 15 |
 
 ## Fact sets
 
@@ -33,6 +33,7 @@ facts-digest: 74cdbd5df8a3
 | odf-presentation-slides | 7 | 6 | 0 | 1 | 0 |
 | odf-revisions-comments | 7 | 6 | 0 | 1 | 0 |
 | odf-spreadsheet-cells | 8 | 7 | 0 | 1 | 0 |
+| odf-tables-advanced | 7 | 6 | 0 | 1 | 0 |
 | odf-tables-basic | 8 | 8 | 0 | 0 | 0 |
 | odf-tabs-breaks | 7 | 6 | 0 | 1 | 0 |
 | odf-text-p-span-basic | 11 | 8 | 3 | 0 | 0 |
@@ -52,5 +53,6 @@ facts-digest: 74cdbd5df8a3
 | wml-paragraph-run-basic | 13 | 7 | 6 | 0 | 2 |
 | wml-revisions-comments | 9 | 7 | 0 | 2 | 1 |
 | wml-sections-pages | 10 | 9 | 0 | 1 | 1 |
+| wml-tables-advanced | 8 | 6 | 0 | 2 | 1 |
 | wml-tables-basic | 11 | 10 | 0 | 1 | 0 |
 | wml-tabs-breaks | 9 | 8 | 0 | 1 | 1 |

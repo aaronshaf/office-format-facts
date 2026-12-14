@@ -79,6 +79,9 @@ test("referenceOracle handles key edge cases across suites", () => {
   assert.deepEqual(referenceOracle.evaluate("columns-bidi-sdt", { wmlOutlineLvl: 9 }), { odfLevel: null });
   assert.deepEqual(referenceOracle.evaluate("spreadsheet-cells", { colName: "XFD" }), { colIndex: 16384 });
   assert.deepEqual(referenceOracle.evaluate("presentation-slides", { hundredthPt: 2400 }), { points: 24 });
+  assert.deepEqual(referenceOracle.evaluate("tables-advanced", { headerFlags: [true, false, true] }), {
+    repeatCount: 1,
+  });
 });
 
 test("runAllSuites passes all conformance suites", () => {

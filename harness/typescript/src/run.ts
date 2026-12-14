@@ -23,6 +23,7 @@ export const SUITE_FILES = [
   "columns-bidi-sdt.json",
   "spreadsheet-cells.json",
   "presentation-slides.json",
+  "tables-advanced.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -494,6 +495,46 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           sldNum: "page-number",
         };
         return { odfClass: pmap[String(input.pmlPh)] ?? null };
+      }
+      break;
+    }
+    case "tables-advanced": {
+      if ("cellBorder" in input && "tableBorder" in input) {
+        const cb = input.cellBorder;
+        if (cb === "nil") return { resolved: null };
+        if (cb !== null && cb !== undefined) return { resolved: cb };
+        return { resolved: input.tableBorder ?? null };
+      }
+      if ("hRule" in input) {
+        const rule = String(input.hRule);
+        const spec = Number(input.specTwips);
+        const content = Number(input.contentTwips);
+        const height = rule === "exact" ? spec : rule === "atLeast" ? Math.max(spec, content) : content;
+        return { heightTwips: height };
+      }
+      if ("headerFlags" in input) {
+        let count = 0;
+        for (const f of input.headerFlags as boolean[]) {
+          if (!f) break;
+          count++;
+        }
+        return { repeatCount: count };
+      }
+      if ("hasDirect" in input) {
+        const band = input.hasDirect
+          ? "direct"
+          : input.hasFirstRow
+            ? "firstRow"
+            : input.hasLastRow
+              ? "lastRow"
+              : input.hasFirstCol
+                ? "firstColumn"
+                : input.hasLastCol
+                  ? "lastColumn"
+                  : input.hasBand
+                    ? "band"
+                    : "table";
+        return { band };
       }
       break;
     }
