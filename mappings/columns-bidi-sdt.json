@@ -1,0 +1,35 @@
+{
+  "mapping": "columns-bidi-sdt",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "w:sectPr/w:cols (w:num, w:space, w:col)",
+      "odf": "style:columns (fo:column-count, fo:column-gap, style:column)",
+      "rule": "map column count and twip gutter gap to ODF style:columns on page-layout or section properties",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:pPr/w:bidi",
+      "odf": "style:writing-mode ('rl-tb' | 'lr-tb')",
+      "rule": "translate boolean OOXML w:bidi=true to style:writing-mode='rl-tb' and false to 'lr-tb'",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:pPr/w:outlineLvl (0..8, 9=body)",
+      "odf": "text:h/@text:outline-level (1..9)",
+      "rule": "shift OOXML 0-based outline level by +1 for headings 0..8 and emit plain text:p when level is 9",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "w:sdt (w:sdtContent), mc:AlternateContent",
+      "odf": "unwrapped body content / text:section",
+      "rule": "unwrap displayed w:sdtContent and chosen mc:AlternateContent branch into normal ODF blocks",
+      "fidelity": "structural-loss",
+      "viewer_impact": "structure",
+      "loss_detail": "ODF has no direct equivalent of OOXML data-bound structured document tags or fallback compatibility switches"
+    }
+  ]
+}
