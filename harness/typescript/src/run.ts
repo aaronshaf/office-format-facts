@@ -1891,6 +1891,11 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("miterRatioScaled1000" in input && "miterLimitScaled1000" in input) {
         return { bevel: Number(input.miterRatioScaled1000) > Number(input.miterLimitScaled1000) };
       }
+      if ("hasActiveClip" in input && "subpathCount" in input && "isStroked" in input) {
+        return {
+          clipped: Boolean(input.hasActiveClip) && (Number(input.subpathCount) > 0 || Boolean(input.isStroked)),
+        };
+      }
       break;
     }
     case "pdf-interactive-structure": {
