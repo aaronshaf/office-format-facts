@@ -704,6 +704,9 @@ fn eval_links_notes(input: &Value) -> Value {
         let valid = matches!(pos, "pageBottom" | "beneathText" | "sectEnd" | "docEnd");
         return json!({ "valid": valid });
     }
+    if let Some(hps) = input.get("noteRunHps").and_then(|v| v.as_u64()) {
+        return json!({ "milliPt": (hps * 500 * 65) / 100 });
+    }
     panic!("links-notes input {:?}", input);
 }
 
@@ -1145,6 +1148,22 @@ fn eval_columns_bidi_sdt(input: &Value) -> Value {
         };
         return json!({ "cols": cols });
     }
+    if let (Some(eq), Some(parent_sp)) = (
+        input.get("equalWidth").and_then(|v| v.as_bool()),
+        input.get("parentSpaceTwips").and_then(|v| v.as_u64()),
+    ) {
+        let gutter = if !eq {
+            input.get("colSpaceTwips").and_then(|v| v.as_u64()).unwrap_or(0)
+        } else {
+            parent_sp
+        };
+        return json!({ "gutterTwips": gutter });
+    }
+    if let Some(child_cnt) = input.get("colChildCount").and_then(|v| v.as_u64()) {
+        let raw = input.get("numAttr").and_then(|v| v.as_u64()).unwrap_or(child_cnt);
+        let cols = if raw == 0 { 1 } else { raw.min(45) };
+        return json!({ "cols": cols });
+    }
     panic!("columns-bidi-sdt input {:?}", input);
 }
 
@@ -1512,6 +1531,28 @@ fn eval_charts(input: &Value) -> Value {
     }
     if let Some(b) = input.get("logBase").and_then(|v| v.as_u64()) {
         return json!({ "valid": (2..=1000).contains(&b) });
+    }
+    if let (Some(del), Some(has_tx), Some(sc)) = (
+        input.get("autoTitleDeleted").and_then(|v| v.as_bool()),
+        input.get("hasExplicitTx").and_then(|v| v.as_bool()),
+        input.get("seriesCount").and_then(|v| v.as_u64()),
+    ) {
+        let out: Option<String> = if del || has_tx {
+            None
+        } else if sc == 1 {
+            Some(
+                input
+                    .get("firstSeriesName")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("Chart Title")
+                    .to_string(),
+            )
+        } else if sc > 1 {
+            Some("Chart Title".to_string())
+        } else {
+            None
+        };
+        return json!({ "autoTitle": out });
     }
     panic!("charts input {:?}", input);
 }

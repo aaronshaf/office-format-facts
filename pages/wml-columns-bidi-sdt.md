@@ -14,7 +14,7 @@ written_from: "facts only (no spec text in writer context)"
 
 ## Multi-column sections and vertical alignment
 
-`w:sectPr/w:cols` configures column count (`w:num`, default `1`), inter-column gutter gap (`w:space`, default `720` twips), `w:equalWidth` (computing `(contentWidth - (num - 1) * gap) / num`), and vertical separator rule `w:sep`. When `w:equalWidth` is off, up to 45 `w:col` children provide explicit `w:w` width and trailing `w:space` (default `0`) in twips. `w:sectPr/w:vAlign` aligns section content vertically (`top` default, `center`, `both`, `bottom`).
+`w:sectPr/w:cols` configures column count (`w:num`, default `1`), inter-column gutter gap (`w:space`, default `720` twips), `w:equalWidth` (computing `(contentWidth - (num - 1) * gap) / num`), and vertical separator rule `w:sep`. When `w:equalWidth` is off (`0`/`false`) and `w:col` children exist (up to 45), parent `w:cols/@w:space` is ignored in favor of each `w:col/@w:space` (default `0`) alongside `w:col/@w:w`, and omitted `w:num` falls back to the `w:col` child count. `w:sectPr/w:vAlign` aligns section content vertically (`top` default, `center`, `both`, `bottom`).
 
 ## BiDi, language tags, and outline levels
 

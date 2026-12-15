@@ -53,4 +53,22 @@ theorem clampWmlColsCount_bounds (n : Nat) : 1 ≤ clampWmlColsCount n ∧ clamp
   unfold clampWmlColsCount
   omega
 
+/-- ECMA-376 Part 1 §17.6.4: when `w:equalWidth` is false and `w:col` children specify `@w:space`,
+    parent `w:cols/@w:space` is ignored in favor of `w:col/@w:space`. -/
+def resolveColsGutterTwips (equalWidth : Bool) (parentSpaceTwips : Nat) (colSpaceTwips? : Option Nat) : Nat :=
+  if !equalWidth then
+    match colSpaceTwips? with
+    | some s => s
+    | none => 0
+  else parentSpaceTwips
+
+theorem unequal_cols_ignores_parent_space (p s : Nat) :
+    resolveColsGutterTwips false p (some s) = s := rfl
+
+/-- ECMA-376 Part 1 §17.6.4: omitted `w:cols/@w:num` falls back to the `w:col` child count (clamped 1..45). -/
+def resolveColsCount (numAttr? : Option Nat) (colChildCount : Nat) : Nat :=
+  match numAttr? with
+  | some n => clampWmlColsCount n
+  | none => clampWmlColsCount colChildCount
+
 end OfficeFormatFacts.ColumnsBidiSdt
