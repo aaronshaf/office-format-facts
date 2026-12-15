@@ -3,7 +3,7 @@ id: "sml/views-outlines"
 title: "OOXML SpreadsheetML Sheet Views, Outlines, Column Widths, and Row Heights"
 format: "OOXML SpreadsheetML"
 elements: ["bookViews","workbookView","sheetViews","sheetView","pane","selection","outlinePr","col","row","sheetFormatPr"]
-facts: ["sml.view.sheetViews","sml.view.freezePanes","sml.outline.levels","sml.outline.collapsedState","sml.sizing.columns","sml.sizing.rows","sml.view.modesAndDisplayFlags","sml.view.paneSplitSemantics","sml.view.selectionSqref","sml.view.workbookViewTabs","sml.sizing.sheetFormatPr","sml.sizing.colRowFlags","sml.viewsOutlines.viewer"]
+facts: ["sml.view.sheetViews","sml.view.freezePanes","sml.outline.levels","sml.outline.collapsedState","sml.sizing.columns","sml.sizing.rows","sml.view.modesAndDisplayFlags","sml.view.paneSplitSemantics","sml.view.selectionSqref","sml.view.workbookViewTabs","sml.sizing.sheetFormatPr","sml.sizing.colRowFlags","sml.row.autoLineHeightAndWrap","sml.viewsOutlines.viewer"]
 tests: ["corpus/xlsx/s09-views-outlines-chart.xlsx","corpus/xlsx/alloy-invalid-outline-level.xlsx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -22,7 +22,7 @@ written_from: "facts only (no spec text in writer context)"
 
 `row/@outlineLevel` and `col/@outlineLevel` range from `0` (ungrouped) through `7`; values above `7` violate SpreadsheetML limits (modeled in [sheet_outlines.als](../formal/alloy/sheet_outlines.als)). `sheetPr/outlinePr` defaults `summaryBelow` and `summaryRight` to `true`, while collapsed groups hide member rows/columns (`hidden="1"`) and mark `collapsed="1"` on the adjacent summary row or column.
 
-`worksheet/sheetFormatPr` requires `defaultRowHeight` (`15` pt default) and defaults `baseColWidth` to `8`, `customHeight`/`zeroHeight`/`thickTop`/`thickBottom` to `false`, and `outlineLevelRow`/`outlineLevelCol` cache depths to `0` (`0..7`); when `defaultColWidth` is omitted, unstyled widths derive from `baseColWidth` digit widths plus padding. On `cols/col` (1-based `min..max`), `width` measures Normal-style `'0'` glyphs plus padding, `bestFit="1"` flags auto-fitted width, `customWidth="1"` marks explicit width overrides, and `style`/`hidden`/`phonetic`/`outlineLevel`/`collapsed` default to `0`/`false`. On `sheetData/row`, `ht` (in points) overrides `sheetFormatPr/@defaultRowHeight` only when `customHeight="1"`, `s` applies only when `customFormat="1"`, and `spans` (`minCol:maxCol`) is a non-normative extent hint.
+`worksheet/sheetFormatPr` requires `defaultRowHeight` (`15` pt default) and defaults `baseColWidth` to `8`, `customHeight`/`zeroHeight`/`thickTop`/`thickBottom` to `false`, and `outlineLevelRow`/`outlineLevelCol` cache depths to `0` (`0..7`); when `defaultColWidth` is omitted, unstyled widths derive from `baseColWidth` digit widths plus padding. On `cols/col` (1-based `min..max`), `width` measures Normal-style `'0'` glyphs plus padding, `bestFit="1"` flags auto-fitted width, `customWidth="1"` marks explicit width overrides, and `style`/`hidden`/`phonetic`/`outlineLevel`/`collapsed` default to `0`/`false`. On `sheetData/row`, `ht` (in points) overrides `sheetFormatPr/@defaultRowHeight` only when `customHeight="1"` (clipping overflowing wrapped lines vertically), whereas omitted/false `customHeight` auto-expands across wrapped lines (`alignment/@wrapText="1"`) and explicit `LF` breaks using the tallest font's single-line height plus cell vertical padding; `s` applies only when `customFormat="1"`, and `spans` (`minCol:maxCol`) is a non-normative extent hint.
 
 ## Viewer checklist
 

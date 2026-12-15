@@ -3,7 +3,7 @@ id: "odf/presentation-layout-text-hf"
 title: "ODF Impress Hidden Pages, Header/Footer Declarations, Text Fit, and Slide Lists"
 format: "ODF Impress"
 elements: ["draw:page","presentation:footer-decl","presentation:placeholder","presentation:notes","style:handout-master","style:drawing-page-properties","style:graphic-properties","text:list","text:list-style"]
-facts: ["odf.impress.hiddenPage","odf.impress.headerFooterDecls","odf.impress.masterLayout","odf.draw.textAutofit","odf.draw.textLists","odf.impress.masterOutlineStyles","odf.impress.listLevelStyles","odf.impress.pageLayoutPlaceholders","odf.impress.hfDeclResolution","odf.draw.fitAndShrinkModes","odf.impress.frameClassRoles","odf.impress.notesAndHandoutMaster","odf.impressLayoutTextHf.viewer"]
+facts: ["odf.impress.hiddenPage","odf.impress.headerFooterDecls","odf.impress.masterLayout","odf.draw.textAutofit","odf.draw.textLists","odf.impress.masterOutlineStyles","odf.impress.listLevelStyles","odf.impress.pageLayoutPlaceholders","odf.impress.hfDeclResolution","odf.draw.fitAndShrinkModes","odf.impress.frameClassRoles","odf.impress.notesAndHandoutMaster","odf.impress.lineHeightAndFitToSize","odf.impressLayoutTextHf.viewer"]
 tests: ["corpus/odp/p06-hidden-hf-bullets.odp"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -22,7 +22,7 @@ A `style:drawing-page-properties` entry with `presentation:visibility="hidden"` 
 
 ## Master outline styles, text fit, and list styling
 
-Master-scoped `style:style[@style:family="presentation"]` entries in `styles.xml/office:styles` (`title`, `subtitle`, `notes`, `backgroundobjects`, and `outline1`..`outline9`) cascade across outline depths via `@style:parent-style-name` and `draw:frame/@presentation:style-name`. On `style:graphic-properties`, `draw:fit-to-size` (boolean or `'shrink-to-fit'` in ODF 1.4) scales text glyphs to fill the fixed rectangle, `style:shrink-to-fit` reduces font size only on overflow, `draw:auto-grow-height` expands height (superseding vertical shrink when `true`), `draw:auto-grow-width` expands width, and `fo:padding`/`fo:padding-*` set box insets.
+Master-scoped `style:style[@style:family="presentation"]` entries in `styles.xml/office:styles` (`title`, `subtitle`, `notes`, `backgroundobjects`, and `outline1`..`outline9`) cascade across outline depths via `@style:parent-style-name` and `draw:frame/@presentation:style-name`. On `style:graphic-properties`, `draw:fit-to-size` (boolean or `'shrink-to-fit'` in ODF 1.4, scaling both font size and paragraph `fo:line-height` / `style:line-height-at-least` / `style:line-spacing` proportionally inside `draw:text-box`) scales text glyphs to fill the fixed rectangle, `style:shrink-to-fit` reduces font size only on overflow, `draw:auto-grow-height` expands height (superseding vertical shrink when `true`), `draw:auto-grow-width` expands width, and `fo:padding`/`fo:padding-*` set box insets.
 
 Bulleted and numbered slide paragraphs nest `text:list/text:list-item` inside `draw:text-box`, mapping 1-based list depth to 0-based outline levels `0..8` (`depth - 1` clamped to `0..8`) and formatting levels in `text:list-style` via `text:list-level-style-bullet` (`@text:bullet-char`, `@style:num-prefix`, `@style:num-suffix`), `text:list-level-style-number` (`@style:num-format`, `@text:start-value`), `text:list-level-style-image` (`@xlink:href` or inline `office:binary-data`), `style:list-level-properties`, and `style:text-properties`.
 

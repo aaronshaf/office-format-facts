@@ -602,6 +602,34 @@ fn eval_paragraph_layout(input: &Value) -> Value {
         };
         return json!({ "odfVerticalAlign": odf });
     }
+    if let (Some(th), Some(l240), Some(inl)) = (
+        input.get("textHeightTwips").and_then(|v| v.as_u64()),
+        input.get("line240").and_then(|v| v.as_u64()),
+        input.get("inlineObjTwips").and_then(|v| v.as_u64()),
+    ) {
+        let scaled = (th * l240) / 240;
+        let extra = scaled.saturating_sub(th);
+        return json!({ "heightTwips": scaled.max(inl + extra) });
+    }
+    if let (Some(ex), Some(desc)) = (
+        input.get("exactTwips").and_then(|v| v.as_u64()),
+        input.get("descentTwips").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "baselineY": ex.saturating_sub(desc) });
+    }
+    if let (Some(hp), Some(l240)) = (
+        input.get("pMarkFontHalfPts").and_then(|v| v.as_u64()),
+        input.get("line240").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "heightTwips": ((hp * 10) * l240) / 240 });
+    }
+    if let (Some(asc), Some(desc), Some(fs)) = (
+        input.get("ascentThousandths").and_then(|v| v.as_u64()),
+        input.get("descentAbsThousandths").and_then(|v| v.as_u64()),
+        input.get("fontSizePts").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "heightPts": ((asc + desc) * fs) / 1000 });
+    }
     panic!("paragraph-layout input {:?}", input);
 }
 

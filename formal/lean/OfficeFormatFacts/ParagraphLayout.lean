@@ -128,4 +128,35 @@ def wmlTextAlignToOdf : String → Option String
 
 theorem wml_center_to_odf_middle : wmlTextAlignToOdf "center" = some "middle" := rfl
 
+/-- Word `auto` line height with an inline drawing: `line240` scales text height, not the inline image height. -/
+def wmlAutoLineWithInlineObj (textHeightTwips line240 inlineObjTwips : Nat) : Nat :=
+  let scaledText := (textHeightTwips * line240) / 240
+  let extraLeading := scaledText - textHeightTwips
+  max scaledText (inlineObjTwips + extraLeading)
+
+theorem wmlAutoLine_ge_inline (t l i : Nat) :
+    wmlAutoLineWithInlineObj t l i ≥ i := by
+  simp only [wmlAutoLineWithInlineObj]
+  exact Nat.le_trans (Nat.le_add_right i _) (Nat.le_max_right _ _)
+
+/-- Baseline offset from top of an `exact` line box (`exactTwips - descentTwips`). -/
+def wmlExactBaselineY (exactTwips descentTwips : Nat) : Nat :=
+  exactTwips - descentTwips
+
+theorem wmlExactBaselineY_le_exact (e d : Nat) :
+    wmlExactBaselineY e d ≤ e := Nat.sub_le e d
+
+/-- Empty paragraph line box height in twips from paragraph-mark font size (half-points) and `line240`. -/
+def emptyParaLineHeight (pMarkFontHalfPts line240 : Nat) : Nat :=
+  ((pMarkFontHalfPts * 10) * line240) / 240
+
+theorem emptyParaLineHeight_pos (hp : Nat) (h : hp > 0) :
+    emptyParaLineHeight hp 240 > 0 := by
+  unfold emptyParaLineHeight
+  omega
+
+/-- PDF visual selection line height in points from `/Ascent`, `|/Descent|`, and font size `T_fs`. -/
+def pdfVisualLineHeightPts (ascentThousandths descentAbsThousandths fontSizePts : Nat) : Nat :=
+  ((ascentThousandths + descentAbsThousandths) * fontSizePts) / 1000
+
 end OfficeFormatFacts.ParagraphLayout

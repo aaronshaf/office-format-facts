@@ -315,6 +315,12 @@ def paragraphLayoutCases : String :=
   let odfAtLeast := odfEffectiveLineHeight "none" 0 400 80 240
   let dmlRed := dmlEffectiveLinePct 120000 20000
   let taMid := wmlTextAlignToOdf "center"
+  let inlAuto := wmlAutoLineWithInlineObj 240 480 600
+  let inlSmall := wmlAutoLineWithInlineObj 240 360 100
+  let exBase := wmlExactBaselineY 280 50
+  let empPara := emptyParaLineHeight 22 240
+  let empPara15 := emptyParaLineHeight 24 360
+  let pdfVis := pdfVisualLineHeightPts 750 250 12
   "    {\"id\":\"indent-first-line\",\"input\":{\"left\":720,\"firstLine\":360,\"hanging\":0},\"expected\":{\"firstLineX\":" ++ toString iFirst ++ "}},\n" ++
   "    {\"id\":\"indent-hanging\",\"input\":{\"left\":720,\"firstLine\":0,\"hanging\":360},\"expected\":{\"firstLineX\":" ++ toString iHang ++ "}},\n" ++
   "    {\"id\":\"indent-hanging-beats-firstline\",\"input\":{\"left\":720,\"firstLine\":400,\"hanging\":360},\"expected\":{\"firstLineX\":" ++ toString iBeats ++ "}},\n" ++
@@ -332,7 +338,13 @@ def paragraphLayoutCases : String :=
   "    {\"id\":\"odf-line-height-normal-ignores-atLeast\",\"input\":{\"odfFoKind\":\"normal\",\"foVal\":0,\"atLeastVal\":400,\"extraSpacing\":80,\"contentTwips\":240},\"expected\":{\"heightTwips\":" ++ toString odfNorm ++ "}},\n" ++
   "    {\"id\":\"odf-line-height-atLeast-floor\",\"input\":{\"odfFoKind\":\"none\",\"foVal\":0,\"atLeastVal\":400,\"extraSpacing\":80,\"contentTwips\":240},\"expected\":{\"heightTwips\":" ++ toString odfAtLeast ++ "}},\n" ++
   "    {\"id\":\"dml-lnSpc-autofit-reduction\",\"input\":{\"spcPct\":120000,\"lnSpcReduction\":20000},\"expected\":{\"effectivePct\":" ++ toString dmlRed ++ "}},\n" ++
-  "    {\"id\":\"wml-textAlignment-center-to-middle\",\"input\":{\"wmlTextAlign\":\"center\"},\"expected\":{\"odfVerticalAlign\":" ++ jsonOptStr taMid ++ "}}\n"
+  "    {\"id\":\"wml-textAlignment-center-to-middle\",\"input\":{\"wmlTextAlign\":\"center\"},\"expected\":{\"odfVerticalAlign\":" ++ jsonOptStr taMid ++ "}},\n" ++
+  "    {\"id\":\"wml-auto-inline-obj-not-doubled\",\"input\":{\"textHeightTwips\":240,\"line240\":480,\"inlineObjTwips\":600},\"expected\":{\"heightTwips\":" ++ toString inlAuto ++ "}},\n" ++
+  "    {\"id\":\"wml-auto-small-inline-uses-text\",\"input\":{\"textHeightTwips\":240,\"line240\":360,\"inlineObjTwips\":100},\"expected\":{\"heightTwips\":" ++ toString inlSmall ++ "}},\n" ++
+  "    {\"id\":\"wml-exact-baseline-offset\",\"input\":{\"exactTwips\":280,\"descentTwips\":50},\"expected\":{\"baselineY\":" ++ toString exBase ++ "}},\n" ++
+  "    {\"id\":\"wml-empty-para-11pt-single\",\"input\":{\"pMarkFontHalfPts\":22,\"line240\":240},\"expected\":{\"heightTwips\":" ++ toString empPara ++ "}},\n" ++
+  "    {\"id\":\"wml-empty-para-12pt-oneAndHalf\",\"input\":{\"pMarkFontHalfPts\":24,\"line240\":360},\"expected\":{\"heightTwips\":" ++ toString empPara15 ++ "}},\n" ++
+  "    {\"id\":\"pdf-visual-line-height-12pt\",\"input\":{\"ascentThousandths\":750,\"descentAbsThousandths\":250,\"fontSizePts\":12},\"expected\":{\"heightPts\":" ++ toString pdfVis ++ "}}\n"
 
 def linksNotesCases : String :=
   let extOnly := resolveHyperlink (some "https://example.org/docs") none

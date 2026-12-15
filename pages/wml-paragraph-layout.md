@@ -3,7 +3,7 @@ id: "wml/paragraph-layout"
 title: "Word paragraph layout (alignment, indents, spacing, breaks)"
 format: "OOXML WordprocessingML"
 elements: ["w:pPr","w:jc","w:ind","w:spacing","w:snapToGrid","w:textAlignment","w:keepNext","w:keepLines","w:pageBreakBefore","w:br"]
-facts: ["wml.pPr.jc","wml.pPr.ind","wml.pPr.spacing.beforeAfter","wml.pPr.spacing.collapse","wml.pPr.spacing.line","wml.pPr.keepNext","wml.pPr.keepLines","wml.pPr.pageBreakBefore","wml.r.br.page","wml.pPr.bidi","wml.pPr.widowControl","wml.pPr.eastAsianLineBreak","wml.pPr.lineHeight.fontMetrics","wml.pPr.lineHeight.exactClipping","wml.pPr.lineHeight.snapToGrid","wml.pPr.lineHeight.textAlignment","wml.pPr.lineHeight.compatFlags"]
+facts: ["wml.pPr.jc","wml.pPr.ind","wml.pPr.spacing.beforeAfter","wml.pPr.spacing.collapse","wml.pPr.spacing.line","wml.pPr.keepNext","wml.pPr.keepLines","wml.pPr.pageBreakBefore","wml.r.br.page","wml.pPr.bidi","wml.pPr.widowControl","wml.pPr.eastAsianLineBreak","wml.pPr.lineHeight.fontMetrics","wml.pPr.lineHeight.exactClipping","wml.pPr.lineHeight.snapToGrid","wml.pPr.lineHeight.textAlignment","wml.pPr.lineHeight.compatFlags","wml.pPr.lineHeight.emptyParagraphMark","wml.pPr.lineHeight.leadingDistribution","wml.pPr.lineHeight.inlineAndVertAlign","wml.pPr.lineHeight.printerAndRounding"]
 tests: ["corpus/docx/t15-paragraph-indents-spacing.docx","corpus/docx/t16-page-break-keep.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -29,7 +29,9 @@ East Asian and facing-page controls on `w:pPr` include `w:wordWrap` (default `tr
 - Under `auto`, single-line height derives from the tallest run's OpenType `OS/2` metrics (`usWinAscent + usWinDescent` or `sTypoAscender - sTypoDescender + sTypoLineGap` when `USE_TYPO_METRICS` is set) scaled by `w:sz`, plus inline objects. Under `exact`, the line box locks strictly to `w:line` twips and clips taller glyphs or inline drawings vertically; `atLeast` enforces `max(w:line, naturalLineHeight)`.
 - `w:pPr/w:snapToGrid` (default `true`) rounds each line box upward to `ceil(lineHeight / linePitch) * linePitch` when `w:sectPr/w:docGrid` sets `@w:type="lines" | "linesAndChars" | "snapToChars"` with positive `@w:linePitch`.
 - `w:pPr/w:textAlignment` (`top`, `center`, `baseline`, `bottom`, `auto` default) positions mixed-size runs and inline frames vertically within the line box.
-- Compatibility flags in `w:compat` (`w:noLeading`, `w:suppressTopSpacing`, `w:suppressTopSpacingWP`) omit external font leading or suppress extra auto line-spacing above the first line on a page.
+- Compatibility flags in `w:compat` (`w:noLeading`, `w:suppressTopSpacing`, `w:suppressTopSpacingWP`, `w:usePrinterMetrics`, `w:spacingInWholePoints`, `w:suppressBottomSpacing`) omit external font leading, switch to printer metrics, round paragraph spacing to whole points, or suppress extra line-spacing at page top/bottom.
+- An empty `<w:p/>` reserves one full line box sized from `w:pPr/w:rPr/w:sz` (cascading through style and `docDefaults`), and non-empty paragraphs include `w:pPr/w:rPr` in the last line's max metrics unless hidden via `w:vanish`.
+- Unlike CSS half-leading, Word places extra `auto`-multiplier spacing (`w:line > 240`) below the line's descent; under `exact`/`atLeast`, extra height above descent shifts the baseline to `lineBoxHeight - descent`. Under `auto`/`atLeast`, inline `wp:inline` drawings expand ascent above the baseline without multiplying the image height by the `auto` factor, whereas `exact` clips inline drawings and raised `w:position` runs vertically.
 
 ## Pagination hints and explicit breaks
 

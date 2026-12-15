@@ -182,6 +182,28 @@
         { "spec": "ISO-32000-2", "ref": "§14.8.5.4.3 Standard Layout Attributes (LineHeight)" }
       ],
       "confidence": "spec-stated"
+    },
+    {
+      "id": "pdf.text.fontBBoxAndAscentDescent",
+      "kind": "behavior",
+      "subject": ["/Ascent", "/Descent", "/FontBBox", "text selection box"],
+      "value": "for text selection highlights, carets, and visual line grouping, PDF viewers derive visual line height from the font descriptor's /Ascent and |/Descent| (or /FontBBox y-span) scaled by T_fs / 1000 and the active T_m vertical scale",
+      "provenance": [
+        { "spec": "ISO-32000-1", "ref": "§9.8.1 Font Descriptors (Ascent, Descent, FontBBox)" },
+        { "spec": "ISO-32000-2", "ref": "§9.8.1 Font Descriptors" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "pdf.text.verticalWritingLineAdvance",
+      "kind": "behavior",
+      "subject": ["/WMode 1", "/DW2", "/W2", "TL"],
+      "value": "in vertical CJK writing mode (/WMode 1 on Type 0 CMaps), glyphs advance vertically along -y using /DW2 and /W2 (vy, w1y), while line-step operators advance across columns horizontally",
+      "provenance": [
+        { "spec": "ISO-32000-1", "ref": "§9.7.4.3 Glyph Metrics in CIDFonts, §9.7.6.3 CMap Dictionaries" },
+        { "spec": "ISO-32000-2", "ref": "§9.7.4.3 Glyph Metrics in CIDFonts" }
+      ],
+      "confidence": "spec-stated"
     }
   ]
 }
