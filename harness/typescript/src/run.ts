@@ -52,6 +52,7 @@ export const SUITE_FILES = [
   "pdf-interactive-structure.json",
   "pdf-crypto-filters.json",
   "pdf-doc-formatting.json",
+  "pdf-shading-composition.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -1903,6 +1904,31 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       }
       if ("tfs" in input && "tmScaleY" in input) {
         return { pts: Math.abs(Number(input.tfs) * Number(input.tmScaleY)) };
+      }
+      break;
+    }
+    case "pdf-shading-composition": {
+      if ("ab" in input && "as" in input) {
+        const ab = Number(input.ab), as_ = Number(input.as);
+        return { alphaMilli: ab + as_ - Math.floor((ab * as_) / 1000) };
+      }
+      if ("op" in input && "cb" in input && "cs" in input) {
+        const op = String(input.op), cb = Number(input.cb), cs = Number(input.cs);
+        const milli =
+          op === "Multiply" ? Math.floor((cb * cs) / 1000)
+          : op === "Screen" ? cb + cs - Math.floor((cb * cs) / 1000)
+          : Math.abs(cb - cs);
+        return { milli };
+      }
+      if ("r" in input && "g" in input && "b" in input) {
+        return { lumMilli: Math.floor((300 * Number(input.r) + 590 * Number(input.g) + 110 * Number(input.b)) / 1000) };
+      }
+      if ("outlineCount" in input) {
+        return { collapsed: Number(input.outlineCount) < 0 };
+      }
+      if ("pageLayout" in input) {
+        const pl = String(input.pageLayout);
+        return { soloCover: pl === "TwoPageRight" || pl === "TwoColumnRight" };
       }
       break;
     }

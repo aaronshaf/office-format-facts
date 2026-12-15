@@ -45,6 +45,7 @@ import OfficeFormatFacts.PdfPathsExtGState
 import OfficeFormatFacts.PdfInteractiveStructure
 import OfficeFormatFacts.PdfCryptoAndFilters
 import OfficeFormatFacts.PdfDocFormatting
+import OfficeFormatFacts.PdfShadingAndComposition
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -93,6 +94,7 @@ open OfficeFormatFacts.PdfPathsExtGState
 open OfficeFormatFacts.PdfInteractiveStructure
 open OfficeFormatFacts.PdfCryptoAndFilters
 open OfficeFormatFacts.PdfDocFormatting
+open OfficeFormatFacts.PdfShadingAndComposition
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1206,6 +1208,22 @@ def pdfDocFormattingCases : String :=
   "    {\"id\":\"tw-cid-0x0020-ignored\",\"input\":{\"isMultiByte\":true,\"charCode\":32},\"expected\":{\"applies\":" ++ jsonBool twCid ++ "}},\n" ++
   "    {\"id\":\"effective-font-size-tm-12\",\"input\":{\"tfs\":1,\"tmScaleY\":12},\"expected\":{\"pts\":" ++ toString effFs ++ "}}\n"
 
+def pdfShadingCompositionCases : String :=
+  let ua := pdfUnionAlphaMilli 500 500
+  let mul := pdfBlendMultiplyMilli 500 800
+  let scr := pdfBlendScreenMilli 500 800
+  let dif := pdfBlendDiffMilli 300 750
+  let lum := pdfLuminosityMilli 1000 500 0
+  let col := pdfOutlineInitiallyCollapsed (-3)
+  let cov := pdfPageSpreadSoloCover "TwoPageRight"
+  "    {\"id\":\"union-alpha-500-500-is-750\",\"input\":{\"ab\":500,\"as\":500},\"expected\":{\"alphaMilli\":" ++ toString ua ++ "}},\n" ++
+  "    {\"id\":\"blend-multiply-500-800\",\"input\":{\"op\":\"Multiply\",\"cb\":500,\"cs\":800},\"expected\":{\"milli\":" ++ toString mul ++ "}},\n" ++
+  "    {\"id\":\"blend-screen-500-800\",\"input\":{\"op\":\"Screen\",\"cb\":500,\"cs\":800},\"expected\":{\"milli\":" ++ toString scr ++ "}},\n" ++
+  "    {\"id\":\"blend-diff-300-750\",\"input\":{\"op\":\"Difference\",\"cb\":300,\"cs\":750},\"expected\":{\"milli\":" ++ toString dif ++ "}},\n" ++
+  "    {\"id\":\"pdf-luminosity-1000-500-0\",\"input\":{\"r\":1000,\"g\":500,\"b\":0},\"expected\":{\"lumMilli\":" ++ toString lum ++ "}},\n" ++
+  "    {\"id\":\"outline-neg3-collapsed\",\"input\":{\"outlineCount\":-3},\"expected\":{\"collapsed\":" ++ jsonBool col ++ "}},\n" ++
+  "    {\"id\":\"page-layout-twopageright-solo-cover\",\"input\":{\"pageLayout\":\"TwoPageRight\"},\"expected\":{\"soloCover\":" ++ jsonBool cov ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1255,4 +1273,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "pdf-interactive-structure.json") (header "pdf-interactive-structure" ++ pdfInteractiveStructureCases ++ footer)
   IO.FS.writeFile (root / "pdf-crypto-filters.json") (header "pdf-crypto-filters" ++ pdfCryptoAndFiltersCases ++ footer)
   IO.FS.writeFile (root / "pdf-doc-formatting.json") (header "pdf-doc-formatting" ++ pdfDocFormattingCases ++ footer)
+  IO.FS.writeFile (root / "pdf-shading-composition.json") (header "pdf-shading-composition" ++ pdfShadingCompositionCases ++ footer)
   IO.println "wrote conformance/*.json"

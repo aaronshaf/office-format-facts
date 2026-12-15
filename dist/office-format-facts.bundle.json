@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "b2a3f2ad4857e130c0f421e1601d88f65ed98be3f30706c746b09d2f14b698eb",
+  "sources_sha256": "1b609002186bd71d5e6c43e2b86e75de7c6c3ff4b2cc536f68a790cf94083c15",
   "counts": {
-    "fact_sets": 101,
-    "facts": 1315,
+    "fact_sets": 105,
+    "facts": 1367,
     "mappings": 36,
-    "conformance_suites": 46,
-    "conformance_cases": 493
+    "conformance_suites": 47,
+    "conformance_cases": 500
   },
   "facts": {
     "dml-charts": {
@@ -15185,6 +15185,423 @@
         }
       ]
     },
+    "pdf-complex-scripts-cjk": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-complex-scripts-cjk",
+      "facts": [
+        {
+          "id": "pdf.script.preshapedGlyphModel",
+          "kind": "behavior",
+          "subject": "Pre-shaped glyph model (no runtime OpenType GSUB/GPOS)",
+          "value": "PDF viewers do NOT execute OpenType GSUB/GPOS shaping tables at render time; producers shape Arabic, Devanagari, Thai, and Latin ligatures before writing the PDF, emitting final glyph IDs via CIDFont /CIDToGIDMap and supplying logical Unicode via /ToUnicode or /ActualText",
+          "viewer_relevance": "running a runtime text shaper on already-shaped PDF glyphs double-shapes ligatures and breaks layout",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.7.4 CIDFonts, §9.10.2 Mapping Character Codes to Unicode Values"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.script.combiningMarksZeroWidth",
+          "kind": "behavior",
+          "subject": "Combining diacritics and zero-width marks",
+          "value": "combining accents, vowel marks, and Hebrew niqqud are positioned either as zero-advance glyphs (w0 = 0) with pre-offset bearings or via negative TJ kerning shifts following the base glyph",
+          "viewer_relevance": "text extractors must preserve combining mark codepoints immediately after their base character without inserting spurious spaces",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.4.3 Text-Showing Operators, §9.4.4 Text Space Details"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.script.arabicKashidaAndForms",
+          "kind": "behavior",
+          "subject": "Arabic Kashida justification and presentation forms",
+          "value": "Arabic PDFs frequently encode contextual glyph forms (Unicode Presentation Forms-A/B U+FB50..U+FEFF) and stretch words with Tatweel/Kashida (U+0640); search engines normalize presentation forms via NFKC and optionally strip Kashida for matching",
+          "viewer_relevance": "searching for standard Arabic words fails unless presentation forms are normalized to base Arabic (U+0600..U+06FF)",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "pdf.js text extraction and Unicode NFKC normalization for Arabic PDFs"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pdf.script.verticalCjkOriginShift",
+          "kind": "behavior",
+          "subject": "Vertical CJK (WMode 1) glyph origin shift (/DW2, /W2)",
+          "value": "when a Type 0 CMap specifies /WMode 1, each glyph's horizontal origin is shifted to its vertical origin (vx = w0 / 2, vy = 880 by default from /DW2 [880 -1000] or per-CID /W2) and the text matrix advances vertically by w1y (default -1000 em units)",
+          "viewer_relevance": "omitting the (vx, vy) origin translation shifts vertical Japanese/Chinese columns half an em to the right",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.7.4.3 Glyph Metrics in CIDFonts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.script.tateChuYokoAndVerticalPunct",
+          "kind": "behavior",
+          "subject": "Tate-chu-yoko and vertical punctuation in CJK PDFs",
+          "value": "vertical Japanese documents render upright punctuation via pre-selected vertical CIDs (vert feature baked in) and horizontal-in-vertical 2-digit numbers (tate-chu-yoko) by switching to a horizontal WMode 0 font or rotating Tm inside the vertical column",
+          "viewer_relevance": "text-layer selection must handle mixed WMode 0 horizontal runs embedded inside WMode 1 vertical columns",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.7.5.2 Predefined CMaps, §9.4.2 Text-Positioning Operators"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.script.cjkFullWidthVsHalfWidth",
+          "kind": "behavior",
+          "subject": "CJK full-width (1000 em) vs half-width (500 em) metrics",
+          "value": "CIDFont /DW defaults to 1000 (full-width square CJK ideographs), while /W overrides half-width kana, digits, and Latin characters (typically 500 or proportional widths)",
+          "viewer_relevance": "failing to apply /DW 1000 when /DW is omitted collapses unmentioned ideographs to zero width",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.7.4.3 Glyph Metrics in CIDFonts, Table 117"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.script.trueTypeAndCffSubsetQuirks",
+          "kind": "behavior",
+          "subject": "Embedded TrueType and CFF (/CIDFontType0C) subset quirks",
+          "value": "subsetted TrueType fonts may omit cmap tables entirely (relying strictly on /CIDToGIDMap) and remap glyphs to compact sequential GIDs starting at 1 while keeping .notdef at GID 0; CFF CIDFonts may use FDSelect sub-dictionaries for per-glyph hinting",
+          "viewer_relevance": "browsers require a synthetic cmap table when loading cmap-less TrueType subsets via @font-face",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.7.4.2 Glyph Selection in CIDFonts, §9.9 Embedded Font Programs"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js core/fonts.js synthetic cmap synthesis for subset TrueType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.script.toUnicodeSurrogatePairs",
+          "kind": "value-space",
+          "subject": "/ToUnicode UTF-16BE surrogate pairs for non-BMP characters",
+          "value": "characters above U+FFFF (emoji, mathematical alphanumeric symbols, CJK Extension B/C/D) are encoded in /ToUnicode CMaps as 4-byte (8-hex-digit) UTF-16BE surrogate pairs (high 0xD800..0xDBFF + low 0xDC00..0xDFFF)",
+          "viewer_relevance": "truncating /ToUnicode hex strings to 2 bytes corrupts supplementary-plane math symbols and CJK ideographs",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.10.3 ToUnicode CMaps"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.script.bfrangeLastByteCarryRule",
+          "kind": "behavior",
+          "subject": "beginbfrange last-byte increment rule",
+          "value": "in 'srcCodeLo srcCodeHi dstString' within beginbfrange, incrementing across the range increments ONLY the final byte (or final UTF-16BE code unit) without carrying into higher bytes, so a single range cannot span across a 0xXXFF -> 0x(XX+1)00 boundary",
+          "viewer_relevance": "carrying into the high byte mis-maps entries in malformed or boundary-spanning ToUnicode ranges",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.10.3 ToUnicode CMaps"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.script.actualTextForIndicReordering",
+          "kind": "behavior",
+          "subject": "/ActualText for Indic vowel reordering and complex ligatures",
+          "value": "when visual glyph order diverges from logical Unicode order (such as Devanagari left-side 'i' matra or conjunct ligatures), producers wrap the run in '/Span << /ActualText (logical) >> BDC ... EMC' so copy/paste and search yield exact logical Unicode",
+          "viewer_relevance": "without /ActualText, extracting raw glyph Unicode order scrambles Indic vowel signs",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.9.4 Replacement Text"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.script.variableAndMultipleMasterFonts",
+          "kind": "behavior",
+          "subject": "Multiple-Master (/MMType1) and OpenType Variable Fonts",
+          "value": "ISO 32000-1/2 defines /MMType1 (rare legacy PostScript Multiple Master) and does not mandate runtime OpenType fvar/gvar variable-axis interpolation; modern producers instantiate static font subsets for each weight/width used in the document",
+          "viewer_relevance": "viewers treat variable-font PDFs as standard static TrueType/CFF subsets unless a non-embedded system variable font is matched via /FontWeight and /FontStretch",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.2.3 Multiple Master Fonts"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§9.6.2.3 Multiple master fonts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.script.colorEmojiCompilation",
+          "kind": "behavior",
+          "subject": "Color emoji representation in PDF documents",
+          "value": "because ISO 32000-2 does not mandate OpenType COLR/CPAL/CBDT/SVG colour-font tables, producers compile color emoji into /Type3 colour fonts (d0 CharProcs containing vector paths or embedded PNG/JPEG XObjects) or inline images paired with /ActualText",
+          "viewer_relevance": "supporting Type 3 d0 CharProcs with nested XObjects and /ActualText enables both visual emoji rendering and emoji copy/paste",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.5 Type 3 Fonts, §14.9.4 Replacement Text"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.script.cjkFallbackSelection",
+          "kind": "behavior",
+          "subject": "Non-embedded CJK CIDFont fallback via /CIDSystemInfo and /Flags",
+          "value": "when a CJK CIDFont is not embedded, viewers pick a substitute font family from /CIDSystemInfo /Ordering (GB1 Simplified Chinese, CNS1 Traditional Chinese, Japan1 Japanese, Korea1 Korean) combined with /FontDescriptor /Flags bit 2 (Serif -> Song/Mincho/Batang vs sans -> Hei/Gothic/Dotum)",
+          "viewer_relevance": "renders legacy Asian government and financial PDFs that omit multi-megabyte CJK font embeds",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.7.3 CIDSystemInfo Dictionaries, §9.8.2 Font Descriptor Flags"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "pdf-compositing-blending-math": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-compositing-blending-math",
+      "facts": [
+        {
+          "id": "pdf.comp.sourceOverBasicEquation",
+          "kind": "behavior",
+          "subject": "ISO 32000 basic Source-Over compositing equation",
+          "value": {
+            "union_alpha": "alpha_r = alpha_b + alpha_s - alpha_b * alpha_s",
+            "result_color": "C_r = (1 - alpha_s / alpha_r) * C_b + (alpha_s / alpha_r) * ((1 - alpha_b) * C_s + alpha_b * B(C_b, C_s))",
+            "range": "all colour and alpha values normalized to [0.0, 1.0]"
+          },
+          "viewer_relevance": "governs every translucent fill, stroke, image, and highlight annotation painted over existing page content",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.3.3 Basic Compositing Formula"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d06-colors-transparency"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.comp.separableBlendFormulas",
+          "kind": "behavior",
+          "subject": "Standard separable blend mode formulas B(cb, cs)",
+          "value": {
+            "Normal": "cs",
+            "Multiply": "cb * cs",
+            "Screen": "cb + cs - cb * cs",
+            "Darken": "min(cb, cs)",
+            "Lighten": "max(cb, cs)",
+            "Difference": "abs(cb - cs)",
+            "Exclusion": "cb + cs - 2 * cb * cs"
+          },
+          "viewer_relevance": "evaluated independently per colour channel in the active blending colour space",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.3.5.2 Standard Separable Blend Modes, Table 136"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.comp.contrastBlendFormulas",
+          "kind": "behavior",
+          "subject": "Contrast separable blend modes (Overlay, HardLight, ColorDodge, ColorBurn, SoftLight)",
+          "value": {
+            "HardLight": "if cs <= 0.5 then Multiply(cb, 2*cs) else Screen(cb, 2*cs - 1)",
+            "Overlay": "HardLight(cs, cb) (swaps backdrop and source)",
+            "ColorDodge": "if cb == 0 then 0 else if cs == 1 then 1 else min(1, cb / (1 - cs))",
+            "ColorBurn": "if cb == 1 then 1 else if cs == 0 then 0 else 1 - min(1, (1 - cb) / cs)",
+            "SoftLight": "uses piecewise D(cb) = ((16*cb - 12)*cb + 4)*cb for cb <= 0.25 else sqrt(cb) (PDF 1.5+ / W3C Compositing formula)"
+          },
+          "viewer_relevance": "ColorDodge/ColorBurn edge cases (cb=0, cs=1) prevent divide-by-zero NaN artifacts on white/black backgrounds",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.3.5.2 Standard Separable Blend Modes, Table 136"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§11.3.5.2 Standard separable blend modes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.comp.nonSeparableHslLuminosity",
+          "kind": "behavior",
+          "subject": "Non-separable HSL blend modes (Hue, Saturation, Color, Luminosity)",
+          "value": {
+            "Lum_formula": "Lum(C) = 0.30 * R + 0.59 * G + 0.11 * B (exact PDF weights, distinct from Rec. 709)",
+            "Sat_formula": "Sat(C) = max(R, G, B) - min(R, G, B)",
+            "modes": "Hue = SetLum(SetSat(Cs, Sat(Cb)), Lum(Cb)); Saturation = SetLum(SetSat(Cb, Sat(Cs)), Lum(Cb)); Color = SetLum(Cs, Lum(Cb)); Luminosity = SetLum(Cb, Lum(Cs))"
+          },
+          "viewer_relevance": "using Rec. 709 weights instead of 0.30/0.59/0.11 shifts Luminosity and Color blend modes subtly on RGB artwork",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.3.5.3 Standard Non-Separable Blend Modes, Table 137"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.comp.blendingColorSpaceCmykVsRgb",
+          "kind": "behavior",
+          "subject": "Blending colour space (/Group /CS) additive vs subtractive polarity",
+          "value": "separable blend modes are defined in additive space (0 = black, 1 = white); when blending in subtractive DeviceCMYK, ISO 32000 complements each channel (1 - c) before applying B and complements the result back so Multiply still darkens",
+          "viewer_relevance": "forgetting subtractive complementation in CMYK blending spaces turns Multiply into Screen",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.3.4 Blending Colour Space, §11.3.5.2 Table 136"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.comp.shapeVsOpacityAis",
+          "kind": "behavior",
+          "subject": "Alpha-is-shape (/AIS) flag interaction with /CA, /ca, and /SMask",
+          "value": {
+            "AIS_false_default": "/CA, /ca, and /SMask supply OPACITY values (shape f_s = 1.0 inside painted region)",
+            "AIS_true": "/CA, /ca, and /SMask supply SHAPE values (opacity q_s = 1.0); in knockout groups, shape controls how strongly the new object replaces the earlier sibling"
+          },
+          "viewer_relevance": "ignoring /AIS produces wrong alpha blending inside knockout transparency groups",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.3.7.2 Source Shape and Opacity"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.comp.softMaskLuminosityConversion",
+          "kind": "behavior",
+          "subject": "Soft-mask /S /Luminosity channel derivation",
+          "value": "renders the soft-mask Form XObject group /G over initial backdrop /BC (default black [0 ...]), converts the resulting colour to luminance Y (0.30*R + 0.59*G + 0.11*B for DeviceRGB), and applies optional transfer function /TR to obtain the scalar mask alpha",
+          "viewer_relevance": "used by Illustrator and InDesign opacity masks and feathered vector drop shadows",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.5.2 Deriving a Soft Mask from Group Luminosity, §11.6.5.2 Table 144"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.comp.softMaskAlphaExtraction",
+          "kind": "behavior",
+          "subject": "Soft-mask /S /Alpha channel derivation",
+          "value": "renders the soft-mask Form XObject group /G as an isolated group (ignoring /BC backdrop colour), extracts the group's accumulated alpha alpha_g directly, and applies optional /TR",
+          "viewer_relevance": "unlike /Luminosity, /Alpha ignores the RGB brightness of shapes inside /G and uses only their alpha coverage",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.5.1 Deriving a Soft Mask from Group Alpha"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.comp.nonIsolatedBackdropRemoval",
+          "kind": "behavior",
+          "subject": "Non-isolated group (/I false) backdrop removal equation",
+          "value": "a non-isolated group composites its children starting from the enclosing backdrop C_0, then removes C_0's contribution before blending the group result back onto C_0 via C = C_n + (C_n - C_0) * (alpha_0 / alpha_g - alpha_0) so C_0 is not double-counted",
+          "viewer_relevance": "skipping backdrop removal darkens non-isolated transparency groups whenever group alpha is less than 1.0",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.4.3 Basic Composition Computations"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.comp.knockoutGroupSemantics",
+          "kind": "behavior",
+          "subject": "Knockout transparency group (/K true)",
+          "value": "inside a /K true group, each child object composites directly against the group's INITIAL backdrop C_0 (ignoring earlier siblings in the same group), replacing earlier sibling coverage proportional to the new child's shape",
+          "viewer_relevance": "used for translucent overlapping vector strokes, text knockout (/TK true), and map/diagram symbols",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.4.5 Knockout Groups"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.comp.overprintAndTransparency",
+          "kind": "behavior",
+          "subject": "CompatibleOverprint interaction with transparency",
+          "value": "when /OP or /op is true in a transparent document with /BM /Normal on DeviceCMYK, Separation, or DeviceN colourants, ISO 32000 applies CompatibleOverprint so zero-valued colourants (when /OPM = 1) leave backdrop inks untouched instead of knocking them out",
+          "viewer_relevance": "print-accurate viewers enable overprint preview on CMYK/spot-ink PDFs so black text over coloured banners does not halo",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.7.4 Overprinting and Transparency"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.comp.pageTransparencyGroup",
+          "kind": "attributes",
+          "subject": "Page-level transparency group (/Page /Group)",
+          "value": "a page containing transparency may declare /Group << /Type /Group /S /Transparency /CS ... /I ... /K ... >>; when omitted, the page behaves as a non-isolated, non-knockout transparency group over an opaque white page backdrop",
+          "viewer_relevance": "setting /Page /Group /CS /DeviceRGB ensures consistent RGB blending across screen viewers regardless of OutputIntent",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.4.7 Page Group, §11.6.6 Table 147"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.comp.zeroAlphaGuard",
+          "kind": "invariant",
+          "subject": "Zero-alpha division guard in compositing",
+          "value": "whenever alpha_r == 0 (or alpha_g == 0 during backdrop removal), the resulting pixel is fully transparent and C_r must be clamped/zeroed without dividing by zero",
+          "viewer_relevance": "prevents NaN pixels that turn transparent soft-mask regions solid black on GPU/canvas backends",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.3.3 Basic Compositing Formula, §11.4.3 Basic Composition Computations"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "pdf-document-formatting-bridge": {
       "$schema": "./facts.schema.json",
       "fact_set": "pdf-document-formatting-bridge",
@@ -18797,6 +19214,292 @@
         }
       ]
     },
+    "pdf-pagination-imposition": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-pagination-imposition",
+      "facts": [
+        {
+          "id": "pdf.page.layoutSpreadModes",
+          "kind": "value-space",
+          "subject": "Catalog /PageLayout display modes",
+          "value": {
+            "SinglePage": "one page at a time (default)",
+            "OneColumn": "continuous single-column scroll",
+            "TwoColumnLeft": "two-column continuous scroll with odd-numbered pages on the left",
+            "TwoColumnRight": "two-column continuous scroll with odd-numbered pages on the right (solo cover page)",
+            "TwoPageLeft": "two-page spread without continuous scroll, odd pages on left",
+            "TwoPageRight": "two-page spread without continuous scroll, odd pages on right (book cover layout)"
+          },
+          "viewer_relevance": "TwoPageRight / TwoColumnRight keeps page 1 as a standalone cover so facing spreads (2–3, 4–5) align like a printed book",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.2 Document Catalog, Table 28"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d22-pagination-imposition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.page.viewerPrefsBindingDirection",
+          "kind": "attributes",
+          "subject": "ViewerPreferences /Direction reading and binding order",
+          "value": {
+            "L2R": "left-to-right reading order and left-edge binding (default)",
+            "R2L": "right-to-left reading order and right-edge binding (Arabic, Hebrew, and vertical Japanese books/manga)"
+          },
+          "viewer_relevance": "in TwoPageRight + /Direction /R2L, facing spreads place page 2 on the right and page 3 on the left",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.2 Viewer Preferences, Table 150"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d22-pagination-imposition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.page.viewerPrefsPrintDuplex",
+          "kind": "attributes",
+          "subject": "ViewerPreferences print scaling and duplex hints",
+          "value": {
+            "PrintScaling": "/AppDefault (default) or /None (print at exact 100% scale, critical for labels/barcodes/patterns)",
+            "Duplex": "/Simplex, /DuplexFlipShortEdge, or /DuplexFlipLongEdge",
+            "PickTrayByPDFSize": "boolean requesting paper tray selection from page /MediaBox size",
+            "PrintPageRange": "array of 1-based [first last ...] page-range pairs pre-populated in print dialog",
+            "NumCopies": "suggested default copy count (default 1)"
+          },
+          "viewer_relevance": "shipping labels and architectural drawings set /PrintScaling /None so print dialogs do not shrink-to-fit",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.2 Viewer Preferences, Table 150"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d22-pagination-imposition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.page.viewerPrefsBoxSelection",
+          "kind": "attributes",
+          "subject": "ViewerPreferences /ViewArea, /ViewClip, /PrintArea, /PrintClip",
+          "value": {
+            "keys": [
+              "/ViewArea",
+              "/ViewClip",
+              "/PrintArea",
+              "/PrintClip"
+            ],
+            "allowed_values": [
+              "/MediaBox",
+              "/CropBox (default)",
+              "/BleedBox",
+              "/TrimBox",
+              "/ArtBox"
+            ]
+          },
+          "viewer_relevance": "lets a prepress PDF display /TrimBox on screen while printing /BleedBox with crop marks",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.2 Viewer Preferences, Table 150"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.page.pageLabelsNumberTree",
+          "kind": "attributes",
+          "subject": "Catalog /PageLabels number tree",
+          "value": {
+            "keys_on_label_dict": {
+              "S": "/D decimal, /R uppercase Roman, /r lowercase Roman, /A uppercase alpha (A..Z, AA..ZZ), /a lowercase alpha; omitted = prefix-only",
+              "P": "optional label prefix text string (e.g. 'A-')",
+              "St": "optional starting integer >= 1 (default 1)"
+            },
+            "tree_key": "0-based physical page index starting each range; index 0 must exist when /PageLabels is present"
+          },
+          "viewer_relevance": "enables book frontmatter (i, ii, iii) followed by main body (1, 2, 3) and appendix labels (A-1) in viewer page pickers",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.4.2 Page Labels, Table 159"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d22-pagination-imposition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.page.mixedSizesAndOrientations",
+          "kind": "behavior",
+          "subject": "Heterogeneous page sizes and orientations in one document",
+          "value": "each /Page leaf in the page tree may specify its own /MediaBox, /CropBox, /Rotate, and /UserUnit independently of sibling pages (e.g. an 11x17 landscape fold-out table inside a Letter portrait report)",
+          "viewer_relevance": "scroll containers and thumbnail grids must compute layout geometry per page rather than caching page 1's dimensions globally",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.3.3 Page Objects, Table 30"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d02-pages-boxes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.page.boxNestingHierarchy",
+          "kind": "behavior",
+          "subject": "Page boundary box clamping and prepress nesting",
+          "value": "/CropBox, /BleedBox, /TrimBox, and /ArtBox are each clamped to /MediaBox; when omitted, /CropBox defaults to /MediaBox and /BleedBox, /TrimBox, and /ArtBox default to /CropBox (print bleed typically extends 9 pt / 3 mm outside /TrimBox)",
+          "viewer_relevance": "clamping prevents invalid boxes outside /MediaBox from expanding the rendered page canvas",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.11.2.1 Page Boundaries"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.page.printerMarkAnnotations",
+          "kind": "attributes",
+          "subject": "PrinterMark annotations (/Subtype /PrinterMark)",
+          "value": "non-interactive prepress annotation placed outside /TrimBox within /MediaBox for crop marks, registration targets, and colour bars; typically sets /F Print + ReadOnly + Locked and carries /MN mark name plus /AP /N",
+          "viewer_relevance": "screen viewers clipping to /TrimBox automatically hide /PrinterMark annotations while print pipelines retain them",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.5.6.20 Printer's Mark Annotations, Table 190"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.page.explicitDestZoomModes",
+          "kind": "value-space",
+          "subject": "Explicit destination fit and zoom modes",
+          "value": {
+            "XYZ": "[page /XYZ left top zoom] — null for any coordinate or zoom (or zoom=0) leaves current viewer value unchanged",
+            "Fit": "[page /Fit] — fit entire page in window",
+            "FitH_FitV": "[page /FitH top] (fit width at y=top) and [page /FitV left] (fit height at x=left)",
+            "FitR": "[page /FitR left bottom right top] — fit specified rectangle",
+            "FitB_FitBH_FitBV": "same as Fit/FitH/FitV but fitting the page's content bounding box"
+          },
+          "viewer_relevance": "preserving current zoom when /XYZ zoom is null or 0 prevents jarring zoom resets when clicking TOC bookmarks",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.3.2.2 Explicit Destinations, Table 151"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d22-pagination-imposition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.page.pageModeAndNonFullScreen",
+          "kind": "value-space",
+          "subject": "Catalog /PageMode and ViewerPreferences /NonFullScreenPageMode",
+          "value": {
+            "PageMode": [
+              "/UseNone (default)",
+              "/UseOutlines",
+              "/UseThumbs",
+              "/FullScreen",
+              "/UseOC",
+              "/UseAttachments"
+            ],
+            "NonFullScreenPageMode": "mode restored when exiting /FullScreen (/UseNone, /UseOutlines, /UseThumbs, /UseOC)"
+          },
+          "viewer_relevance": "signals whether the document author wants the bookmark sidebar, attachments pane, or full-screen presentation mode opened on load",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.2 Table 28, §12.2 Table 150"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d22-pagination-imposition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.page.outlineItemStylingAndCount",
+          "kind": "attributes",
+          "subject": "Outline (bookmark) item /C, /F, and /Count sign",
+          "value": {
+            "C": "optional 3-number DeviceRGB colour array [r g b] for bookmark text (default [0 0 0])",
+            "F": "optional 1-indexed bitmask: bit 1 italic, bit 2 bold",
+            "Count_sign": "positive /Count = number of visible descendant items (initially expanded); negative /Count = initially collapsed (abs value = descendants if opened); 0 or omitted = no children"
+          },
+          "viewer_relevance": "negative /Count keeps deep multi-hundred-section TOC trees collapsed on initial open",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.3.3 Document Outline, Table 153"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d22-pagination-imposition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.page.thumbnailStream",
+          "kind": "attributes",
+          "subject": "Page /Thumb thumbnail Image XObject",
+          "value": "optional indirect Image XObject stream on a /Page dictionary storing a pre-rendered low-resolution preview (DeviceGray, DeviceRGB, or Indexed; typically ~106x106 px max); viewers may ignore it and render live thumbnails",
+          "viewer_relevance": "modern viewers usually render crisp live thumbnails on demand rather than displaying stale /Thumb bitmaps",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.3.4 Thumbnail Images, §7.7.3.3 Table 30"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.page.tabsFocusOrder",
+          "kind": "value-space",
+          "subject": "Page /Tabs annotation focus traversal order",
+          "value": {
+            "R": "row order (visual top-to-bottom, left-to-right)",
+            "C": "column order (visual left-to-right, top-to-bottom)",
+            "S": "structure order (following /StructTreeRoot /OBJR order; required for PDF/UA accessibility)",
+            "A_and_W_pdf20": "PDF 2.0 adds /A (annotations array order) and /W (widget annotation order)"
+          },
+          "viewer_relevance": "controls keyboard Tab navigation order across links and interactive form fields",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.3.3 Page Objects, Table 30"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.7.3.3 Page objects"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "pdf-paths-extgstate": {
       "$schema": "./facts.schema.json",
       "fact_set": "pdf-paths-extgstate",
@@ -19097,6 +19800,247 @@
             {
               "spec": "corpus",
               "ref": "d12-paths-extgstate"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "pdf-patterns-gradients-fills": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-patterns-gradients-fills",
+      "facts": [
+        {
+          "id": "pdf.grad.axialShadingType2",
+          "kind": "attributes",
+          "subject": "Axial shading (/ShadingType 2)",
+          "value": {
+            "Coords": "required 4-number array [x0 y0 x1 y1] defining the gradient axis endpoints in target coordinate space",
+            "Domain": "optional 2-number array [t0 t1] (default [0.0 1.0])",
+            "Function": "required 1-in, n-out function (or array of n 1-in 1-out functions) mapping t to colour components",
+            "Extend": "optional [extendStart extendEnd] booleans (default [false false]); when true, boundary colours extend infinitely past the endpoints"
+          },
+          "viewer_relevance": "linear gradients on document banners, table headers, and callout boxes compile to ShadingType 2",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.4.5.4 Type 2 (Axial) Shadings, Table 80"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d21-patterns-gradients-fills"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.grad.radialShadingType3",
+          "kind": "attributes",
+          "subject": "Radial shading (/ShadingType 3)",
+          "value": {
+            "Coords": "required 6-number array [x0 y0 r0 x1 y1 r1] defining start and end circles (r0 >= 0, r1 >= 0)",
+            "Domain_Extend": "/Domain [t0 t1] (default [0 1]) and /Extend [extendStart extendEnd] (default [false false])",
+            "overlap_rule": "when circles overlap, larger t values paint over smaller t values along the blended cone"
+          },
+          "viewer_relevance": "radial glows and circular button/badge fills rely on ShadingType 3 circle interpolation",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.4.5.5 Type 3 (Radial) Shadings, Table 81"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.grad.meshShadingTypes4To7",
+          "kind": "attributes",
+          "subject": "Gouraud, Coons, and Tensor-Product mesh shadings (/ShadingType 4..7)",
+          "value": {
+            "types": "4 free-form Gouraud triangle mesh, 5 lattice-form Gouraud mesh, 6 Coons patch mesh, 7 tensor-product patch mesh",
+            "stream_keys": "/BitsPerCoordinate (1..32), /BitsPerComponent (1..16), /BitsPerFlag (2, 4, or 8 for types 4/6/7), /VerticesPerRow (type 5), /Decode [xmin xmax ymin ymax c1min c1max ...]"
+          },
+          "viewer_relevance": "illustrator and vector-art exports use mesh shadings for smooth multi-point colour transitions",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.4.5.6–§8.7.4.5.9 Mesh Shadings, Tables 82–85"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.grad.shOperatorVsPatternType2",
+          "kind": "behavior",
+          "subject": "sh operator vs /PatternType 2 shading pattern",
+          "value": {
+            "sh_operator": "paints the shading directly over the entire current clipping region without modifying the current path; ignores shading /Background",
+            "PatternType_2": "installed via '/Pattern cs /P1 scn' (or CS/SCN for strokes) so any path fill, stroke, or text glyph paints with the shading; honors shading /Background"
+          },
+          "viewer_relevance": "Word/InDesign gradient text and gradient strokes require /PatternType 2, whereas clipped rectangle fills typically use W n + sh",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.4.2 Shading Operator, §8.7.4.3 Shading Patterns"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d21-patterns-gradients-fills"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.pattern.tilingTypeAndSteps",
+          "kind": "attributes",
+          "subject": "Tiling pattern /TilingType, /XStep, /YStep, and /BBox",
+          "value": {
+            "TilingType": "1 constant spacing (cell distorted slightly to keep uniform grid), 2 no distortion (spacing adjusted slightly), 3 constant spacing and faster tiling",
+            "XStep_YStep": "required non-zero horizontal and vertical tile spacing; may be smaller than /BBox (overlapping tiles) or larger than /BBox (gaps between tiles)"
+          },
+          "viewer_relevance": "assuming tile spacing equals /BBox width/height breaks sparse dot/hatch backgrounds where /XStep > BBox width",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.3.1 Tiling Patterns, Table 75"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d21-patterns-gradients-fills"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.pattern.uncoloredPaintType2",
+          "kind": "behavior",
+          "subject": "Uncolored tiling pattern (/PaintType 2) colour supply",
+          "value": "a /PaintType 2 tiling pattern stream must not execute colour-setting operators; instead the caller selects '[/Pattern /BaseSpace] cs' and passes base colour components plus the pattern name to scn (e.g. '0 0 1 /Hatch scn')",
+          "viewer_relevance": "allows a single hatch/stripe pattern resource to fill multiple chart bars or table cells in different colours",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.3.3 Uncolored Tiling Patterns"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.pattern.initialPageCoordinateSpace",
+          "kind": "behavior",
+          "subject": "Pattern /Matrix anchored to initial page coordinate space",
+          "value": "a pattern's /Matrix maps pattern space to the DEFAULT user space of the page (or enclosing Form XObject) when the content stream began — NOT the active CTM at the moment f, S, or Tj is executed",
+          "viewer_relevance": "multiplying pattern /Matrix by the current CTM shifts or stretches patterns inside translated or scaled shapes",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.2 General Properties of Patterns"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d21-patterns-gradients-fills"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.grad.backgroundKeyIgnoredBySh",
+          "kind": "behavior",
+          "subject": "Shading /Background colour key",
+          "value": "optional colour array in the shading's /ColorSpace painted behind the shading geometry ONLY when invoked through a /PatternType 2 pattern; the sh operator MUST ignore /Background",
+          "viewer_relevance": "painting /Background during sh fills outside the gradient domain with an unintended solid colour",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.4.5.1 Shading Dictionaries, Table 78"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.grad.bboxAndAntiAlias",
+          "kind": "attributes",
+          "subject": "Shading /BBox and /AntiAlias",
+          "value": {
+            "BBox": "optional rectangle in target coordinate space clipping the shading output (does not clip /Background)",
+            "AntiAlias": "optional boolean (default false) requesting anti-aliased shading boundaries"
+          },
+          "viewer_relevance": "clipping /Background to /BBox is wrong — /BBox clips only the shading itself",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.4.5.1 Shading Dictionaries, Table 78"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.grad.stitchingFunctionMultiStop",
+          "kind": "attributes",
+          "subject": "Multi-stop gradients via Type 3 Stitching functions",
+          "value": {
+            "FunctionType": 3,
+            "Functions": "array of k sub-functions (typically Type 2 linear segments between adjacent stops)",
+            "Bounds": "array of k - 1 strictly increasing interior stop positions inside /Domain",
+            "Encode": "array of 2 * k numbers mapping each sub-interval linearly into its sub-function's domain"
+          },
+          "viewer_relevance": "CSS/Word/ODF multi-stop gradients compile directly to a single Type 3 stitching function over k Type 2 functions",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.10.4 Type 3 (Stitching) Functions, Table 41"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d21-patterns-gradients-fills"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.grad.exponentialAndSampledFunctions",
+          "kind": "attributes",
+          "subject": "Type 2 Exponential and Type 0 Sampled shading functions",
+          "value": {
+            "Type2_Exponential": "/C0 (default [0.0]), /C1 (default [1.0]), /N exponent: y_j = C0_j + x^N * (C1_j - C0_j)",
+            "Type0_Sampled": "/Size (sample count per input dimension), /BitsPerSample (1, 2, 4, 8, 12, 16, 24, 32), /Order (1 linear default, 3 cubic spline), /Encode, /Decode"
+          },
+          "viewer_relevance": "Type 2 with N=1.0 is the standard linear colour ramp; Type 0 sampled LUTs carry ICC-converted or non-linear colour gradients",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.10.2 Type 0 (Sampled) Functions, §7.10.3 Type 2 (Exponential Interpolation) Functions"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d21-patterns-gradients-fills"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.grad.colorSpaceRestrictions",
+          "kind": "invariant",
+          "subject": "Shading /ColorSpace restrictions",
+          "value": "a shading's /ColorSpace may be any device, CIE-based, Separation, or DeviceN space, but MUST NOT be /Pattern or /Indexed; the /Function output arity must match the number of colour components",
+          "viewer_relevance": "rejecting /Indexed in shadings avoids invalid palette index interpolation",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.4.5.1 Shading Dictionaries, Table 78"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.grad.gradientTextRendering",
+          "kind": "behavior",
+          "subject": "Gradient and pattern-filled text glyphs",
+          "value": "selecting '/Pattern cs /P1 scn' before 'BT ... Tj ET' fills glyphs with a shading or tiling pattern (under Tr 0, 2, 4, 6); alternatively producers set '7 Tr' to clip to glyph outlines and then paint with 'sh'",
+          "viewer_relevance": "WordArt and slide title gradients rely on either /PatternType 2 text fills or 7 Tr text clipping + sh",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.4.3 Shading Patterns, §9.3.6 Text Rendering Mode"
             }
           ],
           "confidence": "spec-stated"
@@ -38390,6 +39334,84 @@
           },
           "expected": {
             "encoding": "UTF-8"
+          }
+        }
+      ]
+    },
+    "pdf-shading-composition": {
+      "suite": "pdf-shading-composition",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "union-alpha-500-500-is-750",
+          "input": {
+            "ab": 500,
+            "as": 500
+          },
+          "expected": {
+            "alphaMilli": 750
+          }
+        },
+        {
+          "id": "blend-multiply-500-800",
+          "input": {
+            "op": "Multiply",
+            "cb": 500,
+            "cs": 800
+          },
+          "expected": {
+            "milli": 400
+          }
+        },
+        {
+          "id": "blend-screen-500-800",
+          "input": {
+            "op": "Screen",
+            "cb": 500,
+            "cs": 800
+          },
+          "expected": {
+            "milli": 900
+          }
+        },
+        {
+          "id": "blend-diff-300-750",
+          "input": {
+            "op": "Difference",
+            "cb": 300,
+            "cs": 750
+          },
+          "expected": {
+            "milli": 450
+          }
+        },
+        {
+          "id": "pdf-luminosity-1000-500-0",
+          "input": {
+            "r": 1000,
+            "g": 500,
+            "b": 0
+          },
+          "expected": {
+            "lumMilli": 595
+          }
+        },
+        {
+          "id": "outline-neg3-collapsed",
+          "input": {
+            "outlineCount": -3
+          },
+          "expected": {
+            "collapsed": true
+          }
+        },
+        {
+          "id": "page-layout-twopageright-solo-cover",
+          "input": {
+            "pageLayout": "TwoPageRight"
+          },
+          "expected": {
+            "soloCover": true
           }
         }
       ]

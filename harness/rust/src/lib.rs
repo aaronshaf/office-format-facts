@@ -64,6 +64,7 @@ pub const SUITE_FILES: &[&str] = &[
     "pdf-interactive-structure.json",
     "pdf-crypto-filters.json",
     "pdf-doc-formatting.json",
+    "pdf-shading-composition.json",
 ];
 
 pub trait ViewerOracle {
@@ -2721,6 +2722,42 @@ fn eval_pdf_doc_formatting(input: &Value) -> Value {
     panic!("pdf-doc-formatting input {:?}", input);
 }
 
+fn eval_pdf_shading_composition(input: &Value) -> Value {
+    if let (Some(ab), Some(as_)) = (
+        input.get("ab").and_then(|v| v.as_u64()),
+        input.get("as").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "alphaMilli": ab + as_ - (ab * as_) / 1000 });
+    }
+    if let (Some(op), Some(cb), Some(cs)) = (
+        input.get("op").and_then(|v| v.as_str()),
+        input.get("cb").and_then(|v| v.as_i64()),
+        input.get("cs").and_then(|v| v.as_i64()),
+    ) {
+        let milli = match op {
+            "Multiply" => (cb * cs) / 1000,
+            "Screen" => cb + cs - (cb * cs) / 1000,
+            "Difference" => (cb - cs).abs(),
+            _ => panic!("unknown blend op {}", op),
+        };
+        return json!({ "milli": milli });
+    }
+    if let (Some(r), Some(g), Some(b)) = (
+        input.get("r").and_then(|v| v.as_u64()),
+        input.get("g").and_then(|v| v.as_u64()),
+        input.get("b").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "lumMilli": (300 * r + 590 * g + 110 * b) / 1000 });
+    }
+    if let Some(c) = input.get("outlineCount").and_then(|v| v.as_i64()) {
+        return json!({ "collapsed": c < 0 });
+    }
+    if let Some(pl) = input.get("pageLayout").and_then(|v| v.as_str()) {
+        return json!({ "soloCover": pl == "TwoPageRight" || pl == "TwoColumnRight" });
+    }
+    panic!("pdf-shading-composition input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -2769,6 +2806,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "pdf-interactive-structure" => eval_pdf_interactive_structure(input),
         "pdf-crypto-filters" => eval_pdf_crypto_filters(input),
         "pdf-doc-formatting" => eval_pdf_doc_formatting(input),
+        "pdf-shading-composition" => eval_pdf_shading_composition(input),
         other => panic!("unknown suite {other}"),
     }
 }
