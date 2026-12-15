@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "9e142f280f04affe0fbc94ac03f048c5fa831162dcaa0800527355b60330585c",
+  "sources_sha256": "4c031279550fa7ecee8ece884214152c05a9ef4360db0cd8438eea1d18c4389a",
   "counts": {
     "fact_sets": 119,
-    "facts": 1555,
+    "facts": 1557,
     "mappings": 38,
     "conformance_suites": 52,
-    "conformance_cases": 543
+    "conformance_cases": 548
   },
   "facts": {
     "dml-charts": {
@@ -342,6 +342,30 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §21.2.2.52 c:dPt, §21.2.2.197 c:spPr, §21.2.2.216 c:txPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.chart.chartSpaceBgAndAutoTitle",
+          "kind": "behavior",
+          "subject": [
+            "c:chartSpace/c:spPr/a:blipFill",
+            "c:chartSpace/c:spPr/a:ln",
+            "c:autoTitleDeleted",
+            "c:title"
+          ],
+          "value": {
+            "picture_fill_rels": "c:chartSpace/c:spPr/a:blipFill/a:blip/@r:embed resolves through the Chart Part's own OPC relationships (e.g. ppt/charts/_rels/chart1.xml.rels or xl/charts/_rels/chart1.xml.rels), NOT the host slide or document .rels",
+            "outer_border": "c:chartSpace/c:spPr/a:ln draws the outer chart area border with @w in EMUs",
+            "auto_title": "when c:autoTitleDeleted is false (0) or omitted and c:title has no c:tx child, viewers synthesize the automatic title: series[0].name for a single-series chart, or 'Chart Title' for multi-series charts; when c:autoTitleDeleted='1', no automatic title is shown"
+          },
+          "viewer_relevance": "resolving chart blipFill @r:embed against the host slide .rels breaks chart picture backgrounds, and omitting auto-title synthesis leaves titled single-series charts blank",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.2.2.7 c:autoTitleDeleted, §21.2.2.29 c:chartSpace, §21.2.2.197 c:spPr, §21.2.2.210 c:title"
             }
           ],
           "confidence": "spec-stated"
@@ -32720,8 +32744,9 @@
               "w:w": "column width in twips",
               "w:space": "trailing gap after column in twips (default 0)"
             },
-            "children": "optional custom w:col elements specifying explicit w:w and w:space when equalWidth is off"
+            "children": "optional custom w:col elements specifying explicit w:w and w:space when equalWidth is off; when w:equalWidth is false (0/false) and w:col children are present, parent w:cols/@w:space is ignored in favor of w:col/@w:space, and omitted w:num falls back to the w:col child count"
           },
+          "viewer_relevance": "honoring w:col/@w:space instead of parent w:cols/@w:space when w:equalWidth='0' prevents oversized gutters (e.g. 720 twips vs 288 twips in IEEE two-column layouts)",
           "provenance": [
             {
               "spec": "ECMA-376",
@@ -35230,6 +35255,29 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "wml.footnotes.superscriptSizing",
+          "kind": "behavior",
+          "subject": [
+            "w:footnoteRef",
+            "w:rPr/w:vertAlign='superscript'",
+            "w:rPr/w:sz"
+          ],
+          "value": "a footnote marker run (<w:footnoteRef/> styled with w:vertAlign='superscript') scales its superscript glyph size relative to the footnote run's resolved w:sz (roughly 65%, e.g. 5.2 pt for an 8 pt / w:sz='16' footnote), not relative to the document's default body font size",
+          "viewer_relevance": "scaling footnote superscripts from the document default size (e.g. 11 pt) instead of the note's resolved run size produces oversized floating markers in compact 8 pt footnotes",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.2.42 w:vertAlign, §17.11.13 w:footnoteRef"
+            },
+            {
+              "spec": "observation",
+              "ref": "real-world Word footnote superscript sizing on 8pt (w:sz=16) note runs"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
@@ -36045,9 +36093,10 @@
           ],
           "value": {
             "encoding": "a drop cap is encoded as a separate preceding w:p carrying w:framePr with w:dropCap='drop'|'margin', w:lines='N', and w:wrap='around' before the body paragraph",
-            "font_size_rule": "the drop-cap paragraph's own w:rPr/w:sz already specifies the enlarged font size (and often exact w:spacing/@w:line) rather than body size"
+            "font_size_rule": "the drop-cap paragraph's own w:rPr/w:sz already specifies the enlarged font size (and often exact w:spacing/@w:line) rather than body size",
+            "column_page_coupling": "a drop-cap frame paragraph and its immediately following host paragraph form a single non-breaking visual unit across column and page boundaries so the drop cap never splits into a different column or page from its host paragraph"
           },
-          "viewer_relevance": "HTML viewers must float the drop-cap frame honoring its explicit w:sz and w:lines directly; applying CSS ::first-letter font-size scaling double-scales the glyph",
+          "viewer_relevance": "HTML viewers must float the drop-cap frame honoring its explicit w:sz and w:lines directly (never double-scaling via CSS ::first-letter) and keep the drop-cap and host paragraph coupled across column/page breaks",
           "provenance": [
             {
               "spec": "ECMA-376",
@@ -40288,6 +40337,30 @@
           "expected": {
             "valid": false
           }
+        },
+        {
+          "id": "chart-auto-title-single-series",
+          "input": {
+            "autoTitleDeleted": false,
+            "hasExplicitTx": false,
+            "seriesCount": 1,
+            "firstSeriesName": "Revenue"
+          },
+          "expected": {
+            "autoTitle": "Revenue"
+          }
+        },
+        {
+          "id": "chart-auto-title-multi-series",
+          "input": {
+            "autoTitleDeleted": false,
+            "hasExplicitTx": false,
+            "seriesCount": 3,
+            "firstSeriesName": "Q1"
+          },
+          "expected": {
+            "autoTitle": "Chart Title"
+          }
         }
       ]
     },
@@ -40401,6 +40474,27 @@
           },
           "expected": {
             "cols": 1
+          }
+        },
+        {
+          "id": "wml-cols-unequal-uses-col-space",
+          "input": {
+            "equalWidth": false,
+            "parentSpaceTwips": 720,
+            "colSpaceTwips": 288
+          },
+          "expected": {
+            "gutterTwips": 288
+          }
+        },
+        {
+          "id": "wml-cols-count-fallback-to-children",
+          "input": {
+            "numAttr": null,
+            "colChildCount": 2
+          },
+          "expected": {
+            "cols": 2
           }
         }
       ]
@@ -41499,6 +41593,15 @@
           },
           "expected": {
             "valid": false
+          }
+        },
+        {
+          "id": "footnote-superscript-8pt-note-run",
+          "input": {
+            "noteRunHps": 16
+          },
+          "expected": {
+            "milliPt": 5200
           }
         }
       ]

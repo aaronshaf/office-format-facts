@@ -378,6 +378,7 @@ def linksNotesCases : String :=
   let customMark := noteUsesCustomMark (some "*")
   let posValid := isValidFootnotePos "beneathText"
   let posInvalid := isValidFootnotePos "margin"
+  let sup8pt := footnoteSuperscriptMilliPt 16
   "    {\"id\":\"link-external-only\",\"input\":{\"relTarget\":\"https://example.org/docs\",\"anchor\":null},\"expected\":{\"href\":" ++ jsonOptStr extOnly ++ "}},\n" ++
   "    {\"id\":\"link-anchor-only\",\"input\":{\"relTarget\":null,\"anchor\":\"TargetSection\"},\"expected\":{\"href\":" ++ jsonOptStr anchOnly ++ "}},\n" ++
   "    {\"id\":\"link-external-and-anchor\",\"input\":{\"relTarget\":\"https://example.org/docs\",\"anchor\":\"TargetSection\"},\"expected\":{\"href\":" ++ jsonOptStr extAndAnch ++ "}},\n" ++
@@ -388,7 +389,8 @@ def linksNotesCases : String :=
   "    {\"id\":\"odf-note-restart-chapter\",\"input\":{\"odfRestart\":\"chapter\"},\"expected\":{\"wmlRestart\":" ++ jsonOptStr odfChap ++ "}},\n" ++
   "    {\"id\":\"note-custom-mark-star\",\"input\":{\"customMark\":\"*\"},\"expected\":{\"custom\":" ++ jsonBool customMark ++ "}},\n" ++
   "    {\"id\":\"footnote-pos-beneathText-valid\",\"input\":{\"footnotePos\":\"beneathText\"},\"expected\":{\"valid\":" ++ jsonBool posValid ++ "}},\n" ++
-  "    {\"id\":\"footnote-pos-margin-invalid\",\"input\":{\"footnotePos\":\"margin\"},\"expected\":{\"valid\":" ++ jsonBool posInvalid ++ "}}\n"
+  "    {\"id\":\"footnote-pos-margin-invalid\",\"input\":{\"footnotePos\":\"margin\"},\"expected\":{\"valid\":" ++ jsonBool posInvalid ++ "}},\n" ++
+  "    {\"id\":\"footnote-superscript-8pt-note-run\",\"input\":{\"noteRunHps\":16},\"expected\":{\"milliPt\":" ++ toString sup8pt ++ "}}\n"
 
 def drawingsCases : String :=
   let pxInch := emuToPxFloor OfficeFormatFacts.Drawings.EMU_PER_INCH 96
@@ -533,6 +535,8 @@ def columnsBidiSdtCases : String :=
   let secCond := sectionDisplayVisible "condition" false
   let colsMax := clampWmlColsCount 60
   let colsMin := clampWmlColsCount 0
+  let gutUnequal := resolveColsGutterTwips false 720 (some 288)
+  let colsFallback := resolveColsCount none 2
   "    {\"id\":\"cols-equal-2\",\"input\":{\"contentWidthTwips\":9360,\"numCols\":2,\"gapTwips\":720},\"expected\":{\"colWidthTwips\":" ++ toString c2 ++ "}},\n" ++
   "    {\"id\":\"cols-single-full\",\"input\":{\"contentWidthTwips\":9360,\"numCols\":1,\"gapTwips\":720},\"expected\":{\"colWidthTwips\":" ++ toString c1 ++ "}},\n" ++
   "    {\"id\":\"bidi-rtl-to-rl-tb\",\"input\":{\"wmlBidi\":true},\"expected\":{\"writingMode\":" ++ jsonStr wm ++ "}},\n" ++
@@ -542,7 +546,9 @@ def columnsBidiSdtCases : String :=
   "    {\"id\":\"odf-writing-mode-sideways-lr\",\"input\":{\"odfWritingMode\":\"sideways-lr\"},\"expected\":{\"valid\":" ++ jsonBool wmSideways ++ "}},\n" ++
   "    {\"id\":\"odf-section-condition-false\",\"input\":{\"displayMode\":\"condition\",\"condVal\":false},\"expected\":{\"visible\":" ++ jsonBool secCond ++ "}},\n" ++
   "    {\"id\":\"wml-cols-clamp-max-45\",\"input\":{\"rawCols\":60},\"expected\":{\"cols\":" ++ toString colsMax ++ "}},\n" ++
-  "    {\"id\":\"wml-cols-clamp-min-1\",\"input\":{\"rawCols\":0},\"expected\":{\"cols\":" ++ toString colsMin ++ "}}\n"
+  "    {\"id\":\"wml-cols-clamp-min-1\",\"input\":{\"rawCols\":0},\"expected\":{\"cols\":" ++ toString colsMin ++ "}},\n" ++
+  "    {\"id\":\"wml-cols-unequal-uses-col-space\",\"input\":{\"equalWidth\":false,\"parentSpaceTwips\":720,\"colSpaceTwips\":288},\"expected\":{\"gutterTwips\":" ++ toString gutUnequal ++ "}},\n" ++
+  "    {\"id\":\"wml-cols-count-fallback-to-children\",\"input\":{\"numAttr\":null,\"colChildCount\":2},\"expected\":{\"cols\":" ++ toString colsFallback ++ "}}\n"
 
 def spreadsheetCellsCases : String :=
   let ca := colNameToIndex "A"
@@ -716,7 +722,9 @@ def chartsCases : String :=
   "    {\"id\":\"blanks-odf-usezero-to-ooxml\",\"input\":{\"odfEmptyCells\":\"use-zero\"},\"expected\":{\"dispBlanksAs\":" ++ jsonStr (odfEmptyCellsToOoxml "use-zero") ++ "}},\n" ++
   "    {\"id\":\"logbase-10-valid\",\"input\":{\"logBase\":10},\"expected\":{\"valid\":" ++ jsonBool (isValidLogBase 10) ++ "}},\n" ++
   "    {\"id\":\"logbase-1-invalid\",\"input\":{\"logBase\":1},\"expected\":{\"valid\":" ++ jsonBool (isValidLogBase 1) ++ "}},\n" ++
-  "    {\"id\":\"logbase-1001-invalid\",\"input\":{\"logBase\":1001},\"expected\":{\"valid\":" ++ jsonBool (isValidLogBase 1001) ++ "}}\n"
+  "    {\"id\":\"logbase-1001-invalid\",\"input\":{\"logBase\":1001},\"expected\":{\"valid\":" ++ jsonBool (isValidLogBase 1001) ++ "}},\n" ++
+  "    {\"id\":\"chart-auto-title-single-series\",\"input\":{\"autoTitleDeleted\":false,\"hasExplicitTx\":false,\"seriesCount\":1,\"firstSeriesName\":\"Revenue\"},\"expected\":{\"autoTitle\":" ++ jsonOptStr (resolveChartAutoTitle false false 1 (some "Revenue")) ++ "}},\n" ++
+  "    {\"id\":\"chart-auto-title-multi-series\",\"input\":{\"autoTitleDeleted\":false,\"hasExplicitTx\":false,\"seriesCount\":3,\"firstSeriesName\":\"Q1\"},\"expected\":{\"autoTitle\":" ++ jsonOptStr (resolveChartAutoTitle false false 3 (some "Q1")) ++ "}}\n"
 
 def mathEquationsCases : String :=
   let o2mFrac := ommlToMathMl "f"

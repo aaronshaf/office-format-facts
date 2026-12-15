@@ -75,4 +75,17 @@ theorem logBase_10_valid : isValidLogBase 10 = true := rfl
 theorem logBase_1_invalid : isValidLogBase 1 = false := rfl
 theorem logBase_1001_invalid : isValidLogBase 1001 = false := rfl
 
+/-- ECMA-376 Part 1 §21.2.2.7 `c:autoTitleDeleted` & §21.2.2.210 `c:title`:
+    when `autoTitleDeleted` is false and `c:title` lacks `c:tx`, synthesize
+    `series[0].name` for a single-series chart or `"Chart Title"` for multi-series charts. -/
+def resolveChartAutoTitle
+    (autoTitleDeleted hasExplicitTx : Bool) (seriesCount : Nat) (firstSeriesName? : Option String) : Option String :=
+  if autoTitleDeleted || hasExplicitTx then none
+  else if seriesCount == 1 then firstSeriesName?.orElse (fun _ => some "Chart Title")
+  else if seriesCount > 1 then some "Chart Title"
+  else none
+
+theorem autoTitleDeleted_suppresses_title (tx : Bool) (n : Nat) (nm : Option String) :
+    resolveChartAutoTitle true tx n nm = none := rfl
+
 end OfficeFormatFacts.Charts

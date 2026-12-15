@@ -500,6 +500,9 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const valid = new Set(["pageBottom", "beneathText", "sectEnd", "docEnd"]).has(String(input.footnotePos));
         return { valid };
       }
+      if ("noteRunHps" in input) {
+        return { milliPt: Math.floor((Number(input.noteRunHps) * 500 * 65) / 100) };
+      }
       break;
     }
     case "drawings": {
@@ -796,6 +799,16 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const raw = Number(input.rawCols);
         return { cols: raw === 0 ? 1 : Math.min(raw, 45) };
       }
+      if ("equalWidth" in input && "parentSpaceTwips" in input) {
+        const eq = Boolean(input.equalWidth);
+        const colSp = input.colSpaceTwips;
+        const gutterTwips = !eq ? (colSp === null || colSp === undefined ? 0 : Number(colSp)) : Number(input.parentSpaceTwips);
+        return { gutterTwips };
+      }
+      if ("numAttr" in input && "colChildCount" in input) {
+        const raw = input.numAttr === null || input.numAttr === undefined ? Number(input.colChildCount) : Number(input.numAttr);
+        return { cols: raw === 0 ? 1 : Math.min(raw, 45) };
+      }
       break;
     }
     case "spreadsheet-cells": {
@@ -1063,6 +1076,17 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("logBase" in input) {
         const b = Number(input.logBase);
         return { valid: Number.isInteger(b) && b >= 2 && b <= 1000 };
+      }
+      if ("autoTitleDeleted" in input && "hasExplicitTx" in input && "seriesCount" in input) {
+        if (Boolean(input.autoTitleDeleted) || Boolean(input.hasExplicitTx)) {
+          return { autoTitle: null };
+        }
+        const n = Number(input.seriesCount);
+        const nm = input.firstSeriesName;
+        if (n === 1) {
+          return { autoTitle: typeof nm === "string" ? nm : "Chart Title" };
+        }
+        return { autoTitle: n > 1 ? "Chart Title" : null };
       }
       break;
     }
