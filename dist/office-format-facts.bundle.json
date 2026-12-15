@@ -1,6 +1,6 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "efad0ee0f621a91d6a8d5abe86763b65728d432a8116bd1f1cdba51c4c5d3f60",
+  "sources_sha256": "52fd1589dfacaae7678686e213947c0570113183836eef25aa3e91503d0e08a6",
   "counts": {
     "fact_sets": 113,
     "facts": 1471,
@@ -15985,6 +15985,10 @@
             {
               "spec": "ISO-32000-1",
               "ref": "§9.4.3 Text-Showing Operators, §9.4.4 Text Space Details"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
             }
           ],
           "confidence": "spec-stated"
@@ -16691,20 +16695,23 @@
             "Limits",
             "sorted keys"
           ],
-          "value": "keys inside a name or number tree are sorted in ascending order across the whole tree; each child's Limits bounds the keys in its own subtree, and a lookup for a key outside a child's bounds skips that child",
-          "viewer_relevance": "a viewer that ignores ordering can still read small trees, but it misses entries in large trees built by writers that split the tree across several nodes",
-          "needs": "check whether ISO 32000-2 relaxes the sort rule for name tree keys written in UTF-8",
+          "value": "keys inside a name tree are sorted strictly by raw unsigned byte value (never locale collation, even in PDF 2.0), and number tree keys by numeric integer order; each node's Limits [min max] bounds its subtree",
+          "viewer_relevance": "a viewer that ignores raw-byte ordering misses entries in multi-node name trees split across intermediate nodes",
           "provenance": [
             {
               "spec": "ISO-32000-1",
-              "ref": "§7.9.6 Name Trees"
+              "ref": "§7.9.6 Name Trees, §7.9.7 Number Trees"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.9.6 Name trees"
             },
             {
               "spec": "corpus",
               "ref": "d08-annotations-navigation"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.doc.pdfDateSyntax",
@@ -16795,22 +16802,21 @@
               "Schema",
               "Unspecified"
             ],
-            "AF_array": "PDF 2.0 catalog, page, annotation and structure element entries may hold an /AF array of file specifications associated with that object",
-            "default": "Unspecified"
+            "AF_array": "PDF 2.0 catalog, page, annotation, graphics object, and structure element entries may hold an /AF array of file specifications associated with that object",
+            "default": "Unspecified (when /AFRelationship is omitted)"
           },
-          "viewer_relevance": "a reader that gathers associated files for an invoice or an accessible alternative uses the relationship name to decide what each attachment is for, and Unspecified is the safe fallback",
-          "needs": "confirm the default when /AFRelationship is absent in the associated files clause of ISO 32000-2",
+          "viewer_relevance": "a reader that gathers associated files for an invoice or an accessible alternative uses the relationship name to decide what each attachment is for, and Unspecified is the normative fallback",
           "provenance": [
             {
               "spec": "ISO-32000-2",
-              "ref": "§14.13 Associated Files"
+              "ref": "§14.13 Associated files, Table 44"
             },
             {
               "spec": "corpus",
               "ref": "d08-annotations-navigation"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.doc.embeddedFileStream",
@@ -16882,10 +16888,9 @@
           "value": {
             "location": "catalog /Metadata entry referencing a stream",
             "stream": "/Type /Metadata and /Subtype /XML; the stream is XML and is usually stored uncompressed so tools can rewrite it in place",
-            "precedence": "when the XMP packet and the Info dictionary disagree, the XMP packet is the value a 2.0-aware reader should show"
+            "precedence": "ISO 32000-2 deprecates trailer /Info (except /CreationDate and /ModDate) and makes the catalog XMP /Metadata stream authoritative when both exist"
           },
-          "viewer_relevance": "a file edited by a tool that updates only Info leaves XMP stale; readers that prefer XMP then show the old title",
-          "needs": "confirm the precedence rule for Info against XMP in the metadata clause of ISO 32000-2 before stating it as required",
+          "viewer_relevance": "a file edited by a tool that updates only Info leaves XMP stale; PDF 2.0 readers prefer XMP",
           "provenance": [
             {
               "spec": "ISO-32000-1",
@@ -16893,10 +16898,10 @@
             },
             {
               "spec": "ISO-32000-2",
-              "ref": "§14.3.2 Metadata Streams"
+              "ref": "§14.3.2 Metadata streams, §14.3.3 Document information dictionary"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.doc.viewerPreferencesKeys",
@@ -17400,16 +17405,15 @@
             "cmap (3,0)",
             "Symbolic"
           ],
-          "value": "a symbolic TrueType font with no Encoding entry is looked up in the (3,0) symbol cmap, trying the raw code and then the code offset into the 0xF000 private-use range",
+          "value": "a symbolic TrueType font ignores /Encoding and uses the (3,0) Windows Symbol cmap (adding 0xF000 high byte when codes are in 0x00..0xFF, or direct lookup) or falls back to the (1,0) Mac Roman cmap",
           "viewer_relevance": "without this fallback, symbolic subset fonts render as blank or wrong glyphs even though the codes are correct",
-          "needs": "compare how common viewers order the raw-code and 0xF000 lookups",
           "provenance": [
             {
               "spec": "ISO-32000-1",
               "ref": "§9.6.6.4 Encodings for TrueType Fonts"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.fonts.type0Identity",
@@ -17536,15 +17540,15 @@
             "composite font",
             "FontDescriptor"
           ],
-          "value": "PDF 2.0 keeps the simple and composite font dictionary model and the descriptor keys described above; the deltas to check are deprecated font types and encoding entries listed in the 2.0 deprecation clauses",
-          "needs": "pull the 2.0 deprecation list and mark each font-related item before writing any 2.0 viewer rule",
+          "value": "ISO 32000-2 keeps the simple and composite font dictionary model while deprecating /CharSet and /CIDSet on FontDescriptor and requiring all referenced fonts (including Standard 14) to be embedded in conforming PDF 2.0 files",
+          "viewer_relevance": "PDF 2.0 viewers still support unembedded Standard 14 fonts for legacy 1.7 files while expecting embedded font programs in 2.0 files",
           "provenance": [
             {
               "spec": "ISO-32000-2",
-              "ref": "§9.6 Simple Fonts"
+              "ref": "§9.6.2.2 Standard Type 1 fonts, §9.8.1 Font descriptors"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -18493,15 +18497,15 @@
             "Do",
             "CTM"
           ],
-          "value": "the CTM composition order, the form Matrix rule and the unit-square image mapping carry from PDF 1.7 into PDF 2.0 unchanged, so one interpreter serves both",
-          "needs": "compare the 2.0 graphics-state and coordinate clauses against the 1.7 text, since the clause numbers moved",
+          "value": "CTM pre-multiplication (M_cm * CTM), Form XObject /Matrix + /BBox order, and unit-square image mapping carry unchanged from ISO 32000-1 into ISO 32000-2",
+          "viewer_relevance": "a single coordinate-transform engine serves both PDF 1.7 and PDF 2.0 content streams",
           "provenance": [
             {
               "spec": "ISO-32000-2",
-              "ref": "§8.3.4 Transformation Matrices"
+              "ref": "§8.3.4 Transformation matrices, §8.9.4 Image coordinate system, §8.10.2 Form dictionaries"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -19909,20 +19913,19 @@
           "id": "pdf.pages.cycleGuard",
           "kind": "invariant",
           "subject": "Pages /Kids",
-          "value": "a Kids reference that leads back to an ancestor is a malformed tree; a viewer should record visited nodes, ignore a revisit, and bound traversal depth",
+          "value": "the page tree is required to be a rooted acyclic tree; a Kids reference that leads back to an ancestor is malformed, so viewers record visited nodes, ignore revisits, and bound traversal depth",
           "viewer_relevance": "without a guard, a cyclic Kids array makes the page walk loop forever or exhaust memory",
-          "needs": "check whether the tree-structure rule in §7.7.3.2 is stated as a requirement or as a consequence",
           "provenance": [
             {
               "spec": "ISO-32000-1",
-              "ref": "§7.7.3.2 Page Tree Nodes"
+              "ref": "§7.7.3.1 Page Tree, §7.7.3.2 Page Tree Nodes"
             },
             {
               "spec": "corpus",
               "ref": "alloy-pdf-cyclic-pages"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.pages.countMismatch",
@@ -19974,15 +19977,15 @@
             "Catalog /Version",
             "header version"
           ],
-          "value": "the catalog /Version name overrides the header version when it is newer, a rule present from PDF 1.4 and kept in PDF 2.0; the page tree and page box rules above are unchanged for 2.0 files",
-          "needs": "verify that no page-box or page-tree default was revised in ISO-32000-2 before relying on the unchanged claim",
+          "value": "the catalog /Version name overrides the header version when it is newer (PDF 1.4+ through PDF 2.0); page-tree inheritance and MediaBox/CropBox clamping semantics remain unchanged in ISO 32000-2",
+          "viewer_relevance": "one page-tree and page-box resolver handles both PDF 1.7 and PDF 2.0 documents",
           "provenance": [
             {
               "spec": "ISO-32000-2",
-              "ref": "§7.7.2 Document Catalog Dictionary"
+              "ref": "§7.7.2 Document catalog dictionary, §7.7.3 Page tree"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -21143,27 +21146,30 @@
           ],
           "value": {
             "P": {
-              "AllOn": "default; visible when every member is on",
-              "AnyOn": "visible when at least one member is on",
+              "AnyOn": "default; visible when at least one member is on",
+              "AllOn": "visible when every member is on",
               "AnyOff": "visible when at least one member is off",
               "AllOff": "visible when every member is off"
             },
-            "VE": "expression array using And, Or and Not over group references; when present it overrides P",
-            "OCGs": "one group or an array of groups"
+            "VE": "visibility expression array using /And, /Or, and /Not over OCG references; when present, /VE normatively overrides /OCGs and /P",
+            "OCGs": "a single OCG dictionary or an array of OCG dictionaries"
           },
-          "viewer_relevance": "a membership dictionary with an empty OCGs array has no defined state, and a viewer that evaluates VE with a missing group must treat the group as absent rather than guess",
-          "needs": "pin the behaviour of an OCMD whose VE and P disagree in the ISO 32000-2 clause before writing a conformance vector",
+          "viewer_relevance": "when /VE is present it takes precedence over /P and /OCGs; an /OCMD whose /OCGs is empty or contains only missing/null references has no effect on visibility",
           "provenance": [
             {
               "spec": "ISO-32000-1",
-              "ref": "§8.11.2.2 Optional Content Membership Dictionaries"
+              "ref": "§8.11.2.2 Optional Content Membership Dictionaries, Table 97"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§8.11.2.2 Optional content membership dictionaries, Table 98"
             },
             {
               "spec": "corpus",
               "ref": "d06-colors-transparency"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.ocg.bdcMarkedContent",
@@ -21173,20 +21179,23 @@
             "/OC",
             "Properties resource"
           ],
-          "value": "a BDC operator with tag OC names an optional content group or membership dictionary either inline or through the /Properties resource; content inside the marked sequence is painted only when the referenced group is visible in the current configuration",
-          "viewer_relevance": "hidden content must not paint; whether it still advances text position is the risk point, so a viewer that skips the whole marked block may desync later text",
-          "needs": "confirm whether text inside a hidden optional content block still advances the text position in the marked content clause before recording it as required",
+          "value": "a BDC operator with tag /OC names an OCG or OCMD through the /Properties resource (or inline); when the referenced optional content is OFF, painting operations inside the marked sequence are suppressed, while graphics state and text state operators (including CTM, font, and text-matrix updates) still execute normally",
+          "viewer_relevance": "skipping the entire marked block instead of suppressing only painting desynchronizes subsequent CTM, graphics state, and text positioning outside the block",
           "provenance": [
             {
               "spec": "ISO-32000-1",
-              "ref": "§14.6 Marked Content"
+              "ref": "§8.11.3.2 Optional Content in Content Streams, §14.6 Marked Content"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§8.11.3.2 Optional content in content streams"
             },
             {
               "spec": "corpus",
               "ref": "d06-colors-transparency"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -21315,25 +21324,28 @@
             "/TR2"
           ],
           "value": {
-            "BG": "black generation function from CMYK to K",
-            "UCR": "undercolour removal function that reduces CMY when K is added",
-            "TR": "transfer function applied to each colour component before output",
-            "BG2_UCR2_TR2": "PDF 1.3 forms that allow the default to be selected with the Default name instead of a function",
-            "default": "when TR2 is absent the default transfer is the identity"
+            "BG": "black generation function from RGB->CMYK conversion",
+            "UCR": "undercolour removal function reducing CMY when K is added",
+            "TR": "transfer function applied per colour component before output",
+            "BG2_UCR2_TR2": "accept /Default to restore device defaults and supersede BG/UCR/TR (ISO 32000-2 deprecates /BG, /UCR, /TR, and /TR2)",
+            "default": "when omitted, device defaults (identity for transfer) apply"
           },
           "viewer_relevance": "a viewer that ignores BG and UCR prints different black on the same page, and a TR that inverts a channel inverts the output without any warning",
-          "needs": "confirm the default names accepted by BG2, UCR2 and TR2 in ISO 32000-2 before recording them as values",
           "provenance": [
             {
               "spec": "ISO-32000-1",
-              "ref": "§10.3 Black Generation, Undercolour Removal, and Transfer"
+              "ref": "§10.3.4 Black-Generation and Undercolor-Removal Functions, §10.4 Transfer Functions"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§8.4.5 Table 57"
             },
             {
               "spec": "corpus",
               "ref": "d06-colors-transparency"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.prepress.halftoneDictionary",
@@ -21373,22 +21385,21 @@
             "/UseBlackPtComp"
           ],
           "value": {
-            "UseBlackPtComp": "PDF 2.0 setting with values ON, OFF or Default that controls black point compensation during colour conversion",
-            "absent": "treated as Default"
+            "UseBlackPtComp": "PDF 2.0 ExtGState and Image XObject key (/ON, /OFF, or /Default) controlling black point compensation across CIE/ICC colour conversions",
+            "absent": "treated as /Default (processor-chosen default)"
           },
           "viewer_relevance": "a 1.7 viewer ignores the key, so the same page can show different shadow detail in a 2.0 viewer and a 1.7 viewer",
-          "needs": "confirm the Default meaning and whether the key applies only to images or to all colour conversions in ISO 32000-2",
           "provenance": [
             {
               "spec": "ISO-32000-2",
-              "ref": "§11.7 Black Point Compensation"
+              "ref": "§8.6.5.9 Black point compensation"
             },
             {
               "spec": "corpus",
               "ref": "d06-colors-transparency"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.prepress.smoothnessFlatnessStrokeAdjust",
@@ -21399,16 +21410,15 @@
             "/SA"
           ],
           "value": {
-            "SM": "smoothness tolerance as a number in device space; a larger value renders curves faster with less precision",
-            "FL": "flatness tolerance in device pixels; a curve is replaced by line segments within this distance",
-            "SA": "boolean stroke adjustment; default false",
-            "location": "ExtGState parameters, except FL which is set through the graphics state"
+            "SM": "smoothness tolerance in [0.0..1.0] controlling shading colour-interpolation error",
+            "FL": "flatness tolerance in [0..100] device pixels (set via i operator or ExtGState /FL) controlling cubic curve chord error",
+            "SA": "boolean automatic stroke adjustment (ExtGState /SA, default false)"
           },
           "viewer_relevance": "a large FL turns smooth curves into visible polygons on fine print, and SA changes whether thin strokes land on pixel edges, so both affect printed sharpness",
           "provenance": [
             {
               "spec": "ISO-32000-1",
-              "ref": "§10.6 Smoothness and Flatness"
+              "ref": "§10.6.2 Flatness Tolerance, §10.6.3 Smoothness Tolerance, §10.6.5 Automatic Stroke Adjustment"
             },
             {
               "spec": "corpus",
@@ -21425,22 +21435,25 @@
             "page dictionary"
           ],
           "value": {
-            "location": "entry of a page dictionary used by prepress tooling to describe the separations on the page",
-            "keys": "member keys of the separation dictionary to be confirmed"
+            "location": "optional entry on a /Page dictionary describing pre-separated colour plates",
+            "keys": {
+              "Pages": "required array of page indirect references belonging to the same separated page set",
+              "DeviceColorant": "required name or string identifying the colourant plate",
+              "ColorSpace": "optional Separation or DeviceN colour space dictionary"
+            }
           },
           "viewer_relevance": "a viewer does not draw from this entry; preflight tools use it to list the separations a page expects",
-          "needs": "pin the exact keys of the separation information dictionary from the page-level clause before writing any conformance vector",
           "provenance": [
             {
               "spec": "ISO-32000-1",
-              "ref": "§14.11.4 Separation Information"
+              "ref": "§14.11.4 Separation Information, Table 367"
             },
             {
               "spec": "corpus",
               "ref": "d10-tagged-structure"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.prepress.printerMarkAndTrapNetAnnotations",
@@ -21450,23 +21463,21 @@
             "/Subtype /TrapNet"
           ],
           "value": {
-            "PrinterMark": "annotation drawn as a printer's mark, such as crop or registration marks; MarkStyle names the style",
-            "TrapNet": "annotation that holds the trap network for the page; it is not drawn in normal viewing",
-            "use": "both annotation subtypes are placed on the page so that a printing workflow can find them without re-deriving the marks"
+            "PrinterMark": "prepress crop/registration mark annotation (/MN mark name, /AP /N) placed outside /TrimBox",
+            "TrapNet": "trapping network annotation (at most one per page, last in /Annots); ISO 32000-1 specifies /TrapNet is used for press trapping and hidden in normal viewing"
           },
-          "viewer_relevance": "a viewer that shows a TrapNet annotation as a visible shape draws the trap network over the page, so viewers should hide TrapNet annotations in normal display",
-          "needs": "confirm whether TrapNet is hidden by the NoView flag or by annotation type alone before writing a viewer rule",
+          "viewer_relevance": "interactive screen viewers omit TrapNet annotations and clip PrinterMark annotations outside /TrimBox when previewing trimmed pages",
           "provenance": [
             {
               "spec": "ISO-32000-1",
-              "ref": "§12.5.6 Annotation Types"
+              "ref": "§12.5.6.20 Printer's Mark Annotations, §12.5.6.21 Trap Network Annotations"
             },
             {
               "spec": "corpus",
               "ref": "d10-tagged-structure"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.prepress.dPartRoot",
@@ -21476,23 +21487,22 @@
             "document parts"
           ],
           "value": {
-            "location": "entry in the document catalog pointing at the root of a tree of document parts",
-            "nodes": "each node groups page ranges and carries its own metadata; the tree can nest",
-            "use": "lets a file that bundles several printable parts address each part without splitting the file"
+            "location": "PDF 2.0 catalog /DPartRoot dictionary (/Type /DPartRoot, /DPartRootNode, optional /NodeNameList)",
+            "nodes": "each /DPart node carries /Parent, either /DParts (child nodes) or /Start + /End page object references, and optional /DPM metadata dictionary",
+            "use": "lets variable-data print jobs (PDF/VT, PDF 2.0) address logical records/recipients without splitting the file"
           },
-          "viewer_relevance": "a viewer that ignores DPartRoot still opens the file, but a print tool that splits by part reads the wrong page ranges",
-          "needs": "pull the node keys and the page-range encoding from the document parts clause of ISO 32000-2 before stating them",
+          "viewer_relevance": "a viewer that ignores DPartRoot still opens the file, while print/VDP tools use /Start and /End to split records",
           "provenance": [
             {
               "spec": "ISO-32000-2",
-              "ref": "§14.13 Document Parts"
+              "ref": "§14.12 Document parts, Tables 390–392"
             },
             {
               "spec": "corpus",
               "ref": "d10-tagged-structure"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.prepress.trimBleedArtBoxDefaults",
@@ -21614,6 +21624,10 @@
             {
               "spec": "observation",
               "ref": "OCR PDF invisible text layer structure"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
             }
           ],
           "confidence": "spec-stated"
@@ -22187,20 +22201,19 @@
             "/Action",
             "/Fields"
           ],
-          "value": "a FieldMDP transform names an action of All, Include or Exclude and a list of field names; All locks every field, Include locks only the listed fields, and Exclude locks every field except the listed ones",
+          "value": "a FieldMDP transform parameters dictionary requires /Action (/All, /Include, or /Exclude, with no default when omitted) and /Fields (required for /Include and /Exclude); /All locks every field, /Include locks only listed fields, and /Exclude locks all except listed fields",
           "viewer_relevance": "a field locked by FieldMDP refuses edits after signing even when the document otherwise permits form filling",
-          "needs": "confirm the Action default when the key is absent before a conformance test relies on it",
           "provenance": [
             {
               "spec": "ISO-32000-1",
-              "ref": "§12.8.2.2 Signature Reference Dictionary"
+              "ref": "§12.8.2.4 FieldMDP, Table 256"
             },
             {
               "spec": "corpus",
               "ref": "d09-forms-security"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.sig.signatureFieldAndFlags",
@@ -22244,21 +22257,20 @@
             "Certs": "array of stream references holding DER certificates",
             "OCSPs": "array of stream references holding OCSP responses",
             "CRLs": "array of stream references holding certificate revocation lists",
-            "VRI": "dictionary keyed by the validation-related-information key of each signature, holding its own Cert, OCSP and CRL arrays and optional timestamp"
+            "VRI": "dictionary keyed by each signature's uppercase hex SHA-1 VRI key, holding its own Cert, OCSP, and CRL arrays plus optional /TU or /TS timestamp"
           },
-          "viewer_relevance": "the DSS carries the revocation evidence a validator needs to check a signature later, after the signer's OCSP or CRL service may be gone",
-          "needs": "confirm the DSS and VRI clause numbers in ISO 32000-2 and whether DSS is normative there or defined by the PAdES profile",
+          "viewer_relevance": "normative in ISO 32000-2 §12.8.4.3; carries long-term revocation evidence for offline PAdES-LTV validation",
           "provenance": [
             {
               "spec": "ISO-32000-2",
-              "ref": "§12.8.4.3 Document Security Store"
+              "ref": "§12.8.4.3 Document Security Store (DSS)"
             },
             {
               "spec": "corpus",
               "ref": "d09-forms-security"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.sig.vriKeyDerivation",
@@ -22267,20 +22279,19 @@
             "/VRI",
             "signature value"
           ],
-          "value": "each VRI key is the uppercase hexadecimal SHA-1 digest of the signature's Contents value bytes, and the matching VRI entry holds only the validation material for that one signature",
-          "viewer_relevance": "a viewer that keys by a different hash or by the signature object number cannot find the validation data, so it must recompute the SHA-1 over the same bytes the signer wrote",
-          "needs": "verify the digest input and the key case in the DSS clause before writing a conformance vector",
+          "value": "each /VRI dictionary key is the uppercase hexadecimal SHA-1 digest of the DER-encoded signature value bytes from /Contents (excluding hex angle brackets and trailing zero-padding)",
+          "viewer_relevance": "a viewer that keys by a different hash or lowercase hex misses the signature's long-term validation material",
           "provenance": [
             {
               "spec": "ISO-32000-2",
-              "ref": "§12.8.4.3 Document Security Store"
+              "ref": "§12.8.4.3 Document Security Store (DSS)"
             },
             {
               "spec": "corpus",
               "ref": "d09-forms-security"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.sig.docTimeStampType",
@@ -22290,22 +22301,22 @@
             "ETSI.RFC3161"
           ],
           "value": {
-            "Type": "DocTimeStamp on a signature dictionary that carries a time-stamp token over the document",
+            "Type": "DocTimeStamp on a signature dictionary that carries an RFC 3161 time-stamp token over the document",
             "SubFilter": "ETSI.RFC3161",
-            "use": "renews the protection of earlier signatures when their certificates approach expiry, by covering the earlier revisions in its own ByteRange"
+            "use": "renews protection of earlier signatures when certificates approach expiry by covering earlier revisions in its ByteRange"
           },
-          "viewer_relevance": "a document time stamp is an ordinary signature dictionary to the byte-range rules, but it is not a signer identity, so a viewer shows it as a time record rather than a signer",
+          "viewer_relevance": "a document time stamp follows standard ByteRange rules but represents a trusted timestamp record rather than a signer identity",
           "provenance": [
             {
               "spec": "ISO-32000-2",
-              "ref": "§12.8.5 Document Time Stamp"
+              "ref": "§12.8.5 Document time-stamp (DTS) dictionary"
             },
             {
               "spec": "corpus",
               "ref": "d09-forms-security"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.sig.incrementalPreservation",
@@ -22883,16 +22894,15 @@
             "XRefStm",
             "classic trailer"
           ],
-          "value": "a classic trailer may carry XRefStm, the byte offset of a cross-reference stream that lists objects stored inside object streams; the classic table covers the remaining objects",
+          "value": "a classic trailer may carry XRefStm pointing to a cross-reference stream for compressed objects; PDF 1.5+ readers process the main xref table first and then XRefStm (with the main section taking precedence over XRefStm for any duplicate object number) before following Prev",
           "viewer_relevance": "readers that only parse classic tables miss compressed objects; readers that only parse streams miss the classic entries",
-          "needs": "confirm merge precedence between the classic table and XRefStm in the compatibility subclause of §7.5.8",
           "provenance": [
             {
               "spec": "ISO-32000-1",
-              "ref": "§7.5.8 Cross-Reference Streams"
+              "ref": "§7.5.8.4 Compatibility with Applications That Do Not Support Compressed Reference Streams"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.syntax.objectStreamEntries",
@@ -22966,14 +22976,17 @@
             "2.0": "adds UTF-8 with a leading EF BB BF byte-order mark"
           },
           "viewer_relevance": "a 2.0-aware viewer must sniff the byte-order mark before it decodes a title, author or annotation string",
-          "needs": "verify the section number for the text string type in ISO-32000-2",
           "provenance": [
             {
+              "spec": "ISO-32000-1",
+              "ref": "§7.9.2.2 Text String Type"
+            },
+            {
               "spec": "ISO-32000-2",
-              "ref": "§7.9.2 Text String Type"
+              "ref": "§7.9.2.2.1 General, §7.9.2.2.4 UTF-8 encoded strings"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.syntax.headerVersionDelta20",
@@ -22982,16 +22995,15 @@
             "%PDF-2.0",
             "trailer ID"
           ],
-          "value": "PDF 2.0 files declare header version 2.0; relative to 1.7, the trailer ID is expected in new files rather than optional",
-          "viewer_relevance": "a viewer that keys behavior off the header alone can still open a 1.7 file that omits ID, but should not assume ID is present",
-          "needs": "confirm the ID wording in ISO-32000-2 trailer clause before treating it as required",
+          "value": "PDF 2.0 files declare header version 2.0 (or catalog /Version /2.0) and ISO 32000-2 requires the two-element trailer /ID array on all conforming PDF 2.0 files",
+          "viewer_relevance": "viewers still accept PDF 1.7 files without /ID, while PDF 2.0 validators require /ID",
           "provenance": [
             {
               "spec": "ISO-32000-2",
-              "ref": "§7.5.5 File Trailer"
+              "ref": "§7.5.5 File trailer, Table 15, §14.4 File identifiers"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -24300,15 +24312,15 @@
             "Td",
             "Tm"
           ],
-          "value": "PDF 2.0 keeps the text object, text state and text-showing operator set from PDF 1.7; the deltas for this area sit in the font and text-string clauses rather than in the operators",
-          "needs": "diff the 2.0 text-object clause against the 1.7 text against section numbers before stating the unchanged claim as final",
+          "value": "ISO 32000-2 retains the complete PDF 1.7 text object, text state, and text-showing operator set unchanged; PDF 2.0 changes affect font embedding and UTF-8 text strings rather than content-stream text operators",
+          "viewer_relevance": "one text-operator interpreter covers both PDF 1.7 and PDF 2.0 content streams",
           "provenance": [
             {
               "spec": "ISO-32000-2",
-              "ref": "§9.4 Text Objects"
+              "ref": "§9.3 Text state parameters and operators, §9.4 Text objects"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.text.lineAdvanceOperators",
@@ -25065,6 +25077,10 @@
             {
               "spec": "ISO-32000-1",
               "ref": "§8.5.3.1 Path-Painting Operators, Table 60"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d12-paths-extgstate"
             }
           ],
           "confidence": "spec-stated"

@@ -20,7 +20,8 @@
       "value": "combining accents, vowel marks, and Hebrew niqqud are positioned either as zero-advance glyphs (w0 = 0) with pre-offset bearings or via negative TJ kerning shifts following the base glyph",
       "viewer_relevance": "text extractors must preserve combining mark codepoints immediately after their base character without inserting spurious spaces",
       "provenance": [
-        { "spec": "ISO-32000-1", "ref": "§9.4.3 Text-Showing Operators, §9.4.4 Text Space Details" }
+        { "spec": "ISO-32000-1", "ref": "§9.4.3 Text-Showing Operators, §9.4.4 Text Space Details" },
+        { "spec": "corpus", "ref": "d19-typography-metrics" }
       ],
       "confidence": "spec-stated"
     },
