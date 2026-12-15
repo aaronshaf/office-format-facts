@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "b325a44335414bbf93525e055df0ea450af31e5017e952f88860415364034cc5",
+  "sources_sha256": "39c6d3f917a1a67762f024dbd965472dc682c428966029b768d769c311e1659a",
   "counts": {
     "fact_sets": 121,
-    "facts": 1635,
+    "facts": 1638,
     "mappings": 38,
     "conformance_suites": 53,
-    "conformance_cases": 607
+    "conformance_cases": 612
   },
   "facts": {
     "dml-charts": {
@@ -565,6 +565,57 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "dml.chartex.chartSpaceAndTypes",
+          "kind": "content-model",
+          "subject": [
+            "cx:chartSpace",
+            "cx:data",
+            "cx:strDim",
+            "cx:numDim",
+            "cx:series/@layoutId"
+          ],
+          "value": {
+            "prefix": "cx (2014 Office ChartEx XML namespace)",
+            "layout_ids": [
+              "boxWhisker",
+              "waterfall",
+              "funnel",
+              "treemap",
+              "sunburst",
+              "histogram",
+              "paretoLine",
+              "regionMap"
+            ],
+            "data_model": "cx:chartData/cx:data stores series values in typed cx:strDim (category/hierarchy string levels) and cx:numDim (numeric measurements), typically hosted inside mc:AlternateContent beside a legacy fallback"
+          },
+          "viewer_relevance": "supporting cx:chartSpace renders modern Excel/Word waterfall, funnel, treemap, sunburst, and box-and-whisker charts directly instead of falling back to static placeholders",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.19 ChartEx (cx:chartSpace, cx:chartData, cx:strDim, cx:numDim, cx:series/@layoutId)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.chart.lineMarkerNoneSuppression",
+          "kind": "behavior",
+          "subject": [
+            "c:lineChart",
+            "c:marker/c:symbol='none'"
+          ],
+          "value": "on c:lineChart and c:scatterChart series, setting c:marker/c:symbol/@val='none' suppresses both plotted data-point marker shapes and the marker glyph inside the series legend entry, painting only the connecting line stroke (unless a:ln carries a:noFill)",
+          "viewer_relevance": "drawing default circle markers on series with c:symbol='none' clutters line charts and legend keys",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.2.2.106 c:marker, §21.2.2.208 c:symbol, §21.2.3.27 ST_MarkerStyle"
+            }
+          ],
+          "confidence": "spec-stated"
         },
         {
           "id": "dml.charts.viewer",
@@ -35189,6 +35240,33 @@
           "confidence": "spec-stated"
         },
         {
+          "id": "wml.metafile.wmfAldusPlaceableAndMapMode",
+          "kind": "behavior",
+          "subject": [
+            "WMF META_PLACEABLE",
+            "0x9AC6CDD7",
+            "MM_ANISOTROPIC",
+            "MM_ISOTROPIC"
+          ],
+          "value": {
+            "placeable_header": "Aldus Placeable WMF files begin with a 22-byte header carrying 4-byte magic 0x9AC6CDD7 (LE), signed int16 bbox (left, top, right, bottom), and uint16 inch (logical units per inch, so twips = (hi - lo) * 1440 / inch)",
+            "mapping_modes": "SetMapMode MM_ANISOTROPIC (8) scales window extents (SetWindowOrg/SetWindowExt) into viewport extents (SetViewportOrg/SetViewportExt) independently along x and y, whereas MM_ISOTROPIC (7) preserves a uniform 1:1 aspect ratio"
+          },
+          "viewer_relevance": "parsing the Aldus Placeable bbox/inch header and distinguishing MM_ANISOTROPIC vs MM_ISOTROPIC prevents legacy embedded WMF diagrams in Office documents from rendering clipped or stretched",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §15.2.14 Image part (image/x-wmf)"
+            },
+            {
+              "spec": "observation",
+              "ref": "MS-WMF §2.3.2.3 META_PLACEABLE header and §2.1.1.16 MapMode (MM_ISOTROPIC=7, MM_ANISOTROPIC=8)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
           "id": "wml.drawing.viewer",
           "kind": "behavior",
           "subject": "w:drawing",
@@ -42089,6 +42167,24 @@
           "expected": {
             "anchorsZero": false
           }
+        },
+        {
+          "id": "chartex-waterfall-layout-valid",
+          "input": {
+            "chartExLayoutId": "waterfall"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "line-marker-none-suppressed",
+          "input": {
+            "lineMarkerSymbol": "none"
+          },
+          "expected": {
+            "paintsMarker": false
+          }
         }
       ]
     },
@@ -42672,6 +42768,35 @@
           },
           "expected": {
             "kind": "image"
+          }
+        },
+        {
+          "id": "wmf-placeable-magic-valid",
+          "input": {
+            "wmfMagic": 2596720087
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "wmf-extent-1440-inch-twips",
+          "input": {
+            "wmfLo": 0,
+            "wmfHi": 2880,
+            "wmfInch": 1440
+          },
+          "expected": {
+            "twips": 2880
+          }
+        },
+        {
+          "id": "wmf-mapmode-7-isotropic",
+          "input": {
+            "wmfMapMode": 7
+          },
+          "expected": {
+            "isotropic": true
           }
         }
       ]

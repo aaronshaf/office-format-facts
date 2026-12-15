@@ -145,4 +145,17 @@ def lineAxisAnchorsAtZero (dataMin dataMax : Int) : Bool :=
 theorem line_axis_wide_span_zero : lineAxisAnchorsAtZero 20 100 = true := rfl
 theorem line_axis_narrow_span_nonzero : lineAxisAnchorsAtZero 95 100 = false := rfl
 
+/-- MS-ODRAWXML §2.19 ChartEx (`cx:chartSpace`) supported `cx:series/@layoutId` values. -/
+def isValidChartExLayoutId (layoutId : String) : Bool :=
+  ["boxWhisker", "waterfall", "funnel", "treemap", "sunburst", "histogram", "paretoLine", "regionMap"].contains layoutId
+
+theorem chartex_waterfall_valid : isValidChartExLayoutId "waterfall" = true := by native_decide
+
+/-- ECMA-376 Part 1 §21.2.2.106 / §21.2.2.208: `c:marker/c:symbol/@val="none"` suppresses
+    both plotted point markers and legend marker glyphs. -/
+def lineSeriesPaintsMarker (symbol? : Option String) : Bool :=
+  symbol? != some "none"
+
+theorem line_marker_none_suppressed : lineSeriesPaintsMarker (some "none") = false := rfl
+
 end OfficeFormatFacts.Charts

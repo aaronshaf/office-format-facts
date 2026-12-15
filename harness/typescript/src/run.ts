@@ -603,6 +603,16 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           : "none";
         return { kind };
       }
+      if ("wmfMagic" in input) {
+        return { valid: Number(input.wmfMagic) === 0x9ac6cdd7 };
+      }
+      if ("wmfLo" in input && "wmfHi" in input && "wmfInch" in input) {
+        const lo = Number(input.wmfLo), hi = Number(input.wmfHi), inch = Number(input.wmfInch);
+        return { twips: inch <= 0 ? 0 : Math.trunc(((hi - lo) * 1440) / inch) };
+      }
+      if ("wmfMapMode" in input) {
+        return { isotropic: Number(input.wmfMapMode) === 7 };
+      }
       break;
     }
     case "decorations-borders": {
@@ -1194,6 +1204,15 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const mn = Number(input.lineDataMin);
         const mx = Number(input.lineDataMax);
         return { anchorsZero: mn > 0 && mx >= mn && 6 * (mx - mn) >= mx };
+      }
+      if ("chartExLayoutId" in input) {
+        const id = String(input.chartExLayoutId);
+        return {
+          valid: new Set(["boxWhisker", "waterfall", "funnel", "treemap", "sunburst", "histogram", "paretoLine", "regionMap"]).has(id),
+        };
+      }
+      if ("lineMarkerSymbol" in input) {
+        return { paintsMarker: input.lineMarkerSymbol !== "none" };
       }
       break;
     }

@@ -426,7 +426,10 @@ def drawingsCases : String :=
   "    {\"id\":\"odf-wrap-biggest-side-text\",\"input\":{\"odfWrapMode\":\"biggest\"},\"expected\":{\"allowsSideText\":" ++ jsonBool wrapBig ++ "}},\n" ++
   "    {\"id\":\"wml-anchor-behind-doc\",\"input\":{\"behindDoc\":true},\"expected\":{\"layer\":" ++ jsonStr layerBehind ++ "}},\n" ++
   "    {\"id\":\"odf-frame-fallback-ole\",\"input\":{\"hasObj\":false,\"hasOle\":true,\"hasImage\":true},\"expected\":{\"kind\":" ++ jsonStr fbOle ++ "}},\n" ++
-  "    {\"id\":\"odf-frame-fallback-image\",\"input\":{\"hasObj\":false,\"hasOle\":false,\"hasImage\":true},\"expected\":{\"kind\":" ++ jsonStr fbImg ++ "}}\n"
+  "    {\"id\":\"odf-frame-fallback-image\",\"input\":{\"hasObj\":false,\"hasOle\":false,\"hasImage\":true},\"expected\":{\"kind\":" ++ jsonStr fbImg ++ "}},\n" ++
+  "    {\"id\":\"wmf-placeable-magic-valid\",\"input\":{\"wmfMagic\":2596720087},\"expected\":{\"valid\":" ++ jsonBool (isWmfPlaceableMagic 0x9AC6CDD7) ++ "}},\n" ++
+  "    {\"id\":\"wmf-extent-1440-inch-twips\",\"input\":{\"wmfLo\":0,\"wmfHi\":2880,\"wmfInch\":1440},\"expected\":{\"twips\":" ++ toString (wmfExtentTwips 0 2880 1440) ++ "}},\n" ++
+  "    {\"id\":\"wmf-mapmode-7-isotropic\",\"input\":{\"wmfMapMode\":7},\"expected\":{\"isotropic\":" ++ jsonBool (wmfIsIsotropicMapMode 7) ++ "}}\n"
 
 def decorationsBordersCases : String :=
   let c0 := clampBorderEighths 0
@@ -752,7 +755,9 @@ def chartsCases : String :=
   "    {\"id\":\"axis-numfmt-keeps-cache-when-linked\",\"input\":{\"cacheFormatCode\":\"m/d/yyyy\",\"axisFormatCode\":\"yyyy-mm\",\"sourceLinked\":true},\"expected\":{\"formatCode\":" ++ jsonStr (resolveChartAxisFormatCode "m/d/yyyy" (some "yyyy-mm") true) ++ "}},\n" ++
   "    {\"id\":\"format-code-m-disambiguation\",\"input\":{\"followsH\":true,\"precedesS\":false},\"expected\":{\"isMinutes\":" ++ jsonBool (isFormatMMinutes true false) ++ "}},\n" ++
   "    {\"id\":\"line-axis-wide-span-anchors-zero\",\"input\":{\"lineDataMin\":20,\"lineDataMax\":100},\"expected\":{\"anchorsZero\":" ++ jsonBool (lineAxisAnchorsAtZero 20 100) ++ "}},\n" ++
-  "    {\"id\":\"line-axis-narrow-span-no-zero\",\"input\":{\"lineDataMin\":95,\"lineDataMax\":100},\"expected\":{\"anchorsZero\":" ++ jsonBool (lineAxisAnchorsAtZero 95 100) ++ "}}\n"
+  "    {\"id\":\"line-axis-narrow-span-no-zero\",\"input\":{\"lineDataMin\":95,\"lineDataMax\":100},\"expected\":{\"anchorsZero\":" ++ jsonBool (lineAxisAnchorsAtZero 95 100) ++ "}},\n" ++
+  "    {\"id\":\"chartex-waterfall-layout-valid\",\"input\":{\"chartExLayoutId\":\"waterfall\"},\"expected\":{\"valid\":" ++ jsonBool (isValidChartExLayoutId "waterfall") ++ "}},\n" ++
+  "    {\"id\":\"line-marker-none-suppressed\",\"input\":{\"lineMarkerSymbol\":\"none\"},\"expected\":{\"paintsMarker\":" ++ jsonBool (lineSeriesPaintsMarker (some "none")) ++ "}}\n"
 
 def mathEquationsCases : String :=
   let o2mFrac := ommlToMathMl "f"
