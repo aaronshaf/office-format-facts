@@ -146,4 +146,19 @@ def absorbsTrailingEmptyAtSoftBreak
     (isSoftBreak isEmpty hasSpace hasPageBreakBefore : Bool) : Bool :=
   isSoftBreak && isEmpty && !hasSpace && !hasPageBreakBefore
 
+/-- ODF §19.6 / ECMA-376 §17.4.38: floating frames (`wp:anchor` or ODF non-`as-char`) and
+    the mandatory trailing empty `<w:p/>` after a table inside `<w:hdr>`/`<w:ftr>` contribute
+    `0pt` to header/footer margin-band flow height. -/
+def headerFooterFlowContributionPts
+    (isFloating isTrailingEmptyAfterTable : Bool) (contentPts : Nat) : Nat :=
+  if isFloating || isTrailingEmptyAfterTable then 0 else contentPts
+
+theorem floating_hdr_zero_flow (tr : Bool) (pts : Nat) :
+    headerFooterFlowContributionPts true tr pts = 0 := rfl
+
+theorem trailing_empty_after_tbl_zero_flow (fl : Bool) (pts : Nat) :
+    headerFooterFlowContributionPts fl true pts = 0 := by
+  unfold headerFooterFlowContributionPts
+  simp
+
 end OfficeFormatFacts.PageLayout
