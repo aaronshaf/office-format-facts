@@ -1,13 +1,13 @@
 # Generated inventory (do not edit)
 
-facts-digest: 930dfd9a2b30
+facts-digest: daa92cc598b4
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 121 |
-| Unique facts | 1614 |
+| Unique facts | 1617 |
 | Mappings | 38 |
 | Pages | 122 |
 | Conformance suites | 53 |
@@ -37,7 +37,7 @@ facts-digest: 930dfd9a2b30
 | odf-fonts-scripts | 16 | 14 | 1 | 1 | 0 |
 | odf-foreign-fallback | 13 | 10 | 2 | 1 | 0 |
 | odf-forms-controls | 12 | 11 | 0 | 1 | 0 |
-| odf-frames-images | 13 | 12 | 0 | 1 | 0 |
+| odf-frames-images | 14 | 13 | 0 | 1 | 0 |
 | odf-links-notes | 12 | 11 | 0 | 1 | 0 |
 | odf-math | 11 | 8 | 2 | 1 | 1 |
 | odf-numbering-basic | 12 | 10 | 1 | 1 | 0 |
@@ -46,7 +46,7 @@ facts-digest: 930dfd9a2b30
 | odf-paragraph-layout | 19 | 16 | 2 | 1 | 0 |
 | odf-presentation-comments-shows | 12 | 11 | 0 | 1 | 0 |
 | odf-presentation-layout-text-hf | 14 | 13 | 0 | 1 | 0 |
-| odf-presentation-masters-anim-views | 13 | 11 | 1 | 1 | 0 |
+| odf-presentation-masters-anim-views | 15 | 13 | 1 | 1 | 0 |
 | odf-presentation-media-tables-effects | 13 | 12 | 0 | 1 | 0 |
 | odf-presentation-slides | 12 | 11 | 0 | 1 | 0 |
 | odf-presentation-transitions | 12 | 11 | 0 | 1 | 0 |

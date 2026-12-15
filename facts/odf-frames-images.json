@@ -202,6 +202,17 @@
         { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.759 text:anchor-type, §20.351 style:run-through, §20.400 style:wrap" }
       ],
       "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.draw.headerFooterAnchorFlowHeight",
+      "kind": "behavior",
+      "subject": ["text:anchor-type", "style:header", "style:footer"],
+      "value": "inside headers, footers, and paragraph lines, only draw:frame elements with text:anchor-type='as-char' contribute to line-box and header/footer flow height; frames anchored as 'char', 'paragraph', 'page', or 'frame' float out of line flow without expanding header height into the body margin",
+      "viewer_relevance": "including floating paragraph- or page-anchored header logos in header height calculation pushes body text down and creates extra pagination breaks",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §19.759 text:anchor-type, §16.10 style:header, §16.11 style:footer" }
+      ],
+      "confidence": "spec-stated"
     }
   ]
 }
