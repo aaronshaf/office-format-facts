@@ -39,6 +39,8 @@ formal/alloy/pdf_pagetree/
 formal/alloy/pdf_resources/
 formal/alloy/pdf_encrypt/
 formal/alloy/pdf_ocg/
+formal/alloy/pdf_struct_tree/
+formal/alloy/pdf_acroform/
 formal/alloy/p/
 tools/.cache/
 tools/dist/

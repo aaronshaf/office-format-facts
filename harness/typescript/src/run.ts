@@ -48,6 +48,8 @@ export const SUITE_FILES = [
   "pdf-graphics-ctm.json",
   "pdf-fonts-security.json",
   "pdf-patterns-ocg-sig.json",
+  "pdf-paths-extgstate.json",
+  "pdf-interactive-structure.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -1788,6 +1790,56 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const b0 = Number(input.b0), b1 = Number(input.b1), b2 = Number(input.b2);
         const encoding = b0 === 0xfe && b1 === 0xff ? "UTF-16BE" : b0 === 0xef && b1 === 0xbb && b2 === 0xbf ? "UTF-8" : "PDFDocEncoding";
         return { encoding };
+      }
+      break;
+    }
+    case "pdf-paths-extgstate": {
+      if ("lc" in input) {
+        return { valid: Number(input.lc) <= 2 };
+      }
+      if ("lj" in input) {
+        return { valid: Number(input.lj) <= 2 };
+      }
+      if ("evenOdd" in input && "crossings" in input) {
+        const eo = Boolean(input.evenOdd);
+        const c = Number(input.crossings);
+        return { inside: eo ? Math.abs(c) % 2 === 1 : c !== 0 };
+      }
+      if ("hexDigits" in input) {
+        return { bytes: Math.floor((Number(input.hexDigits) + 1) / 2) };
+      }
+      if ("declaredLen" in input && "actualLen" in input) {
+        const dec = Number(input.declaredLen), act = Number(input.actualLen);
+        return { valid: dec > 0 && dec === act };
+      }
+      if ("miterRatioScaled1000" in input && "miterLimitScaled1000" in input) {
+        return { bevel: Number(input.miterRatioScaled1000) > Number(input.miterLimitScaled1000) };
+      }
+      break;
+    }
+    case "pdf-interactive-structure": {
+      const flagSet = (flags: number, bit1: number) => bit1 >= 1 && (((flags >>> (bit1 - 1)) & 1) === 1);
+      if ("flags" in input) {
+        const flags = Number(input.flags);
+        if (flagSet(flags, 6)) {
+          return { suppressed: flagSet(flags, 2) || flagSet(flags, 6) };
+        }
+        return { printable: flagSet(flags, 3) && !flagSet(flags, 2) };
+      }
+      if ("ff" in input) {
+        return { readOnly: flagSet(Number(input.ff), 1) };
+      }
+      if ("actionType" in input) {
+        const unsafe = new Set(["Launch", "JavaScript", "SubmitForm", "ImportData", "GoToR", "URI"]).has(String(input.actionType));
+        return { unsafe };
+      }
+      if ("style" in input) {
+        const valid = new Set(["Split", "Blinds", "Box", "Wipe", "Dissolve", "Glitter", "R", "Fly", "Push", "Cover", "Uncover", "Fade"]).has(String(input.style));
+        return { valid };
+      }
+      if ("pts" in input && "scaleNum" in input && "scaleDen" in input) {
+        const pts = Number(input.pts), num = Number(input.scaleNum), den = Number(input.scaleDen);
+        return { units: den === 0 ? 0 : Math.floor((pts * num) / den) };
       }
       break;
     }

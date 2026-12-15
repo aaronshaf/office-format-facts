@@ -2075,6 +2075,55 @@ function buildPdfDanglingOcgFromInstance(inst: Instance): string {
   return writeAlloyPdf("alloy-pdf-dangling-ocg.pdf", buf);
 }
 
+function buildPdfDanglingStructFromInstance(inst: Instance): string {
+  const emitted = new Set(
+    (inst.fields.get("emitted") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1]))
+  );
+  const refs = (inst.fields.get("refs") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1]));
+  const dangling = refs.find((m) => !emitted.has(m));
+  if (emitted.size === 0 || !dangling) {
+    throw new Error(`expected dangling MCID: emitted=${JSON.stringify([...emitted])} refs=${JSON.stringify(refs)}`);
+  }
+  const marked = "/P << /MCID 0 >> BDC\nBT /F1 12 Tf 72 720 Td (Tagged) Tj ET\nEMC";
+  const buf = buildPdf({
+    version: "2.0",
+    rootId: 1,
+    objects: [
+      { id: 1, body: "<< /Type /Catalog /Pages 2 0 R /MarkInfo << /Marked true >> /StructTreeRoot 6 0 R >>" },
+      { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+      { id: 3, body: "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>" },
+      { id: 4, body: `<< /Length ${Buffer.from(marked, "latin1").length} >>\nstream\n${marked}\nendstream` },
+      { id: 5, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" },
+      { id: 6, body: "<< /Type /StructTreeRoot /K [7 0 R] /ParentTree << /Nums [0 7 0 R] >> >>" },
+      { id: 7, body: "<< /Type /StructElem /S /P /P 3 0 R /K [99] >>" },
+    ],
+  });
+  return writeAlloyPdf("alloy-pdf-dangling-struct.pdf", buf);
+}
+
+function buildPdfOrphanWidgetFromInstance(inst: Instance): string {
+  const fields = new Set(
+    (inst.fields.get("fields") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1]))
+  );
+  const widgets = (inst.fields.get("widgets") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1]));
+  const orphan = widgets.find((w) => !fields.has(w));
+  if (fields.size === 0 || !orphan) {
+    throw new Error(`expected orphan widget: fields=${JSON.stringify([...fields])} widgets=${JSON.stringify(widgets)}`);
+  }
+  const buf = buildPdf({
+    version: "1.7",
+    rootId: 1,
+    objects: [
+      { id: 1, body: "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R] >> >>" },
+      { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+      { id: 3, body: "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Annots [4 0 R 5 0 R] >>" },
+      { id: 4, body: "<< /Type /Annot /Subtype /Widget /FT /Tx /T (DeclaredField) /Rect [72 680 220 704] >>" },
+      { id: 5, body: `<< /Type /Annot /Subtype /Widget /FT /Tx /T (${orphan}Orphan) /Rect [72 640 220 664] >>` },
+    ],
+  });
+  return writeAlloyPdf("alloy-pdf-orphan-widget.pdf", buf);
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -2113,6 +2162,8 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["pdf_resources.als", "corpus_pdfDanglingResource", buildPdfDanglingResourceFromInstance],
   ["pdf_encrypt.als", "corpus_pdfInvalidEncrypt", buildPdfInvalidEncryptFromInstance],
   ["pdf_ocg.als", "corpus_pdfDanglingOcg", buildPdfDanglingOcgFromInstance],
+  ["pdf_struct_tree.als", "corpus_pdfDanglingStruct", buildPdfDanglingStructFromInstance],
+  ["pdf_acroform.als", "corpus_pdfOrphanWidget", buildPdfOrphanWidgetFromInstance],
 ];
 
 async function main(): Promise<number> {

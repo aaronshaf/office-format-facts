@@ -20,6 +20,11 @@ const FIXTURES = [
   "d08-annotations-navigation.pdf",
   "d09-forms-security.pdf",
   "d10-tagged-structure.pdf",
+  "d11-lexical-linearization.pdf",
+  "d12-paths-extgstate.pdf",
+  "d13-type3-encodings.pdf",
+  "d14-actions-transitions-measure.pdf",
+  "d15-multimedia-portfolios-profiles.pdf",
 ] as const;
 
 const TEXT_EXPECT: Record<(typeof FIXTURES)[number], string> = {
@@ -33,6 +38,11 @@ const TEXT_EXPECT: Record<(typeof FIXTURES)[number], string> = {
   "d08-annotations-navigation.pdf": "Annotations Links",
   "d09-forms-security.pdf": "Forms Field",
   "d10-tagged-structure.pdf": "Tagged Structure",
+  "d11-lexical-linearization.pdf": "Lexical (Rules) Hex",
+  "d12-paths-extgstate.pdf": "Paths ExtGState",
+  "d13-type3-encodings.pdf": "Type3 Encodings",
+  "d14-actions-transitions-measure.pdf": "Actions Transitions Measure",
+  "d15-multimedia-portfolios-profiles.pdf": "Profiles Portfolio Metadata",
 };
 
 function which(cmd: string): string | null {
