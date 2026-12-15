@@ -558,6 +558,31 @@ fn eval_page_layout(input: &Value) -> Value {
     ) {
         return json!({ "flowPts": if fl || tr { 0 } else { pts } });
     }
+    if let (Some(c), Some(t), Some(rf), Some(off)) = (
+        input.get("containerMilli").and_then(|v| v.as_i64()),
+        input.get("tileMilli").and_then(|v| v.as_i64()),
+        input.get("refFracPct").and_then(|v| v.as_i64()),
+        input.get("offsetPct").and_then(|v| v.as_i64()),
+    ) {
+        return json!({ "originMilli": (rf * (c - t) + off * t) / 100 });
+    }
+    if let Some(cls) = input.get("odfMasterPresClass").and_then(|v| v.as_str()) {
+        let lo = matches!(cls, "title" | "outline" | "subtitle" | "notes" | "page" | "handout");
+        return json!({ "layoutOnly": lo });
+    }
+    if let (Some(p1), Some(sec), Some(sw)) = (
+        input.get("isDocPage1").and_then(|v| v.as_bool()),
+        input.get("isSectionStart").and_then(|v| v.as_bool()),
+        input.get("isSoftWrap").and_then(|v| v.as_bool()),
+    ) {
+        return json!({ "preserved": !p1 && sec && !sw });
+    }
+    if let (Some(sp), Some(sz)) = (
+        input.get("pBdrSpacePt").and_then(|v| v.as_u64()),
+        input.get("pBdrSzEighthPt").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "outsetEighthPt": sp * 8 + sz });
+    }
     panic!("page-layout input {:?}", input);
 }
 
@@ -1666,6 +1691,12 @@ fn eval_charts(input: &Value) -> Value {
         input.get("precedesS").and_then(|v| v.as_bool()),
     ) {
         return json!({ "isMinutes": fh || ps });
+    }
+    if let (Some(mn), Some(mx)) = (
+        input.get("lineDataMin").and_then(|v| v.as_i64()),
+        input.get("lineDataMax").and_then(|v| v.as_i64()),
+    ) {
+        return json!({ "anchorsZero": mn > 0 && mx >= mn && 6 * (mx - mn) >= mx });
     }
     panic!("charts input {:?}", input);
 }

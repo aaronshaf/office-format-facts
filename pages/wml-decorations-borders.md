@@ -3,7 +3,7 @@ id: "wml/decorations-borders"
 title: "Word run decorations, colors, highlights, and borders"
 format: "OOXML WordprocessingML"
 elements: ["w:u","w:strike","w:dstrike","w:vertAlign","w:color","w:highlight","w:shd","w:pBdr","w:tcBorders"]
-facts: ["wml.rPr.underline","wml.rPr.strike","wml.rPr.vertAlign","wml.rPr.color","wml.rPr.highlight","wml.rPr.shd.precedence","wml.pBdr.edges","wml.border.nil-vs-none","wml.rPr.bdrVsPBdr","wml.shd.patterns","wml.align.verticalAndLine","wml.textDirection.flow","wml.rPr.emAndEffect","wml.decorations.viewer"]
+facts: ["wml.rPr.underline","wml.rPr.strike","wml.rPr.vertAlign","wml.rPr.color","wml.rPr.highlight","wml.rPr.shd.precedence","wml.pBdr.edges","wml.border.nil-vs-none","wml.rPr.bdrVsPBdr","wml.shd.patterns","wml.align.verticalAndLine","wml.textDirection.flow","wml.rPr.emAndEffect","wml.pBdr.outsetAndHeaderBehindDocLayering","wml.decorations.viewer"]
 tests: ["corpus/docx/t20-decorations-borders.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -26,7 +26,7 @@ written_from: "facts only (no spec text in writer context)"
 
 ## Borders, alignment, and text flow
 
-`w:pBdr` edges (`top`, `left`, `bottom`, `right`, `between`, `bar`) differ from `w:tcBorders` edges (`top`, `start`, `bottom`, `end`, `insideH`, `insideV`, `tl2br`, `tr2bl`, plus Transitional `left`, `right`). Each border carries `w:val`, `w:sz` (eighth-points in `[2, 96]` = `0.25..12 pt` for line borders, or whole points in `[1, 31]` for art borders), `w:space` (points), `w:color`/`w:themeColor`/`Tint`/`Shade`, and `w:shadow`/`w:frame`. Direct `w:val="nil"` clears inherited style or table borders, whereas `none` draws no line. Adjacent runs with identical `w:rPr/w:bdr` merge into one inline box; consecutive paragraphs with identical `w:pBdr` coalesce into one shared frame, replacing inner bottom/top edges with `w:between` (ignoring `@w:space` on `w:between`).
+`w:pBdr` edges (`top`, `left`, `bottom`, `right`, `between`, `bar`) differ from `w:tcBorders` edges (`top`, `start`, `bottom`, `end`, `insideH`, `insideV`, `tl2br`, `tr2bl`, plus Transitional `left`, `right`). Each border carries `w:val`, `w:sz` (eighth-points in `[2, 96]` = `0.25..12 pt` for line borders, or whole points in `[1, 31]` for art borders), `w:space` (points), `w:color`/`w:themeColor`/`Tint`/`Shade`, and `w:shadow`/`w:frame`. Direct `w:val="nil"` clears inherited style or table borders, whereas `none` draws no line. Adjacent runs with identical `w:rPr/w:bdr` merge into one inline box; consecutive paragraphs with identical `w:pBdr` coalesce into one shared frame, replacing inner bottom/top edges with `w:between` (ignoring `@w:space` on `w:between`). Paragraph borders (`w:pBdr`) outset from the paragraph content box by `w:space + lineWidth`, and header-anchored `behindDoc` objects (e.g. VML `v:textpath` `fitshape` watermarks) paint beneath body `behindDoc` layers.
 
 `w:pPr/w:textAlignment` aligns line boxes (`top`, `center`, `baseline`, `bottom`, `auto` default), and `w:tcPr/w:vAlign` aligns cell contents (`top` default, `center`, `both`, `bottom`). `w:textDirection` (on `w:pPr`, `w:tcPr`, `w:sectPr`) defaults to `tb` (`lrTb`) and accepts Strict (`tb`, `rl`, `lr`, `tbV`, `rlV`, `lrV`) and Transitional (`lrTb`, `tbRl`, `btLr`, `lrTbV`, `tbRlV`, `tbLrV`) flow modes.
 

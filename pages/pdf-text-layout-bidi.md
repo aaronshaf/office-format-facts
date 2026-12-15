@@ -3,7 +3,7 @@ id: "pdf/text-layout-bidi"
 title: "PDF text layout, justification, TJ kerning, bidi order, and text-layer reconstruction"
 format: "PDF 1.7 / PDF 2.0 (ISO 32000)"
 elements: ["BT","ET","Td","TD","Tm","T*","Tj","TJ","Tr","ReversedChars","ToUnicode","Do"]
-facts: ["pdf.layout.glyphAdvanceFormula","pdf.layout.tjAdjustmentSign","pdf.layout.lineAdvanceEquivalences","pdf.layout.btEtStatePersistence","pdf.layout.justificationEncoding","pdf.layout.bidiVisualVsLogicalOrder","pdf.layout.reversedCharsMarkedContent","pdf.layout.softHyphenReflow","pdf.layout.textClipAccumulation","pdf.layout.invisibleOcrTextMode3","pdf.layout.eolAndSpaceInference","pdf.layout.ligatureAndMultiCodepointUnicode","pdf.layout.formXObjectTextIsolation","pdf.layout.tjAdjustmentRegimes","pdf.layout.rtlExtractionPrecedenceAndMirroring","pdf.layout.trmAnisotropicHorizontalScale"]
+facts: ["pdf.layout.glyphAdvanceFormula","pdf.layout.tjAdjustmentSign","pdf.layout.lineAdvanceEquivalences","pdf.layout.btEtStatePersistence","pdf.layout.justificationEncoding","pdf.layout.bidiVisualVsLogicalOrder","pdf.layout.reversedCharsMarkedContent","pdf.layout.softHyphenReflow","pdf.layout.textClipAccumulation","pdf.layout.invisibleOcrTextMode3","pdf.layout.eolAndSpaceInference","pdf.layout.ligatureAndMultiCodepointUnicode","pdf.layout.formXObjectTextIsolation","pdf.layout.tjAdjustmentRegimes","pdf.layout.rtlExtractionPrecedenceAndMirroring","pdf.layout.trmAnisotropicHorizontalScale","pdf.layout.tjTrailingNumericAdjustment"]
 tests: ["corpus/pdf/d19-typography-metrics.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -15,7 +15,7 @@ written_from: "facts only (no spec text in writer context)"
 ## Glyph displacement, `TJ` sign, and `BT ... ET` rules
 
 - **Displacement equations & anisotropic `T_rm` scale**: horizontal `tx = ((w0 - Tj/1000) * T_fs + Tc + Tw_if_0x20) * (Tz/100)`; vertical `ty = (w1 - Tj/1000) * T_fs + Tc + Tw_if_0x20`. From `T_rm = [T_fs * (T_h/100), 0, 0; 0, T_fs, 0; 0, T_rise, 1] × T_m × CTM`, vertical scale `sy = hypot(T_rm.c, T_rm.d)` sets rendered font size while `sx = hypot(T_rm.a, T_rm.b)` sets horizontal advance; whenever `|sx / sy - 1| > 0.005` (e.g. IRS Form W-9 `7.68 0 0 8 Tm` → `0.96`), glyphs must scale horizontally by `sx / sy` rather than relying on `Tz` alone.
-- **`TJ` sign convention**: positive numbers move **backward/left** (tightening); negative numbers move **forward/right** (widening gaps).
+- **`TJ` sign convention & trailing adjustments**: positive numbers move **backward/left** (tightening); negative numbers move **forward/right** (widening gaps). A trailing numeric displacement at the end of a `TJ` array advances `T_m` only and must not inflate the preceding text span's visual advance width.
 - **Line operators & persistence**: `TD` sets `T_l = -ty`; `T*` equals `0 (-T_l) Td`; `'` equals `T* Tj`; `"` sets `Tw` and `Tc` then `'`. `BT` resets `T_m` and `T_lm` to identity, while `Tc`, `Tw`, `Tz`, `Tl`, `Tf`, `Tr`, and `Ts` persist across `BT ... ET` until changed or restored by `Q`.
 - **Text clipping & OCR**: `Tr 4..7` union all glyph outlines inside one `BT ... ET` and intersect the clip only at `ET`. `Tr 3` advances without painting and is used for searchable OCR text layers. Form XObjects (`Do`) cannot appear inside `BT ... ET` and isolate state via implicit `q ... Q`.
 
