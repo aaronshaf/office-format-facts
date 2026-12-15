@@ -54,6 +54,7 @@ export const SUITE_FILES = [
   "pdf-doc-formatting.json",
   "pdf-shading-composition.json",
   "pdf-color-producers.json",
+  "presentation-visuals-media.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -1960,6 +1961,33 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       }
       if ("headingLevel" in input) {
         return { valid: Number(input.headingLevel) >= 1 };
+      }
+      break;
+    }
+    case "presentation-visuals-media": {
+      if ("origEmu" in input && "startPer100k" in input && "endPer100k" in input) {
+        const kept = 100000 - Number(input.startPer100k) - Number(input.endPer100k);
+        return { emu: kept <= 0 ? 0 : Math.trunc((Number(input.origEmu) * kept) / 100000) };
+      }
+      if ("styleIdx" in input) {
+        const idx = Number(input.styleIdx);
+        const list = idx === 0 ? "none" : idx <= 999 ? "fmtScheme" : idx >= 1001 ? "bgFillStyleLst" : "invalid";
+        return { list };
+      }
+      if ("isHorizontal" in input) {
+        const exp = input.explicit;
+        const emu = exp !== null && exp !== undefined ? Number(exp) : Boolean(input.isHorizontal) ? 91440 : 45720;
+        return { emu };
+      }
+      if ("anchor" in input) {
+        const map: Record<string, string> = { t: "top", ctr: "middle", b: "bottom", just: "justify" };
+        return { odf: map[String(input.anchor)] ?? null };
+      }
+      if ("shapeName" in input) {
+        return { explicitPair: String(input.shapeName).startsWith("!!") };
+      }
+      if ("marL" in input && "indent" in input) {
+        return { firstLineEmu: Math.max(0, Number(input.marL) + Number(input.indent)) };
       }
       break;
     }

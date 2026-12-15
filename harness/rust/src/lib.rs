@@ -66,6 +66,7 @@ pub const SUITE_FILES: &[&str] = &[
     "pdf-doc-formatting.json",
     "pdf-shading-composition.json",
     "pdf-color-producers.json",
+    "presentation-visuals-media.json",
 ];
 
 pub trait ViewerOracle {
@@ -2812,6 +2813,57 @@ fn eval_pdf_color_producers(input: &Value) -> Value {
     panic!("pdf-color-producers input {:?}", input);
 }
 
+fn eval_presentation_visuals_media(input: &Value) -> Value {
+    if let (Some(orig), Some(st), Some(en)) = (
+        input.get("origEmu").and_then(|v| v.as_i64()),
+        input.get("startPer100k").and_then(|v| v.as_i64()),
+        input.get("endPer100k").and_then(|v| v.as_i64()),
+    ) {
+        let kept = 100000 - st - en;
+        let emu = if kept <= 0 { 0 } else { (orig * kept) / 100000 };
+        return json!({ "emu": emu });
+    }
+    if let Some(idx) = input.get("styleIdx").and_then(|v| v.as_u64()) {
+        let list = if idx == 0 {
+            "none"
+        } else if idx <= 999 {
+            "fmtScheme"
+        } else if idx >= 1001 {
+            "bgFillStyleLst"
+        } else {
+            "invalid"
+        };
+        return json!({ "list": list });
+    }
+    if let Some(is_h) = input.get("isHorizontal").and_then(|v| v.as_bool()) {
+        let emu = input
+            .get("explicit")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(if is_h { 91440 } else { 45720 });
+        return json!({ "emu": emu });
+    }
+    if let Some(anc) = input.get("anchor").and_then(|v| v.as_str()) {
+        let odf = match anc {
+            "t" => Some("top"),
+            "ctr" => Some("middle"),
+            "b" => Some("bottom"),
+            "just" => Some("justify"),
+            _ => None,
+        };
+        return json!({ "odf": odf });
+    }
+    if let Some(name) = input.get("shapeName").and_then(|v| v.as_str()) {
+        return json!({ "explicitPair": name.starts_with("!!") });
+    }
+    if let (Some(ml), Some(ind)) = (
+        input.get("marL").and_then(|v| v.as_i64()),
+        input.get("indent").and_then(|v| v.as_i64()),
+    ) {
+        return json!({ "firstLineEmu": (ml + ind).max(0) });
+    }
+    panic!("presentation-visuals-media input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -2862,6 +2914,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "pdf-doc-formatting" => eval_pdf_doc_formatting(input),
         "pdf-shading-composition" => eval_pdf_shading_composition(input),
         "pdf-color-producers" => eval_pdf_color_producers(input),
+        "presentation-visuals-media" => eval_presentation_visuals_media(input),
         other => panic!("unknown suite {other}"),
     }
 }

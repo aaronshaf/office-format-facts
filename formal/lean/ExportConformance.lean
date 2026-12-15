@@ -47,6 +47,7 @@ import OfficeFormatFacts.PdfCryptoAndFilters
 import OfficeFormatFacts.PdfDocFormatting
 import OfficeFormatFacts.PdfShadingAndComposition
 import OfficeFormatFacts.PdfColorAndProducers
+import OfficeFormatFacts.PresentationVisualsMedia
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -97,6 +98,7 @@ open OfficeFormatFacts.PdfCryptoAndFilters
 open OfficeFormatFacts.PdfDocFormatting
 open OfficeFormatFacts.PdfShadingAndComposition
 open OfficeFormatFacts.PdfColorAndProducers
+open OfficeFormatFacts.PresentationVisualsMedia
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1242,6 +1244,22 @@ def pdfColorProducersCases : String :=
   "    {\"id\":\"rendering-intent-perceptual-valid\",\"input\":{\"intent\":\"Perceptual\"},\"expected\":{\"valid\":" ++ jsonBool riOk ++ "}},\n" ++
   "    {\"id\":\"pdf20-heading-h7-valid\",\"input\":{\"headingLevel\":7},\"expected\":{\"valid\":" ++ jsonBool h7 ++ "}}\n"
 
+def presentationVisualsMediaCases : String :=
+  let cr := cropDimEmu 1000000 10000 20000
+  let bgIdx := styleRefListKind 1002
+  let insLR := bodyPrInsetEmu none true
+  let insTB := bodyPrInsetEmu none false
+  let anc := pmlAnchorToOdf "ctr"
+  let morph := isMorphExplicitPairName "!!HeroCard"
+  let bul := bulletFirstLineEmu 342900 (-342900)
+  "    {\"id\":\"srcrect-crop-10pct-20pct\",\"input\":{\"origEmu\":1000000,\"startPer100k\":10000,\"endPer100k\":20000},\"expected\":{\"emu\":" ++ toString cr ++ "}},\n" ++
+  "    {\"id\":\"style-ref-idx-1002-bgfill\",\"input\":{\"styleIdx\":1002},\"expected\":{\"list\":" ++ jsonStr bgIdx ++ "}},\n" ++
+  "    {\"id\":\"bodypr-default-lr-inset\",\"input\":{\"explicit\":null,\"isHorizontal\":true},\"expected\":{\"emu\":" ++ toString insLR ++ "}},\n" ++
+  "    {\"id\":\"bodypr-default-tb-inset\",\"input\":{\"explicit\":null,\"isHorizontal\":false},\"expected\":{\"emu\":" ++ toString insTB ++ "}},\n" ++
+  "    {\"id\":\"pml-anchor-ctr-to-middle\",\"input\":{\"anchor\":\"ctr\"},\"expected\":{\"odf\":" ++ jsonOptStr anc ++ "}},\n" ++
+  "    {\"id\":\"morph-double-bang-match\",\"input\":{\"shapeName\":\"!!HeroCard\"},\"expected\":{\"explicitPair\":" ++ jsonBool morph ++ "}},\n" ++
+  "    {\"id\":\"hanging-bullet-marl-plus-neg-indent\",\"input\":{\"marL\":342900,\"indent\":-342900},\"expected\":{\"firstLineEmu\":" ++ toString bul ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1293,4 +1311,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "pdf-doc-formatting.json") (header "pdf-doc-formatting" ++ pdfDocFormattingCases ++ footer)
   IO.FS.writeFile (root / "pdf-shading-composition.json") (header "pdf-shading-composition" ++ pdfShadingCompositionCases ++ footer)
   IO.FS.writeFile (root / "pdf-color-producers.json") (header "pdf-color-producers" ++ pdfColorProducersCases ++ footer)
+  IO.FS.writeFile (root / "presentation-visuals-media.json") (header "presentation-visuals-media" ++ presentationVisualsMediaCases ++ footer)
   IO.println "wrote conformance/*.json"
