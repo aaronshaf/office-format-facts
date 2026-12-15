@@ -3,7 +3,7 @@ id: "pdf/text-operators"
 title: "PDF text objects, text state, and text-showing operators"
 format: "PDF 1.7 / PDF 2.0 (ISO 32000)"
 elements: ["BT","ET","Tf","Td","TD","Tm","T*","TL","Tj","TJ","'","\"","Tc","Tw","Tz","Tr","Ts"]
-facts: ["pdf.text.objectBoundary","pdf.text.stateDefaults","pdf.text.setFont","pdf.text.positioningOps","pdf.text.showOps","pdf.text.tjAdjustment","pdf.text.glyphDisplacement","pdf.text.renderingMatrix","pdf.text.renderingModes","pdf.text.clipAccumulate","pdf.text.leadingRise","pdf.text.toUnicodeExtraction","pdf.text.undefinedFontOp","pdf.text.delta20Operators","pdf.text.lineAdvanceOperators","pdf.tagged.lineHeightAttr","pdf.text.fontBBoxAndAscentDescent","pdf.text.verticalWritingLineAdvance"]
+facts: ["pdf.text.objectBoundary","pdf.text.stateDefaults","pdf.text.setFont","pdf.text.positioningOps","pdf.text.showOps","pdf.text.tjAdjustment","pdf.text.glyphDisplacement","pdf.text.renderingMatrix","pdf.text.renderingModes","pdf.text.clipAccumulate","pdf.text.leadingRise","pdf.text.toUnicodeExtraction","pdf.text.undefinedFontOp","pdf.text.delta20Operators","pdf.text.lineAdvanceOperators","pdf.tagged.lineHeightAttr","pdf.text.fontBBoxAndAscentDescent","pdf.text.verticalWritingLineAdvance","pdf.text.trStrokeAndSyntheticBold"]
 tests: ["corpus/pdf/d05-text-operators.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -40,7 +40,7 @@ For each glyph the horizontal advance is `((w0 - Tj/1000) × Tfs + Tc + Tw) × T
 
 ## Rendering matrix and modes
 
-The matrix that places an outline is `[Tfs×Th 0 0 Tfs 0 Trise]` multiplied by `Tm` and then by the CTM. `Tr` selects fill (0), stroke (1), fill then stroke (2), invisible (3), and the same three with a clip added (4 to 6), plus clip-only (7). Modes 3 and 7 draw nothing but still matter for search and clipping.
+The matrix that places an outline is `[Tfs×Th 0 0 Tfs 0 Trise]` multiplied by `Tm` and then by the CTM. `Tr` selects fill (0), stroke (1), fill then stroke (2), invisible (3), and the same three with a clip added (4 to 6), plus clip-only (7). Modes 2 and 6 thicken glyph stems with the stroking colour and line width (commonly used for synthetic bold), modes 1 and 5 draw hollow glyph outlines solely with the stroking colour, and modes 3 and 7 draw nothing but still matter for search and clipping.
 
 For clip-adding modes, glyph outlines accumulate into one path during the text object and are intersected with the current clip at `ET`; applying each glyph clip individually leaves an empty clip in many viewers.
 

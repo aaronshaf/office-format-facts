@@ -163,6 +163,18 @@
       "confidence": "spec-stated"
     },
     {
+      "id": "pdf.fontprog.sfntStyleMetadataFallback",
+      "kind": "behavior",
+      "subject": ["/FontFile2", "head.macStyle", "OS/2.usWeightClass", "OS/2.fsSelection"],
+      "value": "subsetted TrueType fonts may omit style suffixes in /BaseFont and omit ForceBold, ItalicAngle, and FontWeight in /FontDescriptor while encoding bold and italic style inside the embedded SFNT /FontFile2 program via head.macStyle (bit 0 = bold, bit 1 = italic) and OS/2 (usWeightClass >= 600, fsSelection bit 0 = italic, bit 5 = bold)",
+      "viewer_relevance": "inspecting embedded SFNT head.macStyle and OS/2 style tables recovers bold/italic weight and slant for fallback font substitution when /BaseFont and /FontDescriptor omit style flags",
+      "provenance": [
+        { "spec": "ISO-32000-1", "ref": "§9.6.2 Type 1 and TrueType Fonts, §9.8.1 Font Descriptors" },
+        { "spec": "observation", "ref": "ISO/IEC 14496-22 SFNT head table (macStyle bits 0–1) and OS/2 table (usWeightClass, fsSelection)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
       "id": "pdf.fontprog.viewerChecklist",
       "kind": "invariant",
       "subject": "embedded font program viewer checklist",

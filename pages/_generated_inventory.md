@@ -1,17 +1,17 @@
 # Generated inventory (do not edit)
 
-facts-digest: d51ca12f78f6
+facts-digest: 930dfd9a2b30
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 121 |
-| Unique facts | 1612 |
+| Unique facts | 1614 |
 | Mappings | 38 |
 | Pages | 122 |
 | Conformance suites | 53 |
-| Conformance cases | 575 |
+| Conformance cases | 577 |
 | Alloy models | 41 |
 | Corpus fixtures (paired) | 122 |
 | Corpus fixtures (Alloy) | 41 |
@@ -76,7 +76,7 @@ facts-digest: d51ca12f78f6
 | pdf-compositing-blending-math | 13 | 13 | 0 | 0 | 0 |
 | pdf-document-formatting-bridge | 14 | 13 | 0 | 1 | 0 |
 | pdf-document-metadata-files | 13 | 13 | 0 | 0 | 0 |
-| pdf-embedded-font-programs | 14 | 12 | 0 | 2 | 0 |
+| pdf-embedded-font-programs | 15 | 13 | 0 | 2 | 0 |
 | pdf-encryption-cryptography | 13 | 13 | 0 | 0 | 0 |
 | pdf-filespec-trees-incremental | 13 | 11 | 0 | 2 | 0 |
 | pdf-fonts-encoding | 14 | 12 | 0 | 2 | 2 |
@@ -105,7 +105,7 @@ facts-digest: d51ca12f78f6
 | pdf-tagged-attributes-layout | 13 | 13 | 0 | 0 | 0 |
 | pdf-tagged-structure | 13 | 12 | 0 | 1 | 0 |
 | pdf-text-layout-bidi | 14 | 12 | 0 | 2 | 0 |
-| pdf-text-operators | 18 | 17 | 0 | 1 | 1 |
+| pdf-text-operators | 19 | 18 | 0 | 1 | 1 |
 | pdf-type3-encodings-cmaps | 13 | 13 | 0 | 0 | 0 |
 | pdf-typography-metrics | 14 | 13 | 0 | 1 | 0 |
 | pdf-vector-precision-layout | 15 | 14 | 0 | 1 | 0 |

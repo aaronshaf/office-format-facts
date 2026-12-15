@@ -1844,6 +1844,15 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const glyphSource = sym && !enc ? "embeddedCmap" : tu ? "toUnicode" : enc ? "encoding" : "embeddedCmap";
         return { glyphSource };
       }
+      if ("macStyle" in input && "os2WeightClass" in input && "os2FsSelection" in input) {
+        const ms = Number(input.macStyle);
+        const wc = Number(input.os2WeightClass);
+        const fs = Number(input.os2FsSelection);
+        return {
+          isBold: (ms & 1) !== 0 || wc >= 600 || (fs & 32) !== 0,
+          isItalic: (ms & 2) !== 0 || (fs & 1) !== 0,
+        };
+      }
       break;
     }
     case "pdf-patterns-ocg-sig": {
