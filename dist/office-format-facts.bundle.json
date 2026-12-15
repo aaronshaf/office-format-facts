@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "1d46da738ab9a3cb6637951b11e9e13b295ff328cd512ce3619bc535402e1511",
+  "sources_sha256": "74a5cd0e541683f4d8bb418d8d8e398639ea5158d7645144d9b2ba39d727ee40",
   "counts": {
     "fact_sets": 121,
-    "facts": 1583,
+    "facts": 1597,
     "mappings": 38,
     "conformance_suites": 53,
-    "conformance_cases": 557
+    "conformance_cases": 563
   },
   "facts": {
     "dml-charts": {
@@ -366,6 +366,70 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §21.2.2.7 c:autoTitleDeleted, §21.2.2.29 c:chartSpace, §21.2.2.197 c:spPr, §21.2.2.210 c:title"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.chart.barGapWidthAndOverlap",
+          "kind": "behavior",
+          "subject": [
+            "c:gapWidth",
+            "c:overlap"
+          ],
+          "value": {
+            "gapWidth": "percentage of a single bar width (0..500, default 150) inserted as space between adjacent category clusters",
+            "overlap": "signed percentage (-100..100, default 0 for clustered, 100 for stacked) controlling adjacent series overlap; negative values (e.g. -27) insert intra-cluster gaps between bars",
+            "slot_formula": "for S series in a category slot of width W, total units U = S * 100 - (S - 1) * overlap + gapWidth, barWidth = W * 100 / U, and series pitch = barWidth * (100 - overlap) / 100"
+          },
+          "viewer_relevance": "computing bar width and intra-cluster spacing from (seriesCount, gapWidth, overlap) matches Excel and Impress clustered/stacked column geometry exactly",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.2.2.75 c:gapWidth, §21.2.2.131 c:overlap, §21.2.3.16 ST_GapAmount, §21.2.3.31 ST_Overlap"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.chart.valAxAutoScaling",
+          "kind": "behavior",
+          "subject": [
+            "c:valAx/c:scaling",
+            "c:majorUnit"
+          ],
+          "value": "when c:min, c:max, and c:majorUnit are omitted on c:valAx, chart engines compute nice rounded major steps (1/2/5 * 10^k) and add positive headroom above the data maximum (e.g. data max 5.0 scaling to 0..6 with majorUnit 1, anchoring baseline at 0 for bar/column charts when all values are non-negative)",
+          "viewer_relevance": "prevents top bars and data labels from colliding with the upper plotArea edge when axis bounds are automatic",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.2.2.226 c:valAx, §21.2.2.104 c:majorUnit, §21.2.2.159 c:scaling"
+            },
+            {
+              "spec": "observation",
+              "ref": "Excel and Impress automatic value-axis headroom and nice-step rounding"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "dml.chart.txPrInheritanceOrder",
+          "kind": "behavior",
+          "subject": [
+            "c:txPr",
+            "c:chartSpace/c:txPr",
+            "a:defRPr",
+            "a:rPr"
+          ],
+          "value": "chart text run formatting resolves from explicit a:r/a:rPr -> paragraph a:pPr/a:defRPr inside the element's own c:txPr (e.g. c:title/c:txPr) -> c:chartSpace/c:txPr defaults -> theme fontScheme and clrScheme (applying colour transforms such as a:lumMod and a:lumOff)",
+          "viewer_relevance": "ensures chart titles, axis tick labels, and legends inherit chart-wide typography and theme luminance tints consistently",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.2.2.216 c:txPr, §21.1.2.3.9 a:rPr, §20.1.2.3.18 a:lumMod"
             }
           ],
           "confidence": "spec-stated"
@@ -6980,6 +7044,70 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.page.masterPageNameEmptyAndNextStyle",
+          "kind": "behavior",
+          "subject": [
+            "style:master-page-name",
+            "style:next-style-name"
+          ],
+          "value": {
+            "empty_string": "style:master-page-name='' (empty string) cancels an inherited master-page-name from a parent style WITHOUT forcing a page break",
+            "non_empty_break": "any non-empty style:master-page-name on a resolved paragraph or table style forces a page break even when it names the currently active master page",
+            "next_style_chain": "style:master-page/@style:next-style-name chains follow-on pages automatically (e.g. chapter-opening master -> left/right mirrored master loop)"
+          },
+          "viewer_relevance": "treating empty style:master-page-name='' as a break or skipping breaks when the named master matches the active master breaks chapter pagination in ODT theses",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.501 style:master-page-name, §19.505 style:next-style-name"
+            },
+            {
+              "spec": "observation",
+              "ref": "LibreOffice Writer master-page transition chains on thesis ODTs"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.page.adjacentBreakCollapse",
+          "kind": "behavior",
+          "subject": [
+            "fo:break-after='page'",
+            "fo:break-before='page'"
+          ],
+          "value": "a paragraph with fo:break-after='page' followed immediately by a paragraph with fo:break-before='page' collapses into a single page break rather than inserting an extra blank page",
+          "viewer_relevance": "emitting two sequential page breaks creates spurious blank sheets between chapters or title pages",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §20.184 fo:break-after, §20.185 fo:break-before"
+            },
+            {
+              "spec": "observation",
+              "ref": "LibreOffice Writer adjacent page-break collapsing"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
+        },
+        {
+          "id": "odf.page.headerFooterDynamicSpacing",
+          "kind": "behavior",
+          "subject": [
+            "style:header-footer-properties/@style:dynamic-spacing",
+            "fo:min-height",
+            "fo:margin-top"
+          ],
+          "value": "when style:dynamic-spacing='true' on style:header-footer-properties, header/footer content grows into its own margin-bottom/margin-top spacing gap before pushing the body origin inward; when false, the full spacing gap is always preserved below fo:min-height (or content height) when computing the body frame origin",
+          "viewer_relevance": "determines exact top-of-body Y coordinate when headers grow past fo:min-height in ODT pages",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §17.5 style:header-footer-properties, §20.212 fo:min-height, §20.264 style:dynamic-spacing"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -7348,14 +7476,18 @@
           "id": "odf.p.lineHeight.emptyParagraph",
           "kind": "behavior",
           "subject": "empty text:p",
-          "value": "an empty text:p without text or span children still reserves one full line box computed from its resolved style:text-properties/@fo:font-size and paragraph line-height properties, never collapsing to zero height",
+          "value": "an empty text:p without text or span children still reserves one full line box computed from its resolved style:text-properties (fo:font-size, style:font-name/fo:font-family, falling back through parent styles to the default paragraph style) and paragraph line-height properties, never collapsing to zero height",
           "provenance": [
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §5.1.3 text:p, §20.204 fo:line-height"
+            },
+            {
+              "spec": "LibreOffice-ODF-extensions",
+              "ref": "LibreOffice Writer empty paragraph line-box resolution"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "observed-in-LibreOffice"
         },
         {
           "id": "odf.p.lineHeight.registerTrue",
@@ -16869,6 +17001,24 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.docfmt.trackedTjLetterSpacingVsScaleX",
+          "kind": "behavior",
+          "subject": "Tracked TJ runs (letter-spacing) vs horizontal scaleX glyph distortion",
+          "value": "when a TJ array inserts uniform negative tracking adjustments between consecutive letters (e.g. [(O)-200(R)-200(I)-200(G)]), DOM/HTML viewers should position characters via CSS letter-spacing (or per-glyph offsets) rather than stretching the entire span with horizontal scaleX, which distorts glyph stroke proportions",
+          "viewer_relevance": "keeps letter-spaced small-caps headings and figure labels crisp instead of horizontally bloated",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.4.3 Text-Showing Operators (TJ)"
+            },
+            {
+              "spec": "observation",
+              "ref": "tracked TJ heading rendering in DOM PDF viewers"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
@@ -26754,6 +26904,24 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.typo.abbreviatedBaseFontSuffixes",
+          "kind": "producer-behavior",
+          "subject": "Abbreviated PostScript BaseFont weight/stretch/slant suffixes (-Bd, -BdIt, -It, -BlkCn, -Obl, -Dm)",
+          "value": "commercial form and PostScript generators often omit /FontWeight and /FontStretch while encoding abbreviated suffixes on /BaseFont (e.g. -Bd = 700 Bold, -BdIt = 700 Bold Italic, -It / -Obl = Italic/Oblique, -Dm / -SemiBd = 600 Demi/SemiBold, -Blk / -BlkCn = 900 Black + condensed stretch); viewers should resolve per-variant numeric weights and font-stretch rather than collapsing all bold variants to 700",
+          "viewer_relevance": "prevents heavy condensed form headings (e.g. IRS W-9 HelveticaNeueLTStd-BlkCn) from substituting as normal-width 700 bold and overflowing form boxes",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.2 Type 1 Fonts (/BaseFont), §9.8.1 Font Descriptors (/FontWeight, /FontStretch)"
+            },
+            {
+              "spec": "observation",
+              "ref": "commercial PDF form BaseFont suffix parsing (e.g. IRS Form W-9)"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
@@ -35750,6 +35918,29 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "wml.footnotes.multiColumnLayout",
+          "kind": "behavior",
+          "subject": [
+            "w:footnotePr",
+            "w:cols/@w:num",
+            "w:compat/w:footnoteLayoutLikeWW8"
+          ],
+          "value": "when a footnote is referenced inside a multi-column section (w:cols/@w:num > 1) and w:compat/w:footnoteLayoutLikeWW8 is absent, Word and LibreOffice lay out the footnote at single-column width at the bottom of Column 1 while Columns 2..N flow full height to the bottom margin",
+          "viewer_relevance": "spanning footnotes full page-width across a two-column academic template (like IEEE Transactions) clips Column 2 prematurely and breaks column balancing",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.11.12 w:footnotePr, §17.6.4 w:cols, §17.15.1.21 w:compat"
+            },
+            {
+              "spec": "observation",
+              "ref": "IEEE Transactions two-column footnote placement in Word and LibreOffice Writer"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
         }
       ]
     },
@@ -36578,6 +36769,33 @@
             {
               "spec": "observation",
               "ref": "IEEE Transactions two-column DOCX drop-cap rendering vs LibreOffice Writer"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.pPr.spacingBeforeTopOfPage",
+          "kind": "behavior",
+          "subject": [
+            "w:spacing/@w:before",
+            "w:pageBreakBefore",
+            "w:compat/w:suppressSpBfAfterPgBrk"
+          ],
+          "value": {
+            "soft_break_and_page1": "w:spacing/@w:before is suppressed (dropped to 0) on the first paragraph of page 1 and on the first paragraph following an automatic (soft) page break",
+            "explicit_page_break": "after w:pageBreakBefore (or an explicit page break), w:spacing/@w:before is preserved unless w:compat/w:suppressSpBfAfterPgBrk is enabled"
+          },
+          "viewer_relevance": "retaining w:spacing/@w:before at the top of soft-broken pages shifts every subsequent page downward relative to Word and LibreOffice Writer",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.1.33 w:spacing, §17.3.1.23 w:pageBreakBefore, §17.15.1.21 w:compat"
+            },
+            {
+              "spec": "MS-OI29500",
+              "edition": "current",
+              "ref": "§2.1.1489 w:suppressSpBfAfterPgBrk"
             }
           ],
           "confidence": "spec-stated"
@@ -37541,6 +37759,94 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "wml.sectPr.emptyCarrierParagraph",
+          "kind": "behavior",
+          "subject": "empty w:p carrying w:pPr/w:sectPr",
+          "value": "an empty w:p containing no runs and carrying w:pPr/w:sectPr (e.g. immediately before a continuous section break) acts as a zero-height section boundary marker rather than rendering an extra blank line or w:spacing/@w:after gap",
+          "viewer_relevance": "rendering an empty section-break carrier paragraph as a full line box introduces spurious vertical drift before multi-column or continuous sections",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.6.17 w:sectPr (Paragraph-level Section Properties)"
+            },
+            {
+              "spec": "observation",
+              "ref": "IEEE Transactions two-column DOCX continuous section break carrier paragraph"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.sectPr.continuousPgSzVsMargins",
+          "kind": "behavior",
+          "subject": [
+            "w:sectPr/w:type/@w:val='continuous'",
+            "w:pgSz",
+            "w:pgMar"
+          ],
+          "value": "under w:type='continuous', changes to w:cols or horizontal/vertical margins stay on the same physical page, whereas any change to physical sheet geometry in w:pgSz (width, height, or orientation) forces a new physical page",
+          "viewer_relevance": "avoids inserting unwanted page breaks on margin-only continuous sections while still starting a new sheet when paper size or orientation changes",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.6.13 w:pgSz, §17.6.22 w:type"
+            },
+            {
+              "spec": "observation",
+              "ref": "LibreOffice Writer and Word continuous section break behavior on thesis covers"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.sectPr.oddEvenParityWithRestart",
+          "kind": "behavior",
+          "subject": [
+            "w:type/@w:val='oddPage'|'evenPage'",
+            "w:pgNumType/@w:start"
+          ],
+          "value": "oddPage and evenPage section breaks check parity against the displayed (possibly restarted via w:pgNumType/@w:start) page number; when parity requires an automatic blank verso/recto sheet, that blank page still increments the page counter even when PDF export omits blank pages",
+          "viewer_relevance": "keeps chapter opening page numbers and left/right mirrored headers aligned in academic theses with front-matter restarts",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.6.12 w:pgNumType, §17.6.22 w:type"
+            },
+            {
+              "spec": "observation",
+              "ref": "UCL thesis duplex oddPage parity and blank-page numbering"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.sectPr.headerFooterMarginExpansion",
+          "kind": "behavior",
+          "subject": [
+            "w:pgMar/@w:top",
+            "w:pgMar/@w:header",
+            "w:pgMar/@w:bottom",
+            "w:pgMar/@w:footer"
+          ],
+          "value": "compact header and footer content (including 1-2 row layout tables) sits inside the w:top - w:header (or w:bottom - w:footer) margin band without moving the body frame; only when actual header/footer height exceeds margin - distance (and margin is positive) does it push the main body frame inward",
+          "viewer_relevance": "prevents compact header tables from unnecessarily shrinking body height on every page",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.6.11 w:pgMar"
+            },
+            {
+              "spec": "observation",
+              "ref": "Word and LibreOffice Writer header/footer band expansion threshold"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -40833,6 +41139,28 @@
           "expected": {
             "autoTitle": "Chart Title"
           }
+        },
+        {
+          "id": "bar-cluster-2s-gap150-neg27",
+          "input": {
+            "barSeriesCount": 2,
+            "gapWidthPct": 150,
+            "overlapPct": -27
+          },
+          "expected": {
+            "totalUnits": 377
+          }
+        },
+        {
+          "id": "bar-cluster-1s-gap150",
+          "input": {
+            "barSeriesCount": 1,
+            "gapWidthPct": 150,
+            "overlapPct": 0
+          },
+          "expected": {
+            "totalUnits": 250
+          }
         }
       ]
     },
@@ -42809,6 +43137,36 @@
           "expected": {
             "forcesBreak": false
           }
+        },
+        {
+          "id": "wml-space-before-suppressed-soft-break",
+          "input": {
+            "isPage1": false,
+            "isSoftBreak": true,
+            "isPageBreakBefore": false,
+            "suppressSpBfAfterPgBrk": false
+          },
+          "expected": {
+            "suppressed": true
+          }
+        },
+        {
+          "id": "wml-continuous-margin-only-same-sheet",
+          "input": {
+            "continuousPgSzChanged": false
+          },
+          "expected": {
+            "newSheet": false
+          }
+        },
+        {
+          "id": "odf-empty-master-page-no-break",
+          "input": {
+            "odfMasterPageName": ""
+          },
+          "expected": {
+            "forcesBreak": false
+          }
         }
       ]
     },
@@ -43439,6 +43797,15 @@
           },
           "expected": {
             "regime": "tabularJump"
+          }
+        },
+        {
+          "id": "basefont-suffix-blkcn-900",
+          "input": {
+            "baseFontSuffix": "-BlkCn"
+          },
+          "expected": {
+            "weight": 900
           }
         }
       ]

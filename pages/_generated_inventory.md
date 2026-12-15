@@ -1,17 +1,17 @@
 # Generated inventory (do not edit)
 
-facts-digest: 2d4608a2176e
+facts-digest: 171dc7023a5a
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 121 |
-| Unique facts | 1583 |
+| Unique facts | 1597 |
 | Mappings | 38 |
 | Pages | 122 |
 | Conformance suites | 53 |
-| Conformance cases | 557 |
+| Conformance cases | 563 |
 | Alloy models | 41 |
 | Corpus fixtures (paired) | 122 |
 | Corpus fixtures (Alloy) | 41 |
@@ -21,7 +21,7 @@ facts-digest: 2d4608a2176e
 
 | fact_set | facts | spec-stated | observed | inferred | word-pending |
 |---|---:|---:|---:|---:|---:|
-| dml-charts | 14 | 13 | 0 | 1 | 1 |
+| dml-charts | 17 | 15 | 0 | 2 | 1 |
 | dml-connectors-lines | 13 | 12 | 0 | 1 | 1 |
 | dml-shapes-transforms | 12 | 11 | 0 | 1 | 1 |
 | dml-theme-colors | 12 | 11 | 0 | 1 | 2 |
@@ -42,8 +42,8 @@ facts-digest: 2d4608a2176e
 | odf-math | 11 | 8 | 2 | 1 | 1 |
 | odf-numbering-basic | 11 | 10 | 0 | 1 | 0 |
 | odf-openformula-errors-arrays | 12 | 11 | 0 | 1 | 0 |
-| odf-page-layout | 12 | 11 | 0 | 1 | 0 |
-| odf-paragraph-layout | 19 | 16 | 1 | 2 | 0 |
+| odf-page-layout | 15 | 13 | 1 | 1 | 0 |
+| odf-paragraph-layout | 19 | 16 | 2 | 1 | 0 |
 | odf-presentation-comments-shows | 12 | 11 | 0 | 1 | 0 |
 | odf-presentation-layout-text-hf | 14 | 13 | 0 | 1 | 0 |
 | odf-presentation-masters-anim-views | 13 | 11 | 1 | 1 | 0 |
@@ -74,7 +74,7 @@ facts-digest: 2d4608a2176e
 | pdf-colors-transparency | 14 | 13 | 0 | 1 | 0 |
 | pdf-complex-scripts-cjk | 13 | 12 | 0 | 1 | 0 |
 | pdf-compositing-blending-math | 13 | 13 | 0 | 0 | 0 |
-| pdf-document-formatting-bridge | 13 | 13 | 0 | 0 | 0 |
+| pdf-document-formatting-bridge | 14 | 13 | 0 | 1 | 0 |
 | pdf-document-metadata-files | 13 | 13 | 0 | 0 | 0 |
 | pdf-embedded-font-programs | 13 | 11 | 0 | 2 | 0 |
 | pdf-encryption-cryptography | 13 | 13 | 0 | 0 | 0 |
@@ -107,7 +107,7 @@ facts-digest: 2d4608a2176e
 | pdf-text-layout-bidi | 14 | 12 | 0 | 2 | 0 |
 | pdf-text-operators | 18 | 17 | 0 | 1 | 1 |
 | pdf-type3-encodings-cmaps | 13 | 13 | 0 | 0 | 0 |
-| pdf-typography-metrics | 13 | 13 | 0 | 0 | 0 |
+| pdf-typography-metrics | 14 | 13 | 0 | 1 | 0 |
 | pdf-vector-precision-layout | 13 | 12 | 0 | 1 | 0 |
 | pdf-viewer-rendering-edge-cases | 13 | 6 | 0 | 7 | 0 |
 | pml-comments-shows | 12 | 11 | 0 | 1 | 1 |
@@ -132,12 +132,12 @@ facts-digest: 2d4608a2176e
 | wml-fields-basic | 13 | 11 | 0 | 2 | 1 |
 | wml-fonts-scripts | 18 | 15 | 0 | 3 | 1 |
 | wml-forms-controls | 12 | 11 | 0 | 1 | 1 |
-| wml-links-notes | 14 | 11 | 0 | 3 | 1 |
+| wml-links-notes | 15 | 11 | 1 | 3 | 1 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
-| wml-paragraph-layout | 22 | 19 | 0 | 3 | 4 |
+| wml-paragraph-layout | 23 | 20 | 0 | 3 | 4 |
 | wml-paragraph-run-basic | 14 | 8 | 6 | 0 | 2 |
 | wml-revisions-comments | 13 | 11 | 0 | 2 | 1 |
-| wml-sections-pages | 12 | 11 | 0 | 1 | 1 |
+| wml-sections-pages | 16 | 15 | 0 | 1 | 1 |
 | wml-settings-metadata | 14 | 13 | 0 | 1 | 1 |
 | wml-tables-advanced | 13 | 12 | 0 | 1 | 0 |
 | wml-tables-basic | 13 | 12 | 0 | 1 | 0 |

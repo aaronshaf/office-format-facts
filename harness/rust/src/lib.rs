@@ -513,6 +513,26 @@ fn eval_page_layout(input: &Value) -> Value {
     if let Some(st) = input.get("sectionType").and_then(|v| v.as_str()) {
         return json!({ "forcesBreak": st != "continuous" });
     }
+    if let (Some(p1), Some(soft), Some(pb), Some(sup)) = (
+        input.get("isPage1").and_then(|v| v.as_bool()),
+        input.get("isSoftBreak").and_then(|v| v.as_bool()),
+        input.get("isPageBreakBefore").and_then(|v| v.as_bool()),
+        input.get("suppressSpBfAfterPgBrk").and_then(|v| v.as_bool()),
+    ) {
+        let out = if p1 || soft { true } else if pb { sup } else { false };
+        return json!({ "suppressed": out });
+    }
+    if let Some(ch) = input.get("continuousPgSzChanged").and_then(|v| v.as_bool()) {
+        return json!({ "newSheet": ch });
+    }
+    if input.get("odfMasterPageName").is_some() {
+        let brk = input
+            .get("odfMasterPageName")
+            .and_then(|v| v.as_str())
+            .map(|s| !s.is_empty())
+            .unwrap_or(false);
+        return json!({ "forcesBreak": brk });
+    }
     panic!("page-layout input {:?}", input);
 }
 
@@ -1554,6 +1574,14 @@ fn eval_charts(input: &Value) -> Value {
             None
         };
         return json!({ "autoTitle": out });
+    }
+    if let (Some(s), Some(g), Some(ov)) = (
+        input.get("barSeriesCount").and_then(|v| v.as_i64()),
+        input.get("gapWidthPct").and_then(|v| v.as_i64()),
+        input.get("overlapPct").and_then(|v| v.as_i64()),
+    ) {
+        let u = if s == 0 { g } else { s * 100 - (s - 1) * ov + g };
+        return json!({ "totalUnits": u });
     }
     panic!("charts input {:?}", input);
 }
@@ -2781,6 +2809,15 @@ fn eval_pdf_doc_formatting(input: &Value) -> Value {
             "tabularJump"
         };
         return json!({ "regime": regime });
+    }
+    if let Some(s) = input.get("baseFontSuffix").and_then(|v| v.as_str()) {
+        let w = match s {
+            "-Blk" | "-BlkCn" | "-Black" => 900,
+            "-Bd" | "-BdIt" | "-Bold" => 700,
+            "-Dm" | "-SemiBd" | "-Demi" => 600,
+            _ => 400,
+        };
+        return json!({ "weight": w });
     }
     panic!("pdf-doc-formatting input {:?}", input);
 }

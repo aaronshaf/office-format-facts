@@ -3,7 +3,7 @@ id: "pdf/typography-metrics"
 title: "PDF font metrics, FontDescriptor styling, spacing operators, and T_rm composition"
 format: "PDF 1.7 / PDF 2.0 (ISO 32000)"
 elements: ["FontDescriptor","Ascent","Descent","CapHeight","XHeight","Widths","MissingWidth","ItalicAngle","StemV","FontWeight","FontStretch","Flags","Tf","Tz","Tw","Tc","Ts","Tr","Tm"]
-facts: ["pdf.typo.descriptorVerticalMetrics","pdf.typo.widthsAndMissingWidthPrecedence","pdf.typo.stemItalicAndFallbackMetrics","pdf.typo.weightStretchFamily","pdf.typo.fontDescriptorFlagsBits","pdf.typo.syntheticBoldAndOblique","pdf.typo.charSetAndCidSetPdf20","pdf.typo.negativeFontSize","pdf.typo.horizontalScalingTz","pdf.typo.wordSpacingSingleByte0x20Only","pdf.typo.charSpacingTc","pdf.typo.textRiseTs","pdf.typo.textRenderingMatrixComposition"]
+facts: ["pdf.typo.descriptorVerticalMetrics","pdf.typo.widthsAndMissingWidthPrecedence","pdf.typo.stemItalicAndFallbackMetrics","pdf.typo.weightStretchFamily","pdf.typo.fontDescriptorFlagsBits","pdf.typo.syntheticBoldAndOblique","pdf.typo.charSetAndCidSetPdf20","pdf.typo.negativeFontSize","pdf.typo.horizontalScalingTz","pdf.typo.wordSpacingSingleByte0x20Only","pdf.typo.charSpacingTc","pdf.typo.textRiseTs","pdf.typo.textRenderingMatrixComposition","pdf.typo.abbreviatedBaseFontSuffixes"]
 tests: ["corpus/pdf/d19-typography-metrics.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -16,7 +16,7 @@ written_from: "facts only (no spec text in writer context)"
 
 - **Vertical metrics (1000-unit glyph space)**: `/Ascent` (positive), `/Descent` (negative), `/CapHeight`, `/XHeight`, `/Leading`, with fallback to `/FontBBox` (`ury`/`lly`) or embedded `OS/2`/`hhea` tables when descriptors are missing or zero.
 - **Advance widths**: PDF `/Widths[c - FirstChar]` (or CID `/W`/`/DW`) and `/MissingWidth` (default `0`) override embedded `hmtx` advance widths.
-- **Substitution & styling**: `/ItalicAngle`, `/StemV`, `/StemH`, `/AvgWidth`, `/MaxWidth`, `/FontWeight` (100..900), `/FontStretch`, `/FontFamily`, and 1-indexed `/Flags` (`FixedPitch`, `Serif`, `Symbolic`, `Script`, `Nonsymbolic`, `Italic`, `AllCap`, `SmallCap`, `ForceBold`). `/CharSet` and `/CIDSet` are deprecated in PDF 2.0.
+- **Substitution & styling**: `/ItalicAngle`, `/StemV`, `/StemH`, `/AvgWidth`, `/MaxWidth`, `/FontWeight` (100..900), `/FontStretch`, `/FontFamily`, and 1-indexed `/Flags` (`FixedPitch`, `Serif`, `Symbolic`, `Script`, `Nonsymbolic`, `Italic`, `AllCap`, `SmallCap`, `ForceBold`). When `/FontWeight` or `/FontStretch` is omitted, parse abbreviated PostScript `/BaseFont` suffixes (`-Dm`/`-SemiBd` → `600`, `-Bd`/`-BdIt` → `700`, `-Blk`/`-BlkCn` → `900` + `condensed`, `-It`/`-Obl` → italic). `/CharSet` and `/CIDSet` are deprecated in PDF 2.0.
 
 ## Spacing operators, synthetic styles, and `T_rm`
 

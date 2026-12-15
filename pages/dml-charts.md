@@ -2,8 +2,8 @@
 id: "dml/charts"
 title: "DrawingML chart packaging, series caches, axis scaling, and pie slice angles"
 format: "OOXML DrawingML Charts"
-elements: ["c:chartSpace","c:plotArea","c:ser","c:numCache","c:grouping","c:barDir","c:catAx","c:valAx","c:dateAx","c:dLbls","c:dispBlanksAs","c:orientation","c:firstSliceAng","c:spPr","c:txPr","c:title","c:autoTitleDeleted"]
-facts: ["dml.chart.packaging","dml.chart.seriesCache","dml.chart.axisOrientation","dml.chart.pieAngles","dml.chart.legendPos","dml.chart.plotAreaFamilies","dml.chart.groupingAndBarDir","dml.chart.axesAndScaling","dml.chart.dataLabelsAndLegendEntries","dml.chart.blanksAndVisibility","dml.chart.spPrAndTxPrStyling","dml.chart.chartSpaceBgAndAutoTitle","dml.chart.manualLayout","dml.charts.viewer"]
+elements: ["c:chartSpace","c:plotArea","c:ser","c:numCache","c:grouping","c:barDir","c:gapWidth","c:overlap","c:catAx","c:valAx","c:dateAx","c:dLbls","c:dispBlanksAs","c:orientation","c:firstSliceAng","c:spPr","c:txPr","c:title","c:autoTitleDeleted"]
+facts: ["dml.chart.packaging","dml.chart.seriesCache","dml.chart.axisOrientation","dml.chart.pieAngles","dml.chart.legendPos","dml.chart.plotAreaFamilies","dml.chart.groupingAndBarDir","dml.chart.axesAndScaling","dml.chart.dataLabelsAndLegendEntries","dml.chart.blanksAndVisibility","dml.chart.spPrAndTxPrStyling","dml.chart.chartSpaceBgAndAutoTitle","dml.chart.barGapWidthAndOverlap","dml.chart.valAxAutoScaling","dml.chart.txPrInheritanceOrder","dml.chart.manualLayout","dml.charts.viewer"]
 tests: ["corpus/xlsx/s09-views-outlines-chart.xlsx","corpus/xlsx/alloy-dangling-chart.xlsx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -16,14 +16,14 @@ written_from: "facts only (no spec text in writer context)"
 
 Embedded OOXML charts live in `/xl/charts/chartN.xml` (`c:chartSpace`) linked from `drawingN.xml` via `c:chart/@r:id`. Each `c:ser` stores cached string labels (`c:strRef/c:strCache`) and numeric points (`c:numRef/c:numCache`) beside worksheet formula strings (`c:f`) so viewers render without evaluating formulas.
 
-A single `c:plotArea` supports 2D families (`c:barChart`, `c:lineChart`, `c:pieChart`, `c:doughnutChart`, `c:areaChart`, `c:scatterChart`, `c:radarChart`, `c:bubbleChart`) and combo plots placing multiple chart-type blocks side-by-side bound to primary or secondary axes via `c:axId`. `c:grouping` sets `clustered`, `stacked`, `percentStacked`, or `standard` (for line/area/bar); `c:barDir` defaults to `col` (vertical columns) vs `bar` (horizontal bars); stacked/percent-stacked bar groups typically pair with `c:overlap/@val="100"`.
+A single `c:plotArea` supports 2D families (`c:barChart`, `c:lineChart`, `c:pieChart`, `c:doughnutChart`, `c:areaChart`, `c:scatterChart`, `c:radarChart`, `c:bubbleChart`) and combo plots placing multiple chart-type blocks side-by-side bound to primary or secondary axes via `c:axId`. `c:grouping` sets `clustered`, `stacked`, `percentStacked`, or `standard` (for line/area/bar); `c:barDir` defaults to `col` (vertical columns) vs `bar` (horizontal bars); stacked/percent-stacked bar groups typically pair with `c:overlap/@val="100"`. Bar slot geometry follows `U = S * 100 - (S - 1) * overlap + gapWidth` (default `gapWidth=150`, signed `overlap` `-100..100` where negative values insert intra-cluster gaps), giving `barWidth = W * 100 / U` and series pitch `barWidth * (100 - overlap) / 100`.
 
 ## Axes, scaling, pie angles, blanks, and manual layout
 
 Each chart group references two (or three in 3D) `c:axId/@val` integers matching `c:catAx`, `c:valAx`, `c:dateAx`, or `c:serAx`, which cross-link via `c:crossAx/@val`. Inside `c:scaling`:
 
 - `c:orientation` defaults to `minMax`; `maxMin` reverses progression (`c:delete="1"` hides the axis line and labels).
-- `c:logBase` sets logarithmic base (`2..1000`), and `c:min`/`c:max` set explicit bounds.
+- `c:logBase` sets logarithmic base (`2..1000`), and `c:min`/`c:max` set explicit bounds; when `c:min`/`c:max`/`c:majorUnit` are omitted on `c:valAx`, engines choose nice `1/2/5 * 10^k` steps with headroom above the data max (anchoring bar baselines at `0`).
 
 On pie charts, `c:firstSliceAng` rotates clockwise from 12 o'clock in whole degrees `[0, 360]` (default `0`), while `c:explosion/@val` offsets slices radially by an unsigned percentage of pie radius.
 
@@ -35,7 +35,7 @@ When explicit placement is present, `c:layout/c:manualLayout` positions elements
 
 `c:dLbls` cascades from chart group -> `c:ser/c:dLbls` -> point `c:dLbl` (`0`-based `c:idx/@val`, where `c:delete="1"` hides an entry), toggling `c:showVal`, `c:showCatName`, `c:showSerName`, `c:showPercent`, `c:showBubbleSize`, `c:showLegendKey` and placing labels at `bestFit`, `b`, `ctr`, `inBase`, `inEnd`, `l`, `outEnd`, `r`, or `t`. `c:legend` places entries via `c:legendPos` (`b`, `tr`, `l`, `r` default, `t`), `c:overlay="1"`, and `c:legendEntry` (`c:delete="1"` hides items).
 
-`c:spPr` embeds DrawingML fills, `a:ln` strokes, and effects across `c:chartSpace`, `c:plotArea`, `c:ser`, `c:dPt` (`0`-based `c:idx/@val` overriding single bars/slices), axes, `c:majorGridlines`, and `c:legend`; `c:txPr` embeds `a:bodyPr` and `a:p` text styles. On `c:chartSpace/c:spPr`, picture fills (`a:blipFill/a:blip/@r:embed`) resolve through the Chart Part's own OPC relationships (e.g. `ppt/charts/_rels/chart1.xml.rels`), never the host slide or document `.rels`, and `a:ln/@w` draws the outer chart border in EMUs. When `c:title` lacks a `c:tx` child and `c:autoTitleDeleted` is `0` or omitted, viewers synthesize the automatic title (`series[0].name` for a single series, or `"Chart Title"` for multi-series charts).
+`c:spPr` embeds DrawingML fills, `a:ln` strokes, and effects across `c:chartSpace`, `c:plotArea`, `c:ser`, `c:dPt` (`0`-based `c:idx/@val` overriding single bars/slices), axes, `c:majorGridlines`, and `c:legend`; `c:txPr` embeds `a:bodyPr` and `a:p` text styles, cascading from `a:r/a:rPr` -> element `c:txPr/a:pPr/a:defRPr` -> `c:chartSpace/c:txPr` -> theme fonts/colours (with `a:lumMod`/`a:lumOff`). On `c:chartSpace/c:spPr`, picture fills (`a:blipFill/a:blip/@r:embed`) resolve through the Chart Part's own OPC relationships (e.g. `ppt/charts/_rels/chart1.xml.rels`), never the host slide or document `.rels`, and `a:ln/@w` draws the outer chart border in EMUs. When `c:title` lacks a `c:tx` child and `c:autoTitleDeleted` is `0` or omitted, viewers synthesize the automatic title (`series[0].name` for a single series, or `"Chart Title"` for multi-series charts).
 
 ## Viewer checklist
 

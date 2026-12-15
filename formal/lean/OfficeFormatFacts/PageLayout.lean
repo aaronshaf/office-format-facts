@@ -96,4 +96,33 @@ theorem mirror_even_uses_right (l r : Nat) : effectiveLeftMargin true true l r =
 def sectionForcesBreak (secType : String) : Bool :=
   secType != "continuous"
 
+/-- ECMA-376 Part 1 §17.3.1.33 & §17.15.1.21: `w:spacing/@w:before` is suppressed on page 1
+    and after soft page breaks; after `w:pageBreakBefore` it is suppressed only when
+    `w:compat/w:suppressSpBfAfterPgBrk` is enabled. -/
+def suppressesSpaceBeforeAtPageTop
+    (isPage1 isSoftBreak isPageBreakBefore suppressSpBfAfterPgBrk : Bool) : Bool :=
+  if isPage1 || isSoftBreak then true
+  else if isPageBreakBefore then suppressSpBfAfterPgBrk
+  else false
+
+theorem softBreak_always_suppresses_spaceBefore (p1 pb sup : Bool) :
+    suppressesSpaceBeforeAtPageTop p1 true pb sup = true := by
+  unfold suppressesSpaceBeforeAtPageTop
+  simp
+
+/-- ECMA-376 Part 1 §17.6.13 & §17.6.22: a `continuous` section break forces a new physical
+    sheet only when `w:pgSz` (width/height/orientation) changes. -/
+def continuousBreakForcesNewSheet (pgSzChanged : Bool) : Bool :=
+  pgSzChanged
+
+/-- ODF 1.4 §19.501: `style:master-page-name=""` cancels an inherited master without forcing a
+    page break; any non-empty `style:master-page-name` forces a page break. -/
+def odfMasterPageForcesBreak (masterPageName? : Option String) : Bool :=
+  match masterPageName? with
+  | some s => !s.isEmpty
+  | none => false
+
+theorem odf_empty_masterPageName_no_break :
+    odfMasterPageForcesBreak (some "") = false := rfl
+
 end OfficeFormatFacts.PageLayout
