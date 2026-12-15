@@ -1,17 +1,17 @@
 # Generated inventory (do not edit)
 
-facts-digest: 394edce1e19a
+facts-digest: 3347121aafcc
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 117 |
-| Unique facts | 1529 |
+| Fact sets | 119 |
+| Unique facts | 1555 |
 | Mappings | 38 |
-| Pages | 118 |
-| Conformance suites | 51 |
-| Conformance cases | 534 |
+| Pages | 120 |
+| Conformance suites | 52 |
+| Conformance cases | 543 |
 | Alloy models | 41 |
 | Corpus fixtures (paired) | 122 |
 | Corpus fixtures (Alloy) | 41 |
@@ -78,6 +78,7 @@ facts-digest: 394edce1e19a
 | pdf-document-metadata-files | 13 | 13 | 0 | 0 | 0 |
 | pdf-embedded-font-programs | 13 | 11 | 0 | 2 | 0 |
 | pdf-encryption-cryptography | 13 | 13 | 0 | 0 | 0 |
+| pdf-filespec-trees-incremental | 13 | 11 | 0 | 2 | 0 |
 | pdf-fonts-encoding | 14 | 12 | 0 | 2 | 2 |
 | pdf-forms-appearance-rendering | 13 | 12 | 0 | 1 | 0 |
 | pdf-forms-fdf-calc | 13 | 13 | 0 | 0 | 0 |
@@ -106,6 +107,7 @@ facts-digest: 394edce1e19a
 | pdf-type3-encodings-cmaps | 13 | 13 | 0 | 0 | 0 |
 | pdf-typography-metrics | 13 | 13 | 0 | 0 | 0 |
 | pdf-vector-precision-layout | 13 | 12 | 0 | 1 | 0 |
+| pdf-viewer-rendering-edge-cases | 13 | 6 | 0 | 7 | 0 |
 | pml-comments-shows | 12 | 11 | 0 | 1 | 1 |
 | pml-layout-text-hf | 17 | 16 | 0 | 1 | 1 |
 | pml-masters-view-ink | 13 | 12 | 0 | 1 | 0 |

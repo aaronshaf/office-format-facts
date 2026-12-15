@@ -50,6 +50,7 @@ import OfficeFormatFacts.PdfColorAndProducers
 import OfficeFormatFacts.PresentationVisualsMedia
 import OfficeFormatFacts.PresentationMastersAnim
 import OfficeFormatFacts.PdfArchivalAndForms
+import OfficeFormatFacts.PdfViewerEdgeCases
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -103,6 +104,7 @@ open OfficeFormatFacts.PdfColorAndProducers
 open OfficeFormatFacts.PresentationVisualsMedia
 open OfficeFormatFacts.PresentationMastersAnim
 open OfficeFormatFacts.PdfArchivalAndForms
+open OfficeFormatFacts.PdfViewerEdgeCases
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1308,6 +1310,26 @@ def pdfArchivalAndFormsCases : String :=
   "    {\"id\":\"da-0-tf-auto-size\",\"input\":{\"tfSizeMilliPt\":0},\"expected\":{\"autoSize\":" ++ jsonBool autoDa ++ "}},\n" ++
   "    {\"id\":\"inline-image-ei-delimited\",\"input\":{\"prevIsWhitespace\":true,\"nextIsWhitespaceOrDelim\":true},\"expected\":{\"valid\":" ++ jsonBool eiOk ++ "}}\n"
 
+def pdfViewerEdgeCasesCases : String :=
+  let rb := predictorRowBytes 10 3 8
+  let pb := predictorPixelBytes 3 4
+  let predOk := isValidPdfPredictor 12
+  let predBad := isValidPdfPredictor 5
+  let luma := luminosityMilli 1000 500 0
+  let encExempt := shouldEncryptPdfObject 7 7 false false
+  let fsKey := fileSpecKeyPriority true true false true false
+  let genOk := isValidXrefGen 65535
+  let hair := clampHairlineWidthMilliPt 0 500
+  "    {\"id\":\"predictor-row-10px-rgb-8bpc\",\"input\":{\"columns\":10,\"colors\":3,\"bpc\":8},\"expected\":{\"rowBytes\":" ++ toString rb ++ "}},\n" ++
+  "    {\"id\":\"predictor-pixel-3c-4bpc\",\"input\":{\"colors\":3,\"bpc\":4},\"expected\":{\"pixelBytes\":" ++ toString pb ++ "}},\n" ++
+  "    {\"id\":\"predictor-12-valid\",\"input\":{\"predictor\":12},\"expected\":{\"valid\":" ++ jsonBool predOk ++ "}},\n" ++
+  "    {\"id\":\"predictor-5-invalid\",\"input\":{\"predictor\":5},\"expected\":{\"valid\":" ++ jsonBool predBad ++ "}},\n" ++
+  "    {\"id\":\"smask-luma-1000-500-0\",\"input\":{\"rMilli\":1000,\"gMilli\":500,\"bMilli\":0},\"expected\":{\"yMilli\":" ++ toString luma ++ "}},\n" ++
+  "    {\"id\":\"encrypt-dict-self-exempt\",\"input\":{\"objNum\":7,\"encryptObjNum\":7,\"isXrefStream\":false,\"isUnencryptedMeta\":false},\"expected\":{\"encrypt\":" ++ jsonBool encExempt ++ "}},\n" ++
+  "    {\"id\":\"filespec-uf-beats-f-and-dos\",\"input\":{\"hasUf\":true,\"hasF\":true,\"hasUnix\":false,\"hasDos\":true,\"hasMac\":false},\"expected\":{\"key\":" ++ jsonStr fsKey ++ "}},\n" ++
+  "    {\"id\":\"xref-gen-65535-valid\",\"input\":{\"gen\":65535},\"expected\":{\"valid\":" ++ jsonBool genOk ++ "}},\n" ++
+  "    {\"id\":\"hairline-0w-clamps-to-1px\",\"input\":{\"lineWidthMilliPt\":0,\"minDevicePixelMilliPt\":500},\"expected\":{\"widthMilliPt\":" ++ toString hair ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1362,4 +1384,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "presentation-visuals-media.json") (header "presentation-visuals-media" ++ presentationVisualsMediaCases ++ footer)
   IO.FS.writeFile (root / "presentation-masters-anim.json") (header "presentation-masters-anim" ++ presentationMastersAnimCases ++ footer)
   IO.FS.writeFile (root / "pdf-archival-and-forms.json") (header "pdf-archival-and-forms" ++ pdfArchivalAndFormsCases ++ footer)
+  IO.FS.writeFile (root / "pdf-viewer-edge-cases.json") (header "pdf-viewer-edge-cases" ++ pdfViewerEdgeCasesCases ++ footer)
   IO.println "wrote conformance/*.json"

@@ -69,6 +69,7 @@ pub const SUITE_FILES: &[&str] = &[
     "presentation-visuals-media.json",
     "presentation-masters-anim.json",
     "pdf-archival-and-forms.json",
+    "pdf-viewer-edge-cases.json",
 ];
 
 pub trait ViewerOracle {
@@ -2974,6 +2975,72 @@ fn eval_pdf_archival_and_forms(input: &Value) -> Value {
     panic!("pdf-archival-and-forms input {:?}", input);
 }
 
+fn eval_pdf_viewer_edge_cases(input: &Value) -> Value {
+    if let (Some(cols), Some(colors), Some(bpc)) = (
+        input.get("columns").and_then(|v| v.as_u64()),
+        input.get("colors").and_then(|v| v.as_u64()),
+        input.get("bpc").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "rowBytes": (cols * colors * bpc + 7) / 8 });
+    }
+    if let (Some(colors), Some(bpc)) = (
+        input.get("colors").and_then(|v| v.as_u64()),
+        input.get("bpc").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "pixelBytes": (colors * bpc + 7) / 8 });
+    }
+    if let Some(p) = input.get("predictor").and_then(|v| v.as_u64()) {
+        return json!({ "valid": p == 1 || p == 2 || (10..=15).contains(&p) });
+    }
+    if let (Some(r), Some(g), Some(b)) = (
+        input.get("rMilli").and_then(|v| v.as_u64()),
+        input.get("gMilli").and_then(|v| v.as_u64()),
+        input.get("bMilli").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "yMilli": (300 * r + 590 * g + 110 * b) / 1000 });
+    }
+    if let (Some(obj), Some(enc), Some(xref), Some(meta)) = (
+        input.get("objNum").and_then(|v| v.as_u64()),
+        input.get("encryptObjNum").and_then(|v| v.as_u64()),
+        input.get("isXrefStream").and_then(|v| v.as_bool()),
+        input.get("isUnencryptedMeta").and_then(|v| v.as_bool()),
+    ) {
+        return json!({ "encrypt": obj != enc && !xref && !meta });
+    }
+    if let (Some(uf), Some(f), Some(unix), Some(dos), Some(mac)) = (
+        input.get("hasUf").and_then(|v| v.as_bool()),
+        input.get("hasF").and_then(|v| v.as_bool()),
+        input.get("hasUnix").and_then(|v| v.as_bool()),
+        input.get("hasDos").and_then(|v| v.as_bool()),
+        input.get("hasMac").and_then(|v| v.as_bool()),
+    ) {
+        let key = if uf {
+            "UF"
+        } else if f {
+            "F"
+        } else if unix {
+            "Unix"
+        } else if dos {
+            "DOS"
+        } else if mac {
+            "Mac"
+        } else {
+            "none"
+        };
+        return json!({ "key": key });
+    }
+    if let Some(gen) = input.get("gen").and_then(|v| v.as_u64()) {
+        return json!({ "valid": gen <= 65535 });
+    }
+    if let (Some(lw), Some(min_px)) = (
+        input.get("lineWidthMilliPt").and_then(|v| v.as_u64()),
+        input.get("minDevicePixelMilliPt").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "widthMilliPt": if lw == 0 { min_px } else { lw } });
+    }
+    panic!("pdf-viewer-edge-cases input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -3027,6 +3094,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "presentation-visuals-media" => eval_presentation_visuals_media(input),
         "presentation-masters-anim" => eval_presentation_masters_anim(input),
         "pdf-archival-and-forms" => eval_pdf_archival_and_forms(input),
+        "pdf-viewer-edge-cases" => eval_pdf_viewer_edge_cases(input),
         other => panic!("unknown suite {other}"),
     }
 }

@@ -57,6 +57,7 @@ export const SUITE_FILES = [
   "presentation-visuals-media.json",
   "presentation-masters-anim.json",
   "pdf-archival-and-forms.json",
+  "pdf-viewer-edge-cases.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -2066,6 +2067,51 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       }
       if ("prevIsWhitespace" in input && "nextIsWhitespaceOrDelim" in input) {
         return { valid: Boolean(input.prevIsWhitespace) && Boolean(input.nextIsWhitespaceOrDelim) };
+      }
+      break;
+    }
+    case "pdf-viewer-edge-cases": {
+      if ("columns" in input && "colors" in input && "bpc" in input) {
+        return { rowBytes: Math.floor((Number(input.columns) * Number(input.colors) * Number(input.bpc) + 7) / 8) };
+      }
+      if ("colors" in input && "bpc" in input) {
+        return { pixelBytes: Math.floor((Number(input.colors) * Number(input.bpc) + 7) / 8) };
+      }
+      if ("predictor" in input) {
+        const p = Number(input.predictor);
+        return { valid: p === 1 || p === 2 || (p >= 10 && p <= 15) };
+      }
+      if ("rMilli" in input && "gMilli" in input && "bMilli" in input) {
+        return { yMilli: Math.floor((300 * Number(input.rMilli) + 590 * Number(input.gMilli) + 110 * Number(input.bMilli)) / 1000) };
+      }
+      if ("objNum" in input && "encryptObjNum" in input) {
+        return {
+          encrypt:
+            Number(input.objNum) !== Number(input.encryptObjNum) &&
+            !Boolean(input.isXrefStream) &&
+            !Boolean(input.isUnencryptedMeta),
+        };
+      }
+      if ("hasUf" in input && "hasF" in input) {
+        const key = Boolean(input.hasUf)
+          ? "UF"
+          : Boolean(input.hasF)
+            ? "F"
+            : Boolean(input.hasUnix)
+              ? "Unix"
+              : Boolean(input.hasDos)
+                ? "DOS"
+                : Boolean(input.hasMac)
+                  ? "Mac"
+                  : "none";
+        return { key };
+      }
+      if ("gen" in input) {
+        return { valid: Number(input.gen) <= 65535 };
+      }
+      if ("lineWidthMilliPt" in input && "minDevicePixelMilliPt" in input) {
+        const lw = Number(input.lineWidthMilliPt);
+        return { widthMilliPt: lw === 0 ? Number(input.minDevicePixelMilliPt) : lw };
       }
       break;
     }
