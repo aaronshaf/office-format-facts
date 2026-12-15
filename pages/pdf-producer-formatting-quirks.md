@@ -3,7 +3,7 @@ id: "pdf/producer-formatting-quirks"
 title: "Real-world PDF producer formatting idioms (Chrome/Skia, Word, LibreOffice, LaTeX, InDesign)"
 format: "PDF 1.7 / PDF 2.0 (ISO 32000)"
 elements: ["Tf","Tm","TJ","Tz","Tr","re","Border","CropBox","Do","BaseFont","ActualText"]
-facts: ["pdf.producer.chromeSkiaPatterns","pdf.producer.wordExportIdioms","pdf.producer.libreOfficeExportIdioms","pdf.producer.latexTeXIdioms","pdf.producer.inDesignIllustratorIdioms","pdf.producer.scannedOcrLayerIdioms","pdf.producer.outlinedVectorText","pdf.producer.doubleStrikeFakeBold","pdf.producer.landscapeViaRotateVsCtm","pdf.producer.contentOutsideCropBox","pdf.producer.sharedHeaderFooterXObject","pdf.producer.cumulativeTdDrift","pdf.producer.subsetFontNameCollisions","pdf.producer.pdfTeXSymbolicFlagsOnly"]
+facts: ["pdf.producer.chromeSkiaPatterns","pdf.producer.wordExportIdioms","pdf.producer.libreOfficeExportIdioms","pdf.producer.latexTeXIdioms","pdf.producer.inDesignIllustratorIdioms","pdf.producer.scannedOcrLayerIdioms","pdf.producer.outlinedVectorText","pdf.producer.doubleStrikeFakeBold","pdf.producer.landscapeViaRotateVsCtm","pdf.producer.contentOutsideCropBox","pdf.producer.sharedHeaderFooterXObject","pdf.producer.cumulativeTdDrift","pdf.producer.subsetFontNameCollisions","pdf.producer.pdfTeXSymbolicFlagsOnly","pdf.producer.itaSuffixAndOmittedSerifFlag"]
 tests: ["corpus/pdf/d19-typography-metrics.pdf", "corpus/pdf/d20-page-geometry-viewport.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -18,7 +18,7 @@ written_from: "facts only (no spec text in writer context)"
 - **Microsoft Word**: Tagged `/StructTreeRoot` + `/Artifact /Pagination`, thin filled `re f` rectangles for underlines and table rules, overlaid `/Link` annotations.
 - **LibreOffice Writer**: PDF/A and PDF/UA tagging, optional Hybrid PDF embedding `.odt` in `/EmbeddedFiles`, `/ActualText` around soft hyphens and bullets.
 - **LaTeX / TeX**: per-pair `TJ` kerning, microtype `Tz` (±2%), visible `/Link /Border` frames, custom math symbol encodings, and `pdfTeX` emitting `/Flags 4` (Symbolic-only) on every subsetted Type 1 font (omitting `FixedPitch`, `Serif`, `Italic`, and `ForceBold`), requiring `/Widths` uniformity checks plus `/ItalicAngle`, `/FontWeight`, and `/StemV` to recover monospace and style metadata.
-- **InDesign / Illustrator**: `/TrimBox`/`/BleedBox`, `/OutputIntents`, `/OCProperties` layers, knockout groups, `/SMask /Luminosity` drop shadows, Pantone `/Separation` spot inks.
+- **InDesign / Illustrator**: `/TrimBox`/`/BleedBox`, `/OutputIntents`, `/OCProperties` layers, knockout groups, `/SMask /Luminosity` drop shadows, Pantone `/Separation` spot inks, and abbreviated `Ita` italic suffixes on commercial OpenType/CFF fonts (`MiloSerifOT-TextIta`, `MiloSerifOT-BoldIta`), while Word 365 and `dvipsk` may omit `/Flags` bit 2 (`Serif`) on serif families (`BookAntiqua`, `LucidaBright`).
 
 ## Cross-producer rendering and extraction pitfalls
 

@@ -1853,6 +1853,15 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           isItalic: (ms & 2) !== 0 || (fs & 1) !== 0,
         };
       }
+      if ("aglGlyphName" in input) {
+        const g = String(input.aglGlyphName);
+        const dot = g.indexOf(".");
+        return { baseGlyph: dot === -1 ? g : g.slice(0, dot) };
+      }
+      if ("toUnicodeCandidate" in input) {
+        const s = typeof input.toUnicodeCandidate === "string" ? input.toUnicodeCandidate : null;
+        return { fallbackToAgl: s === null || s === "" || s === "\uFFFD" };
+      }
       break;
     }
     case "pdf-patterns-ocg-sig": {

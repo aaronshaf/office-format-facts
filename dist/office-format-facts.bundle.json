@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "1a0790e33a84efc2e6bbcf9be1d832c063e9723837cbe33c7d449c421ec12397",
+  "sources_sha256": "e47431295c46d18cccb41b88f988d3dd871730c0c1419ac7807fc7ce87022cd2",
   "counts": {
     "fact_sets": 121,
-    "facts": 1619,
+    "facts": 1621,
     "mappings": 38,
     "conformance_suites": 53,
-    "conformance_cases": 586
+    "conformance_cases": 589
   },
   "facts": {
     "dml-charts": {
@@ -23962,6 +23962,27 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "pdf.producer.itaSuffixAndOmittedSerifFlag",
+          "kind": "producer-behavior",
+          "subject": [
+            "/BaseFont Ita suffix",
+            "/FontDescriptor /Flags bit 2 (Serif)"
+          ],
+          "value": "commercial OpenType/CFF fonts embedded by InDesign frequently use abbreviated 'Ita' italic suffixes (e.g. MiloSerifOT-TextIta, MiloSerifOT-BoldIta), while Word 365 and dvipsk sometimes omit /Flags bit 2 (Serif) on serif families such as BookAntiqua and LucidaBright; viewers should recognize trailing 'Ita' suffixes and known serif family names when resolving fallback fonts",
+          "viewer_relevance": "matching abbreviated 'Ita' suffixes and serif family fallbacks prevents italic book text from rendering upright and serif dissertations from falling back to sans-serif",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.8.1 Font Descriptors Table 122, §9.8.2 Font Descriptor Flags Table 123"
+            },
+            {
+              "spec": "observation",
+              "ref": "InDesign, Word 365, and dvipsk commercial OpenType/CFF font descriptors"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
@@ -27003,6 +27024,28 @@
             {
               "spec": "ISO-32000-2",
               "ref": "§9.10.2 Mapping character codes to Unicode values"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.font.aglSuffixFallbackOnUfffd",
+          "kind": "behavior",
+          "subject": [
+            "/ToUnicode <FFFD>",
+            "/Encoding /Differences",
+            "AGL .suffix & _ ligature"
+          ],
+          "value": "when /ToUnicode is absent or maps a character code to the Unicode replacement character U+FFFD (as InDesign does for OpenType stylistic alternates such as /t_h.1, /i.noconnect, /t.up, /s.alt, /n.up), viewers fall back to the /Encoding /Differences glyph name per Adobe Glyph List §2: strip everything from the first '.' onward, split ligature names on '_', and map each component through the Adobe Glyph List",
+          "viewer_relevance": "recovering readable Unicode from /Differences glyph names avoids U+FFFD replacement boxes across InDesign books and stylistic-alternate runs",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.10.2 Mapping Character Codes to Unicode Values"
+            },
+            {
+              "spec": "observation",
+              "ref": "InDesign PDF exports emitting <FFFD> in /ToUnicode alongside stylistic-alternate /Differences glyph names"
             }
           ],
           "confidence": "spec-stated"
@@ -44599,6 +44642,33 @@
           "expected": {
             "isBold": false,
             "isItalic": true
+          }
+        },
+        {
+          "id": "agl-strip-suffix-ligature",
+          "input": {
+            "aglGlyphName": "t_h.1"
+          },
+          "expected": {
+            "baseGlyph": "t_h"
+          }
+        },
+        {
+          "id": "agl-strip-suffix-stylistic-alt",
+          "input": {
+            "aglGlyphName": "i.noconnect"
+          },
+          "expected": {
+            "baseGlyph": "i"
+          }
+        },
+        {
+          "id": "tounicode-fffd-triggers-agl-fallback",
+          "input": {
+            "toUnicodeCandidate": "�"
+          },
+          "expected": {
+            "fallbackToAgl": true
           }
         }
       ]

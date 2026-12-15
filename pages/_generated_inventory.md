@@ -1,17 +1,17 @@
 # Generated inventory (do not edit)
 
-facts-digest: 2229a792112c
+facts-digest: 95fae1c9417d
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 121 |
-| Unique facts | 1619 |
+| Unique facts | 1621 |
 | Mappings | 38 |
 | Pages | 122 |
 | Conformance suites | 53 |
-| Conformance cases | 586 |
+| Conformance cases | 589 |
 | Alloy models | 41 |
 | Corpus fixtures (paired) | 122 |
 | Corpus fixtures (Alloy) | 41 |
@@ -97,7 +97,7 @@ facts-digest: 2229a792112c
 | pdf-patterns-gradients-fills | 13 | 13 | 0 | 0 | 0 |
 | pdf-patterns-shadings-ocg | 13 | 13 | 0 | 0 | 0 |
 | pdf-prepress-outputintents | 12 | 12 | 0 | 0 | 0 |
-| pdf-producer-formatting-quirks | 14 | 6 | 0 | 8 | 0 |
+| pdf-producer-formatting-quirks | 15 | 6 | 0 | 9 | 0 |
 | pdf-semantic-structure-reflow | 13 | 13 | 0 | 0 | 0 |
 | pdf-signatures-dss | 13 | 10 | 0 | 3 | 3 |
 | pdf-streams-filters-images | 13 | 12 | 0 | 1 | 0 |
@@ -106,7 +106,7 @@ facts-digest: 2229a792112c
 | pdf-tagged-structure | 13 | 12 | 0 | 1 | 0 |
 | pdf-text-layout-bidi | 15 | 13 | 0 | 2 | 0 |
 | pdf-text-operators | 19 | 18 | 0 | 1 | 1 |
-| pdf-type3-encodings-cmaps | 13 | 13 | 0 | 0 | 0 |
+| pdf-type3-encodings-cmaps | 14 | 14 | 0 | 0 | 0 |
 | pdf-typography-metrics | 14 | 13 | 0 | 1 | 0 |
 | pdf-vector-precision-layout | 15 | 14 | 0 | 1 | 0 |
 | pdf-viewer-rendering-edge-cases | 14 | 6 | 0 | 8 | 0 |
