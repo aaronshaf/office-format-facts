@@ -3,7 +3,7 @@ id: "pdf/image-masking-matte-decode"
 title: "PDF image masking (/ImageMask, /Mask, /SMaskInData), /Matte un-blending, and /Decode"
 format: "PDF 1.7 / PDF 2.0 (ISO 32000)"
 elements: ["ImageMask","Mask","SMask","SMaskInData","Matte","Decode","Interpolate","JBIG2Globals","JPXDecode"]
-facts: ["pdf.imgmask.mattePreblendUndo","pdf.imgmask.imageMaskPolarity","pdf.imgmask.colorKeyMasking","pdf.imgmask.explicitStencilMask","pdf.imgmask.smaskInDataJpx","pdf.imgmask.decodeArrayMapping","pdf.imgmask.cmykJpegAdobeApp14Invert","pdf.imgmask.jbig2SingleBitImplicit","pdf.imgmask.jpxColorSpaceFallback","pdf.imgmask.interpolateDefaultFalse","pdf.imgmask.unitSquareYAxisFlip","pdf.imgmask.smaskOverridesMask","pdf.imgmask.viewerChecklist"]
+facts: ["pdf.imgmask.mattePreblendUndo","pdf.imgmask.imageMaskPolarity","pdf.imgmask.colorKeyMasking","pdf.imgmask.explicitStencilMask","pdf.imgmask.smaskInDataJpx","pdf.imgmask.decodeArrayMapping","pdf.imgmask.cmykJpegAdobeApp14Invert","pdf.imgmask.jbig2SingleBitImplicit","pdf.imgmask.jpxColorSpaceFallback","pdf.imgmask.interpolateDefaultFalse","pdf.imgmask.unitSquareYAxisFlip","pdf.imgmask.smaskOverridesMask","pdf.imgmask.doInheritsBlendModeAndClip","pdf.imgmask.viewerChecklist"]
 tests: ["corpus/pdf/d07-streams-filters-images.pdf","corpus/pdf/d18-images-filters-deep.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -19,7 +19,7 @@ written_from: "facts only (no spec text in writer context)"
 
 ## `/Decode`, coordinates, and codec quirks
 
-- **`/Decode` & unit square**: linear mapping `D_min + x * (D_max - D_min) / (2^BPC - 1)`, defaulting to `[0 1]` for Device/Cal/ICC and `[0 2^BPC - 1]` for `/Indexed`. Image row 0 sits at `y = 1` descending to `y = 0`; `/Interpolate` defaults to `false`.
+- **`/Decode`, unit square & state inheritance**: linear mapping `D_min + x * (D_max - D_min) / (2^BPC - 1)`, defaulting to `[0 1]` for Device/Cal/ICC and `[0 2^BPC - 1]` for `/Indexed`. Image row 0 sits at `y = 1` descending to `y = 0`; `/Interpolate` defaults to `false`. Every raster Image XObject painted via `Do` inherits the active ExtGState `/BM` blend mode, non-stroking alpha `/ca`, and active clipping path (`W`/`W* n` or Form `/BBox`).
 - **Codec rules**: coordinate Adobe `APP14` CMYK/YCCK JPEG inversion with `/Decode [1 0 1 0 1 0 1 0]` to avoid double-inversion; `/JBIG2Decode` is implicitly 1-bit monochrome and may require `/DecodeParms /JBIG2Globals`; `/JPXDecode` falls back to its embedded `colr` box when PDF `/ColorSpace` is omitted.
 
 ## Viewer checklist

@@ -164,6 +164,19 @@
         { "spec": "corpus", "ref": "d12-paths-extgstate" }
       ],
       "confidence": "spec-stated"
+    },
+    {
+      "id": "pdf.vec.paintersOrderInterleaving",
+      "kind": "invariant",
+      "subject": ["painter's model", "paths", "Do", "sh", "BT..ET"],
+      "value": "all PDF graphic objects — vector paths (f/f*/S/B), raster Image XObjects (Do), shadings (sh), and text — MUST be composited strictly in content-stream painter's order; when paths follow an image in the stream (e.g. filled diagram pills drawn over soft-shadow Image XObjects), those paths paint on top of the image",
+      "viewer_relevance": "bucketing all vector paths into a single SVG layer beneath a separate image layer violates ISO 32000-1 §8.2 and paints dark shadow images on top of light diagram shapes (as in pdfjs-tracemonkey.pdf Figure 2)",
+      "provenance": [
+        { "spec": "ISO-32000-1", "ref": "§8.2 Graphics Objects (Imaging Model / Painter's Model)" },
+        { "spec": "observation", "ref": "pdfjs-tracemonkey.pdf Figure 2 interleaved shadow images and vector pills" },
+        { "spec": "corpus", "ref": "d12-paths-extgstate" }
+      ],
+      "confidence": "spec-stated"
     }
   ]
 }

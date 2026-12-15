@@ -41,4 +41,17 @@ theorem fontSubtype_type0_valid : isValidPdfFontSubtype "Type0" = true := by nat
 theorem fontSubtype_cid2_valid : isValidPdfFontSubtype "CIDFontType2" = true := by native_decide
 theorem fontSubtype_invalid : isValidPdfFontSubtype "OpenType" = false := by native_decide
 
+/-- ISO 32000-1 §9.6.6.4: for a symbolic TrueType font (`isSymbolic = true`) with no `/Encoding`
+    and an empty `/ToUnicode`, glyph selection MUST use the embedded `/FontFile2` `(1,0)`/`(3,0)`
+    `cmap` subtable rather than WinAnsi/ASCII fallback. -/
+def resolveTrueTypeGlyphSource
+    (isSymbolic hasEncoding hasNonEmptyToUnicode : Bool) : String :=
+  if isSymbolic && !hasEncoding then "embeddedCmap"
+  else if hasNonEmptyToUnicode then "toUnicode"
+  else if hasEncoding then "encoding"
+  else "embeddedCmap"
+
+theorem symbolic_no_encoding_uses_embedded_cmap (tu : Bool) :
+    resolveTrueTypeGlyphSource true false tu = "embeddedCmap" := rfl
+
 end OfficeFormatFacts.PdfFontsSecurity

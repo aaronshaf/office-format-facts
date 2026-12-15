@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "28ac661159ec737456c4ff6e6bea0d4ce315a29a41b48c6b46b93155ee32c40f",
+  "sources_sha256": "38e798a705fb38abdc2c2200e19aa947616e705945f7ac8a6dcd41fab4d33d4b",
   "counts": {
     "fact_sets": 121,
-    "facts": 1601,
+    "facts": 1605,
     "mappings": 38,
     "conformance_suites": 53,
-    "conformance_cases": 569
+    "conformance_cases": 572
   },
   "facts": {
     "dml-charts": {
@@ -17701,6 +17701,28 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "pdf.fontprog.symbolicTrueTypeEmptyToUnicode",
+          "kind": "producer-behavior",
+          "subject": "Symbolic TrueType subsets (/Flags 4) with no /Encoding, empty /ToUnicode, and minimal 11-table /FontFile2",
+          "value": "macOS Quartz and Excel PDF exporters emit /Subtype /TrueType fonts with /Flags 4 (Symbolic), no /Encoding, and an empty /ToUnicode CMap (codespacerange only, zero bfchar/bfrange entries) whose bytes (e.g. 0x21..0x4F) index glyphs strictly via the embedded /FontFile2 (1,0) format-6 or (3,0) cmap subtable while omitting OS/2, post, and (3,1) Unicode cmap tables",
+          "viewer_relevance": "rendering without loading /FontFile2 displays garbled raw ASCII (e.g. '!\"#' instead of '0%'); web viewers embedding /FontFile2 via @font-face must synthesize (3,1) Unicode cmap, OS/2, and post tables to pass OpenType sanitizers (OTS)",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.6.4 Encodings for TrueType Fonts, §9.9 Embedded Font Programs"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdfjs-tracemonkey.pdf Quartz/Excel symbolic TrueType Calibri subset"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d04-fonts-encoding"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -20214,6 +20236,33 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "pdf.imgmask.doInheritsBlendModeAndClip",
+          "kind": "invariant",
+          "subject": [
+            "Image XObject Do",
+            "ExtGState /BM",
+            "ExtGState /ca",
+            "W/W* clip"
+          ],
+          "value": "a raster Image XObject painted via Do inherits the active graphics state's blend mode (/BM), non-stroking alpha (/ca), and active clipping path (W/W* n or enclosing Form /BBox), identical to vector paths and shadings",
+          "viewer_relevance": "applying /BM and clipping only to vector paths breaks blended raster overlays (e.g. pdfjs-blendmode.pdf) and unclipped masked images",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.4 Graphics State Parameter Dictionaries, §8.5.4 Clipping Path Operators, §11.3.5 Blend Mode"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdfjs-blendmode.pdf Image XObject /BM and clip inheritance"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d06-colors-transparency"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -27205,6 +27254,34 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.vec.paintersOrderInterleaving",
+          "kind": "invariant",
+          "subject": [
+            "painter's model",
+            "paths",
+            "Do",
+            "sh",
+            "BT..ET"
+          ],
+          "value": "all PDF graphic objects — vector paths (f/f*/S/B), raster Image XObjects (Do), shadings (sh), and text — MUST be composited strictly in content-stream painter's order; when paths follow an image in the stream (e.g. filled diagram pills drawn over soft-shadow Image XObjects), those paths paint on top of the image",
+          "viewer_relevance": "bucketing all vector paths into a single SVG layer beneath a separate image layer violates ISO 32000-1 §8.2 and paints dark shadow images on top of light diagram shapes (as in pdfjs-tracemonkey.pdf Figure 2)",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.2 Graphics Objects (Imaging Model / Painter's Model)"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdfjs-tracemonkey.pdf Figure 2 interleaved shadow images and vector pills"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d12-paths-extgstate"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -27472,6 +27549,27 @@
             {
               "spec": "ISO-32000-2",
               "ref": "§7.3.5, §7.4.4.4, §7.6.4.3.3, §8.4.3.2, §11.6.5.2"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pdf.edge.urwAndComputerModernBaseFonts",
+          "kind": "producer-behavior",
+          "subject": "URW Base-35 (NimbusRomNo9L, NimbusSanL, NimbusMonL) and TeX Computer Modern (CMR/CMMI/CMSY/CMTT) BaseFont family resolution",
+          "value": {
+            "URW_aliases": "NimbusRomNo9L-* maps to Times/Serif metrics, NimbusSanL-* to Helvetica/Sans metrics, and NimbusMonL-* to Courier/Monospace metrics (Ghostscript/dvips/LaTeX URW Base-35 names)",
+            "TeX_CM_families": "CMR*/CMBX*/CMTI*/CMMI*/CMSY* map to serif/math serif families while CMTT*/SFTT* map to fixed-pitch monospace (with weight/slant derived from BX/TI/SL/IT suffixes)"
+          },
+          "viewer_relevance": "recognizing URW and Computer Modern BaseFont prefixes prevents academic LaTeX/Ghostscript PDFs from falling back to generic sans-serif when Type 1 PFB programs are substituted",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.2 Type 1 Fonts (/BaseFont), §9.8.1 Font Descriptors"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdfjs-tracemonkey.pdf NimbusRomNo9L and TeX CM* BaseFont substitution"
             }
           ],
           "confidence": "inferred"
@@ -44036,6 +44134,17 @@
           "expected": {
             "valid": true
           }
+        },
+        {
+          "id": "symbolic-truetype-empty-tounicode-uses-cmap",
+          "input": {
+            "isSymbolic": true,
+            "hasEncoding": false,
+            "hasNonEmptyToUnicode": false
+          },
+          "expected": {
+            "glyphSource": "embeddedCmap"
+          }
         }
       ]
     },
@@ -44477,6 +44586,27 @@
           },
           "expected": {
             "clipped": true
+          }
+        },
+        {
+          "id": "painters-order-path-over-image",
+          "input": {
+            "earlierOpIdx": 2,
+            "laterOpIdx": 3
+          },
+          "expected": {
+            "onTop": true
+          }
+        },
+        {
+          "id": "image-do-inherits-bm-and-clip",
+          "input": {
+            "hasActiveBlendMode": true,
+            "imageHasActiveClip": true
+          },
+          "expected": {
+            "inheritsBlendMode": true,
+            "inheritsClip": true
           }
         }
       ]

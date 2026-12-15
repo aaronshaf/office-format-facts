@@ -2592,6 +2592,22 @@ fn eval_pdf_fonts_security(input: &Value) -> Value {
         );
         return json!({ "valid": valid });
     }
+    if let (Some(sym), Some(enc), Some(tu)) = (
+        input.get("isSymbolic").and_then(|v| v.as_bool()),
+        input.get("hasEncoding").and_then(|v| v.as_bool()),
+        input.get("hasNonEmptyToUnicode").and_then(|v| v.as_bool()),
+    ) {
+        let src = if sym && !enc {
+            "embeddedCmap"
+        } else if tu {
+            "toUnicode"
+        } else if enc {
+            "encoding"
+        } else {
+            "embeddedCmap"
+        };
+        return json!({ "glyphSource": src });
+    }
     panic!("pdf-fonts-security input {:?}", input);
 }
 
@@ -2691,6 +2707,18 @@ fn eval_pdf_paths_extgstate(input: &Value) -> Value {
         input.get("isStroked").and_then(|v| v.as_bool()),
     ) {
         return json!({ "clipped": clip && (sp > 0 || st) });
+    }
+    if let (Some(e), Some(l)) = (
+        input.get("earlierOpIdx").and_then(|v| v.as_u64()),
+        input.get("laterOpIdx").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "onTop": l > e });
+    }
+    if let (Some(bm), Some(cl)) = (
+        input.get("hasActiveBlendMode").and_then(|v| v.as_bool()),
+        input.get("imageHasActiveClip").and_then(|v| v.as_bool()),
+    ) {
+        return json!({ "inheritsBlendMode": bm, "inheritsClip": cl });
     }
     panic!("pdf-paths-extgstate input {:?}", input);
 }
