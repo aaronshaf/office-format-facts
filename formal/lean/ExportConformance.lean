@@ -49,6 +49,7 @@ import OfficeFormatFacts.PdfShadingAndComposition
 import OfficeFormatFacts.PdfColorAndProducers
 import OfficeFormatFacts.PresentationVisualsMedia
 import OfficeFormatFacts.PresentationMastersAnim
+import OfficeFormatFacts.PdfArchivalAndForms
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -101,6 +102,7 @@ open OfficeFormatFacts.PdfShadingAndComposition
 open OfficeFormatFacts.PdfColorAndProducers
 open OfficeFormatFacts.PresentationVisualsMedia
 open OfficeFormatFacts.PresentationMastersAnim
+open OfficeFormatFacts.PdfArchivalAndForms
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1286,6 +1288,26 @@ def presentationMastersAnimCases : String :=
   "    {\"id\":\"motion-half-slide-width-emu\",\"input\":{\"normMilli\":500,\"sldDimEmu\":9144000},\"expected\":{\"emu\":" ++ toString mot ++ "}},\n" ++
   "    {\"id\":\"anim-rot-360-deg\",\"input\":{\"sixtyThousandths\":21600000},\"expected\":{\"deg\":" ++ toString rot ++ "}}\n"
 
+def pdfArchivalAndFormsCases : String :=
+  let a1Ok := isPdfA1Permitted false false "FlateDecode"
+  let a1Lzw := isPdfA1Permitted false false "LZWDecode"
+  let xConf := pdfXBoxConflict true true
+  let subOk := isValidSubsetPrefix "ABCDEF+Helvetica"
+  let subBad := isValidSubsetPrefix "Abcdef+Helvetica"
+  let qCtr := resolveFormFieldQuadding 1
+  let comb := combCellWidthMilliPt 100 5
+  let autoDa := isAutoFontSizeDa 0
+  let eiOk := isValidInlineImageEnd true true
+  "    {\"id\":\"pdfa1-flate-permitted\",\"input\":{\"hasEncrypt\":false,\"hasTransparency\":false,\"filterName\":\"FlateDecode\"},\"expected\":{\"permitted\":" ++ jsonBool a1Ok ++ "}},\n" ++
+  "    {\"id\":\"pdfa1-lzw-forbidden\",\"input\":{\"hasEncrypt\":false,\"hasTransparency\":false,\"filterName\":\"LZWDecode\"},\"expected\":{\"permitted\":" ++ jsonBool a1Lzw ++ "}},\n" ++
+  "    {\"id\":\"pdfx-trim-and-art-conflict\",\"input\":{\"hasTrimBox\":true,\"hasArtBox\":true},\"expected\":{\"conflict\":" ++ jsonBool xConf ++ "}},\n" ++
+  "    {\"id\":\"subset-prefix-valid-6-upper\",\"input\":{\"baseFont\":\"ABCDEF+Helvetica\"},\"expected\":{\"valid\":" ++ jsonBool subOk ++ "}},\n" ++
+  "    {\"id\":\"subset-prefix-invalid-lowercase\",\"input\":{\"baseFont\":\"Abcdef+Helvetica\"},\"expected\":{\"valid\":" ++ jsonBool subBad ++ "}},\n" ++
+  "    {\"id\":\"form-quadding-1-center\",\"input\":{\"q\":1},\"expected\":{\"align\":" ++ jsonStr qCtr ++ "}},\n" ++
+  "    {\"id\":\"comb-100pt-5-cells\",\"input\":{\"rectWidthPts\":100,\"maxLen\":5},\"expected\":{\"cellMilliPt\":" ++ toString comb ++ "}},\n" ++
+  "    {\"id\":\"da-0-tf-auto-size\",\"input\":{\"tfSizeMilliPt\":0},\"expected\":{\"autoSize\":" ++ jsonBool autoDa ++ "}},\n" ++
+  "    {\"id\":\"inline-image-ei-delimited\",\"input\":{\"prevIsWhitespace\":true,\"nextIsWhitespaceOrDelim\":true},\"expected\":{\"valid\":" ++ jsonBool eiOk ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1339,4 +1361,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "pdf-color-producers.json") (header "pdf-color-producers" ++ pdfColorProducersCases ++ footer)
   IO.FS.writeFile (root / "presentation-visuals-media.json") (header "presentation-visuals-media" ++ presentationVisualsMediaCases ++ footer)
   IO.FS.writeFile (root / "presentation-masters-anim.json") (header "presentation-masters-anim" ++ presentationMastersAnimCases ++ footer)
+  IO.FS.writeFile (root / "pdf-archival-and-forms.json") (header "pdf-archival-and-forms" ++ pdfArchivalAndFormsCases ++ footer)
   IO.println "wrote conformance/*.json"

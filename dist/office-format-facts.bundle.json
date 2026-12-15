@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "ca0764d9c451a8d73d7c7d19d947354684bae21e884269d99bc0ef69f936f7dc",
+  "sources_sha256": "51a321e3a6058e62e1d998f08248630a7b0185c31e2946e639166c6e42ee0315",
   "counts": {
-    "fact_sets": 113,
-    "facts": 1477,
+    "fact_sets": 117,
+    "facts": 1529,
     "mappings": 38,
-    "conformance_suites": 50,
-    "conformance_cases": 525
+    "conformance_suites": 51,
+    "conformance_cases": 534
   },
   "facts": {
     "dml-charts": {
@@ -15262,6 +15262,252 @@
         }
       ]
     },
+    "pdf-archival-accessibility-profiles": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-archival-accessibility-profiles",
+      "facts": [
+        {
+          "id": "pdf.archival.pdfaForbiddenFeatures",
+          "kind": "invariant",
+          "subject": "PDF/A-1, PDF/A-2, PDF/A-3, and PDF/A-4 forbidden constructs",
+          "value": {
+            "all_parts": [
+              "encryption (/Encrypt)",
+              "LZWDecode filter",
+              "JavaScript/Launch/Sound/Movie/ResetForm/ImportData/Hide actions",
+              "external stream files (/F, /FFilter, /FDecodeParms)",
+              "audio/video/multimedia annotations"
+            ],
+            "pdfa1_extra": [
+              "transparency (/SMask other than /None, /CA or /ca < 1.0, /BM other than /Normal or /Compatible)",
+              "JBIG2Decode and JPXDecode filters",
+              "optional content (/OCProperties)",
+              "embedded files (/EmbeddedFiles)"
+            ],
+            "pdfa2_to_4": "permits transparency, JBIG2/JPEG2000, optional content, and (in PDF/A-3/4f) arbitrary embedded files via /AF associated-file arrays"
+          },
+          "viewer_relevance": "archival viewers and preflight checkers enforce strict self-containment so documents render identically decades later without external dependencies",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.6 Encryption, §7.4 Filters, §11 Transparency (ISO 19005-1/-2/-3/-4 PDF/A constraints)"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d25-archival-accessibility"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.archival.pdfaXmpIdentification",
+          "kind": "content-model",
+          "subject": "XMP pdfaid:part, pdfaid:conformance, and pdfaid:rev",
+          "value": {
+            "namespace": "http://www.aiim.org/pdfa/ns/id/",
+            "part": "integer 1, 2, 3, or 4 (PDF/A-4 based on ISO 32000-2 PDF 2.0)",
+            "conformance": "A (accessible), B (basic visual), or U (Unicode mapping) in PDF/A-1..3; PDF/A-4 uses optional E (engineering) or F (embedded files) with pdfaid:rev 2020"
+          },
+          "viewer_relevance": "viewers inspect catalog /Metadata XMP for pdfaid:part to display archival compliance banners and enable strict read-only rendering modes",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.3.2 Metadata Streams (ISO 19005 pdfaid XMP schema)"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d25-archival-accessibility"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.archival.pdfaOutputIntentRequired",
+          "kind": "invariant",
+          "subject": "PDF/A /OutputIntents /GTS_PDFA1 colour-device independence",
+          "value": "whenever a PDF/A file uses uncalibrated /DeviceRGB, /DeviceCMYK, or /DeviceGray colour operators, the catalog must supply an /OutputIntents entry with /S /GTS_PDFA1 and a valid /DestOutputProfile ICC stream matching the device colour space",
+          "viewer_relevance": "viewers substitute the /GTS_PDFA1 ICC profile for device colours rather than assuming sRGB when an archival output intent is present",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.11.5 Output Intents (ISO 19005 GTS_PDFA1 requirement)"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d25-archival-accessibility"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.archival.pdfaFontEmbeddingAndToUnicode",
+          "kind": "invariant",
+          "subject": "PDF/A mandatory font embedding and Unicode mapping",
+          "value": "every font used for visible text (including the Standard 14 faces) must be embedded as a full or subset font program with consistent /Widths matching the embedded glyph widths; PDF/A-1a, -2a, -2u, -3a, -3u, and -4 require valid /ToUnicode or standard encoding mappings for all glyphs",
+          "viewer_relevance": "eliminates font-substitution metric drift and guarantees reliable text extraction on archival documents",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.9 Embedded Font Programs, §9.10.3 ToUnicode CMaps (ISO 19005 font rules)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.archival.pdfaInfoXmpSync",
+          "kind": "invariant",
+          "subject": "PDF/A Info dictionary vs XMP packet synchronization",
+          "value": "in PDF/A-1..3, any legacy trailer /Info entries (Title, Author, Subject, Keywords, Creator, Producer, CreationDate, ModDate) must match their corresponding XMP dc/pdf/xmp properties byte-for-value; PDF/A-4 (ISO 32000-2) forbids /Info keys other than /CreationDate and /ModDate",
+          "viewer_relevance": "explains why PDF/A readers treat catalog /Metadata XMP as the canonical metadata source",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.3.3 Document Information Dictionary, §14.3.2 Metadata Streams"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.archival.pdfuaTagCompleteness",
+          "kind": "invariant",
+          "subject": "PDF/UA-1 and PDF/UA-2 complete tagging and /Artifact rule",
+          "value": "every real content item on a page must be bound to a logical structure element inside /StructTreeRoot, and all decorative rules, backgrounds, running headers, footers, and page numbers must be wrapped in /Artifact marked content so assistive technologies skip them",
+          "viewer_relevance": "reliable reflow and screen-reader output depend on strict separation between semantic structure and /Artifact pagination",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.7 Logical Structure, §14.8.2.2 Real Content and Artifacts (ISO 14289-1/-2 PDF/UA)"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d25-archival-accessibility"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.archival.pdfuaAltTextAndLang",
+          "kind": "invariant",
+          "subject": "PDF/UA /Alt on /Figure, catalog /Lang, and /ViewerPreferences /DisplayDocTitle",
+          "value": {
+            "figure_alt": "every /Figure structure element (and /Formula or non-decorative annotation) must carry /Alt or /ActualText",
+            "lang": "catalog /Lang (BCP 47 tag, e.g. 'en-US') is mandatory, with structure-level /Lang overrides for foreign phrases",
+            "title": "catalog /ViewerPreferences /DisplayDocTitle must be true and XMP dc:title must be non-empty"
+          },
+          "viewer_relevance": "drives HTML lang attributes, image alt text, and accessible document window titles in web PDF viewers",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.9.2 Natural Language Specification, §14.9.3 Alternate Descriptions, §12.2 Viewer Preferences"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d25-archival-accessibility"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.archival.pdfuaTableHeadersAndTabsS",
+          "kind": "invariant",
+          "subject": "PDF/UA table /TH /Scope, /Headers, and page /Tabs /S",
+          "value": {
+            "table_headers": "header cells (/TH) must declare /Scope (/Row, /Column, or /Both) or link data cells (/TD) via /Headers element ID arrays",
+            "tab_order": "every page containing interactive annotations must specify /Tabs /S (structure order) so keyboard focus follows logical reading order"
+          },
+          "viewer_relevance": "enables accessible HTML th scope attributes and predictable keyboard tab navigation across links and form fields",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.8.5.7 Table Attributes, §7.7.3.3 Page Objects (/Tabs)"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d25-archival-accessibility"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.archival.pdfua2Namespaces",
+          "kind": "content-model",
+          "subject": "PDF/UA-2 (ISO 14289-2) PDF 2.0 structure namespaces and pdfuaid:part 2",
+          "value": "PDF/UA-2 targets ISO 32000-2 (PDF 2.0), declaring XMP pdfuaid:part = 2, requiring explicit /NS structure namespaces (http://iso.org/pdf2/ssn), permitting /Title, /FENote, /Sub, /Em, /Strong, and MathML namespace elements for equations",
+          "viewer_relevance": "PDF 2.0 viewers resolve structure roles by namespace URI rather than assuming PDF 1.7 /RoleMap alone",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.7.4 Namespaces, §14.8.4 Standard Structure Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.archival.pdfxBoxExclusivity",
+          "kind": "invariant",
+          "subject": "PDF/X /TrimBox vs /ArtBox mutual exclusivity and /BleedBox nesting",
+          "value": "every PDF/X page must define /MediaBox and either /TrimBox or /ArtBox (NEVER both on the same page); if /BleedBox is present it must enclose /TrimBox and stay within /MediaBox",
+          "viewer_relevance": "print-preview viewers draw trim marks from /TrimBox (or /ArtBox) and bleed guides from /BleedBox without conflicting boundary ambiguity",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.11.2.1 Page Boundaries (ISO 15930 PDF/X page box rules)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.archival.pdfxOutputIntentAndTrapped",
+          "kind": "invariant",
+          "subject": "PDF/X /GTS_PDFX output intent, /Trapped key, and print restrictions",
+          "value": {
+            "output_intent": "requires an /OutputIntents entry with /S /GTS_PDFX and /OutputConditionIdentifier (plus /DestOutputProfile for custom profiles)",
+            "trapped": "trailer /Info /Trapped (or XMP pdf:Trapped in PDF/X-6) must be explicitly /True or /False — never /Unknown or omitted",
+            "restrictions": "forbids encryption, transfer functions other than /Default or /Identity, and (in PDF/X-1a) RGB/Lab/transparency"
+          },
+          "viewer_relevance": "signals CMYK/spot-ink simulation mode and exact press-condition ICC rendering",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.11.5 Output Intents, §14.3.3 Document Information Dictionary (ISO 15930 PDF/X)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.archival.pdfaExtensionSchemas",
+          "kind": "content-model",
+          "subject": "XMP pdfaExtension:schemas custom property declarations",
+          "value": "PDF/A validators reject unknown XMP namespaces unless the packet embeds a pdfaExtension:schemas description declaring every custom namespace URI, prefix, property name, valueType, and category (internal/external)",
+          "viewer_relevance": "explains the verbose pdfaExtension blocks present in LibreOffice and Acrobat archival PDF metadata streams",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.3.2 Metadata Streams (ISO 19005 XMP extension schema rules)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.archival.viewerChecklist",
+          "kind": "invariant",
+          "subject": "archival and accessibility profile viewer checklist",
+          "value": [
+            "apply /OutputIntents /GTS_PDFA1 or /GTS_PDFX ICC profiles to uncalibrated device colour spaces",
+            "honor /Artifact marked content to keep running headers/footers out of reflow and screen-reader output",
+            "bind catalog /Lang, /Figure /Alt, /TH /Scope, and page /Tabs /S to accessible DOM semantics",
+            "treat /TrimBox and /ArtBox as mutually exclusive print-boundary declarations in PDF/X files"
+          ],
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.3, §14.7, §14.8, §14.11"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "pdf-color-management-spaces": {
       "$schema": "./facts.schema.json",
       "fact_set": "pdf-color-management-spaces",
@@ -16973,6 +17219,262 @@
         }
       ]
     },
+    "pdf-embedded-font-programs": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-embedded-font-programs",
+      "facts": [
+        {
+          "id": "pdf.fontprog.type1LengthSegments",
+          "kind": "attributes",
+          "subject": "Type 1 /FontFile /Length1, /Length2, and /Length3 segment lengths",
+          "value": {
+            "Length1": "byte length of the clear-text PostScript header portion (ending after the 'eexec' keyword and whitespace)",
+            "Length2": "byte length of the binary or ASCII-hex eexec-encrypted portion containing Private dictionary and CharStrings",
+            "Length3": "byte length of the fixed-content trailer (512 ASCII zeros + cleartomark); 0 when the fixed trailer is omitted"
+          },
+          "viewer_relevance": "embedded Type 1 streams strip PFB 6-byte segment headers and rely on Length1/Length2/Length3 to split the eexec payload for decoding or CFF transcoding",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.9 Embedded Font Programs, Table 127"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d04-fonts-encoding"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.fontprog.type1EexecAndLenIV",
+          "kind": "behavior",
+          "subject": "Type 1 eexec stream cipher (key 55665) and CharStrings lenIV",
+          "value": {
+            "eexec_key": "initial 16-bit cipher state R = 55665 (0xD971) with constants c1 = 52845, c2 = 22719; first 4 decrypted bytes are discarded",
+            "charstring_key": "initial state R = 4330 (0x10EA) per glyph CharString; first lenIV bytes (default 4, 0 disables encryption) are discarded"
+          },
+          "viewer_relevance": "browser PDF viewers that transcode embedded Type 1 /FontFile streams to OpenType/CFF must decrypt both the eexec block and each CharString",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.9 Embedded Font Programs (Adobe Type 1 Font Format)"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js core/type1_parser.js eexec and CharString decryption"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.fontprog.type1SeacComposites",
+          "kind": "behavior",
+          "subject": "Type 1 seac (standard encoding accented character) operator",
+          "value": "Type 1 CharStrings may compose accented glyphs via 'asb adx ady bchar achar seac' referencing base and accent glyphs by Adobe StandardEncoding code; seac is deprecated in Type 2 CFF (replaced by endchar 4-argument form) and must be expanded into sub-paths when converting to CFF/OpenType",
+          "viewer_relevance": "dropping seac commands renders accented European characters as blank boxes in legacy LaTeX/PostScript Type 1 subsets",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.9 Embedded Font Programs"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js Type 1 seac expansion during CFF conversion"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pdf.fontprog.fontMatrixDefault",
+          "kind": "default",
+          "subject": "Type 1 / CFF FontMatrix default [0.001 0 0 0.001 0 0]",
+          "value": "Type 1 and CFF font programs default to FontMatrix [0.001 0 0 0.001 0 0] (1000 units per em), whereas TrueType fonts declare unitsPerEm in the 'head' table (commonly 2048 or 1000); non-standard Type 1/CFF FontMatrix scales must be applied when normalizing glyph outlines to 1000-unit PDF text space",
+          "viewer_relevance": "ignoring a non-default FontMatrix (e.g. 0.0005 or oblique skew) renders glyphs at 2x or un-slanted size",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.2.4 Glyph Positioning and Metrics, §9.6.5 Type 3 Fonts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.fontprog.fontFile3Subtypes",
+          "kind": "value-space",
+          "subject": "/FontFile3 stream /Subtype values",
+          "value": {
+            "Type1C": "Compact Font Format (CFF) equivalent of a simple Type 1 font",
+            "CIDFontType0C": "CFF CID-keyed font program for /Subtype /CIDFontType0",
+            "OpenType": "complete OpenType sfnt container (PDF 1.6+) wrapping either TrueType glyf outlines or CFF outlines"
+          },
+          "viewer_relevance": "inspecting /FontFile3 /Subtype selects whether to wrap raw CFF inside a synthetic OpenType sfnt or pass OpenType directly to the font rasterizer",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.9 Embedded Font Programs, Table 126"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§9.9 Embedded font programs, Table 124"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.fontprog.trueTypeRequiredTables",
+          "kind": "content-model",
+          "subject": "Embedded TrueType (/FontFile2) minimal sfnt table set",
+          "value": {
+            "required_by_pdf": [
+              "head",
+              "hhea",
+              "loca",
+              "maxp",
+              "cvt ",
+              "prep",
+              "glyf",
+              "hmtx",
+              "fpgm"
+            ],
+            "often_omitted_in_subsets": [
+              "cmap",
+              "OS/2",
+              "post",
+              "name"
+            ],
+            "browser_requirement": "OpenType sanitizers (OTS) in browsers require valid head, hhea, maxp, hmtx, loca, glyf, name, OS/2, post, and cmap tables before accepting a font via @font-face"
+          },
+          "viewer_relevance": "web PDF viewers must synthesize missing name, OS/2, post, and cmap tables and fix checksums before passing /FontFile2 subsets to CSS @font-face",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.9 Embedded Font Programs"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js core/fonts.js OpenType sanitizer (OTS) table synthesis"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.fontprog.trueTypeCmapLookupOrder",
+          "kind": "behavior",
+          "subject": "TrueType internal cmap lookup for non-symbolic vs symbolic simple fonts",
+          "value": {
+            "non_symbolic": "map character code to glyph name via /Encoding (WinAnsi/MacRoman + /Differences), convert glyph name to Unicode via Adobe Glyph List, and look up in (3,1) Microsoft Unicode cmap (fallback: MacRoman code in (1,0) cmap)",
+            "symbolic": "ignore /Encoding; look up character code directly in (1,0) Macintosh Roman cmap or (3,0) Microsoft Symbol cmap (adding 0xF000 high byte if entries reside in 0xF000..0xF0FF)"
+          },
+          "viewer_relevance": "using (3,1) Unicode lookup on a symbolic TrueType font (like Wingdings or Symbol) misses the 0xF000-prefixed (3,0) table and renders missing-glyph tofu",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.6.4 Encodings for TrueType Fonts"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§9.6.5.4 Encodings for TrueType fonts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.fontprog.cffCharsetAndFdSelect",
+          "kind": "behavior",
+          "subject": "CFF Charset (CID-to-GID) and FDSelect per-glyph Private sub-dictionaries",
+          "value": {
+            "cid_mapping": "in a CID-keyed CFF (/CIDFontType0C), the CFF Charset table maps each GID (1..nGlyphs-1) to its CID (GID 0 is always .notdef)",
+            "fd_select": "FDSelect (format 0 array or format 3 ranges) assigns each GID to a FontDICT index providing its own Private dict, nominalWidthX, defaultWidthX, and local Subrs"
+          },
+          "viewer_relevance": "executing a CID-keyed CFF CharString with the wrong FontDICT's local Subrs crashes or scrambles CJK glyph outlines",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.7.4.2 Glyph Selection in CIDFonts, §9.9 Embedded Font Programs"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.fontprog.subsetPrefixNormalization",
+          "kind": "value-space",
+          "subject": "Subset font /BaseFont 6-uppercase-letter tag (ABCDEF+FontName)",
+          "value": "a font subset prefix consists of exactly 6 uppercase ASCII letters A..Z followed immediately by '+' (e.g. 'BCDEEE+TimesNewRomanPSMT'); stripping the prefix yields the base family name for substitution heuristics, while caching must still key by indirect object ID",
+          "viewer_relevance": "validating the strict 6-uppercase-letter + '+' pattern avoids corrupting real font names that legitimately contain a '+' character",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.4 Font Subsets"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§9.6.3 Font subsets"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.fontprog.zeroFontBBoxFallback",
+          "kind": "behavior",
+          "subject": "Degenerate [0 0 0 0] /FontBBox in /FontDescriptor or Type 3",
+          "value": "a /FontBBox of [0 0 0 0] signals that the producer did not compute an explicit bounding box; viewers must not clip glyphs to an empty box and instead derive metrics from the embedded font's head/CFF bbox or /Ascent and /Descent",
+          "viewer_relevance": "clipping text selection or Type 3 glyph bitmaps to [0 0 0 0] makes entire runs invisible",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.5 Type 3 Fonts, §9.8.1 Font Descriptors Table 122"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.fontprog.cidToGidMapIdentityVsStream",
+          "kind": "behavior",
+          "subject": "/CIDToGIDMap /Identity vs binary big-endian uint16 stream",
+          "value": "for /CIDFontType2 (TrueType CIDFont), /CIDToGIDMap /Identity maps CID directly to TrueType GID; when a stream is given, byte offset 2*CID holds a big-endian 16-bit GID (out-of-range CIDs map to GID 0 / .notdef); /CIDToGIDMap is ignored for /CIDFontType0",
+          "viewer_relevance": "treating a binary /CIDToGIDMap stream as little-endian scrambles every CJK character on the page",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.7.4.2 Glyph Selection in CIDFonts, Table 117"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.fontprog.notdefGlyphZeroRule",
+          "kind": "behavior",
+          "subject": "GID 0 (.notdef) fallback and /MissingWidth advance",
+          "value": "unmapped character codes resolve to GID 0 (.notdef) and advance by /MissingWidth (default 0 in /FontDescriptor, or /DW default 1000 for CIDFonts); some producers intentionally leave .notdef empty (zero contours) for invisible control characters",
+          "viewer_relevance": "drawing a visible replacement box for an intentionally empty .notdef glyph pollutes pages with spurious rectangles",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.7.6.3 Handling Undefined Characters, §9.8.1 Table 122"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.fontprog.viewerChecklist",
+          "kind": "invariant",
+          "subject": "embedded font program viewer checklist",
+          "value": [
+            "split Type 1 /FontFile streams via Length1/Length2/Length3 and decrypt eexec (55665) + CharStrings (4330, lenIV)",
+            "synthesize missing OTS tables (name, OS/2, post, cmap) for subsetted /FontFile2 TrueType programs",
+            "dispatch symbolic TrueType fonts to (1,0)/(3,0) (+0xF000) cmaps and non-symbolic fonts to (3,1) via AGL",
+            "read binary /CIDToGIDMap streams as big-endian uint16 and never clip to a [0 0 0 0] /FontBBox"
+          ],
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6, §9.7, §9.8, §9.9"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "pdf-encryption-cryptography": {
       "$schema": "./facts.schema.json",
       "fact_set": "pdf-encryption-cryptography",
@@ -17549,6 +18051,261 @@
             }
           ],
           "confidence": "spec-stated"
+        }
+      ]
+    },
+    "pdf-forms-appearance-rendering": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-forms-appearance-rendering",
+      "facts": [
+        {
+          "id": "pdf.formap.needAppearancesDeprecation",
+          "kind": "behavior",
+          "subject": "/AcroForm /NeedAppearances flag and PDF 2.0 deprecation",
+          "value": "in PDF 1.7, /NeedAppearances true instructs viewers to regenerate widget appearance streams (/AP /N) from field values (/V) and default appearances (/DA); PDF 2.0 deprecates /NeedAppearances and requires writers to supply up-to-date /AP /N streams for every visible widget",
+          "viewer_relevance": "when /AP /N is absent or /NeedAppearances is true, viewers must synthesize widget appearances from /V, /DA, /Q, and /MK or filled form values appear blank",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.7.2 Interactive Form Dictionary, Table 218"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§12.7.3 Interactive form dictionary, Table 224"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d26-forms-appearances"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.formap.apNormalRolloverDownStates",
+          "kind": "content-model",
+          "subject": "Widget /AP (/N, /R, /D) and /AS appearance state selection",
+          "value": {
+            "entries": "/N (normal, required for static rendering), /R (rollover on pointer hover), /D (down while pressed)",
+            "subdictionary": "for multi-state widgets (checkboxes, radio buttons), /N is a dictionary mapping state names (e.g. /Yes, /On, /Off) to Form XObject streams; the widget's /AS entry selects the active state key"
+          },
+          "viewer_relevance": "rendering a checkbox requires indexing /AP /N by /AS (falling back to /V or /Off) rather than expecting /AP /N to be a bare stream",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.5.5 Appearance Streams, Table 168"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d26-forms-appearances"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.formap.daInheritanceAndAutoSize",
+          "kind": "behavior",
+          "subject": "/DA default appearance string inheritance and 0 Tf auto-sizing",
+          "value": {
+            "inheritance": "a variable-text field inherits /DA from its ancestor field dictionary and finally from /AcroForm /DA if omitted",
+            "zero_tf": "a font size of 0 in /DA (e.g. '/Helv 0 Tf 0 g') means auto-size: the viewer chooses the largest font size that fits the text within the widget /Rect (clamped to a practical range such as 4..12 pt for multiline fields)"
+          },
+          "viewer_relevance": "passing font size 0 literally into canvas/CSS renders invisible zero-height text on auto-sized PDF form fields",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.7.3.3 Variable Text, Table 222"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d26-forms-appearances"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.formap.quaddingAlignment",
+          "kind": "value-space",
+          "subject": "Field /Q quadding (text alignment) values",
+          "value": {
+            "0": "left-justified (default when omitted)",
+            "1": "centered",
+            "2": "right-justified"
+          },
+          "viewer_relevance": "inherited from parent field or /AcroForm /Q; controls horizontal text placement inside synthesized /Tx and /Ch widget appearances",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.7.3.3 Variable Text, Table 222"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d26-forms-appearances"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.formap.mkAppearanceCharacteristics",
+          "kind": "attributes",
+          "subject": "Widget /MK appearance characteristics dictionary",
+          "value": {
+            "R": "counter-clockwise rotation in multiples of 90 degrees (default 0)",
+            "BC_and_BG": "border colour (/BC) and background colour (/BG) arrays of length 0 (transparent), 1 (DeviceGray), 3 (DeviceRGB), or 4 (DeviceCMYK)",
+            "captions": "/CA (normal caption), /RC (rollover caption), /AC (alternate/down caption)",
+            "icons_and_TP": "/I, /RI, /IX icon Form XObjects with /IF icon fit and /TP text position (0..6: no icon, no caption, below, above, right, left, overlaid)"
+          },
+          "viewer_relevance": "governs button borders, fills, checkbox ZapfDingbats symbols (/CA '4' = checkmark, '8' = cross), and widget rotation relative to the page",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.5.6.19 Widget Annotations, Table 189"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d26-forms-appearances"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.formap.txCombMaxLenAndFlags",
+          "kind": "behavior",
+          "subject": "Text field (/Tx) Comb (bit 25), /MaxLen, Multiline (bit 13), and Password (bit 14)",
+          "value": {
+            "comb": "when Comb (bit 25 = 16777216) is set alongside /MaxLen and Multiline/Password/FileSelect are all clear, the widget width divides into /MaxLen equal-width character cells (cellWidth = width / MaxLen)",
+            "multiline": "bit 13 (4096) enables line wrapping and Enter newlines; clear means single-line vertically centered text",
+            "password": "bit 14 (8192) masks displayed characters with bullets/asterisks without altering /V"
+          },
+          "viewer_relevance": "tax and government forms rely on Comb + /MaxLen to align digits into pre-printed boxes",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.7.4.3 Text Fields, Table 228 & Table 229"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d26-forms-appearances"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.formap.btnRadioFlagsAndOpt",
+          "kind": "behavior",
+          "subject": "Button (/Btn) radio flags (NoToggleToOff, RadiosInUnison) and /Opt export values",
+          "value": {
+            "NoToggleToOff": "bit 15 (16384): once a radio button in the group is selected, clicking it again cannot deselect it to /Off",
+            "RadiosInUnison": "bit 26 (33554432): radio kids sharing the same on-state name toggle together rather than mutually excluding each other",
+            "Opt": "array of text strings supplying export values for checkboxes/radios when distinct widgets share identical visual labels or non-ASCII values"
+          },
+          "viewer_relevance": "prevents radio groups from getting stuck unselectable or unchecking sibling buttons that share an export value",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.7.4.2 Button Fields, Table 225 & Table 227"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.formap.choiceOptPairsAndTopIndex",
+          "kind": "content-model",
+          "subject": "Choice field (/Ch) /Opt [export display] pairs, /I indices, and /TI top index",
+          "value": {
+            "Opt": "array whose elements are either plain strings (export == display) or 2-element arrays [exportValue, displayText]",
+            "I_and_TI": "/I lists 0-based sorted selected indices for multi-select list boxes; /TI gives the 0-based index of the first visible scrolled item",
+            "flags": "Combo (bit 18 = 131072) selects dropdown vs scrollable list; Edit (bit 19 = 262144) allows custom typed text; MultiSelect (bit 22 = 2097152) permits multiple selections"
+          },
+          "viewer_relevance": "rendering /Ch widgets must display Opt[i][1] (display text) rather than Opt[i][0] (internal export code)",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.7.4.4 Choice Fields, Table 230 & Table 231"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.formap.richTextRvAndDs",
+          "kind": "content-model",
+          "subject": "Rich text fields (/RV XHTML string and /DS default style string)",
+          "value": "when RichText (bit 26 = 33554432 on /Tx) is set, /RV holds an XHTML subset string (body, p, span, b, i, a, br) styled by CSS2 subset declarations in /DS (font-family, font-size, font-weight, font-style, color, text-align); /V still stores the plain-text fallback",
+          "viewer_relevance": "sanitizing /RV XHTML before DOM insertion prevents XSS while preserving bold/italic/colour formatting inside rich form fields",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.7.3.4 Rich Text Strings"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.formap.drDefaultResources",
+          "kind": "content-model",
+          "subject": "/AcroForm /DR default resources dictionary",
+          "value": "provides the /Font (and /ColorSpace, /ExtGState) resource dictionary used when parsing /DA appearance strings across the form (commonly mapping /Helv, /ZaDb, /TiRo, /Cour)",
+          "viewer_relevance": "synthesizing widget appearances fails to resolve /Helv or /ZaDb unless /AcroForm /DR /Font is consulted alongside the widget's own /Resources",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.7.2 Interactive Form Dictionary, Table 218"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d26-forms-appearances"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.formap.xfaDeprecationAndFallback",
+          "kind": "behavior",
+          "subject": "/AcroForm /XFA XML Forms Architecture and PDF 2.0 deprecation",
+          "value": "PDF 1.5..1.7 allowed /AcroForm /XFA (a stream or [name stream ...] array of XDP/XML packets) to define static or dynamic XML forms; ISO 32000-2 (PDF 2.0) deprecates XFA completely. Dynamic XFA files often contain a single placeholder PDF page warning that an XFA-capable viewer is required",
+          "viewer_relevance": "viewers without an XFA layout engine should detect /AcroForm /XFA and either render static AcroForm /AP fallback pages or surface an explicit XFA notice",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.7.8 XFA Forms"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§12.7.3 Interactive form dictionary (XFA deprecated)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.formap.widgetBBoxTransform",
+          "kind": "behavior",
+          "subject": "Mapping widget /AP Form XObject /BBox and /Matrix into annotation /Rect",
+          "value": "a widget's /AP stream is transformed by its /Matrix to obtain transformed /BBox corners, then scaled and translated so the transformed /BBox fits exactly inside the annotation's /Rect (taking /MK /R rotation into account)",
+          "viewer_relevance": "forgetting the /BBox-to-/Rect affine fit misplaces or clips checkboxes and signature stamps drawn in local [0 0 w h] coordinates",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.5.5 Appearance Streams (Algorithm: Appearance streams)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.formap.viewerChecklist",
+          "kind": "invariant",
+          "subject": "form appearance rendering viewer checklist",
+          "value": [
+            "select /AP /N by /AS for multi-state widgets and fit /BBox via /Matrix into annotation /Rect",
+            "synthesize appearances from /V, /DA, /DR, /Q, and /MK when /AP /N is missing or /NeedAppearances is true",
+            "compute a positive auto-fit font size whenever /DA specifies 0 Tf",
+            "divide Comb /Tx widgets into /MaxLen equal-width cells and render /Ch Opt[i][1] display strings"
+          ],
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§12.5.5, §12.7.3, §12.7.4"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
@@ -20272,6 +21029,246 @@
             }
           ],
           "confidence": "spec-stated"
+        }
+      ]
+    },
+    "pdf-parser-recovery-resilience": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-parser-recovery-resilience",
+      "facts": [
+        {
+          "id": "pdf.parse.headerScan1024Bytes",
+          "kind": "behavior",
+          "subject": "%PDF- header scanning within first 1,024 bytes",
+          "value": "while ISO 32000-1 §7.5.2 places '%PDF-m.n' at byte offset 0, real-world PDFs occasionally carry mail/BOM/spooler junk bytes before the header; viewers scan the first 1,024 bytes for '%PDF-' and shift all xref byte offsets relative to the header start",
+          "viewer_relevance": "strictly checking offset 0 rejects valid-in-Acrobat PDFs with a leading UTF-8 BOM or preamble; shifting xref offsets by headerOffset recovers them cleanly",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.5.2 File Header, Annex H Implementation Notes"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js and Poppler 1024-byte %PDF- header scan"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d01-syntax-xref"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.parse.startxrefScanTail1024",
+          "kind": "behavior",
+          "subject": "startxref / %%EOF scanning within last 1,024 bytes",
+          "value": "viewers search backwards from EOF (at least the last 1,024 bytes) for '%%EOF' and 'startxref' rather than requiring '%%EOF' at the literal final byte, tolerating trailing NUL padding, newlines, or transport wrappers",
+          "viewer_relevance": "avoids failing to open PDFs downloaded from servers that append trailing whitespace or MIME boundaries",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.5.5 File Trailer, Annex H Implementation Notes"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js / Poppler tail-1024 startxref search"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.parse.xrefBruteForceRebuild",
+          "kind": "behavior",
+          "subject": "Xref offset drift and brute-force 'N G obj' table reconstruction",
+          "value": "when startxref points to a corrupted offset or an xref table has shifted byte offsets (e.g. after CRLF/LF mangling), resilient viewers scan the file sequentially for '<objNum> <genNum> obj' definitions and 'trailer' dictionaries to rebuild an in-memory xref map",
+          "viewer_relevance": "recovers damaged PDFs that would otherwise fail with an xref parse error while keeping strict validators able to report the defect",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.5.4 Cross-Reference Table"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js core/xref.js indexObjects recovery pass"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pdf.parse.streamLengthVsEndstream",
+          "kind": "behavior",
+          "subject": "Stream /Length mismatch vs endstream boundary scanning",
+          "value": "the 'stream' keyword must be followed by CRLF (0x0D 0x0A) or LF (0x0A) — never a lone CR; if declared /Length is wrong or points past/before 'endstream', resilient parsers scan for the matching 'endstream' keyword (stripping at most one preceding EOL) before decompressing",
+          "viewer_relevance": "prevents FlateDecode truncation errors caused by off-by-1 or off-by-2 /Length values from buggy PDF generators",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.3.8.1 Stream Objects (General)"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js / Poppler endstream fallback recovery"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.parse.duplicateDictKeys",
+          "kind": "behavior",
+          "subject": "Duplicate keys inside a single PDF dictionary",
+          "value": "ISO 32000 declares multiple entries with the same key in a single dictionary invalid (undefined behavior); in practice, pdf.js and PDFium keep the last value (overwrite) while some older parsers kept the first, creating a known security/differential risk in signatures and filters",
+          "viewer_relevance": "parsers should flag duplicate dictionary keys in strict mode and adopt a deterministic policy (typically last-wins) in tolerant viewer mode",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.3.7 Dictionary Objects"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.3.7 Dictionary objects"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.parse.contentsArrayWhitespaceBoundary",
+          "kind": "behavior",
+          "subject": "Page /Contents array stream concatenation and implicit whitespace",
+          "value": "when a page's /Contents entry is an array of stream references, the streams are logically concatenated in array order as if separated by a single whitespace byte (0x20), so a token ending at the final byte of stream[i] never merges with a token starting at byte 0 of stream[i+1]",
+          "viewer_relevance": "concatenating /Contents streams without inserting a separator byte fuses adjacent numbers or operators (e.g. '10' + 'Tf' -> '10Tf')",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.3.3 Page Objects (/Contents)"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d02-pages-boxes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.parse.qQStackImbalanceAndDepth",
+          "kind": "behavior",
+          "subject": "Graphics state q/Q stack imbalance and PDF 2.0 nesting-limit removal",
+          "value": "ISO 32000-1 Annex C noted a historic 28-level q/Q nesting limit, which ISO 32000-2 removes (requiring dynamic stack growth); an unmatched Q on an empty stack is ignored (clamped at depth 0), and unclosed q states at end-of-stream are unwound automatically when exiting a page or Form XObject",
+          "viewer_relevance": "fixed-size 28-element graphics stacks crash on modern browser/Illustrator PDFs that nest 50+ clipping/transform scopes",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.2 Graphics State Stack, Annex C Architectural Limits"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§8.4.2 Graphics state stack (Annex C removed)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.parse.inlineImageEiDisambiguation",
+          "kind": "behavior",
+          "subject": "Inline image BI ... ID <binary> EI terminator disambiguation",
+          "value": "because inline image streams have no /Length key and raw binary image bytes can accidentally contain the 2-byte sequence 'EI' (0x45 0x49), viewers locate the true 'EI' terminator by requiring preceding whitespace, following whitespace/delimiter, and lookahead verifying valid ASCII content-stream tokens (or matching expected uncompressed/decoded byte count)",
+          "viewer_relevance": "naive indexOf('EI') truncates inline images containing 'EI' bytes mid-payload and corrupts the rest of the page stream",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.9.7 Inline Images"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js core/parser.js findInlineImageEnd heuristic"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.parse.unclosedBtEtRecovery",
+          "kind": "behavior",
+          "subject": "Nested or unclosed BT ... ET text object recovery",
+          "value": "ISO 32000 forbids nested BT operators and non-text-state operators inside BT ... ET; tolerant viewers flush pending text state if a second BT arrives before ET and implicitly close an unclosed BT at end-of-stream or before a Q/Do boundary",
+          "viewer_relevance": "prevents a single malformed BT without ET from swallowing all subsequent vector graphics on the page",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.4.1 Text Objects, Figure 9"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js / Poppler unclosed BT recovery"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pdf.parse.resourcesInheritanceUpPagesTree",
+          "kind": "behavior",
+          "subject": "Page /Resources inheritance from ancestor /Pages nodes",
+          "value": "when a /Page dictionary omits /Resources (or omits a subdictionary? no — inheritance is at the whole /Resources dictionary level, not per-entry merge), the viewer walks /Parent up the /Pages tree to find the nearest inheritable /Resources dictionary",
+          "viewer_relevance": "treating missing /Page /Resources as an empty dictionary drops every font and XObject in PDFs that place shared /Resources on the root /Pages node",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.3.4 Inheritance of Page Attributes, Table 30"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d02-pages-boxes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.parse.circularObjectCycleGuard",
+          "kind": "invariant",
+          "subject": "Circular indirect reference cycle breaking (/Pages, /Form Do, /StructTreeRoot, /Outlines)",
+          "value": "malformed or adversarial PDFs can form cycles in /Pages /Kids, recursive Form XObject Do invocations, /Outlines /Next chains, or /StructTreeRoot /K children; viewers must maintain a visited (objNum, genNum) set during traversal and abort/skip any back-edge",
+          "viewer_relevance": "prevents infinite recursion, stack overflow, and denial-of-service freezes on crafted PDFs",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.3 Page Tree, §8.10 Form XObjects"
+            },
+            {
+              "spec": "observation",
+              "ref": "visited-set cycle guards in pdf.js, Poppler, and PDFium"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.parse.indirectLengthAndDanglingNull",
+          "kind": "behavior",
+          "subject": "Indirect /Length resolution and dangling indirect references -> null",
+          "value": "a stream's /Length may itself be an indirect reference (e.g. '/Length 12 0 R') written after the stream; any indirect reference pointing to a free, out-of-range, or non-existent object number evaluates strictly to the PDF null object (not a fatal parse error)",
+          "viewer_relevance": "treating a dangling '999 0 R' as null matches ISO 32000 §7.3.10 and avoids aborting rendering on harmless orphaned references",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.3.10 Indirect Objects, §7.3.8.1 Stream Objects"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.parse.viewerChecklist",
+          "kind": "invariant",
+          "subject": "parser recovery and resilience viewer checklist",
+          "value": [
+            "scan first 1024 bytes for %PDF- (shifting xref offsets) and last 1024 bytes for startxref/%%EOF",
+            "insert implicit whitespace between concatenated /Contents array streams and support dynamic q/Q stack depth",
+            "disambiguate inline image EI with whitespace and token lookahead rather than raw byte search",
+            "resolve dangling indirect references to null and guard all tree/XObject traversals with a visited-object set"
+          ],
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.3, §7.5, §7.7.3, §8.4.2, §8.9.7"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
@@ -40979,6 +41976,100 @@
           },
           "expected": {
             "heightPts": 12
+          }
+        }
+      ]
+    },
+    "pdf-archival-and-forms": {
+      "suite": "pdf-archival-and-forms",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "pdfa1-flate-permitted",
+          "input": {
+            "hasEncrypt": false,
+            "hasTransparency": false,
+            "filterName": "FlateDecode"
+          },
+          "expected": {
+            "permitted": true
+          }
+        },
+        {
+          "id": "pdfa1-lzw-forbidden",
+          "input": {
+            "hasEncrypt": false,
+            "hasTransparency": false,
+            "filterName": "LZWDecode"
+          },
+          "expected": {
+            "permitted": false
+          }
+        },
+        {
+          "id": "pdfx-trim-and-art-conflict",
+          "input": {
+            "hasTrimBox": true,
+            "hasArtBox": true
+          },
+          "expected": {
+            "conflict": true
+          }
+        },
+        {
+          "id": "subset-prefix-valid-6-upper",
+          "input": {
+            "baseFont": "ABCDEF+Helvetica"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "subset-prefix-invalid-lowercase",
+          "input": {
+            "baseFont": "Abcdef+Helvetica"
+          },
+          "expected": {
+            "valid": false
+          }
+        },
+        {
+          "id": "form-quadding-1-center",
+          "input": {
+            "q": 1
+          },
+          "expected": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "comb-100pt-5-cells",
+          "input": {
+            "rectWidthPts": 100,
+            "maxLen": 5
+          },
+          "expected": {
+            "cellMilliPt": 20000
+          }
+        },
+        {
+          "id": "da-0-tf-auto-size",
+          "input": {
+            "tfSizeMilliPt": 0
+          },
+          "expected": {
+            "autoSize": true
+          }
+        },
+        {
+          "id": "inline-image-ei-delimited",
+          "input": {
+            "prevIsWhitespace": true,
+            "nextIsWhitespaceOrDelim": true
+          },
+          "expected": {
+            "valid": true
           }
         }
       ]

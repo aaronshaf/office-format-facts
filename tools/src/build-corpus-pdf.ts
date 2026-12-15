@@ -614,6 +614,108 @@ function d24SemanticStructureReflow(): Buffer {
   return buildPdf({ version: "2.0", objects, rootId: 1 });
 }
 
+function d25ArchivalAccessibility(): Buffer {
+  const xmp =
+    '<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>\n' +
+    '<x:xmpmeta xmlns:x="adobe:ns:meta/">' +
+    '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
+    '<rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/" xmlns:dc="http://purl.org/dc/elements/1.1/">' +
+    "<pdfaid:part>2</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance>" +
+    "<dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">Archival Sample</rdf:li></rdf:Alt></dc:title>" +
+    "</rdf:Description></rdf:RDF></x:xmpmeta>\n" +
+    '<?xpacket end="w"?>';
+  const pageContent = streamBody(
+    Buffer.from(
+      "/Artifact << /Type /Pagination /Subtype /Header >> BDC\n" +
+      "BT /F1 9 Tf 72 760 Td (Archival Header) Tj ET\nEMC\n" +
+      "/Figure << /MCID 0 >> BDC\n0.2 0.4 0.7 rg 72 680 120 40 re f\nEMC\n" +
+      "/P << /MCID 1 >> BDC\n0 g BT /F1 12 Tf 72 650 Td (PDF/A + PDF/UA body) Tj ET\nEMC\n",
+      "latin1",
+    ),
+    false,
+  );
+  const objects: PdfObjectInput[] = [
+    {
+      id: 1,
+      body:
+        "<< /Type /Catalog /Pages 2 0 R /Lang (en-US) /Metadata 6 0 R " +
+        "/MarkInfo << /Marked true >> /ViewerPreferences << /DisplayDocTitle true >> " +
+        "/OutputIntents [7 0 R] /StructTreeRoot 8 0 R >>",
+    },
+    { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+    {
+      id: 3,
+      body:
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /TrimBox [18 18 594 774] /Tabs /S " +
+        "/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+    },
+    { id: 4, body: pageContent },
+    { id: 5, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" },
+    {
+      id: 6,
+      body: `<< /Type /Metadata /Subtype /XML /Length ${Buffer.from(xmp, "utf8").length} >>\nstream\n${xmp}\nendstream`,
+    },
+    {
+      id: 7,
+      body: "<< /Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB IEC61966-2.1) >>",
+    },
+    {
+      id: 8,
+      body:
+        "<< /Type /StructTreeRoot /K [9 0 R 10 0 R] " +
+        "/ParentTree << /Nums [0 [9 0 R 10 0 R]] >> >>",
+    },
+    { id: 9, body: "<< /Type /StructElem /S /Figure /Alt (Blue sample rectangle) /P 8 0 R /Pg 3 0 R /K [0] >>" },
+    { id: 10, body: "<< /Type /StructElem /S /P /P 8 0 R /Pg 3 0 R /K [1] >>" },
+  ];
+  return buildPdf({ version: "1.7", objects, rootId: 1 });
+}
+
+function d26FormsAppearances(): Buffer {
+  const pageContent = streamBody(
+    Buffer.from("BT /F1 12 Tf 72 740 Td (AcroForm Appearance Fixture) Tj ET\n", "latin1"),
+    false,
+  );
+  const yesBody = "0 0 14 14 re S 2 7 m 6 3 l 12 11 l S\n";
+  const offBody = "0 0 14 14 re S\n";
+  const yesAp = `<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Length ${Buffer.from(yesBody, "latin1").length} >>\nstream\n${yesBody}endstream`;
+  const offAp = `<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Length ${Buffer.from(offBody, "latin1").length} >>\nstream\n${offBody}endstream`;
+  const objects: PdfObjectInput[] = [
+    {
+      id: 1,
+      body:
+        "<< /Type /Catalog /Pages 2 0 R " +
+        "/AcroForm << /Fields [6 0 R 7 0 R] /NeedAppearances true " +
+        "/DA (/Helv 0 Tf 0 g) /Q 1 /DR << /Font << /Helv 5 0 R >> >> >> >>",
+    },
+    { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+    {
+      id: 3,
+      body:
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Annots [6 0 R 7 0 R] " +
+        "/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+    },
+    { id: 4, body: pageContent },
+    { id: 5, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" },
+    {
+      id: 6,
+      body:
+        "<< /Type /Annot /Subtype /Widget /FT /Tx /T (ZipComb) /V (84101) /MaxLen 5 /Ff 16777216 " +
+        "/Q 1 /DA (/Helv 12 Tf 0 g) /MK << /BC [0 0 0] /BG [1 1 1] >> /Rect [72 680 172 700] /P 3 0 R >>",
+    },
+    {
+      id: 7,
+      body:
+        "<< /Type /Annot /Subtype /Widget /FT /Btn /T (AgreeBox) /V /Yes /AS /Yes " +
+        "/MK << /CA (4) /BC [0 0 0] >> /AP << /N << /Yes 8 0 R /Off 9 0 R >> >> " +
+        "/Rect [72 640 86 654] /P 3 0 R >>",
+    },
+    { id: 8, body: yesAp },
+    { id: 9, body: offAp },
+  ];
+  return buildPdf({ version: "1.7", objects, rootId: 1 });
+}
+
 function main(): void {
   mkdirSync(PDF_DIR, { recursive: true });
   const fixtures: Array<[string, () => Buffer]> = [
@@ -641,6 +743,8 @@ function main(): void {
     ["d22-pagination-imposition.pdf", d22PaginationImposition],
     ["d23-color-management-spaces.pdf", d23ColorManagementSpaces],
     ["d24-semantic-structure-reflow.pdf", d24SemanticStructureReflow],
+    ["d25-archival-accessibility.pdf", d25ArchivalAccessibility],
+    ["d26-forms-appearances.pdf", d26FormsAppearances],
   ];
   for (const [name, build] of fixtures) {
     const buf = build();

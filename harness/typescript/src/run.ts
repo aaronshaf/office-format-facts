@@ -56,6 +56,7 @@ export const SUITE_FILES = [
   "pdf-color-producers.json",
   "presentation-visuals-media.json",
   "presentation-masters-anim.json",
+  "pdf-archival-and-forms.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -2031,6 +2032,40 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       }
       if ("sixtyThousandths" in input) {
         return { deg: Math.trunc(Number(input.sixtyThousandths) / 60000) };
+      }
+      break;
+    }
+    case "pdf-archival-and-forms": {
+      if ("hasEncrypt" in input && "hasTransparency" in input && "filterName" in input) {
+        const f = String(input.filterName);
+        return {
+          permitted:
+            !Boolean(input.hasEncrypt) &&
+            !Boolean(input.hasTransparency) &&
+            f !== "LZWDecode" &&
+            f !== "JBIG2Decode" &&
+            f !== "JPXDecode",
+        };
+      }
+      if ("hasTrimBox" in input && "hasArtBox" in input) {
+        return { conflict: Boolean(input.hasTrimBox) && Boolean(input.hasArtBox) };
+      }
+      if ("baseFont" in input) {
+        return { valid: /^[A-Z]{6}\+/.test(String(input.baseFont)) };
+      }
+      if ("q" in input) {
+        const q = Number(input.q);
+        return { align: q === 1 ? "center" : q === 2 ? "right" : "left" };
+      }
+      if ("rectWidthPts" in input && "maxLen" in input) {
+        const ml = Number(input.maxLen);
+        return { cellMilliPt: ml === 0 ? 0 : Math.floor((Number(input.rectWidthPts) * 1000) / ml) };
+      }
+      if ("tfSizeMilliPt" in input) {
+        return { autoSize: Number(input.tfSizeMilliPt) === 0 };
+      }
+      if ("prevIsWhitespace" in input && "nextIsWhitespaceOrDelim" in input) {
+        return { valid: Boolean(input.prevIsWhitespace) && Boolean(input.nextIsWhitespaceOrDelim) };
       }
       break;
     }

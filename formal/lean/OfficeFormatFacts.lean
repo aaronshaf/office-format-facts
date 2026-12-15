@@ -49,4 +49,5 @@ import OfficeFormatFacts.PdfShadingAndComposition
 import OfficeFormatFacts.PdfColorAndProducers
 import OfficeFormatFacts.PresentationVisualsMedia
 import OfficeFormatFacts.PresentationMastersAnim
+import OfficeFormatFacts.PdfArchivalAndForms
 import OfficeFormatFacts.FactsGenerated

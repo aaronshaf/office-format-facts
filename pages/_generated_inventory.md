@@ -1,20 +1,20 @@
 # Generated inventory (do not edit)
 
-facts-digest: b84a91e3e478
+facts-digest: 394edce1e19a
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 113 |
-| Unique facts | 1477 |
+| Fact sets | 117 |
+| Unique facts | 1529 |
 | Mappings | 38 |
-| Pages | 114 |
-| Conformance suites | 50 |
-| Conformance cases | 525 |
-| Alloy models | 40 |
-| Corpus fixtures (paired) | 120 |
-| Corpus fixtures (Alloy) | 40 |
+| Pages | 118 |
+| Conformance suites | 51 |
+| Conformance cases | 534 |
+| Alloy models | 41 |
+| Corpus fixtures (paired) | 122 |
+| Corpus fixtures (Alloy) | 41 |
 | Word-pending facts | 48 |
 
 ## Fact sets
@@ -69,14 +69,17 @@ facts-digest: b84a91e3e478
 | pdf-actions-transitions-measure | 13 | 13 | 0 | 0 | 0 |
 | pdf-annotation-subtypes | 13 | 13 | 0 | 0 | 0 |
 | pdf-annotations-navigation | 13 | 12 | 0 | 1 | 0 |
+| pdf-archival-accessibility-profiles | 13 | 12 | 0 | 1 | 0 |
 | pdf-color-management-spaces | 13 | 13 | 0 | 0 | 0 |
 | pdf-colors-transparency | 14 | 13 | 0 | 1 | 0 |
 | pdf-complex-scripts-cjk | 13 | 12 | 0 | 1 | 0 |
 | pdf-compositing-blending-math | 13 | 13 | 0 | 0 | 0 |
 | pdf-document-formatting-bridge | 13 | 13 | 0 | 0 | 0 |
 | pdf-document-metadata-files | 13 | 13 | 0 | 0 | 0 |
+| pdf-embedded-font-programs | 13 | 11 | 0 | 2 | 0 |
 | pdf-encryption-cryptography | 13 | 13 | 0 | 0 | 0 |
 | pdf-fonts-encoding | 14 | 12 | 0 | 2 | 2 |
+| pdf-forms-appearance-rendering | 13 | 12 | 0 | 1 | 0 |
 | pdf-forms-fdf-calc | 13 | 13 | 0 | 0 | 0 |
 | pdf-forms-security | 13 | 12 | 0 | 1 | 0 |
 | pdf-graphics-ctm | 14 | 13 | 0 | 1 | 1 |
@@ -86,6 +89,7 @@ facts-digest: b84a91e3e478
 | pdf-page-geometry-viewport | 13 | 12 | 0 | 1 | 0 |
 | pdf-pages-boxes | 14 | 13 | 0 | 1 | 1 |
 | pdf-pagination-imposition | 13 | 13 | 0 | 0 | 0 |
+| pdf-parser-recovery-resilience | 13 | 10 | 0 | 3 | 0 |
 | pdf-paths-extgstate | 13 | 13 | 0 | 0 | 0 |
 | pdf-patterns-gradients-fills | 13 | 13 | 0 | 0 | 0 |
 | pdf-patterns-shadings-ocg | 13 | 13 | 0 | 0 | 0 |
