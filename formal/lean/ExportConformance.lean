@@ -43,6 +43,7 @@ import OfficeFormatFacts.PdfFontsSecurity
 import OfficeFormatFacts.PdfPatternsOcgSig
 import OfficeFormatFacts.PdfPathsExtGState
 import OfficeFormatFacts.PdfInteractiveStructure
+import OfficeFormatFacts.PdfCryptoAndFilters
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -89,6 +90,7 @@ open OfficeFormatFacts.PdfFontsSecurity
 open OfficeFormatFacts.PdfPatternsOcgSig
 open OfficeFormatFacts.PdfPathsExtGState
 open OfficeFormatFacts.PdfInteractiveStructure
+open OfficeFormatFacts.PdfCryptoAndFilters
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1170,6 +1172,22 @@ def pdfInteractiveStructureCases : String :=
   "    {\"id\":\"transition-dissolve-valid\",\"input\":{\"style\":\"Dissolve\"},\"expected\":{\"valid\":" ++ jsonBool transOk ++ "}},\n" ++
   "    {\"id\":\"measure-72pt-at-10-per-inch\",\"input\":{\"pts\":72,\"scaleNum\":10,\"scaleDen\":72},\"expected\":{\"units\":" ++ toString mScale ++ "}}\n"
 
+def pdfCryptoAndFiltersCases : String :=
+  let kb5 := pdfEncryptKeyBytes 5 128
+  let obj5 := pdfEncryptNeedsObjKey 5
+  let obj4 := pdfEncryptNeedsObjKey 4
+  let ccG4 := ccittModeName (-1)
+  let dct3 := dctDefaultColorTransform 3
+  let a85 := ascii85DecodedBytes 8
+  let qp := quadPointsRectCount 16
+  "    {\"id\":\"encrypt-v5-key-32-bytes\",\"input\":{\"v\":5,\"lengthBits\":128},\"expected\":{\"bytes\":" ++ toString kb5 ++ "}},\n" ++
+  "    {\"id\":\"encrypt-v5-no-per-object-key\",\"input\":{\"v\":5},\"expected\":{\"needsObjKey\":" ++ jsonBool obj5 ++ "}},\n" ++
+  "    {\"id\":\"encrypt-v4-needs-per-object-key\",\"input\":{\"v\":4},\"expected\":{\"needsObjKey\":" ++ jsonBool obj4 ++ "}},\n" ++
+  "    {\"id\":\"ccitt-k-neg1-group4\",\"input\":{\"k\":-1},\"expected\":{\"mode\":" ++ jsonStr ccG4 ++ "}},\n" ++
+  "    {\"id\":\"dct-3comp-default-transform-1\",\"input\":{\"components\":3},\"expected\":{\"colorTransform\":" ++ toString dct3 ++ "}},\n" ++
+  "    {\"id\":\"ascii85-8-chars-6-bytes\",\"input\":{\"chars\":8},\"expected\":{\"bytes\":" ++ toString a85 ++ "}},\n" ++
+  "    {\"id\":\"quadpoints-16-nums-2-quads\",\"input\":{\"coordsLen\":16},\"expected\":{\"quads\":" ++ toString qp ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1217,4 +1235,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "pdf-patterns-ocg-sig.json") (header "pdf-patterns-ocg-sig" ++ pdfPatternsOcgSigCases ++ footer)
   IO.FS.writeFile (root / "pdf-paths-extgstate.json") (header "pdf-paths-extgstate" ++ pdfPathsExtGStateCases ++ footer)
   IO.FS.writeFile (root / "pdf-interactive-structure.json") (header "pdf-interactive-structure" ++ pdfInteractiveStructureCases ++ footer)
+  IO.FS.writeFile (root / "pdf-crypto-filters.json") (header "pdf-crypto-filters" ++ pdfCryptoAndFiltersCases ++ footer)
   IO.println "wrote conformance/*.json"

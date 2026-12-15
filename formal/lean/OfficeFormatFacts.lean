@@ -43,4 +43,5 @@ import OfficeFormatFacts.PdfFontsSecurity
 import OfficeFormatFacts.PdfPatternsOcgSig
 import OfficeFormatFacts.PdfPathsExtGState
 import OfficeFormatFacts.PdfInteractiveStructure
+import OfficeFormatFacts.PdfCryptoAndFilters
 import OfficeFormatFacts.FactsGenerated
