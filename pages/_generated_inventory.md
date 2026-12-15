@@ -1,17 +1,17 @@
 # Generated inventory (do not edit)
 
-facts-digest: 400e5b17f7c8
+facts-digest: 3209625cc9bf
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 121 |
-| Unique facts | 1635 |
+| Unique facts | 1638 |
 | Mappings | 38 |
 | Pages | 122 |
 | Conformance suites | 53 |
-| Conformance cases | 607 |
+| Conformance cases | 612 |
 | Alloy models | 41 |
 | Corpus fixtures (paired) | 122 |
 | Corpus fixtures (Alloy) | 41 |
@@ -21,7 +21,7 @@ facts-digest: 400e5b17f7c8
 
 | fact_set | facts | spec-stated | observed | inferred | word-pending |
 |---|---:|---:|---:|---:|---:|
-| dml-charts | 21 | 18 | 0 | 3 | 1 |
+| dml-charts | 23 | 20 | 0 | 3 | 1 |
 | dml-connectors-lines | 13 | 12 | 0 | 1 | 1 |
 | dml-shapes-transforms | 13 | 12 | 0 | 1 | 1 |
 | dml-theme-colors | 12 | 11 | 0 | 1 | 2 |
@@ -128,7 +128,7 @@ facts-digest: 400e5b17f7c8
 | units-measures | 16 | 16 | 0 | 0 | 0 |
 | wml-columns-bidi-sdt | 13 | 12 | 0 | 1 | 0 |
 | wml-decorations-borders | 15 | 14 | 0 | 1 | 0 |
-| wml-drawings-images | 13 | 12 | 0 | 1 | 1 |
+| wml-drawings-images | 14 | 13 | 0 | 1 | 1 |
 | wml-fields-basic | 13 | 11 | 0 | 2 | 1 |
 | wml-fonts-scripts | 18 | 15 | 0 | 3 | 1 |
 | wml-forms-controls | 12 | 11 | 0 | 1 | 1 |

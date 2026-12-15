@@ -837,6 +837,20 @@ fn eval_drawings(input: &Value) -> Value {
         };
         return json!({ "kind": kind });
     }
+    if let Some(m) = input.get("wmfMagic").and_then(|v| v.as_u64()) {
+        return json!({ "valid": m == 0x9AC6_CDD7 });
+    }
+    if let (Some(lo), Some(hi), Some(inch)) = (
+        input.get("wmfLo").and_then(|v| v.as_i64()),
+        input.get("wmfHi").and_then(|v| v.as_i64()),
+        input.get("wmfInch").and_then(|v| v.as_i64()),
+    ) {
+        let twips = if inch <= 0 { 0 } else { ((hi - lo) * 1440) / inch };
+        return json!({ "twips": twips });
+    }
+    if let Some(mm) = input.get("wmfMapMode").and_then(|v| v.as_u64()) {
+        return json!({ "isotropic": mm == 7 });
+    }
     panic!("drawings input {:?}", input);
 }
 
@@ -1697,6 +1711,17 @@ fn eval_charts(input: &Value) -> Value {
         input.get("lineDataMax").and_then(|v| v.as_i64()),
     ) {
         return json!({ "anchorsZero": mn > 0 && mx >= mn && 6 * (mx - mn) >= mx });
+    }
+    if let Some(id) = input.get("chartExLayoutId").and_then(|v| v.as_str()) {
+        let valid = matches!(
+            id,
+            "boxWhisker" | "waterfall" | "funnel" | "treemap" | "sunburst" | "histogram" | "paretoLine" | "regionMap"
+        );
+        return json!({ "valid": valid });
+    }
+    if input.get("lineMarkerSymbol").is_some() {
+        let paints = input.get("lineMarkerSymbol").and_then(|v| v.as_str()) != Some("none");
+        return json!({ "paintsMarker": paints });
     }
     panic!("charts input {:?}", input);
 }

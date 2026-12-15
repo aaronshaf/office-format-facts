@@ -64,4 +64,24 @@ def odfFrameFallbackKind (hasObj hasOle hasImg : Bool) : String :=
 
 theorem frameFallback_obj_wins (o i : Bool) : odfFrameFallbackKind true o i = "object" := rfl
 
+/-- MS-WMF §2.3.2.3 `META_PLACEABLE` Aldus Placeable header magic (`0x9AC6CDD7`). -/
+def isWmfPlaceableMagic (magic : Nat) : Bool :=
+  magic == 0x9AC6CDD7
+
+theorem wmf_magic_valid : isWmfPlaceableMagic 0x9AC6CDD7 = true := rfl
+
+/-- MS-WMF §2.3.2.3: convert logical WMF bbox span `(hi - lo)` at `inch` units-per-inch
+    into twips (`(hi - lo) * 1440 / inch`; returns `0` safely when `inch <= 0`). -/
+def wmfExtentTwips (lo hi inch : Int) : Int :=
+  if inch <= 0 then 0 else ((hi - lo) * 1440) / inch
+
+theorem wmf_extent_1440_inch : wmfExtentTwips 0 2880 1440 = 2880 := rfl
+
+/-- MS-WMF §2.1.1.16: `MM_ISOTROPIC` (`7`) preserves uniform aspect ratio;
+    `MM_ANISOTROPIC` (`8`) scales x and y independently. -/
+def wmfIsIsotropicMapMode (mapMode : Nat) : Bool :=
+  mapMode == 7
+
+theorem wmf_mode7_isotropic : wmfIsIsotropicMapMode 7 = true := rfl
+
 end OfficeFormatFacts.Drawings
