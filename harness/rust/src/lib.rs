@@ -3132,6 +3132,36 @@ fn eval_pdf_archival_and_forms(input: &Value) -> Value {
     ) {
         return json!({ "valid": prev && next });
     }
+    if input.get("tu").is_some()
+        && input.get("parentTu").is_some()
+        && input.get("contents").is_some()
+        && input.get("t").is_some()
+    {
+        let label = input
+            .get("tu")
+            .and_then(|v| v.as_str())
+            .or_else(|| input.get("parentTu").and_then(|v| v.as_str()))
+            .or_else(|| input.get("contents").and_then(|v| v.as_str()))
+            .or_else(|| input.get("t").and_then(|v| v.as_str()));
+        return json!({ "label": label });
+    }
+    if let Some(tabs) = input.get("pageTabs").and_then(|v| v.as_str()) {
+        return json!({ "valid": matches!(tabs, "R" | "C" | "S" | "A" | "W") });
+    }
+    if let (Some(art), Some(g)) = (
+        input.get("isArtifact").and_then(|v| v.as_bool()),
+        input.get("glyphText").and_then(|v| v.as_str()),
+    ) {
+        let text = if art {
+            None
+        } else {
+            Some(input.get("actualText").and_then(|v| v.as_str()).unwrap_or(g))
+        };
+        return json!({ "text": text });
+    }
+    if let Some(sc) = input.get("tableScope").and_then(|v| v.as_str()) {
+        return json!({ "valid": matches!(sc, "Row" | "Column" | "Both") });
+    }
     panic!("pdf-archival-and-forms input {:?}", input);
 }
 

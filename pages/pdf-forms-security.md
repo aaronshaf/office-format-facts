@@ -3,7 +3,7 @@ id: "pdf/forms-security"
 title: "PDF interactive AcroForms, NeedAppearances deprecation, encryption handlers, and R6 AES-256"
 format: "PDF 1.7 / PDF 2.0 (ISO 32000)"
 elements: ["/AcroForm","/Fields","/FT","/Ff","/NeedAppearances","/DA","/Type /Sig","/Encrypt","/Filter /Standard","/Perms","/CF"]
-facts: ["pdf.forms.acroFormRootAndNeedAppearances","pdf.forms.fieldHierarchyAndInheritance","pdf.forms.fieldTypesAndCommonFlags","pdf.forms.buttonTextChoiceSemantics","pdf.forms.defaultAppearanceSynthesis","pdf.forms.digitalSignatures","pdf.security.encryptTrailerAndScope","pdf.security.standardHandlerVersions","pdf.security.r6Aes256KeyDerivation","pdf.security.permissionsAndPermsBlock","pdf.security.emptyUserPasswordOpen","pdf.security.cryptFilters","pdf.security.viewer"]
+facts: ["pdf.forms.acroFormRootAndNeedAppearances","pdf.forms.fieldHierarchyAndInheritance","pdf.forms.tuAccessibleLabel","pdf.forms.fieldTypesAndCommonFlags","pdf.forms.buttonTextChoiceSemantics","pdf.forms.defaultAppearanceSynthesis","pdf.forms.digitalSignatures","pdf.security.encryptTrailerAndScope","pdf.security.standardHandlerVersions","pdf.security.r6Aes256KeyDerivation","pdf.security.permissionsAndPermsBlock","pdf.security.emptyUserPasswordOpen","pdf.security.cryptFilters","pdf.security.viewer"]
 tests: ["corpus/pdf/d09-forms-security.pdf","corpus/pdf/alloy-pdf-invalid-encrypt.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -16,7 +16,7 @@ written_from: "facts only (no spec text in writer context)"
 
 `/Root /AcroForm` lists top-level `/Fields` alongside `/NeedAppearances` (`false` default), `/SigFlags` (`0` default: bit 1 `SignaturesExist`, bit 2 `AppendOnly`), `/DR`, `/DA`, and `/Q` (`0` left default, `1` center, `2` right). **PDF 2.0 deprecates `/NeedAppearances`**—mandating explicit `/AP /N` on every visible widget—and **deprecates `/XFA`**.
 
-Fields link via `/Parent` and `/Kids`, joining `/T` components with `.` (`0x2E`) into fully qualified names (`corpus/pdf/d09-forms-security.pdf` defines `SampleField`). Inheritable keys (`/FT`, `/Ff`, `/V`, `/DV`, `/DA`, `/Q`, `/Opt`, `/MaxLen`) walk upward through `/Parent`, with `/DA` and `/Q` falling back to `/AcroForm`. Terminal `/FT` types are `/Btn`, `/Tx`, `/Ch`, and `/Sig`, sharing common 1-based `/Ff` bits: `ReadOnly` (1), `Required` (2), and `NoExport` (3).
+Fields link via `/Parent` and `/Kids`, joining `/T` components with `.` (`0x2E`) into fully qualified names (`corpus/pdf/d09-forms-security.pdf` defines `SampleField`). Inheritable keys (`/FT`, `/Ff`, `/V`, `/DV`, `/DA`, `/Q`, `/Opt`, `/MaxLen`) walk upward through `/Parent`, with `/DA` and `/Q` falling back to `/AcroForm`. For assistive technologies, `/TU` (user-visible alternate description, inheritable upward via `/Parent` when omitted on a terminal widget) is the authoritative accessible label, taking precedence over `/Contents` and `/T`. Terminal `/FT` types are `/Btn`, `/Tx`, `/Ch`, and `/Sig`, sharing common 1-based `/Ff` bits: `ReadOnly` (1), `Required` (2), and `NoExport` (3).
 
 - **`/Btn` (buttons):** bit 17 `Pushbutton` (stateless), bit 16 `Radio` (with bit 15 `NoToggleToOff` and bit 26 `RadiosInUnison`), or checkbox matching `/V` and widget `/AS` against `/AP /N` keys (`/Off` when unchecked).
 - **`/Tx` (text):** `Multiline` (13), `Password` (14), `FileSelect` (21), `DoNotScroll` (24), `Comb` (25, divides `/Rect` into `/MaxLen` cells when `Multiline`/`Password`/`FileSelect` are clear), and `RichText` (26, deprecated in PDF 2.0).

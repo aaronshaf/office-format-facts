@@ -1343,7 +1343,13 @@ def pdfArchivalAndFormsCases : String :=
   "    {\"id\":\"form-quadding-1-center\",\"input\":{\"q\":1},\"expected\":{\"align\":" ++ jsonStr qCtr ++ "}},\n" ++
   "    {\"id\":\"comb-100pt-5-cells\",\"input\":{\"rectWidthPts\":100,\"maxLen\":5},\"expected\":{\"cellMilliPt\":" ++ toString comb ++ "}},\n" ++
   "    {\"id\":\"da-0-tf-auto-size\",\"input\":{\"tfSizeMilliPt\":0},\"expected\":{\"autoSize\":" ++ jsonBool autoDa ++ "}},\n" ++
-  "    {\"id\":\"inline-image-ei-delimited\",\"input\":{\"prevIsWhitespace\":true,\"nextIsWhitespaceOrDelim\":true},\"expected\":{\"valid\":" ++ jsonBool eiOk ++ "}}\n"
+  "    {\"id\":\"inline-image-ei-delimited\",\"input\":{\"prevIsWhitespace\":true,\"nextIsWhitespaceOrDelim\":true},\"expected\":{\"valid\":" ++ jsonBool eiOk ++ "}},\n" ++
+  "    {\"id\":\"widget-label-tu-beats-contents\",\"input\":{\"tu\":\"Email address\",\"parentTu\":\"Contact\",\"contents\":\"Enter email\",\"t\":\"email\"},\"expected\":{\"label\":" ++ jsonOptStr (resolveWidgetAccessibleLabel (some "Email address") (some "Contact") (some "Enter email") (some "email")) ++ "}},\n" ++
+  "    {\"id\":\"widget-label-parent-tu-fallback\",\"input\":{\"tu\":null,\"parentTu\":\"Shipping address\",\"contents\":\"Line 1\",\"t\":\"addr1\"},\"expected\":{\"label\":" ++ jsonOptStr (resolveWidgetAccessibleLabel none (some "Shipping address") (some "Line 1") (some "addr1")) ++ "}},\n" ++
+  "    {\"id\":\"page-tabs-structure-order-valid\",\"input\":{\"pageTabs\":\"S\"},\"expected\":{\"valid\":" ++ jsonBool (isValidPageTabsOrder "S") ++ "}},\n" ++
+  "    {\"id\":\"marked-content-artifact-excluded\",\"input\":{\"isArtifact\":true,\"actualText\":\"Page 1\",\"glyphText\":\"1\"},\"expected\":{\"text\":" ++ jsonOptStr (resolveMarkedContentText true (some "Page 1") "1") ++ "}},\n" ++
+  "    {\"id\":\"marked-content-actualtext-replaces-glyphs\",\"input\":{\"isArtifact\":false,\"actualText\":\"fi\",\"glyphText\":\"?\"},\"expected\":{\"text\":" ++ jsonOptStr (resolveMarkedContentText false (some "fi") "?") ++ "}},\n" ++
+  "    {\"id\":\"table-th-scope-column-valid\",\"input\":{\"tableScope\":\"Column\"},\"expected\":{\"valid\":" ++ jsonBool (isValidTableHeaderScope "Column") ++ "}}\n"
 
 def pdfViewerEdgeCasesCases : String :=
   let rb := predictorRowBytes 10 3 8

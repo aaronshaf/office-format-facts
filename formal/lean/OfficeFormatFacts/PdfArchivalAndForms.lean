@@ -57,4 +57,39 @@ def isAutoFontSizeDa (tfSizeMilliPt : Int) : Bool :=
 def isValidInlineImageEnd (prevIsWhitespace nextIsWhitespaceOrDelim : Bool) : Bool :=
   prevIsWhitespace && nextIsWhitespaceOrDelim
 
+/-- ISO 32000-1 §12.7.3.1 `/TU` accessible label precedence for AcroForm widget fields:
+    widget `/TU` → inherited `/Parent /TU` → widget `/Contents` → field `/T`. -/
+def resolveWidgetAccessibleLabel
+    (tu? parentTu? contents? t? : Option String) : Option String :=
+  tu?.orElse (fun _ => parentTu?.orElse (fun _ => contents?.orElse (fun _ => t?)))
+
+theorem tu_beats_contents_and_t (tu : String) (p c t : Option String) :
+    resolveWidgetAccessibleLabel (some tu) p c t = some tu := rfl
+
+/-- ISO 32000-1 §12.5.2 / §7.7.3.3 `/Page /Tabs` annotation traversal order
+    (`R` row, `C` column, `S` structure; PDF 2.0 adds `A` annotations array, `W` widget). -/
+def isValidPageTabsOrder (tabs : String) : Bool :=
+  ["R", "C", "S", "A", "W"].contains tabs
+
+theorem tabs_s_valid : isValidPageTabsOrder "S" = true := by native_decide
+
+/-- ISO 32000-1 §14.8.2.2 & §14.9.4: `/Artifact` marked-content runs are excluded from body prose
+    (`none`), while `/ActualText` replaces constituent glyph text for extraction/accessibility. -/
+def resolveMarkedContentText
+    (isArtifact : Bool) (actualText? : Option String) (glyphText : String) : Option String :=
+  if isArtifact then none
+  else some (actualText?.getD glyphText)
+
+theorem artifact_excluded_from_prose (at? : Option String) (g : String) :
+    resolveMarkedContentText true at? g = none := rfl
+
+theorem actualText_replaces_glyphs (a g : String) :
+    resolveMarkedContentText false (some a) g = some a := rfl
+
+/-- ISO 32000-1 §14.8.5.7 `/O /Table` `/TH` header `/Scope` values (`Row`, `Column`, `Both`). -/
+def isValidTableHeaderScope (scope : String) : Bool :=
+  ["Row", "Column", "Both"].contains scope
+
+theorem table_scope_column_valid : isValidTableHeaderScope "Column" = true := by native_decide
+
 end OfficeFormatFacts.PdfArchivalAndForms
