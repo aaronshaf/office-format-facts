@@ -1,20 +1,20 @@
 # Generated inventory (do not edit)
 
-facts-digest: 1dc53bf54205
+facts-digest: 02cabf05266d
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 87 |
-| Unique facts | 1132 |
+| Fact sets | 92 |
+| Unique facts | 1197 |
 | Mappings | 36 |
-| Pages | 88 |
-| Conformance suites | 42 |
-| Conformance cases | 465 |
-| Alloy models | 37 |
-| Corpus fixtures (paired) | 106 |
-| Corpus fixtures (Alloy) | 37 |
+| Pages | 93 |
+| Conformance suites | 44 |
+| Conformance cases | 479 |
+| Alloy models | 39 |
+| Corpus fixtures (paired) | 111 |
+| Corpus fixtures (Alloy) | 39 |
 | Word-pending facts | 70 |
 
 ## Fact sets
@@ -64,13 +64,17 @@ facts-digest: 1dc53bf54205
 | omml-math | 14 | 13 | 0 | 1 | 0 |
 | opc-packaging | 15 | 15 | 0 | 0 | 0 |
 | opc-security-encryption | 12 | 11 | 0 | 1 | 1 |
+| pdf-actions-transitions-measure | 13 | 13 | 0 | 0 | 0 |
 | pdf-annotations-navigation | 13 | 12 | 0 | 1 | 0 |
 | pdf-colors-transparency | 14 | 13 | 0 | 1 | 0 |
 | pdf-document-metadata-files | 13 | 10 | 0 | 3 | 3 |
 | pdf-fonts-encoding | 14 | 10 | 0 | 4 | 4 |
 | pdf-forms-security | 13 | 12 | 0 | 1 | 0 |
 | pdf-graphics-ctm | 14 | 12 | 0 | 2 | 2 |
+| pdf-lexical-linearization | 13 | 13 | 0 | 0 | 0 |
+| pdf-multimedia-portfolios-profiles | 13 | 13 | 0 | 0 | 0 |
 | pdf-pages-boxes | 14 | 11 | 0 | 3 | 3 |
+| pdf-paths-extgstate | 13 | 13 | 0 | 0 | 0 |
 | pdf-patterns-shadings-ocg | 13 | 11 | 0 | 2 | 2 |
 | pdf-prepress-outputintents | 12 | 7 | 0 | 5 | 5 |
 | pdf-signatures-dss | 13 | 6 | 0 | 7 | 6 |
@@ -78,6 +82,7 @@ facts-digest: 1dc53bf54205
 | pdf-syntax-xref | 13 | 8 | 0 | 5 | 5 |
 | pdf-tagged-structure | 13 | 12 | 0 | 1 | 0 |
 | pdf-text-operators | 18 | 16 | 0 | 2 | 2 |
+| pdf-type3-encodings-cmaps | 13 | 13 | 0 | 0 | 0 |
 | pml-comments-shows | 12 | 11 | 0 | 1 | 1 |
 | pml-layout-text-hf | 17 | 16 | 0 | 1 | 1 |
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |

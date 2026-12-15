@@ -41,6 +41,8 @@ import OfficeFormatFacts.PdfPagesBoxes
 import OfficeFormatFacts.PdfGraphicsCtm
 import OfficeFormatFacts.PdfFontsSecurity
 import OfficeFormatFacts.PdfPatternsOcgSig
+import OfficeFormatFacts.PdfPathsExtGState
+import OfficeFormatFacts.PdfInteractiveStructure
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -85,6 +87,8 @@ open OfficeFormatFacts.PdfPagesBoxes
 open OfficeFormatFacts.PdfGraphicsCtm
 open OfficeFormatFacts.PdfFontsSecurity
 open OfficeFormatFacts.PdfPatternsOcgSig
+open OfficeFormatFacts.PdfPathsExtGState
+open OfficeFormatFacts.PdfInteractiveStructure
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1134,6 +1138,38 @@ def pdfPatternsOcgSigCases : String :=
   "    {\"id\":\"docmdp-p2-allows-fillForm\",\"input\":{\"docMdpP\":2,\"action\":\"fillForm\"},\"expected\":{\"allowed\":" ++ jsonBool mdp2 ++ "}},\n" ++
   "    {\"id\":\"text-bom-utf8\",\"input\":{\"b0\":239,\"b1\":187,\"b2\":191},\"expected\":{\"encoding\":" ++ jsonStr bom8 ++ "}}\n"
 
+def pdfPathsExtGStateCases : String :=
+  let lcOk := isValidLineCap 2
+  let ljBad := isValidLineJoin 3
+  let eoTwo := fillRuleIncludes true 2
+  let nzTwo := fillRuleIncludes false 2
+  let hexOdd := hexStringByteLen 5
+  let linBad := isValidLinearizedLen 1024 1200
+  let miterBevel := miterFallbackToBevel 12500 10000
+  "    {\"id\":\"linecap-2-valid\",\"input\":{\"lc\":2},\"expected\":{\"valid\":" ++ jsonBool lcOk ++ "}},\n" ++
+  "    {\"id\":\"linejoin-3-invalid\",\"input\":{\"lj\":3},\"expected\":{\"valid\":" ++ jsonBool ljBad ++ "}},\n" ++
+  "    {\"id\":\"fill-evenodd-2-outside\",\"input\":{\"evenOdd\":true,\"crossings\":2},\"expected\":{\"inside\":" ++ jsonBool eoTwo ++ "}},\n" ++
+  "    {\"id\":\"fill-nonzero-2-inside\",\"input\":{\"evenOdd\":false,\"crossings\":2},\"expected\":{\"inside\":" ++ jsonBool nzTwo ++ "}},\n" ++
+  "    {\"id\":\"hex-string-5-digits-3-bytes\",\"input\":{\"hexDigits\":5},\"expected\":{\"bytes\":" ++ toString hexOdd ++ "}},\n" ++
+  "    {\"id\":\"linearized-length-mismatch\",\"input\":{\"declaredLen\":1024,\"actualLen\":1200},\"expected\":{\"valid\":" ++ jsonBool linBad ++ "}},\n" ++
+  "    {\"id\":\"miter-exceeds-limit-bevel\",\"input\":{\"miterRatioScaled1000\":12500,\"miterLimitScaled1000\":10000},\"expected\":{\"bevel\":" ++ jsonBool miterBevel ++ "}}\n"
+
+def pdfInteractiveStructureCases : String :=
+  let prOk := annotIsPrintable 4
+  let prHid := annotIsPrintable 6
+  let noView := annotIsHiddenOrNoView 32
+  let roField := fieldIsReadOnly 1
+  let jsUnsafe := isUnsafePdfAction "JavaScript"
+  let transOk := isValidPageTransition "Dissolve"
+  let mScale := measureScaleUnits 72 10 72
+  "    {\"id\":\"annot-print-bit3-only\",\"input\":{\"flags\":4},\"expected\":{\"printable\":" ++ jsonBool prOk ++ "}},\n" ++
+  "    {\"id\":\"annot-hidden-overrides-print\",\"input\":{\"flags\":6},\"expected\":{\"printable\":" ++ jsonBool prHid ++ "}},\n" ++
+  "    {\"id\":\"annot-noview-bit6-suppressed\",\"input\":{\"flags\":32},\"expected\":{\"suppressed\":" ++ jsonBool noView ++ "}},\n" ++
+  "    {\"id\":\"field-readonly-bit1\",\"input\":{\"ff\":1},\"expected\":{\"readOnly\":" ++ jsonBool roField ++ "}},\n" ++
+  "    {\"id\":\"action-javascript-unsafe\",\"input\":{\"actionType\":\"JavaScript\"},\"expected\":{\"unsafe\":" ++ jsonBool jsUnsafe ++ "}},\n" ++
+  "    {\"id\":\"transition-dissolve-valid\",\"input\":{\"style\":\"Dissolve\"},\"expected\":{\"valid\":" ++ jsonBool transOk ++ "}},\n" ++
+  "    {\"id\":\"measure-72pt-at-10-per-inch\",\"input\":{\"pts\":72,\"scaleNum\":10,\"scaleDen\":72},\"expected\":{\"units\":" ++ toString mScale ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1179,4 +1215,6 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "pdf-graphics-ctm.json") (header "pdf-graphics-ctm" ++ pdfGraphicsCtmCases ++ footer)
   IO.FS.writeFile (root / "pdf-fonts-security.json") (header "pdf-fonts-security" ++ pdfFontsSecurityCases ++ footer)
   IO.FS.writeFile (root / "pdf-patterns-ocg-sig.json") (header "pdf-patterns-ocg-sig" ++ pdfPatternsOcgSigCases ++ footer)
+  IO.FS.writeFile (root / "pdf-paths-extgstate.json") (header "pdf-paths-extgstate" ++ pdfPathsExtGStateCases ++ footer)
+  IO.FS.writeFile (root / "pdf-interactive-structure.json") (header "pdf-interactive-structure" ++ pdfInteractiveStructureCases ++ footer)
   IO.println "wrote conformance/*.json"

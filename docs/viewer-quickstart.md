@@ -8,11 +8,11 @@ This guide gets an external **Rust** or **TypeScript** document viewer wired up 
    - Contains `bundle_version`, `sources_sha256`, `counts`, plus every JSON document from `facts/`, `mappings/`, and `conformance/`.
    - Verify `sources_sha256` by hashing sorted `facts/`, `mappings/`, and `conformance/` JSON streams (`"${relPath}\0" + bytes + "\n"`) as shown in `harness/rust/src/lib.rs` and `harness/typescript/src/run.test.ts`.
 2. **Direct directories**:
-   - Read individual files from `conformance/*.json` (42 suites, 465 Lean-emitted vectors), `facts/*.json` (87 sets, 1,132 facts), and `mappings/*.json` (36 cross-format tables).
+   - Read individual files from `conformance/*.json` (44 suites, 479 Lean-emitted vectors), `facts/*.json` (92 sets, 1,197 facts), and `mappings/*.json` (36 cross-format tables).
 
 ## 2. Wire `ViewerOracle`
 
-Implement `ViewerOracle` in your own test suite and run all 37 conformance suites plus the 500-trial PRNG property sweeps (`make conformance`):
+Implement `ViewerOracle` in your own test suite and run all 44 conformance suites plus the 500-trial PRNG property sweeps (`make conformance`):
 
 - **Rust**: implement `office_format_facts_harness::ViewerOracle::evaluate(&self, suite: &str, input: &Value) -> Value` alongside `ReferenceOracle` in [harness/rust/src/lib.rs](../harness/rust/src/lib.rs).
 - **TypeScript**: implement `ViewerOracle` in [harness/typescript/src/run.ts](../harness/typescript/src/run.ts) and validate numerical/object parity with `deepEqual`.

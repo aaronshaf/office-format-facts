@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "83cb57e7f158cd20b93d565fc10cab5a5b24c039c2c80171eb3a3e38281d198d",
+  "sources_sha256": "eb91e6aa04ee023e767dee2671ba51849798de4411f9c0105b06a7943fcba7dd",
   "counts": {
-    "fact_sets": 87,
-    "facts": 1132,
+    "fact_sets": 92,
+    "facts": 1197,
     "mappings": 36,
-    "conformance_suites": 42,
-    "conformance_cases": 465
+    "conformance_suites": 44,
+    "conformance_cases": 479
   },
   "facts": {
     "dml-charts": {
@@ -13619,6 +13619,356 @@
         }
       ]
     },
+    "pdf-actions-transitions-measure": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-actions-transitions-measure",
+      "facts": [
+        {
+          "id": "pdf.action.standardTypes",
+          "kind": "value-space",
+          "subject": "standard PDF action types (/S)",
+          "value": {
+            "navigation": [
+              "GoTo",
+              "GoToR",
+              "GoToE",
+              "GoToDp (PDF 2.0)",
+              "Thread",
+              "Named"
+            ],
+            "external_and_script": [
+              "URI",
+              "Launch",
+              "JavaScript",
+              "SubmitForm",
+              "ImportData"
+            ],
+            "interactive_and_media": [
+              "Hide",
+              "ResetForm",
+              "SetOCGState",
+              "Rendition",
+              "Trans",
+              "GoTo3DView",
+              "RichMediaExecute (PDF 2.0)",
+              "Sound (deprecated 2.0)",
+              "Movie (deprecated 2.0)"
+            ]
+          },
+          "viewer_relevance": "viewers classify action /S values into safe in-document navigation, user-prompted external navigation, and restricted script/process execution",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.6.4 Action Types, Table 198"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§12.6.4 Action types"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d14-actions-transitions-measure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.action.nextChaining",
+          "kind": "behavior",
+          "subject": "action dictionary /Next chaining",
+          "value": "an action dictionary's /Next entry may be a single action dictionary or an array of action dictionaries executed sequentially after the parent action; viewers must guard against cycles in /Next graphs",
+          "viewer_relevance": "unbounded /Next recursion can hang a viewer on crafted documents",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.6.2 Action Dictionaries, Table 193"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.action.additionalActionsTriggers",
+          "kind": "attributes",
+          "subject": "additional-actions (/AA) trigger events",
+          "value": {
+            "page_triggers": [
+              "O (page open)",
+              "C (page close)"
+            ],
+            "annotation_triggers": [
+              "E (enter)",
+              "X (exit)",
+              "D (mouse down)",
+              "U (mouse up)",
+              "Fo (focus)",
+              "Bl (blur)",
+              "PO (page open)",
+              "PC (page close)",
+              "PV (page visible)",
+              "PI (page invisible)"
+            ],
+            "field_triggers": [
+              "K (keystroke)",
+              "F (format)",
+              "V (validate)",
+              "C (calculate)"
+            ],
+            "catalog_triggers": [
+              "WC (will close)",
+              "WS (will save)",
+              "DS (did save)",
+              "WP (will print)",
+              "DP (did print)"
+            ]
+          },
+          "viewer_relevance": "read-only viewers typically ignore /AA triggers or gate them behind explicit user consent to prevent stealth script execution on page open",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.6.3 Trigger Events, Tables 194–197"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d14-actions-transitions-measure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.action.namedActions",
+          "kind": "value-space",
+          "subject": "standard /Named action names (/N)",
+          "value": [
+            "NextPage",
+            "PrevPage",
+            "FirstPage",
+            "LastPage"
+          ],
+          "viewer_relevance": "only these four /N names are standardized across ISO 32000; viewer-specific names (e.g. Print, Find) are non-standard extensions",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.6.4.11 Named Actions, Table 211"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d14-actions-transitions-measure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.action.setOcgStateAndHide",
+          "kind": "attributes",
+          "subject": "SetOCGState and Hide action semantics",
+          "value": {
+            "SetOCGState": "/State array interleaves state keywords (/ON, /OFF, /Toggle) with OCG references; /PreserveRB enforces radio-button group exclusivity",
+            "Hide": "/T names a target annotation or field (or array thereof); /H boolean sets (true, default) or clears (false) the Hidden annotation flag"
+          },
+          "viewer_relevance": "supports interactive diagram layers and collapsible callouts without requiring JavaScript",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.6.4.10 Hide Actions, §12.6.4.12 Set-OCG-State Actions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.action.uriAndBase",
+          "kind": "attributes",
+          "subject": "URI action and /URI catalog base",
+          "value": {
+            "URI": "required ASCII string specifying target URI",
+            "IsMap": "optional boolean; when true, viewer appends '?x,y' click coordinates relative to the annotation rect",
+            "Catalog_URI_Base": "catalog /URI dictionary's /Base entry resolves relative URIs inside the document"
+          },
+          "viewer_relevance": "viewers should validate URI schemes (allowing http/https/mailto and blocking javascript/file) before opening external links",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.6.4.7 URI Actions, Table 206"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.page.transitions",
+          "kind": "attributes",
+          "subject": "page transition dictionary (/Trans) and /Dur",
+          "value": {
+            "styles_S": [
+              "Split",
+              "Blinds",
+              "Box",
+              "Wipe",
+              "Dissolve",
+              "Glitter",
+              "R (replace, default)",
+              "Fly",
+              "Push",
+              "Cover",
+              "Uncover",
+              "Fade"
+            ],
+            "keys": {
+              "D": "transition duration in seconds (default 1.0)",
+              "Dm": "dimension (/H horizontal or /V vertical for Split/Blinds)",
+              "M": "motion (/I inward or /O outward for Split/Box/Fly)",
+              "Di": "direction angle in degrees (0, 90, 180, 270, 315) or /None",
+              "SS": "Fly starting/ending scale (default 1.0)",
+              "B": "Fly opaque area boolean"
+            },
+            "page_Dur": "page /Dur specifies auto-advance display duration in seconds in presentation mode"
+          },
+          "viewer_relevance": "used in full-screen presentation mode; standard scrolling views ignore /Trans and /Dur",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.4.4 Presentations, Table 162"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d14-actions-transitions-measure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.nav.articleThreads",
+          "kind": "attributes",
+          "subject": "article threads (/Threads) and beads",
+          "value": {
+            "catalog_Threads": "array of thread dictionaries (/Type /Thread, /F first bead, /I optional info)",
+            "bead_keys": {
+              "T": "parent thread dictionary",
+              "N": "next bead in doubly-linked circular ring",
+              "V": "previous bead in circular ring",
+              "P": "page object containing the bead",
+              "R": "rectangle on page P"
+            }
+          },
+          "viewer_relevance": "allows multi-column magazine or newspaper reading order independent of page sequence; viewers must guard circular /N traversal",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.4.3 Articles, Tables 160–161"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.measure.viewports",
+          "kind": "attributes",
+          "subject": "page viewports (/VP)",
+          "value": {
+            "VP": "page-level array of viewport dictionaries ordered back-to-front (later entries take precedence when overlapping)",
+            "keys": {
+              "Type": "optional /Viewport",
+              "BBox": "required rectangle in default user space",
+              "Name": "optional descriptive text string",
+              "Measure": "measurement dictionary specifying scale and units inside /BBox",
+              "PtData": "PDF 2.0 point data dictionary for extended measurement metadata"
+            }
+          },
+          "viewer_relevance": "CAD drawings and engineering PDFs use /VP to map 1/72 in PDF points to real-world meters, feet, or geographic coordinates",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.9 Measurement Properties, Table 260"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§12.9 Measurement properties"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d14-actions-transitions-measure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.measure.rectilinearDict",
+          "kind": "attributes",
+          "subject": "rectilinear measurement dictionary (/Measure /Subtype /RL)",
+          "value": {
+            "R": "required scale ratio text string (e.g. '1 in = 10 ft')",
+            "X": "required array of number format dictionaries for x-axis units",
+            "Y": "optional array of number format dictionaries for y-axis (defaults to X)",
+            "D": "required array of number format dictionaries for distances",
+            "A": "required array of number format dictionaries for areas",
+            "T": "optional angle format array",
+            "S": "optional slope format array",
+            "O": "optional [x, y] origin in user space (default lower-left of BBox)",
+            "CYX": "optional Y-to-X conversion factor"
+          },
+          "viewer_relevance": "number format dictionaries supply /C (conversion factor from PDF user units), /U (unit label), /D (precision denominator), and /F (rounding/fraction mode)",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.9 Measurement Properties, Tables 261–263"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d14-actions-transitions-measure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.measure.geospatial",
+          "kind": "attributes",
+          "subject": "geospatial measurement dictionary (/Subtype /GEO)",
+          "value": {
+            "GCS": "required coordinate system dictionary (/Type /PROJCS or /GEOGCS with /WKT or /EPSG code)",
+            "DCS": "optional display coordinate system",
+            "GPTS": "required array of latitude/longitude pairs (degrees)",
+            "LPTS": "optional array of unit-square [0..1] viewport coordinates matching /GPTS",
+            "Bounds": "optional polygon array in unit-square coordinates (default [0 0 0 1 1 1 1 0])"
+          },
+          "viewer_relevance": "enables GeoPDF maps to report latitude/longitude under the cursor by interpolating between /LPTS and /GPTS",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§12.10 Geospatial features"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.action.goToDocumentPartPdf20",
+          "kind": "attributes",
+          "subject": "GoToDp action (PDF 2.0)",
+          "value": {
+            "S": "/GoToDp",
+            "D": "required indirect reference to a DPart dictionary in the document's /DPartRoot hierarchy"
+          },
+          "viewer_relevance": "navigates directly to the first page of a document part in variable-data PDF/VT and PDF 2.0 files",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§12.6.4.6 Go-to document part actions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.action.openActionPrecedence",
+          "kind": "behavior",
+          "subject": "catalog /OpenAction",
+          "value": "catalog /OpenAction may be either an explicit destination array or an action dictionary executed when the document opens; if omitted, the viewer opens to page 1 at default zoom",
+          "viewer_relevance": "safe viewers honor destination /OpenAction values automatically while gating script or external /OpenAction entries behind security policy",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.2 Document Catalog, Table 28"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "pdf-annotations-navigation": {
       "$schema": "./facts.schema.json",
       "fact_set": "pdf-annotations-navigation",
@@ -15869,6 +16219,683 @@
         }
       ]
     },
+    "pdf-lexical-linearization": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-lexical-linearization",
+      "facts": [
+        {
+          "id": "pdf.lex.charClasses",
+          "kind": "value-space",
+          "subject": "PDF lexical character classes",
+          "value": {
+            "whitespace_bytes": [
+              "0x00 NUL",
+              "0x09 HT",
+              "0x0A LF",
+              "0x0C FF",
+              "0x0D CR",
+              "0x20 SP"
+            ],
+            "delimiter_chars": [
+              "(",
+              ")",
+              "<",
+              ">",
+              "[",
+              "]",
+              "{",
+              "}",
+              "/",
+              "%"
+            ],
+            "regular_chars": "all other bytes; consecutive whitespace bytes act as a single delimiter except inside strings and streams"
+          },
+          "viewer_relevance": "tokenizers must treat NUL (0x00) and FF (0x0C) as whitespace and split tokens immediately at any of the 10 delimiter characters",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.2.2 Character Set"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.2.3 Character set"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d11-lexical-linearization"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.lex.comments",
+          "kind": "behavior",
+          "subject": "PDF comments (%)",
+          "value": "outside strings and streams, % begins a comment that runs to the next CR, LF, or CRLF and is treated as a single whitespace separator",
+          "viewer_relevance": "stripping comments without leaving a token boundary merges adjacent tokens such as numbers or keywords",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.2.3 Comments"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d11-lexical-linearization"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.lex.literalStrings",
+          "kind": "value-space",
+          "subject": "literal string objects (...)",
+          "value": {
+            "balanced_parens": "unescaped nested parentheses are allowed without escaping when balanced",
+            "escapes": [
+              "\\n",
+              "\\r",
+              "\\t",
+              "\\b",
+              "\\f",
+              "\\(",
+              "\\)",
+              "\\\\"
+            ],
+            "octal_escape": "\\ddd (1 to 3 octal digits, modulo 256); high-order overflow ignored",
+            "line_continuation": "backslash immediately before CR, LF, or CRLF discards both backslash and EOL",
+            "unescaped_eol": "any bare CR or CRLF inside a literal string normalizes to a single LF (0x0A)",
+            "unknown_escape": "backslash before any other character is ignored, keeping the character"
+          },
+          "viewer_relevance": "wrong octal parsing or skipping CR/CRLF-to-LF normalization corrupts text strings and password/key byte arrays",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.3.4.2 Literal Strings"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d11-lexical-linearization"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.lex.hexStrings",
+          "kind": "value-space",
+          "subject": "hexadecimal string objects <...>",
+          "value": {
+            "digits": "0-9, A-F, a-f; embedded whitespace bytes are ignored",
+            "odd_digit_count": "a trailing odd hex digit is padded on the right with 0 (e.g. <901FA> decodes as <901FA0>)"
+          },
+          "viewer_relevance": "odd-length hex strings occur in real files and CMap ranges; failing to right-pad with 0 shifts byte lengths and fails decryption or glyph lookup",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.3.4.3 Hexadecimal Strings"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d11-lexical-linearization"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.lex.nameEscaping",
+          "kind": "value-space",
+          "subject": "name objects (/Name)",
+          "value": {
+            "escape_syntax": "#XX where XX are two hexadecimal digits representing a non-zero byte (0x01..0xFF)",
+            "forbidden_byte": "null byte (#00) is invalid in a name",
+            "encoding": "UTF-8 byte sequence in PDF 1.7 and PDF 2.0",
+            "equivalence": "/Lime#20Green and /A#42 equal 'Lime Green' and 'AB' after unescaping"
+          },
+          "viewer_relevance": "dictionary key lookup and font/resource matching must compare unescaped byte sequences so /F#31 matches /F1",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.3.5 Name Objects"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.3.5 Name objects"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d11-lexical-linearization"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.lex.numbersAndBooleans",
+          "kind": "value-space",
+          "subject": "boolean and numeric objects",
+          "value": {
+            "booleans": [
+              "true",
+              "false"
+            ],
+            "integers": "optional leading + or - followed by decimal digits",
+            "reals": "optional sign, digits with decimal point (.5, 5., -0.002); scientific notation (1e5) is not valid PDF syntax",
+            "null_object": "keyword null"
+          },
+          "viewer_relevance": "strict lexers reject exponential notation, while tolerant viewers sometimes accept it during recovery",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.3.2 Boolean Objects, §7.3.3 Numeric Objects, §7.3.9 Null Object"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.lex.dictNullAndDuplicates",
+          "kind": "behavior",
+          "subject": "dictionary objects (<< ... >>)",
+          "value": {
+            "null_equivalence": "a dictionary entry whose value is null (direct or indirect resolving to null) is semantically identical to an omitted key",
+            "duplicate_keys": "duplicate keys in a single dictionary are invalid; conforming writers must not emit them",
+            "indirect_missing": "an indirect reference to a non-existent object number resolves to null"
+          },
+          "viewer_relevance": "viewers must resolve indirect references before checking key presence and treat unresolved references as absent rather than fatal errors",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.3.7 Dictionary Objects, §7.3.10 Indirect Objects"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.lex.indirectObjects",
+          "kind": "packaging",
+          "subject": "indirect object definition and reference",
+          "value": {
+            "definition": "<obj_num> <gen_num> obj ... endobj where obj_num >= 1 and gen_num >= 0",
+            "reference": "<obj_num> <gen_num> R",
+            "stream_requirement": "stream objects must always be indirect objects; direct stream objects are forbidden"
+          },
+          "viewer_relevance": "object number 0 is reserved for the free-list head; parsers must disallow direct streams inside arrays or dictionaries",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.3.8 Stream Objects, §7.3.10 Indirect Objects"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.lex.implementationLimits",
+          "kind": "value-space",
+          "subject": "architectural and legacy implementation limits",
+          "value": {
+            "pdf17_annex_c_examples": {
+              "integer_range": "signed 32-bit (-2147483648 to 2147483647) in legacy 32-bit readers",
+              "name_max_bytes": 127,
+              "string_max_bytes": 32767,
+              "indirect_objects_max": 8388607,
+              "q_Q_nesting_max": 28,
+              "page_dim_min_max_pts": [
+                3,
+                14400
+              ]
+            },
+            "pdf20_delta": "ISO 32000-2 removes fixed architectural limits from Annex C and notes that modern 64-bit processors impose only resource-driven bounds"
+          },
+          "viewer_relevance": "viewers should enforce safe memory/depth guards without artificially rejecting valid PDF 2.0 files that exceed legacy Acrobat 32-bit caps",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "Annex C Implementation Limits"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "Annex C Advice on maximising portability"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.linear.dictKeys",
+          "kind": "attributes",
+          "subject": "linearization parameter dictionary",
+          "value": {
+            "placement": "must be the first indirect object in the file, wholly within the first 1024 bytes, and never compressed in an object stream",
+            "keys": {
+              "Linearized": "required real (1.0)",
+              "L": "required integer; exact total file length in bytes (must match actual file size for linearization to remain valid)",
+              "H": "required array [offset, length] (or 4 integers with overflow hint stream)",
+              "O": "required integer; object number of first page object",
+              "E": "required integer; byte offset of end of first page",
+              "N": "required integer; total number of pages",
+              "T": "required integer; byte offset of whitespace before first entry in main xref table (or main xref stream)",
+              "P": "optional integer; zero-based index of first page (default 0)"
+            }
+          },
+          "viewer_relevance": "if actual file byte length differs from /L (e.g. after an incremental update), the viewer must ignore linearization hints and read from the tail startxref",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "Annex F.2 Linearized PDF Document Structure, Table F.1"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "Annex F Linearized PDF"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.linear.hintStreams",
+          "kind": "packaging",
+          "subject": "linearization hint streams",
+          "value": {
+            "primary_tables": "page offset hint table (/S shared object hint table, /T thumbnail, /O outline, /A thread, /E named dest, /V interactive form, /I info, /C logical structure, /L page label, /R rendition)",
+            "progressive_fetch": "HTTP viewers issue range requests using the first-page xref and hint tables to render page /P before downloading the rest of the file"
+          },
+          "viewer_relevance": "corrupt hint streams must fall back gracefully to standard full-file xref parsing",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "Annex F.3 Hint Tables"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.func.postscriptCalculator",
+          "kind": "behavior",
+          "subject": "Type 4 PostScript calculator function",
+          "value": {
+            "syntax": "stream containing a single { ... } procedure using a restricted subset of PostScript operators",
+            "operator_groups": {
+              "arithmetic": [
+                "abs",
+                "add",
+                "atan",
+                "ceiling",
+                "cos",
+                "cvi",
+                "cvr",
+                "div",
+                "exp",
+                "floor",
+                "idiv",
+                "ln",
+                "log",
+                "mod",
+                "mul",
+                "neg",
+                "round",
+                "sin",
+                "sqrt",
+                "sub",
+                "truncate"
+              ],
+              "relational_bitwise": [
+                "and",
+                "bitshift",
+                "eq",
+                "false",
+                "ge",
+                "gt",
+                "le",
+                "lt",
+                "ne",
+                "not",
+                "or",
+                "true",
+                "xor"
+              ],
+              "conditional": [
+                "if",
+                "ifelse"
+              ],
+              "stack": [
+                "copy",
+                "dup",
+                "exch",
+                "index",
+                "pop",
+                "roll"
+              ]
+            },
+            "clamping": "inputs are clamped to /Domain before execution and outputs are clamped to /Range after execution"
+          },
+          "viewer_relevance": "used in Separation/DeviceN tint transforms and shading colour interpolation; no loops, dictionaries, or strings are permitted so evaluation always terminates",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.10.5 Type 4 (PostScript Calculator) Functions"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.10.5 Type 4 (PostScript calculator) functions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.lex.whitespaceAndEolMarkers",
+          "kind": "behavior",
+          "subject": "end-of-line markers",
+          "value": {
+            "eol_sequences": [
+              "CR (0x0D)",
+              "LF (0x0A)",
+              "CRLF (0x0D 0x0A)"
+            ],
+            "stream_keyword_rule": "the keyword stream must be followed by either CRLF or LF alone — never CR alone — before the first stream byte"
+          },
+          "viewer_relevance": "a lone CR after 'stream' would be ambiguous with a stream whose first payload byte is LF, so strict parsers require LF or CRLF after 'stream'",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.2.2 Character Set, §7.3.8.1 Stream Objects"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d11-lexical-linearization"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "pdf-multimedia-portfolios-profiles": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-multimedia-portfolios-profiles",
+      "facts": [
+        {
+          "id": "pdf.media.richMediaPdf20",
+          "kind": "attributes",
+          "subject": "RichMedia annotation (PDF 2.0)",
+          "value": {
+            "Subtype": "/RichMedia",
+            "RichMediaContent": "required dictionary with /Assets name tree and /Configurations array of /RichMediaConfiguration entries",
+            "RichMediaSettings": "optional dictionary with /Activation (/Condition /PO|/PV|/XA, /Presentation) and /Deactivation",
+            "fallback_AP": "normal appearance stream /AP /N renders static poster frame in viewers without multimedia playback"
+          },
+          "viewer_relevance": "viewers that do not run active media render /AP /N cleanly as a static poster image",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§13.7 RichMedia annotations"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.media.screenAndRenditions",
+          "kind": "attributes",
+          "subject": "Screen annotation and Rendition objects",
+          "value": {
+            "Subtype": "/Screen",
+            "Rendition_S": [
+              "/MR (media rendition)",
+              "/SR (selector rendition choosing among child renditions by /C media criteria)"
+            ],
+            "MediaClip_S": [
+              "/MCD (media clip data referencing file spec or URL + MIME /CT)",
+              "/MCS (media clip section with /B begin and /E end times)"
+            ],
+            "MediaPlayParams": "/MH (must honor) vs /BE (best effort) subdictionaries control volume, repeat, and player controls"
+          },
+          "viewer_relevance": "if a /MH requirement cannot be met, the rendition is deemed non-viable and the viewer falls back to the next candidate or static /AP",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§13.2 Multimedia, Tables 268–279"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.media.soundMovieDeprecation",
+          "kind": "behavior",
+          "subject": "Sound and Movie annotations deprecation in PDF 2.0",
+          "value": "ISO 32000-2 deprecates /Sound and /Movie annotations and Sound/Movie actions in favor of /RichMedia and /Screen renditions; legacy readers still encounter them in PDF 1.7 files",
+          "viewer_relevance": "static viewers render the annotation /AP stream and ignore deprecated legacy audio/video codecs",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§13.3 Sounds, §13.4 Movies"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§13.3 Sounds, §13.4 Movies"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.media.3dAnnotations",
+          "kind": "attributes",
+          "subject": "3D annotations (/Subtype /3D)",
+          "value": {
+            "3DD": "required 3D stream (/Subtype /U3D or /PRC in PDF 2.0) or 3D reference dictionary",
+            "3DV": "default initial 3D view dictionary (/C2W camera-to-world matrix, /P projection, /LS lighting, /RM render mode)",
+            "3DA": "activation dictionary (/A /PO|/PV|/XA, /D deactivation, /AIS /I|/L)",
+            "AP_poster": "normal appearance stream /AP /N provides the 2D raster/vector fallback when 3D is inactive or unsupported"
+          },
+          "viewer_relevance": "even without a 3D engine, rendering /AP /N preserves the document's intended visual layout",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§13.6 3D Artwork, Tables 298–304"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§13.6 3D Artwork"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.portfolio.collectionDict",
+          "kind": "attributes",
+          "subject": "PDF portfolio /Collection dictionary",
+          "value": {
+            "catalog_Collection": "dictionary on catalog configuring presentation of /Names /EmbeddedFiles",
+            "keys": {
+              "Schema": "dictionary of /CollectionField definitions (/Subtype /S string, /D date, /N number, /F filename, /Desc, /ModDate, /CreationDate, /Size)",
+              "D": "key in /EmbeddedFiles name tree naming the initial document to display",
+              "View": "/D (details, default), /T (tile), /H (initially hidden), /C (custom navigator)",
+              "Sort": "/S field name(s) and /A ascending boolean(s)"
+            }
+          },
+          "viewer_relevance": "when /Collection is present, the cover page is often a stub notice while the actual payload documents live in /Names /EmbeddedFiles",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.3.5 Collections, Tables 155–158"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d15-multimedia-portfolios-profiles"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.interchange.webCaptureAndPagePiece",
+          "kind": "attributes",
+          "subject": "Web Capture (/SpiderInfo) and Page-Piece (/PieceInfo)",
+          "value": {
+            "SpiderInfo": "catalog dictionary recording web-captured content sets (/V version, /C content set array); deprecated in PDF 2.0",
+            "PieceInfo": "catalog, page, or Form XObject dictionary mapping private application names to /LastModified + /Private data",
+            "ProcSet": "resource /ProcSet array (/PDF, /Text, /ImageB, /ImageC, /ImageI) is obsolete since PDF 1.4 and ignored by modern viewers"
+          },
+          "viewer_relevance": "viewers must ignore /PieceInfo private payloads and obsolete /ProcSet entries during rendering",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.2 Procedure Sets, §14.5 Page-Piece Dictionaries, §14.10 Web Capture"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.2 Procedure sets, §14.5 Page-piece dictionaries"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.interchange.fileIdentifiers",
+          "kind": "packaging",
+          "subject": "trailer /ID file identifiers",
+          "value": {
+            "structure": "two-element array [permanent_id, changing_id] of byte strings",
+            "permanent_id": "first element stays fixed across incremental updates of the same document",
+            "changing_id": "second element changes whenever the file is modified",
+            "required_when": "required when /Encrypt is present in PDF 1.7 and required for all PDF 2.0 files"
+          },
+          "viewer_relevance": "encryption key derivation (V=1..4) hashes /ID[0] directly; missing or mismatched /ID breaks password validation",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.4 File Identifiers"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.4 File identifiers"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d15-multimedia-portfolios-profiles"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile.pdfaCoreInvariants",
+          "kind": "invariant",
+          "subject": "PDF/A archival subset constraints (ISO 19005)",
+          "value": {
+            "fonts": "all fonts used for rendering (except invisible mode 3 in some levels) must be embedded",
+            "color": "device colour spaces require a matching /OutputIntents (/S /GTS_PDFA1) ICC profile or device-independent spaces",
+            "security": "encryption (/Encrypt) is forbidden",
+            "active_content": "JavaScript, Launch, Sound, and Movie actions are forbidden",
+            "metadata": "XMP /Metadata stream must declare pdfaid:part (1..4) and pdfaid:conformance (A, B, U, or E/F in PDF/A-4)"
+          },
+          "viewer_relevance": "PDF/A files are self-contained and deterministic, making them the gold standard for consistent cross-platform rendering",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.3.2 Metadata Streams, §14.11.5 Output Intents"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d15-multimedia-portfolios-profiles"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile.pdfuaCoreInvariants",
+          "kind": "invariant",
+          "subject": "PDF/UA accessibility subset constraints (ISO 14289)",
+          "value": {
+            "tagged": "catalog must set /MarkInfo << /Marked true >> and carry a complete /StructTreeRoot",
+            "lang_and_title": "catalog /Lang must be set and /ViewerPreferences /DisplayDocTitle must be true with a non-empty dc:title in XMP",
+            "artifacts": "all non-structural pagination/decoration content must be marked as /Artifact",
+            "alt_text": "every /Figure and non-text formula/link requires /Alt or /ActualText, and all glyphs must map to Unicode"
+          },
+          "viewer_relevance": "screen readers and accessible viewers rely on /StructTreeRoot reading order, /Lang, and /Alt rather than visual coordinate sorting",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.8 Tagged PDF, §14.9 Accessibility Support"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.8 Tagged PDF, §14.9 Accessibility support"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d15-multimedia-portfolios-profiles"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile.pdfxCoreInvariants",
+          "kind": "invariant",
+          "subject": "PDF/X print-exchange subset constraints (ISO 15930)",
+          "value": {
+            "output_intent": "required /OutputIntents entry with /S /GTS_PDFX and /OutputConditionIdentifier (plus /DestOutputProfile for custom profiles)",
+            "boxes": "every page must define /MediaBox and either /TrimBox or /ArtBox (not both)",
+            "fonts_and_encryption": "all fonts embedded; encryption forbidden; /Trapped key set in /Info (or XMP in PDF/X-6)",
+            "transparency": "forbidden in PDF/X-1a and PDF/X-3; permitted in PDF/X-4 and PDF/X-6"
+          },
+          "viewer_relevance": "print-accurate viewers crop to /TrimBox and simulate CMYK output via the /GTS_PDFX ICC profile",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.11.2 Page Boundaries, §14.11.5 Output Intents"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d15-multimedia-portfolios-profiles"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.interchange.requirementsDict",
+          "kind": "attributes",
+          "subject": "catalog /Requirements dictionary",
+          "value": {
+            "S": "requirement type name (e.g. /EnableJavaScripts, /OCInteract, /Multimedia, /RichMedia, /3DMarkup)",
+            "RH": "optional array of requirement handler dictionaries specifying viewer capabilities"
+          },
+          "viewer_relevance": "allows viewers to warn users up front when a PDF depends on unsupported features such as 3D or JavaScript",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.10 Document Requirements, Tables 264–265"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§12.11 Document requirements"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.interchange.legalAttestationAndPermissions",
+          "kind": "attributes",
+          "subject": "catalog /Legal dictionary",
+          "value": "optional dictionary enumerating potentially dynamic content counts (/JavaScriptActions, /LaunchActions, /URIActions, /MovieActions, /SoundActions, /HideAnnotationActions, /GoToRemoteActions, /AlternateImages, /ExternalStreams, /TrueTypeFonts, /ExternalRefXobjects, /ExternalOPIdicts, /NonEmbeddedFonts, /DevDepGS_OP, /DevDepGS_HT, /DevDepGS_TR, /DevDepGS_UCR, /DevDepGS_BG, /DevDepGS_FL, /Annotations, /OptionalContent) plus /Attestation string",
+          "viewer_relevance": "used in legal/signature review workflows to disclose dynamic elements that could alter appearance across viewers",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.8.5 Legal Content Attestations, Table 259"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile.pdf20CatalogMetadataDelta",
+          "kind": "behavior",
+          "subject": "PDF 2.0 /Info deprecation and XMP primacy",
+          "value": "ISO 32000-2 deprecates almost all trailer /Info dictionary entries (keeping only /CreationDate and /ModDate for legacy compatibility) in favor of the catalog /Metadata XMP stream",
+          "viewer_relevance": "when both /Info and XMP /Metadata exist, PDF 2.0 viewers treat XMP as authoritative for Title, Author, Subject, and Keywords",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.3.3 Document information dictionary"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d15-multimedia-portfolios-profiles"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "pdf-pages-boxes": {
       "$schema": "./facts.schema.json",
       "fact_set": "pdf-pages-boxes",
@@ -16143,6 +17170,312 @@
             }
           ],
           "confidence": "inferred"
+        }
+      ]
+    },
+    "pdf-paths-extgstate": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-paths-extgstate",
+      "facts": [
+        {
+          "id": "pdf.path.constructionOps",
+          "kind": "behavior",
+          "subject": "path construction operators",
+          "value": {
+            "m": "x y m — begin a new subpath at (x, y)",
+            "l": "x y l — append straight line segment from current point to (x, y)",
+            "c": "x1 y1 x2 y2 x3 y3 c — cubic Bezier curve with two control points",
+            "v": "x2 y2 x3 y3 v — cubic Bezier with initial control point equal to current point",
+            "y": "x1 y1 x3 y3 y — cubic Bezier with final control point equal to (x3, y3)",
+            "h": "close current subpath with a straight segment back to its starting point",
+            "re": "x y w h re — append complete closed rectangle subpath (equivalent to x y m, x+w y l, x+w y+h l, x y+h l, h)"
+          },
+          "viewer_relevance": "l, c, v, y require an active current point; re always creates a self-contained closed subpath",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5.2 Path Construction Operators, Table 59"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d12-paths-extgstate"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.path.paintingOps",
+          "kind": "behavior",
+          "subject": "path painting operators",
+          "value": {
+            "S": "stroke path",
+            "s": "close and stroke path (h S)",
+            "f_or_F": "fill path using non-zero winding number rule (F is obsolete synonym)",
+            "f_star": "fill path using even-odd rule",
+            "B": "fill (non-zero) then stroke",
+            "B_star": "fill (even-odd) then stroke",
+            "b": "close, fill (non-zero), then stroke",
+            "b_star": "close, fill (even-odd), then stroke",
+            "n": "end path without filling or stroking (used after W/W* to install clipping path)"
+          },
+          "viewer_relevance": "every path-painting operator clears the current path after applying any pending W/W* clip; omitting n after W leaves the path open",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5.3.1 Path-Painting Operators, Table 60"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d12-paths-extgstate"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.path.windingRules",
+          "kind": "behavior",
+          "subject": "non-zero winding vs even-odd fill rules",
+          "value": {
+            "non_zero_winding": "a point is inside if a ray to infinity crosses subpaths with a non-zero net signed crossing count (left-to-right +1, right-to-left -1)",
+            "even_odd": "a point is inside if a ray to infinity crosses an odd total number of path segments regardless of direction",
+            "open_subpath_fill": "filling implicitly closes any open subpath with a straight segment from its end to its start"
+          },
+          "viewer_relevance": "nested or self-intersecting glyphs and shapes render inverted holes if f and f* are confused",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5.3.3 Filling"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d12-paths-extgstate"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.path.clippingOps",
+          "kind": "behavior",
+          "subject": "clipping path operators (W, W*)",
+          "value": {
+            "W": "intersect current clipping path with current path using non-zero winding rule",
+            "W_star": "intersect current clipping path with current path using even-odd rule",
+            "deferral": "W and W* do not paint and do not take effect until the immediately following path-painting operator (S, f, B, n, etc.) completes"
+          },
+          "viewer_relevance": "viewers cannot expand a clipping path directly; restoring an earlier clip requires wrapping in q ... Q",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5.4 Clipping Path Operators, Table 61"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d12-paths-extgstate"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.path.lineCap",
+          "kind": "value-space",
+          "subject": "line cap style (J / ExtGState /LC)",
+          "value": {
+            "0": "butt cap (default; stroke ends squarely at endpoint)",
+            "1": "round cap (semicircle of diameter line width appended at each endpoint)",
+            "2": "projecting square cap (stroke extends half line width past endpoint)"
+          },
+          "viewer_relevance": "zero-length subpaths with round cap (1) or projecting square cap (2) draw a dot or square; butt cap (0) draws nothing",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.3.3 Line Cap Style, Table 54"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d12-paths-extgstate"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.path.lineJoin",
+          "kind": "value-space",
+          "subject": "line join style (j / ExtGState /LJ)",
+          "value": {
+            "0": "miter join (default; outer edges extend until they meet unless miter limit exceeded)",
+            "1": "round join (circular arc of diameter line width connects outer edges)",
+            "2": "bevel join (segments finished with butt caps and triangular notch filled)"
+          },
+          "viewer_relevance": "applies at vertices between consecutive segments and at closed subpath start/end joins",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.3.4 Line Join Style, Table 55"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d12-paths-extgstate"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.path.miterLimit",
+          "kind": "behavior",
+          "subject": "miter limit (M / ExtGState /ML)",
+          "value": {
+            "default": 10,
+            "ratio_formula": "miterLength / lineWidth = 1 / sin(phi / 2) where phi is the interior angle between segments",
+            "fallback": "when miterLength / lineWidth exceeds miterLimit, the join is converted to a bevel join"
+          },
+          "viewer_relevance": "prevents razor-sharp spikes on acute corners; PDF uses the same ratio definition as PostScript and SVG",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.3.5 Miter Limit"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d12-paths-extgstate"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.path.dashPattern",
+          "kind": "behavior",
+          "subject": "line dash pattern (d / ExtGState /D)",
+          "value": {
+            "syntax": "[dashArray] dashPhase d",
+            "solid_default": "[] 0 — unbroken solid line",
+            "odd_array_cycle": "a single-element array [3] repeats as 3 on, 3 off; any odd-length array conceptually doubles to alternate on/off lengths",
+            "zero_entries": "all-zero dash arrays are invalid; a zero-length dash with round cap renders dots"
+          },
+          "viewer_relevance": "dash phase is measured in user-space units along the path and resets at the start of each subpath",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.3.6 Line Dash Pattern, Table 56"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d12-paths-extgstate"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.extgstate.geometryKeys",
+          "kind": "attributes",
+          "subject": "ExtGState stroke and geometry keys",
+          "value": {
+            "Type": "optional /ExtGState",
+            "LW": "line width (w)",
+            "LC": "line cap style (J)",
+            "LJ": "line join style (j)",
+            "ML": "miter limit (M)",
+            "D": "dash pattern array [[dashArray] dashPhase] (d)",
+            "RI": "rendering intent name (ri)",
+            "FL": "flatness tolerance (i, 0..100)",
+            "SM": "smoothness tolerance (0..1)",
+            "SA": "automatic stroke adjustment boolean"
+          },
+          "viewer_relevance": "the gs operator applies all present keys atomically to the current graphics state without resetting unspecified keys",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.5 Graphics State Parameter Dictionaries, Table 58"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d12-paths-extgstate"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.extgstate.transparencyAndColorKeys",
+          "kind": "attributes",
+          "subject": "ExtGState transparency, overprint, and transfer keys",
+          "value": {
+            "BM": "blend mode name (or array of names in PDF 1.7; single name recommended in PDF 2.0)",
+            "SMask": "soft-mask dictionary or /None",
+            "CA": "stroking alpha constant (0.0..1.0, default 1.0)",
+            "ca": "non-stroking alpha constant (0.0..1.0, default 1.0)",
+            "AIS": "alpha source flag (false = opacity, true = shape)",
+            "OP": "stroking overprint boolean",
+            "op": "non-stroking overprint boolean (defaults to OP when omitted)",
+            "OPM": "overprint mode (0 or 1)",
+            "UseBlackPtComp": "PDF 2.0 black point compensation (/ON, /OFF, /Default)"
+          },
+          "viewer_relevance": "separating /CA and /ca allows translucent fills with opaque outlines in a single ExtGState resource",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.5 Table 58"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§8.4.5 Table 57"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.extgstate.fontAndTextKnockout",
+          "kind": "attributes",
+          "subject": "ExtGState /Font and /TK keys",
+          "value": {
+            "Font": "two-element array [fontDictRef, fontSize] equivalent to Tf",
+            "TK": "text knockout flag boolean (default true); when true, overlapping glyphs in one BT..ET object knock out each other instead of compositing over each other"
+          },
+          "viewer_relevance": "ignoring /TK causes semi-transparent text with overlapping kerning or ligatures to darken at glyph intersections",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.5 Table 58, §9.3.8 Text Knockout"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.extgstate.transferAndHalftonePdf20",
+          "kind": "behavior",
+          "subject": "ExtGState /TR, /TR2, /BG, /BG2, /UCR, /UCR2, /HT",
+          "value": {
+            "pdf17": "BG2/UCR2/TR2 accept /Default to restore device defaults and supersede BG/UCR/TR",
+            "pdf20_delta": "ISO 32000-2 deprecates /TR, /TR2, /BG, /UCR, and /HTP; /HT remains for halftone screens"
+          },
+          "viewer_relevance": "RGB screen viewers ignore device-dependent transfer/BG/UCR curves except /TR2 when emulating press output",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.5 Table 58"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§8.4.5 Table 57"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.path.degenerateSubpaths",
+          "kind": "behavior",
+          "subject": "degenerate and zero-length subpaths",
+          "value": "a subpath consisting only of 'x y m x y l' or 'x y m h' stroked with butt caps (LC=0) paints nothing; with round caps (LC=1) it paints a circle of diameter lineWidth; filling a degenerate zero-area subpath paints nothing",
+          "viewer_relevance": "CAD and vector exporters frequently emit zero-length line segments with round caps to draw plot markers",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5.3.2 Stroking"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d12-paths-extgstate"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -18693,6 +20026,293 @@
             {
               "spec": "ISO-32000-2",
               "ref": "§9.7.4.3 Glyph Metrics in CIDFonts"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "pdf-type3-encodings-cmaps": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-type3-encodings-cmaps",
+      "facts": [
+        {
+          "id": "pdf.type3.dictKeys",
+          "kind": "attributes",
+          "subject": "Type 3 font dictionary",
+          "value": {
+            "Subtype": "/Type3",
+            "FontBBox": "required rectangle in glyph space; [0 0 0 0] allows unbounded glyph descriptions",
+            "FontMatrix": "required 6-element array mapping glyph space to text space (commonly [0.001 0 0 0.001 0 0])",
+            "CharProcs": "required dictionary mapping glyph names to content streams that paint each glyph",
+            "Encoding": "required encoding name or dictionary mapping byte codes to glyph names in /CharProcs",
+            "FirstChar_LastChar_Widths": "required in PDF 1.7/2.0; widths in glyph-space units transformed by /FontMatrix",
+            "Resources": "optional resource dictionary scoped to /CharProcs streams (falls back to page resources if omitted)"
+          },
+          "viewer_relevance": "Type 3 glyphs are arbitrary PDF content streams (vectors, images, shading) painted via the viewer's own graphics interpreter",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.5 Type 3 Fonts, Table 112"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§9.6.4 Type 3 fonts"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d13-type3-encodings"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.type3.d0AndD1Operators",
+          "kind": "behavior",
+          "subject": "Type 3 glyph operators (d0, d1)",
+          "value": {
+            "d0": "wx wy d0 — sets horizontal/vertical glyph width and declares the glyph may use colour operators (cannot be cached as a monochrome alpha mask)",
+            "d1": "wx wy llx lly urx ury d1 — sets glyph width and bounding box and declares a monochrome shape glyph; colour operators inside the CharProc are ignored",
+            "placement": "must be the first operator in every Type 3 CharProc stream"
+          },
+          "viewer_relevance": "d1 glyphs inherit the current text fill/stroke colour and can be bitmap-cached; d0 glyphs paint their own colours",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.5 Type 3 Fonts, Table 113"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d13-type3-encodings"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.encoding.predefinedNames",
+          "kind": "value-space",
+          "subject": "predefined single-byte encodings",
+          "value": {
+            "font_encodings": [
+              "WinAnsiEncoding",
+              "MacRomanEncoding",
+              "MacExpertEncoding"
+            ],
+            "implicit_and_special": [
+              "StandardEncoding (default for non-symbolic Type 1)",
+              "PDFDocEncoding (PDF text strings, not valid for font /Encoding)",
+              "Symbol (built-in)",
+              "ZapfDingbats (built-in)"
+            ]
+          },
+          "viewer_relevance": "PDFDocEncoding is used for bookmarks, metadata, and form values, whereas WinAnsiEncoding/MacRomanEncoding are used in font /Encoding",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.6 Character Encoding, Annex D Character Sets and Encodings"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d13-type3-encodings"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.encoding.winAnsiVsLatin1",
+          "kind": "behavior",
+          "subject": "WinAnsiEncoding vs ISO-8859-1 differences",
+          "value": {
+            "cp1252_range_0x80_0x9F": "WinAnsiEncoding follows Windows-1252 (including Euro at 0x80, curly quotes 0x91..0x94, bullet 0x95, en/em dashes 0x96..0x97) rather than ISO-8859-1 C1 controls",
+            "bullet_fallback": "undefined codes in 0x80..0x9F map to bullet in legacy WinAnsi implementations"
+          },
+          "viewer_relevance": "decoding WinAnsiEncoding bytes as raw ISO-8859-1 drops Euro signs, smart quotes, and dashes",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "Annex D.2 Latin Character Set and Encodings"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d13-type3-encodings"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.encoding.trueTypeNonSymbolicVsSymbolic",
+          "kind": "behavior",
+          "subject": "TrueType font cmap selection",
+          "value": {
+            "non_symbolic": "use TrueType platform 3 encoding 1 (Windows Unicode) via Adobe Glyph List from /Encoding + /Differences, or platform 1 encoding 0 (Mac Roman) if no (3,1) subtable exists",
+            "symbolic": "ignore /Encoding; use platform 3 encoding 0 (Windows Symbol) with 0xF000 high-byte offset or platform 1 encoding 0 directly on raw character codes"
+          },
+          "viewer_relevance": "misapplying /Encoding to a symbolic TrueType font causes every glyph to render as .notdef",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.6.4 Encodings for TrueType Fonts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cmap.predefinedCollections",
+          "kind": "value-space",
+          "subject": "predefined CMap character collections",
+          "value": {
+            "identity": [
+              "Identity-H",
+              "Identity-V"
+            ],
+            "cjk_registries": [
+              "Adobe-GB1 (Simplified Chinese)",
+              "Adobe-CNS1 (Traditional Chinese)",
+              "Adobe-Japan1 (Japanese)",
+              "Adobe-Korea1 (Korean)"
+            ],
+            "pdf20_delta": "ISO 32000-2 adds newer CJK CMap supplements and clarifies UTF-16BE / UCS2 CMap mappings"
+          },
+          "viewer_relevance": "viewers need built-in or bundled CJK CMap tables when non-embedded CIDFonts reference predefined CMaps like UniJIS-UTF16-H or 90ms-RKSJ-H",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.7.5.2 Predefined CMaps, Table 118"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§9.7.5.2 Predefined CMaps"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cmap.cidSystemInfo",
+          "kind": "attributes",
+          "subject": "CIDSystemInfo dictionary",
+          "value": {
+            "Registry": "required ASCII string naming the issuer (e.g. 'Adobe')",
+            "Ordering": "required ASCII string naming the character collection (e.g. 'Japan1', 'Identity')",
+            "Supplement": "required integer supplement version; CMap and descendant CIDFont must match Registry and Ordering (except Identity-H/V)"
+          },
+          "viewer_relevance": "Registry+Ordering identifies which CJK fallback font and Unicode mapping table to use when the font is not embedded",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.7.3 CIDSystemInfo Dictionaries, Table 116"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cmap.streamDirectives",
+          "kind": "behavior",
+          "subject": "embedded CMap stream sections",
+          "value": {
+            "codespace": "begincodespacerange ... endcodespacerange defines valid 1- to 4-byte input code lengths",
+            "cid_mappings": "begincidchar / begincidrange map codes to CIDs; beginnotdefchar / beginnotdefrange map fallback glyphs",
+            "unicode_mappings": "beginbfchar / beginbfrange (in ToUnicode CMaps) map codes to UTF-16BE hex strings or arrays",
+            "usecmap": "usecmap inherits mappings from another CMap; /UseCMap in the stream dictionary specifies the base"
+          },
+          "viewer_relevance": "codespace ranges govern multi-byte tokenization; parsing a Type 0 string without codespace ranges splits 2-byte codes incorrectly",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.7.5.3 Embedded CMap Files, §9.10.3 ToUnicode CMaps"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cid.verticalMetrics",
+          "kind": "attributes",
+          "subject": "CIDFont vertical writing metrics (/DW2, /W2)",
+          "value": {
+            "DW2": "default two-element array [880, -1000] = [origin_y_from_horiz_baseline, vertical_displacement_vy] in 1000-unit glyph space",
+            "W2": "per-CID overrides as [cid [w1y vx vy ...]] or [cidStart cidEnd w1y vx vy]",
+            "activation": "used only when the Type 0 CMap sets /WMode 1 (vertical writing)"
+          },
+          "viewer_relevance": "vertical CJK text overlaps or drifts horizontally if /DW2 and /W2 are ignored",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.7.4.3 Glyph Metrics in CIDFonts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cid.cidToGidMap",
+          "kind": "attributes",
+          "subject": "CIDFontType2 /CIDToGIDMap",
+          "value": {
+            "Identity": "name /Identity maps each CID directly to the same TrueType glyph index (default when omitted)",
+            "stream": "binary stream of big-endian 2-byte unsigned integers indexed by CID; out-of-range CIDs map to GID 0 (.notdef)"
+          },
+          "viewer_relevance": "subsetted TrueType CIDFonts frequently rely on a /CIDToGIDMap stream to remap CIDs to compacted glyph indices",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.7.4.2 Glyph Selection in CIDFonts, Table 117"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.font.embeddedStreamSubtypes",
+          "kind": "value-space",
+          "subject": "embedded font program stream keys",
+          "value": {
+            "FontFile": "Type 1 font program with /Length1 (ASCII cleartext), /Length2 (eexec encrypted), /Length3 (fixed-content)",
+            "FontFile2": "TrueType font program (or TrueType-outline OpenType) with /Length1 (uncompressed byte length)",
+            "FontFile3": "stream with /Subtype one of /Type1C (CFF), /CIDFontType0C (CID CFF), or /OpenType (CFF or TrueType OpenType, PDF 1.6+)"
+          },
+          "viewer_relevance": "FontFile3 /Subtype determines whether to pass bytes to a CFF parser or a full OpenType/sfnt parser",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.9 Embedded Font Programs, Table 126"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§9.9 Embedded font programs"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.font.subsetPrefix",
+          "kind": "behavior",
+          "subject": "subsetted font name tag",
+          "value": "embedded font subsets prefix /BaseFont and /FontName with six uppercase ASCII letters plus a '+' sign (e.g. /ABCDEF+Helvetica); viewers strip the 7-character tag when matching family names",
+          "viewer_relevance": "identifying subset tags avoids treating two subsets of the same font as unrelated font families during text extraction",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.4 Font Subsets"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.font.aglAndActualText",
+          "kind": "behavior",
+          "subject": "Unicode text extraction fallback order",
+          "value": [
+            "1. Enclosing /ActualText marked-content property (highest priority)",
+            "2. Font /ToUnicode CMap",
+            "3. Standard/WinAnsi/MacRoman/MacExpert /Encoding + /Differences mapped through Adobe Glyph List (uniXXXX / uXXXXX / ligature underscore splitting)",
+            "4. Predefined CIDSystemInfo UCS2 CMap for known CJK collections"
+          ],
+          "viewer_relevance": "following the ISO 32000 §9.10.2 precedence keeps copy/paste and search accurate for ligatures, soft hyphens, and CJK text",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.10.2 Mapping Character Codes to Unicode Values"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§9.10.2 Mapping character codes to Unicode values"
             }
           ],
           "confidence": "spec-stated"
@@ -33854,6 +35474,77 @@
         }
       ]
     },
+    "pdf-interactive-structure": {
+      "suite": "pdf-interactive-structure",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "annot-print-bit3-only",
+          "input": {
+            "flags": 4
+          },
+          "expected": {
+            "printable": true
+          }
+        },
+        {
+          "id": "annot-hidden-overrides-print",
+          "input": {
+            "flags": 6
+          },
+          "expected": {
+            "printable": false
+          }
+        },
+        {
+          "id": "annot-noview-bit6-suppressed",
+          "input": {
+            "flags": 32
+          },
+          "expected": {
+            "suppressed": true
+          }
+        },
+        {
+          "id": "field-readonly-bit1",
+          "input": {
+            "ff": 1
+          },
+          "expected": {
+            "readOnly": true
+          }
+        },
+        {
+          "id": "action-javascript-unsafe",
+          "input": {
+            "actionType": "JavaScript"
+          },
+          "expected": {
+            "unsafe": true
+          }
+        },
+        {
+          "id": "transition-dissolve-valid",
+          "input": {
+            "style": "Dissolve"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "measure-72pt-at-10-per-inch",
+          "input": {
+            "pts": 72,
+            "scaleNum": 10,
+            "scaleDen": 72
+          },
+          "expected": {
+            "units": 10
+          }
+        }
+      ]
+    },
     "pdf-pages-boxes": {
       "suite": "pdf-pages-boxes",
       "source": "formal/lean reference model",
@@ -33932,6 +35623,79 @@
           },
           "expected": {
             "resolved": "[0 0 612 792]"
+          }
+        }
+      ]
+    },
+    "pdf-paths-extgstate": {
+      "suite": "pdf-paths-extgstate",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "linecap-2-valid",
+          "input": {
+            "lc": 2
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "linejoin-3-invalid",
+          "input": {
+            "lj": 3
+          },
+          "expected": {
+            "valid": false
+          }
+        },
+        {
+          "id": "fill-evenodd-2-outside",
+          "input": {
+            "evenOdd": true,
+            "crossings": 2
+          },
+          "expected": {
+            "inside": false
+          }
+        },
+        {
+          "id": "fill-nonzero-2-inside",
+          "input": {
+            "evenOdd": false,
+            "crossings": 2
+          },
+          "expected": {
+            "inside": true
+          }
+        },
+        {
+          "id": "hex-string-5-digits-3-bytes",
+          "input": {
+            "hexDigits": 5
+          },
+          "expected": {
+            "bytes": 3
+          }
+        },
+        {
+          "id": "linearized-length-mismatch",
+          "input": {
+            "declaredLen": 1024,
+            "actualLen": 1200
+          },
+          "expected": {
+            "valid": false
+          }
+        },
+        {
+          "id": "miter-exceeds-limit-bevel",
+          "input": {
+            "miterRatioScaled1000": 12500,
+            "miterLimitScaled1000": 10000
+          },
+          "expected": {
+            "bevel": true
           }
         }
       ]

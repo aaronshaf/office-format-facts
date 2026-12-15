@@ -60,6 +60,8 @@ pub const SUITE_FILES: &[&str] = &[
     "pdf-graphics-ctm.json",
     "pdf-fonts-security.json",
     "pdf-patterns-ocg-sig.json",
+    "pdf-paths-extgstate.json",
+    "pdf-interactive-structure.json",
 ];
 
 pub trait ViewerOracle {
@@ -2550,6 +2552,89 @@ fn eval_pdf_patterns_ocg_sig(input: &Value) -> Value {
     panic!("pdf-patterns-ocg-sig input {:?}", input);
 }
 
+fn eval_pdf_paths_extgstate(input: &Value) -> Value {
+    if let Some(lc) = input.get("lc").and_then(|v| v.as_u64()) {
+        return json!({ "valid": lc <= 2 });
+    }
+    if let Some(lj) = input.get("lj").and_then(|v| v.as_u64()) {
+        return json!({ "valid": lj <= 2 });
+    }
+    if let (Some(eo), Some(crossings)) = (
+        input.get("evenOdd").and_then(|v| v.as_bool()),
+        input.get("crossings").and_then(|v| v.as_i64()),
+    ) {
+        let inside = if eo {
+            crossings.unsigned_abs() % 2 == 1
+        } else {
+            crossings != 0
+        };
+        return json!({ "inside": inside });
+    }
+    if let Some(hd) = input.get("hexDigits").and_then(|v| v.as_u64()) {
+        return json!({ "bytes": (hd + 1) / 2 });
+    }
+    if let (Some(dec), Some(act)) = (
+        input.get("declaredLen").and_then(|v| v.as_u64()),
+        input.get("actualLen").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "valid": dec > 0 && dec == act });
+    }
+    if let (Some(ratio), Some(limit)) = (
+        input.get("miterRatioScaled1000").and_then(|v| v.as_u64()),
+        input.get("miterLimitScaled1000").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "bevel": ratio > limit });
+    }
+    panic!("pdf-paths-extgstate input {:?}", input);
+}
+
+fn eval_pdf_interactive_structure(input: &Value) -> Value {
+    let flag_set = |flags: u64, bit1: u64| bit1 >= 1 && ((flags >> (bit1 - 1)) & 1) == 1;
+    if let Some(flags) = input.get("flags").and_then(|v| v.as_u64()) {
+        if flag_set(flags, 6) {
+            return json!({ "suppressed": flag_set(flags, 2) || flag_set(flags, 6) });
+        }
+        return json!({ "printable": flag_set(flags, 3) && !flag_set(flags, 2) });
+    }
+    if let Some(ff) = input.get("ff").and_then(|v| v.as_u64()) {
+        return json!({ "readOnly": flag_set(ff, 1) });
+    }
+    if let Some(at) = input.get("actionType").and_then(|v| v.as_str()) {
+        let unsafe_act = matches!(
+            at,
+            "Launch" | "JavaScript" | "SubmitForm" | "ImportData" | "GoToR" | "URI"
+        );
+        return json!({ "unsafe": unsafe_act });
+    }
+    if let Some(st) = input.get("style").and_then(|v| v.as_str()) {
+        let valid = matches!(
+            st,
+            "Split"
+                | "Blinds"
+                | "Box"
+                | "Wipe"
+                | "Dissolve"
+                | "Glitter"
+                | "R"
+                | "Fly"
+                | "Push"
+                | "Cover"
+                | "Uncover"
+                | "Fade"
+        );
+        return json!({ "valid": valid });
+    }
+    if let (Some(pts), Some(num), Some(den)) = (
+        input.get("pts").and_then(|v| v.as_u64()),
+        input.get("scaleNum").and_then(|v| v.as_u64()),
+        input.get("scaleDen").and_then(|v| v.as_u64()),
+    ) {
+        let units = if den == 0 { 0 } else { (pts * num) / den };
+        return json!({ "units": units });
+    }
+    panic!("pdf-interactive-structure input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -2594,6 +2679,8 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "pdf-graphics-ctm" => eval_pdf_graphics_ctm(input),
         "pdf-fonts-security" => eval_pdf_fonts_security(input),
         "pdf-patterns-ocg-sig" => eval_pdf_patterns_ocg_sig(input),
+        "pdf-paths-extgstate" => eval_pdf_paths_extgstate(input),
+        "pdf-interactive-structure" => eval_pdf_interactive_structure(input),
         other => panic!("unknown suite {other}"),
     }
 }

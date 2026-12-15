@@ -41,4 +41,6 @@ import OfficeFormatFacts.PdfPagesBoxes
 import OfficeFormatFacts.PdfGraphicsCtm
 import OfficeFormatFacts.PdfFontsSecurity
 import OfficeFormatFacts.PdfPatternsOcgSig
+import OfficeFormatFacts.PdfPathsExtGState
+import OfficeFormatFacts.PdfInteractiveStructure
 import OfficeFormatFacts.FactsGenerated
