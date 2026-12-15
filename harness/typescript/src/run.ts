@@ -717,6 +717,17 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("wmlClear" in input) {
         return { clear: input.wmlClear === null || input.wmlClear === undefined ? "none" : String(input.wmlClear) };
       }
+      if ("leftTwips" in input && "hangingTwips" in input && "currentX" in input) {
+        const custom = Array.isArray(input.custom) ? input.custom.map(Number) : [];
+        const leftTwips = Number(input.leftTwips);
+        const hangingTwips = Number(input.hangingTwips);
+        const step = Number(input.defaultStep);
+        const curX = Number(input.currentX);
+        const stops = hangingTwips > 0 ? [leftTwips, ...custom] : custom;
+        const above = stops.filter((s) => s > curX);
+        const nextX = above.length > 0 ? Math.min(...above) : step === 0 ? curX : (Math.floor(curX / step) + 1) * step;
+        return { nextX };
+      }
       break;
     }
     case "fonts-scripts": {
@@ -784,6 +795,23 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const sz = Number(input.fontHalfPts);
         const km = Number(input.kernMinHalfPts);
         return { enabled: km > 0 && sz >= km };
+      }
+      if ("eotFlags" in input) {
+        const f = Number(input.eotFlags) >>> 0;
+        const payloadKind = (f & 0x00000004) !== 0 ? "mtxCompressed" : (f & 0x10000000) !== 0 ? "xor50" : "rawSfnt";
+        return { payloadKind };
+      }
+      if ("odfFontUri" in input) {
+        const u = String(input.odfFontUri);
+        const safeLocal =
+          u.length > 0 &&
+          !u.startsWith("http:") &&
+          !u.startsWith("https:") &&
+          !u.startsWith("file:") &&
+          !u.startsWith("//") &&
+          !u.startsWith("/") &&
+          !u.split("/").includes("..");
+        return { safeLocal };
       }
       break;
     }

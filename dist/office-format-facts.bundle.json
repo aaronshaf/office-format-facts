@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "e47431295c46d18cccb41b88f988d3dd871730c0c1419ac7807fc7ce87022cd2",
+  "sources_sha256": "917163cee291be64a5a756aceb7f030007242a0abee876fa06774dae968c02ca",
   "counts": {
     "fact_sets": 121,
-    "facts": 1621,
+    "facts": 1625,
     "mappings": 38,
     "conformance_suites": 53,
-    "conformance_cases": 589
+    "conformance_cases": 595
   },
   "facts": {
     "dml-charts": {
@@ -4709,6 +4709,22 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §16.24–16.28"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.font.embeddedUriLocalOnly",
+          "kind": "invariant",
+          "subject": [
+            "svg:font-face-uri/@xlink:href"
+          ],
+          "value": "embedded ODF fonts reference relative local archive entries (such as 'Fonts/Foo.ttf' or './Fonts/Foo.ttf'); viewers MUST reject remote or host-filesystem URI schemes ('http:', 'https:', 'file:', protocol-relative '//', or parent-directory '..' traversal) for security and privacy",
+          "viewer_relevance": "blocking remote and file: font URIs prevents network tracking beacons and local file probing when opening untrusted ODF packages",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.23 office:font-face-decls, §16.25 svg:font-face-uri"
             }
           ],
           "confidence": "spec-stated"
@@ -28640,6 +28656,36 @@
           "confidence": "spec-stated"
         },
         {
+          "id": "pml.embeddedFont.eotHeaderAndFlags",
+          "kind": "behavior",
+          "subject": [
+            "/ppt/fonts/*.fntdata",
+            "EOT header Flags",
+            "TTEMBED_SUBSET",
+            "TTEMBED_TTCOMPRESSED",
+            "TTEMBED_XORENCRYPTDATA"
+          ],
+          "value": {
+            "fixed_header_offsets": "Version (uint32 LE) at bytes 8..12, Flags (uint32 LE) at bytes 12..16, MagicNumber 0x504C (uint16 LE) at bytes 34..36",
+            "TTEMBED_SUBSET_0x01": "uncompressed subsetted SFNT payload (NOT compressed — must be accepted by SFNT parsers)",
+            "TTEMBED_TTCOMPRESSED_0x04": "MicroType Express (MTX) compressed FontData — must NOT be passed raw to an SFNT parser without MTX decompression",
+            "TTEMBED_XORENCRYPTDATA_0x10000000": "FontData payload bytes are XOR-obfuscated with 0x50"
+          },
+          "viewer_relevance": "rejecting TTEMBED_SUBSET (0x01) as compressed drops valid embedded PowerPoint fonts, while feeding TTEMBED_TTCOMPRESSED (0x04) raw into @font-face fails OpenType sanitization",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.2.1.10 p:embeddedFontLst, §19.2.1.11 p:embeddedFont"
+            },
+            {
+              "spec": "observation",
+              "ref": "W3C Embedded OpenType (EOT) §2 fixed header and TTEMBED_* bit flags on PPTX .fntdata parts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
           "id": "dml.pPr.lnSpc",
           "kind": "content-model",
           "subject": [
@@ -36450,6 +36496,23 @@
             }
           ],
           "confidence": "observed-in-LibreOffice"
+        },
+        {
+          "id": "wml.footnotes.interNoteSpacing",
+          "kind": "behavior",
+          "subject": [
+            "w:footnote/w:p/w:pPr/w:spacing"
+          ],
+          "value": "vertical spacing between consecutive footnotes comes solely from each footnote paragraph's resolved w:spacing/@w:before and @w:after properties, with no implicit extra inter-footnote gap inserted by layout",
+          "viewer_relevance": "adding arbitrary CSS margin between footnote blocks inflates the bottom footnote zone and shifts body page breaks upward",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.11 Footnotes and Endnotes, §17.3.1.33 w:spacing"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -39797,6 +39860,28 @@
           "confidence": "spec-stated"
         },
         {
+          "id": "wml.tabs.hangingIndentImplicitStop",
+          "kind": "behavior",
+          "subject": [
+            "w:ind/@w:left",
+            "w:ind/@w:hanging",
+            "w:tabs/w:tab"
+          ],
+          "value": {
+            "implicit_stop": "when a paragraph specifies w:ind/@w:left and w:ind/@w:hanging (such as TOC1–TOC4 entries with left=1134, hanging=425), an implicit left tab stop sits at w:left so a first <w:tab/> starting before w:left advances to w:left (width = hanging slot) rather than jumping to the 0.5in default tab grid",
+            "right_leader_tab": "a subsequent right-aligned leader tab stop at w:pos aligns its trailing edge to w:pos measured from the paragraph text margin, independent of the negative hanging first-line indent"
+          },
+          "viewer_relevance": "omitting the implicit hanging-indent left tab stop misaligns TOC entry numbers and shifts right-aligned TOC page numbers",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.1.12 w:ind, §17.3.1.38 w:tabs"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
           "id": "wml.tabsBreaks.viewer",
           "kind": "invariant",
           "subject": "viewer checklist",
@@ -42658,6 +42743,51 @@
           },
           "expected": {
             "enabled": true
+          }
+        },
+        {
+          "id": "eot-subset-0x01-raw-sfnt",
+          "input": {
+            "eotFlags": 1
+          },
+          "expected": {
+            "payloadKind": "rawSfnt"
+          }
+        },
+        {
+          "id": "eot-mtx-0x04-compressed",
+          "input": {
+            "eotFlags": 4
+          },
+          "expected": {
+            "payloadKind": "mtxCompressed"
+          }
+        },
+        {
+          "id": "eot-xor-0x10000000",
+          "input": {
+            "eotFlags": 268435456
+          },
+          "expected": {
+            "payloadKind": "xor50"
+          }
+        },
+        {
+          "id": "odf-font-uri-local-accepted",
+          "input": {
+            "odfFontUri": "Fonts/Foo.ttf"
+          },
+          "expected": {
+            "safeLocal": true
+          }
+        },
+        {
+          "id": "odf-font-uri-http-rejected",
+          "input": {
+            "odfFontUri": "https://example.com/a.ttf"
+          },
+          "expected": {
+            "safeLocal": false
           }
         }
       ]
@@ -47927,6 +48057,21 @@
           },
           "expected": {
             "clear": "none"
+          }
+        },
+        {
+          "id": "tab-hanging-indent-hits-left-stop",
+          "input": {
+            "custom": [
+              9072
+            ],
+            "defaultStep": 720,
+            "leftTwips": 1134,
+            "hangingTwips": 425,
+            "currentX": 709
+          },
+          "expected": {
+            "nextX": 1134
           }
         }
       ]

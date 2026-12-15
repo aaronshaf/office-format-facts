@@ -1029,6 +1029,27 @@ fn eval_tabs_breaks(input: &Value) -> Value {
         let clr = input.get("wmlClear").and_then(|v| v.as_str()).unwrap_or("none");
         return json!({ "clear": clr });
     }
+    if let (Some(left), Some(hang), Some(step), Some(cur)) = (
+        input.get("leftTwips").and_then(|v| v.as_u64()),
+        input.get("hangingTwips").and_then(|v| v.as_u64()),
+        input.get("defaultStep").and_then(|v| v.as_u64()),
+        input.get("currentX").and_then(|v| v.as_u64()),
+    ) {
+        let mut stops: Vec<u64> = input
+            .get("custom")
+            .and_then(|v| v.as_array())
+            .map(|a| a.iter().filter_map(|x| x.as_u64()).collect())
+            .unwrap_or_default();
+        if hang > 0 {
+            stops.push(left);
+        }
+        let next_x = stops
+            .into_iter()
+            .filter(|&s| s > cur)
+            .min()
+            .unwrap_or_else(|| if step == 0 { cur } else { ((cur / step) + 1) * step });
+        return json!({ "nextX": next_x });
+    }
     panic!("tabs-breaks input {:?}", input);
 }
 
@@ -1118,6 +1139,26 @@ fn eval_fonts_scripts(input: &Value) -> Value {
         input.get("kernMinHalfPts").and_then(|v| v.as_u64()),
     ) {
         return json!({ "enabled": km > 0 && sz >= km });
+    }
+    if let Some(f) = input.get("eotFlags").and_then(|v| v.as_u64()) {
+        let kind = if (f & 0x0000_0004) != 0 {
+            "mtxCompressed"
+        } else if (f & 0x1000_0000) != 0 {
+            "xor50"
+        } else {
+            "rawSfnt"
+        };
+        return json!({ "payloadKind": kind });
+    }
+    if let Some(u) = input.get("odfFontUri").and_then(|v| v.as_str()) {
+        let safe = !u.is_empty()
+            && !u.starts_with("http:")
+            && !u.starts_with("https:")
+            && !u.starts_with("file:")
+            && !u.starts_with("//")
+            && !u.starts_with('/')
+            && !u.split('/').any(|seg| seg == "..");
+        return json!({ "safeLocal": safe });
     }
     panic!("fonts-scripts input {:?}", input);
 }

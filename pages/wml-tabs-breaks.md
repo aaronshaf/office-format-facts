@@ -3,7 +3,7 @@ id: "wml/tabs-breaks"
 title: "Word tab stops, breaks, hyphens, and symbols"
 format: "OOXML WordprocessingML"
 elements: ["w:tabs","w:tab","w:br","w:cr","w:noBreakHyphen","w:softHyphen","w:sym"]
-facts: ["wml.tabs.custom","wml.tabs.clear","wml.tabs.default","wml.tab.inline","wml.br","wml.cr","wml.inline.hyphens","wml.sym","wml.tabs.barAndDecimal","wml.ptab.positional","wml.hyphenation.controls","wml.text.whitespacePreserve","wml.tabsBreaks.viewer"]
+facts: ["wml.tabs.custom","wml.tabs.clear","wml.tabs.default","wml.tab.inline","wml.br","wml.cr","wml.inline.hyphens","wml.sym","wml.tabs.barAndDecimal","wml.ptab.positional","wml.hyphenation.controls","wml.text.whitespacePreserve","wml.tabs.hangingIndentImplicitStop","wml.tabsBreaks.viewer"]
 tests: ["corpus/docx/t22-tabs-breaks-spaces.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -18,7 +18,7 @@ written_from: "facts only (no spec text in writer context)"
 
 - `w:val="clear"` cancels an inherited paragraph-style stop at that exact `w:pos` twip offset without adding a stop.
 - `w:val="bar"` draws a vertical rule at `w:pos` on every line of the paragraph without consuming inline `w:r/w:tab` advances; `decimal` aligns the following segment on its radix character (or trailing edge when absent); deprecated `num` acts as a `start`/`left` stop.
-- `w:r/w:tab` advances strictly past the current `x` to the smallest non-cleared, non-`bar` custom stop, or to the next positive multiple of `/word/settings.xml/w:defaultTabStop` (default `720` twips = `0.5 in`).
+- `w:r/w:tab` advances strictly past the current `x` to the smallest non-cleared, non-`bar` custom stop, or to the next positive multiple of `/word/settings.xml/w:defaultTabStop` (default `720` twips = `0.5 in`). When a paragraph defines `w:ind/@w:left` + `w:ind/@w:hanging` (e.g. `TOC1–TOC4`), an implicit left tab stop sits at `w:left` so a first `<w:tab/>` before `w:left` advances to `w:left` (the hanging slot) rather than the default tab grid, and a subsequent right-aligned leader tab at `w:pos` aligns to `w:pos` independent of the negative hanging first-line indent.
 - `w:r/w:ptab` jumps directly to a `w:alignment` (`left`, `center`, `right`) relative to `w:relativeTo` (`margin` or `indent`) with `w:leader` (`none`, `dot`, `hyphen`, `underscore`, `middleDot`), ignoring `w:pPr/w:tabs`.
 
 ## Breaks, whitespace, hyphenation, and symbols

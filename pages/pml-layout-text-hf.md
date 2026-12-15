@@ -3,7 +3,7 @@ id: "pml/layout-text-hf"
 title: "OOXML PresentationML Hidden Slides, Masters/Layouts, Headers/Footers, Text Autofit, and Bullets"
 format: "OOXML PresentationML"
 elements: ["p:sld","p:ph","p:txStyles","p:hf","p:notes","p:notesMaster","p:handoutMaster","a:bodyPr","a:normAutofit","a:lstStyle","a:pPr","a:buNone","a:buChar","a:buAutoNum"]
-facts: ["pml.slide.hidden","pml.layoutMaster.rels","pml.headerFooter.flags","dml.bodyPr.autofit","dml.text.bullets","pml.master.txStyles","dml.lstStyle.nineLevelCascade","dml.bullets.autoNumSchemes","dml.bullets.appearance","dml.bodyPr.autofitModes","pml.ph.inheritanceChain","pml.notesHandout.masterHf","dml.rPr.typefaceAndThemeTokens","pml.embeddedFontLst","dml.pPr.lnSpc","dml.pPr.spcBefAftAndFontAlgn","pml.layoutTextHf.viewer"]
+facts: ["pml.slide.hidden","pml.layoutMaster.rels","pml.headerFooter.flags","dml.bodyPr.autofit","dml.text.bullets","pml.master.txStyles","dml.lstStyle.nineLevelCascade","dml.bullets.autoNumSchemes","dml.bullets.appearance","dml.bodyPr.autofitModes","pml.ph.inheritanceChain","pml.notesHandout.masterHf","dml.rPr.typefaceAndThemeTokens","pml.embeddedFontLst","pml.embeddedFont.eotHeaderAndFlags","dml.pPr.lnSpc","dml.pPr.spcBefAftAndFontAlgn","pml.layoutTextHf.viewer"]
 tests: ["corpus/pptx/p06-hidden-hf-bullets.pptx","corpus/pptx/alloy-missing-layout.pptx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -41,7 +41,7 @@ Paragraph line height (`a:pPr/a:lnSpc`) and vertical paragraph gaps (`a:spcBef`,
 
 ## DrawingML run fonts, theme tokens, and embedded fonts
 
-Inside `a:rPr` and `a:defRPr`, font selection uses `a:latin`, `a:ea`, `a:cs`, and `a:sym` (`@typeface`, `@panose`, `@pitchFamily`, `@charset`). Any `@typeface` beginning with `+mj-` or `+mn-` (`+mj-lt`, `+mn-lt`, `+mj-ea`, `+mn-ea`, `+mj-cs`, `+mn-cs`) resolves dynamically against the active slide/master theme `a:fontScheme`, while all other strings name literal families. At the presentation level, `p:presentation/p:embeddedFontLst/p:embeddedFont` pairs a `p:font` descriptor with `p:regular`, `p:bold`, `p:italic`, and `p:boldItalic` relationships targeting `/ppt/fonts/*.fntdata`, governed by `@embedTrueTypeFonts` and `@saveSubsetFonts`.
+Inside `a:rPr` and `a:defRPr`, font selection uses `a:latin`, `a:ea`, `a:cs`, and `a:sym` (`@typeface`, `@panose`, `@pitchFamily`, `@charset`). Any `@typeface` beginning with `+mj-` or `+mn-` (`+mj-lt`, `+mn-lt`, `+mj-ea`, `+mn-ea`, `+mj-cs`, `+mn-cs`) resolves dynamically against the active slide/master theme `a:fontScheme`, while all other strings name literal families. At the presentation level, `p:presentation/p:embeddedFontLst/p:embeddedFont` pairs a `p:font` descriptor with `p:regular`, `p:bold`, `p:italic`, and `p:boldItalic` relationships targeting `/ppt/fonts/*.fntdata`, governed by `@embedTrueTypeFonts` and `@saveSubsetFonts`. Embedded `.fntdata` EOT headers store `Version` at `8..12`, `Flags` at `12..16`, and magic `0x504C` at `34..36`: `TTEMBED_SUBSET` (`0x00000001`) is an uncompressed subsetted SFNT (accept), `TTEMBED_TTCOMPRESSED` (`0x00000004`) is MicroType Express (MTX) compressed (do not pass raw to SFNT parsers), and `TTEMBED_XORENCRYPTDATA` (`0x10000000`) XORs `FontData` with `0x50`.
 
 ## Viewer checklist
 
