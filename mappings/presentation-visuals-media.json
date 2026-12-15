@@ -1,0 +1,50 @@
+{
+  "mapping": "presentation-visuals-media",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "a:blipFill / a:srcRect (l, t, r, b in 1/1000th %)",
+      "odf": "style:graphic-properties/@fo:clip ('rect(top right bottom left)' lengths)",
+      "rule": "convert fractional 1/1000th % crop offsets against intrinsic image dimensions to physical length offsets (and vice versa)",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "p:pic + a:audioFile / a:videoFile / p14:media (poster in a:blipFill)",
+      "odf": "draw:frame containing draw:plugin followed by fallback draw:image",
+      "rule": "map embedded media reference to draw:plugin and preserve the p:pic poster frame as the sibling draw:image fallback",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "PowerPoint p:timing media trim/fade playback controls have only partial counterparts in ODF draw:plugin parameters"
+    },
+    {
+      "ooxml": "a:tblPr flags (firstRow, lastRow, firstCol, lastCol, bandRow, bandCol) + a:tableStyleId",
+      "odf": "table:table/@table:template-name + table:use-*-styles boolean flags",
+      "rule": "map the six table-style toggle flags 1-to-1 and resolve tableStyles.xml definitions to table:table-template",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "a:bodyPr/@anchor ('t'|'ctr'|'b'|'just') + lIns/rIns/tIns/bIns (default 91440/45720 EMU)",
+      "odf": "style:graphic-properties/@draw:textarea-vertical-align ('top'|'middle'|'bottom'|'justify') + fo:padding-*",
+      "rule": "map anchor tokens and convert EMU text-box insets (1 pt = 12700 EMU) to physical fo:padding lengths",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "a:bodyPr/a:prstTxWarp (WordArt preset text warp)",
+      "odf": "draw:custom-shape/draw:enhanced-geometry[@draw:text-path='true'] (Fontwork)",
+      "rule": "map preset text warp geometry and adjustment guides onto Fontwork draw:text-path shapes",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "exact preset warp curves and per-character gradient/3D effects may vary slightly between DrawingML and ODF Fontwork"
+    },
+    {
+      "ooxml": "p:oleObj inside mc:AlternateContent with p:pic fallback",
+      "odf": "draw:frame containing draw:object-ole followed by draw:image fallback",
+      "rule": "preserve the embedded binary object and map the static fallback picture to a sibling draw:image",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    }
+  ]
+}

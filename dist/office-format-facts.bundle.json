@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "e6d3ee69161c4c0fa11f6773ca7f9b971d242fb6b0fd0a5262ceecc9ac9ad319",
+  "sources_sha256": "6a4b2157e031ad979b7c261fdec6c8c0176d2917b60710cfdb37e0207efb35b4",
   "counts": {
-    "fact_sets": 109,
-    "facts": 1419,
-    "mappings": 36,
-    "conformance_suites": 48,
-    "conformance_cases": 507
+    "fact_sets": 111,
+    "facts": 1445,
+    "mappings": 37,
+    "conformance_suites": 49,
+    "conformance_cases": 514
   },
   "facts": {
     "dml-charts": {
@@ -8058,6 +8058,290 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §10.4, §10.9.4, §20.233–§20.241"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-presentation-media-tables-effects": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-presentation-media-tables-effects",
+      "facts": [
+        {
+          "id": "odf.impress.imageClipAndColorMode",
+          "kind": "attributes",
+          "subject": "draw:image cropping (fo:clip) and graphic color adjustments",
+          "value": {
+            "fo_clip": "CSS-style 'rect(top right bottom left)' length offsets cropping inward from the image edges",
+            "color_mode": "draw:color-mode ('standard', 'greyscale', 'mono', 'watermark')",
+            "adjustments": "draw:luminance, draw:contrast, draw:gamma, draw:red/green/blue, and draw:image-opacity (percentage)"
+          },
+          "viewer_relevance": "fo:clip uses physical lengths (cm/in/pt) rather than OOXML's 1/1000th % fractions, requiring conversion using the image's intrinsic size",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §20.184 fo:clip, §20.115 draw:color-mode, §20.145 draw:image-opacity"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p04-theme-colors-gradients"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.pluginObjectFallbackFrame",
+          "kind": "content-model",
+          "subject": "draw:frame multi-child fallback for draw:plugin, draw:object, and draw:object-ole",
+          "value": "a single draw:frame may list a draw:plugin (audio/video), draw:object (embedded ODF chart/math), or draw:object-ole first followed by a replacement draw:image; viewers render the first child type they support and fall back to draw:image",
+          "viewer_relevance": "allows read-only Impress viewers to display static poster images for embedded videos, equations, and OLE objects cleanly",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.4.2 draw:frame, §10.4.6 draw:object, §10.4.7 draw:object-ole, §10.4.8 draw:plugin"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.drawFillAndOpacityGradients",
+          "kind": "attributes",
+          "subject": "draw:fill variants (solid, gradient, hatch, bitmap) and draw:opacity",
+          "value": {
+            "draw_fill": [
+              "none",
+              "solid",
+              "gradient",
+              "hatch",
+              "bitmap"
+            ],
+            "gradient_styles": [
+              "linear",
+              "axial",
+              "radial",
+              "ellipsoid",
+              "square",
+              "rectangular"
+            ],
+            "opacity_gradient": "draw:opacity-name references a draw:opacity gradient defining smooth alpha fade across a shape independently of colour",
+            "bitmap_fill": "style:repeat ('no-repeat', 'repeat', 'stretch') plus draw:fill-image-width/height and ref-point"
+          },
+          "viewer_relevance": "ODF separates colour gradients (draw:gradient) from transparency gradients (draw:opacity), whereas OOXML embeds alpha stops directly inside a:gs",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.40.1 draw:gradient, §16.40.7 draw:opacity, §20.120 draw:fill"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p04-theme-colors-gradients"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.shadowsAndDr3dScenes",
+          "kind": "attributes",
+          "subject": "draw:shadow and dr3d:scene 3D shapes",
+          "value": {
+            "shadow": "draw:shadow ('visible'|'hidden'), draw:shadow-offset-x, draw:shadow-offset-y, draw:shadow-color, draw:shadow-opacity, plus loext:shadow-blur",
+            "dr3d": "dr3d:scene (dr3d:vrp, dr3d:vpn, dr3d:vup, dr3d:projection, dr3d:light) containing dr3d:extrude, dr3d:rotate, dr3d:cube, or dr3d:sphere"
+          },
+          "viewer_relevance": "2-D viewers render draw:shadow offsets cleanly and fall back gracefully on dr3d:scene extrusions",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.5 3D Shapes, §20.156 draw:shadow"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.customShapeAndFontworkTextPath",
+          "kind": "attributes",
+          "subject": "draw:custom-shape, draw:enhanced-geometry, and Fontwork draw:text-path",
+          "value": {
+            "enhanced_geometry": "draw:type (preset name), draw:modifiers (space-separated adjust values), draw:enhanced-path (SVG-like commands M, L, C, Z, N, F, S, A, W, T, U, Q), and draw:equation/draw:handle children",
+            "fontwork": "draw:text-path='true' with draw:text-path-mode ('normal'|'path'|'shape') and draw:text-path-scale ('path'|'shape') curves text along the geometry (ODF counterpart to WordArt)"
+          },
+          "viewer_relevance": "evaluates draw:equation formulas before expanding draw:enhanced-path commands to reproduce OOXML preset shapes and Fontwork",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.6.1 draw:custom-shape, §10.6.2 draw:enhanced-geometry, §19.218 draw:text-path"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p09-fmtscheme-sysclr-geom"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.tableTemplateFlags",
+          "kind": "attributes",
+          "subject": "Impress table:table inside draw:frame and table:template-name flags",
+          "value": {
+            "template_name": "table:template-name references a table:table-template in office:styles",
+            "boolean_flags": [
+              "table:use-first-row-styles",
+              "table:use-last-row-styles",
+              "table:use-first-column-styles",
+              "table:use-last-column-styles",
+              "table:use-banding-rows-styles",
+              "table:use-banding-columns-styles"
+            ]
+          },
+          "viewer_relevance": "maps 1-to-1 with OOXML a:tblPr firstRow/lastRow/firstCol/lastCol/bandRow/bandCol flags",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.1.2 table:table, §16.18 table:table-template"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p03-shapes-group-table"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.textareaAlignAndPadding",
+          "kind": "attributes",
+          "subject": "draw:textarea-vertical-align, draw:textarea-horizontal-align, and fo:padding",
+          "value": {
+            "vertical_align": [
+              "top",
+              "middle",
+              "bottom",
+              "justify"
+            ],
+            "horizontal_align": [
+              "left",
+              "center",
+              "right",
+              "justify"
+            ],
+            "padding": "fo:padding, fo:padding-left/right/top/bottom on style:graphic-properties define text-box inner margins (counterpart to a:bodyPr lIns/rIns/tIns/bIns)"
+          },
+          "viewer_relevance": "controls vertical centering of slide titles and text padding inside shape boxes",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §20.167 draw:textarea-horizontal-align, §20.168 draw:textarea-vertical-align, §20.218 fo:padding"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p01-title-body-slide"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.writingModeVerticalText",
+          "kind": "value-space",
+          "subject": "style:writing-mode on Impress graphic/paragraph styles",
+          "value": [
+            "lr-tb",
+            "rl-tb",
+            "tb-rl",
+            "tb-lr",
+            "page"
+          ],
+          "viewer_relevance": "drives vertical CJK and right-to-left text flow inside Impress shapes and placeholders",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §20.404 style:writing-mode"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.tabStopsAndHangingBullets",
+          "kind": "attributes",
+          "subject": "style:tab-stops and fo:margin-left / fo:text-indent hanging indents",
+          "value": {
+            "tab_stops": "style:tab-stops/style:tab-stop[@style:position, @style:type 'left'|'center'|'right'|'char', @style:char, @style:leader-style]",
+            "hanging_indent": "negative fo:text-indent paired with positive fo:margin-left positions bullet markers to the left of wrapped body lines"
+          },
+          "viewer_relevance": "direct counterpart to OOXML a:tabLst and negative a:pPr/@indent",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §17.8 style:tab-stops, §20.206 fo:margin-left, §20.227 fo:text-indent"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p06-hidden-hf-bullets"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.captionAndMeasureShapes",
+          "kind": "content-model",
+          "subject": "draw:caption callouts and draw:measure dimension shapes",
+          "value": {
+            "caption": "draw:caption carries draw:caption-point-x and draw:caption-point-y plus style:graphic-properties draw:caption-type ('straight-line'|'angled-line'|'angled-connector-line')",
+            "measure": "draw:measure draws a dimension line between (svg:x1,y1) and (svg:x2,y2) with optional unit label"
+          },
+          "viewer_relevance": "distinct ODF shape elements used in annotated technical slides",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.3.11 draw:caption, §10.3.12 draw:measure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.gluePoints",
+          "kind": "attributes",
+          "subject": "draw:glue-point custom connector anchor sites",
+          "value": "each shape may define draw:glue-point children with @draw:id, @svg:x, @svg:y, and @draw:escape-direction; connectors attach via @draw:start-glue-point and @draw:end-glue-point (0=top, 1=right, 2=bottom, 3=left for built-in sites, 4+ for custom)",
+          "viewer_relevance": "keeps flow-chart connectors attached accurately when shapes move or resize",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.3.16 draw:glue-point"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p08-connectors-lines-arrows"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.layerSetAndMasterObjects",
+          "kind": "behavior",
+          "subject": "draw:layer-set visibility and standard Impress layers",
+          "value": "Impress documents declare standard layers (layout, background, backgroundobjects, controls, measurelines) under draw:layer-set; draw:display ('always'|'screen'|'printer'|'none') and draw:protected govern layer rendering and editing",
+          "viewer_relevance": "hiding backgroundobjects suppresses master-slide logos/footers per slide without deleting the master page",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.2.2 draw:layer-set, §10.2.3 draw:layer"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impressMediaVisuals.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "select the first supported child inside multi-child draw:frame (falling back to draw:image for plugins and OLE objects)",
+            "combine draw:gradient with draw:opacity-name when rendering translucent ODF fills",
+            "map table:use-first-row-styles and banding flags onto table:table-template definitions",
+            "respect fo:clip length crops, draw:textarea-vertical-align, and draw:layer display flags"
+          ],
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.3–§10.6, §16.40"
             }
           ],
           "confidence": "inferred"
@@ -25457,6 +25741,286 @@
         }
       ]
     },
+    "pml-media-smartart-effects": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pml-media-smartart-effects",
+      "facts": [
+        {
+          "id": "pml.media.blipFillCropAndTile",
+          "kind": "attributes",
+          "subject": "a:blipFill / a:srcRect, a:stretch, a:tile, and image effects",
+          "value": {
+            "srcRect": "l, t, r, b in 1/1000th percent (100000 = 100%); positive values crop inward, negative values pad outward",
+            "stretch_vs_tile": "a:stretch/a:fillRect stretches the cropped image across the shape; a:tile repeats with tx, ty, sx, sy, flip (none|x|y|xy), and algn",
+            "color_effects": "a:blip children include a:alphaModFix (amt in 1/1000th % opacity), a:grayscl, a:biLevel (thresh), a:duotone, and a:clrChange (clrFrom -> clrTo)"
+          },
+          "viewer_relevance": "cropping percentages apply to the source image dimensions before stretching into the shape's a:xfrm/a:ext bounding box",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §20.1.8.14 blipFill, §20.1.8.55 srcRect, §20.1.8.58 tile"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p04-theme-colors-gradients"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.media.audioVideoPosterFrame",
+          "kind": "content-model",
+          "subject": "p:pic / p:nvPicPr / p:nvPr embedded audio and video",
+          "value": {
+            "media_refs": "a:audioFile, a:videoFile, a:wavAudioFile, or p14:media extension referencing ppt/media/* via r:link or r:embed",
+            "poster_frame": "the enclosing p:pic carries a standard a:blipFill poster image so static viewers render the video thumbnail cleanly without media playback",
+            "timing_hooks": "p:timing/p:tnLst uses p:audio and p:video nodes targeting the p:pic spid for playback triggers"
+          },
+          "viewer_relevance": "read-only slide viewers paint p:pic/p:blipFill as the poster frame and optionally show a play-badge overlay",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.3.1.33 nvPr, §19.5.12 audio, §19.5.93 video, §20.1.3.2 audioFile"
+            },
+            {
+              "spec": "MS-PPTX",
+              "ref": "p14:media extension"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.smartart.relIdsAndFallbackDrawing",
+          "kind": "packaging",
+          "subject": "SmartArt dgm:relIds and dsp:drawing pre-computed fallback",
+          "value": {
+            "parts": "p:graphicFrame/a:graphic/a:graphicData/dgm:relIds references ppt/diagrams/data*.xml (r:dm), layout*.xml (r:lo), quickStyle*.xml (r:qs), and colors*.xml (r:cs)",
+            "fallback_drawing": "PowerPoint writes ppt/diagrams/drawing*.xml (dsp:drawing containing a standard DrawingML spTree) so viewers without a SmartArt layout engine can render exact shapes and text"
+          },
+          "viewer_relevance": "rendering dsp:drawing avoids implementing the entire SmartArt constraint solver while preserving visual fidelity",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §21.4 DrawingML - Diagrams (dgm:relIds)"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "dsp:drawing pre-computed diagram fallback"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.effects.scene3dAndSp3d",
+          "kind": "attributes",
+          "subject": "DrawingML 3D formatting (a:scene3d and a:sp3d)",
+          "value": {
+            "scene3d": "a:camera (prst e.g. orthographicFront, perspectiveFront, isometricTopUp + optional a:rot), a:lightRig (rig + dir), optional a:backdrop",
+            "sp3d": "extrusionH (EMU), contourW (EMU), prstMaterial (matte, plastic, metal, warmMatte, dkEdge, softEdge, flat, softmetal, clear, powder, translucentPowder), a:bevelT, a:bevelB"
+          },
+          "viewer_relevance": "2-D slide viewers degrade a:sp3d gracefully to flat 2-D shapes + a:effectLst shadows when a 3-D shader is unavailable",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §20.1.5.8 scene3d, §20.1.5.12 sp3d"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.text.wordArtWarpAndTextEffects",
+          "kind": "attributes",
+          "subject": "WordArt a:prstTxWarp, outlined text, and gradient text",
+          "value": {
+            "prstTxWarp": "a:bodyPr/a:prstTxWarp[@prst] (e.g. textArchUp, textWave1, textDeflate, textPlain) with optional a:avLst adjustment guides",
+            "run_styling": "a:rPr accepts a:gradFill (gradient text), a:blipFill (picture-filled text), a:ln (stroked text outline), and a:effectLst (text shadow/glow/reflection)"
+          },
+          "viewer_relevance": "applying a:rPr/a:gradFill and a:rPr/a:ln renders stylized slide titles accurately without needing full 3-D mesh warping",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §21.1.2.1.28 prstTxWarp, §21.1.2.3.9 rPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.sections.p14SectionLst",
+          "kind": "content-model",
+          "subject": "Slide sections (p14:sectionLst / p14:section)",
+          "value": "stored in presentation.xml p:extLst using extension URI for p14:sectionLst; each p14:section carries @name, @id GUID, and p14:sldIdLst/p14:sldId[@id] grouping slide IDs into named collapsible deck sections",
+          "viewer_relevance": "enables slide-sorter section headers and section-based deck navigation",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.1.5 CT_SectionList, p14:sectionLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.transitions.morphAndExclamationNaming",
+          "kind": "behavior",
+          "subject": "Morph transition (p159:morph) and !! shape matching",
+          "value": "PowerPoint's Morph transition (p159:morph with @option 'byObject'|'byWord'|'byChar') interpolates position, scale, rotation, and colour of matching shapes across consecutive slides; shapes whose p:cNvPr/@name starts with '!!' force explicit cross-slide object pairing",
+          "viewer_relevance": "static viewers render each slide's final geometry directly, while animated presenters interpolate matching '!!' shapes",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "p159:morph transition extension"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.table.styleFlagsAndTableStylesXml",
+          "kind": "attributes",
+          "subject": "DrawingML table style flags (a:tblPr) and tableStyles.xml",
+          "value": {
+            "tblPr_flags": [
+              "firstRow",
+              "lastRow",
+              "firstCol",
+              "lastCol",
+              "bandRow",
+              "bandCol",
+              "rtl"
+            ],
+            "tableStyleId": "GUID child matching a:tblStyle/@styleId in ppt/tableStyles.xml (defining wholeTbl, band1H/2H, band1V/2V, firstRow, lastRow, firstCol, lastCol, and corner cells)"
+          },
+          "viewer_relevance": "cell fill and border resolution cascades from tableStyles.xml (by active a:tblPr flags) down to explicit a:tcPr overrides",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §21.1.3.15 tblPr, §20.1.4.2.26 tblStyle"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p03-shapes-group-table"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.style.shapeStyleRefsAndPhClr",
+          "kind": "behavior",
+          "subject": "p:style (a:lnRef, a:fillRef, a:effectRef, a:fontRef) and phClr",
+          "value": {
+            "idx_ranges": "idx=0 means no style; 1..999 indexes theme fmtScheme (lnStyleLst, fillStyleLst, effectStyleLst); 1001+ indexes bgFillStyleLst (1001 = first bgFill)",
+            "phClr_substitution": "the colour child inside a:lnRef/a:fillRef/a:effectRef replaces any a:schemeClr[@val='phClr'] placeholder inside the referenced fmtScheme entry",
+            "override_rule": "explicit fill/line/effect inside p:spPr overrides the corresponding p:style reference"
+          },
+          "viewer_relevance": "ignoring p:style renders theme-styled shapes invisible or unstyled when p:spPr omits explicit solidFill/ln",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.3.1.46 style, §20.1.4.2.10 fillRef, §20.1.4.2.19 lnRef"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p09-fmtscheme-sysclr-geom"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.bodyPr.verticalTextAnchorAndInsets",
+          "kind": "attributes",
+          "subject": "a:bodyPr @vert, @anchor, @anchorCtr, and default text-box insets",
+          "value": {
+            "vert": [
+              "horz (default)",
+              "vert (90 deg CW)",
+              "vert270 (270 deg CW)",
+              "wordArtVert",
+              "eaVert",
+              "mongolianVert",
+              "wordArtVertRtl"
+            ],
+            "anchor": [
+              "t (top, default)",
+              "ctr (middle)",
+              "b (bottom)",
+              "just",
+              "dist"
+            ],
+            "anchorCtr": "boolean horizontally centering the text block as a whole inside the shape",
+            "default_insets_emu": {
+              "lIns": 91440,
+              "rIns": 91440,
+              "tIns": 45720,
+              "bIns": 45720
+            }
+          },
+          "viewer_relevance": "default 0.10 in left/right (91440 EMU) and 0.05 in top/bottom (45720 EMU) padding applies whenever lIns/rIns/tIns/bIns are omitted",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §21.1.2.1.1 bodyPr, §20.1.10.83 ST_TextVerticalType"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p01-title-body-slide"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pPr.tabsHangingIndentsAndRtl",
+          "kind": "attributes",
+          "subject": "DrawingML a:pPr tab stops, hanging indents, and RTL",
+          "value": {
+            "tabLst": "a:tabLst/a:tab[@pos EMU, @algn 'l'|'ctr'|'r'|'dec']; omitted @defTabSz defaults to 914400 EMU (1 inch)",
+            "hanging_indent": "negative @indent (e.g. -342900 EMU) combined with positive @marL (e.g. 342900 EMU) places bullets at marL + indent and wrapped text at marL",
+            "rtl": "a:pPr/@rtl boolean switches paragraph base direction to right-to-left"
+          },
+          "viewer_relevance": "wrong sign handling on negative a:pPr/@indent pushes bullet markers off the left edge of slide text boxes",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §21.1.2.2.7 pPr, §21.1.2.2.13 tab, §21.1.2.2.14 tabLst"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p06-hidden-hf-bullets"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.ole.embeddedObjectsAndFallbackPic",
+          "kind": "content-model",
+          "subject": "p:oleObj embedded OLE objects and mc:AlternateContent fallback",
+          "value": "embedded Excel ranges, Visio drawings, or MathType equations live inside p:graphicFrame/a:graphic/a:graphicData/mc:AlternateContent/mc:Choice/p:oleObj (referencing ppt/embeddings/*.bin) paired with an embedded p:pic static EMF/PNG fallback image for cross-platform rendering",
+          "viewer_relevance": "non-Windows viewers render the p:pic fallback image directly without invoking COM/OLE servers",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.3.2.4 oleObj, Part 3 §10.2.1 AlternateContent"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.mediaVisuals.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "apply a:srcRect cropping (1/1000th %) before stretching or tiling a:blipFill",
+            "render dsp:drawing for SmartArt and p:pic fallback frames for audio, video, and OLE objects",
+            "resolve p:style lnRef/fillRef/effectRef with phClr substitution when p:spPr omits explicit styling",
+            "apply default a:bodyPr insets (91440 EMU L/R, 45720 EMU T/B) and negative a:pPr/@indent for hanging bullets"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.3, §20.1, §21.1"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "pml-slides-placeholders": {
       "$schema": "./facts.schema.json",
       "fact_set": "pml-slides-placeholders",
@@ -36604,6 +37168,56 @@
         }
       ]
     },
+    "presentation-visuals-media": {
+      "mapping": "presentation-visuals-media",
+      "direction": "both",
+      "rows": [
+        {
+          "ooxml": "a:blipFill / a:srcRect (l, t, r, b in 1/1000th %)",
+          "odf": "style:graphic-properties/@fo:clip ('rect(top right bottom left)' lengths)",
+          "rule": "convert fractional 1/1000th % crop offsets against intrinsic image dimensions to physical length offsets (and vice versa)",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "p:pic + a:audioFile / a:videoFile / p14:media (poster in a:blipFill)",
+          "odf": "draw:frame containing draw:plugin followed by fallback draw:image",
+          "rule": "map embedded media reference to draw:plugin and preserve the p:pic poster frame as the sibling draw:image fallback",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "PowerPoint p:timing media trim/fade playback controls have only partial counterparts in ODF draw:plugin parameters"
+        },
+        {
+          "ooxml": "a:tblPr flags (firstRow, lastRow, firstCol, lastCol, bandRow, bandCol) + a:tableStyleId",
+          "odf": "table:table/@table:template-name + table:use-*-styles boolean flags",
+          "rule": "map the six table-style toggle flags 1-to-1 and resolve tableStyles.xml definitions to table:table-template",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "a:bodyPr/@anchor ('t'|'ctr'|'b'|'just') + lIns/rIns/tIns/bIns (default 91440/45720 EMU)",
+          "odf": "style:graphic-properties/@draw:textarea-vertical-align ('top'|'middle'|'bottom'|'justify') + fo:padding-*",
+          "rule": "map anchor tokens and convert EMU text-box insets (1 pt = 12700 EMU) to physical fo:padding lengths",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "a:bodyPr/a:prstTxWarp (WordArt preset text warp)",
+          "odf": "draw:custom-shape/draw:enhanced-geometry[@draw:text-path='true'] (Fontwork)",
+          "rule": "map preset text warp geometry and adjustment guides onto Fontwork draw:text-path shapes",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "exact preset warp curves and per-character gradient/3D effects may vary slightly between DrawingML and ODF Fontwork"
+        },
+        {
+          "ooxml": "p:oleObj inside mc:AlternateContent with p:pic fallback",
+          "odf": "draw:frame containing draw:object-ole followed by draw:image fallback",
+          "rule": "preserve the embedded binary object and map the static fallback picture to a sibling draw:image",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        }
+      ]
+    },
     "revisions-comments": {
       "mapping": "revisions-comments",
       "direction": "both",
@@ -40995,6 +41609,80 @@
           },
           "expected": {
             "targetIdx": null
+          }
+        }
+      ]
+    },
+    "presentation-visuals-media": {
+      "suite": "presentation-visuals-media",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "srcrect-crop-10pct-20pct",
+          "input": {
+            "origEmu": 1000000,
+            "startPer100k": 10000,
+            "endPer100k": 20000
+          },
+          "expected": {
+            "emu": 700000
+          }
+        },
+        {
+          "id": "style-ref-idx-1002-bgfill",
+          "input": {
+            "styleIdx": 1002
+          },
+          "expected": {
+            "list": "bgFillStyleLst"
+          }
+        },
+        {
+          "id": "bodypr-default-lr-inset",
+          "input": {
+            "explicit": null,
+            "isHorizontal": true
+          },
+          "expected": {
+            "emu": 91440
+          }
+        },
+        {
+          "id": "bodypr-default-tb-inset",
+          "input": {
+            "explicit": null,
+            "isHorizontal": false
+          },
+          "expected": {
+            "emu": 45720
+          }
+        },
+        {
+          "id": "pml-anchor-ctr-to-middle",
+          "input": {
+            "anchor": "ctr"
+          },
+          "expected": {
+            "odf": "middle"
+          }
+        },
+        {
+          "id": "morph-double-bang-match",
+          "input": {
+            "shapeName": "!!HeroCard"
+          },
+          "expected": {
+            "explicitPair": true
+          }
+        },
+        {
+          "id": "hanging-bullet-marl-plus-neg-indent",
+          "input": {
+            "marL": 342900,
+            "indent": -342900
+          },
+          "expected": {
+            "firstLineEmu": 0
           }
         }
       ]
