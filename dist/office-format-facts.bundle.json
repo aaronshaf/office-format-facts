@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "fdb34d78d8e459f0e63cdb1b6d879cce3911c301e9b628b7c7950623e491db29",
+  "sources_sha256": "de5db2542e650a4efea8ef2d58d895b3227d15dca10c4964a344e046b2a39ba2",
   "counts": {
     "fact_sets": 121,
-    "facts": 1608,
+    "facts": 1612,
     "mappings": 38,
     "conformance_suites": 53,
     "conformance_cases": 575
@@ -1074,7 +1074,9 @@
               "hexagon",
               "star5",
               "rightArrow",
+              "stripedRightArrow",
               "leftRightArrow",
+              "smileyFace",
               "wedgeRoundRectCallout",
               "flowChartProcess"
             ],
@@ -1235,6 +1237,24 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §19.3.1.12 p:cNvPr, §20.1.2.2.11 a:cxnSpLocks, §20.1.2.2.34 a:spLocks"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.textRun.gradFillAndOutline",
+          "kind": "content-model",
+          "subject": [
+            "a:rPr/a:gradFill",
+            "a:rPr/a:ln"
+          ],
+          "value": "DrawingML CT_TextCharacterProperties (a:rPr) supports run-level gradient text fills (a:gradFill when a:solidFill is absent) and glyph outline strokes (a:ln with width in EMUs and fill child) for stylized titles and WordArt-like slide runs",
+          "viewer_relevance": "reading only a:solidFill on a:rPr leaves gradient-filled or outlined presentation text runs unstyled or invisible",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.1.2.3.9 a:rPr (CT_TextCharacterProperties), §20.1.8.33 a:gradFill, §20.1.2.2.24 a:ln"
             }
           ],
           "confidence": "spec-stated"
@@ -2453,6 +2473,31 @@
               "spec": "OASIS-ODF-1.4",
               "edition": "1.4",
               "ref": "Part 3 §20.137 draw:gradient-step-count"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.color.bitmapTilePhysicalDpiAndBackdrop",
+          "kind": "behavior",
+          "subject": [
+            "draw:fill-image-width",
+            "draw:fill-image-height",
+            "style:repeat",
+            "draw:fill-image-ref-point",
+            "draw:fill-color"
+          ],
+          "value": {
+            "native_tile_size": "when draw:fill-image-width or draw:fill-image-height is 0 or omitted, the native tile size is derived from the raster image's embedded physical density (JPEG JFIF DPI or PNG pHYs pixels-per-meter), falling back to 96 DPI only when no physical density metadata is stored (e.g. 512x512 at 300 DPI yields a 122.88pt tile)",
+            "repeat_default": "on drawing-page-properties and graphic-properties, style:repeat accepts 'repeat', 'stretch', or 'no-repeat' with bitmap default 'repeat'",
+            "ref_point_and_backdrop": "draw:fill-image-ref-point ('top-left'..'bottom-right') sets the tile alignment origin, and draw:fill-color paints underneath transparent or unfilled tile regions"
+          },
+          "viewer_relevance": "assuming 96 DPI for 300 DPI tile bitmaps or omitting draw:fill-color behind transparent tiles produces oversized, mis-aligned slide backgrounds",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §19.166 draw:fill-image-width, §19.165 draw:fill-image-height, §20.125 draw:fill-image-ref-point, §20.341 style:repeat"
             }
           ],
           "confidence": "spec-stated"
@@ -5669,6 +5714,32 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.draw.wrapDefaultAndAnchorMapping",
+          "kind": "behavior",
+          "subject": [
+            "style:wrap",
+            "style:run-through",
+            "text:anchor-type"
+          ],
+          "value": {
+            "default_wrap": "parallel when style:wrap is omitted on a floating frame",
+            "as_char_inline": "text:anchor-type='as-char' keeps the frame inline in paragraph line flow regardless of style:wrap",
+            "layout_mapping": {
+              "dynamic|parallel|biggest|left|right": "square text wrap around the frame bounding box",
+              "none": "top-and-bottom wrap (no text beside the frame)",
+              "run-through": "through wrap overlapping text, placed behind text when style:run-through='background'"
+            }
+          },
+          "viewer_relevance": "applying the default 'parallel' wrap and mapping ODF wrap modes cleanly prevents floating frames from collapsing onto body text or breaking inline 'as-char' images",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.759 text:anchor-type, §20.351 style:run-through, §20.400 style:wrap"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -7423,13 +7494,14 @@
           "subject": [
             "style:contextual-spacing",
             "fo:margin-top",
-            "fo:margin-bottom"
+            "fo:margin-bottom",
+            "text:section"
           ],
           "value": {
             "conditions": [
               "both paragraphs evaluate style:contextual-spacing='true'",
-              "both paragraphs occupy the same content area",
-              "resolved common styles match (via style:parent-style-name or text:cond-style-name)"
+              "both paragraphs occupy the same content area (<text:section> forms a content-area boundary that blocks margin suppression across it)",
+              "both paragraphs share a named common ancestor style (via style:parent-style-name or text:cond-style-name) that itself carries style:contextual-spacing='true' (walking through a shared root such as 'Standard' without the flag does not match)"
             ],
             "effect": "suppresses preceding fo:margin-bottom and following fo:margin-top to zero gap"
           },
@@ -39226,6 +39298,27 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "wml.tbl.absoluteWidthOverflow",
+          "kind": "behavior",
+          "subject": [
+            "w:tblPr/w:tblW"
+          ],
+          "value": "in paginated WordprocessingML layout, tables with an explicit absolute w:tblW (w:type='dxa') honor that fixed width — overflowing into the right page margin when wider than the text column — rather than clamping to 100% column width",
+          "viewer_relevance": "applying max-width: 100% to fixed-width tables shrinks wide tables and triggers extra cell line wrapping compared to Microsoft Word and LibreOffice Writer",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.4.63 w:tblW, §17.4.52 w:tblLayout"
+            },
+            {
+              "spec": "observation",
+              "ref": "Microsoft Word and LibreOffice Writer paginated rendering of wide fixed-width tables"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },

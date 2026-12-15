@@ -1,13 +1,13 @@
 # Generated inventory (do not edit)
 
-facts-digest: 071177b988fd
+facts-digest: d51ca12f78f6
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 121 |
-| Unique facts | 1608 |
+| Unique facts | 1612 |
 | Mappings | 38 |
 | Pages | 122 |
 | Conformance suites | 53 |
@@ -23,11 +23,11 @@ facts-digest: 071177b988fd
 |---|---:|---:|---:|---:|---:|
 | dml-charts | 20 | 18 | 0 | 2 | 1 |
 | dml-connectors-lines | 13 | 12 | 0 | 1 | 1 |
-| dml-shapes-transforms | 12 | 11 | 0 | 1 | 1 |
+| dml-shapes-transforms | 13 | 12 | 0 | 1 | 1 |
 | dml-theme-colors | 12 | 11 | 0 | 1 | 2 |
 | mce-compat | 14 | 13 | 0 | 1 | 1 |
 | odf-charts | 11 | 10 | 0 | 1 | 0 |
-| odf-colors-gradients | 11 | 8 | 2 | 1 | 0 |
+| odf-colors-gradients | 12 | 9 | 2 | 1 | 0 |
 | odf-columns-bidi-sections | 12 | 11 | 0 | 1 | 0 |
 | odf-datapilot | 13 | 11 | 1 | 1 | 0 |
 | odf-decorations-borders | 12 | 10 | 1 | 1 | 0 |
@@ -37,7 +37,7 @@ facts-digest: 071177b988fd
 | odf-fonts-scripts | 16 | 14 | 1 | 1 | 0 |
 | odf-foreign-fallback | 13 | 10 | 2 | 1 | 0 |
 | odf-forms-controls | 12 | 11 | 0 | 1 | 0 |
-| odf-frames-images | 12 | 11 | 0 | 1 | 0 |
+| odf-frames-images | 13 | 12 | 0 | 1 | 0 |
 | odf-links-notes | 12 | 11 | 0 | 1 | 0 |
 | odf-math | 11 | 8 | 2 | 1 | 1 |
 | odf-numbering-basic | 12 | 10 | 1 | 1 | 0 |
@@ -140,5 +140,5 @@ facts-digest: 071177b988fd
 | wml-sections-pages | 16 | 15 | 0 | 1 | 1 |
 | wml-settings-metadata | 14 | 13 | 0 | 1 | 1 |
 | wml-tables-advanced | 13 | 12 | 0 | 1 | 0 |
-| wml-tables-basic | 13 | 12 | 0 | 1 | 0 |
+| wml-tables-basic | 14 | 13 | 0 | 1 | 0 |
 | wml-tabs-breaks | 13 | 12 | 0 | 1 | 1 |
