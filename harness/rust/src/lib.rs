@@ -2685,6 +2685,13 @@ fn eval_pdf_paths_extgstate(input: &Value) -> Value {
     ) {
         return json!({ "bevel": ratio > limit });
     }
+    if let (Some(clip), Some(sp), Some(st)) = (
+        input.get("hasActiveClip").and_then(|v| v.as_bool()),
+        input.get("subpathCount").and_then(|v| v.as_u64()),
+        input.get("isStroked").and_then(|v| v.as_bool()),
+    ) {
+        return json!({ "clipped": clip && (sp > 0 || st) });
+    }
     panic!("pdf-paths-extgstate input {:?}", input);
 }
 

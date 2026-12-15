@@ -1181,13 +1181,17 @@ def pdfPathsExtGStateCases : String :=
   let hexOdd := hexStringByteLen 5
   let linBad := isValidLinearizedLen 1024 1200
   let miterBevel := miterFallbackToBevel 12500 10000
+  let clipCompound := pathRetainsActiveClip true 2 false
+  let clipStroked := pathRetainsActiveClip true 1 true
   "    {\"id\":\"linecap-2-valid\",\"input\":{\"lc\":2},\"expected\":{\"valid\":" ++ jsonBool lcOk ++ "}},\n" ++
   "    {\"id\":\"linejoin-3-invalid\",\"input\":{\"lj\":3},\"expected\":{\"valid\":" ++ jsonBool ljBad ++ "}},\n" ++
   "    {\"id\":\"fill-evenodd-2-outside\",\"input\":{\"evenOdd\":true,\"crossings\":2},\"expected\":{\"inside\":" ++ jsonBool eoTwo ++ "}},\n" ++
   "    {\"id\":\"fill-nonzero-2-inside\",\"input\":{\"evenOdd\":false,\"crossings\":2},\"expected\":{\"inside\":" ++ jsonBool nzTwo ++ "}},\n" ++
   "    {\"id\":\"hex-string-5-digits-3-bytes\",\"input\":{\"hexDigits\":5},\"expected\":{\"bytes\":" ++ toString hexOdd ++ "}},\n" ++
   "    {\"id\":\"linearized-length-mismatch\",\"input\":{\"declaredLen\":1024,\"actualLen\":1200},\"expected\":{\"valid\":" ++ jsonBool linBad ++ "}},\n" ++
-  "    {\"id\":\"miter-exceeds-limit-bevel\",\"input\":{\"miterRatioScaled1000\":12500,\"miterLimitScaled1000\":10000},\"expected\":{\"bevel\":" ++ jsonBool miterBevel ++ "}}\n"
+  "    {\"id\":\"miter-exceeds-limit-bevel\",\"input\":{\"miterRatioScaled1000\":12500,\"miterLimitScaled1000\":10000},\"expected\":{\"bevel\":" ++ jsonBool miterBevel ++ "}},\n" ++
+  "    {\"id\":\"clip-compound-re-fstar-retains-clip\",\"input\":{\"hasActiveClip\":true,\"subpathCount\":2,\"isStroked\":false},\"expected\":{\"clipped\":" ++ jsonBool clipCompound ++ "}},\n" ++
+  "    {\"id\":\"clip-stroked-path-retains-clip\",\"input\":{\"hasActiveClip\":true,\"subpathCount\":1,\"isStroked\":true},\"expected\":{\"clipped\":" ++ jsonBool clipStroked ++ "}}\n"
 
 def pdfInteractiveStructureCases : String :=
   let prOk := annotIsPrintable 4

@@ -36,4 +36,15 @@ def softMaskEffectiveAlpha (isLuminosity : Bool) (alphaVal lumVal : Nat) : Nat :
 def miterFallbackToBevel (miterRatioScaled1000 miterLimitScaled1000 : Nat) : Bool :=
   miterRatioScaled1000 > miterLimitScaled1000
 
+/-- ISO 32000-1 §8.5.4: an active clipping path (`W`/`W* n` or Form `/BBox`) MUST clip ALL
+    subsequent painted paths in the current `q`/`Q` state — including multi-subpath compound
+    fills (`re re f*`) and stroked paths (`S`/`B`/`B*`), not only single filled rectangles. -/
+def pathRetainsActiveClip (hasActiveClip : Bool) (subpathCount : Nat) (isStroked : Bool) : Bool :=
+  hasActiveClip && (subpathCount > 0 || isStroked)
+
+theorem compound_path_retains_active_clip (n : Nat) (h : n > 0) (st : Bool) :
+    pathRetainsActiveClip true n st = true := by
+  unfold pathRetainsActiveClip
+  simp [h]
+
 end OfficeFormatFacts.PdfPathsExtGState

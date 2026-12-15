@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "0da9f8df7b8b65b601fdcba840f5974220f14258eca6323db307c415b5497fc4",
+  "sources_sha256": "28ac661159ec737456c4ff6e6bea0d4ce315a29a41b48c6b46b93155ee32c40f",
   "counts": {
     "fact_sets": 121,
-    "facts": 1600,
+    "facts": 1601,
     "mappings": 38,
     "conformance_suites": 53,
-    "conformance_cases": 567
+    "conformance_cases": 569
   },
   "facts": {
     "dml-charts": {
@@ -27175,6 +27175,36 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "pdf.vec.clipAppliesToCompoundAndStrokedPaths",
+          "kind": "invariant",
+          "subject": [
+            "W",
+            "W*",
+            "n",
+            "re re f*",
+            "S",
+            "B",
+            "B*"
+          ],
+          "value": "an active clipping path (W or W* finalized by n or a painting operator — including unclosed 4-vertex m l l l W* n strips — or a Form XObject /BBox) MUST clip ALL subsequent painted paths in the current q/Q graphics state, including multi-subpath compound fills (re re f*, f), stroked paths (S, s, B, B*), and cubic Bezier curves (c, v, y), never just single filled rectangles",
+          "viewer_relevance": "HTML-to-PDF engines like WeasyPrint emit single-edge borders by clipping a full-page 2-subpath compound frame (re re f*) to a 0.75 pt m l l l W* n strip; failing to retain the active clip on compound paths leaks spurious vertical edge seams across the entire page",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5.4 Clipping Path Operators"
+            },
+            {
+              "spec": "observation",
+              "ref": "WeasyPrint 56.1 rfc9457-problem-details.pdf single-edge border clipping"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d12-paths-extgstate"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -44425,6 +44455,28 @@
           },
           "expected": {
             "bevel": true
+          }
+        },
+        {
+          "id": "clip-compound-re-fstar-retains-clip",
+          "input": {
+            "hasActiveClip": true,
+            "subpathCount": 2,
+            "isStroked": false
+          },
+          "expected": {
+            "clipped": true
+          }
+        },
+        {
+          "id": "clip-stroked-path-retains-clip",
+          "input": {
+            "hasActiveClip": true,
+            "subpathCount": 1,
+            "isStroked": true
+          },
+          "expected": {
+            "clipped": true
           }
         }
       ]
