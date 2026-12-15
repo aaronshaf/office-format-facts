@@ -735,7 +735,10 @@ def chartsCases : String :=
   "    {\"id\":\"chart-auto-title-multi-series\",\"input\":{\"autoTitleDeleted\":false,\"hasExplicitTx\":false,\"seriesCount\":3,\"firstSeriesName\":\"Q1\"},\"expected\":{\"autoTitle\":" ++ jsonOptStr (resolveChartAutoTitle false false 3 (some "Q1")) ++ "}},\n" ++
   "    {\"id\":\"bar-cluster-2s-gap150-neg27\",\"input\":{\"barSeriesCount\":2,\"gapWidthPct\":150,\"overlapPct\":-27},\"expected\":{\"totalUnits\":" ++ toString (barClusterTotalUnits 2 150 (-27)) ++ "}},\n" ++
   "    {\"id\":\"bar-cluster-1s-gap150\",\"input\":{\"barSeriesCount\":1,\"gapWidthPct\":150,\"overlapPct\":0},\"expected\":{\"totalUnits\":" ++ toString (barClusterTotalUnits 1 150 0) ++ "}},\n" ++
-  "    {\"id\":\"chart-rounded-corners-default-false\",\"input\":{\"roundedCorners\":null},\"expected\":{\"enabled\":" ++ jsonBool (chartRoundedCornersEnabled none) ++ "}}\n"
+  "    {\"id\":\"chart-rounded-corners-default-false\",\"input\":{\"roundedCorners\":null},\"expected\":{\"enabled\":" ++ jsonBool (chartRoundedCornersEnabled none) ++ "}},\n" ++
+  "    {\"id\":\"axis-numfmt-overrides-cache-when-unlinked\",\"input\":{\"cacheFormatCode\":\"m/d/yyyy\",\"axisFormatCode\":\"yyyy-mm\",\"sourceLinked\":false},\"expected\":{\"formatCode\":" ++ jsonStr (resolveChartAxisFormatCode "m/d/yyyy" (some "yyyy-mm") false) ++ "}},\n" ++
+  "    {\"id\":\"axis-numfmt-keeps-cache-when-linked\",\"input\":{\"cacheFormatCode\":\"m/d/yyyy\",\"axisFormatCode\":\"yyyy-mm\",\"sourceLinked\":true},\"expected\":{\"formatCode\":" ++ jsonStr (resolveChartAxisFormatCode "m/d/yyyy" (some "yyyy-mm") true) ++ "}},\n" ++
+  "    {\"id\":\"format-code-m-disambiguation\",\"input\":{\"followsH\":true,\"precedesS\":false},\"expected\":{\"isMinutes\":" ++ jsonBool (isFormatMMinutes true false) ++ "}}\n"
 
 def mathEquationsCases : String :=
   let o2mFrac := ommlToMathMl "f"

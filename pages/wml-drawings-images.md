@@ -3,7 +3,7 @@ id: "wml/drawings-images"
 title: "Word drawings and embedded images"
 format: "OOXML WordprocessingML"
 elements: ["w:drawing","wp:inline","wp:anchor","wp:extent","a:blip"]
-facts: ["wml.drawing.root","wml.drawing.inline","wml.drawing.anchor","wml.drawing.extent","wml.drawing.blip","wml.drawing.wrap","wml.drawing.srcRect","wml.drawing.docPr","wml.media.part","wml.drawing.positionHV","wml.drawing.pic","wml.drawing.viewer"]
+facts: ["wml.drawing.root","wml.drawing.inline","wml.drawing.anchor","wml.drawing.extent","wml.drawing.blip","wml.drawing.wrap","wml.drawing.srcRect","wml.drawing.docPr","wml.media.part","wml.drawing.positionHV","wml.drawing.pic","wml.drawing.inlineExtentOverflow","wml.drawing.viewer"]
 tests: ["corpus/docx/t19-inline-image-drawing.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -23,7 +23,7 @@ Inside `w:r`, `w:drawing` uses the WordprocessingML Drawing namespace (`http://s
 
 ## Sizing, picture payload, media lookup, and cropping
 
-`wp:extent` stores `cx` width and `cy` height in EMU (`914,400` per inch, `12,700` per point, `9,525` per pixel at 96 DPI). `wp:docPr` exposes `id`, `name`, `title`, `descr`, and `hidden` (read `descr` for accessibility alt text and placeholder labels).
+`wp:extent` stores `cx` width and `cy` height in EMU (`914,400` per inch, `12,700` per point, `9,525` per pixel at 96 DPI). In paginated layout, inline drawings and charts (`wp:inline/wp:extent`) preserve their explicit `cx`/`cy` dimensions and overflow into the right margin when wider than the text column rather than clamping to 100% column width. `wp:docPr` exposes `id`, `name`, `title`, `descr`, and `hidden` (read `descr` for accessibility alt text and placeholder labels).
 
 Picture drawings wrap `a:graphicData` (`uri="http://schemas.openxmlformats.org/drawingml/2006/picture"`) around `pic:pic` (`pic:nvPicPr`, `pic:blipFill`, `pic:spPr`), filling the box via `a:stretch` or `a:tile`. Inside `pic:blipFill`, `a:blip` references embedded raster or vector parts under `/word/media/*` (declared by extension `Default` entries in `[Content_Types].xml`) via `r:embed`, or external resources via `r:link`. Optional `a:srcRect` (`l`, `t`, `r`, `b`) specifies inward positive crop insets as `%`-suffixed percentages or legacy thousandths of a percent (`100000 = 100%`; negative expansion padding needs confirmation in Microsoft Word).
 
