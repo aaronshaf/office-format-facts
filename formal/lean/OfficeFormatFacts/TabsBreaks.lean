@@ -93,4 +93,13 @@ def wmlClearDefault (clear? : Option String) : String := clear?.getD "none"
 
 theorem wmlClearDefault_none : wmlClearDefault none = "none" := rfl
 
+/-- ECMA-376 §17.3.1.12 & §17.3.1.38: when `hangingTwips > 0`, an implicit left tab stop sits
+    at `leftTwips` so a first `<w:tab/>` before `leftTwips` advances to `leftTwips`. -/
+def nextTabWithHanging (stops : List Nat) (defaultStep leftTwips hangingTwips curX : Nat) : Nat :=
+  let allStops := if hangingTwips > 0 then leftTwips :: stops else stops
+  nextTabStop allStops defaultStep curX
+
+theorem hanging_tab_hits_left_stop :
+    nextTabWithHanging [9072] 720 1134 425 709 = 1134 := by native_decide
+
 end OfficeFormatFacts.TabsBreaks

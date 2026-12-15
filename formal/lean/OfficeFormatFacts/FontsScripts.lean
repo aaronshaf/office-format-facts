@@ -104,4 +104,31 @@ def kerningEnabled (fontHalfPts kernMinHalfPts : Nat) : Bool :=
 theorem kern_zero_disabled (sz : Nat) : kerningEnabled sz 0 = false := by
   simp [kerningEnabled]
 
+/-- W3C EOT §2 / ECMA-376 §19.2.1.11 `.fntdata` `Flags` classification:
+    `TTEMBED_TTCOMPRESSED` (`0x00000004`) is MTX-compressed (not raw SFNT);
+    `TTEMBED_XORENCRYPTDATA` (`0x10000000`) XORs `FontData` with `0x50`;
+    `TTEMBED_SUBSET` (`0x00000001`) is uncompressed subsetted SFNT (`"rawSfnt"`). -/
+def classifyEotFlags (flags : Nat) : String :=
+  if (flags &&& 0x00000004) != 0 then "mtxCompressed"
+  else if (flags &&& 0x10000000) != 0 then "xor50"
+  else "rawSfnt"
+
+theorem eot_subset_is_raw_sfnt : classifyEotFlags 0x00000001 = "rawSfnt" := rfl
+theorem eot_mtx_is_compressed : classifyEotFlags 0x00000004 = "mtxCompressed" := rfl
+theorem eot_xor_is_xor50 : classifyEotFlags 0x10000000 = "xor50" := rfl
+
+/-- ODF 1.4 §16.25 `svg:font-face-uri`: allow only relative local archive paths;
+    reject `http:`, `https:`, `file:`, protocol-relative `//`, and `..` traversal. -/
+def isSafeLocalFontUri (uri : String) : Bool :=
+  !uri.isEmpty &&
+  !uri.startsWith "http:" &&
+  !uri.startsWith "https:" &&
+  !uri.startsWith "file:" &&
+  !uri.startsWith "//" &&
+  !uri.startsWith "/" &&
+  !(uri.splitOn "/").contains ".."
+
+theorem odf_font_uri_local_safe : isSafeLocalFontUri "Fonts/Foo.ttf" = true := by native_decide
+theorem odf_font_uri_https_rejected : isSafeLocalFontUri "https://example.com/a.ttf" = false := by native_decide
+
 end OfficeFormatFacts.FontsScripts

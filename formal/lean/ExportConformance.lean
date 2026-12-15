@@ -494,7 +494,8 @@ def tabsBreaksCases : String :=
   "    {\"id\":\"tab-bar-skipped\",\"input\":{\"tabVal\":\"bar\"},\"expected\":{\"skipped\":" ++ jsonBool skipBar ++ "}},\n" ++
   "    {\"id\":\"tab-leader-middleDot-valid\",\"input\":{\"tabLeader\":\"middleDot\"},\"expected\":{\"valid\":" ++ jsonBool ldrOk ++ "}},\n" ++
   "    {\"id\":\"tab-leader-wave-invalid\",\"input\":{\"tabLeader\":\"wave\"},\"expected\":{\"valid\":" ++ jsonBool ldrBad ++ "}},\n" ++
-  "    {\"id\":\"wml-clear-omitted-none\",\"input\":{\"wmlClear\":null},\"expected\":{\"clear\":" ++ jsonStr clrDef ++ "}}\n"
+  "    {\"id\":\"wml-clear-omitted-none\",\"input\":{\"wmlClear\":null},\"expected\":{\"clear\":" ++ jsonStr clrDef ++ "}},\n" ++
+  "    {\"id\":\"tab-hanging-indent-hits-left-stop\",\"input\":{\"custom\":[9072],\"defaultStep\":720,\"leftTwips\":1134,\"hangingTwips\":425,\"currentX\":709},\"expected\":{\"nextX\":" ++ toString (nextTabWithHanging [9072] 720 1134 425 709) ++ "}}\n"
 
 def fontsScriptsCases : String :=
   let sa := scriptSlotName (classifyCodePoint 65)
@@ -530,7 +531,12 @@ def fontsScriptsCases : String :=
   "    {\"id\":\"wml-rfonts-literal-clears-theme\",\"input\":{\"childTheme\":null,\"childLit\":\"Arial\",\"parentTheme\":\"minorHAnsi\",\"parentLit\":\"Calibri\"},\"expected\":{\"theme\":" ++ jsonOptStr mTheme ++ ",\"literal\":" ++ jsonOptStr mLit ++ "}},\n" ++
   "    {\"id\":\"odttf-xor-key-byte-0\",\"input\":{\"odttfBytePos\":0},\"expected\":{\"keyIndex\":" ++ jsonOptNat odttf0 ++ "}},\n" ++
   "    {\"id\":\"odttf-xor-key-byte-32-none\",\"input\":{\"odttfBytePos\":32},\"expected\":{\"keyIndex\":" ++ jsonOptNat odttf32 ++ "}},\n" ++
-  "    {\"id\":\"wml-kern-threshold-met\",\"input\":{\"fontHalfPts\":24,\"kernMinHalfPts\":24},\"expected\":{\"enabled\":" ++ jsonBool kernOn ++ "}}\n"
+  "    {\"id\":\"wml-kern-threshold-met\",\"input\":{\"fontHalfPts\":24,\"kernMinHalfPts\":24},\"expected\":{\"enabled\":" ++ jsonBool kernOn ++ "}},\n" ++
+  "    {\"id\":\"eot-subset-0x01-raw-sfnt\",\"input\":{\"eotFlags\":1},\"expected\":{\"payloadKind\":" ++ jsonStr (classifyEotFlags 1) ++ "}},\n" ++
+  "    {\"id\":\"eot-mtx-0x04-compressed\",\"input\":{\"eotFlags\":4},\"expected\":{\"payloadKind\":" ++ jsonStr (classifyEotFlags 4) ++ "}},\n" ++
+  "    {\"id\":\"eot-xor-0x10000000\",\"input\":{\"eotFlags\":268435456},\"expected\":{\"payloadKind\":" ++ jsonStr (classifyEotFlags 268435456) ++ "}},\n" ++
+  "    {\"id\":\"odf-font-uri-local-accepted\",\"input\":{\"odfFontUri\":\"Fonts/Foo.ttf\"},\"expected\":{\"safeLocal\":" ++ jsonBool (isSafeLocalFontUri "Fonts/Foo.ttf") ++ "}},\n" ++
+  "    {\"id\":\"odf-font-uri-http-rejected\",\"input\":{\"odfFontUri\":\"https://example.com/a.ttf\"},\"expected\":{\"safeLocal\":" ++ jsonBool (isSafeLocalFontUri "https://example.com/a.ttf") ++ "}}\n"
 
 def columnsBidiSdtCases : String :=
   let c2 := equalColumnWidthTwips 9360 2 720
