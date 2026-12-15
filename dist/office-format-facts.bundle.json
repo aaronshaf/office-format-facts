@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "7861ae870ff1d9d20896144484bb769c8b0bb845dc08c35b55e6d82ad1754b6f",
+  "sources_sha256": "b2a3f2ad4857e130c0f421e1601d88f65ed98be3f30706c746b09d2f14b698eb",
   "counts": {
     "fact_sets": 101,
-    "facts": 1314,
+    "facts": 1315,
     "mappings": 36,
     "conformance_suites": 46,
     "conformance_cases": 493
@@ -2872,6 +2872,24 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calc.dataPilotGrandTotalLabel",
+          "kind": "producer-behavior",
+          "subject": "table:data-pilot-table grand total default caption in LibreOffice Calc",
+          "value": "when LibreOffice Calc refreshes or re-saves a DataPilot table without an explicit custom grand-total caption, it emits 'Total Result' in the grand-total header cell (whereas Excel PivotTables emit 'Grand Total')",
+          "viewer_relevance": "differential validators and viewers comparing Excel PivotTable and Calc DataPilot snapshots should treat 'Total Result' and 'Grand Total' as equivalent default grand-total captions",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "LibreOffice 24.2 Calc FODS differential on s08-pivottable-datapilot"
+            },
+            {
+              "spec": "corpus",
+              "ref": "s08-pivottable-datapilot"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
         },
         {
           "id": "odf.calcDataPilot.viewer",

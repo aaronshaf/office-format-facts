@@ -1,13 +1,13 @@
 # Generated inventory (do not edit)
 
-facts-digest: 074144689b8c
+facts-digest: 8aab7553743b
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 101 |
-| Unique facts | 1314 |
+| Unique facts | 1315 |
 | Mappings | 36 |
 | Pages | 102 |
 | Conformance suites | 46 |
@@ -29,7 +29,7 @@ facts-digest: 074144689b8c
 | odf-charts | 11 | 10 | 0 | 1 | 0 |
 | odf-colors-gradients | 11 | 8 | 2 | 1 | 0 |
 | odf-columns-bidi-sections | 12 | 11 | 0 | 1 | 0 |
-| odf-datapilot | 12 | 11 | 0 | 1 | 0 |
+| odf-datapilot | 13 | 11 | 1 | 1 | 0 |
 | odf-decorations-borders | 12 | 10 | 1 | 1 | 0 |
 | odf-draw-connectors-lines | 12 | 11 | 0 | 1 | 0 |
 | odf-draw-shapes-tables | 11 | 10 | 0 | 1 | 1 |
