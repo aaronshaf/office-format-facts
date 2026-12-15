@@ -353,6 +353,22 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("sectionType" in input) {
         return { forcesBreak: String(input.sectionType) !== "continuous" };
       }
+      if ("isPage1" in input && "isSoftBreak" in input) {
+        const sup =
+          Boolean(input.isPage1) || Boolean(input.isSoftBreak)
+            ? true
+            : Boolean(input.isPageBreakBefore)
+              ? Boolean(input.suppressSpBfAfterPgBrk)
+              : false;
+        return { suppressed: sup };
+      }
+      if ("continuousPgSzChanged" in input) {
+        return { newSheet: Boolean(input.continuousPgSzChanged) };
+      }
+      if ("odfMasterPageName" in input) {
+        const s = input.odfMasterPageName;
+        return { forcesBreak: typeof s === "string" && s.length > 0 };
+      }
       break;
     }
     case "paragraph-layout": {
@@ -1088,6 +1104,12 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           return { autoTitle: typeof nm === "string" ? nm : "Chart Title" };
         }
         return { autoTitle: n > 1 ? "Chart Title" : null };
+      }
+      if ("barSeriesCount" in input && "gapWidthPct" in input && "overlapPct" in input) {
+        const s = Number(input.barSeriesCount);
+        const g = Number(input.gapWidthPct);
+        const ov = Number(input.overlapPct);
+        return { totalUnits: s === 0 ? g : s * 100 - (s - 1) * ov + g };
       }
       break;
     }
@@ -1947,6 +1969,18 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
                 ? "wordSpace"
                 : "tabularJump";
         return { regime };
+      }
+      if ("baseFontSuffix" in input) {
+        const s = String(input.baseFontSuffix);
+        const w =
+          s === "-Blk" || s === "-BlkCn" || s === "-Black"
+            ? 900
+            : s === "-Bd" || s === "-BdIt" || s === "-Bold"
+              ? 700
+              : s === "-Dm" || s === "-SemiBd" || s === "-Demi"
+                ? 600
+                : 400;
+        return { weight: w };
       }
       break;
     }

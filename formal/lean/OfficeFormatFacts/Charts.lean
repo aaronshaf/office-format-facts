@@ -88,4 +88,16 @@ def resolveChartAutoTitle
 theorem autoTitleDeleted_suppresses_title (tx : Bool) (n : Nat) (nm : Option String) :
     resolveChartAutoTitle true tx n nm = none := rfl
 
+/-- ECMA-376 Part 1 §21.2.2.75 `c:gapWidth` & §21.2.2.131 `c:overlap`:
+    total bar-width units in one category slot:
+    `U = S * 100 - (S - 1) * overlapPct + gapWidthPct` (where `100` = one bar width). -/
+def barClusterTotalUnits (seriesCount gapWidthPct : Nat) (overlapPct : Int) : Int :=
+  if seriesCount == 0 then Int.ofNat gapWidthPct
+  else Int.ofNat seriesCount * 100 - Int.ofNat (seriesCount - 1) * overlapPct + Int.ofNat gapWidthPct
+
+theorem single_series_bar_units (gap : Nat) (ov : Int) :
+    barClusterTotalUnits 1 gap ov = 100 + Int.ofNat gap := by
+  unfold barClusterTotalUnits
+  simp
+
 end OfficeFormatFacts.Charts

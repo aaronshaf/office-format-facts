@@ -62,4 +62,13 @@ theorem nonneg_tj_is_kerning (tj sw : Int) (h : tj >= 0) :
   have hlt : -tj < 100 := by omega
   simp [hlt]
 
+/-- Abbreviated PostScript `/BaseFont` suffix -> numeric CSS/PDF font weight (400..900). -/
+def parseBaseFontWeight (suffix : String) : Nat :=
+  if suffix == "-Blk" || suffix == "-BlkCn" || suffix == "-Black" then 900
+  else if suffix == "-Bd" || suffix == "-BdIt" || suffix == "-Bold" then 700
+  else if suffix == "-Dm" || suffix == "-SemiBd" || suffix == "-Demi" then 600
+  else 400
+
+theorem blkCn_weight_is_900 : parseBaseFontWeight "-BlkCn" = 900 := rfl
+
 end OfficeFormatFacts.PdfDocFormatting
