@@ -36,6 +36,8 @@
             "OASIS-ODF-1.3",
             "OASIS-ODF-1.4",
             "LibreOffice-ODF-extensions",
+            "ISO-32000-1",
+            "ISO-32000-2",
             "corpus",
             "observation"
           ]

@@ -72,6 +72,9 @@ bash tools/run_alloy.sh
 log "LibreOffice differential (optional when soffice present)"
 node tools/dist/libreoffice-differential.js
 
+log "PDF differential (optional when poppler-utils present)"
+node tools/dist/pdf-differential.js
+
 log "fetch specs + similarity gate"
 node tools/dist/fetch-specs.js
 node tools/dist/similarity-gate.js

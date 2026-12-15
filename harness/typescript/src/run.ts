@@ -43,6 +43,11 @@ export const SUITE_FILES = [
   "presentation-comments-shows.json",
   "spreadsheet-page-setup.json",
   "connectors-lines.json",
+  "pdf-syntax-xref.json",
+  "pdf-pages-boxes.json",
+  "pdf-graphics-ctm.json",
+  "pdf-fonts-security.json",
+  "pdf-patterns-ocg-sig.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -1604,6 +1609,129 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const shapeSet = new Set(input.shapeIds as number[]);
         const check = (v: unknown) => typeof v !== "number" || shapeSet.has(v);
         return { valid: check(input.startId) && check(input.endId) };
+      }
+      break;
+    }
+    case "pdf-syntax-xref": {
+      if ("revisions" in input && "objNum" in input) {
+        const target = Number(input.objNum);
+        let found: number | null = null;
+        for (const rev of input.revisions as number[][][]) {
+          for (const [id, off] of rev) {
+            if (id === target) found = off;
+          }
+        }
+        return { offset: found };
+      }
+      if ("major" in input && "minor" in input) {
+        const maj = Number(input.major);
+        const min = Number(input.minor);
+        return { valid: (maj === 1 && min <= 7) || (maj === 2 && min === 0) };
+      }
+      if ("status" in input) {
+        return { free: String(input.status) === "f" };
+      }
+      break;
+    }
+    case "pdf-pages-boxes": {
+      if ("mX0" in input) {
+        return {
+          x0: Math.max(Number(input.mX0), Number(input.cX0)),
+          y0: Math.max(Number(input.mY0), Number(input.cY0)),
+          x1: Math.min(Number(input.mX1), Number(input.cX1)),
+          y1: Math.min(Number(input.mY1), Number(input.cY1)),
+        };
+      }
+      if ("deg" in input) {
+        const d = ((Number(input.deg) % 360) + 360) % 360;
+        return { rotate: Math.floor(d / 90) * 90 };
+      }
+      if ("rawPts" in input && "userUnitScaled100" in input) {
+        return { pts: Math.floor((Number(input.rawPts) * Number(input.userUnitScaled100)) / 100) };
+      }
+      if ("pageVal" in input || "parentVal" in input) {
+        return { resolved: input.pageVal ?? input.parentVal ?? null };
+      }
+      break;
+    }
+    case "pdf-graphics-ctm": {
+      if ("a" in input && "x" in input) {
+        const a = Number(input.a), b = Number(input.b), c = Number(input.c);
+        const d = Number(input.d), e = Number(input.e), f = Number(input.f);
+        const x = Number(input.x), y = Number(input.y);
+        return { x: a * x + c * y + e, y: b * x + d * y + f };
+      }
+      if ("a" in input && "b" in input && "c" in input) {
+        const a = Number(input.a), b = Number(input.b), c = Number(input.c);
+        const p = a + b - c;
+        const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+        return { pred: pa <= pb && pa <= pc ? a : pb <= pc ? b : c };
+      }
+      if ("blendMode" in input) {
+        const valid = new Set([
+          "Normal", "Multiply", "Screen", "Overlay", "Darken", "Lighten",
+          "ColorDodge", "ColorBurn", "HardLight", "SoftLight",
+          "Difference", "Exclusion", "Hue", "Saturation", "Color", "Luminosity",
+        ]).has(String(input.blendMode));
+        return { valid };
+      }
+      break;
+    }
+    case "pdf-fonts-security": {
+      if ("toUnicode" in input || "encoding" in input) {
+        return { text: input.toUnicode ?? input.encoding ?? null };
+      }
+      if ("pMask" in input && "bitPos" in input) {
+        const mask = Number(input.pMask);
+        const bit = Number(input.bitPos);
+        return { allowed: bit >= 1 && (((mask >>> (bit - 1)) & 1) === 1) };
+      }
+      if ("v" in input && "r" in input) {
+        const v = Number(input.v), r = Number(input.r);
+        const cipher = v === 1 || v === 2 ? "RC4" : v === 4 ? "AES-128-or-RC4" : v === 5 && (r === 5 || r === 6) ? "AES-256" : "unsupported";
+        return { cipher };
+      }
+      if ("fontSubtype" in input) {
+        const valid = new Set(["Type0", "Type1", "MMType1", "Type3", "TrueType", "CIDFontType0", "CIDFontType2"]).has(String(input.fontSubtype));
+        return { valid };
+      }
+      break;
+    }
+    case "pdf-patterns-ocg-sig": {
+      if ("policy" in input && "states" in input) {
+        const pol = String(input.policy);
+        const bs = (input.states as boolean[]).map(Boolean);
+        const visible =
+          pol === "AllOn" ? bs.every(Boolean)
+          : pol === "AnyOn" ? bs.some(Boolean)
+          : pol === "AnyOff" ? bs.some((b) => !b)
+          : pol === "AllOff" ? bs.every((b) => !b)
+          : bs.some(Boolean);
+        return { visible };
+      }
+      if ("shadingType" in input) {
+        const t = Number(input.shadingType);
+        return { valid: t >= 1 && t <= 7 };
+      }
+      if ("functionType" in input) {
+        const t = Number(input.functionType);
+        return { valid: t === 0 || t === 2 || t === 3 || t === 4 };
+      }
+      if ("off1" in input) {
+        const off1 = Number(input.off1), len1 = Number(input.len1);
+        const off2 = Number(input.off2), len2 = Number(input.len2), fl = Number(input.fileLen);
+        return { valid: off1 === 0 && off1 + len1 < off2 && off2 + len2 <= fl };
+      }
+      if ("docMdpP" in input && "action" in input) {
+        const p = Number(input.docMdpP);
+        const act = String(input.action);
+        const allowed = p === 1 ? false : p === 2 ? act === "fillForm" || act === "sign" : p === 3 ? act === "fillForm" || act === "sign" || act === "annotate" : false;
+        return { allowed };
+      }
+      if ("b0" in input && "b1" in input && "b2" in input) {
+        const b0 = Number(input.b0), b1 = Number(input.b1), b2 = Number(input.b2);
+        const encoding = b0 === 0xfe && b1 === 0xff ? "UTF-16BE" : b0 === 0xef && b1 === 0xbb && b2 === 0xbf ? "UTF-8" : "PDFDocEncoding";
+        return { encoding };
       }
       break;
     }

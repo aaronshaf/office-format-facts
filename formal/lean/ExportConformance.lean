@@ -36,6 +36,11 @@ import OfficeFormatFacts.SpreadsheetViewsOutlines
 import OfficeFormatFacts.PresentationCommentsShows
 import OfficeFormatFacts.SpreadsheetPageSetup
 import OfficeFormatFacts.ConnectorsLines
+import OfficeFormatFacts.PdfSyntaxXref
+import OfficeFormatFacts.PdfPagesBoxes
+import OfficeFormatFacts.PdfGraphicsCtm
+import OfficeFormatFacts.PdfFontsSecurity
+import OfficeFormatFacts.PdfPatternsOcgSig
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -75,6 +80,11 @@ open OfficeFormatFacts.SpreadsheetViewsOutlines
 open OfficeFormatFacts.PresentationCommentsShows
 open OfficeFormatFacts.SpreadsheetPageSetup
 open OfficeFormatFacts.ConnectorsLines
+open OfficeFormatFacts.PdfSyntaxXref
+open OfficeFormatFacts.PdfPagesBoxes
+open OfficeFormatFacts.PdfGraphicsCtm
+open OfficeFormatFacts.PdfFontsSecurity
+open OfficeFormatFacts.PdfPatternsOcgSig
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1020,6 +1030,86 @@ def connectorsLinesCases : String :=
   "    {\"id\":\"endpoints-both-present\",\"input\":{\"shapeIds\":[2,3],\"startId\":2,\"endId\":3},\"expected\":{\"valid\":" ++ jsonBool eOk ++ "}},\n" ++
   "    {\"id\":\"endpoints-dangling-end\",\"input\":{\"shapeIds\":[2,3],\"startId\":2,\"endId\":99},\"expected\":{\"valid\":" ++ jsonBool eBad ++ "}}\n"
 
+def pdfSyntaxXrefCases : String :=
+  let rOver := resolveXrefOffset [[(1, 100), (2, 200)], [(2, 450)]] 2
+  let rBase := resolveXrefOffset [[(1, 100), (2, 200)], [(2, 450)]] 1
+  let rMiss := resolveXrefOffset [[(1, 100)]] 9
+  let v17 := isValidPdfVersion 1 7
+  let v20 := isValidPdfVersion 2 0
+  let v21 := isValidPdfVersion 2 1
+  let freeF := isFreeXrefEntry "f"
+  "    {\"id\":\"xref-later-revision-wins\",\"input\":{\"revisions\":[[[1,100],[2,200]],[[2,450]]],\"objNum\":2},\"expected\":{\"offset\":" ++ jsonOptNat rOver ++ "}},\n" ++
+  "    {\"id\":\"xref-earlier-revision-fallback\",\"input\":{\"revisions\":[[[1,100],[2,200]],[[2,450]]],\"objNum\":1},\"expected\":{\"offset\":" ++ jsonOptNat rBase ++ "}},\n" ++
+  "    {\"id\":\"xref-missing-obj-none\",\"input\":{\"revisions\":[[[1,100]]],\"objNum\":9},\"expected\":{\"offset\":" ++ jsonOptNat rMiss ++ "}},\n" ++
+  "    {\"id\":\"pdf-version-1-7-valid\",\"input\":{\"major\":1,\"minor\":7},\"expected\":{\"valid\":" ++ jsonBool v17 ++ "}},\n" ++
+  "    {\"id\":\"pdf-version-2-0-valid\",\"input\":{\"major\":2,\"minor\":0},\"expected\":{\"valid\":" ++ jsonBool v20 ++ "}},\n" ++
+  "    {\"id\":\"pdf-version-2-1-invalid\",\"input\":{\"major\":2,\"minor\":1},\"expected\":{\"valid\":" ++ jsonBool v21 ++ "}},\n" ++
+  "    {\"id\":\"xref-free-entry-f\",\"input\":{\"status\":\"f\"},\"expected\":{\"free\":" ++ jsonBool freeF ++ "}}\n"
+
+def pdfPagesBoxesCases : String :=
+  let cb := clampBoxToMedia 0 0 612 792 (-10) 20 700 750
+  let r90 := normPageRotate 90
+  let rNeg90 := normPageRotate (-90)
+  let r450 := normPageRotate 450
+  let uu1 := effectivePageDimPts 612 100
+  let uu2 := effectivePageDimPts 612 200
+  let inh := inheritPageAttr none (some "[0 0 612 792]")
+  "    {\"id\":\"cropbox-clamped-to-mediabox\",\"input\":{\"mX0\":0,\"mY0\":0,\"mX1\":612,\"mY1\":792,\"cX0\":-10,\"cY0\":20,\"cX1\":700,\"cY1\":750},\"expected\":{\"x0\":" ++ toString cb.1 ++ ",\"y0\":" ++ toString cb.2.1 ++ ",\"x1\":" ++ toString cb.2.2.1 ++ ",\"y1\":" ++ toString cb.2.2.2 ++ "}},\n" ++
+  "    {\"id\":\"rotate-90\",\"input\":{\"deg\":90},\"expected\":{\"rotate\":" ++ toString r90 ++ "}},\n" ++
+  "    {\"id\":\"rotate-neg-90-to-270\",\"input\":{\"deg\":-90},\"expected\":{\"rotate\":" ++ toString rNeg90 ++ "}},\n" ++
+  "    {\"id\":\"rotate-450-to-90\",\"input\":{\"deg\":450},\"expected\":{\"rotate\":" ++ toString r450 ++ "}},\n" ++
+  "    {\"id\":\"userunit-identity-100\",\"input\":{\"rawPts\":612,\"userUnitScaled100\":100},\"expected\":{\"pts\":" ++ toString uu1 ++ "}},\n" ++
+  "    {\"id\":\"userunit-double-200\",\"input\":{\"rawPts\":612,\"userUnitScaled100\":200},\"expected\":{\"pts\":" ++ toString uu2 ++ "}},\n" ++
+  "    {\"id\":\"page-attr-inherits-parent\",\"input\":{\"pageVal\":null,\"parentVal\":\"[0 0 612 792]\"},\"expected\":{\"resolved\":" ++ jsonOptStr inh ++ "}}\n"
+
+def pdfGraphicsCtmCases : String :=
+  let pId := applyCtmPoint 1 0 0 1 0 0 72 720
+  let pTr := applyCtmPoint 2 0 0 3 10 20 5 10
+  let pa1 := pngPaethPredictor 10 20 15
+  let paEq := pngPaethPredictor 42 42 42
+  let bmMul := isValidBlendMode "Multiply"
+  let bmLum := isValidBlendMode "Luminosity"
+  let bmBad := isValidBlendMode "UnknownBlend"
+  "    {\"id\":\"ctm-identity\",\"input\":{\"a\":1,\"b\":0,\"c\":0,\"d\":1,\"e\":0,\"f\":0,\"x\":72,\"y\":720},\"expected\":{\"x\":" ++ toString pId.1 ++ ",\"y\":" ++ toString pId.2 ++ "}},\n" ++
+  "    {\"id\":\"ctm-scale-translate\",\"input\":{\"a\":2,\"b\":0,\"c\":0,\"d\":3,\"e\":10,\"f\":20,\"x\":5,\"y\":10},\"expected\":{\"x\":" ++ toString pTr.1 ++ ",\"y\":" ++ toString pTr.2 ++ "}},\n" ++
+  "    {\"id\":\"paeth-predictor-basic\",\"input\":{\"a\":10,\"b\":20,\"c\":15},\"expected\":{\"pred\":" ++ toString pa1 ++ "}},\n" ++
+  "    {\"id\":\"paeth-predictor-equal\",\"input\":{\"a\":42,\"b\":42,\"c\":42},\"expected\":{\"pred\":" ++ toString paEq ++ "}},\n" ++
+  "    {\"id\":\"blend-multiply-valid\",\"input\":{\"blendMode\":\"Multiply\"},\"expected\":{\"valid\":" ++ jsonBool bmMul ++ "}},\n" ++
+  "    {\"id\":\"blend-luminosity-valid\",\"input\":{\"blendMode\":\"Luminosity\"},\"expected\":{\"valid\":" ++ jsonBool bmLum ++ "}},\n" ++
+  "    {\"id\":\"blend-unknown-invalid\",\"input\":{\"blendMode\":\"UnknownBlend\"},\"expected\":{\"valid\":" ++ jsonBool bmBad ++ "}}\n"
+
+def pdfFontsSecurityCases : String :=
+  let uTu := resolvePdfCharUnicode (some "A") (some "B")
+  let uEnc := resolvePdfCharUnicode none (some "B")
+  let permPrint := pdfPermAllows 4 3
+  let permCopyOff := pdfPermAllows 4 5
+  let cAes256 := selectPdfCipher 5 6
+  let cRc4 := selectPdfCipher 2 3
+  let ftOk := isValidPdfFontSubtype "Type0"
+  "    {\"id\":\"tounicode-beats-encoding\",\"input\":{\"toUnicode\":\"A\",\"encoding\":\"B\"},\"expected\":{\"text\":" ++ jsonOptStr uTu ++ "}},\n" ++
+  "    {\"id\":\"encoding-fallback\",\"input\":{\"toUnicode\":null,\"encoding\":\"B\"},\"expected\":{\"text\":" ++ jsonOptStr uEnc ++ "}},\n" ++
+  "    {\"id\":\"perm-bit3-print-allowed\",\"input\":{\"pMask\":4,\"bitPos\":3},\"expected\":{\"allowed\":" ++ jsonBool permPrint ++ "}},\n" ++
+  "    {\"id\":\"perm-bit5-copy-denied\",\"input\":{\"pMask\":4,\"bitPos\":5},\"expected\":{\"allowed\":" ++ jsonBool permCopyOff ++ "}},\n" ++
+  "    {\"id\":\"cipher-v5-r6-aes256\",\"input\":{\"v\":5,\"r\":6},\"expected\":{\"cipher\":" ++ jsonStr cAes256 ++ "}},\n" ++
+  "    {\"id\":\"cipher-v2-r3-rc4\",\"input\":{\"v\":2,\"r\":3},\"expected\":{\"cipher\":" ++ jsonStr cRc4 ++ "}},\n" ++
+  "    {\"id\":\"font-subtype-type0-valid\",\"input\":{\"fontSubtype\":\"Type0\"},\"expected\":{\"valid\":" ++ jsonBool ftOk ++ "}}\n"
+
+def pdfPatternsOcgSigCases : String :=
+  let ocAll := evalOcmdPolicy "AllOn" [true, true]
+  let ocAnyOff := evalOcmdPolicy "AnyOff" [true, false]
+  let sh2 := isValidPdfShadingType 2
+  let fn1 := isValidPdfFunctionType 1
+  let brOk := isValidByteRange 0 100 150 50 200
+  let mdp2 := docMdpAllows 2 "fillForm"
+  let bom8 := detectPdfTextEncoding 239 187 191
+  "    {\"id\":\"ocmd-allOn-true\",\"input\":{\"policy\":\"AllOn\",\"states\":[true,true]},\"expected\":{\"visible\":" ++ jsonBool ocAll ++ "}},\n" ++
+  "    {\"id\":\"ocmd-anyOff-true\",\"input\":{\"policy\":\"AnyOff\",\"states\":[true,false]},\"expected\":{\"visible\":" ++ jsonBool ocAnyOff ++ "}},\n" ++
+  "    {\"id\":\"shading-type-2-valid\",\"input\":{\"shadingType\":2},\"expected\":{\"valid\":" ++ jsonBool sh2 ++ "}},\n" ++
+  "    {\"id\":\"function-type-1-invalid\",\"input\":{\"functionType\":1},\"expected\":{\"valid\":" ++ jsonBool fn1 ++ "}},\n" ++
+  "    {\"id\":\"byterange-valid\",\"input\":{\"off1\":0,\"len1\":100,\"off2\":150,\"len2\":50,\"fileLen\":200},\"expected\":{\"valid\":" ++ jsonBool brOk ++ "}},\n" ++
+  "    {\"id\":\"docmdp-p2-allows-fillForm\",\"input\":{\"docMdpP\":2,\"action\":\"fillForm\"},\"expected\":{\"allowed\":" ++ jsonBool mdp2 ++ "}},\n" ++
+  "    {\"id\":\"text-bom-utf8\",\"input\":{\"b0\":239,\"b1\":187,\"b2\":191},\"expected\":{\"encoding\":" ++ jsonStr bom8 ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1060,4 +1150,9 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "presentation-comments-shows.json") (header "presentation-comments-shows" ++ presentationCommentsShowsCases ++ footer)
   IO.FS.writeFile (root / "spreadsheet-page-setup.json") (header "spreadsheet-page-setup" ++ spreadsheetPageSetupCases ++ footer)
   IO.FS.writeFile (root / "connectors-lines.json") (header "connectors-lines" ++ connectorsLinesCases ++ footer)
+  IO.FS.writeFile (root / "pdf-syntax-xref.json") (header "pdf-syntax-xref" ++ pdfSyntaxXrefCases ++ footer)
+  IO.FS.writeFile (root / "pdf-pages-boxes.json") (header "pdf-pages-boxes" ++ pdfPagesBoxesCases ++ footer)
+  IO.FS.writeFile (root / "pdf-graphics-ctm.json") (header "pdf-graphics-ctm" ++ pdfGraphicsCtmCases ++ footer)
+  IO.FS.writeFile (root / "pdf-fonts-security.json") (header "pdf-fonts-security" ++ pdfFontsSecurityCases ++ footer)
+  IO.FS.writeFile (root / "pdf-patterns-ocg-sig.json") (header "pdf-patterns-ocg-sig" ++ pdfPatternsOcgSigCases ++ footer)
   IO.println "wrote conformance/*.json"

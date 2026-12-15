@@ -34,6 +34,11 @@ formal/alloy/fields/
 formal/alloy/drawings/
 formal/alloy/theme_colors/
 formal/alloy/math_delims/
+formal/alloy/pdf_xref/
+formal/alloy/pdf_pagetree/
+formal/alloy/pdf_resources/
+formal/alloy/pdf_encrypt/
+formal/alloy/pdf_ocg/
 formal/alloy/p/
 tools/.cache/
 tools/dist/

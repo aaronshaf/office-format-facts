@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { auditPdfBuffer } from "./lib/pdf.js";
 import { parseXml } from "./lib/xml.js";
 import { readZip } from "./lib/zip.js";
 
@@ -200,7 +201,25 @@ function main(): void {
       }
     }
   }
-  console.log(`OK  audited ${pairedCount} paired OOXML/ODF packages and ${alloyCount} Alloy archives`);
+  let pdfCount = 0;
+  const pdfDir = join(ROOT, "corpus", "pdf");
+  if (existsSync(pdfDir)) {
+    for (const f of readdirSync(pdfDir).sort()) {
+      if (!f.endsWith(".pdf")) continue;
+      const p = join(pdfDir, f);
+      const buf = readFileSync(p);
+      if (f.startsWith("alloy-")) {
+        if (buf.length < 5 || !buf.toString("ascii").startsWith("%PDF-")) {
+          throw new Error(`${relative(ROOT, p)}: invalid alloy PDF fixture`);
+        }
+        alloyCount++;
+      } else {
+        auditPdfBuffer(buf, relative(ROOT, p));
+        pdfCount++;
+      }
+    }
+  }
+  console.log(`OK  audited ${pairedCount} paired OOXML/ODF packages, ${pdfCount} PDF fixtures, and ${alloyCount} Alloy archives`);
 }
 
 main();

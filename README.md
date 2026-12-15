@@ -1,8 +1,8 @@
 # office-format-facts
 
-A public-domain, clean-room, formally verified body of OOXML and ODF facts, Lean/Alloy models, conformance vectors, and differential test fixtures.
+A public-domain, clean-room, formally verified body of OOXML, ODF, and PDF facts, Lean/Alloy models, conformance vectors, and differential test fixtures.
 
-Coverage targets **OOXML** (**ECMA-376** + Microsoft Open Specifications implementation notes) and **ODF** (**OASIS OpenDocument 1.3/1.4** + LibreOffice producer behavior) across Wordprocessing (`docx`/`odt`), Spreadsheets (`xlsx`/`ods`), and Presentations (`pptx`/`odp`). This repository does **not** reproduce or replace the standards; it records viewer-oriented facts checked against formal models and a similarity gate.
+Coverage targets **OOXML** (**ECMA-376** + Microsoft Open Specifications implementation notes), **ODF** (**OASIS OpenDocument 1.3/1.4** + LibreOffice producer behavior), and **PDF** (**ISO 32000-1 (PDF 1.7)** + **ISO 32000-2 (PDF 2.0)** + Poppler differential verification) across Wordprocessing (`docx`/`odt`), Spreadsheets (`xlsx`/`ods`), Presentations (`pptx`/`odp`), and Fixed-Layout Documents (`pdf`). This repository does **not** reproduce or replace the standards; it records viewer-oriented facts checked against formal models and a similarity gate.
 
 ## Clean room
 
@@ -130,7 +130,7 @@ Proved in `formal/lean/`:
 
 ## Conformance vectors
 
-`conformance/*.json` (37 suites, 418 cases across Wordprocessing, Spreadsheets, Presentations, Charts, Connectors/Lines, Math, Security, Themes, Compatibility, Formula semantics, Form controls, Data validation/comments, PivotTables, Sheet views/outlines/page-setup, and Slide transitions/text layout/comments/shows — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
+`conformance/*.json` (42 suites, 453 cases across Wordprocessing, Spreadsheets, Presentations, PDF 1.7/2.0, Charts, Connectors/Lines, Math, Security, Themes, Compatibility, Formula semantics, Form controls, Data validation/comments, PivotTables, Sheet views/outlines/page-setup, and Slide transitions/text layout/comments/shows — see [docs/viewer-quickstart.md](docs/viewer-quickstart.md), [docs/viewer-integration.md](docs/viewer-integration.md), and [docs/coverage-matrix.md](docs/coverage-matrix.md)) lists `{ id, input, expected }` cases emitted from the Lean reference model—shared by Rust and TypeScript viewers via the `ViewerOracle` harness trait/interface. Regenerate with `make generate`; verify with `make conformance` or `tools/check-all`.
 
 ## License
 
