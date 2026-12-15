@@ -1149,13 +1149,15 @@ def pdfFontsSecurityCases : String :=
   let cAes256 := selectPdfCipher 5 6
   let cRc4 := selectPdfCipher 2 3
   let ftOk := isValidPdfFontSubtype "Type0"
+  let symTt := resolveTrueTypeGlyphSource true false false
   "    {\"id\":\"tounicode-beats-encoding\",\"input\":{\"toUnicode\":\"A\",\"encoding\":\"B\"},\"expected\":{\"text\":" ++ jsonOptStr uTu ++ "}},\n" ++
   "    {\"id\":\"encoding-fallback\",\"input\":{\"toUnicode\":null,\"encoding\":\"B\"},\"expected\":{\"text\":" ++ jsonOptStr uEnc ++ "}},\n" ++
   "    {\"id\":\"perm-bit3-print-allowed\",\"input\":{\"pMask\":4,\"bitPos\":3},\"expected\":{\"allowed\":" ++ jsonBool permPrint ++ "}},\n" ++
   "    {\"id\":\"perm-bit5-copy-denied\",\"input\":{\"pMask\":4,\"bitPos\":5},\"expected\":{\"allowed\":" ++ jsonBool permCopyOff ++ "}},\n" ++
   "    {\"id\":\"cipher-v5-r6-aes256\",\"input\":{\"v\":5,\"r\":6},\"expected\":{\"cipher\":" ++ jsonStr cAes256 ++ "}},\n" ++
   "    {\"id\":\"cipher-v2-r3-rc4\",\"input\":{\"v\":2,\"r\":3},\"expected\":{\"cipher\":" ++ jsonStr cRc4 ++ "}},\n" ++
-  "    {\"id\":\"font-subtype-type0-valid\",\"input\":{\"fontSubtype\":\"Type0\"},\"expected\":{\"valid\":" ++ jsonBool ftOk ++ "}}\n"
+  "    {\"id\":\"font-subtype-type0-valid\",\"input\":{\"fontSubtype\":\"Type0\"},\"expected\":{\"valid\":" ++ jsonBool ftOk ++ "}},\n" ++
+  "    {\"id\":\"symbolic-truetype-empty-tounicode-uses-cmap\",\"input\":{\"isSymbolic\":true,\"hasEncoding\":false,\"hasNonEmptyToUnicode\":false},\"expected\":{\"glyphSource\":" ++ jsonStr symTt ++ "}}\n"
 
 def pdfPatternsOcgSigCases : String :=
   let ocAll := evalOcmdPolicy "AllOn" [true, true]
@@ -1183,6 +1185,8 @@ def pdfPathsExtGStateCases : String :=
   let miterBevel := miterFallbackToBevel 12500 10000
   let clipCompound := pathRetainsActiveClip true 2 false
   let clipStroked := pathRetainsActiveClip true 1 true
+  let pathOverImg := paintsOnTop 2 3
+  let imgState := imageDoInheritsState true true
   "    {\"id\":\"linecap-2-valid\",\"input\":{\"lc\":2},\"expected\":{\"valid\":" ++ jsonBool lcOk ++ "}},\n" ++
   "    {\"id\":\"linejoin-3-invalid\",\"input\":{\"lj\":3},\"expected\":{\"valid\":" ++ jsonBool ljBad ++ "}},\n" ++
   "    {\"id\":\"fill-evenodd-2-outside\",\"input\":{\"evenOdd\":true,\"crossings\":2},\"expected\":{\"inside\":" ++ jsonBool eoTwo ++ "}},\n" ++
@@ -1191,7 +1195,9 @@ def pdfPathsExtGStateCases : String :=
   "    {\"id\":\"linearized-length-mismatch\",\"input\":{\"declaredLen\":1024,\"actualLen\":1200},\"expected\":{\"valid\":" ++ jsonBool linBad ++ "}},\n" ++
   "    {\"id\":\"miter-exceeds-limit-bevel\",\"input\":{\"miterRatioScaled1000\":12500,\"miterLimitScaled1000\":10000},\"expected\":{\"bevel\":" ++ jsonBool miterBevel ++ "}},\n" ++
   "    {\"id\":\"clip-compound-re-fstar-retains-clip\",\"input\":{\"hasActiveClip\":true,\"subpathCount\":2,\"isStroked\":false},\"expected\":{\"clipped\":" ++ jsonBool clipCompound ++ "}},\n" ++
-  "    {\"id\":\"clip-stroked-path-retains-clip\",\"input\":{\"hasActiveClip\":true,\"subpathCount\":1,\"isStroked\":true},\"expected\":{\"clipped\":" ++ jsonBool clipStroked ++ "}}\n"
+  "    {\"id\":\"clip-stroked-path-retains-clip\",\"input\":{\"hasActiveClip\":true,\"subpathCount\":1,\"isStroked\":true},\"expected\":{\"clipped\":" ++ jsonBool clipStroked ++ "}},\n" ++
+  "    {\"id\":\"painters-order-path-over-image\",\"input\":{\"earlierOpIdx\":2,\"laterOpIdx\":3},\"expected\":{\"onTop\":" ++ jsonBool pathOverImg ++ "}},\n" ++
+  "    {\"id\":\"image-do-inherits-bm-and-clip\",\"input\":{\"hasActiveBlendMode\":true,\"imageHasActiveClip\":true},\"expected\":{\"inheritsBlendMode\":" ++ jsonBool imgState.1 ++ ",\"inheritsClip\":" ++ jsonBool imgState.2 ++ "}}\n"
 
 def pdfInteractiveStructureCases : String :=
   let prOk := annotIsPrintable 4

@@ -1829,6 +1829,13 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const valid = new Set(["Type0", "Type1", "MMType1", "Type3", "TrueType", "CIDFontType0", "CIDFontType2"]).has(String(input.fontSubtype));
         return { valid };
       }
+      if ("isSymbolic" in input && "hasEncoding" in input && "hasNonEmptyToUnicode" in input) {
+        const sym = Boolean(input.isSymbolic);
+        const enc = Boolean(input.hasEncoding);
+        const tu = Boolean(input.hasNonEmptyToUnicode);
+        const glyphSource = sym && !enc ? "embeddedCmap" : tu ? "toUnicode" : enc ? "encoding" : "embeddedCmap";
+        return { glyphSource };
+      }
       break;
     }
     case "pdf-patterns-ocg-sig": {
@@ -1894,6 +1901,15 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("hasActiveClip" in input && "subpathCount" in input && "isStroked" in input) {
         return {
           clipped: Boolean(input.hasActiveClip) && (Number(input.subpathCount) > 0 || Boolean(input.isStroked)),
+        };
+      }
+      if ("earlierOpIdx" in input && "laterOpIdx" in input) {
+        return { onTop: Number(input.laterOpIdx) > Number(input.earlierOpIdx) };
+      }
+      if ("hasActiveBlendMode" in input && "imageHasActiveClip" in input) {
+        return {
+          inheritsBlendMode: Boolean(input.hasActiveBlendMode),
+          inheritsClip: Boolean(input.imageHasActiveClip),
         };
       }
       break;

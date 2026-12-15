@@ -47,4 +47,13 @@ theorem compound_path_retains_active_clip (n : Nat) (h : n > 0) (st : Bool) :
   unfold pathRetainsActiveClip
   simp [h]
 
+/-- ISO 32000-1 §8.2 painter's model: any graphic object emitted at a higher stream index
+    paints strictly on top of an earlier object regardless of object kind (path vs image). -/
+def paintsOnTop (earlierOpIdx laterOpIdx : Nat) : Bool :=
+  laterOpIdx > earlierOpIdx
+
+/-- ISO 32000-1 §11.3.5 / §8.5.4: an Image XObject `Do` inherits active `/BM` and active clip. -/
+def imageDoInheritsState (hasActiveBlendMode hasActiveClip : Bool) : Bool × Bool :=
+  (hasActiveBlendMode, hasActiveClip)
+
 end OfficeFormatFacts.PdfPathsExtGState

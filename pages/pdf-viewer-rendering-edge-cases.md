@@ -3,7 +3,7 @@ id: "pdf/viewer-rendering-edge-cases"
 title: "Real-world PDF viewer edge cases: tricky fonts, SASLprep, predictors, hairlines, and text layers"
 format: "PDF 1.7 / PDF 2.0 (ISO 32000)"
 elements: ["Predictor","SMask","Luminosity","BC","w","DA","Encrypt","Name","#XX"]
-facts: ["pdf.edge.trickyCjkTrueTypeHints","pdf.edge.spacingAccentsRecombination","pdf.edge.standard14MetricSubstitutions","pdf.edge.saslPrepUnicodePasswords","pdf.edge.predictorByteFormula","pdf.edge.daSavedStateScopeIgnore","pdf.edge.hairlineZeroLineWidth","pdf.edge.smaskBackdropAndLuminosity","pdf.edge.nameEscapeHashHex","pdf.edge.arabicPresentationFormJoining","pdf.edge.incrementalWriteEncryptExempt","pdf.edge.textLayerZeroWidthMarks","pdf.edge.viewerChecklist"]
+facts: ["pdf.edge.trickyCjkTrueTypeHints","pdf.edge.spacingAccentsRecombination","pdf.edge.standard14MetricSubstitutions","pdf.edge.saslPrepUnicodePasswords","pdf.edge.predictorByteFormula","pdf.edge.daSavedStateScopeIgnore","pdf.edge.hairlineZeroLineWidth","pdf.edge.smaskBackdropAndLuminosity","pdf.edge.nameEscapeHashHex","pdf.edge.arabicPresentationFormJoining","pdf.edge.incrementalWriteEncryptExempt","pdf.edge.textLayerZeroWidthMarks","pdf.edge.urwAndComputerModernBaseFonts","pdf.edge.viewerChecklist"]
 tests: ["corpus/pdf/d04-fonts-encoding.pdf","corpus/pdf/d06-colors-transparency.pdf","corpus/pdf/d07-streams-filters-images.pdf","corpus/pdf/d12-paths-extgstate.pdf","corpus/pdf/d19-typography-metrics.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -14,7 +14,7 @@ written_from: "facts only (no spec text in writer context)"
 
 ## Fonts, text layers, and passwords
 
-- **Tricky CJK TrueType & Standard 14 fallbacks**: legacy CJK fonts (`MingLiU`, `PMingLiU`, `DFKai-SB`, `DFGothic-EB`, `DFMing`) position composite components via `cvt`/`fpgm`/`prep` hints and must be identified (by family name or table checksums) before browser OTS sanitization rewrites bounding boxes. Non-embedded Standard 14 fonts map to metrically compatible families (`Liberation`, `Nimbus`, `Tinos`/`Arimo`/`Cousine`) locked to `/Widths`.
+- **Tricky CJK TrueType, Standard 14 & URW/TeX fallbacks**: legacy CJK fonts (`MingLiU`, `PMingLiU`, `DFKai-SB`, `DFGothic-EB`, `DFMing`) position composite components via `cvt`/`fpgm`/`prep` hints and must be identified (by family name or table checksums) before browser OTS sanitization rewrites bounding boxes. Non-embedded Standard 14 fonts map to metrically compatible families (`Liberation`, `Nimbus`, `Tinos`/`Arimo`/`Cousine`) locked to `/Widths`, and URW (`NimbusRomNo9L-*` → serif, `NimbusSanL-*` → sans, `NimbusMonL-*` → monospace) plus TeX Computer Modern (`CMR*`/`CMMI*`/`CMSY*` → serif, `CMTT*`/`SFTT*` → monospace) prefixes recover family/weight/slant cleanly when Type 1 PFBs are substituted.
 - **Accents, Arabic & zero-width marks**: recombine standalone Type 1/TeX spacing accents into Unicode combining marks (NFC), keep `\p{Mn}` zero-width marks attached to their preceding base glyph span in DOM text layers, and normalize Arabic Presentation Forms via NFKC for search.
 - **SASLprep & encryption exemptions**: R=5/6 (AES-256) passwords apply RFC 4013 SASLprep (non-ASCII spaces → `0x20`, strip format controls, NFKC, 127-byte UTF-8 truncation). When serializing encrypted PDFs, never encrypt `/Encrypt`, `/XRef`, or `/Metadata` when `/EncryptMetadata false`.
 

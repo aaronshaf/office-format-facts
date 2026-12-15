@@ -176,6 +176,19 @@
         { "spec": "ISO-32000-1", "ref": "§9.6, §9.7, §9.8, §9.9" }
       ],
       "confidence": "inferred"
+    },
+    {
+      "id": "pdf.fontprog.symbolicTrueTypeEmptyToUnicode",
+      "kind": "producer-behavior",
+      "subject": "Symbolic TrueType subsets (/Flags 4) with no /Encoding, empty /ToUnicode, and minimal 11-table /FontFile2",
+      "value": "macOS Quartz and Excel PDF exporters emit /Subtype /TrueType fonts with /Flags 4 (Symbolic), no /Encoding, and an empty /ToUnicode CMap (codespacerange only, zero bfchar/bfrange entries) whose bytes (e.g. 0x21..0x4F) index glyphs strictly via the embedded /FontFile2 (1,0) format-6 or (3,0) cmap subtable while omitting OS/2, post, and (3,1) Unicode cmap tables",
+      "viewer_relevance": "rendering without loading /FontFile2 displays garbled raw ASCII (e.g. '!\"#' instead of '0%'); web viewers embedding /FontFile2 via @font-face must synthesize (3,1) Unicode cmap, OS/2, and post tables to pass OpenType sanitizers (OTS)",
+      "provenance": [
+        { "spec": "ISO-32000-1", "ref": "§9.6.6.4 Encodings for TrueType Fonts, §9.9 Embedded Font Programs" },
+        { "spec": "observation", "ref": "pdfjs-tracemonkey.pdf Quartz/Excel symbolic TrueType Calibri subset" },
+        { "spec": "corpus", "ref": "d04-fonts-encoding" }
+      ],
+      "confidence": "spec-stated"
     }
   ]
 }
