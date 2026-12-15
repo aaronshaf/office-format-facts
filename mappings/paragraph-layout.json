@@ -38,6 +38,29 @@
       "rule": "map boolean OOXML pagination flags directly to ODF FO keywords",
       "fidelity": "lossless",
       "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:pPr/w:snapToGrid + w:sectPr/w:docGrid/@w:linePitch",
+      "odf": "style:snap-to-layout-grid + style:layout-grid-base-height + style:layout-grid-ruby-height",
+      "rule": "snap resolved line box height upward to integer multiples of the active page line grid pitch when enabled",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "ODF splits base height and ruby height separately whereas OOXML specifies a single combined w:linePitch"
+    },
+    {
+      "ooxml": "w:pPr/w:textAlignment (top|center|baseline|bottom|auto)",
+      "odf": "style:paragraph-properties/@style:vertical-align (top|middle|bottom|baseline|auto)",
+      "rule": "map center<->middle and preserve top, bottom, baseline, and auto directly",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "DrawingML a:pPr/a:lnSpc (a:spcPct | a:spcPts) + a:normAutofit/@lnSpcReduction",
+      "odf": "fo:line-height (percentage | nonNegativeLength)",
+      "rule": "fold lnSpcReduction into a:spcPct (divide by 1000 for %) or convert a:spcPts (divide by 100 for pt) into fo:line-height",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "dynamic autofit line-spacing reduction bakes into a static fo:line-height percentage on export to ODF"
     }
   ]
 }

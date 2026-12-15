@@ -3,7 +3,7 @@ id: "pdf/text-operators"
 title: "PDF text objects, text state, and text-showing operators"
 format: "PDF 1.7 / PDF 2.0 (ISO 32000)"
 elements: ["BT","ET","Tf","Td","TD","Tm","T*","TL","Tj","TJ","'","\"","Tc","Tw","Tz","Tr","Ts"]
-facts: ["pdf.text.objectBoundary","pdf.text.stateDefaults","pdf.text.setFont","pdf.text.positioningOps","pdf.text.showOps","pdf.text.tjAdjustment","pdf.text.glyphDisplacement","pdf.text.renderingMatrix","pdf.text.renderingModes","pdf.text.clipAccumulate","pdf.text.leadingRise","pdf.text.toUnicodeExtraction","pdf.text.undefinedFontOp","pdf.text.delta20Operators"]
+facts: ["pdf.text.objectBoundary","pdf.text.stateDefaults","pdf.text.setFont","pdf.text.positioningOps","pdf.text.showOps","pdf.text.tjAdjustment","pdf.text.glyphDisplacement","pdf.text.renderingMatrix","pdf.text.renderingModes","pdf.text.clipAccumulate","pdf.text.leadingRise","pdf.text.toUnicodeExtraction","pdf.text.undefinedFontOp","pdf.text.delta20Operators","pdf.text.lineAdvanceOperators","pdf.tagged.lineHeightAttr"]
 tests: ["corpus/pdf/d05-text-operators.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -44,9 +44,9 @@ The matrix that places an outline is `[Tfs×Th 0 0 Tfs 0 Trise]` multiplied by `
 
 For clip-adding modes, glyph outlines accumulate into one path during the text object and are intersected with the current clip at `ET`; applying each glyph clip individually leaves an empty clip in many viewers.
 
-## Leading and rise
+## Leading, line advance, and rise
 
-`TL` is the leading used by `T*`, `'`, and `"`. `Ts` raises the baseline by a text-space amount without changing the font size.
+`TL` sets text leading `T_l` in unscaled text-space units (default `0`). `T*` executes `0 (-T_l) Td`, `tx ty TD` sets `T_l = -ty` and executes `tx ty Td`, `'` runs `T*` then `Tj`, and `aw ac str "` sets `T_w` and `T_c` before running `'`. Unlike OOXML and ODF, PDF content streams have no automatic line-box height; vertical spacing comes strictly from text matrices and `T_l`. `Ts` raises the baseline by a text-space amount without changing the font size. For reflow and accessibility in Tagged PDF, `/O /Layout /LineHeight` accepts `/Normal` (default), `/Auto`, or a positive number in default user-space units.
 
 ## Text extraction
 

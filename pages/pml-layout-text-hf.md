@@ -3,7 +3,7 @@ id: "pml/layout-text-hf"
 title: "OOXML PresentationML Hidden Slides, Masters/Layouts, Headers/Footers, Text Autofit, and Bullets"
 format: "OOXML PresentationML"
 elements: ["p:sld","p:ph","p:txStyles","p:hf","p:notes","p:notesMaster","p:handoutMaster","a:bodyPr","a:normAutofit","a:lstStyle","a:pPr","a:buNone","a:buChar","a:buAutoNum"]
-facts: ["pml.slide.hidden","pml.layoutMaster.rels","pml.headerFooter.flags","dml.bodyPr.autofit","dml.text.bullets","pml.master.txStyles","dml.lstStyle.nineLevelCascade","dml.bullets.autoNumSchemes","dml.bullets.appearance","dml.bodyPr.autofitModes","pml.ph.inheritanceChain","pml.notesHandout.masterHf","dml.rPr.typefaceAndThemeTokens","pml.embeddedFontLst","pml.layoutTextHf.viewer"]
+facts: ["pml.slide.hidden","pml.layoutMaster.rels","pml.headerFooter.flags","dml.bodyPr.autofit","dml.text.bullets","pml.master.txStyles","dml.lstStyle.nineLevelCascade","dml.bullets.autoNumSchemes","dml.bullets.appearance","dml.bodyPr.autofitModes","pml.ph.inheritanceChain","pml.notesHandout.masterHf","dml.rPr.typefaceAndThemeTokens","pml.embeddedFontLst","dml.pPr.lnSpc","dml.pPr.spcBefAftAndFontAlgn","pml.layoutTextHf.viewer"]
 tests: ["corpus/pptx/p06-hidden-hf-bullets.pptx","corpus/pptx/alloy-missing-layout.pptx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -36,6 +36,8 @@ Bullet marker nodes are mutually exclusive: `a:buNone` clears inherited markers,
 Omitted boolean flags on `p:hf` (`sldNum`, `hdr`, `ftr`, `dt`) default to `true`. `ppt/notesSlides/notesSlideN.xml` pairs reciprocally with `slideN.xml` via `notesSlide`/`slide` relationships using placeholders (`sldImg`, `body`, `hdr`, `ftr`, `dt`, `sldNum`); `p:notesMaster` and `p:handoutMaster` each carry their own `p:hf` flags (all defaulting to `true`) and `p:notesStyle`/default formatting independent of `p:sldMaster`.
 
 DrawingML `a:bodyPr` selects among `a:noAutofit` (fixed shape `a:xfrm` and font size; clip/overflow per `@vertOverflow`/`@horzOverflow`), `a:normAutofit` (`@fontScale` bounded to `[1000, 100000]` thousandths of a percent, default `100000`; `@lnSpcReduction` default `0`), and `a:spAutoFit` (auto-expanding shape height). When `a:bodyPr` omits all three autofit children, placeholders inherit from layout then master before defaulting to `noAutofit`, and omitted body insets default to `91440` EMU left/right and `45720` EMU top/bottom.
+
+Paragraph line height (`a:pPr/a:lnSpc`) and vertical paragraph gaps (`a:spcBef`, `a:spcAft`) each choose between `a:spcPct/@val` (thousandths of a percent of the largest run's single-line height, `100000 = 100%`, bounds `0..13200000`) and `a:spcPts/@val` (hundredths of a point fixed height, `1400 = 14pt`, bounds `0..158400`); active `a:normAutofit/@lnSpcReduction` subtracts from `a:spcPct`. `a:pPr/@fontAlgn` (`auto`, `t`, `ctr`, `base`, `b`) aligns mixed-height runs vertically inside the line box.
 
 ## DrawingML run fonts, theme tokens, and embedded fonts
 

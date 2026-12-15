@@ -387,6 +387,41 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const h = hr === "exact" ? lv : hr === "atLeast" ? Math.max(lv, ct) : hr === "auto" ? Math.floor((ct * lv) / 240) : ct;
         return { heightTwips: h };
       }
+      if ("lineHeightTwips" in input && "gridPitchTwips" in input && "snapEnabled" in input) {
+        const lh = Number(input.lineHeightTwips);
+        const pitch = Number(input.gridPitchTwips);
+        const snap = Boolean(input.snapEnabled);
+        return { heightTwips: snap && pitch > 0 ? Math.ceil(lh / pitch) * pitch : lh };
+      }
+      if ("odfFoKind" in input) {
+        const fk = String(input.odfFoKind);
+        const fv = Number(input.foVal);
+        const al = Number(input.atLeastVal);
+        const ex = Number(input.extraSpacing);
+        const ct = Number(input.contentTwips);
+        const h =
+          fk === "normal"
+            ? ct
+            : fk === "fixed"
+            ? fv
+            : fk === "pct"
+            ? Math.floor((ct * fv) / 100)
+            : Math.max(al, ct + ex);
+        return { heightTwips: h };
+      }
+      if ("spcPct" in input && "lnSpcReduction" in input) {
+        return { effectivePct: Math.max(0, Number(input.spcPct) - Number(input.lnSpcReduction)) };
+      }
+      if ("wmlTextAlign" in input) {
+        const map: Record<string, string> = {
+          top: "top",
+          center: "middle",
+          baseline: "baseline",
+          bottom: "bottom",
+          auto: "auto",
+        };
+        return { odfVerticalAlign: map[String(input.wmlTextAlign)] ?? null };
+      }
       break;
     }
     case "links-notes": {

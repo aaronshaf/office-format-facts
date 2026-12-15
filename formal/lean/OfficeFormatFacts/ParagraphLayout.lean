@@ -89,4 +89,43 @@ theorem lineHeight_atLeast_ge_content (l c : Nat) :
   unfold effectiveLineHeightTwips
   exact Nat.le_max_right l c
 
+/-- Snap line height upward to an integer multiple of `gridPitchTwips` when document grid snapping is enabled. -/
+def snapLineHeightToGrid (lineHeightTwips gridPitchTwips : Nat) (snapEnabled : Bool) : Nat :=
+  if snapEnabled && gridPitchTwips > 0 then
+    ((lineHeightTwips + gridPitchTwips - 1) / gridPitchTwips) * gridPitchTwips
+  else lineHeightTwips
+
+theorem snapLineHeightToGrid_disabled (h p : Nat) :
+    snapLineHeightToGrid h p false = h := by
+  simp [snapLineHeightToGrid]
+
+/-- ODF `fo:line-height` precedence over `style:line-height-at-least` and `style:line-spacing`. -/
+def odfEffectiveLineHeight (foKind : String) (foVal atLeastVal extraSpacing contentTwips : Nat) : Nat :=
+  match foKind with
+  | "normal" => contentTwips
+  | "fixed"  => foVal
+  | "pct"    => (contentTwips * foVal) / 100
+  | _        => max atLeastVal (contentTwips + extraSpacing)
+
+theorem odf_normal_ignores_atLeast (a e c : Nat) :
+    odfEffectiveLineHeight "normal" 0 a e c = c := rfl
+
+/-- DrawingML `a:spcPct` minus `a:normAutofit/@lnSpcReduction` (clamped at 0). -/
+def dmlEffectiveLinePct (spcPct lnSpcReduction : Nat) : Nat :=
+  spcPct - lnSpcReduction
+
+theorem dml_reduction_le_base (base red : Nat) :
+    dmlEffectiveLinePct base red ≤ base := Nat.sub_le base red
+
+/-- OOXML `w:textAlignment` -> ODF `style:vertical-align` mapping. -/
+def wmlTextAlignToOdf : String → Option String
+  | "top"      => some "top"
+  | "center"   => some "middle"
+  | "baseline" => some "baseline"
+  | "bottom"   => some "bottom"
+  | "auto"     => some "auto"
+  | _          => none
+
+theorem wml_center_to_odf_middle : wmlTextAlignToOdf "center" = some "middle" := rfl
+
 end OfficeFormatFacts.ParagraphLayout

@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: 8403b9932669
+facts-digest: e6c54353f4e7
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 87 |
-| Unique facts | 1108 |
+| Unique facts | 1121 |
 | Mappings | 36 |
 | Pages | 88 |
 | Conformance suites | 42 |
-| Conformance cases | 453 |
+| Conformance cases | 459 |
 | Alloy models | 37 |
 | Corpus fixtures (paired) | 106 |
 | Corpus fixtures (Alloy) | 37 |
-| Word-pending facts | 67 |
+| Word-pending facts | 68 |
 
 ## Fact sets
 
@@ -43,7 +43,7 @@ facts-digest: 8403b9932669
 | odf-numbering-basic | 11 | 10 | 0 | 1 | 0 |
 | odf-openformula-errors-arrays | 12 | 11 | 0 | 1 | 0 |
 | odf-page-layout | 12 | 11 | 0 | 1 | 0 |
-| odf-paragraph-layout | 12 | 11 | 0 | 1 | 0 |
+| odf-paragraph-layout | 16 | 15 | 0 | 1 | 0 |
 | odf-presentation-comments-shows | 12 | 11 | 0 | 1 | 0 |
 | odf-presentation-layout-text-hf | 13 | 12 | 0 | 1 | 0 |
 | odf-presentation-slides | 12 | 11 | 0 | 1 | 0 |
@@ -77,9 +77,9 @@ facts-digest: 8403b9932669
 | pdf-streams-filters-images | 13 | 12 | 0 | 1 | 0 |
 | pdf-syntax-xref | 13 | 8 | 0 | 5 | 5 |
 | pdf-tagged-structure | 13 | 12 | 0 | 1 | 0 |
-| pdf-text-operators | 14 | 12 | 0 | 2 | 2 |
+| pdf-text-operators | 16 | 14 | 0 | 2 | 2 |
 | pml-comments-shows | 12 | 11 | 0 | 1 | 1 |
-| pml-layout-text-hf | 15 | 14 | 0 | 1 | 1 |
+| pml-layout-text-hf | 17 | 16 | 0 | 1 | 1 |
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |
 | pml-transitions-timing | 13 | 12 | 0 | 1 | 1 |
 | sml-comments-validation | 12 | 11 | 0 | 1 | 1 |
@@ -100,7 +100,7 @@ facts-digest: 8403b9932669
 | wml-forms-controls | 12 | 11 | 0 | 1 | 1 |
 | wml-links-notes | 12 | 11 | 0 | 1 | 1 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
-| wml-paragraph-layout | 12 | 12 | 0 | 0 | 1 |
+| wml-paragraph-layout | 17 | 16 | 0 | 1 | 2 |
 | wml-paragraph-run-basic | 14 | 8 | 6 | 0 | 2 |
 | wml-revisions-comments | 13 | 11 | 0 | 2 | 1 |
 | wml-sections-pages | 12 | 11 | 0 | 1 | 1 |
