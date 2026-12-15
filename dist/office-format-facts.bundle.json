@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "026667bc2c4718d752e97de89ca186f6e1216108c2ee4755197e21f85ceaea55",
+  "sources_sha256": "e55a2c1f1458563566777a7dd9037a45369d37fc2469a0b75e20ecd29a3fd580",
   "counts": {
     "fact_sets": 87,
-    "facts": 1108,
+    "facts": 1121,
     "mappings": 36,
     "conformance_suites": 42,
-    "conformance_cases": 453
+    "conformance_cases": 459
   },
   "facts": {
     "dml-charts": {
@@ -7220,6 +7220,84 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §20.214 fo:orphans, §20.228 fo:widows"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.p.lineHeight.precedence",
+          "kind": "behavior",
+          "subject": [
+            "fo:line-height",
+            "style:line-height-at-least",
+            "style:line-spacing"
+          ],
+          "value": {
+            "normal_resets": "fo:line-height='normal' disables both style:line-height-at-least and style:line-spacing on the same paragraph style",
+            "fo_overrides": "an explicit length or percentage on fo:line-height takes precedence over style:line-height-at-least and style:line-spacing",
+            "extra_spacing": "style:line-spacing adds a fixed vertical gap strictly between consecutive lines of the paragraph rather than above line 1"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §20.204 fo:line-height, §20.317 style:line-height-at-least, §20.318 style:line-spacing"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.p.lineHeight.percentBase",
+          "kind": "behavior",
+          "subject": "fo:line-height percentage",
+          "value": "a percentage value on fo:line-height multiplies the font height of the tallest character on each line rather than inheriting a computed length from a parent style",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §20.204 fo:line-height"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.p.lineHeight.verticalAlign",
+          "kind": "attributes",
+          "subject": "style:paragraph-properties/@style:vertical-align",
+          "value": {
+            "values": [
+              "top",
+              "middle",
+              "bottom",
+              "auto",
+              "baseline"
+            ],
+            "default": "auto",
+            "effect": "aligns mixed-size text spans and as-char frames vertically inside the resolved line box"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §20.396 style:vertical-align"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.p.lineHeight.snapToLayoutGrid",
+          "kind": "behavior",
+          "subject": [
+            "style:snap-to-layout-grid",
+            "style:layout-grid-mode",
+            "style:layout-grid-base-height",
+            "style:layout-grid-ruby-height"
+          ],
+          "value": {
+            "default_when_omitted": true,
+            "rule": "when style:snap-to-layout-grid='true' and the active page layout sets style:layout-grid-mode='line' or 'both', each line snaps to multiples of (style:layout-grid-base-height + style:layout-grid-ruby-height)"
+          },
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §20.304, §20.309, §20.312, §20.361 style:snap-to-layout-grid"
             }
           ],
           "confidence": "spec-stated"
@@ -18451,6 +18529,60 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "pdf.text.lineAdvanceOperators",
+          "kind": "behavior",
+          "subject": [
+            "TL",
+            "T*",
+            "TD",
+            "'",
+            "\""
+          ],
+          "value": {
+            "TL": "sets text leading T_l in unscaled text-space units (default 0)",
+            "T*": "equivalent to 0 (-T_l) Td, stepping down by T_l along the text line matrix",
+            "TD": "tx ty TD sets T_l = -ty as a side effect and then executes tx ty Td",
+            "quote_ops": "str ' executes T* then str Tj; aw ac str \" sets T_w = aw and T_c = ac then executes str '",
+            "no_auto_linebox": "PDF content streams have no automatic line-box height; vertical line spacing is determined exclusively by text matrices and T_l"
+          },
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.3.5 Leading, §9.4.2 Text-Positioning Operators, §9.4.3 Text-Showing Operators"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§9.3.5 Leading, §9.4.2 Text-Positioning Operators, §9.4.3 Text-Showing Operators"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.tagged.lineHeightAttr",
+          "kind": "attribute",
+          "subject": "/O /Layout /LineHeight",
+          "value": {
+            "values": [
+              "/Normal",
+              "/Auto",
+              "positive number in default user-space units"
+            ],
+            "default": "/Normal",
+            "scope": "Tagged PDF standard layout attribute guiding reflow and accessible line-box height (not used by fixed-layout content-stream painting)"
+          },
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.8.5.4.3 Block-Level Structure Attributes (LineHeight)"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.8.5.4.3 Standard Layout Attributes (LineHeight)"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -19208,6 +19340,58 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §19.2.1.9 p:embeddedFont, §19.2.1.10 p:embeddedFontLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.pPr.lnSpc",
+          "kind": "content-model",
+          "subject": [
+            "a:pPr/a:lnSpc",
+            "a:spcPct",
+            "a:spcPts"
+          ],
+          "value": {
+            "choices": {
+              "a:spcPct/@val": "thousandths of a percent of the largest run's single-line height (100000 = 100%, bounds 0..13200000)",
+              "a:spcPts/@val": "hundredths of a point fixed line box height (1400 = 14pt, bounds 0..158400)"
+            },
+            "autofit_interaction": "active a:normAutofit/@lnSpcReduction subtracts thousandths of a percent from effective a:spcPct (clamped at 0)"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.1.2.2.5 a:lnSpc, §21.1.2.2.11 a:spcPct, §21.1.2.2.12 a:spcPts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.pPr.spcBefAftAndFontAlgn",
+          "kind": "attributes",
+          "subject": [
+            "a:pPr/a:spcBef",
+            "a:pPr/a:spcAft",
+            "a:pPr/@fontAlgn"
+          ],
+          "value": {
+            "paragraph_gaps": "a:spcBef and a:spcAft each accept mutually exclusive a:spcPct or a:spcPts children",
+            "fontAlgn_values": [
+              "auto",
+              "t",
+              "ctr",
+              "base",
+              "b"
+            ],
+            "fontAlgn_effect": "positions mixed-height runs vertically inside the DrawingML line box (t=top, ctr=center, base=baseline, b=bottom)"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.1.2.2.7 a:pPr, §21.1.2.2.9 a:spcAft, §21.1.2.2.10 a:spcBef"
             }
           ],
           "confidence": "spec-stated"
@@ -26834,6 +27018,124 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.pPr.lineHeight.fontMetrics",
+          "kind": "behavior",
+          "subject": [
+            "w:spacing/@w:line",
+            "w:spacing/@w:lineRule"
+          ],
+          "value": {
+            "auto_base": "single-line height under w:lineRule='auto' (240 = 1.0x) is derived from the tallest run's OpenType OS/2 metrics (usWinAscent + usWinDescent, or sTypoAscender - sTypoDescender + sTypoLineGap when fsSelection bit 7 USE_TYPO_METRICS is set) scaled by that run's w:sz, plus inline objects on the line",
+            "multiplier": "w:line / 240 scales the natural line box height proportionally; omitted w:line defaults to 240 (1.0x)"
+          },
+          "needs": "confirm OS/2 vs hhea metric selection across macOS and Windows Word builds",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.1.33 CT_Spacing, §17.18.48 ST_LineSpacingRule"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.60 Part 1 §17.3.1.33 spacing"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "wml.pPr.lineHeight.exactClipping",
+          "kind": "behavior",
+          "subject": [
+            "w:spacing/@w:lineRule='exact'",
+            "w:spacing/@w:lineRule='atLeast'"
+          ],
+          "value": {
+            "exact": "locks the line box strictly to w:line twips; glyphs or inline drawings taller than w:line clip vertically rather than expanding the line",
+            "atLeast": "establishes a minimum floor max(w:line, naturalLineHeight) in twips so taller runs or inline images still expand the line box"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.1.33 CT_Spacing, §17.18.48 ST_LineSpacingRule"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.pPr.lineHeight.snapToGrid",
+          "kind": "behavior",
+          "subject": [
+            "w:pPr/w:snapToGrid",
+            "w:sectPr/w:docGrid"
+          ],
+          "value": {
+            "default_when_omitted": true,
+            "grid_types": [
+              "default",
+              "lines",
+              "linesAndChars",
+              "snapToChars"
+            ],
+            "rule": "when w:snapToGrid is active (default true) and the section w:docGrid defines @w:type='lines'|'linesAndChars'|'snapToChars' with positive @w:linePitch (twips), each line box rounds up to ceil(lineHeight / linePitch) * linePitch"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.1.32 w:snapToGrid, §17.6.5 w:docGrid"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.pPr.lineHeight.textAlignment",
+          "kind": "attributes",
+          "subject": "w:pPr/w:textAlignment",
+          "value": {
+            "attr": "w:val",
+            "values": [
+              "top",
+              "center",
+              "baseline",
+              "bottom",
+              "auto"
+            ],
+            "default": "auto",
+            "effect": "controls vertical placement of mixed-size runs and inline frames within the resolved line box height (auto aligns Latin scripts on baseline and CJK on center)"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.1.39 w:textAlignment"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.pPr.lineHeight.compatFlags",
+          "kind": "behavior",
+          "subject": [
+            "w:compat/w:noLeading",
+            "w:compat/w:suppressTopSpacing",
+            "w:compat/w:suppressTopSpacingWP"
+          ],
+          "value": {
+            "w:noLeading": "omits external font leading (lineGap) from single-line auto height calculations",
+            "w:suppressTopSpacing": "suppresses extra auto line-spacing above the first line on a page so line 1 starts flush with the top margin",
+            "w:suppressTopSpacingWP": "applies WordPerfect-compatible top-of-page line spacing suppression"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.15.1.21 w:compat"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -29962,6 +30264,29 @@
           "rule": "map boolean OOXML pagination flags directly to ODF FO keywords",
           "fidelity": "lossless",
           "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "w:pPr/w:snapToGrid + w:sectPr/w:docGrid/@w:linePitch",
+          "odf": "style:snap-to-layout-grid + style:layout-grid-base-height + style:layout-grid-ruby-height",
+          "rule": "snap resolved line box height upward to integer multiples of the active page line grid pitch when enabled",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "ODF splits base height and ruby height separately whereas OOXML specifies a single combined w:linePitch"
+        },
+        {
+          "ooxml": "w:pPr/w:textAlignment (top|center|baseline|bottom|auto)",
+          "odf": "style:paragraph-properties/@style:vertical-align (top|middle|bottom|baseline|auto)",
+          "rule": "map center<->middle and preserve top, bottom, baseline, and auto directly",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "DrawingML a:pPr/a:lnSpc (a:spcPct | a:spcPts) + a:normAutofit/@lnSpcReduction",
+          "odf": "fo:line-height (percentage | nonNegativeLength)",
+          "rule": "fold lnSpcReduction into a:spcPct (divide by 1000 for %) or convert a:spcPts (divide by 100 for pt) into fo:line-height",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "dynamic autofit line-spacing reduction bakes into a static fo:line-height percentage on export to ODF"
         }
       ]
     },
@@ -33011,6 +33336,73 @@
           },
           "expected": {
             "heightTwips": 300
+          }
+        },
+        {
+          "id": "line-height-snap-to-grid-on",
+          "input": {
+            "lineHeightTwips": 250,
+            "gridPitchTwips": 360,
+            "snapEnabled": true
+          },
+          "expected": {
+            "heightTwips": 360
+          }
+        },
+        {
+          "id": "line-height-snap-to-grid-off",
+          "input": {
+            "lineHeightTwips": 250,
+            "gridPitchTwips": 360,
+            "snapEnabled": false
+          },
+          "expected": {
+            "heightTwips": 250
+          }
+        },
+        {
+          "id": "odf-line-height-normal-ignores-atLeast",
+          "input": {
+            "odfFoKind": "normal",
+            "foVal": 0,
+            "atLeastVal": 400,
+            "extraSpacing": 80,
+            "contentTwips": 240
+          },
+          "expected": {
+            "heightTwips": 240
+          }
+        },
+        {
+          "id": "odf-line-height-atLeast-floor",
+          "input": {
+            "odfFoKind": "none",
+            "foVal": 0,
+            "atLeastVal": 400,
+            "extraSpacing": 80,
+            "contentTwips": 240
+          },
+          "expected": {
+            "heightTwips": 400
+          }
+        },
+        {
+          "id": "dml-lnSpc-autofit-reduction",
+          "input": {
+            "spcPct": 120000,
+            "lnSpcReduction": 20000
+          },
+          "expected": {
+            "effectivePct": 100000
+          }
+        },
+        {
+          "id": "wml-textAlignment-center-to-middle",
+          "input": {
+            "wmlTextAlign": "center"
+          },
+          "expected": {
+            "odfVerticalAlign": "middle"
           }
         }
       ]

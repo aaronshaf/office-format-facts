@@ -560,6 +560,48 @@ fn eval_paragraph_layout(input: &Value) -> Value {
         };
         return json!({ "heightTwips": h });
     }
+    if let (Some(lh), Some(pitch), Some(snap)) = (
+        input.get("lineHeightTwips").and_then(|v| v.as_u64()),
+        input.get("gridPitchTwips").and_then(|v| v.as_u64()),
+        input.get("snapEnabled").and_then(|v| v.as_bool()),
+    ) {
+        let h = if snap && pitch > 0 {
+            ((lh + pitch - 1) / pitch) * pitch
+        } else {
+            lh
+        };
+        return json!({ "heightTwips": h });
+    }
+    if let Some(fk) = input.get("odfFoKind").and_then(|v| v.as_str()) {
+        let fv = input["foVal"].as_u64().unwrap();
+        let al = input["atLeastVal"].as_u64().unwrap();
+        let ex = input["extraSpacing"].as_u64().unwrap();
+        let ct = input["contentTwips"].as_u64().unwrap();
+        let h = match fk {
+            "normal" => ct,
+            "fixed" => fv,
+            "pct" => (ct * fv) / 100,
+            _ => al.max(ct + ex),
+        };
+        return json!({ "heightTwips": h });
+    }
+    if let (Some(pct), Some(red)) = (
+        input.get("spcPct").and_then(|v| v.as_u64()),
+        input.get("lnSpcReduction").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "effectivePct": pct.saturating_sub(red) });
+    }
+    if let Some(ta) = input.get("wmlTextAlign").and_then(|v| v.as_str()) {
+        let odf = match ta {
+            "top" => Some("top"),
+            "center" => Some("middle"),
+            "baseline" => Some("baseline"),
+            "bottom" => Some("bottom"),
+            "auto" => Some("auto"),
+            _ => None,
+        };
+        return json!({ "odfVerticalAlign": odf });
+    }
     panic!("paragraph-layout input {:?}", input);
 }
 

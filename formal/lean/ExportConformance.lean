@@ -309,6 +309,12 @@ def paragraphLayoutCases : String :=
   let lrValid := isValidLineRule "atLeast"
   let wcDef := effectiveWidowControl none
   let lhAtLeast := effectiveLineHeightTwips "atLeast" 240 300
+  let snapOn := snapLineHeightToGrid 250 360 true
+  let snapOff := snapLineHeightToGrid 250 360 false
+  let odfNorm := odfEffectiveLineHeight "normal" 0 400 80 240
+  let odfAtLeast := odfEffectiveLineHeight "none" 0 400 80 240
+  let dmlRed := dmlEffectiveLinePct 120000 20000
+  let taMid := wmlTextAlignToOdf "center"
   "    {\"id\":\"indent-first-line\",\"input\":{\"left\":720,\"firstLine\":360,\"hanging\":0},\"expected\":{\"firstLineX\":" ++ toString iFirst ++ "}},\n" ++
   "    {\"id\":\"indent-hanging\",\"input\":{\"left\":720,\"firstLine\":0,\"hanging\":360},\"expected\":{\"firstLineX\":" ++ toString iHang ++ "}},\n" ++
   "    {\"id\":\"indent-hanging-beats-firstline\",\"input\":{\"left\":720,\"firstLine\":400,\"hanging\":360},\"expected\":{\"firstLineX\":" ++ toString iBeats ++ "}},\n" ++
@@ -320,7 +326,13 @@ def paragraphLayoutCases : String :=
   "    {\"id\":\"jc-both-to-justify\",\"input\":{\"wmlJc\":\"both\"},\"expected\":{\"align\":" ++ jsonOptStr jcBoth ++ "}},\n" ++
   "    {\"id\":\"line-rule-atLeast-valid\",\"input\":{\"checkLineRule\":\"atLeast\"},\"expected\":{\"valid\":" ++ jsonBool lrValid ++ "}},\n" ++
   "    {\"id\":\"widow-control-default-true\",\"input\":{\"widowControl\":null},\"expected\":{\"enabled\":" ++ jsonBool wcDef ++ "}},\n" ++
-  "    {\"id\":\"line-height-atLeast-grows\",\"input\":{\"heightRule\":\"atLeast\",\"lineVal\":240,\"contentTwips\":300},\"expected\":{\"heightTwips\":" ++ toString lhAtLeast ++ "}}\n"
+  "    {\"id\":\"line-height-atLeast-grows\",\"input\":{\"heightRule\":\"atLeast\",\"lineVal\":240,\"contentTwips\":300},\"expected\":{\"heightTwips\":" ++ toString lhAtLeast ++ "}},\n" ++
+  "    {\"id\":\"line-height-snap-to-grid-on\",\"input\":{\"lineHeightTwips\":250,\"gridPitchTwips\":360,\"snapEnabled\":true},\"expected\":{\"heightTwips\":" ++ toString snapOn ++ "}},\n" ++
+  "    {\"id\":\"line-height-snap-to-grid-off\",\"input\":{\"lineHeightTwips\":250,\"gridPitchTwips\":360,\"snapEnabled\":false},\"expected\":{\"heightTwips\":" ++ toString snapOff ++ "}},\n" ++
+  "    {\"id\":\"odf-line-height-normal-ignores-atLeast\",\"input\":{\"odfFoKind\":\"normal\",\"foVal\":0,\"atLeastVal\":400,\"extraSpacing\":80,\"contentTwips\":240},\"expected\":{\"heightTwips\":" ++ toString odfNorm ++ "}},\n" ++
+  "    {\"id\":\"odf-line-height-atLeast-floor\",\"input\":{\"odfFoKind\":\"none\",\"foVal\":0,\"atLeastVal\":400,\"extraSpacing\":80,\"contentTwips\":240},\"expected\":{\"heightTwips\":" ++ toString odfAtLeast ++ "}},\n" ++
+  "    {\"id\":\"dml-lnSpc-autofit-reduction\",\"input\":{\"spcPct\":120000,\"lnSpcReduction\":20000},\"expected\":{\"effectivePct\":" ++ toString dmlRed ++ "}},\n" ++
+  "    {\"id\":\"wml-textAlignment-center-to-middle\",\"input\":{\"wmlTextAlign\":\"center\"},\"expected\":{\"odfVerticalAlign\":" ++ jsonOptStr taMid ++ "}}\n"
 
 def linksNotesCases : String :=
   let extOnly := resolveHyperlink (some "https://example.org/docs") none

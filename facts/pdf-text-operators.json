@@ -150,6 +150,38 @@
       "needs": "diff the 2.0 text-object clause against the 1.7 text against section numbers before stating the unchanged claim as final",
       "provenance": [{ "spec": "ISO-32000-2", "ref": "§9.4 Text Objects" }],
       "confidence": "inferred"
+    },
+    {
+      "id": "pdf.text.lineAdvanceOperators",
+      "kind": "behavior",
+      "subject": ["TL", "T*", "TD", "'", "\""],
+      "value": {
+        "TL": "sets text leading T_l in unscaled text-space units (default 0)",
+        "T*": "equivalent to 0 (-T_l) Td, stepping down by T_l along the text line matrix",
+        "TD": "tx ty TD sets T_l = -ty as a side effect and then executes tx ty Td",
+        "quote_ops": "str ' executes T* then str Tj; aw ac str \" sets T_w = aw and T_c = ac then executes str '",
+        "no_auto_linebox": "PDF content streams have no automatic line-box height; vertical line spacing is determined exclusively by text matrices and T_l"
+      },
+      "provenance": [
+        { "spec": "ISO-32000-1", "ref": "§9.3.5 Leading, §9.4.2 Text-Positioning Operators, §9.4.3 Text-Showing Operators" },
+        { "spec": "ISO-32000-2", "ref": "§9.3.5 Leading, §9.4.2 Text-Positioning Operators, §9.4.3 Text-Showing Operators" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "pdf.tagged.lineHeightAttr",
+      "kind": "attribute",
+      "subject": "/O /Layout /LineHeight",
+      "value": {
+        "values": ["/Normal", "/Auto", "positive number in default user-space units"],
+        "default": "/Normal",
+        "scope": "Tagged PDF standard layout attribute guiding reflow and accessible line-box height (not used by fixed-layout content-stream painting)"
+      },
+      "provenance": [
+        { "spec": "ISO-32000-1", "ref": "§14.8.5.4.3 Block-Level Structure Attributes (LineHeight)" },
+        { "spec": "ISO-32000-2", "ref": "§14.8.5.4.3 Standard Layout Attributes (LineHeight)" }
+      ],
+      "confidence": "spec-stated"
     }
   ]
 }

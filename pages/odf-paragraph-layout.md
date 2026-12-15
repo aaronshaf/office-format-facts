@@ -3,7 +3,7 @@ id: "odf/paragraph-layout"
 title: "ODF paragraph layout (alignment, indents, spacing, breaks)"
 format: "OpenDocument Text"
 elements: ["style:paragraph-properties"]
-facts: ["odf.p.align","odf.p.indents","odf.p.margins","odf.p.line-height","odf.p.keep","odf.p.breaks","odf.p.writing-mode","odf.p.layout.viewer","odf.p.autoTextIndent","odf.p.contextualSpacingRules","odf.p.textAlignLast","odf.p.orphansAndWidows"]
+facts: ["odf.p.align","odf.p.indents","odf.p.margins","odf.p.line-height","odf.p.keep","odf.p.breaks","odf.p.writing-mode","odf.p.layout.viewer","odf.p.autoTextIndent","odf.p.contextualSpacingRules","odf.p.textAlignLast","odf.p.orphansAndWidows","odf.p.lineHeight.precedence","odf.p.lineHeight.percentBase","odf.p.lineHeight.verticalAlign","odf.p.lineHeight.snapToLayoutGrid"]
 tests: ["corpus/odt/t15-paragraph-indents-spacing.odt","corpus/odt/t16-page-break-keep.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -22,7 +22,7 @@ written_from: "facts only (no spec text in writer context)"
 
 Unlike OOXML, `fo:margin-bottom` adds to the next paragraph's `fo:margin-top` rather than collapsing. Setting `style:contextual-spacing="true"` drops spacing to zero only when both consecutive paragraphs evaluate `style:contextual-spacing="true"`, occupy the same content area, and share matching resolved common styles (via `style:parent-style-name` or `text:cond-style-name`).
 
-`fo:line-height` accepts `'normal'`, a percentage (such as `150%`), or a `nonNegativeLength`; `'normal'` disables both `style:line-height-at-least` (minimum line box height) and `style:line-spacing` (fixed extra inter-line gap).
+`fo:line-height` accepts `'normal'`, a percentage (such as `150%`, multiplying the font height of the tallest character on each line rather than inheriting a computed parent length), or a `nonNegativeLength`. `'normal'` disables both `style:line-height-at-least` (minimum line box height) and `style:line-spacing` (fixed extra gap inserted strictly between consecutive lines, not above line 1); an explicit length or percentage on `fo:line-height` also overrides both attributes. `style:vertical-align` (`top`, `middle`, `bottom`, `auto`, `baseline`) positions mixed-size spans and `as-char` frames inside the line box, and `style:snap-to-layout-grid` (default `true`) snaps lines to multiples of `style:layout-grid-base-height + style:layout-grid-ruby-height` when the page layout grid mode is `'line'` or `'both'`.
 
 ## Keep, orphans/widows, and breaks
 
