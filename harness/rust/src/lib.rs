@@ -68,6 +68,7 @@ pub const SUITE_FILES: &[&str] = &[
     "pdf-color-producers.json",
     "presentation-visuals-media.json",
     "presentation-masters-anim.json",
+    "pdf-archival-and-forms.json",
 ];
 
 pub trait ViewerOracle {
@@ -2924,6 +2925,55 @@ fn eval_presentation_masters_anim(input: &Value) -> Value {
     panic!("presentation-masters-anim input {:?}", input);
 }
 
+fn eval_pdf_archival_and_forms(input: &Value) -> Value {
+    if let (Some(enc), Some(tr), Some(f)) = (
+        input.get("hasEncrypt").and_then(|v| v.as_bool()),
+        input.get("hasTransparency").and_then(|v| v.as_bool()),
+        input.get("filterName").and_then(|v| v.as_str()),
+    ) {
+        let ok = !enc && !tr && !matches!(f, "LZWDecode" | "JBIG2Decode" | "JPXDecode");
+        return json!({ "permitted": ok });
+    }
+    if let (Some(tb), Some(ab)) = (
+        input.get("hasTrimBox").and_then(|v| v.as_bool()),
+        input.get("hasArtBox").and_then(|v| v.as_bool()),
+    ) {
+        return json!({ "conflict": tb && ab });
+    }
+    if let Some(bf) = input.get("baseFont").and_then(|v| v.as_str()) {
+        let bytes = bf.as_bytes();
+        let valid = bytes.len() >= 7
+            && bytes[..6].iter().all(|b| b.is_ascii_uppercase())
+            && bytes[6] == b'+';
+        return json!({ "valid": valid });
+    }
+    if let Some(q) = input.get("q").and_then(|v| v.as_u64()) {
+        let align = match q {
+            1 => "center",
+            2 => "right",
+            _ => "left",
+        };
+        return json!({ "align": align });
+    }
+    if let (Some(w), Some(ml)) = (
+        input.get("rectWidthPts").and_then(|v| v.as_u64()),
+        input.get("maxLen").and_then(|v| v.as_u64()),
+    ) {
+        let cell = if ml == 0 { 0 } else { (w * 1000) / ml };
+        return json!({ "cellMilliPt": cell });
+    }
+    if let Some(tf) = input.get("tfSizeMilliPt").and_then(|v| v.as_i64()) {
+        return json!({ "autoSize": tf == 0 });
+    }
+    if let (Some(prev), Some(next)) = (
+        input.get("prevIsWhitespace").and_then(|v| v.as_bool()),
+        input.get("nextIsWhitespaceOrDelim").and_then(|v| v.as_bool()),
+    ) {
+        return json!({ "valid": prev && next });
+    }
+    panic!("pdf-archival-and-forms input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -2976,6 +3026,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "pdf-color-producers" => eval_pdf_color_producers(input),
         "presentation-visuals-media" => eval_presentation_visuals_media(input),
         "presentation-masters-anim" => eval_presentation_masters_anim(input),
+        "pdf-archival-and-forms" => eval_pdf_archival_and_forms(input),
         other => panic!("unknown suite {other}"),
     }
 }

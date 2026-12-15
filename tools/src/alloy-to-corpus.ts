@@ -2148,6 +2148,35 @@ function buildPdfDanglingPopupFromInstance(inst: Instance): string {
   return writeAlloyPdf("alloy-pdf-dangling-popup.pdf", buf);
 }
 
+function buildPdfBadWidgetApStateFromInstance(inst: Instance): string {
+  const states = new Set(
+    (inst.fields.get("apNormalStates") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1]))
+  );
+  const active = (inst.fields.get("activeState") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1]));
+  const missing = active.find((s) => !states.has(s));
+  if (states.size === 0 || !missing) {
+    throw new Error(`expected invalid Widget /AS state: states=${JSON.stringify([...states])} active=${JSON.stringify(active)}`);
+  }
+  const presentState = [...states].sort(cmpAscii)[0];
+  const buf = buildPdf({
+    version: "1.7",
+    rootId: 1,
+    objects: [
+      { id: 1, body: "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R] >> >>" },
+      { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+      { id: 3, body: "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Annots [4 0 R] >>" },
+      {
+        id: 4,
+        body:
+          `<< /Type /Annot /Subtype /Widget /FT /Btn /T (BadApBox) /AS /${missing} ` +
+          `/AP << /N << /${presentState} 5 0 R >> >> /Rect [72 680 86 694] /P 3 0 R >>`,
+      },
+      { id: 5, body: "<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Length 0 >>\nstream\n\nendstream" },
+    ],
+  });
+  return writeAlloyPdf("alloy-pdf-bad-widget-ap.pdf", buf);
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -2189,6 +2218,7 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["pdf_struct_tree.als", "corpus_pdfDanglingStruct", buildPdfDanglingStructFromInstance],
   ["pdf_acroform.als", "corpus_pdfOrphanWidget", buildPdfOrphanWidgetFromInstance],
   ["pdf_annot_popup.als", "corpus_pdfDanglingPopup", buildPdfDanglingPopupFromInstance],
+  ["pdf_form_ap.als", "corpus_pdfBadWidgetApState", buildPdfBadWidgetApStateFromInstance],
 ];
 
 async function main(): Promise<number> {
