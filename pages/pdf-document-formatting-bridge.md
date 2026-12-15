@@ -23,7 +23,7 @@ written_from: "facts only (no spec text in writer context)"
 - **Tables & frames**: tables are decoupled stroked rules (`m`/`l`/`re S`), filled cell backgrounds (`re f`), and positioned text runs (logical grid only via `/Table`/`/TR`/`/TH`/`/TD`); text boxes use `W n` or Form `/BBox` clipping.
 - **Underlines, strikethrough & highlights**: underlines and strikethrough are independent stroked paths or thin filled rects (logical `/TextDecorationType` in Tagged PDF); inline shading paints **before** text, while `/Highlight` annotations paint **after** text with `/BM /Multiply`.
 - **Headers/footers & links**: running pagination is wrapped in `/Artifact << /Type /Pagination /Subtype /Header|/Footer|/Watermark >>`; hyperlinks are decoupled `/Link` annotations overlaid on visual text.
-- **Font substitution**: when substituting non-embedded fonts, lock glyph placement to PDF `/Widths` to prevent column collisions and line overflow.
+- **Font substitution**: when substituting non-embedded fonts — or embedded PostScript Type 1 (`/FontFile` PFB) and Type 3 (`/CharProcs`) fonts that browser CSS `@font-face` cannot load natively — lock glyph placement or run advances (`scaleX`) to PDF `/Widths` to prevent column collisions and line overflow.
 
 ## Viewer checklist
 

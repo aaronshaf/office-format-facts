@@ -1,17 +1,17 @@
 # Generated inventory (do not edit)
 
-facts-digest: a8abf6f36e9e
+facts-digest: a7a06bf6e2d9
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 113 |
-| Unique facts | 1471 |
+| Unique facts | 1476 |
 | Mappings | 38 |
 | Pages | 114 |
 | Conformance suites | 50 |
-| Conformance cases | 521 |
+| Conformance cases | 525 |
 | Alloy models | 40 |
 | Corpus fixtures (paired) | 120 |
 | Corpus fixtures (Alloy) | 40 |
@@ -90,14 +90,14 @@ facts-digest: a8abf6f36e9e
 | pdf-patterns-gradients-fills | 13 | 13 | 0 | 0 | 0 |
 | pdf-patterns-shadings-ocg | 13 | 13 | 0 | 0 | 0 |
 | pdf-prepress-outputintents | 12 | 12 | 0 | 0 | 0 |
-| pdf-producer-formatting-quirks | 13 | 6 | 0 | 7 | 0 |
+| pdf-producer-formatting-quirks | 14 | 6 | 0 | 8 | 0 |
 | pdf-semantic-structure-reflow | 13 | 13 | 0 | 0 | 0 |
 | pdf-signatures-dss | 13 | 10 | 0 | 3 | 3 |
 | pdf-streams-filters-images | 13 | 12 | 0 | 1 | 0 |
 | pdf-syntax-xref | 13 | 11 | 0 | 2 | 2 |
 | pdf-tagged-attributes-layout | 13 | 13 | 0 | 0 | 0 |
 | pdf-tagged-structure | 13 | 12 | 0 | 1 | 0 |
-| pdf-text-layout-bidi | 13 | 12 | 0 | 1 | 0 |
+| pdf-text-layout-bidi | 14 | 12 | 0 | 2 | 0 |
 | pdf-text-operators | 18 | 17 | 0 | 1 | 1 |
 | pdf-type3-encodings-cmaps | 13 | 13 | 0 | 0 | 0 |
 | pdf-typography-metrics | 13 | 13 | 0 | 0 | 0 |
@@ -105,7 +105,7 @@ facts-digest: a8abf6f36e9e
 | pml-comments-shows | 12 | 11 | 0 | 1 | 1 |
 | pml-layout-text-hf | 17 | 16 | 0 | 1 | 1 |
 | pml-masters-view-ink | 13 | 12 | 0 | 1 | 0 |
-| pml-media-smartart-effects | 13 | 12 | 0 | 1 | 0 |
+| pml-media-smartart-effects | 15 | 14 | 0 | 1 | 0 |
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |
 | pml-transitions-timing | 13 | 12 | 0 | 1 | 1 |
 | sml-comments-validation | 12 | 11 | 0 | 1 | 1 |
@@ -124,7 +124,7 @@ facts-digest: a8abf6f36e9e
 | wml-fields-basic | 13 | 11 | 0 | 2 | 1 |
 | wml-fonts-scripts | 18 | 15 | 0 | 3 | 1 |
 | wml-forms-controls | 12 | 11 | 0 | 1 | 1 |
-| wml-links-notes | 12 | 11 | 0 | 1 | 1 |
+| wml-links-notes | 13 | 11 | 0 | 2 | 1 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
 | wml-paragraph-layout | 21 | 18 | 0 | 3 | 4 |
 | wml-paragraph-run-basic | 14 | 8 | 6 | 0 | 2 |

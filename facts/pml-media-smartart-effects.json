@@ -115,6 +115,38 @@
       "confidence": "spec-stated"
     },
     {
+      "id": "pml.table.rowHeightAndCellMargins",
+      "kind": "attributes",
+      "subject": "DrawingML table row height (a:tr/@h) and cell margins/anchor (a:tcPr)",
+      "value": {
+        "tr_h": "required minimum row height in EMU (e.g. 558800 EMU = 44 pt); rows grow taller if wrapped cell content exceeds @h",
+        "tcPr_default_margins_emu": { "marL": 91440, "marR": 91440, "marT": 45720, "marB": 45720 },
+        "tcPr_anchor": ["t (top, default)", "ctr (middle)", "b (bottom)"]
+      },
+      "viewer_relevance": "omitted a:tcPr/@marL and @marR default to 91440 EMU (0.10 in = 7.2 pt) and @marT/@marB default to 45720 EMU (0.05 in = 3.6 pt); @anchor vertically aligns cell text within the resolved row height",
+      "provenance": [
+        { "spec": "ECMA-376", "ref": "Part 1 §21.1.3.16 tr, §21.1.3.17 tcPr" },
+        { "spec": "corpus", "ref": "p03-shapes-group-table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "pml.table.cellBordersAndUnstyledFallback",
+      "kind": "behavior",
+      "subject": "DrawingML table cell borders (a:tcPr/a:ln*) and unstyled table fallback",
+      "value": {
+        "border_elements": ["a:lnL", "a:lnR", "a:lnT", "a:lnB", "a:lnTlToBr", "a:lnBlToTr"],
+        "unstyled_fallback": "when a:tblPr omits a:tableStyleId and a:tcPr omits explicit a:ln* borders, PowerPoint renders no borders (or applies ppt/tableStyles.xml/@def if present), whereas LibreOffice Impress draws thin cell grid lines"
+      },
+      "viewer_relevance": "explicit a:tcPr border lines override tableStyles.xml; viewers targeting PowerPoint parity should resolve tableStyles.xml/@def rather than inventing unconditional grid lines",
+      "provenance": [
+        { "spec": "ECMA-376", "ref": "Part 1 §21.1.3.17 tcPr, §20.1.4.2.27 tblStyleLst" },
+        { "spec": "observation", "ref": "PowerPoint vs LibreOffice Impress unstyled DrawingML table border rendering" },
+        { "spec": "corpus", "ref": "p03-shapes-group-table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
       "id": "pml.style.shapeStyleRefsAndPhClr",
       "kind": "behavior",
       "subject": "p:style (a:lnRef, a:fillRef, a:effectRef, a:fontRef) and phClr",

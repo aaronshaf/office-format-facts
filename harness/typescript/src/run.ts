@@ -1908,6 +1908,19 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("tfs" in input && "tmScaleY" in input) {
         return { pts: Math.abs(Number(input.tfs) * Number(input.tmScaleY)) };
       }
+      if ("tjAdj" in input && "spaceWidth" in input) {
+        const gap = -Number(input.tjAdj);
+        const sw = Number(input.spaceWidth);
+        const regime =
+          gap < 100
+            ? "kerning"
+            : gap * 2 < sw
+              ? "tracking"
+              : gap * 2 < sw * 3
+                ? "wordSpace"
+                : "tabularJump";
+        return { regime };
+      }
       break;
     }
     case "pdf-shading-composition": {
