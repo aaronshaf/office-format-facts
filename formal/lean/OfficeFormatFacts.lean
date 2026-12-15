@@ -46,4 +46,5 @@ import OfficeFormatFacts.PdfInteractiveStructure
 import OfficeFormatFacts.PdfCryptoAndFilters
 import OfficeFormatFacts.PdfDocFormatting
 import OfficeFormatFacts.PdfShadingAndComposition
+import OfficeFormatFacts.PdfColorAndProducers
 import OfficeFormatFacts.FactsGenerated

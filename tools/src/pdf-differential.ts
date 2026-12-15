@@ -32,6 +32,8 @@ const FIXTURES = [
   "d20-page-geometry-viewport.pdf",
   "d21-patterns-gradients-fills.pdf",
   "d22-pagination-imposition.pdf",
+  "d23-color-management-spaces.pdf",
+  "d24-semantic-structure-reflow.pdf",
 ] as const;
 
 const TEXT_EXPECT: Record<(typeof FIXTURES)[number], string> = {
@@ -57,6 +59,8 @@ const TEXT_EXPECT: Record<(typeof FIXTURES)[number], string> = {
   "d20-page-geometry-viewport.pdf": "Page Geometry Viewport",
   "d21-patterns-gradients-fills.pdf": "Patterns Gradients Fills",
   "d22-pagination-imposition.pdf": "Pagination Imposition Cover",
+  "d23-color-management-spaces.pdf": "Color Management Spaces",
+  "d24-semantic-structure-reflow.pdf": "Semantic Structure Reflow",
 };
 
 function which(cmd: string): string | null {

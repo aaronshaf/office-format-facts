@@ -1,19 +1,19 @@
 # Generated inventory (do not edit)
 
-facts-digest: 9cbe1800af11
+facts-digest: 9b2b324d814c
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 105 |
-| Unique facts | 1367 |
+| Fact sets | 109 |
+| Unique facts | 1419 |
 | Mappings | 36 |
-| Pages | 106 |
-| Conformance suites | 47 |
-| Conformance cases | 500 |
+| Pages | 110 |
+| Conformance suites | 48 |
+| Conformance cases | 507 |
 | Alloy models | 40 |
-| Corpus fixtures (paired) | 118 |
+| Corpus fixtures (paired) | 120 |
 | Corpus fixtures (Alloy) | 40 |
 | Word-pending facts | 70 |
 
@@ -67,6 +67,7 @@ facts-digest: 9cbe1800af11
 | pdf-actions-transitions-measure | 13 | 13 | 0 | 0 | 0 |
 | pdf-annotation-subtypes | 13 | 13 | 0 | 0 | 0 |
 | pdf-annotations-navigation | 13 | 12 | 0 | 1 | 0 |
+| pdf-color-management-spaces | 13 | 13 | 0 | 0 | 0 |
 | pdf-colors-transparency | 14 | 13 | 0 | 1 | 0 |
 | pdf-complex-scripts-cjk | 13 | 12 | 0 | 1 | 0 |
 | pdf-compositing-blending-math | 13 | 13 | 0 | 0 | 0 |
@@ -87,6 +88,8 @@ facts-digest: 9cbe1800af11
 | pdf-patterns-gradients-fills | 13 | 13 | 0 | 0 | 0 |
 | pdf-patterns-shadings-ocg | 13 | 11 | 0 | 2 | 2 |
 | pdf-prepress-outputintents | 12 | 7 | 0 | 5 | 5 |
+| pdf-producer-formatting-quirks | 13 | 6 | 0 | 7 | 0 |
+| pdf-semantic-structure-reflow | 13 | 13 | 0 | 0 | 0 |
 | pdf-signatures-dss | 13 | 6 | 0 | 7 | 6 |
 | pdf-streams-filters-images | 13 | 12 | 0 | 1 | 0 |
 | pdf-syntax-xref | 13 | 8 | 0 | 5 | 5 |
@@ -96,6 +99,7 @@ facts-digest: 9cbe1800af11
 | pdf-text-operators | 18 | 16 | 0 | 2 | 2 |
 | pdf-type3-encodings-cmaps | 13 | 13 | 0 | 0 | 0 |
 | pdf-typography-metrics | 13 | 13 | 0 | 0 | 0 |
+| pdf-vector-precision-layout | 13 | 12 | 0 | 1 | 0 |
 | pml-comments-shows | 12 | 11 | 0 | 1 | 1 |
 | pml-layout-text-hf | 17 | 16 | 0 | 1 | 1 |
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |

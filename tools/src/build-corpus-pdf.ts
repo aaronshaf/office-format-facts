@@ -532,6 +532,88 @@ function d22PaginationImposition(): Buffer {
   return buildPdf({ version: "1.7", objects, rootId: 1 });
 }
 
+function d23ColorManagementSpaces(): Buffer {
+  // Exercises /CalRGB, /DefaultRGB remapping, /Separation spot colour, and rendering intent (ri).
+  const pageContent = streamBody(
+    Buffer.from(
+      "/RelativeColorimetric ri\n" +
+      "/CsSpot cs 0.8 scn 72 620 180 40 re f\n" +
+      "0 0 0 rg\n" +
+      "BT /F1 18 Tf 72 720 Td (Color Management Spaces) Tj ET",
+      "latin1"
+    ),
+    false
+  );
+  const objects: PdfObjectInput[] = [
+    { id: 1, body: "<< /Type /Catalog /Pages 2 0 R >>" },
+    { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+    {
+      id: 3,
+      body:
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] " +
+        "/Resources << /Font << /F1 5 0 R >> /ColorSpace << /DefaultRGB 6 0 R /CsSpot 7 0 R >> >> " +
+        "/Contents 4 0 R >>",
+    },
+    { id: 4, body: pageContent },
+    { id: 5, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" },
+    {
+      id: 6,
+      body: "[/CalRGB << /WhitePoint [0.9505 1.0 1.089] /Gamma [2.2 2.2 2.2] >>]",
+    },
+    {
+      id: 7,
+      body:
+        "[/Separation /BrandBlue /DeviceRGB " +
+        "<< /FunctionType 2 /Domain [0 1] /C0 [1 1 1] /C1 [0.05 0.25 0.75] /N 1 >>]",
+    },
+  ];
+  return buildPdf({ version: "2.0", objects, rootId: 1 });
+}
+
+function d24SemanticStructureReflow(): Buffer {
+  // Exercises PDF 2.0 /NS namespace (http://iso.org/pdf2/ssn), /Title, /P, /Strong, and /FENote.
+  const marked =
+    "/Title << /MCID 0 >> BDC\n" +
+    "BT /F1 20 Tf 72 720 Td (Semantic Structure Reflow) Tj ET\n" +
+    "EMC\n" +
+    "/FENote << /MCID 1 >> BDC\n" +
+    "BT /F1 10 Tf 72 100 Td (Footnote body text) Tj ET\n" +
+    "EMC";
+  const pageContent = streamBody(Buffer.from(marked, "latin1"), false);
+  const objects: PdfObjectInput[] = [
+    {
+      id: 1,
+      body:
+        "<< /Type /Catalog /Pages 2 0 R /Lang (en-US) /MarkInfo << /Marked true >> " +
+        "/StructTreeRoot 6 0 R >>",
+    },
+    { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+    {
+      id: 3,
+      body:
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Tabs /S " +
+        "/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+    },
+    { id: 4, body: pageContent },
+    { id: 5, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" },
+    {
+      id: 6,
+      body:
+        "<< /Type /StructTreeRoot /Namespaces [7 0 R] /K [8 0 R 9 0 R] " +
+        "/ParentTree << /Nums [0 [8 0 R 9 0 R]] >> >>",
+    },
+    { id: 7, body: "<< /Type /Namespace /NS (http://iso.org/pdf2/ssn) >>" },
+    { id: 8, body: "<< /Type /StructElem /S /Title /NS 7 0 R /P 6 0 R /Pg 3 0 R /K [0] >>" },
+    {
+      id: 9,
+      body:
+        "<< /Type /StructElem /S /FENote /NS 7 0 R /P 6 0 R /Pg 3 0 R " +
+        "/A << /O /FENote /NoteType /Footnote >> /K [1] >>",
+    },
+  ];
+  return buildPdf({ version: "2.0", objects, rootId: 1 });
+}
+
 function main(): void {
   mkdirSync(PDF_DIR, { recursive: true });
   const fixtures: Array<[string, () => Buffer]> = [
@@ -557,6 +639,8 @@ function main(): void {
     ["d20-page-geometry-viewport.pdf", d20PageGeometryViewport],
     ["d21-patterns-gradients-fills.pdf", d21PatternsGradientsFills],
     ["d22-pagination-imposition.pdf", d22PaginationImposition],
+    ["d23-color-management-spaces.pdf", d23ColorManagementSpaces],
+    ["d24-semantic-structure-reflow.pdf", d24SemanticStructureReflow],
   ];
   for (const [name, build] of fixtures) {
     const buf = build();

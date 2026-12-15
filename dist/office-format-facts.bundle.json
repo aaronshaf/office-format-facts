@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "1b609002186bd71d5e6c43e2b86e75de7c6c3ff4b2cc536f68a790cf94083c15",
+  "sources_sha256": "e6d3ee69161c4c0fa11f6773ca7f9b971d242fb6b0fd0a5262ceecc9ac9ad319",
   "counts": {
-    "fact_sets": 105,
-    "facts": 1367,
+    "fact_sets": 109,
+    "facts": 1419,
     "mappings": 36,
-    "conformance_suites": 47,
-    "conformance_cases": 500
+    "conformance_suites": 48,
+    "conformance_cases": 507
   },
   "facts": {
     "dml-charts": {
@@ -14734,6 +14734,250 @@
         }
       ]
     },
+    "pdf-color-management-spaces": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-color-management-spaces",
+      "facts": [
+        {
+          "id": "pdf.cspace.calGrayAndCalRgb",
+          "kind": "attributes",
+          "subject": "/CalGray and /CalRGB CIE-based colour spaces",
+          "value": {
+            "CalGray": "/WhitePoint [Xw 1.0 Zw] (required), /BlackPoint [Xb Yb Zb] (default [0 0 0]), /Gamma (default 1.0)",
+            "CalRGB": "/WhitePoint (required), /BlackPoint (default [0 0 0]), /Gamma [gR gG gB] (default [1 1 1]), /Matrix 9-number CIE XYZ transform (default identity)"
+          },
+          "viewer_relevance": "calibrated document colours convert through CIE XYZ to the display profile (typically sRGB) for consistent cross-device appearance",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.6.5.2 CalGray Colour Spaces, §8.6.5.3 CalRGB Colour Spaces, Tables 63–64"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d23-color-management-spaces"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cspace.labSpace",
+          "kind": "attributes",
+          "subject": "/Lab CIE L*a*b* colour space",
+          "value": {
+            "WhitePoint": "required [Xw 1.0 Zw]",
+            "BlackPoint": "optional [Xb Yb Zb] (default [0 0 0])",
+            "Range": "optional [amin amax bmin bmax] (default [-100 100 -100 100]); L* is always [0 100]"
+          },
+          "viewer_relevance": "device-independent Lab colours are common in spot-colour alternates and print-profiled vector graphics",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.6.5.4 Lab Colour Spaces, Table 65"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cspace.iccBasedAndAlternate",
+          "kind": "attributes",
+          "subject": "/ICCBased colour space and /Alternate fallback",
+          "value": {
+            "N": "required component count: 1 (gray), 3 (RGB/Lab), or 4 (CMYK)",
+            "Alternate": "optional fallback colour space used if the ICC profile version is unsupported; defaults to DeviceGray/DeviceRGB/DeviceCMYK for N=1/3/4",
+            "Range": "optional 2*N range array (default [0.0 1.0 ...])",
+            "pdf20_icc": "ISO 32000-2 supports ICC v4.3 (ISO 15076-1)"
+          },
+          "viewer_relevance": "corrupt or unsupported ICC streams must fall back cleanly to /Alternate (or Device* by /N) rather than aborting page render",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.6.5.5 ICCBased Colour Spaces, Table 66"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§8.6.5.5 ICCBased colour spaces"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cspace.defaultColorSpaceRemapping",
+          "kind": "behavior",
+          "subject": "Resource /DefaultGray, /DefaultRGB, /DefaultCMYK remapping",
+          "value": "when a page or Form XObject /Resources /ColorSpace dictionary defines /DefaultGray, /DefaultRGB, or /DefaultCMYK, any device operator (g/G, rg/RG, k/K) or direct /Device* image space is transparently remapped to that calibrated colour space",
+          "viewer_relevance": "allows PDF/A and colour-managed documents to calibrate plain rg/k operators without rewriting the content stream",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.6.5.6 Default Colour Spaces"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d23-color-management-spaces"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cspace.separationAllAndNone",
+          "kind": "behavior",
+          "subject": "/Separation spot colour and special names /All and /None",
+          "value": {
+            "syntax": "[/Separation name alternateSpace tintTransform]",
+            "All": "/All applies the tint value to every available output colourant (used for prepress registration marks)",
+            "None": "/None produces no visible output on any channel (used for die-cut/non-printing annotations)",
+            "tint_range": "0.0 = lightest (no ink), 1.0 = darkest (full ink)"
+          },
+          "viewer_relevance": "screen viewers evaluate tintTransform into alternateSpace for spot inks, paint black for /All, and skip painting for /None",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.6.6.4 Separation Colour Spaces"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d23-color-management-spaces"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cspace.deviceNAndNChannel",
+          "kind": "attributes",
+          "subject": "/DeviceN multi-ink and /NChannel colour spaces",
+          "value": {
+            "syntax": "[/DeviceN [names...] alternateSpace tintTransform (attributesDict)]",
+            "attributes": "/Subtype (/DeviceN or /NChannel), /Colorants dictionary mapping spot names to /Separation spaces, /Process dictionary (/ColorSpace + /Components)"
+          },
+          "viewer_relevance": "duotone photographs and Pantone-over-CMYK brochures rely on /DeviceN tintTransform for accurate RGB preview",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.6.6.5 DeviceN Colour Spaces, Tables 71–72"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cspace.indexedPaletteLookup",
+          "kind": "attributes",
+          "subject": "/Indexed palette colour space",
+          "value": {
+            "syntax": "[/Indexed base hival lookup]",
+            "hival": "integer in [0..255] giving maximum palette index",
+            "lookup": "byte string or stream of (hival + 1) * baseComponents bytes (out-of-range indices clamp to [0..hival])",
+            "restriction": "base space MUST NOT be /Indexed or /Pattern"
+          },
+          "viewer_relevance": "palette PNGs and diagrams embed compact 8-bit /Indexed images whose lookup bytes map into DeviceRGB or ICCBased",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.6.6.3 Indexed Colour Spaces"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cspace.operatorFamiliesAndReset",
+          "kind": "behavior",
+          "subject": "Colour operators (G/g, RG/rg, K/k, CS/cs, SC/sc, SCN/scn)",
+          "value": {
+            "case_convention": "uppercase operators (G, RG, K, CS, SC, SCN) set STROKING colour; lowercase (g, rg, k, cs, sc, scn) set NON-STROKING (fill/text) colour",
+            "reset_rule": "CS/cs resets the current colour to the colour space's initial default (0.0 for Device/Cal/Indexed, 1.0 for Separation/DeviceN)"
+          },
+          "viewer_relevance": "failing to reset the active colour when cs switches spaces leaks stale RGB components into a newly selected Gray or Separation space",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.6.8 Colour Operators, Table 74"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d23-color-management-spaces"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cspace.initialPageColorDefaults",
+          "kind": "default",
+          "subject": "Initial page colour space and colour value",
+          "value": "at the start of every page content stream, both stroking and non-stroking colour spaces default to /DeviceGray and both colour values default to 0.0 (black)",
+          "viewer_relevance": "documents that emit text without an explicit g/rg operator expect solid black text",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.1 Graphics State Details, Table 52"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cspace.renderingIntents",
+          "kind": "value-space",
+          "subject": "Colour rendering intents (ri / ExtGState /RI / Image /Intent)",
+          "value": [
+            "AbsoluteColorimetric",
+            "RelativeColorimetric (default)",
+            "Saturation",
+            "Perceptual"
+          ],
+          "viewer_relevance": "controls out-of-gamut colour mapping when converting ICCBased or Lab document artwork to display RGB",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.6.5.8 Rendering Intents, Table 70"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cspace.blackPointCompensationPdf20",
+          "kind": "attributes",
+          "subject": "Black Point Compensation (/UseBlackPtComp, PDF 2.0)",
+          "value": "ExtGState and Image dictionary key /UseBlackPtComp accepts /ON, /OFF, or /Default (default); when /ON, CIE/ICC conversions map the source black point to the destination black point to preserve shadow detail",
+          "viewer_relevance": "prevents dark photographs and shaded callout boxes from crushing to flat black on mismatched profiles",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§8.6.5.9 Black point compensation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cspace.cmykToRgbFallbackFormula",
+          "kind": "behavior",
+          "subject": "DeviceCMYK to DeviceRGB naive conversion vs ICC profile",
+          "value": {
+            "spec_fallback": "R = 1 - min(1, C + K), G = 1 - min(1, M + K), B = 1 - min(1, Y + K)",
+            "icc_preferred": "real viewers prefer an ICC CMYK profile (from /OutputIntents or a default SWOP/FOGRA profile) because the naive formula produces overly saturated neon cyan/magenta/yellow"
+          },
+          "viewer_relevance": "using an ICC CMYK-to-sRGB transform makes print brochures look accurate on screen instead of garish",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§10.3.5 Conversion from DeviceCMYK to DeviceRGB"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.cspace.outputIntentBlendingFallbackPdf20",
+          "kind": "behavior",
+          "subject": "PDF 2.0 /OutputIntents blending-space fallback",
+          "value": "in ISO 32000-2, when a page containing transparency omits /Page /Group /CS, the viewer uses the /DestOutputProfile of the document (or page) /OutputIntents entry as the page blending colour space",
+          "viewer_relevance": "aligns transparent print PDFs (PDF/X-4, PDF/X-6) between screen preview and press RIP output",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§11.4.7 Page group, §14.11.5 Output intents"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "pdf-colors-transparency": {
       "$schema": "./facts.schema.json",
       "fact_set": "pdf-colors-transparency",
@@ -20754,6 +20998,475 @@
         }
       ]
     },
+    "pdf-producer-formatting-quirks": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-producer-formatting-quirks",
+      "facts": [
+        {
+          "id": "pdf.producer.chromeSkiaPatterns",
+          "kind": "producer-behavior",
+          "subject": "Chrome / Skia HTML-to-PDF formatting idioms",
+          "value": "Chrome/Skia PDFs commonly set '1 Tf' with font size inside Tm, emit Identity-H subsetted TrueType CIDFonts, paint CSS borders as filled trapezoid polygons (m l l l f) rather than stroked rects, and rasterize CSS box-shadows as soft-masked Image XObjects",
+          "viewer_relevance": "viewers must compute effective font size from T_rm (not Tf alone) and support per-glyph TJ positioning across Type 0 fonts",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "Chrome/Skia PDF output structure and pdf.js evaluator handling"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pdf.producer.wordExportIdioms",
+          "kind": "producer-behavior",
+          "subject": "Microsoft Word PDF export formatting idioms",
+          "value": "Word PDF exports emit Tagged PDF /StructTreeRoot with /Artifact /Pagination headers and footers, draw underlines and table borders as thin filled rectangles (re f) rather than stroked lines, and overlay /Link annotations on visually styled blue text",
+          "viewer_relevance": "table-border extractors must recognize thin filled rectangles (height or width < ~2 pt) as ruling lines alongside stroked m/l paths",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "Word PDF export structure"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pdf.producer.libreOfficeExportIdioms",
+          "kind": "producer-behavior",
+          "subject": "LibreOffice Writer PDF export idioms",
+          "value": "LibreOffice exports PDF/A and PDF/UA tags cleanly, supports Hybrid PDFs that embed the original ODF file in /Names /EmbeddedFiles, and emits /ActualText marked content around soft hyphens and bullet symbols",
+          "viewer_relevance": "honoring /ActualText preserves clean word search and copy/paste on LibreOffice-generated PDFs",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "LibreOffice Writer PDF export structure"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pdf.producer.latexTeXIdioms",
+          "kind": "producer-behavior",
+          "subject": "LaTeX / pdfTeX / XeTeX / LuaTeX formatting idioms",
+          "value": "TeX PDFs use fine-grained TJ kerning on nearly every letter pair, microtype Tz horizontal expansion (+/-2%), hyperref /Link annotations with visible /Border [0 0 1] coloured boxes, and Type 1 or CFF math symbol fonts with custom encodings",
+          "viewer_relevance": "viewers must render /Link /Border frames when /Border width > 0 and expand ligatures (fi, fl, ffi) via /ToUnicode",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "pdfTeX/LuaTeX PDF output idioms"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pdf.producer.inDesignIllustratorIdioms",
+          "kind": "producer-behavior",
+          "subject": "Adobe InDesign and Illustrator PDF idioms",
+          "value": "InDesign/Illustrator PDFs rely heavily on /TrimBox//BleedBox, /OutputIntents, /OCProperties print/guide layers, /Group knockout transparency groups, /SMask /Luminosity drop shadows, and /Separation Pantone spot inks",
+          "viewer_relevance": "supporting /OCProperties default visibility and /SMask /Luminosity is essential for magazine and brochure PDFs",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "InDesign/Illustrator PDF export idioms"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pdf.producer.scannedOcrLayerIdioms",
+          "kind": "producer-behavior",
+          "subject": "Scanned OCR PDF formatting idioms",
+          "value": "OCR pipelines paint a full-page CCITT/JBIG2/JPEG raster image first and overlay invisible '3 Tr' text (often Helvetica with per-word Tz horizontal stretching) aligned to the scanned word bounding boxes",
+          "viewer_relevance": "text layers must apply Tz horizontal scaling on Tr 3 spans so selection highlights align with the scanned image pixels",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.3.6 Text Rendering Mode"
+            },
+            {
+              "spec": "observation",
+              "ref": "OCR PDF invisible text layer structure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.producer.outlinedVectorText",
+          "kind": "producer-behavior",
+          "subject": "Outlined (vectorized) text in PDFs",
+          "value": "some print and CAD exporters convert glyphs into filled vector paths (m/l/c/f) with no BT..ET text operators; such text renders crisply at any zoom but is unsearchable unless accompanied by /ActualText or an invisible 3 Tr layer",
+          "viewer_relevance": "viewers should not assume every visually readable page has extractable text operators",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5 Path Construction and Painting, §14.9.4 Replacement Text"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.producer.doubleStrikeFakeBold",
+          "kind": "producer-behavior",
+          "subject": "Double-struck offset fake-bold text deduplication",
+          "value": "older PDF generators fake bold text by painting the exact same string twice offset by ~0.2..0.5 pt horizontally or vertically; canvas renders both passes while text extractors deduplicate overlapping identical glyphs",
+          "viewer_relevance": "without deduplication, search and copy/paste produce doubled characters ('TThhee')",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "pdf.js text extraction duplicate-glyph suppression"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pdf.producer.landscapeViaRotateVsCtm",
+          "kind": "producer-behavior",
+          "subject": "Landscape pages via /Rotate 90 vs content-stream CTM rotation",
+          "value": "producers create landscape pages in three ways: wide MediaBox [0 0 792 612] with /Rotate 0, portrait MediaBox [0 0 612 792] with /Rotate 90, or portrait MediaBox with /Rotate 0 and rotated content via '0 1 -1 0 612 0 cm'",
+          "viewer_relevance": "text-layer selection angles must combine page /Rotate with each text run's T_rm rotation angle",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.3.3 Page Objects, §8.3.3 Common Transformations"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.producer.contentOutsideCropBox",
+          "kind": "producer-behavior",
+          "subject": "Content painted outside /CropBox",
+          "value": "imposition tools and cropped exports frequently leave artwork, bleed, and hidden text outside /CropBox within /MediaBox; viewers must clip both rendering and text selection to /CropBox",
+          "viewer_relevance": "unclipped text outside /CropBox leaks hidden margin notes or crop-mark labels into copy/paste and search",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.11.2.1 Page Boundaries"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.producer.sharedHeaderFooterXObject",
+          "kind": "producer-behavior",
+          "subject": "Shared Form XObjects for headers, footers, and letterheads",
+          "value": "multi-page reports commonly define a letterhead, watermark, or header/footer once as a Form XObject and invoke it via Do on every page",
+          "viewer_relevance": "caching Form XObject operator lists or bitmaps speeds up multi-page document scrolling",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.10.1 Form XObjects"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.producer.cumulativeTdDrift",
+          "kind": "producer-behavior",
+          "subject": "Floating-point precision in cumulative Td chains",
+          "value": "long sequences of relative Td/TJ advances accumulate rounding error if computed in 32-bit float; viewers track T_m and CTM in 64-bit IEEE-754 double precision",
+          "viewer_relevance": "prevents visible character misalignment near the right margin of dense financial tables",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "pdf.js double-precision text matrix accumulation"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pdf.producer.subsetFontNameCollisions",
+          "kind": "behavior",
+          "subject": "Subset font /BaseFont name collisions across merged PDFs",
+          "value": "when two PDFs are merged, different pages may reference distinct font objects that accidentally share the same subset /BaseFont name (e.g. /ABCDEF+Arial) with incompatible /Widths or glyph subsets; viewers MUST key font caches by indirect object ID (objNum, genNum), never by /BaseFont name alone",
+          "viewer_relevance": "keying font caches by /BaseFont string scrambles text on page 2+ of concatenated PDFs",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.4 Font Subsets"
+            },
+            {
+              "spec": "observation",
+              "ref": "merged-PDF subset tag collision pitfall"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "pdf-semantic-structure-reflow": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-semantic-structure-reflow",
+      "facts": [
+        {
+          "id": "pdf.sem.pdf20GroupingElements",
+          "kind": "content-model",
+          "subject": "PDF 2.0 document and grouping structure elements",
+          "value": {
+            "new_in_pdf20": [
+              "/DocumentFragment",
+              "/Aside",
+              "/Title",
+              "/Sub"
+            ],
+            "retained": [
+              "/Document",
+              "/Part",
+              "/Sect",
+              "/Div"
+            ],
+            "deprecated_in_pdf20": [
+              "/Art",
+              "/BlockQuote (replaced by /Sect or /Div + /Quote)",
+              "/TOC",
+              "/TOCI",
+              "/Index",
+              "/Private"
+            ]
+          },
+          "viewer_relevance": "PDF 2.0 /Title and /Aside map directly to document titles and callout sidebars in reflowable HTML/EPUB views",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.8.4.2 Grouping elements, §14.8.4.3 Block-level structure elements"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d24-semantic-structure-reflow"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.sem.pdf20UnlimitedHeadings",
+          "kind": "content-model",
+          "subject": "PDF 2.0 /Hn unlimited heading levels vs /H and /Title",
+          "value": "ISO 32000-2 extends numbered headings beyond H1..H6 to arbitrary positive integers /Hn (H7, H8, ...) while retaining /H for section-scoped headings and introducing /Title for the document's primary title",
+          "viewer_relevance": "outline generators and screen readers can distinguish the document /Title from /H1 chapter headings",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.8.4.5 Headings"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d24-semantic-structure-reflow"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.sem.pdf20InlineEmphasis",
+          "kind": "content-model",
+          "subject": "PDF 2.0 inline semantic elements (/Em, /Strong, /Code, /Quote, /Span)",
+          "value": "ISO 32000-2 adds /Em (emphasis) and /Strong (strong importance) alongside /Code, /Quote, and /Span so bold/italic semantics survive reflow without guessing from font names",
+          "viewer_relevance": "assistive technologies can announce emphasized terms accurately and HTML exporters map /Em -> <em> and /Strong -> <strong>",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.8.4.7.2 General inline-level structure elements"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d24-semantic-structure-reflow"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.sem.feNoteFootnotesEndnotes",
+          "kind": "attributes",
+          "subject": "PDF 2.0 /FENote and /NoteType",
+          "value": {
+            "element": "/FENote (replaces ambiguous PDF 1.7 /Note)",
+            "NoteType": "/Footnote, /Endnote, or /None (default)",
+            "linking": "body reference uses /Ref pointing to the /FENote /StructElem (or vice versa)"
+          },
+          "viewer_relevance": "allows reflow viewers to render footnotes as popovers or end-of-section notes cleanly",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.8.4.7.3 Footnotes and endnotes (FENote)"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d24-semantic-structure-reflow"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.sem.standardNamespacesPdf20",
+          "kind": "namespace",
+          "subject": "PDF 2.0 standard structure namespace URIs (/NS)",
+          "value": {
+            "pdf17_ssn": "http://iso.org/pdf/ssn",
+            "pdf20_ssn": "http://iso.org/pdf2/ssn",
+            "mathml": "http://www.w3.org/1998/Math/MathML",
+            "html": "http://www.w3.org/1999/xhtml"
+          },
+          "viewer_relevance": "namespaces let a single PDF mix PDF 2.0 structure types, MathML equations, and custom producer vocabularies without tag collisions",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.8.6 Standard structure namespaces, Table 353"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d24-semantic-structure-reflow"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.sem.roleMapNsPerNamespace",
+          "kind": "behavior",
+          "subject": "Namespace-scoped /RoleMapNS",
+          "value": "each /Namespace dictionary may carry its own /RoleMapNS mapping custom element names in that namespace to [targetName, targetNamespaceRef] (or targetName in default PDF 1.7 namespace); viewers resolve /RoleMapNS with cycle detection before falling back to /StructTreeRoot /RoleMap",
+          "viewer_relevance": "prevents custom Word or InDesign style names from colliding across merged documents",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.7.4 Namespaces, Table 327"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.sem.phonemePronunciationPdf20",
+          "kind": "attributes",
+          "subject": "PDF 2.0 /Phoneme and /PhoneticAlphabet",
+          "value": {
+            "Phoneme": "Unicode text string giving phonetic pronunciation for TTS screen readers",
+            "PhoneticAlphabet": "/ipa (default), /x-sampa, /zh-Latn-pinyin, or /zh-Latn-wadegile"
+          },
+          "viewer_relevance": "enables screen readers to pronounce proper nouns, chemical names, and heteronyms accurately",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.9.6 Pronunciation hints"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.sem.refCrossLinksPdf20",
+          "kind": "attributes",
+          "subject": "PDF 2.0 /Ref array on /StructElem",
+          "value": "optional array of indirect references to other /StructElem objects semantically related to this element (e.g. linking a /Figure to its /Caption or a body /Reference to its /FENote)",
+          "viewer_relevance": "allows viewers to navigate directly between figure captions, citations, and footnotes",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.7.2 Structure hierarchy, Table 323"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.sem.captionPlacementRules",
+          "kind": "content-model",
+          "subject": "/Caption placement inside /Table, /Figure, /Formula, and /Sect",
+          "value": "in PDF 2.0, /Caption is allowed as the first or last child of /Table, /Figure, /Formula, or /Sect (relaxing PDF 1.7 ambiguity) and describes the parent element",
+          "viewer_relevance": "accessible readers associate /Caption automatically with its owning table or figure",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.8.4.4 Grouping and block elements (Caption)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.sem.artifactTypesAndAttached",
+          "kind": "attributes",
+          "subject": "/Artifact /Type, /Subtype, and /Attached properties",
+          "value": {
+            "Type": [
+              "/Pagination",
+              "/Layout",
+              "/Page",
+              "/Background"
+            ],
+            "Subtype": [
+              "/Header",
+              "/Footer",
+              "/Watermark",
+              "/PageNum (PDF 2.0)",
+              "/Bates (PDF 2.0)",
+              "/LineNum (PDF 2.0)"
+            ],
+            "Attached": "array of page edges [/Top /Bottom /Left /Right] where the artifact is anchored"
+          },
+          "viewer_relevance": "lets legal and academic viewers filter Bates numbers, line numbers, and headers separately from body content",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.8.2.2.2 Specification of Artifacts, Table 330"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.8.2.2.2 Specification of artifacts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.sem.tableRowGroupsTheadTbodyTfoot",
+          "kind": "content-model",
+          "subject": "Table row-group elements (/THead, /TBody, /TFoot)",
+          "value": "/Table may group its /TR rows into /THead (header rows), /TBody (body rows), and /TFoot (footer rows), matching HTML5 table semantics",
+          "viewer_relevance": "reflowable viewers can repeat /THead rows cleanly when a long table splits across screens or pages",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.8.4.3 Block-Level Structure Elements (Table)"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.8.4.8.4 Tables"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.sem.tocAndIndexStructure",
+          "kind": "content-model",
+          "subject": "/TOC, /TOCI, and /Index structure elements",
+          "value": "PDF 1.7 defines /TOC (table of contents) containing /TOCI items (each holding /Lbl, /Reference, /NonStruct leader dots, and page number) and /Index; PDF 2.0 deprecates /TOC//TOCI//Index in favor of /L + /LI + /Link",
+          "viewer_relevance": "viewers encountering PDF 1.7 /TOCI strip /NonStruct leader dots during accessible reading",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.8.4.2 Grouping Elements, Table 333"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.8.4.2 Grouping elements"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.sem.readingOrderVsPaintOrder",
+          "kind": "invariant",
+          "subject": "Normative reading order in /StructTreeRoot vs content-stream paint order",
+          "value": "in a Tagged PDF, depth-first pre-order traversal of /StructTreeRoot defines the normative logical reading order regardless of the order in which content-stream operators paint glyphs on the page",
+          "viewer_relevance": "accessibility trees and reflow engines must walk /StructTreeRoot rather than relying on content-stream order",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.8.2.5 Page Content Order"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d24-semantic-structure-reflow"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "pdf-signatures-dss": {
       "$schema": "./facts.schema.json",
       "fact_set": "pdf-signatures-dss",
@@ -23717,6 +24430,200 @@
             }
           ],
           "confidence": "spec-stated"
+        }
+      ]
+    },
+    "pdf-vector-precision-layout": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-vector-precision-layout",
+      "facts": [
+        {
+          "id": "pdf.vec.bezierCircleKappa",
+          "kind": "behavior",
+          "subject": "Cubic Bezier approximation of circles and rounded corners",
+          "value": "PDF has no native circle or arc operator; rounded callout boxes, pie charts, and circles compile to 4 cubic Bezier 'c' segments using handle length kappa = 4 * (sqrt(2) - 1) / 3 (~0.55228475) times radius",
+          "viewer_relevance": "exact cubic Bezier tessellation preserves smooth rounded document boxes and chart arcs at any zoom",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5.2.2 Cubic Bezier Curves"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.vec.flatnessTolerance",
+          "kind": "attributes",
+          "subject": "Flatness tolerance (i operator / ExtGState /FL)",
+          "value": {
+            "range": "0..100 device pixels (default 1.0)",
+            "meaning": "maximum permitted chord error between a curved path segment and its polygonal approximation; 0 selects the output device's default flatness"
+          },
+          "viewer_relevance": "clamping flatness to a small positive value prevents blocky curves on high-DPI displays",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§10.6.2 Flatness Tolerance, §8.4.4 Table 57"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.vec.smoothnessTolerance",
+          "kind": "attributes",
+          "subject": "Smoothness tolerance (ExtGState /SM)",
+          "value": "number in [0.0..1.0] specifying the maximum permitted colour-component error when subdividing shading meshes into flat-shaded polygons (0 selects device default)",
+          "viewer_relevance": "prevents visible colour banding on document gradient banners and radial callouts",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§10.6.3 Smoothness Tolerance, §8.4.5 Table 58"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.vec.bezierShorthandVAndY",
+          "kind": "behavior",
+          "subject": "Cubic Bezier shorthand operators v and y",
+          "value": {
+            "v": "x2 y2 x3 y3 v — cubic Bezier whose first control point P1 equals the current point P0",
+            "y": "x1 y1 x3 y3 y — cubic Bezier whose second control point P2 equals the final endpoint P3"
+          },
+          "viewer_relevance": "both operators require an active current point and are equivalent to full 'c' curves with replicated control points",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5.2.1 Path Construction Operators, Table 59"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.vec.rectOrientationWinding",
+          "kind": "behavior",
+          "subject": "Rectangle (re) winding direction with negative width or height",
+          "value": "x y w h re constructs (x,y) -> (x+w,y) -> (x+w,y+h) -> (x,y+h) -> close; when w*h > 0 the subpath winds counter-clockwise (+1), and when w*h < 0 it winds clockwise (-1), allowing nested rectangles to punch holes under non-zero winding (f)",
+          "viewer_relevance": "normalizing negative w/h before building the subpath reverses winding and fills in donut holes under non-zero fill (f)",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5.2.1 Table 59, §8.5.3.3.2 Nonzero Winding Number Rule"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.vec.nestedClipIntersectionEmpty",
+          "kind": "behavior",
+          "subject": "Nested clipping path intersection and empty clip",
+          "value": "each W or W* operator strictly intersects the new path with the existing clipping path; intersecting two disjoint regions yields an empty clipping path that suppresses all subsequent painting until an enclosing Q restores a wider clip",
+          "viewer_relevance": "viewers must track empty clips explicitly rather than treating an empty clip rectangle as unclipped",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5.4 Clipping Path Operators"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.vec.fillThenStrokePaintOrder",
+          "kind": "behavior",
+          "subject": "Combined fill-and-stroke (B, B*, b, b*) paint order",
+          "value": "B, B*, b, and b* ALWAYS paint the fill first and the stroke second on top of the fill (using non-stroking colour/alpha for fill and stroking colour/alpha for stroke)",
+          "viewer_relevance": "when /ca < 1 and /CA < 1, the stroke composites over the fill along the inner half of the border",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5.3.1 Path-Painting Operators, Table 60"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.vec.centeredStrokeAlignment",
+          "kind": "behavior",
+          "subject": "Centered stroke alignment vs CSS/Word inset borders",
+          "value": "PDF strokes are always centered symmetrically on the path (half lineWidth inside, half outside); inset or outset document borders must either shift path coordinates by +/- lineWidth/2 or clip before stroking",
+          "viewer_relevance": "explains why adjacent table cells sharing a grid coordinate overlap their borders cleanly without double-width seams",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5.3.2 Stroking"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.vec.dashPhaseWrap",
+          "kind": "behavior",
+          "subject": "Dash phase wrap-around and per-subpath reset",
+          "value": "the dash phase in '[array] phase d' starts at offset (phase mod sum(array)) into the repeating dash cycle and resets at the beginning of each new subpath",
+          "viewer_relevance": "ensures dashed table borders and leader rules align predictably on every segment",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.3.6 Line Dash Pattern"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.vec.closedSubpathJoinVsCap",
+          "kind": "behavior",
+          "subject": "Closed subpath join (h S / s) vs coinciding open endpoints (m ... l S)",
+          "value": "closing a subpath with h (or s) connects the last segment back to the first with a LINE JOIN (miter/round/bevel), whereas drawing an open path whose final l happens to land on the starting point paints two LINE CAPS instead of a join",
+          "viewer_relevance": "mitered corners on document callout boxes appear notched if h is omitted",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5.2.1 Table 59, §8.5.3.2 Stroking"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.vec.singularMatrixGuard",
+          "kind": "invariant",
+          "subject": "Singular (non-invertible) CTM or Form /Matrix (ad - bc = 0)",
+          "value": "a transformation matrix [a b c d e f] with determinant a*d - b*c == 0 collapses 2-D space onto a line or point; viewers must guard against singular matrix inversion and suppress degenerate painted output cleanly without crashing",
+          "viewer_relevance": "crafted or zero-scaled XObjects/text runs with 0-determinant matrices crash naive canvas/SVG matrix inverters",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.3.3 Common Transformations, §8.3.4 Transformation Matrices"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.vec.cmPreMultiplicationOrder",
+          "kind": "behavior",
+          "subject": "cm matrix concatenation order (M_cm * CTM)",
+          "value": "the operator 'a b c d e f cm' updates CTM := M_cm * CTM (row-vector convention), so operators emitted later transform coordinates first by M_cm and then by the outer CTM",
+          "viewer_relevance": "post-multiplying instead of pre-multiplying reverses translate-then-scale operations on every nested diagram and image",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.3.4 Transformation Matrices"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.vec.float64CoordinatePrecision",
+          "kind": "behavior",
+          "subject": "Double-precision coordinate evaluation for large-coordinate PDFs",
+          "value": "engineering drawings and GIS PDFs frequently carry coordinate translations on the order of 10^5..10^7 units; evaluating CTM and path vertices in 64-bit IEEE-754 float prevents sub-pixel jitter that occurs in 32-bit float",
+          "viewer_relevance": "eliminates dancing thin borders and misaligned glyphs in large-coordinate CAD/map PDFs",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "pdf.js float64 matrix arithmetic for large-coordinate PDFs"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
@@ -38707,6 +39614,87 @@
           },
           "expected": {
             "heightPts": 12
+          }
+        }
+      ]
+    },
+    "pdf-color-producers": {
+      "suite": "pdf-color-producers",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "cmyk-to-rgb-milli",
+          "input": {
+            "c": 200,
+            "m": 400,
+            "y": 0,
+            "k": 100
+          },
+          "expected": {
+            "r": 700,
+            "g": 500,
+            "b": 900
+          }
+        },
+        {
+          "id": "singular-matrix-2-4-1-2",
+          "input": {
+            "a": 2,
+            "b": 4,
+            "c": 1,
+            "d": 2
+          },
+          "expected": {
+            "singular": true
+          }
+        },
+        {
+          "id": "rect-neg-width-cw-winding",
+          "input": {
+            "w": -100,
+            "h": 50
+          },
+          "expected": {
+            "winding": -1
+          }
+        },
+        {
+          "id": "indexed-hival-256-invalid",
+          "input": {
+            "hival": 256
+          },
+          "expected": {
+            "valid": false
+          }
+        },
+        {
+          "id": "font-cache-keys-distinct-objnums",
+          "input": {
+            "obj1": 12,
+            "gen1": 0,
+            "obj2": 47,
+            "gen2": 0
+          },
+          "expected": {
+            "distinct": true
+          }
+        },
+        {
+          "id": "rendering-intent-perceptual-valid",
+          "input": {
+            "intent": "Perceptual"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "pdf20-heading-h7-valid",
+          "input": {
+            "headingLevel": 7
+          },
+          "expected": {
+            "valid": true
           }
         }
       ]
