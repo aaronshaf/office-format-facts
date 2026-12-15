@@ -134,4 +134,4 @@ Proved in `formal/lean/`:
 
 ## License
 
-The entire repository (facts, pages, mappings, formal models, corpus fixtures, conformance vectors, and tooling) is dedicated to the public domain under **CC0 1.0 Universal** — see [LICENSE](LICENSE). Individual files intentionally omit per-file license headers or metadata fields.
+The entire repository (facts, pages, mappings, formal models, corpus fixtures, conformance vectors, and tooling) is licensed under the **Apache License, Version 2.0** (`Apache-2.0`) — see [LICENSE](LICENSE). Individual files intentionally omit per-file license headers or metadata fields.

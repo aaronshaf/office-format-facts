@@ -244,7 +244,7 @@ function checkNoLicenseMentionsOutsideReadme(): number {
     ...listFiles(join(ROOT, "pages"), ".md"),
     ...listFiles(join(ROOT, "observations"), ".md"),
   ];
-  const forbidden = /\b(license|cc0|cc-0|public[- ]domain|spdx-license-identifier)\b/i;
+  const forbidden = /\b(license|cc0|cc-0|public[- ]domain|apache[- ]2(?:\.0)?|spdx-license-identifier)\b/i;
   for (const p of candidates) {
     const text = readFileSync(p, "utf8");
     const m = forbidden.exec(text);
