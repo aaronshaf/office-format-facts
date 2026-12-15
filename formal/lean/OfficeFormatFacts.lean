@@ -50,4 +50,5 @@ import OfficeFormatFacts.PdfColorAndProducers
 import OfficeFormatFacts.PresentationVisualsMedia
 import OfficeFormatFacts.PresentationMastersAnim
 import OfficeFormatFacts.PdfArchivalAndForms
+import OfficeFormatFacts.PdfViewerEdgeCases
 import OfficeFormatFacts.FactsGenerated
