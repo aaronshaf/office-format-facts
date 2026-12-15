@@ -3162,6 +3162,32 @@ fn eval_pdf_archival_and_forms(input: &Value) -> Value {
     if let Some(sc) = input.get("tableScope").and_then(|v| v.as_str()) {
         return json!({ "valid": matches!(sc, "Row" | "Column" | "Both") });
     }
+    if let (Some(at), Some(rc), Some(vis)) = (
+        input.get("hasActualText").and_then(|v| v.as_bool()),
+        input.get("hasReversedChars").and_then(|v| v.as_bool()),
+        input.get("isVisualRtlRun").and_then(|v| v.as_bool()),
+    ) {
+        let mode = if at {
+            "actualText"
+        } else if rc || vis {
+            "reverseRtlPreserveLtrAndMirrorBrackets"
+        } else {
+            "preserveOrder"
+        };
+        return json!({ "mode": mode });
+    }
+    if let Some(b) = input.get("rtlBracket").and_then(|v| v.as_str()) {
+        let mirrored = match b {
+            "(" => ")",
+            ")" => "(",
+            "[" => "]",
+            "]" => "[",
+            "{" => "}",
+            "}" => "{",
+            other => other,
+        };
+        return json!({ "mirrored": mirrored });
+    }
     panic!("pdf-archival-and-forms input {:?}", input);
 }
 

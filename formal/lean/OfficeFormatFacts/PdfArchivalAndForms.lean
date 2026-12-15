@@ -92,4 +92,30 @@ def isValidTableHeaderScope (scope : String) : Bool :=
 
 theorem table_scope_column_valid : isValidTableHeaderScope "Column" = true := by native_decide
 
+/-- ISO 32000-1 §14.8.2.3.3 / §14.9.4 / §9.10.2 visual-to-logical RTL text extraction precedence:
+    `/ActualText` overrides raw glyphs directly; otherwise `/ReversedChars` or visual-order RTL
+    runs reverse RTL runs while preserving embedded LTR digits/Latin and mirroring brackets. -/
+def resolveRtlExtractionMode
+    (hasActualText hasReversedChars isVisualRtlRun : Bool) : String :=
+  if hasActualText then "actualText"
+  else if hasReversedChars || isVisualRtlRun then "reverseRtlPreserveLtrAndMirrorBrackets"
+  else "preserveOrder"
+
+theorem actualText_beats_reversedChars (rc vis : Bool) :
+    resolveRtlExtractionMode true rc vis = "actualText" := rfl
+
+/-- Paired bracket mirroring applied during visual-to-logical RTL reversal. -/
+def mirrorRtlBracket (c : String) : String :=
+  match c with
+  | "(" => ")"
+  | ")" => "("
+  | "[" => "]"
+  | "]" => "["
+  | "{" => "}"
+  | "}" => "{"
+  | other => other
+
+theorem mirrorRtlBracket_paren_involution :
+    mirrorRtlBracket (mirrorRtlBracket "(") = "(" := rfl
+
 end OfficeFormatFacts.PdfArchivalAndForms

@@ -1349,7 +1349,10 @@ def pdfArchivalAndFormsCases : String :=
   "    {\"id\":\"page-tabs-structure-order-valid\",\"input\":{\"pageTabs\":\"S\"},\"expected\":{\"valid\":" ++ jsonBool (isValidPageTabsOrder "S") ++ "}},\n" ++
   "    {\"id\":\"marked-content-artifact-excluded\",\"input\":{\"isArtifact\":true,\"actualText\":\"Page 1\",\"glyphText\":\"1\"},\"expected\":{\"text\":" ++ jsonOptStr (resolveMarkedContentText true (some "Page 1") "1") ++ "}},\n" ++
   "    {\"id\":\"marked-content-actualtext-replaces-glyphs\",\"input\":{\"isArtifact\":false,\"actualText\":\"fi\",\"glyphText\":\"?\"},\"expected\":{\"text\":" ++ jsonOptStr (resolveMarkedContentText false (some "fi") "?") ++ "}},\n" ++
-  "    {\"id\":\"table-th-scope-column-valid\",\"input\":{\"tableScope\":\"Column\"},\"expected\":{\"valid\":" ++ jsonBool (isValidTableHeaderScope "Column") ++ "}}\n"
+  "    {\"id\":\"table-th-scope-column-valid\",\"input\":{\"tableScope\":\"Column\"},\"expected\":{\"valid\":" ++ jsonBool (isValidTableHeaderScope "Column") ++ "}},\n" ++
+  "    {\"id\":\"rtl-extraction-actualtext-precedence\",\"input\":{\"hasActualText\":true,\"hasReversedChars\":true,\"isVisualRtlRun\":true},\"expected\":{\"mode\":" ++ jsonStr (resolveRtlExtractionMode true true true) ++ "}},\n" ++
+  "    {\"id\":\"rtl-extraction-visual-rtl-reverses\",\"input\":{\"hasActualText\":false,\"hasReversedChars\":false,\"isVisualRtlRun\":true},\"expected\":{\"mode\":" ++ jsonStr (resolveRtlExtractionMode false false true) ++ "}},\n" ++
+  "    {\"id\":\"rtl-bracket-mirror-open-paren\",\"input\":{\"rtlBracket\":\"(\"},\"expected\":{\"mirrored\":" ++ jsonStr (mirrorRtlBracket "(") ++ "}}\n"
 
 def pdfViewerEdgeCasesCases : String :=
   let rb := predictorRowBytes 10 3 8
