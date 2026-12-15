@@ -317,6 +317,102 @@ function d15MultimediaPortfoliosProfiles(): Buffer {
   return buildPdf({ version: "2.0", objects, rootId: 1 });
 }
 
+function d16AnnotationSubtypes(): Buffer {
+  const content = streamBody(Buffer.from(textShow("Annotation Subtypes"), "latin1"), false);
+  const objects: PdfObjectInput[] = [
+    { id: 1, body: "<< /Type /Catalog /Pages 2 0 R >>" },
+    { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+    {
+      id: 3,
+      body:
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] " +
+        "/Annots [6 0 R 7 0 R 8 0 R] " +
+        "/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+    },
+    { id: 4, body: content },
+    { id: 5, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" },
+    {
+      id: 6,
+      body:
+        "<< /Type /Annot /Subtype /Highlight /Rect [72 710 280 740] " +
+        "/QuadPoints [72 740 280 740 72 710 280 710] /C [1 1 0] /F 4 >>",
+    },
+    {
+      id: 7,
+      body:
+        "<< /Type /Annot /Subtype /Line /Rect [72 640 300 660] /L [72 650 300 650] " +
+        "/LE [/None /ClosedArrow] /BS << /W 2 /S /S >> /F 4 >>",
+    },
+    {
+      id: 8,
+      body:
+        "<< /Type /Annot /Subtype /Stamp /Rect [72 560 200 600] /Name /Approved /F 4 >>",
+    },
+  ];
+  return buildPdf({ version: "2.0", objects, rootId: 1 });
+}
+
+function d17FormsFdfCalc(): Buffer {
+  const content = streamBody(Buffer.from(textShow("Forms FDF Calc"), "latin1"), false);
+  const objects: PdfObjectInput[] = [
+    {
+      id: 1,
+      body:
+        "<< /Type /Catalog /Pages 2 0 R " +
+        "/AcroForm << /Fields [6 0 R 7 0 R] /DA (/Helv 12 Tf 0 g) >> >>",
+    },
+    { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+    {
+      id: 3,
+      body:
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] " +
+        "/Annots [6 0 R 7 0 R] " +
+        "/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+    },
+    { id: 4, body: content },
+    { id: 5, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" },
+    {
+      id: 6,
+      body:
+        "<< /Type /Annot /Subtype /Widget /FT /Tx /T (ZipCode) /V (84101) " +
+        "/Ff 16777216 /MaxLen 5 /Q 1 /Rect [72 640 220 668] " +
+        "/MK << /BC [0 0 0] /BG [1 1 1] >> >>",
+    },
+    {
+      id: 7,
+      body:
+        "<< /Type /Annot /Subtype /Widget /FT /Ch /T (Status) /Ff 131072 " +
+        "/Opt [[(O) (Open)] [(C) (Closed)]] /V (O) /I [0] /Rect [72 590 220 618] >>",
+    },
+  ];
+  return buildPdf({ version: "1.7", objects, rootId: 1 });
+}
+
+function d18ImagesFiltersDeep(): Buffer {
+  // Exercises inline image (BI ... ID ... EI) with abbreviated keys + ASCIIHexDecode filter (/AHx) + FlateDecode content.
+  const rawContent =
+    "q 40 0 0 40 72 600 cm\n" +
+    "BI /W 2 /H 2 /CS /RGB /BPC 8 /F /AHx ID\n" +
+    "FF0000 00FF00 0000FF FFFF00>\n" +
+    "EI\n" +
+    "Q\n" +
+    textShow("Images Filters Deep");
+  const content = streamBody(Buffer.from(rawContent, "latin1"), true);
+  const objects: PdfObjectInput[] = [
+    { id: 1, body: "<< /Type /Catalog /Pages 2 0 R >>" },
+    { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+    {
+      id: 3,
+      body:
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] " +
+        "/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+    },
+    { id: 4, body: content },
+    { id: 5, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" },
+  ];
+  return buildPdf({ version: "1.7", objects, rootId: 1 });
+}
+
 function main(): void {
   mkdirSync(PDF_DIR, { recursive: true });
   const fixtures: Array<[string, () => Buffer]> = [
@@ -335,6 +431,9 @@ function main(): void {
     ["d13-type3-encodings.pdf", d13Type3Encodings],
     ["d14-actions-transitions-measure.pdf", d14ActionsTransitionsMeasure],
     ["d15-multimedia-portfolios-profiles.pdf", d15MultimediaPortfoliosProfiles],
+    ["d16-annotation-subtypes.pdf", d16AnnotationSubtypes],
+    ["d17-forms-fdf-calc.pdf", d17FormsFdfCalc],
+    ["d18-images-filters-deep.pdf", d18ImagesFiltersDeep],
   ];
   for (const [name, build] of fixtures) {
     const buf = build();

@@ -2124,6 +2124,30 @@ function buildPdfOrphanWidgetFromInstance(inst: Instance): string {
   return writeAlloyPdf("alloy-pdf-orphan-widget.pdf", buf);
 }
 
+function buildPdfDanglingPopupFromInstance(inst: Instance): string {
+  const markups = new Set(
+    (inst.fields.get("markups") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1]))
+  );
+  const parents = (inst.fields.get("parent") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1]));
+  const dangling = parents.find((m) => !markups.has(m));
+  if (markups.size === 0 || !dangling) {
+    throw new Error(`expected dangling Popup parent: markups=${JSON.stringify([...markups])} parents=${JSON.stringify(parents)}`);
+  }
+  const buf = buildPdf({
+    version: "1.7",
+    rootId: 1,
+    objects: [
+      { id: 1, body: "<< /Type /Catalog /Pages 2 0 R >>" },
+      { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+      { id: 3, body: "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Annots [4 0 R 5 0 R] >>" },
+      { id: 4, body: "<< /Type /Annot /Subtype /Text /Rect [72 700 96 724] /Contents (Note) >>" },
+      { id: 5, body: "<< /Type /Annot /Subtype /Popup /Rect [110 660 280 724] /Parent 6 0 R /Open true >>" },
+      { id: 6, body: `<< /Type /Annot /Subtype /Text /Rect [72 600 96 624] /Contents (${dangling}Unlisted) >>` },
+    ],
+  });
+  return writeAlloyPdf("alloy-pdf-dangling-popup.pdf", buf);
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -2164,6 +2188,7 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["pdf_ocg.als", "corpus_pdfDanglingOcg", buildPdfDanglingOcgFromInstance],
   ["pdf_struct_tree.als", "corpus_pdfDanglingStruct", buildPdfDanglingStructFromInstance],
   ["pdf_acroform.als", "corpus_pdfOrphanWidget", buildPdfOrphanWidgetFromInstance],
+  ["pdf_annot_popup.als", "corpus_pdfDanglingPopup", buildPdfDanglingPopupFromInstance],
 ];
 
 async function main(): Promise<number> {

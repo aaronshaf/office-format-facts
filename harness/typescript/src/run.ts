@@ -50,6 +50,7 @@ export const SUITE_FILES = [
   "pdf-patterns-ocg-sig.json",
   "pdf-paths-extgstate.json",
   "pdf-interactive-structure.json",
+  "pdf-crypto-filters.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -1840,6 +1841,34 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("pts" in input && "scaleNum" in input && "scaleDen" in input) {
         const pts = Number(input.pts), num = Number(input.scaleNum), den = Number(input.scaleDen);
         return { units: den === 0 ? 0 : Math.floor((pts * num) / den) };
+      }
+      break;
+    }
+    case "pdf-crypto-filters": {
+      if ("v" in input && "lengthBits" in input) {
+        const v = Number(input.v), len = Number(input.lengthBits);
+        return { bytes: v === 1 ? 5 : v === 5 ? 32 : Math.floor(len / 8) };
+      }
+      if ("v" in input) {
+        const v = Number(input.v);
+        return { needsObjKey: v >= 1 && v <= 4 };
+      }
+      if ("k" in input) {
+        const k = Number(input.k);
+        return { mode: k < 0 ? "Group4" : k === 0 ? "Group3-1D" : "Group3-2D" };
+      }
+      if ("components" in input) {
+        return { colorTransform: Number(input.components) === 3 ? 1 : 0 };
+      }
+      if ("chars" in input) {
+        const chars = Number(input.chars);
+        const full = Math.floor(chars / 5) * 4;
+        const rem = chars % 5;
+        return { bytes: rem >= 2 ? full + (rem - 1) : full };
+      }
+      if ("coordsLen" in input) {
+        const n = Number(input.coordsLen);
+        return { quads: n % 8 === 0 ? Math.floor(n / 8) : 0 };
       }
       break;
     }

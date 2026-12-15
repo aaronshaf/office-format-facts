@@ -62,6 +62,7 @@ pub const SUITE_FILES: &[&str] = &[
     "pdf-patterns-ocg-sig.json",
     "pdf-paths-extgstate.json",
     "pdf-interactive-structure.json",
+    "pdf-crypto-filters.json",
 ];
 
 pub trait ViewerOracle {
@@ -2635,6 +2636,36 @@ fn eval_pdf_interactive_structure(input: &Value) -> Value {
     panic!("pdf-interactive-structure input {:?}", input);
 }
 
+fn eval_pdf_crypto_filters(input: &Value) -> Value {
+    if let (Some(v), Some(len)) = (
+        input.get("v").and_then(|v| v.as_u64()),
+        input.get("lengthBits").and_then(|v| v.as_u64()),
+    ) {
+        let bytes = if v == 1 { 5 } else if v == 5 { 32 } else { len / 8 };
+        return json!({ "bytes": bytes });
+    }
+    if let Some(v) = input.get("v").and_then(|v| v.as_u64()) {
+        return json!({ "needsObjKey": (1..=4).contains(&v) });
+    }
+    if let Some(k) = input.get("k").and_then(|v| v.as_i64()) {
+        let mode = if k < 0 { "Group4" } else if k == 0 { "Group3-1D" } else { "Group3-2D" };
+        return json!({ "mode": mode });
+    }
+    if let Some(comp) = input.get("components").and_then(|v| v.as_u64()) {
+        return json!({ "colorTransform": if comp == 3 { 1 } else { 0 } });
+    }
+    if let Some(chars) = input.get("chars").and_then(|v| v.as_u64()) {
+        let full = (chars / 5) * 4;
+        let rem = chars % 5;
+        let bytes = if rem >= 2 { full + (rem - 1) } else { full };
+        return json!({ "bytes": bytes });
+    }
+    if let Some(n) = input.get("coordsLen").and_then(|v| v.as_u64()) {
+        return json!({ "quads": if n % 8 == 0 { n / 8 } else { 0 } });
+    }
+    panic!("pdf-crypto-filters input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -2681,6 +2712,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "pdf-patterns-ocg-sig" => eval_pdf_patterns_ocg_sig(input),
         "pdf-paths-extgstate" => eval_pdf_paths_extgstate(input),
         "pdf-interactive-structure" => eval_pdf_interactive_structure(input),
+        "pdf-crypto-filters" => eval_pdf_crypto_filters(input),
         other => panic!("unknown suite {other}"),
     }
 }
