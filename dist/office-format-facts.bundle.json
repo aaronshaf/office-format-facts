@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "917163cee291be64a5a756aceb7f030007242a0abee876fa06774dae968c02ca",
+  "sources_sha256": "7315c20da18f92b18da24dabbdb0f40d160057d1210cceb0b52038b8e7d2c1a0",
   "counts": {
     "fact_sets": 121,
-    "facts": 1625,
+    "facts": 1628,
     "mappings": 38,
     "conformance_suites": 53,
-    "conformance_cases": 595
+    "conformance_cases": 601
   },
   "facts": {
     "dml-charts": {
@@ -17892,6 +17892,31 @@
           "confidence": "spec-stated"
         },
         {
+          "id": "pdf.fontprog.type1LenIVThresholdAndFontMatrix",
+          "kind": "behavior",
+          "subject": [
+            "/FontFile",
+            "/lenIV",
+            "FontMatrix"
+          ],
+          "value": {
+            "lenIV_encryption_rule": "in Type 1 PFB/PFA charstrings, /lenIV defaults to 4 random prefix bytes; lenIV == 0 is STILL encrypted (0 random prefix bytes), whereas lenIV < 0 (typically -1) disables charstring encryption (matching FreeType)",
+            "fontMatrix_transcoding": "pure-scale FontMatrix arrays (e.g. [0.0005 0 0 0.0005 0 0] = 2000 upm in Lato) can be preserved directly as CFF FontMatrix, while sheared/slanted matrices (e.g. [0.001 0 0 0.000167 0.001 0] in NimbusRomNo9L-Regu-Slant_167) must bake the shear into 1000-upm outlines"
+          },
+          "viewer_relevance": "treating lenIV == 0 as unencrypted corrupts charstrings, and dropping FontMatrix shear turns synthetic-italic Type 1 faces upright",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.9 Embedded Font Programs (Type 1 /FontFile)"
+            },
+            {
+              "spec": "observation",
+              "ref": "Adobe Type 1 Font Format §6–§7 lenIV encryption threshold and CFF FontMatrix transcoding"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
           "id": "pdf.fontprog.viewerChecklist",
           "kind": "invariant",
           "subject": "embedded font program viewer checklist",
@@ -26357,6 +26382,33 @@
             {
               "spec": "observation",
               "ref": "LibreOffice untagged Hebrew PDF export visual left-to-right glyph order with embedded LTR years"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.layout.trmAnisotropicHorizontalScale",
+          "kind": "behavior",
+          "subject": [
+            "T_rm",
+            "Tm",
+            "Tz",
+            "anisotropic horizontal scale"
+          ],
+          "value": {
+            "matrix_equation": "T_rm = [T_fs * (T_h / 100), 0, 0; 0, T_fs, 0; 0, T_rise, 1] * T_m * CTM",
+            "scale_decomposition": "vertical scale sy = hypot(T_rm.c, T_rm.d) determines rendered font size while horizontal scale sx = hypot(T_rm.a, T_rm.b) determines horizontal advance; whenever |sx / sy - 1| > 0.005, glyphs must be horizontally scaled by sx / sy (not just Tz)",
+            "example": "IRS Form W-9 uses anisotropic Tm operators such as '7.68 0 0 8 Tm' (sx/sy = 0.96) and '6.79 0 0 7 Tm' (sx/sy = 0.97)"
+          },
+          "viewer_relevance": "applying horizontal stretch only from Tz misses anisotropic Tm/CTM scaling and causes condensed form lines to overflow their boxes",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.4.4 Text Space Details (Text Rendering Matrix T_rm)"
+            },
+            {
+              "spec": "observation",
+              "ref": "IRS Form W-9 anisotropic Tm scaling operators"
             }
           ],
           "confidence": "spec-stated"
@@ -38441,6 +38493,26 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.hdrFtr.floatingAndTrailingEmptyParaFlowHeight",
+          "kind": "behavior",
+          "subject": [
+            "w:hdr",
+            "w:ftr",
+            "wp:anchor",
+            "trailing w:p after w:tbl"
+          ],
+          "value": "inside WordprocessingML headers (<w:hdr>) and footers (<w:ftr>), floating drawings (wp:anchor) contribute 0pt to header/footer flow height and do not push body text out of the top/bottom margin band; likewise, the schema-mandated trailing empty <w:p/> after a <w:tbl> inside <w:hdr>/<w:ftr> contributes 0pt overflow push",
+          "viewer_relevance": "measuring floating header logos or the mandatory trailing empty paragraph after a header table inflates header height and shifts every body page downward",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.4.38 w:tbl, §17.10.3 w:ftr, §17.10.4 w:hdr, §20.4.2.3 wp:anchor"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -43928,6 +44000,28 @@
           "expected": {
             "absorbed": true
           }
+        },
+        {
+          "id": "hdr-floating-frame-zero-flow",
+          "input": {
+            "hdrIsFloating": true,
+            "hdrTrailingEmptyAfterTable": false,
+            "hdrContentPts": 48
+          },
+          "expected": {
+            "flowPts": 0
+          }
+        },
+        {
+          "id": "hdr-trailing-empty-after-tbl-zero-flow",
+          "input": {
+            "hdrIsFloating": false,
+            "hdrTrailingEmptyAfterTable": true,
+            "hdrContentPts": 12
+          },
+          "expected": {
+            "flowPts": 0
+          }
         }
       ]
     },
@@ -44799,6 +44893,46 @@
           },
           "expected": {
             "fallbackToAgl": true
+          }
+        },
+        {
+          "id": "type1-leniv-0-encrypted",
+          "input": {
+            "type1LenIV": 0
+          },
+          "expected": {
+            "encrypted": true
+          }
+        },
+        {
+          "id": "type1-leniv-neg1-unencrypted",
+          "input": {
+            "type1LenIV": -1
+          },
+          "expected": {
+            "encrypted": false
+          }
+        },
+        {
+          "id": "fontmatrix-sheared-not-pure-scale",
+          "input": {
+            "fmA": 1000,
+            "fmB": 0,
+            "fmC": 167,
+            "fmD": 1000
+          },
+          "expected": {
+            "pureScale": false
+          }
+        },
+        {
+          "id": "trm-anisotropic-w9-096-applies",
+          "input": {
+            "trmSxMilli": 7680,
+            "trmSyMilli": 8000
+          },
+          "expected": {
+            "anisotropic": true
           }
         }
       ]

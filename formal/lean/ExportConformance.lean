@@ -323,7 +323,9 @@ def pageLayoutCases : String :=
   "    {\"id\":\"odf-empty-master-page-no-break\",\"input\":{\"odfMasterPageName\":\"\"},\"expected\":{\"forcesBreak\":" ++ jsonBool (odfMasterPageForcesBreak (some "")) ++ "}},\n" ++
   "    {\"id\":\"odf-header-dynamic-spacing-true\",\"input\":{\"marginTop\":1134,\"minHeight\":284,\"contentHeight\":400,\"gap\":284,\"dynamicSpacing\":true},\"expected\":{\"bodyOffsetTwips\":" ++ toString (odfHeaderBodyOffsetTwips 1134 284 400 284 true) ++ "}},\n" ++
   "    {\"id\":\"odf-header-dynamic-spacing-false\",\"input\":{\"marginTop\":1134,\"minHeight\":284,\"contentHeight\":400,\"gap\":284,\"dynamicSpacing\":false},\"expected\":{\"bodyOffsetTwips\":" ++ toString (odfHeaderBodyOffsetTwips 1134 284 400 284 false) ++ "}},\n" ++
-  "    {\"id\":\"wml-soft-overflow-empty-absorbed\",\"input\":{\"isSoftBreak\":true,\"isEmpty\":true,\"hasSpace\":false,\"hasPageBreakBefore\":false},\"expected\":{\"absorbed\":" ++ jsonBool (absorbsTrailingEmptyAtSoftBreak true true false false) ++ "}}\n"
+  "    {\"id\":\"wml-soft-overflow-empty-absorbed\",\"input\":{\"isSoftBreak\":true,\"isEmpty\":true,\"hasSpace\":false,\"hasPageBreakBefore\":false},\"expected\":{\"absorbed\":" ++ jsonBool (absorbsTrailingEmptyAtSoftBreak true true false false) ++ "}},\n" ++
+  "    {\"id\":\"hdr-floating-frame-zero-flow\",\"input\":{\"hdrIsFloating\":true,\"hdrTrailingEmptyAfterTable\":false,\"hdrContentPts\":48},\"expected\":{\"flowPts\":" ++ toString (headerFooterFlowContributionPts true false 48) ++ "}},\n" ++
+  "    {\"id\":\"hdr-trailing-empty-after-tbl-zero-flow\",\"input\":{\"hdrIsFloating\":false,\"hdrTrailingEmptyAfterTable\":true,\"hdrContentPts\":12},\"expected\":{\"flowPts\":" ++ toString (headerFooterFlowContributionPts false true 12) ++ "}}\n"
 
 def paragraphLayoutCases : String :=
   let iFirst := firstLineOffsetTwips 720 360 0
@@ -1171,7 +1173,11 @@ def pdfFontsSecurityCases : String :=
   "    {\"id\":\"sfnt-style-macstyle-italic-fallback\",\"input\":{\"macStyle\":2,\"os2WeightClass\":400,\"os2FsSelection\":0},\"expected\":{\"isBold\":" ++ jsonBool (sfntStyleIsBold 2 400 0) ++ ",\"isItalic\":" ++ jsonBool (sfntStyleIsItalic 2 0) ++ "}},\n" ++
   "    {\"id\":\"agl-strip-suffix-ligature\",\"input\":{\"aglGlyphName\":\"t_h.1\"},\"expected\":{\"baseGlyph\":" ++ jsonStr (stripAglSuffix "t_h.1") ++ "}},\n" ++
   "    {\"id\":\"agl-strip-suffix-stylistic-alt\",\"input\":{\"aglGlyphName\":\"i.noconnect\"},\"expected\":{\"baseGlyph\":" ++ jsonStr (stripAglSuffix "i.noconnect") ++ "}},\n" ++
-  "    {\"id\":\"tounicode-fffd-triggers-agl-fallback\",\"input\":{\"toUnicodeCandidate\":\"\\uFFFD\"},\"expected\":{\"fallbackToAgl\":" ++ jsonBool (shouldFallbackToAgl (some "\uFFFD")) ++ "}}\n"
+  "    {\"id\":\"tounicode-fffd-triggers-agl-fallback\",\"input\":{\"toUnicodeCandidate\":\"\\uFFFD\"},\"expected\":{\"fallbackToAgl\":" ++ jsonBool (shouldFallbackToAgl (some "\uFFFD")) ++ "}},\n" ++
+  "    {\"id\":\"type1-leniv-0-encrypted\",\"input\":{\"type1LenIV\":0},\"expected\":{\"encrypted\":" ++ jsonBool (type1CharstringEncrypted 0) ++ "}},\n" ++
+  "    {\"id\":\"type1-leniv-neg1-unencrypted\",\"input\":{\"type1LenIV\":-1},\"expected\":{\"encrypted\":" ++ jsonBool (type1CharstringEncrypted (-1)) ++ "}},\n" ++
+  "    {\"id\":\"fontmatrix-sheared-not-pure-scale\",\"input\":{\"fmA\":1000,\"fmB\":0,\"fmC\":167,\"fmD\":1000},\"expected\":{\"pureScale\":" ++ jsonBool (isPureScaleFontMatrix 1000 0 167 1000) ++ "}},\n" ++
+  "    {\"id\":\"trm-anisotropic-w9-096-applies\",\"input\":{\"trmSxMilli\":7680,\"trmSyMilli\":8000},\"expected\":{\"anisotropic\":" ++ jsonBool (anisotropicTrmScaleApplies 7680 8000) ++ "}}\n"
 
 def pdfPatternsOcgSigCases : String :=
   let ocAll := evalOcmdPolicy "AllOn" [true, true]

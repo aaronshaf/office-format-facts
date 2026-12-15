@@ -3,7 +3,7 @@ id: "pdf/embedded-font-programs"
 title: "Embedded PDF font programs: Type 1, CFF, TrueType, OpenType, and cmap/GID mapping"
 format: "PDF 1.7 / PDF 2.0 (ISO 32000)"
 elements: ["FontFile","FontFile2","FontFile3","Length1","Length2","Length3","CIDToGIDMap","FontBBox","BaseFont","MissingWidth"]
-facts: ["pdf.fontprog.type1LengthSegments","pdf.fontprog.type1EexecAndLenIV","pdf.fontprog.type1SeacComposites","pdf.fontprog.fontMatrixDefault","pdf.fontprog.fontFile3Subtypes","pdf.fontprog.trueTypeRequiredTables","pdf.fontprog.trueTypeCmapLookupOrder","pdf.fontprog.cffCharsetAndFdSelect","pdf.fontprog.subsetPrefixNormalization","pdf.fontprog.zeroFontBBoxFallback","pdf.fontprog.cidToGidMapIdentityVsStream","pdf.fontprog.notdefGlyphZeroRule","pdf.fontprog.symbolicTrueTypeEmptyToUnicode","pdf.fontprog.sfntStyleMetadataFallback","pdf.fontprog.viewerChecklist"]
+facts: ["pdf.fontprog.type1LengthSegments","pdf.fontprog.type1EexecAndLenIV","pdf.fontprog.type1SeacComposites","pdf.fontprog.fontMatrixDefault","pdf.fontprog.fontFile3Subtypes","pdf.fontprog.trueTypeRequiredTables","pdf.fontprog.trueTypeCmapLookupOrder","pdf.fontprog.cffCharsetAndFdSelect","pdf.fontprog.subsetPrefixNormalization","pdf.fontprog.zeroFontBBoxFallback","pdf.fontprog.cidToGidMapIdentityVsStream","pdf.fontprog.notdefGlyphZeroRule","pdf.fontprog.symbolicTrueTypeEmptyToUnicode","pdf.fontprog.sfntStyleMetadataFallback","pdf.fontprog.type1LenIVThresholdAndFontMatrix","pdf.fontprog.viewerChecklist"]
 tests: ["corpus/pdf/d04-fonts-encoding.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -14,7 +14,7 @@ written_from: "facts only (no spec text in writer context)"
 
 ## PostScript Type 1 and CFF internals
 
-- **Type 1 segments & decryption**: `/FontFile` strips PFB segment headers and records cleartext (`/Length1`), `eexec`-encrypted (`/Length2`), and fixed-trailer (`/Length3`) byte lengths. Decryption uses the 16-bit stream cipher (`R = 55665` for `eexec`, `R = 4330` with `lenIV` default `4` for `CharStrings`). Legacy `seac` accented composites must be expanded when transcoding to CFF/OpenType.
+- **Type 1 segments, `lenIV` & `FontMatrix`**: `/FontFile` strips PFB segment headers and records cleartext (`/Length1`), `eexec`-encrypted (`/Length2`), and fixed-trailer (`/Length3`) byte lengths. Decryption uses the 16-bit stream cipher (`R = 55665` for `eexec`, `R = 4330` with `/lenIV` default `4` for `CharStrings`: `lenIV == 0` is still encrypted with 0 prefix bytes, while `lenIV < 0` disables charstring encryption). Legacy `seac` accented composites must be expanded when transcoding to CFF/OpenType; pure-scale `FontMatrix` (e.g. `0.0005` = 2000 upm) preserves directly as CFF `FontMatrix`, whereas sheared/slanted matrices bake the shear into 1000-upm outlines.
 - **CFF & `FontMatrix`**: `/FontFile3` carries `/Subtype` `/Type1C`, `/CIDFontType0C`, or `/OpenType`. Type 1/CFF default to `FontMatrix [0.001 0 0 0.001 0 0]` (1000 units/em), while CID-keyed CFF uses its `Charset` table for CID-to-GID mapping and `FDSelect` to choose each glyph's `Private` dictionary and local `Subrs`.
 
 ## TrueType, OpenType, CIDToGIDMap, and fallback rules

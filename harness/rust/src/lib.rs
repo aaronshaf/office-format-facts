@@ -551,6 +551,13 @@ fn eval_page_layout(input: &Value) -> Value {
     ) {
         return json!({ "absorbed": soft && empty && !sp && !pb });
     }
+    if let (Some(fl), Some(tr), Some(pts)) = (
+        input.get("hdrIsFloating").and_then(|v| v.as_bool()),
+        input.get("hdrTrailingEmptyAfterTable").and_then(|v| v.as_bool()),
+        input.get("hdrContentPts").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "flowPts": if fl || tr { 0 } else { pts } });
+    }
     panic!("page-layout input {:?}", input);
 }
 
@@ -2681,6 +2688,24 @@ fn eval_pdf_fonts_security(input: &Value) -> Value {
         let s = input.get("toUnicodeCandidate").and_then(|v| v.as_str());
         let fb = matches!(s, None | Some("") | Some("\u{FFFD}"));
         return json!({ "fallbackToAgl": fb });
+    }
+    if let Some(len_iv) = input.get("type1LenIV").and_then(|v| v.as_i64()) {
+        return json!({ "encrypted": len_iv >= 0 });
+    }
+    if let (Some(a), Some(b), Some(c), Some(d)) = (
+        input.get("fmA").and_then(|v| v.as_i64()),
+        input.get("fmB").and_then(|v| v.as_i64()),
+        input.get("fmC").and_then(|v| v.as_i64()),
+        input.get("fmD").and_then(|v| v.as_i64()),
+    ) {
+        return json!({ "pureScale": b == 0 && c == 0 && a != 0 && d != 0 });
+    }
+    if let (Some(sx), Some(sy)) = (
+        input.get("trmSxMilli").and_then(|v| v.as_i64()),
+        input.get("trmSyMilli").and_then(|v| v.as_i64()),
+    ) {
+        let aniso = sy > 0 && (sx * 1000 - sy * 1000).abs() > sy * 5;
+        return json!({ "anisotropic": aniso });
     }
     panic!("pdf-fonts-security input {:?}", input);
 }

@@ -387,6 +387,11 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
             !Boolean(input.hasPageBreakBefore),
         };
       }
+      if ("hdrIsFloating" in input && "hdrTrailingEmptyAfterTable" in input && "hdrContentPts" in input) {
+        const flowPts =
+          Boolean(input.hdrIsFloating) || Boolean(input.hdrTrailingEmptyAfterTable) ? 0 : Number(input.hdrContentPts);
+        return { flowPts };
+      }
       break;
     }
     case "paragraph-layout": {
@@ -1889,6 +1894,17 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("toUnicodeCandidate" in input) {
         const s = typeof input.toUnicodeCandidate === "string" ? input.toUnicodeCandidate : null;
         return { fallbackToAgl: s === null || s === "" || s === "\uFFFD" };
+      }
+      if ("type1LenIV" in input) {
+        return { encrypted: Number(input.type1LenIV) >= 0 };
+      }
+      if ("fmA" in input && "fmB" in input && "fmC" in input && "fmD" in input) {
+        const a = Number(input.fmA), b = Number(input.fmB), c = Number(input.fmC), d = Number(input.fmD);
+        return { pureScale: b === 0 && c === 0 && a !== 0 && d !== 0 };
+      }
+      if ("trmSxMilli" in input && "trmSyMilli" in input) {
+        const sx = Number(input.trmSxMilli), sy = Number(input.trmSyMilli);
+        return { anisotropic: sy > 0 && Math.abs(sx * 1000 - sy * 1000) > sy * 5 };
       }
       break;
     }
