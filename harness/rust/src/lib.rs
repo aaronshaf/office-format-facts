@@ -70,6 +70,7 @@ pub const SUITE_FILES: &[&str] = &[
     "presentation-masters-anim.json",
     "pdf-archival-and-forms.json",
     "pdf-viewer-edge-cases.json",
+    "pdf-image-and-functions.json",
 ];
 
 pub trait ViewerOracle {
@@ -3082,6 +3083,67 @@ fn eval_pdf_viewer_edge_cases(input: &Value) -> Value {
     panic!("pdf-viewer-edge-cases input {:?}", input);
 }
 
+fn eval_pdf_image_and_functions(input: &Value) -> Value {
+    if let (Some(s), Some(lo), Some(hi)) = (
+        input.get("sample").and_then(|v| v.as_u64()),
+        input.get("minVal").and_then(|v| v.as_u64()),
+        input.get("maxVal").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "masked": lo <= s && s <= hi });
+    }
+    if let (Some(c), Some(m), Some(a)) = (
+        input.get("preblendedMilli").and_then(|v| v.as_i64()),
+        input.get("matteMilli").and_then(|v| v.as_i64()),
+        input.get("alphaMilli").and_then(|v| v.as_i64()),
+    ) {
+        let out = if a <= 0 { m } else { m + ((c - m) * 1000) / a };
+        return json!({ "channelMilli": out });
+    }
+    if let (Some(x), Some(bs)) = (
+        input.get("x").and_then(|v| v.as_i64()),
+        input.get("bounds").and_then(|v| v.as_array()),
+    ) {
+        let mut idx = bs.len();
+        for (i, b) in bs.iter().enumerate() {
+            if x < b.as_i64().unwrap() {
+                idx = i;
+                break;
+            }
+        }
+        return json!({ "index": idx });
+    }
+    if let Some(bps) = input.get("bps").and_then(|v| v.as_u64()) {
+        return json!({ "valid": matches!(bps, 1 | 2 | 4 | 8 | 12 | 16 | 24 | 32) });
+    }
+    if let Some(pat) = input.get("isPatternPaint").and_then(|v| v.as_bool()) {
+        return json!({ "usesBackground": pat });
+    }
+    if let (Some(us), Some(bv), Some(ip)) = (
+        input.get("userSet").and_then(|v| v.as_bool()),
+        input.get("baseVisible").and_then(|v| v.as_bool()),
+        input.get("isPrint").and_then(|v| v.as_bool()),
+    ) {
+        let vis = if us {
+            bv
+        } else if !bv {
+            false
+        } else {
+            let key = if ip { "printState" } else { "viewState" };
+            input.get(key).and_then(|v| v.as_bool()).unwrap_or(true)
+        };
+        return json!({ "visible": vis });
+    }
+    if let Some(sm) = input.get("smaskInData").and_then(|v| v.as_u64()) {
+        let mode = match sm {
+            1 => "unpremultiplied",
+            2 => "premultiplied",
+            _ => "ignore",
+        };
+        return json!({ "mode": mode });
+    }
+    panic!("pdf-image-and-functions input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -3136,6 +3198,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "presentation-masters-anim" => eval_presentation_masters_anim(input),
         "pdf-archival-and-forms" => eval_pdf_archival_and_forms(input),
         "pdf-viewer-edge-cases" => eval_pdf_viewer_edge_cases(input),
+        "pdf-image-and-functions" => eval_pdf_image_and_functions(input),
         other => panic!("unknown suite {other}"),
     }
 }

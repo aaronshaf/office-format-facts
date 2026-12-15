@@ -58,6 +58,7 @@ export const SUITE_FILES = [
   "presentation-masters-anim.json",
   "pdf-archival-and-forms.json",
   "pdf-viewer-edge-cases.json",
+  "pdf-image-and-functions.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -2136,6 +2137,47 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("lineWidthMilliPt" in input && "minDevicePixelMilliPt" in input) {
         const lw = Number(input.lineWidthMilliPt);
         return { widthMilliPt: lw === 0 ? Number(input.minDevicePixelMilliPt) : lw };
+      }
+      break;
+    }
+    case "pdf-image-and-functions": {
+      if ("sample" in input && "minVal" in input && "maxVal" in input) {
+        const s = Number(input.sample);
+        return { masked: Number(input.minVal) <= s && s <= Number(input.maxVal) };
+      }
+      if ("preblendedMilli" in input && "matteMilli" in input && "alphaMilli" in input) {
+        const c = Number(input.preblendedMilli);
+        const m = Number(input.matteMilli);
+        const a = Number(input.alphaMilli);
+        return { channelMilli: a <= 0 ? m : m + Math.trunc(((c - m) * 1000) / a) };
+      }
+      if ("x" in input && "bounds" in input) {
+        const x = Number(input.x);
+        const bs = (input.bounds as number[]).map(Number);
+        let idx = bs.length;
+        for (let i = 0; i < bs.length; i++) {
+          if (x < bs[i]) {
+            idx = i;
+            break;
+          }
+        }
+        return { index: idx };
+      }
+      if ("bps" in input) {
+        return { valid: new Set([1, 2, 4, 8, 12, 16, 24, 32]).has(Number(input.bps)) };
+      }
+      if ("isPatternPaint" in input) {
+        return { usesBackground: Boolean(input.isPatternPaint) };
+      }
+      if ("userSet" in input && "baseVisible" in input && "isPrint" in input) {
+        if (Boolean(input.userSet)) return { visible: Boolean(input.baseVisible) };
+        if (!Boolean(input.baseVisible)) return { visible: false };
+        const u = Boolean(input.isPrint) ? input.printState : input.viewState;
+        return { visible: typeof u === "boolean" ? u : true };
+      }
+      if ("smaskInData" in input) {
+        const m = Number(input.smaskInData);
+        return { mode: m === 1 ? "unpremultiplied" : m === 2 ? "premultiplied" : "ignore" };
       }
       break;
     }

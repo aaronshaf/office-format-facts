@@ -1,17 +1,17 @@
 # Generated inventory (do not edit)
 
-facts-digest: 22308f4740bb
+facts-digest: 2d4608a2176e
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 119 |
-| Unique facts | 1557 |
+| Fact sets | 121 |
+| Unique facts | 1583 |
 | Mappings | 38 |
-| Pages | 120 |
-| Conformance suites | 52 |
-| Conformance cases | 548 |
+| Pages | 122 |
+| Conformance suites | 53 |
+| Conformance cases | 557 |
 | Alloy models | 41 |
 | Corpus fixtures (paired) | 122 |
 | Corpus fixtures (Alloy) | 41 |
@@ -83,7 +83,9 @@ facts-digest: 22308f4740bb
 | pdf-forms-appearance-rendering | 13 | 12 | 0 | 1 | 0 |
 | pdf-forms-fdf-calc | 13 | 13 | 0 | 0 | 0 |
 | pdf-forms-security | 13 | 12 | 0 | 1 | 0 |
+| pdf-functions-shadings-ocg-deep | 13 | 12 | 0 | 1 | 0 |
 | pdf-graphics-ctm | 14 | 13 | 0 | 1 | 1 |
+| pdf-image-masking-matte-decode | 13 | 12 | 0 | 1 | 0 |
 | pdf-images-filters-deep | 13 | 13 | 0 | 0 | 0 |
 | pdf-lexical-linearization | 13 | 13 | 0 | 0 | 0 |
 | pdf-multimedia-portfolios-profiles | 13 | 13 | 0 | 0 | 0 |

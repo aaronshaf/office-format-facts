@@ -51,6 +51,7 @@ import OfficeFormatFacts.PresentationVisualsMedia
 import OfficeFormatFacts.PresentationMastersAnim
 import OfficeFormatFacts.PdfArchivalAndForms
 import OfficeFormatFacts.PdfViewerEdgeCases
+import OfficeFormatFacts.PdfImageAndFunctions
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -105,6 +106,7 @@ open OfficeFormatFacts.PresentationVisualsMedia
 open OfficeFormatFacts.PresentationMastersAnim
 open OfficeFormatFacts.PdfArchivalAndForms
 open OfficeFormatFacts.PdfViewerEdgeCases
+open OfficeFormatFacts.PdfImageAndFunctions
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1338,6 +1340,26 @@ def pdfViewerEdgeCasesCases : String :=
   "    {\"id\":\"xref-gen-65535-valid\",\"input\":{\"gen\":65535},\"expected\":{\"valid\":" ++ jsonBool genOk ++ "}},\n" ++
   "    {\"id\":\"hairline-0w-clamps-to-1px\",\"input\":{\"lineWidthMilliPt\":0,\"minDevicePixelMilliPt\":500},\"expected\":{\"widthMilliPt\":" ++ toString hair ++ "}}\n"
 
+def pdfImageAndFunctionsCases : String :=
+  let ckHit := isColorKeyMasked 250 245 255
+  let ckMiss := isColorKeyMasked 240 245 255
+  let unmat := unmatteChannelMilli 500 1000 500
+  let stMid := selectStitchingSubfunction 500 [250, 750]
+  let stEnd := selectStitchingSubfunction 1000 [250, 750]
+  let bpsOk := isValidBitsPerSample 12
+  let bgSh := shadingUsesBackground false
+  let ocgPr := effectiveOcgVisible false true true (some false) (some true)
+  let jpx2 := jpxSmaskMode 2
+  "    {\"id\":\"colorkey-250-in-245-255\",\"input\":{\"sample\":250,\"minVal\":245,\"maxVal\":255},\"expected\":{\"masked\":" ++ jsonBool ckHit ++ "}},\n" ++
+  "    {\"id\":\"colorkey-240-outside-245-255\",\"input\":{\"sample\":240,\"minVal\":245,\"maxVal\":255},\"expected\":{\"masked\":" ++ jsonBool ckMiss ++ "}},\n" ++
+  "    {\"id\":\"matte-unpreblend-half-alpha\",\"input\":{\"preblendedMilli\":500,\"matteMilli\":1000,\"alphaMilli\":500},\"expected\":{\"channelMilli\":" ++ toString unmat ++ "}},\n" ++
+  "    {\"id\":\"stitching-500-selects-idx-1\",\"input\":{\"x\":500,\"bounds\":[250,750]},\"expected\":{\"index\":" ++ toString stMid ++ "}},\n" ++
+  "    {\"id\":\"stitching-1000-selects-last-idx-2\",\"input\":{\"x\":1000,\"bounds\":[250,750]},\"expected\":{\"index\":" ++ toString stEnd ++ "}},\n" ++
+  "    {\"id\":\"func0-bps-12-valid\",\"input\":{\"bps\":12},\"expected\":{\"valid\":" ++ jsonBool bpsOk ++ "}},\n" ++
+  "    {\"id\":\"shading-sh-ignores-background\",\"input\":{\"isPatternPaint\":false},\"expected\":{\"usesBackground\":" ++ jsonBool bgSh ++ "}},\n" ++
+  "    {\"id\":\"ocg-print-usage-off-hides\",\"input\":{\"userSet\":false,\"baseVisible\":true,\"isPrint\":true,\"printState\":false,\"viewState\":true},\"expected\":{\"visible\":" ++ jsonBool ocgPr ++ "}},\n" ++
+  "    {\"id\":\"jpx-smask-in-data-2-premultiplied\",\"input\":{\"smaskInData\":2},\"expected\":{\"mode\":" ++ jsonStr jpx2 ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1393,4 +1415,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "presentation-masters-anim.json") (header "presentation-masters-anim" ++ presentationMastersAnimCases ++ footer)
   IO.FS.writeFile (root / "pdf-archival-and-forms.json") (header "pdf-archival-and-forms" ++ pdfArchivalAndFormsCases ++ footer)
   IO.FS.writeFile (root / "pdf-viewer-edge-cases.json") (header "pdf-viewer-edge-cases" ++ pdfViewerEdgeCasesCases ++ footer)
+  IO.FS.writeFile (root / "pdf-image-and-functions.json") (header "pdf-image-and-functions" ++ pdfImageAndFunctionsCases ++ footer)
   IO.println "wrote conformance/*.json"
