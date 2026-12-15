@@ -1132,6 +1132,14 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("roundedCorners" in input) {
         return { enabled: input.roundedCorners === true };
       }
+      if ("cacheFormatCode" in input && "sourceLinked" in input) {
+        const cache = String(input.cacheFormatCode);
+        const axis = typeof input.axisFormatCode === "string" ? input.axisFormatCode : null;
+        return { formatCode: !Boolean(input.sourceLinked) && axis !== null ? axis : cache };
+      }
+      if ("followsH" in input && "precedesS" in input) {
+        return { isMinutes: Boolean(input.followsH) || Boolean(input.precedesS) };
+      }
       break;
     }
     case "math-equations": {

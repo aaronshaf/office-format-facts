@@ -3,7 +3,7 @@ id: "dml/charts"
 title: "DrawingML chart packaging, series caches, axis scaling, and pie slice angles"
 format: "OOXML DrawingML Charts"
 elements: ["c:chartSpace","c:plotArea","c:ser","c:numCache","c:grouping","c:barDir","c:gapWidth","c:overlap","c:catAx","c:valAx","c:dateAx","c:dLbls","c:dispBlanksAs","c:orientation","c:firstSliceAng","c:spPr","c:txPr","c:title","c:autoTitleDeleted"]
-facts: ["dml.chart.packaging","dml.chart.seriesCache","dml.chart.axisOrientation","dml.chart.pieAngles","dml.chart.legendPos","dml.chart.plotAreaFamilies","dml.chart.groupingAndBarDir","dml.chart.axesAndScaling","dml.chart.dataLabelsAndLegendEntries","dml.chart.blanksAndVisibility","dml.chart.spPrAndTxPrStyling","dml.chart.chartSpaceBgAndAutoTitle","dml.chart.barGapWidthAndOverlap","dml.chart.valAxAutoScaling","dml.chart.txPrInheritanceOrder","dml.chart.roundedCornersAndExtentAspect","dml.chart.manualLayout","dml.charts.viewer"]
+facts: ["dml.chart.packaging","dml.chart.seriesCache","dml.chart.axisOrientation","dml.chart.pieAngles","dml.chart.legendPos","dml.chart.plotAreaFamilies","dml.chart.groupingAndBarDir","dml.chart.axesAndScaling","dml.chart.dataLabelsAndLegendEntries","dml.chart.blanksAndVisibility","dml.chart.spPrAndTxPrStyling","dml.chart.chartSpaceBgAndAutoTitle","dml.chart.barGapWidthAndOverlap","dml.chart.valAxAutoScaling","dml.chart.txPrInheritanceOrder","dml.chart.roundedCornersAndExtentAspect","dml.chart.manualLayout","dml.chart.catNumFmtAndDate1904","dml.chart.stockChartHiLowLines","dml.charts.viewer"]
 tests: ["corpus/xlsx/s09-views-outlines-chart.xlsx","corpus/xlsx/alloy-dangling-chart.xlsx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -16,7 +16,7 @@ written_from: "facts only (no spec text in writer context)"
 
 Embedded OOXML charts live in `/xl/charts/chartN.xml` (`c:chartSpace`) linked from `drawingN.xml` via `c:chart/@r:id`. Each `c:ser` stores cached string labels (`c:strRef/c:strCache`) and numeric points (`c:numRef/c:numCache`) beside worksheet formula strings (`c:f`) so viewers render without evaluating formulas.
 
-A single `c:plotArea` supports 2D families (`c:barChart`, `c:lineChart`, `c:pieChart`, `c:doughnutChart`, `c:areaChart`, `c:scatterChart`, `c:radarChart`, `c:bubbleChart`) and combo plots placing multiple chart-type blocks side-by-side bound to primary or secondary axes via `c:axId`. `c:grouping` sets `clustered`, `stacked`, `percentStacked`, or `standard` (for line/area/bar); `c:barDir` defaults to `col` (vertical columns) vs `bar` (horizontal bars); stacked/percent-stacked bar groups typically pair with `c:overlap/@val="100"`. Bar slot geometry follows `U = S * 100 - (S - 1) * overlap + gapWidth` (default `gapWidth=150`, signed `overlap` `-100..100` where negative values insert intra-cluster gaps), giving `barWidth = W * 100 / U` and series pitch `barWidth * (100 - overlap) / 100`.
+A single `c:plotArea` supports 2D families (`c:barChart`, `c:lineChart`, `c:pieChart`, `c:doughnutChart`, `c:areaChart`, `c:scatterChart`, `c:radarChart`, `c:bubbleChart`, `c:stockChart`) and combo plots placing multiple chart-type blocks side-by-side bound to primary or secondary axes via `c:axId`. In `c:stockChart`, series with `c:spPr/a:ln/a:noFill` and `c:marker/c:symbol="none"` paint no connecting line or marker; visuals come from `c:hiLowLines`, optional `c:upDownBars`, and series with visible markers. `c:grouping` sets `clustered`, `stacked`, `percentStacked`, or `standard` (for line/area/bar); `c:barDir` defaults to `col` (vertical columns) vs `bar` (horizontal bars); stacked/percent-stacked bar groups typically pair with `c:overlap/@val="100"`. Bar slot geometry follows `U = S * 100 - (S - 1) * overlap + gapWidth` (default `gapWidth=150`, signed `overlap` `-100..100` where negative values insert intra-cluster gaps), giving `barWidth = W * 100 / U` and series pitch `barWidth * (100 - overlap) / 100`.
 
 ## Axes, scaling, pie angles, blanks, and manual layout
 
@@ -24,6 +24,7 @@ Each chart group references two (or three in 3D) `c:axId/@val` integers matching
 
 - `c:orientation` defaults to `minMax`; `maxMin` reverses progression (`c:delete="1"` hides the axis line and labels).
 - `c:logBase` sets logarithmic base (`2..1000`), and `c:min`/`c:max` set explicit bounds; when `c:min`/`c:max`/`c:majorUnit` are omitted on `c:valAx`, engines choose nice `1/2/5 * 10^k` steps with headroom above the data max (anchoring bar baselines at `0`).
+- Category-axis cached numeric points (`c:numCache`) format through `c:numCache/c:formatCode`, overridden by the axis `c:numFmt/@formatCode` whenever `c:numFmt/@sourceLinked="0"`. Date serials follow `c:date1904`: when absent/false (1900 system), serials `1..59` count from `1899-12-31`, serial `60` is phantom `1900-02-29`, and serials `>= 61` count from `1899-12-30`; when `c:date1904/@val="1"`, serial `0` is `1904-01-01`. In format codes, `m`/`mm` denotes minutes immediately after `h` or before `s`, and months otherwise.
 
 On pie charts, `c:firstSliceAng` rotates clockwise from 12 o'clock in whole degrees `[0, 360]` (default `0`), while `c:explosion/@val` offsets slices radially by an unsigned percentage of pie radius.
 

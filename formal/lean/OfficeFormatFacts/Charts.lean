@@ -107,4 +107,30 @@ def chartRoundedCornersEnabled (val? : Option Bool) : Bool :=
 theorem roundedCorners_default_false :
     chartRoundedCornersEnabled none = false := rfl
 
+/-- ECMA-376 Part 1 §21.2.2.71 `c:formatCode` & §21.2.2.121 `c:numFmt`:
+    category-axis cached values format through `cacheFormatCode`, overridden by `axisFormatCode?`
+    when `sourceLinked` is `false`. -/
+def resolveChartAxisFormatCode
+    (cacheFormatCode : String) (axisFormatCode? : Option String) (sourceLinked : Bool) : String :=
+  if !sourceLinked then axisFormatCode?.getD cacheFormatCode
+  else cacheFormatCode
+
+theorem axis_numFmt_overrides_when_unlinked (cache axis : String) :
+    resolveChartAxisFormatCode cache (some axis) false = axis := rfl
+
+theorem axis_numFmt_keeps_cache_when_linked (cache axis : String) :
+    resolveChartAxisFormatCode cache (some axis) true = cache := rfl
+
+/-- ECMA-376 Part 1 §18.8.31 `numFmts`:
+    `m` / `mm` in number format codes denotes minutes when immediately following `h` or preceding `s`,
+    and months otherwise. -/
+def isFormatMMinutes (followsH precedesS : Bool) : Bool :=
+  followsH || precedesS
+
+theorem format_m_after_h_is_minutes (s : Bool) :
+    isFormatMMinutes true s = true := rfl
+
+theorem format_m_standalone_is_months :
+    isFormatMMinutes false false = false := rfl
+
 end OfficeFormatFacts.Charts

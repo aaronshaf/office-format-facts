@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "38e798a705fb38abdc2c2200e19aa947616e705945f7ac8a6dcd41fab4d33d4b",
+  "sources_sha256": "fdb34d78d8e459f0e63cdb1b6d879cce3911c301e9b628b7c7950623e491db29",
   "counts": {
     "fact_sets": 121,
-    "facts": 1605,
+    "facts": 1608,
     "mappings": 38,
     "conformance_suites": 53,
-    "conformance_cases": 572
+    "conformance_cases": 575
   },
   "facts": {
     "dml-charts": {
@@ -491,6 +491,49 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §21.2.2.88 c:layout, §21.2.2.104 c:manualLayout, §21.2.3.20 ST_LayoutMode, §21.2.3.21 ST_LayoutTarget"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.chart.catNumFmtAndDate1904",
+          "kind": "behavior",
+          "subject": [
+            "c:numCache/c:formatCode",
+            "c:numFmt",
+            "c:date1904"
+          ],
+          "value": {
+            "axis_override": "category-axis cached numeric values (c:numCache) format through c:numCache/c:formatCode unless the axis c:numFmt specifies sourceLinked='0' (false), in which case the axis c:numFmt/@formatCode overrides the cache format",
+            "date1900_system": "when c:date1904 is absent or false, serials 1..59 count from 1899-12-31, serial 60 is the historical phantom 1900-02-29, and serials >= 61 count from 1899-12-30",
+            "date1904_system": "when c:date1904/@val='1', serial 0 represents 1904-01-01",
+            "m_token_disambiguation": "in spreadsheet/chart number format codes, 'm' / 'mm' denotes minutes when immediately following an 'h' token or preceding an 's' token, and months otherwise"
+          },
+          "viewer_relevance": "prevents raw Excel date serials (e.g. 37261) from rendering on category axes and avoids off-by-one-day or month/minute misformatting",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.2.2.71 c:formatCode, §21.2.2.121 c:numFmt, §21.2.2.38 c:date1904, §18.17.4.1 Date Conversion for Serial Values, §18.8.31 numFmts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.chart.stockChartHiLowLines",
+          "kind": "behavior",
+          "subject": [
+            "c:stockChart",
+            "c:hiLowLines",
+            "c:upDownBars"
+          ],
+          "value": "in c:stockChart, series whose c:spPr/a:ln carries a:noFill and whose c:marker/c:symbol is 'none' paint no connecting line or point marker; chart geometry is carried by c:hiLowLines (vertical high-low spans), optional c:upDownBars, and series with visible markers",
+          "viewer_relevance": "prevents stock charts from drawing unintended polylines across high/low series that intentionally disable strokes and markers",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.2.2.200 c:stockChart, §21.2.2.80 c:hiLowLines, §21.2.2.222 c:upDownBars"
             }
           ],
           "confidence": "spec-stated"
@@ -34631,6 +34674,27 @@
           "confidence": "spec-stated"
         },
         {
+          "id": "wml.drawing.inlineExtentOverflow",
+          "kind": "behavior",
+          "subject": [
+            "wp:inline/wp:extent"
+          ],
+          "value": "in paginated WordprocessingML layout, inline drawings and embedded charts preserve their explicit wp:extent cx and cy dimensions — overflowing into the right page margin when cx exceeds the text column width — rather than clamping to 100% column width",
+          "viewer_relevance": "prevents wide inline charts and figures from being artificially shrunk to fit the paragraph column when Word renders them at full wp:extent size",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.4.2.7 wp:extent, §20.4.2.8 wp:inline"
+            },
+            {
+              "spec": "observation",
+              "ref": "Microsoft Word and LibreOffice Writer paginated layout of wide inline charts and images"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
           "id": "wml.drawing.viewer",
           "kind": "behavior",
           "subject": "w:drawing",
@@ -41374,6 +41438,38 @@
           },
           "expected": {
             "enabled": false
+          }
+        },
+        {
+          "id": "axis-numfmt-overrides-cache-when-unlinked",
+          "input": {
+            "cacheFormatCode": "m/d/yyyy",
+            "axisFormatCode": "yyyy-mm",
+            "sourceLinked": false
+          },
+          "expected": {
+            "formatCode": "yyyy-mm"
+          }
+        },
+        {
+          "id": "axis-numfmt-keeps-cache-when-linked",
+          "input": {
+            "cacheFormatCode": "m/d/yyyy",
+            "axisFormatCode": "yyyy-mm",
+            "sourceLinked": true
+          },
+          "expected": {
+            "formatCode": "m/d/yyyy"
+          }
+        },
+        {
+          "id": "format-code-m-disambiguation",
+          "input": {
+            "followsH": true,
+            "precedesS": false
+          },
+          "expected": {
+            "isMinutes": true
           }
         }
       ]

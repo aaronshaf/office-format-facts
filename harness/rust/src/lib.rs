@@ -1605,6 +1605,20 @@ fn eval_charts(input: &Value) -> Value {
         let en = input.get("roundedCorners").and_then(|v| v.as_bool()).unwrap_or(false);
         return json!({ "enabled": en });
     }
+    if let (Some(cache), Some(linked)) = (
+        input.get("cacheFormatCode").and_then(|v| v.as_str()),
+        input.get("sourceLinked").and_then(|v| v.as_bool()),
+    ) {
+        let axis = input.get("axisFormatCode").and_then(|v| v.as_str());
+        let out = if !linked { axis.unwrap_or(cache) } else { cache };
+        return json!({ "formatCode": out });
+    }
+    if let (Some(fh), Some(ps)) = (
+        input.get("followsH").and_then(|v| v.as_bool()),
+        input.get("precedesS").and_then(|v| v.as_bool()),
+    ) {
+        return json!({ "isMinutes": fh || ps });
+    }
     panic!("charts input {:?}", input);
 }
 
