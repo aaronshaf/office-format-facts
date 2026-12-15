@@ -1206,13 +1206,21 @@ def pdfDocFormattingCases : String :=
   let trFill := pdfTextRenderingFills 3
   let twCid := pdfWordSpacingApplies true 32
   let effFs := pdfEffectiveFontSize 1 12
+  let tjKern := classifyTjAdjustment (-40) 333
+  let tjTrack := classifyTjAdjustment (-150) 333
+  let tjSpace := classifyTjAdjustment (-330) 333
+  let tjTab := classifyTjAdjustment (-700) 333
   "    {\"id\":\"horiz-advance-tj-neg120-space\",\"input\":{\"w0\":600,\"tjAdj\":-120,\"tfs\":12,\"tc\":0,\"tw\":2,\"isSingleByteSpace\":true,\"tzPct\":100},\"expected\":{\"milliPt\":" ++ toString adv ++ "}},\n" ++
   "    {\"id\":\"viewport-rot90-swaps-dims\",\"input\":{\"x0\":18,\"y0\":18,\"x1\":594,\"y1\":774,\"rotDeg\":90},\"expected\":{\"width\":" ++ toString vp90.1 ++ ",\"height\":" ++ toString vp90.2 ++ "}},\n" ++
   "    {\"id\":\"pdf-to-viewport-y-flip\",\"input\":{\"cropTopY\":774,\"pdfY\":720},\"expected\":{\"screenY\":" ++ toString vy ++ "}},\n" ++
   "    {\"id\":\"tr-mode-5-clips\",\"input\":{\"trClip\":5},\"expected\":{\"clips\":" ++ jsonBool trClip ++ "}},\n" ++
   "    {\"id\":\"tr-mode-3-invisible-no-fill\",\"input\":{\"trFill\":3},\"expected\":{\"fills\":" ++ jsonBool trFill ++ "}},\n" ++
   "    {\"id\":\"tw-cid-0x0020-ignored\",\"input\":{\"isMultiByte\":true,\"charCode\":32},\"expected\":{\"applies\":" ++ jsonBool twCid ++ "}},\n" ++
-  "    {\"id\":\"effective-font-size-tm-12\",\"input\":{\"tfs\":1,\"tmScaleY\":12},\"expected\":{\"pts\":" ++ toString effFs ++ "}}\n"
+  "    {\"id\":\"effective-font-size-tm-12\",\"input\":{\"tfs\":1,\"tmScaleY\":12},\"expected\":{\"pts\":" ++ toString effFs ++ "}},\n" ++
+  "    {\"id\":\"tj-regime-kerning\",\"input\":{\"tjAdj\":-40,\"spaceWidth\":333},\"expected\":{\"regime\":" ++ jsonStr tjKern ++ "}},\n" ++
+  "    {\"id\":\"tj-regime-tracking\",\"input\":{\"tjAdj\":-150,\"spaceWidth\":333},\"expected\":{\"regime\":" ++ jsonStr tjTrack ++ "}},\n" ++
+  "    {\"id\":\"tj-regime-word-space\",\"input\":{\"tjAdj\":-330,\"spaceWidth\":333},\"expected\":{\"regime\":" ++ jsonStr tjSpace ++ "}},\n" ++
+  "    {\"id\":\"tj-regime-tabular-jump\",\"input\":{\"tjAdj\":-700,\"spaceWidth\":333},\"expected\":{\"regime\":" ++ jsonStr tjTab ++ "}}\n"
 
 def pdfShadingCompositionCases : String :=
   let ua := pdfUnionAlphaMilli 500 500

@@ -2,8 +2,8 @@
 id: "pml/media-smartart-effects"
 title: "PowerPoint media, SmartArt fallbacks, 3D/WordArt, table styles, and text-box insets"
 format: "OOXML PresentationML (PPTX)"
-elements: ["a:blipFill","a:srcRect","a:tile","p:nvPr","dgm:relIds","dsp:drawing","a:scene3d","a:sp3d","a:prstTxWarp","p14:sectionLst","p159:morph","a:tblPr","p:style","a:bodyPr","a:tabLst","p:oleObj"]
-facts: ["pml.media.blipFillCropAndTile","pml.media.audioVideoPosterFrame","pml.smartart.relIdsAndFallbackDrawing","pml.effects.scene3dAndSp3d","pml.text.wordArtWarpAndTextEffects","pml.sections.p14SectionLst","pml.transitions.morphAndExclamationNaming","pml.table.styleFlagsAndTableStylesXml","pml.style.shapeStyleRefsAndPhClr","pml.bodyPr.verticalTextAnchorAndInsets","pml.pPr.tabsHangingIndentsAndRtl","pml.ole.embeddedObjectsAndFallbackPic","pml.mediaVisuals.viewer"]
+elements: ["a:blipFill","a:srcRect","a:tile","p:nvPr","dgm:relIds","dsp:drawing","a:scene3d","a:sp3d","a:prstTxWarp","p14:sectionLst","p159:morph","a:tblPr","a:tr","a:tcPr","p:style","a:bodyPr","a:tabLst","p:oleObj"]
+facts: ["pml.media.blipFillCropAndTile","pml.media.audioVideoPosterFrame","pml.smartart.relIdsAndFallbackDrawing","pml.effects.scene3dAndSp3d","pml.text.wordArtWarpAndTextEffects","pml.sections.p14SectionLst","pml.transitions.morphAndExclamationNaming","pml.table.styleFlagsAndTableStylesXml","pml.table.rowHeightAndCellMargins","pml.table.cellBordersAndUnstyledFallback","pml.style.shapeStyleRefsAndPhClr","pml.bodyPr.verticalTextAnchorAndInsets","pml.pPr.tabsHangingIndentsAndRtl","pml.ole.embeddedObjectsAndFallbackPic","pml.mediaVisuals.viewer"]
 tests: ["corpus/pptx/p01-title-body-slide.pptx", "corpus/pptx/p03-shapes-group-table.pptx", "corpus/pptx/p04-theme-colors-gradients.pptx", "corpus/pptx/p06-hidden-hf-bullets.pptx", "corpus/pptx/p09-fmtscheme-sysclr-geom.pptx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -22,7 +22,7 @@ written_from: "facts only (no spec text in writer context)"
 
 - **3D & WordArt**: `a:scene3d`/`a:sp3d` configure camera, light rig, bevels, and extrusion (degrading to 2-D + `a:effectLst` on 2-D renderers); `a:prstTxWarp` warps text, and `a:rPr` accepts `a:gradFill`, `a:ln`, and `a:effectLst`.
 - **Deck sections & Morph**: `p14:sectionLst` groups slide IDs into named collapsible sections; `p159:morph` pairs shapes across slides (explicitly matched when `p:cNvPr/@name` starts with `!!`).
-- **Tables & `p:style`**: `a:tblPr` toggles `firstRow`, `lastRow`, `firstCol`, `lastCol`, `bandRow`, and `bandCol` over `tableStyles.xml`; `p:style` (`a:lnRef`, `a:fillRef`, `a:effectRef`, `a:fontRef`) indexes `fmtScheme` (`1..999`, or `1001+` for `bgFillStyleLst`) with `phClr` substitution.
+- **Tables & `p:style`**: `a:tblPr` toggles `firstRow`, `lastRow`, `firstCol`, `lastCol`, `bandRow`, and `bandCol` over `tableStyles.xml`; `a:tr/@h` sets the required minimum row height in EMU, while `a:tcPr` defaults omitted margins to `91440` EMU left/right (`0.10 in = 7.2 pt`) and `45720` EMU top/bottom (`0.05 in = 3.6 pt`), aligns vertically via `@anchor` (`t`, `ctr`, `b`), and overrides borders with `a:lnL`/`a:lnR`/`a:lnT`/`a:lnB`/`a:lnTlToBr`/`a:lnBlToTr` (when both `a:tableStyleId` and `a:ln*` are omitted, PowerPoint renders no borders or applies `tableStyles.xml/@def`, whereas LibreOffice Impress draws thin grid lines). `p:style` (`a:lnRef`, `a:fillRef`, `a:effectRef`, `a:fontRef`) indexes `fmtScheme` (`1..999`, or `1001+` for `bgFillStyleLst`) with `phClr` substitution.
 
 ## Text-box insets, vertical text, tabs, and hanging indents
 

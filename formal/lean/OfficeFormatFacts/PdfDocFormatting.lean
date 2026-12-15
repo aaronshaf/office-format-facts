@@ -43,4 +43,23 @@ theorem cid_never_gets_word_spacing (c : Nat) :
 def pdfEffectiveFontSize (tfs tmScaleY : Int) : Nat :=
   (tfs * tmScaleY).natAbs
 
+/-- Classify a `TJ` numeric adjustment (thousandths of em, negative = widen)
+    relative to the font's space glyph width (`spaceWidth`, thousandths of em):
+    - `gap < 100`: intra-word kerning (or tightening)
+    - `100 <= gap < spaceWidth / 2`: letter-spaced tracking (not a word space)
+    - `spaceWidth / 2 <= gap < 1.5 * spaceWidth`: word space
+    - `gap >= 1.5 * spaceWidth`: tabular/column jump (split into new positioned run) -/
+def classifyTjAdjustment (tjAdj spaceWidth : Int) : String :=
+  let gap := -tjAdj
+  if gap < 100 then "kerning"
+  else if gap * 2 < spaceWidth then "tracking"
+  else if gap * 2 < spaceWidth * 3 then "wordSpace"
+  else "tabularJump"
+
+theorem nonneg_tj_is_kerning (tj sw : Int) (h : tj >= 0) :
+    classifyTjAdjustment tj sw = "kerning" := by
+  unfold classifyTjAdjustment
+  have hlt : -tj < 100 := by omega
+  simp [hlt]
+
 end OfficeFormatFacts.PdfDocFormatting

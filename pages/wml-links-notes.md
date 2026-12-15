@@ -3,7 +3,7 @@ id: "wml/links-notes"
 title: "Word hyperlinks, bookmarks, footnotes, and endnotes"
 format: "OOXML WordprocessingML"
 elements: ["w:hyperlink","w:bookmarkStart","w:bookmarkEnd","w:footnoteReference","w:endnoteReference"]
-facts: ["wml.hyperlink","wml.hyperlink.anchor","wml.bookmark.range","wml.bookmark.internal","wml.footnotes.part","wml.endnotes.part","wml.footnote.special","wml.footnote.ref","wml.note.pr","wml.note.placement","wml.note.bodyMarks","wml.linksNotes.viewer"]
+facts: ["wml.hyperlink","wml.hyperlink.anchor","wml.bookmark.range","wml.bookmark.internal","wml.footnotes.part","wml.endnotes.part","wml.footnote.special","wml.footnote.ref","wml.note.pr","wml.note.placement","wml.note.bodyMarks","wml.linksNotes.viewer","wml.footnotes.leadingSpaceAlignment"]
 tests: ["corpus/docx/t17-hyperlinks-bookmarks.docx","corpus/docx/t18-footnotes-endnotes.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -22,7 +22,7 @@ written_from: "facts only (no spec text in writer context)"
 
 Note containers live in `/word/footnotes.xml` (`w:footnotes`) and `/word/endnotes.xml` (`w:endnotes`), linked from `document.xml.rels` and keyed by integer `w:id`. Body runs insert `w:footnoteReference` or `w:endnoteReference` with `w:id` and optional `w:customMarkFollows`. Inside note stories, runs use `w:footnoteRef` or `w:endnoteRef` to print the matching note counter automatically, and `w:separator` / `w:continuationSeparator` to draw divider rules.
 
-Entries whose `w:type` is `separator`, `continuationSeparator`, or `continuationNotice` (typically `w:id="-1"` or `"0"`) hold divider graphics rather than `normal` note bodies and must be excluded from user-visible note numbering. `w:footnotePr` and `w:endnotePr` appear in `w:settings` and `w:sectPr` to configure `w:pos`, `w:numFmt`, `w:numStart`, and `w:numRestart` (`continuous`, `eachSect`, `eachPage`). Footnote `w:pos` accepts `pageBottom` (default), `beneathText`, `sectEnd`, and `docEnd`; endnote `w:pos` accepts `sectEnd` and `docEnd` (default), while `w:sectPr/w:noEndnote` defers section-end endnotes past that section.
+Entries whose `w:type` is `separator`, `continuationSeparator`, or `continuationNotice` (typically `w:id="-1"` or `"0"`) hold divider graphics rather than `normal` note bodies and must be excluded from user-visible note numbering. `w:footnotePr` and `w:endnotePr` appear in `w:settings` and `w:sectPr` to configure `w:pos`, `w:numFmt`, `w:numStart`, and `w:numRestart` (`continuous`, `eachSect`, `eachPage`). Footnote `w:pos` accepts `pageBottom` (default), `beneathText`, `sectEnd`, and `docEnd`; endnote `w:pos` accepts `sectEnd` and `docEnd` (default), while `w:sectPr/w:noEndnote` defers section-end endnotes past that section. Real Word footnotes may also align footnote markers with preserved leading space runs (`<w:t xml:space="preserve">...</w:t>`) placed strictly before `<w:footnoteRef/>` rather than `<w:ind>`, so HTML-based viewers must preserve or measure those leading spaces before injecting the marker.
 
 ## Viewer checklist
 

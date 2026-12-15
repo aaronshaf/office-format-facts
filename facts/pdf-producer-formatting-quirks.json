@@ -147,6 +147,18 @@
         { "spec": "observation", "ref": "merged-PDF subset tag collision pitfall" }
       ],
       "confidence": "spec-stated"
+    },
+    {
+      "id": "pdf.producer.pdfTeXSymbolicFlagsOnly",
+      "kind": "producer-behavior",
+      "subject": "pdfTeX /FontDescriptor /Flags 4 (Symbolic-only) omission on subsetted Type 1 fonts",
+      "value": "pdfTeX emits /Flags 4 (Symbolic bit only) on every subsetted Type 1 font — including monospace typewriter, italic, and bold/heavy faces — omitting FixedPitch (bit 0 = 1), Serif (bit 1 = 2), Italic (bit 6 = 64), and ForceBold (bit 18 = 262144); viewers recover fixed-pitch classification by checking uniformity of non-zero entries in /Widths and recover slant/weight from /ItalicAngle, /FontWeight, and /StemV",
+      "viewer_relevance": "relying solely on /Flags bit 0 misclassifies LaTeX typewriter fonts as proportional and misses italic/bold fallback styling without font-name heuristics",
+      "provenance": [
+        { "spec": "ISO-32000-1", "ref": "§9.8.2 Font Descriptor Flags, Table 123" },
+        { "spec": "observation", "ref": "pdfTeX-1.40.25 subsetted Type 1 font descriptors in academic PDFs" }
+      ],
+      "confidence": "inferred"
     }
   ]
 }

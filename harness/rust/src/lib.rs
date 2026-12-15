@@ -2722,6 +2722,22 @@ fn eval_pdf_doc_formatting(input: &Value) -> Value {
     ) {
         return json!({ "pts": (tfs * sy).unsigned_abs() });
     }
+    if let (Some(tj), Some(sw)) = (
+        input.get("tjAdj").and_then(|v| v.as_i64()),
+        input.get("spaceWidth").and_then(|v| v.as_i64()),
+    ) {
+        let gap = -tj;
+        let regime = if gap < 100 {
+            "kerning"
+        } else if gap * 2 < sw {
+            "tracking"
+        } else if gap * 2 < sw * 3 {
+            "wordSpace"
+        } else {
+            "tabularJump"
+        };
+        return json!({ "regime": regime });
+    }
     panic!("pdf-doc-formatting input {:?}", input);
 }
 

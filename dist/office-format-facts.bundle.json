@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "52fd1589dfacaae7678686e213947c0570113183836eef25aa3e91503d0e08a6",
+  "sources_sha256": "e492b30387719fdc54594dcbd562600d6886dac6eb501f06cf3d4e3d2b71cea9",
   "counts": {
     "fact_sets": 113,
-    "facts": 1471,
+    "facts": 1476,
     "mappings": 38,
     "conformance_suites": 50,
-    "conformance_cases": 521
+    "conformance_cases": 525
   },
   "facts": {
     "dml-charts": {
@@ -16585,17 +16585,17 @@
         {
           "id": "pdf.docfmt.fontSubstitutionMetricDrift",
           "kind": "behavior",
-          "subject": "Non-embedded font substitution and per-glyph width locking",
-          "value": "when a non-embedded font is substituted by a local system font whose native glyph widths differ, conforming viewers still place each glyph at the advance specified by the PDF /Widths array (or stretch/compress the run horizontally) to prevent line overflow and column collisions",
-          "viewer_relevance": "locking glyph x-positions to PDF /Widths preserves document layout fidelity even when the exact font is unavailable",
+          "subject": "Font substitution (non-embedded, Type 1 /FontFile PFB, Type 3) and per-glyph width locking",
+          "value": "when a non-embedded font — or an embedded PostScript Type 1 (/FontFile PFB) or Type 3 (/CharProcs) font that browser/DOM CSS @font-face cannot load natively — is substituted by a fallback face whose native glyph widths differ, conforming viewers must still lock each glyph or run advance to the PDF /Widths array (via per-glyph x-placement or horizontal scaleX) to prevent line overflow and inter-span collisions",
+          "viewer_relevance": "locking glyph x-positions or run advances to PDF /Widths is mandatory for both missing fonts and browser-substituted Type 1 PFB fonts",
           "provenance": [
             {
               "spec": "ISO-32000-1",
-              "ref": "§9.6.2.2 Standard Type 1 Fonts, §9.8.1 Font Descriptors"
+              "ref": "§9.6.2.2 Standard Type 1 Fonts, §9.8.1 Font Descriptors, §9.9 Embedded Font Programs"
             },
             {
               "spec": "observation",
-              "ref": "pdf.js canvas.js / text_layer.js width scaling"
+              "ref": "pdf.js canvas.js / text_layer.js width scaling and browser Type 1 PFB substitution"
             }
           ],
           "confidence": "spec-stated"
@@ -21733,6 +21733,24 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.producer.pdfTeXSymbolicFlagsOnly",
+          "kind": "producer-behavior",
+          "subject": "pdfTeX /FontDescriptor /Flags 4 (Symbolic-only) omission on subsetted Type 1 fonts",
+          "value": "pdfTeX emits /Flags 4 (Symbolic bit only) on every subsetted Type 1 font — including monospace typewriter, italic, and bold/heavy faces — omitting FixedPitch (bit 0 = 1), Serif (bit 1 = 2), Italic (bit 6 = 64), and ForceBold (bit 18 = 262144); viewers recover fixed-pitch classification by checking uniformity of non-zero entries in /Widths and recover slant/weight from /ItalicAngle, /FontWeight, and /StemV",
+          "viewer_relevance": "relying solely on /Flags bit 0 misclassifies LaTeX typewriter fonts as proportional and misses italic/bold fallback styling without font-name heuristics",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.8.2 Font Descriptor Flags, Table 123"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdfTeX-1.40.25 subsetted Type 1 font descriptors in academic PDFs"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
@@ -24046,6 +24064,29 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.layout.tjAdjustmentRegimes",
+          "kind": "behavior",
+          "subject": "TJ negative numeric adjustment regimes: kerning, letter-spaced tracking, word space, and tabular jump",
+          "value": {
+            "kerning": "gap = -Tj < 100 thousandths of em (or Tj >= 0 tightening): intra-word pair kerning, emit no space",
+            "tracking": "100 <= -Tj < 0.5 * spaceWidth (e.g. uniform -130..-200 between letters in tracked small-caps or headings): letter-spaced tracking, do NOT inject word spaces",
+            "wordSpace": "0.5 * spaceWidth <= -Tj < 1.5 * spaceWidth (typically ~200..250+ thousandths of em): true word boundary within the same run",
+            "tabularJump": "-Tj >= 1.5 * spaceWidth: large horizontal or column jump that must split into a new positioned text run rather than collapsing to a single space"
+          },
+          "viewer_relevance": "classifying negative TJ adjustments relative to the font's space glyph width prevents gluing words together, splitting tracked headings into single letters, or collapsing tabular columns",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.4.3 Text-Showing Operators"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdfTeX-1.40.25 negative TJ kerning, tracking, word-space, and tabular-jump regimes"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
@@ -26434,6 +26475,69 @@
             {
               "spec": "ECMA-376",
               "ref": "Part 1 §21.1.3.15 tblPr, §20.1.4.2.26 tblStyle"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p03-shapes-group-table"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.table.rowHeightAndCellMargins",
+          "kind": "attributes",
+          "subject": "DrawingML table row height (a:tr/@h) and cell margins/anchor (a:tcPr)",
+          "value": {
+            "tr_h": "required minimum row height in EMU (e.g. 558800 EMU = 44 pt); rows grow taller if wrapped cell content exceeds @h",
+            "tcPr_default_margins_emu": {
+              "marL": 91440,
+              "marR": 91440,
+              "marT": 45720,
+              "marB": 45720
+            },
+            "tcPr_anchor": [
+              "t (top, default)",
+              "ctr (middle)",
+              "b (bottom)"
+            ]
+          },
+          "viewer_relevance": "omitted a:tcPr/@marL and @marR default to 91440 EMU (0.10 in = 7.2 pt) and @marT/@marB default to 45720 EMU (0.05 in = 3.6 pt); @anchor vertically aligns cell text within the resolved row height",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §21.1.3.16 tr, §21.1.3.17 tcPr"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p03-shapes-group-table"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.table.cellBordersAndUnstyledFallback",
+          "kind": "behavior",
+          "subject": "DrawingML table cell borders (a:tcPr/a:ln*) and unstyled table fallback",
+          "value": {
+            "border_elements": [
+              "a:lnL",
+              "a:lnR",
+              "a:lnT",
+              "a:lnB",
+              "a:lnTlToBr",
+              "a:lnBlToTr"
+            ],
+            "unstyled_fallback": "when a:tblPr omits a:tableStyleId and a:tcPr omits explicit a:ln* borders, PowerPoint renders no borders (or applies ppt/tableStyles.xml/@def if present), whereas LibreOffice Impress draws thin cell grid lines"
+          },
+          "viewer_relevance": "explicit a:tcPr border lines override tableStyles.xml; viewers targeting PowerPoint parity should resolve tableStyles.xml/@def rather than inventing unconditional grid lines",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §21.1.3.17 tcPr, §20.1.4.2.27 tblStyleLst"
+            },
+            {
+              "spec": "observation",
+              "ref": "PowerPoint vs LibreOffice Impress unstyled DrawingML table border rendering"
             },
             {
               "spec": "corpus",
@@ -33582,6 +33686,28 @@
             {
               "spec": "observation",
               "ref": "viewer-read-path:wml-links-notes"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "wml.footnotes.leadingSpaceAlignment",
+          "kind": "producer-behavior",
+          "subject": [
+            "w:footnote",
+            "w:t/@xml:space",
+            "w:footnoteRef"
+          ],
+          "value": "real Word footnotes sometimes indent or align footnote markers using preserved leading space runs (<w:t xml:space=\"preserve\">...</w:t>) strictly before <w:footnoteRef/> rather than <w:ind>; HTML whitespace collapsing snaps those leading spaces to 0pt unless preserved or measured before marker injection",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.3.31 w:t, §17.11.13 w:footnoteRef"
+            },
+            {
+              "spec": "observation",
+              "ref": "real-world Word footnote alignment via leading preserved space runs before w:footnoteRef"
             }
           ],
           "confidence": "inferred"
@@ -41053,6 +41179,46 @@
           },
           "expected": {
             "pts": 12
+          }
+        },
+        {
+          "id": "tj-regime-kerning",
+          "input": {
+            "tjAdj": -40,
+            "spaceWidth": 333
+          },
+          "expected": {
+            "regime": "kerning"
+          }
+        },
+        {
+          "id": "tj-regime-tracking",
+          "input": {
+            "tjAdj": -150,
+            "spaceWidth": 333
+          },
+          "expected": {
+            "regime": "tracking"
+          }
+        },
+        {
+          "id": "tj-regime-word-space",
+          "input": {
+            "tjAdj": -330,
+            "spaceWidth": 333
+          },
+          "expected": {
+            "regime": "wordSpace"
+          }
+        },
+        {
+          "id": "tj-regime-tabular-jump",
+          "input": {
+            "tjAdj": -700,
+            "spaceWidth": 333
+          },
+          "expected": {
+            "regime": "tabularJump"
           }
         }
       ]
