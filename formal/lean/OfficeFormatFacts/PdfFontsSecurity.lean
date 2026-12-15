@@ -67,4 +67,23 @@ def sfntStyleIsItalic (macStyle os2FsSelection : Nat) : Bool :=
 theorem sfnt_os2_weight_700_is_bold : sfntStyleIsBold 0 700 0 = true := rfl
 theorem sfnt_macstyle_bit1_is_italic : sfntStyleIsItalic 2 0 = true := rfl
 
+/-- Adobe Glyph List §2 (referenced by ISO 32000-1 §9.10.2): strip any `.suffix`
+    from the first `.` onward (e.g. `"t_h.1"` → `"t_h"`, `"i.noconnect"` → `"i"`). -/
+def stripAglSuffix (glyphName : String) : String :=
+  glyphName.takeWhile (fun c => c != '.')
+
+theorem stripAglSuffix_ligature : stripAglSuffix "t_h.1" = "t_h" := by native_decide
+theorem stripAglSuffix_alt : stripAglSuffix "i.noconnect" = "i" := by native_decide
+
+/-- ISO 32000-1 §9.10.2: when `/ToUnicode` is absent, empty, or maps to `U+FFFD`,
+    viewers fall back to `/Encoding /Differences` + Adobe Glyph List. -/
+def shouldFallbackToAgl (toUnicode? : Option String) : Bool :=
+  match toUnicode? with
+  | none => true
+  | some "" => true
+  | some "\uFFFD" => true
+  | some _ => false
+
+theorem toUnicode_fffd_falls_back_to_agl : shouldFallbackToAgl (some "\uFFFD") = true := rfl
+
 end OfficeFormatFacts.PdfFontsSecurity

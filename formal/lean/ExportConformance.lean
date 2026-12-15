@@ -1162,7 +1162,10 @@ def pdfFontsSecurityCases : String :=
   "    {\"id\":\"font-subtype-type0-valid\",\"input\":{\"fontSubtype\":\"Type0\"},\"expected\":{\"valid\":" ++ jsonBool ftOk ++ "}},\n" ++
   "    {\"id\":\"symbolic-truetype-empty-tounicode-uses-cmap\",\"input\":{\"isSymbolic\":true,\"hasEncoding\":false,\"hasNonEmptyToUnicode\":false},\"expected\":{\"glyphSource\":" ++ jsonStr symTt ++ "}},\n" ++
   "    {\"id\":\"sfnt-style-os2-bold-fallback\",\"input\":{\"macStyle\":0,\"os2WeightClass\":700,\"os2FsSelection\":0},\"expected\":{\"isBold\":" ++ jsonBool (sfntStyleIsBold 0 700 0) ++ ",\"isItalic\":" ++ jsonBool (sfntStyleIsItalic 0 0) ++ "}},\n" ++
-  "    {\"id\":\"sfnt-style-macstyle-italic-fallback\",\"input\":{\"macStyle\":2,\"os2WeightClass\":400,\"os2FsSelection\":0},\"expected\":{\"isBold\":" ++ jsonBool (sfntStyleIsBold 2 400 0) ++ ",\"isItalic\":" ++ jsonBool (sfntStyleIsItalic 2 0) ++ "}}\n"
+  "    {\"id\":\"sfnt-style-macstyle-italic-fallback\",\"input\":{\"macStyle\":2,\"os2WeightClass\":400,\"os2FsSelection\":0},\"expected\":{\"isBold\":" ++ jsonBool (sfntStyleIsBold 2 400 0) ++ ",\"isItalic\":" ++ jsonBool (sfntStyleIsItalic 2 0) ++ "}},\n" ++
+  "    {\"id\":\"agl-strip-suffix-ligature\",\"input\":{\"aglGlyphName\":\"t_h.1\"},\"expected\":{\"baseGlyph\":" ++ jsonStr (stripAglSuffix "t_h.1") ++ "}},\n" ++
+  "    {\"id\":\"agl-strip-suffix-stylistic-alt\",\"input\":{\"aglGlyphName\":\"i.noconnect\"},\"expected\":{\"baseGlyph\":" ++ jsonStr (stripAglSuffix "i.noconnect") ++ "}},\n" ++
+  "    {\"id\":\"tounicode-fffd-triggers-agl-fallback\",\"input\":{\"toUnicodeCandidate\":\"\\uFFFD\"},\"expected\":{\"fallbackToAgl\":" ++ jsonBool (shouldFallbackToAgl (some "\uFFFD")) ++ "}}\n"
 
 def pdfPatternsOcgSigCases : String :=
   let ocAll := evalOcmdPolicy "AllOn" [true, true]

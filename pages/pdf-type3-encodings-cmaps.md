@@ -3,7 +3,7 @@ id: "pdf/type3-encodings-cmaps"
 title: "PDF Type 3 fonts, predefined encodings, CMap tables, and embedded font streams"
 format: "PDF 1.7 / PDF 2.0 (ISO 32000)"
 elements: ["Type3","CharProcs","FontMatrix","FontBBox","d0","d1","WinAnsiEncoding","MacRomanEncoding","CIDSystemInfo","CIDToGIDMap","DW2","W2","FontFile","FontFile2","FontFile3"]
-facts: ["pdf.type3.dictKeys","pdf.type3.d0AndD1Operators","pdf.encoding.predefinedNames","pdf.encoding.winAnsiVsLatin1","pdf.encoding.trueTypeNonSymbolicVsSymbolic","pdf.cmap.predefinedCollections","pdf.cmap.cidSystemInfo","pdf.cmap.streamDirectives","pdf.cid.verticalMetrics","pdf.cid.cidToGidMap","pdf.font.embeddedStreamSubtypes","pdf.font.subsetPrefix","pdf.font.aglAndActualText"]
+facts: ["pdf.type3.dictKeys","pdf.type3.d0AndD1Operators","pdf.encoding.predefinedNames","pdf.encoding.winAnsiVsLatin1","pdf.encoding.trueTypeNonSymbolicVsSymbolic","pdf.cmap.predefinedCollections","pdf.cmap.cidSystemInfo","pdf.cmap.streamDirectives","pdf.cid.verticalMetrics","pdf.cid.cidToGidMap","pdf.font.embeddedStreamSubtypes","pdf.font.subsetPrefix","pdf.font.aglAndActualText","pdf.font.aglSuffixFallbackOnUfffd"]
 tests: ["corpus/pdf/d13-type3-encodings.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -31,7 +31,7 @@ A `/Type3` font defines each glyph as a PDF content stream in `/CharProcs` trans
 
 - **Font streams**: `/FontFile` (Type 1 with `/Length1`–`/Length3`), `/FontFile2` (TrueType), and `/FontFile3` (`/Type1C`, `/CIDFontType0C`, or `/OpenType`).
 - **Subset tags**: 6 uppercase ASCII letters plus `+` (e.g., `/ABCDEF+Helvetica`).
-- **Unicode fallback order**: `/ActualText` → `/ToUnicode` CMap → `/Encoding` + `/Differences` via Adobe Glyph List → predefined CJK UCS2 CMap.
+- **Unicode fallback order**: `/ActualText` → `/ToUnicode` CMap → `/Encoding` + `/Differences` via Adobe Glyph List → predefined CJK UCS2 CMap. When `/ToUnicode` is absent or yields `U+FFFD` (such as InDesign stylistic alternates `/t_h.1`, `/i.noconnect`, `/t.up`, `/s.alt`, `/n.up`), fall back to the `/Differences` glyph name: strip from the first `.` onward, split ligatures on `_`, and map each component via the Adobe Glyph List.
 
 ## Viewer checklist
 

@@ -2632,6 +2632,15 @@ fn eval_pdf_fonts_security(input: &Value) -> Value {
             "isItalic": (ms & 2) != 0 || (fs & 1) != 0,
         });
     }
+    if let Some(g) = input.get("aglGlyphName").and_then(|v| v.as_str()) {
+        let base = g.split('.').next().unwrap_or(g);
+        return json!({ "baseGlyph": base });
+    }
+    if input.get("toUnicodeCandidate").is_some() {
+        let s = input.get("toUnicodeCandidate").and_then(|v| v.as_str());
+        let fb = matches!(s, None | Some("") | Some("\u{FFFD}"));
+        return json!({ "fallbackToAgl": fb });
+    }
     panic!("pdf-fonts-security input {:?}", input);
 }
 
