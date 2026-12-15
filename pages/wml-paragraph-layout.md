@@ -2,8 +2,8 @@
 id: "wml/paragraph-layout"
 title: "Word paragraph layout (alignment, indents, spacing, breaks)"
 format: "OOXML WordprocessingML"
-elements: ["w:pPr","w:jc","w:ind","w:spacing","w:snapToGrid","w:textAlignment","w:keepNext","w:keepLines","w:pageBreakBefore","w:br"]
-facts: ["wml.pPr.jc","wml.pPr.ind","wml.pPr.spacing.beforeAfter","wml.pPr.spacing.collapse","wml.pPr.spacing.line","wml.pPr.keepNext","wml.pPr.keepLines","wml.pPr.pageBreakBefore","wml.r.br.page","wml.pPr.bidi","wml.pPr.widowControl","wml.pPr.eastAsianLineBreak","wml.pPr.lineHeight.fontMetrics","wml.pPr.lineHeight.exactClipping","wml.pPr.lineHeight.snapToGrid","wml.pPr.lineHeight.textAlignment","wml.pPr.lineHeight.compatFlags","wml.pPr.lineHeight.emptyParagraphMark","wml.pPr.lineHeight.leadingDistribution","wml.pPr.lineHeight.inlineAndVertAlign","wml.pPr.lineHeight.printerAndRounding"]
+elements: ["w:pPr","w:jc","w:ind","w:spacing","w:snapToGrid","w:textAlignment","w:framePr","w:keepNext","w:keepLines","w:pageBreakBefore","w:br"]
+facts: ["wml.pPr.jc","wml.pPr.ind","wml.pPr.spacing.beforeAfter","wml.pPr.spacing.collapse","wml.pPr.spacing.line","wml.pPr.keepNext","wml.pPr.keepLines","wml.pPr.pageBreakBefore","wml.r.br.page","wml.pPr.bidi","wml.pPr.widowControl","wml.pPr.eastAsianLineBreak","wml.pPr.lineHeight.fontMetrics","wml.pPr.lineHeight.exactClipping","wml.pPr.lineHeight.snapToGrid","wml.pPr.lineHeight.textAlignment","wml.pPr.lineHeight.compatFlags","wml.pPr.lineHeight.emptyParagraphMark","wml.pPr.lineHeight.leadingDistribution","wml.pPr.lineHeight.inlineAndVertAlign","wml.pPr.lineHeight.printerAndRounding","wml.pPr.framePrDropCap"]
 tests: ["corpus/docx/t15-paragraph-indents-spacing.docx","corpus/docx/t16-page-break-keep.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -32,6 +32,7 @@ East Asian and facing-page controls on `w:pPr` include `w:wordWrap` (default `tr
 - Compatibility flags in `w:compat` (`w:noLeading`, `w:suppressTopSpacing`, `w:suppressTopSpacingWP`, `w:usePrinterMetrics`, `w:spacingInWholePoints`, `w:suppressBottomSpacing`) omit external font leading, switch to printer metrics, round paragraph spacing to whole points, or suppress extra line-spacing at page top/bottom.
 - An empty `<w:p/>` reserves one full line box sized from `w:pPr/w:rPr/w:sz` (cascading through style and `docDefaults`), and non-empty paragraphs include `w:pPr/w:rPr` in the last line's max metrics unless hidden via `w:vanish`.
 - Unlike CSS half-leading, Word places extra `auto`-multiplier spacing (`w:line > 240`) below the line's descent; under `exact`/`atLeast`, extra height above descent shifts the baseline to `lineBoxHeight - descent`. Under `auto`/`atLeast`, inline `wp:inline` drawings expand ascent above the baseline without multiplying the image height by the `auto` factor, whereas `exact` clips inline drawings and raised `w:position` runs vertically.
+- Drop caps are encoded as a separate preceding `w:p` with `w:framePr` (`w:dropCap="drop"|"margin"`, `w:lines="N"`, `w:wrap="around"`) whose own `w:rPr/w:sz` already carries the enlarged font size; HTML viewers must honor `w:sz` and `w:lines` directly rather than applying CSS `::first-letter` scaling.
 
 ## Pagination hints and explicit breaks
 

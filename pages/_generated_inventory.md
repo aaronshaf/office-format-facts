@@ -1,13 +1,13 @@
 # Generated inventory (do not edit)
 
-facts-digest: a7a06bf6e2d9
+facts-digest: b84a91e3e478
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 113 |
-| Unique facts | 1476 |
+| Unique facts | 1477 |
 | Mappings | 38 |
 | Pages | 114 |
 | Conformance suites | 50 |
@@ -126,7 +126,7 @@ facts-digest: a7a06bf6e2d9
 | wml-forms-controls | 12 | 11 | 0 | 1 | 1 |
 | wml-links-notes | 13 | 11 | 0 | 2 | 1 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
-| wml-paragraph-layout | 21 | 18 | 0 | 3 | 4 |
+| wml-paragraph-layout | 22 | 19 | 0 | 3 | 4 |
 | wml-paragraph-run-basic | 14 | 8 | 6 | 0 | 2 |
 | wml-revisions-comments | 13 | 11 | 0 | 2 | 1 |
 | wml-sections-pages | 12 | 11 | 0 | 1 | 1 |
