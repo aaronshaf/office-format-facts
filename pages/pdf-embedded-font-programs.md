@@ -3,7 +3,7 @@ id: "pdf/embedded-font-programs"
 title: "Embedded PDF font programs: Type 1, CFF, TrueType, OpenType, and cmap/GID mapping"
 format: "PDF 1.7 / PDF 2.0 (ISO 32000)"
 elements: ["FontFile","FontFile2","FontFile3","Length1","Length2","Length3","CIDToGIDMap","FontBBox","BaseFont","MissingWidth"]
-facts: ["pdf.fontprog.type1LengthSegments","pdf.fontprog.type1EexecAndLenIV","pdf.fontprog.type1SeacComposites","pdf.fontprog.fontMatrixDefault","pdf.fontprog.fontFile3Subtypes","pdf.fontprog.trueTypeRequiredTables","pdf.fontprog.trueTypeCmapLookupOrder","pdf.fontprog.cffCharsetAndFdSelect","pdf.fontprog.subsetPrefixNormalization","pdf.fontprog.zeroFontBBoxFallback","pdf.fontprog.cidToGidMapIdentityVsStream","pdf.fontprog.notdefGlyphZeroRule","pdf.fontprog.symbolicTrueTypeEmptyToUnicode","pdf.fontprog.viewerChecklist"]
+facts: ["pdf.fontprog.type1LengthSegments","pdf.fontprog.type1EexecAndLenIV","pdf.fontprog.type1SeacComposites","pdf.fontprog.fontMatrixDefault","pdf.fontprog.fontFile3Subtypes","pdf.fontprog.trueTypeRequiredTables","pdf.fontprog.trueTypeCmapLookupOrder","pdf.fontprog.cffCharsetAndFdSelect","pdf.fontprog.subsetPrefixNormalization","pdf.fontprog.zeroFontBBoxFallback","pdf.fontprog.cidToGidMapIdentityVsStream","pdf.fontprog.notdefGlyphZeroRule","pdf.fontprog.symbolicTrueTypeEmptyToUnicode","pdf.fontprog.sfntStyleMetadataFallback","pdf.fontprog.viewerChecklist"]
 tests: ["corpus/pdf/d04-fonts-encoding.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -19,7 +19,7 @@ written_from: "facts only (no spec text in writer context)"
 
 ## TrueType, OpenType, CIDToGIDMap, and fallback rules
 
-- **Subsetted TrueType & browser OTS**: `/FontFile2` subsets frequently omit `cmap`, `OS/2`, `post`, and `name`; browser viewers must synthesize them for OpenType Sanitizer (`@font-face`) acceptance.
+- **Subsetted TrueType, SFNT style fallback & browser OTS**: `/FontFile2` subsets frequently omit `cmap`, `OS/2`, `post`, and `name`; browser viewers must synthesize them for OpenType Sanitizer (`@font-face`) acceptance. When `/BaseFont` omits style suffixes and `/FontDescriptor` omits `ForceBold`/`ItalicAngle`/`FontWeight`, viewers should inspect embedded SFNT `head.macStyle` (bit 0 = bold, bit 1 = italic) and `OS/2` (`usWeightClass >= 600`, `fsSelection` bit 0 = italic, bit 5 = bold) to recover bold/italic styling.
 - **TrueType `cmap` lookup & symbolic Quartz/Excel subsets**: non-symbolic simple fonts map via `/Encoding` → Adobe Glyph List → `(3,1)` Microsoft Unicode `cmap` (falling back to `(1,0)`), whereas symbolic fonts ignore `/Encoding` and query `(1,0)` or `(3,0)` Microsoft Symbol `cmap` (with `0xF000` high-byte offset). macOS Quartz/Excel subsets often emit `/Flags 4` (Symbolic), no `/Encoding`, an empty `/ToUnicode` CMap, and a minimal 11-table `/FontFile2` (omitting `OS/2`, `post`, and `(3,1)` `cmap`), so web viewers must load `/FontFile2` via `(1,0)`/`(3,0)` and synthesize OTS-compliant `(3,1)` `cmap`, `OS/2`, and `post` tables rather than rendering raw ASCII bytes.
 - **CID mapping, prefixes, and `.notdef`**: `/CIDToGIDMap` streams on `/CIDFontType2` store big-endian `uint16` GIDs (`2 * CID`); subset prefixes are strictly 6 uppercase ASCII letters plus `+`; `[0 0 0 0]` `/FontBBox` means unbounded (do not clip); unmapped codes fall back to GID 0 (`.notdef`) advancing by `/MissingWidth` (or `/DW`).
 

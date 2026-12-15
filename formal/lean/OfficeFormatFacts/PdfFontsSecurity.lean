@@ -54,4 +54,17 @@ def resolveTrueTypeGlyphSource
 theorem symbolic_no_encoding_uses_embedded_cmap (tu : Bool) :
     resolveTrueTypeGlyphSource true false tu = "embeddedCmap" := rfl
 
+/-- ISO/IEC 14496-22 SFNT `head.macStyle` (bit 0 = bold) and `OS/2` (`usWeightClass >= 600`
+    or `fsSelection` bit 5 = 32) fallback when `/BaseFont` and `/FontDescriptor` omit bold flags. -/
+def sfntStyleIsBold (macStyle os2WeightClass os2FsSelection : Nat) : Bool :=
+  (macStyle &&& 1) != 0 || os2WeightClass >= 600 || (os2FsSelection &&& 32) != 0
+
+/-- ISO/IEC 14496-22 SFNT `head.macStyle` (bit 1 = italic) and `OS/2.fsSelection` (bit 0 = italic)
+    fallback when `/BaseFont` and `/FontDescriptor` omit italic flags. -/
+def sfntStyleIsItalic (macStyle os2FsSelection : Nat) : Bool :=
+  (macStyle &&& 2) != 0 || (os2FsSelection &&& 1) != 0
+
+theorem sfnt_os2_weight_700_is_bold : sfntStyleIsBold 0 700 0 = true := rfl
+theorem sfnt_macstyle_bit1_is_italic : sfntStyleIsItalic 2 0 = true := rfl
+
 end OfficeFormatFacts.PdfFontsSecurity

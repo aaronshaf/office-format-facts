@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "de5db2542e650a4efea8ef2d58d895b3227d15dca10c4964a344e046b2a39ba2",
+  "sources_sha256": "ea24622fa755c01d22bc032e32430ed5b1258ee8758abe189cdc1858eaaaee5e",
   "counts": {
     "fact_sets": 121,
-    "facts": 1612,
+    "facts": 1614,
     "mappings": 38,
     "conformance_suites": 53,
-    "conformance_cases": 575
+    "conformance_cases": 577
   },
   "facts": {
     "dml-charts": {
@@ -17800,6 +17800,29 @@
           "confidence": "spec-stated"
         },
         {
+          "id": "pdf.fontprog.sfntStyleMetadataFallback",
+          "kind": "behavior",
+          "subject": [
+            "/FontFile2",
+            "head.macStyle",
+            "OS/2.usWeightClass",
+            "OS/2.fsSelection"
+          ],
+          "value": "subsetted TrueType fonts may omit style suffixes in /BaseFont and omit ForceBold, ItalicAngle, and FontWeight in /FontDescriptor while encoding bold and italic style inside the embedded SFNT /FontFile2 program via head.macStyle (bit 0 = bold, bit 1 = italic) and OS/2 (usWeightClass >= 600, fsSelection bit 0 = italic, bit 5 = bold)",
+          "viewer_relevance": "inspecting embedded SFNT head.macStyle and OS/2 style tables recovers bold/italic weight and slant for fallback font substitution when /BaseFont and /FontDescriptor omit style flags",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.2 Type 1 and TrueType Fonts, §9.8.1 Font Descriptors"
+            },
+            {
+              "spec": "observation",
+              "ref": "ISO/IEC 14496-22 SFNT head table (macStyle bits 0–1) and OS/2 table (usWeightClass, fsSelection)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
           "id": "pdf.fontprog.viewerChecklist",
           "kind": "invariant",
           "subject": "embedded font program viewer checklist",
@@ -26569,6 +26592,29 @@
             {
               "spec": "ISO-32000-2",
               "ref": "§9.7.4.3 Glyph Metrics in CIDFonts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.text.trStrokeAndSyntheticBold",
+          "kind": "behavior",
+          "subject": [
+            "Tr 1",
+            "Tr 2",
+            "Tr 5",
+            "Tr 6"
+          ],
+          "value": "text rendering modes 2 (fill then stroke) and 6 (fill, stroke, and clip) thicken glyph stems using the active stroking colour and line width, commonly used by producers for synthetic bold weight; modes 1 (stroke) and 5 (stroke and clip) paint hollow glyph outlines solely with the stroking colour and omit interior fill",
+          "viewer_relevance": "treating Tr 1/2/5/6 as plain Tr 0 fill loses synthetic-bold headings and turns hollow outlined display text solid",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.3.6 Text Rendering Mode, Table 106"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§9.3.6 Text rendering mode"
             }
           ],
           "confidence": "spec-stated"
@@ -44333,6 +44379,30 @@
           },
           "expected": {
             "glyphSource": "embeddedCmap"
+          }
+        },
+        {
+          "id": "sfnt-style-os2-bold-fallback",
+          "input": {
+            "macStyle": 0,
+            "os2WeightClass": 700,
+            "os2FsSelection": 0
+          },
+          "expected": {
+            "isBold": true,
+            "isItalic": false
+          }
+        },
+        {
+          "id": "sfnt-style-macstyle-italic-fallback",
+          "input": {
+            "macStyle": 2,
+            "os2WeightClass": 400,
+            "os2FsSelection": 0
+          },
+          "expected": {
+            "isBold": false,
+            "isItalic": true
           }
         }
       ]

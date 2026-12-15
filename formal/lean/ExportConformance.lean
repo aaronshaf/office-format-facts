@@ -1160,7 +1160,9 @@ def pdfFontsSecurityCases : String :=
   "    {\"id\":\"cipher-v5-r6-aes256\",\"input\":{\"v\":5,\"r\":6},\"expected\":{\"cipher\":" ++ jsonStr cAes256 ++ "}},\n" ++
   "    {\"id\":\"cipher-v2-r3-rc4\",\"input\":{\"v\":2,\"r\":3},\"expected\":{\"cipher\":" ++ jsonStr cRc4 ++ "}},\n" ++
   "    {\"id\":\"font-subtype-type0-valid\",\"input\":{\"fontSubtype\":\"Type0\"},\"expected\":{\"valid\":" ++ jsonBool ftOk ++ "}},\n" ++
-  "    {\"id\":\"symbolic-truetype-empty-tounicode-uses-cmap\",\"input\":{\"isSymbolic\":true,\"hasEncoding\":false,\"hasNonEmptyToUnicode\":false},\"expected\":{\"glyphSource\":" ++ jsonStr symTt ++ "}}\n"
+  "    {\"id\":\"symbolic-truetype-empty-tounicode-uses-cmap\",\"input\":{\"isSymbolic\":true,\"hasEncoding\":false,\"hasNonEmptyToUnicode\":false},\"expected\":{\"glyphSource\":" ++ jsonStr symTt ++ "}},\n" ++
+  "    {\"id\":\"sfnt-style-os2-bold-fallback\",\"input\":{\"macStyle\":0,\"os2WeightClass\":700,\"os2FsSelection\":0},\"expected\":{\"isBold\":" ++ jsonBool (sfntStyleIsBold 0 700 0) ++ ",\"isItalic\":" ++ jsonBool (sfntStyleIsItalic 0 0) ++ "}},\n" ++
+  "    {\"id\":\"sfnt-style-macstyle-italic-fallback\",\"input\":{\"macStyle\":2,\"os2WeightClass\":400,\"os2FsSelection\":0},\"expected\":{\"isBold\":" ++ jsonBool (sfntStyleIsBold 2 400 0) ++ ",\"isItalic\":" ++ jsonBool (sfntStyleIsItalic 2 0) ++ "}}\n"
 
 def pdfPatternsOcgSigCases : String :=
   let ocAll := evalOcmdPolicy "AllOn" [true, true]

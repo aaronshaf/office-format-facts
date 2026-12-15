@@ -2622,6 +2622,16 @@ fn eval_pdf_fonts_security(input: &Value) -> Value {
         };
         return json!({ "glyphSource": src });
     }
+    if let (Some(ms), Some(wc), Some(fs)) = (
+        input.get("macStyle").and_then(|v| v.as_u64()),
+        input.get("os2WeightClass").and_then(|v| v.as_u64()),
+        input.get("os2FsSelection").and_then(|v| v.as_u64()),
+    ) {
+        return json!({
+            "isBold": (ms & 1) != 0 || wc >= 600 || (fs & 32) != 0,
+            "isItalic": (ms & 2) != 0 || (fs & 1) != 0,
+        });
+    }
     panic!("pdf-fonts-security input {:?}", input);
 }
 
