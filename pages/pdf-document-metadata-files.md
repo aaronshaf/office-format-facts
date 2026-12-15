@@ -30,11 +30,11 @@ A file specification dictionary has `F` (a byte string, the legacy name) and `UF
 
 The embedded stream is typed `EmbeddedFile`. Its `Params` dictionary records the uncompressed `Size`, creation and modification dates, and a `CheckSum` that is the MD5 digest of the uncompressed data. A reader can check an extracted attachment against these before it trusts the bytes.
 
-In PDF 2.0, attachments can be tied to the object that uses them through `AF` arrays and an `AFRelationship` name. The names are `Source`, `Data`, `Alternative`, `Supplement`, `EncryptedPayload`, `FormData`, `Schema`, and `Unspecified`. The fallback value still needs confirmation.
+In PDF 2.0, attachments can be tied to the object that uses them through `AF` arrays and an `AFRelationship` name. The standard names are `Source`, `Data`, `Alternative`, `Supplement`, `EncryptedPayload`, `FormData`, `Schema`, and `Unspecified` (the fallback when omitted or when no specific role applies).
 
 ## Document information and XMP
 
-The Info dictionary carries `Title`, `Author`, `Subject`, `Keywords`, `Creator`, `Producer`, `CreationDate`, `ModDate`, and `Trapped`, where `Trapped` is a name of `True`, `False`, or `Unknown`. PDF 2.0 deprecates every key except the two dates, and descriptive metadata moves into the XMP packet referenced from the catalog's `Metadata` stream. The XMP packet is XML and is usually stored uncompressed. When the two disagree, a 2.0-aware reader should show the XMP value. The exact precedence rule needs confirmation in the metadata clause.
+The Info dictionary carries `Title`, `Author`, `Subject`, `Keywords`, `Creator`, `Producer`, `CreationDate`, `ModDate`, and `Trapped`, where `Trapped` is a name of `True`, `False`, or `Unknown`. PDF 2.0 deprecates every key except `CreationDate` and `ModDate`, and descriptive metadata moves into the XMP packet referenced from the catalog's `Metadata` stream. The XMP packet is XML and is normally stored uncompressed so external tools can scan it. When the catalog's XMP metadata stream and the trailer's `Info` dictionary disagree, a PDF 2.0 reader prefers the XMP stream.
 
 ## Viewer preferences and opening layout
 

@@ -24,11 +24,11 @@ Mode `1` matters only for DeviceCMYK paint. With mode `1`, a channel whose value
 
 ## Colour-separation controls
 
-Black generation (`BG`, or `BG2`) and undercolour removal (`UCR`, or `UCR2`) are functions that decide how much black replaces the other inks. The transfer function (`TR`, or `TR2`) is applied to each component before output and can invert a channel silently. The PDF 2.0 forms accept a `Default` name where a function would go, and the exact default names need confirmation.
+Black generation (`BG`, or `BG2`) and undercolour removal (`UCR`, or `UCR2`) are functions that decide how much black replaces the other inks. The transfer function (`TR`, or `TR2`) is applied to each component before output and can invert a channel silently. The `*2` variants (`BG2`, `UCR2`, `TR2`) also accept the name `/Default` to restore the output device's built-in function, and `TR` / `TR2` additionally accept `/Identity` to apply no transfer modification.
 
 Halftones (`HT`) are device-specific screens. The dictionary type selects the method: type `1` for a single frequency and angle with a spot function, type `5` for per-colorant halftones, type `6` for a threshold array, and types `10` and `16` for stream halftones. A viewer that cannot honour a type should fall back to its default screen, not substitute a different frequency quietly.
 
-PDF 2.0 adds `UseBlackPtComp` to an `ExtGState`, with the values `ON`, `OFF`, or `Default`. A 1.7 reader ignores it, so the same page can show different shadow detail in a 2.0 reader. The scope of the `Default` value needs confirmation.
+PDF 2.0 adds `UseBlackPtComp` to an `ExtGState`, with the values `/ON`, `/OFF`, or `/Default` (where `/Default` defers to the conforming reader's or output device's default black point compensation setting). A 1.7 reader ignores it, so the same page can show different shadow detail in a 2.0 reader.
 
 ## Flatness, smoothness, and stroke adjustment
 
@@ -36,11 +36,11 @@ PDF 2.0 adds `UseBlackPtComp` to an `ExtGState`, with the values `ON`, `OFF`, or
 
 ## Separations, printer's marks, and trap networks
 
-`SeparationInfo` is a page-level entry that prepress tools use to list the separations a page expects. Its member keys need confirmation before a conformance test relies on them, and a viewer does not draw from it.
+`SeparationInfo` is a page-level entry that prepress tools use to describe a single-colour separation page, carrying required `Pages` (pages representing the same composite page), `DeviceColorant` (name or string identifying the colorant), and optional `ColorSpace` (separation colour space). A general viewer does not need to draw from it.
 
 Printer's marks are annotations with subtype `PrinterMark`, such as crop or registration marks, and `MarkStyle` names the style. A `TrapNet` annotation carries the trap network for the page. It is not meant for normal display, so a viewer should hide it. Whether it is hidden by the no-view flag or by its subtype alone still needs settling.
 
-`DPartRoot` in the catalog points at a tree of document parts in PDF 2.0. Each node groups page ranges, so a print tool can address one part without splitting the file. The node keys and range encoding need confirmation from the document-parts clause.
+`DPartRoot` in the catalog points at a tree of document parts in PDF 2.0 (`DPartRoot` holds `DPartRootNode` and optional `NodeNameList`). Each `DPart` node groups contiguous pages via `Start` and `End` references (plus `DParts` children, `Parent`, and optional `DPM` metadata), so a print tool can address one part without splitting the file.
 
 ## Page boxes for print
 

@@ -22,7 +22,7 @@ The trailer carries `Size` (one more than the highest object number), `Root` (th
 
 ## Cross-reference streams and object streams
 
-A `/Type /XRef` stream encodes each entry as three binary fields whose widths come from `W`. Field 1 selects free, direct, or compressed; compressed objects live in `/Type /ObjStm` streams with `N` and `First` and always have generation 0. A classic trailer may point at an `XRefStm` stream for objects stored inside object streams, so readers that handle only one structure miss part of the file. The merge order for that hybrid case still needs confirmation.
+A `/Type /XRef` stream encodes each entry as three binary fields whose widths come from `W`. Field 1 selects free, direct, or compressed; compressed objects live in `/Type /ObjStm` streams with `N` and `First` and always have generation 0. A hybrid-reference trailer points at an `XRefStm` stream for objects stored inside object streams; a PDF 1.5+ reader merges `XRefStm` with the main table and lets the main table win if an object number appears in both, whereas a legacy reader ignores `XRefStm`.
 
 ## Stream length and recovery
 
@@ -30,7 +30,7 @@ A `/Type /XRef` stream encodes each entry as three binary fields whose widths co
 
 ## Text strings and version deltas
 
-PDF 1.7 text strings are PDFDocEncoding or UTF-16BE with a byte-order mark. PDF 2.0 adds UTF-8 with its own byte-order mark, so a 2.0-aware reader sniffs the mark before decoding. PDF 2.0 files carry header version 2.0, and the trailer `ID` is expected in new files; the exact requirement wording needs confirmation in the 2.0 trailer clause.
+PDF 1.7 text strings are PDFDocEncoding or UTF-16BE with a byte-order mark (`0xFE 0xFF`). PDF 2.0 adds UTF-8 with its three-byte BOM (`0xEF 0xBB 0xBF`), so a 2.0-aware reader sniffs the BOM before decoding. PDF 2.0 files carry header `%PDF-2.0` (overridden only by a higher catalog `/Version`), and the trailer `/ID` is strongly recommended for all files and required when encrypted or when using file identifiers.
 
 ## Viewer checklist
 

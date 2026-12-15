@@ -1,6 +1,6 @@
 # Generated inventory (do not edit)
 
-facts-digest: 07d369ee09fe
+facts-digest: a8abf6f36e9e
 
 ## Repository totals
 
@@ -15,7 +15,7 @@ facts-digest: 07d369ee09fe
 | Alloy models | 40 |
 | Corpus fixtures (paired) | 120 |
 | Corpus fixtures (Alloy) | 40 |
-| Word-pending facts | 70 |
+| Word-pending facts | 48 |
 
 ## Fact sets
 
@@ -74,31 +74,31 @@ facts-digest: 07d369ee09fe
 | pdf-complex-scripts-cjk | 13 | 12 | 0 | 1 | 0 |
 | pdf-compositing-blending-math | 13 | 13 | 0 | 0 | 0 |
 | pdf-document-formatting-bridge | 13 | 13 | 0 | 0 | 0 |
-| pdf-document-metadata-files | 13 | 10 | 0 | 3 | 3 |
+| pdf-document-metadata-files | 13 | 13 | 0 | 0 | 0 |
 | pdf-encryption-cryptography | 13 | 13 | 0 | 0 | 0 |
-| pdf-fonts-encoding | 14 | 10 | 0 | 4 | 4 |
+| pdf-fonts-encoding | 14 | 12 | 0 | 2 | 2 |
 | pdf-forms-fdf-calc | 13 | 13 | 0 | 0 | 0 |
 | pdf-forms-security | 13 | 12 | 0 | 1 | 0 |
-| pdf-graphics-ctm | 14 | 12 | 0 | 2 | 2 |
+| pdf-graphics-ctm | 14 | 13 | 0 | 1 | 1 |
 | pdf-images-filters-deep | 13 | 13 | 0 | 0 | 0 |
 | pdf-lexical-linearization | 13 | 13 | 0 | 0 | 0 |
 | pdf-multimedia-portfolios-profiles | 13 | 13 | 0 | 0 | 0 |
 | pdf-page-geometry-viewport | 13 | 12 | 0 | 1 | 0 |
-| pdf-pages-boxes | 14 | 11 | 0 | 3 | 3 |
+| pdf-pages-boxes | 14 | 13 | 0 | 1 | 1 |
 | pdf-pagination-imposition | 13 | 13 | 0 | 0 | 0 |
 | pdf-paths-extgstate | 13 | 13 | 0 | 0 | 0 |
 | pdf-patterns-gradients-fills | 13 | 13 | 0 | 0 | 0 |
-| pdf-patterns-shadings-ocg | 13 | 11 | 0 | 2 | 2 |
-| pdf-prepress-outputintents | 12 | 7 | 0 | 5 | 5 |
+| pdf-patterns-shadings-ocg | 13 | 13 | 0 | 0 | 0 |
+| pdf-prepress-outputintents | 12 | 12 | 0 | 0 | 0 |
 | pdf-producer-formatting-quirks | 13 | 6 | 0 | 7 | 0 |
 | pdf-semantic-structure-reflow | 13 | 13 | 0 | 0 | 0 |
-| pdf-signatures-dss | 13 | 6 | 0 | 7 | 6 |
+| pdf-signatures-dss | 13 | 10 | 0 | 3 | 3 |
 | pdf-streams-filters-images | 13 | 12 | 0 | 1 | 0 |
-| pdf-syntax-xref | 13 | 8 | 0 | 5 | 5 |
+| pdf-syntax-xref | 13 | 11 | 0 | 2 | 2 |
 | pdf-tagged-attributes-layout | 13 | 13 | 0 | 0 | 0 |
 | pdf-tagged-structure | 13 | 12 | 0 | 1 | 0 |
 | pdf-text-layout-bidi | 13 | 12 | 0 | 1 | 0 |
-| pdf-text-operators | 18 | 16 | 0 | 2 | 2 |
+| pdf-text-operators | 18 | 17 | 0 | 1 | 1 |
 | pdf-type3-encodings-cmaps | 13 | 13 | 0 | 0 | 0 |
 | pdf-typography-metrics | 13 | 13 | 0 | 0 | 0 |
 | pdf-vector-precision-layout | 13 | 12 | 0 | 1 | 0 |

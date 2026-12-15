@@ -38,9 +38,9 @@ The catalog's `OCProperties` lists every optional content group in `OCGs` and ho
 
 Each group has a `Usage` dictionary with purpose-specific entries. `Print` applies when printing, `View` when displaying, `Export` when exporting, and `Zoom` limits visibility to a magnification range. A viewer that ignores `Usage` can print layers that were meant to be hidden on screen.
 
-An optional content membership dictionary (`OCMD`) combines groups through a policy `P`: `AllOn` (the default), `AnyOn`, `AnyOff`, or `AllOff`. A `VE` expression of `And`, `Or`, and `Not` over group references replaces `P` when present. Membership policies whose `P` and `VE` disagree need a rule from the spec before a test can pin them.
+An optional content membership dictionary (`OCMD`) combines groups through a policy `P`: `AnyOn` (the default), `AllOn`, `AnyOff`, or `AllOff`. A `VE` visibility expression of `/And`, `/Or`, and `/Not` over group references normatively overrides both `OCGs` and `P` whenever it is present.
 
-In a content stream, a `BDC` operator tagged `OC` names a group or membership dictionary, either inline or through the `Properties` resource. Content inside that marked block paints only when the group is visible. Whether hidden text still advances the text position is a point to confirm before a viewer relies on it.
+In a content stream, a `BDC` operator tagged `/OC` names a group or membership dictionary through the `Properties` resource (or inline). When the referenced optional content is OFF, painting operations inside that marked sequence are suppressed, while graphics state and text state operators (including CTM, font, and text-matrix updates) still execute normally so subsequent content stays synchronized.
 
 ## Viewer checklist
 

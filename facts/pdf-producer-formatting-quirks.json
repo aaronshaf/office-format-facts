@@ -65,7 +65,8 @@
       "viewer_relevance": "text layers must apply Tz horizontal scaling on Tr 3 spans so selection highlights align with the scanned image pixels",
       "provenance": [
         { "spec": "ISO-32000-1", "ref": "§9.3.6 Text Rendering Mode" },
-        { "spec": "observation", "ref": "OCR PDF invisible text layer structure" }
+        { "spec": "observation", "ref": "OCR PDF invisible text layer structure" },
+        { "spec": "corpus", "ref": "d19-typography-metrics" }
       ],
       "confidence": "spec-stated"
     },

@@ -81,7 +81,8 @@
       "value": "B, B*, b, and b* ALWAYS paint the fill first and the stroke second on top of the fill (using non-stroking colour/alpha for fill and stroking colour/alpha for stroke)",
       "viewer_relevance": "when /ca < 1 and /CA < 1, the stroke composites over the fill along the inner half of the border",
       "provenance": [
-        { "spec": "ISO-32000-1", "ref": "§8.5.3.1 Path-Painting Operators, Table 60" }
+        { "spec": "ISO-32000-1", "ref": "§8.5.3.1 Path-Painting Operators, Table 60" },
+        { "spec": "corpus", "ref": "d12-paths-extgstate" }
       ],
       "confidence": "spec-stated"
     },

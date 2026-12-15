@@ -16,7 +16,7 @@ written_from: "facts only (no spec text in writer context)"
 
 A signature value is a dictionary with `Type /Sig`, or `Type /DocTimeStamp` for a PDF 2.0 document time stamp. It names a handler in `Filter`, commonly `Adobe.PPKLite`, and an encoding in `SubFilter`. The signature itself is a hex string in `Contents`, and `ByteRange` gives the four integers that delimit the signed bytes. Optional entries record the signing time, name, reason, location, and contact information.
 
-The `SubFilter` names the encoding. The common values are `adbe.pkcs7.detached` and the ETSI profile `ETSI.CAdES.detached`. Two older forms, `adbe.pkcs7.sha1` and `adbe.x509.rsa_sha1`, are deprecated. `ETSI.RFC3161` is used for time-stamp tokens. A viewer that does not recognise a `SubFilter` should report the signature as unverifiable, not as valid. Which of these names are normative in ISO 32000-2 needs confirmation.
+The `SubFilter` names the encoding. The standard values are `adbe.pkcs7.detached`, `ETSI.CAdES.detached`, and `ETSI.RFC3161` (for document time-stamp tokens). Two older forms, `adbe.pkcs7.sha1` and `adbe.x509.rsa_sha1`, are deprecated in PDF 2.0. A viewer that does not recognise a `SubFilter` should report the signature as unverifiable, not as valid.
 
 ## Byte ranges and the reserved placeholder
 
@@ -28,7 +28,7 @@ The `Reference` array lists `SigRef` entries. Each names a `TransformMethod` of 
 
 A `DocMDP` transform carries a permission level `P`. Level `1` allows no changes at all, so any later update breaks the signature. Level `2`, the default, allows form filling and signing. Level `3` also allows creating or changing annotations. The catalog's `Perms` dictionary points at the certifying signature under `DocMDP`, and at a usage-rights signature under `UR3` for reader extensions.
 
-A `FieldMDP` transform locks named fields. Its `Action` is `All`, `Include`, or `Exclude`, and `Fields` gives the names it applies to. A locked field refuses edits even when the document otherwise permits form filling. The default when `Action` is absent needs confirmation.
+A `FieldMDP` transform locks named fields. Its required `Action` is `All`, `Include`, or `Exclude`, and `Fields` gives the field names when `Action` is `Include` or `Exclude`. A locked field refuses edits even when the document otherwise permits form filling.
 
 ## Signature fields and flags
 
@@ -36,7 +36,7 @@ A signature field has `FT /Sig`, and its `V` entry refers to the signature dicti
 
 ## Document security store and validation data
 
-The catalog's `DSS` dictionary holds `Certs`, `OCSPs`, and `CRLs` as arrays of stream references, so a validator can check a signature after the signer's responders have gone. `VRI` is keyed per signature. The key is the uppercase hex SHA-1 of that signature's `Contents` bytes, and its entry holds only that signature's certificate, OCSP, and CRL material. The DSS clause number and the key derivation both need confirmation before a test relies on them.
+The catalog's `DSS` dictionary holds `Certs`, `OCSPs`, and `CRLs` as arrays of stream references, so a validator can check a signature after the signer's responders have gone. `VRI` is keyed per signature: each key is the uppercase hexadecimal SHA-1 digest of the DER-encoded bytes inside that signature's `Contents` string, and its entry holds that signature's `Cert`, `OCSP`, `CRL`, and optional `TU` timestamp material.
 
 ## Document time stamps and multiple signatures
 
