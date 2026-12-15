@@ -3,7 +3,7 @@ id: "pdf/text-layout-bidi"
 title: "PDF text layout, justification, TJ kerning, bidi order, and text-layer reconstruction"
 format: "PDF 1.7 / PDF 2.0 (ISO 32000)"
 elements: ["BT","ET","Td","TD","Tm","T*","Tj","TJ","Tr","ReversedChars","ToUnicode","Do"]
-facts: ["pdf.layout.glyphAdvanceFormula","pdf.layout.tjAdjustmentSign","pdf.layout.lineAdvanceEquivalences","pdf.layout.btEtStatePersistence","pdf.layout.justificationEncoding","pdf.layout.bidiVisualVsLogicalOrder","pdf.layout.reversedCharsMarkedContent","pdf.layout.softHyphenReflow","pdf.layout.textClipAccumulation","pdf.layout.invisibleOcrTextMode3","pdf.layout.eolAndSpaceInference","pdf.layout.ligatureAndMultiCodepointUnicode","pdf.layout.formXObjectTextIsolation","pdf.layout.tjAdjustmentRegimes"]
+facts: ["pdf.layout.glyphAdvanceFormula","pdf.layout.tjAdjustmentSign","pdf.layout.lineAdvanceEquivalences","pdf.layout.btEtStatePersistence","pdf.layout.justificationEncoding","pdf.layout.bidiVisualVsLogicalOrder","pdf.layout.reversedCharsMarkedContent","pdf.layout.softHyphenReflow","pdf.layout.textClipAccumulation","pdf.layout.invisibleOcrTextMode3","pdf.layout.eolAndSpaceInference","pdf.layout.ligatureAndMultiCodepointUnicode","pdf.layout.formXObjectTextIsolation","pdf.layout.tjAdjustmentRegimes","pdf.layout.rtlExtractionPrecedenceAndMirroring"]
 tests: ["corpus/pdf/d19-typography-metrics.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -22,7 +22,7 @@ written_from: "facts only (no spec text in writer context)"
 ## Justification, bidi, hyphenation, and ligatures
 
 - **Justification & space inference**: PDF has no justify operator; producers emit `Tw`, negative `TJ` gaps, or `Td`/`Tm` jumps. Text layers infer spaces and `hasEOL` line breaks from geometric gaps, distinguishing four negative `TJ` regimes relative to the font's space width (`spaceW`): intra-word kerning (`-Tj < 100`), letter-spaced tracking (`100 <= -Tj < 0.5 * spaceW`, which must not inject spaces into tracked headings), true word spaces (`0.5 * spaceW <= -Tj < 1.5 * spaceW`), and large tabular/column jumps (`-Tj >= 1.5 * spaceW`, which split into a new positioned run).
-- **Bidi & `/ReversedChars`**: streams often store RTL scripts in visual order; viewers reverse `/ReversedChars` spans explicitly and apply UBA heuristics for untagged RTL text.
+- **Bidi, `/ActualText` & `/ReversedChars`**: streams often store RTL scripts in visual left-to-right order. Logical `/ActualText` overrides raw glyph extraction verbatim; otherwise viewers reverse `/ReversedChars` spans explicitly and reverse untagged visual-order Hebrew/Arabic runs to logical order while preserving embedded LTR numeric/Latin sub-runs and mirroring paired brackets (`()`, `[]`, `{}`).
 - **Hyphens & ligatures**: trailing soft hyphens (`U+00AD`) are stripped on reflow/copy while hard hyphens (`U+002D`) remain; `/ToUnicode` and AGL underscore splitting expand single-glyph ligatures (`fi`, `ffi`) to multi-codepoint strings.
 
 ## Viewer checklist

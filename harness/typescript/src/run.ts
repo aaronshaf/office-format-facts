@@ -2201,6 +2201,19 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("tableScope" in input) {
         return { valid: new Set(["Row", "Column", "Both"]).has(String(input.tableScope)) };
       }
+      if ("hasActualText" in input && "hasReversedChars" in input && "isVisualRtlRun" in input) {
+        const mode = Boolean(input.hasActualText)
+          ? "actualText"
+          : Boolean(input.hasReversedChars) || Boolean(input.isVisualRtlRun)
+            ? "reverseRtlPreserveLtrAndMirrorBrackets"
+            : "preserveOrder";
+        return { mode };
+      }
+      if ("rtlBracket" in input) {
+        const map: Record<string, string> = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{" };
+        const c = String(input.rtlBracket);
+        return { mirrored: map[c] ?? c };
+      }
       break;
     }
     case "pdf-viewer-edge-cases": {

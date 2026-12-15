@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "a4af67e34617e0f871fa49e7f639e878873cf6501f6d6b25b038da12748244bf",
+  "sources_sha256": "1a0790e33a84efc2e6bbcf9be1d832c063e9723837cbe33c7d449c421ec12397",
   "counts": {
     "fact_sets": 121,
-    "facts": 1618,
+    "facts": 1619,
     "mappings": 38,
     "conformance_suites": 53,
-    "conformance_cases": 583
+    "conformance_cases": 586
   },
   "facts": {
     "dml-charts": {
@@ -26298,6 +26298,31 @@
             }
           ],
           "confidence": "inferred"
+        },
+        {
+          "id": "pdf.layout.rtlExtractionPrecedenceAndMirroring",
+          "kind": "behavior",
+          "subject": [
+            "/ActualText",
+            "/ReversedChars",
+            "visual-to-logical RTL extraction"
+          ],
+          "value": {
+            "precedence": "logical /ActualText (§14.9.4) overrides raw glyph extraction verbatim; otherwise /ReversedChars marked-content spans (§14.8.2.3.3) and untagged visual-order RTL (Hebrew/Arabic) glyph runs reverse RTL sequences back to logical reading order",
+            "embedded_ltr_and_brackets": "during visual-to-logical RTL reversal, embedded LTR numeric and Latin sub-runs stay in LTR order while paired brackets ('()', '[]', '{}') mirror to preserve logical punctuation"
+          },
+          "viewer_relevance": "without reversing visual-order RTL runs while preserving embedded LTR digits and mirroring brackets, assistive technology and search read Hebrew/Arabic PDFs backwards",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.10.2 Mapping Character Codes to Unicode Values, §14.8.2.3.3 Reverse-Order Show Strings, §14.9.4 Replacement Text"
+            },
+            {
+              "spec": "observation",
+              "ref": "LibreOffice untagged Hebrew PDF export visual left-to-right glyph order with embedded LTR years"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -44150,6 +44175,37 @@
           },
           "expected": {
             "valid": true
+          }
+        },
+        {
+          "id": "rtl-extraction-actualtext-precedence",
+          "input": {
+            "hasActualText": true,
+            "hasReversedChars": true,
+            "isVisualRtlRun": true
+          },
+          "expected": {
+            "mode": "actualText"
+          }
+        },
+        {
+          "id": "rtl-extraction-visual-rtl-reverses",
+          "input": {
+            "hasActualText": false,
+            "hasReversedChars": false,
+            "isVisualRtlRun": true
+          },
+          "expected": {
+            "mode": "reverseRtlPreserveLtrAndMirrorBrackets"
+          }
+        },
+        {
+          "id": "rtl-bracket-mirror-open-paren",
+          "input": {
+            "rtlBracket": "("
+          },
+          "expected": {
+            "mirrored": ")"
           }
         }
       ]
