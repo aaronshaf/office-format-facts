@@ -1,19 +1,19 @@
 # Generated inventory (do not edit)
 
-facts-digest: 8aab7553743b
+facts-digest: 9cbe1800af11
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 101 |
-| Unique facts | 1315 |
+| Fact sets | 105 |
+| Unique facts | 1367 |
 | Mappings | 36 |
-| Pages | 102 |
-| Conformance suites | 46 |
-| Conformance cases | 493 |
+| Pages | 106 |
+| Conformance suites | 47 |
+| Conformance cases | 500 |
 | Alloy models | 40 |
-| Corpus fixtures (paired) | 116 |
+| Corpus fixtures (paired) | 118 |
 | Corpus fixtures (Alloy) | 40 |
 | Word-pending facts | 70 |
 
@@ -68,6 +68,8 @@ facts-digest: 8aab7553743b
 | pdf-annotation-subtypes | 13 | 13 | 0 | 0 | 0 |
 | pdf-annotations-navigation | 13 | 12 | 0 | 1 | 0 |
 | pdf-colors-transparency | 14 | 13 | 0 | 1 | 0 |
+| pdf-complex-scripts-cjk | 13 | 12 | 0 | 1 | 0 |
+| pdf-compositing-blending-math | 13 | 13 | 0 | 0 | 0 |
 | pdf-document-formatting-bridge | 13 | 13 | 0 | 0 | 0 |
 | pdf-document-metadata-files | 13 | 10 | 0 | 3 | 3 |
 | pdf-encryption-cryptography | 13 | 13 | 0 | 0 | 0 |
@@ -80,7 +82,9 @@ facts-digest: 8aab7553743b
 | pdf-multimedia-portfolios-profiles | 13 | 13 | 0 | 0 | 0 |
 | pdf-page-geometry-viewport | 13 | 12 | 0 | 1 | 0 |
 | pdf-pages-boxes | 14 | 11 | 0 | 3 | 3 |
+| pdf-pagination-imposition | 13 | 13 | 0 | 0 | 0 |
 | pdf-paths-extgstate | 13 | 13 | 0 | 0 | 0 |
+| pdf-patterns-gradients-fills | 13 | 13 | 0 | 0 | 0 |
 | pdf-patterns-shadings-ocg | 13 | 11 | 0 | 2 | 2 |
 | pdf-prepress-outputintents | 12 | 7 | 0 | 5 | 5 |
 | pdf-signatures-dss | 13 | 6 | 0 | 7 | 6 |

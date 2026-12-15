@@ -461,6 +461,77 @@ function d20PageGeometryViewport(): Buffer {
   return buildPdf({ version: "1.7", objects, rootId: 1 });
 }
 
+function d21PatternsGradientsFills(): Buffer {
+  // Exercises Axial Shading (/ShadingType 2) with /FunctionType 2 linear ramp painted via sh inside a W n clip.
+  const pageContent = streamBody(
+    Buffer.from(
+      "q 72 600 260 60 re W n /Sh1 sh Q\n" +
+      "BT /F1 18 Tf 72 720 Td (Patterns Gradients Fills) Tj ET",
+      "latin1"
+    ),
+    false
+  );
+  const objects: PdfObjectInput[] = [
+    { id: 1, body: "<< /Type /Catalog /Pages 2 0 R >>" },
+    { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+    {
+      id: 3,
+      body:
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] " +
+        "/Resources << /Font << /F1 5 0 R >> /Shading << /Sh1 6 0 R >> >> /Contents 4 0 R >>",
+    },
+    { id: 4, body: pageContent },
+    { id: 5, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" },
+    {
+      id: 6,
+      body:
+        "<< /ShadingType 2 /ColorSpace /DeviceRGB /Coords [72 600 332 600] " +
+        "/Extend [true true] /Function << /FunctionType 2 /Domain [0 1] /C0 [0.1 0.3 0.9] /C1 [0.9 0.2 0.3] /N 1 >> >>",
+    },
+  ];
+  return buildPdf({ version: "1.7", objects, rootId: 1 });
+}
+
+function d22PaginationImposition(): Buffer {
+  // Exercises /PageLayout /TwoPageRight, /ViewerPreferences (/Direction /L2R, /PrintScaling /None),
+  // /PageLabels (Roman i on page 0, Decimal 1 on page 1), and styled /Outlines.
+  const p1Content = streamBody(Buffer.from(textShow("Pagination Imposition Cover"), "latin1"), false);
+  const p2Content = streamBody(Buffer.from(textShow("Chapter One Body"), "latin1"), false);
+  const objects: PdfObjectInput[] = [
+    {
+      id: 1,
+      body:
+        "<< /Type /Catalog /Pages 2 0 R /PageLayout /TwoPageRight /PageMode /UseOutlines " +
+        "/ViewerPreferences << /Direction /L2R /PrintScaling /None >> " +
+        "/PageLabels << /Nums [0 << /S /r >> 1 << /S /D /St 1 >>] >> " +
+        "/Outlines 8 0 R >>",
+    },
+    { id: 2, body: "<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 >>" },
+    {
+      id: 3,
+      body:
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Tabs /S " +
+        "/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+    },
+    { id: 4, body: p1Content },
+    { id: 5, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" },
+    {
+      id: 6,
+      body:
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Tabs /S " +
+        "/Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>",
+    },
+    { id: 7, body: p2Content },
+    { id: 8, body: "<< /Type /Outlines /First 9 0 R /Last 9 0 R /Count 1 >>" },
+    {
+      id: 9,
+      body:
+        "<< /Title (Cover) /Parent 8 0 R /Dest [3 0 R /XYZ null null null] /C [0 0 0.8] /F 2 >>",
+    },
+  ];
+  return buildPdf({ version: "1.7", objects, rootId: 1 });
+}
+
 function main(): void {
   mkdirSync(PDF_DIR, { recursive: true });
   const fixtures: Array<[string, () => Buffer]> = [
@@ -484,6 +555,8 @@ function main(): void {
     ["d18-images-filters-deep.pdf", d18ImagesFiltersDeep],
     ["d19-typography-metrics.pdf", d19TypographyMetrics],
     ["d20-page-geometry-viewport.pdf", d20PageGeometryViewport],
+    ["d21-patterns-gradients-fills.pdf", d21PatternsGradientsFills],
+    ["d22-pagination-imposition.pdf", d22PaginationImposition],
   ];
   for (const [name, build] of fixtures) {
     const buf = build();
