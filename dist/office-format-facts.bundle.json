@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "6a4b2157e031ad979b7c261fdec6c8c0176d2917b60710cfdb37e0207efb35b4",
+  "sources_sha256": "efad0ee0f621a91d6a8d5abe86763b65728d432a8116bd1f1cdba51c4c5d3f60",
   "counts": {
-    "fact_sets": 111,
-    "facts": 1445,
-    "mappings": 37,
-    "conformance_suites": 49,
-    "conformance_cases": 514
+    "fact_sets": 113,
+    "facts": 1471,
+    "mappings": 38,
+    "conformance_suites": 50,
+    "conformance_cases": 521
   },
   "facts": {
     "dml-charts": {
@@ -8058,6 +8058,250 @@
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §10.4, §10.9.4, §20.233–§20.241"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-presentation-masters-anim-views": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-presentation-masters-anim-views",
+      "facts": [
+        {
+          "id": "odf.impress.masterBgVisibilityFlags",
+          "kind": "attributes",
+          "subject": "presentation:background-visible and presentation:background-objects-visible",
+          "value": {
+            "background_visible": "boolean on style:drawing-page-properties (default true); hides the master page's background fill when false",
+            "background_objects_visible": "boolean (default true); hides non-placeholder master shapes on that slide (counterpart to OOXML showMasterSp)"
+          },
+          "viewer_relevance": "allows cover and full-bleed slides to hide master logos without creating a separate master page",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §20.230 presentation:background-objects-visible, §20.231 presentation:background-visible"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p01-title-body-slide"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.notesAndHandoutThumbnails",
+          "kind": "content-model",
+          "subject": "presentation:notes, style:handout-master, and draw:page-thumbnail",
+          "value": "each draw:page may embed a presentation:notes element containing a draw:page-thumbnail (mirroring the slide at draw:page-number) plus a presentation:class='notes' text frame; style:handout-master holds handout layout and header/footer declarations",
+          "viewer_relevance": "notes-view renderers paint the slide into the draw:page-thumbnail rect above the speaker notes frame",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.2.15 presentation:notes, §10.2.16 style:handout-master, §10.3.14 draw:page-thumbnail"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p02-notes-zorder"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.settingsViewAndGrid",
+          "kind": "attributes",
+          "subject": "settings.xml Impress view and grid configuration",
+          "value": "config:config-item-set[@config:name='ooo:view-settings'] records VisibleAreaTop/Left/Width/Height, PageKind (0 slide, 1 notes, 2 handout), GridCoarseWidth/Height, IsShowGrid, IsSnapToGrid, and SnapLinesDrawing",
+          "viewer_relevance": "optional editor state; read-only viewers ignore settings.xml unless restoring the author's initial slide-vs-notes view",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §3.10 settings.xml"
+            },
+            {
+              "spec": "LibreOffice-ODF-extensions",
+              "ref": "ooo:view-settings Impress PageKind and snap lines"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
+        },
+        {
+          "id": "odf.impress.shapeAccessibilityAndNavOrder",
+          "kind": "attributes",
+          "subject": "svg:title, svg:desc, and draw:nav-order",
+          "value": {
+            "svg_title_desc": "child elements on any draw:* shape providing accessible short title (svg:title) and long alt text (svg:desc)",
+            "nav_order": "draw:page/@draw:nav-order lists space-separated xml:id / draw:id values defining explicit keyboard Tab traversal order independent of paint z-order"
+          },
+          "viewer_relevance": "accessible slide viewers traverse shapes in draw:nav-order when present instead of raw XML document order",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.3.17 svg:title, §10.3.18 svg:desc, §19.198 draw:nav-order"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.eventListenerActions",
+          "kind": "value-space",
+          "subject": "presentation:event-listener @presentation:action verbs",
+          "value": [
+            "none",
+            "previous-page",
+            "next-page",
+            "first-page",
+            "last-page",
+            "hide",
+            "stop",
+            "execute",
+            "show",
+            "verb",
+            "fade-out",
+            "sound"
+          ],
+          "viewer_relevance": "direct ODF counterpart to OOXML ppaction:// verbs; viewers handle page-jump/stop/sound safely while restricting execute/verb",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.9.3 presentation:event-listener, §19.383 presentation:action"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p05-transitions-size-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.animMotionPath",
+          "kind": "attributes",
+          "subject": "anim:animateMotion SMIL motion paths",
+          "value": {
+            "svg_path": "normalized [0..1] slide-fraction path string (M, L, C, Z)",
+            "attrs": "smil:origin ('parent'|'default'), smil:calcMode ('paced'|'linear'|'discrete'|'spline'), smil:targetElement"
+          },
+          "viewer_relevance": "maps 1-to-1 with OOXML p:animMotion normalized slide coordinates",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §15.3.4 anim:animateMotion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.animColorAndTransform",
+          "kind": "attributes",
+          "subject": "anim:animateColor and anim:animateTransform",
+          "value": {
+            "animateColor": "anim:color-interpolation ('rgb'|'hsl') and anim:color-interpolation-direction ('clockwise'|'counter-clockwise') with smil:from/to/by",
+            "animateTransform": "svg:type ('translate'|'scale'|'rotate'|'skewX'|'skewY') animating geometric transforms"
+          },
+          "viewer_relevance": "maps cleanly to OOXML p:animClr, p:animScale, and p:animRot",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §15.3.5 anim:animateColor, §15.3.6 anim:animateTransform"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.animIterateParagraphs",
+          "kind": "attributes",
+          "subject": "anim:iterate text sub-element build iteration",
+          "value": {
+            "iterate_type": [
+              "by-paragraph",
+              "by-word",
+              "by-letter"
+            ],
+            "iterate_interval": "SMIL duration between consecutive paragraphs/words/letters (e.g. '0.5s')"
+          },
+          "viewer_relevance": "ODF counterpart to OOXML p:bldP paragraph-level animation builds",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §15.2.4 anim:iterate, §19.7 anim:iterate-type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.pageBackgroundCascade",
+          "kind": "behavior",
+          "subject": "draw:page background fill cascade",
+          "value": "a slide's background fill resolves from draw:page/@draw:style-name (style:drawing-page-properties draw:fill), falling back to the referenced style:master-page/@draw:style-name when omitted (unless presentation:background-visible='false'), and finally to solid white",
+          "viewer_relevance": "direct counterpart to OOXML p:sld -> p:sldLayout -> p:sldMaster background resolution",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.2.4 draw:page, §17.25 style:drawing-page-properties"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p04-theme-colors-gradients"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.presentationSound",
+          "kind": "attributes",
+          "subject": "presentation:sound on transitions and events",
+          "value": "carries xlink:href pointing to an embedded or linked audio clip and presentation:play-full boolean (continue playing across slide transitions until another sound starts)",
+          "viewer_relevance": "static viewers ignore presentation:sound cleanly without failing slide render",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.9.2 presentation:sound"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.presentationDim",
+          "kind": "attributes",
+          "subject": "presentation:dim post-animation dimming",
+          "value": "dims a shape to @presentation:color (or hides it) after its animation step finishes, matching PowerPoint's 'After animation: Dim' setting",
+          "viewer_relevance": "only active during interactive slide-show playback; static viewers display shapes in their normal colour",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.8.7 presentation:dim"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impress.showHideAndGroupId",
+          "kind": "attributes",
+          "subject": "presentation:show-shape, presentation:hide-shape, and presentation:group-id",
+          "value": "legacy ODF 1.0 presentation:animations effects target shapes by draw:shape-id and group simultaneous effects via presentation:group-id; modern ODF 1.2–1.4 writers emit SMIL anim:par/anim:seq trees instead",
+          "viewer_relevance": "modern viewers prioritize SMIL anim:par trees and ignore legacy presentation:animations when both appear",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.8 Presentation Animations, §15 SMIL Animations"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.impressMastersAnim.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "honor presentation:background-visible and presentation:background-objects-visible on every draw:page style",
+            "traverse shapes in draw:nav-order when present and expose svg:title and svg:desc to screen readers",
+            "support safe presentation:event-listener page jumps while blocking execute/verb actions",
+            "scale anim:animateMotion svg:path coordinates by the page width and height"
+          ],
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.2, §10.8–§10.9, §15"
             }
           ],
           "confidence": "inferred"
@@ -25741,6 +25985,287 @@
         }
       ]
     },
+    "pml-masters-view-ink": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pml-masters-view-ink",
+      "facts": [
+        {
+          "id": "pml.master.showMasterSpAndPhAnim",
+          "kind": "attributes",
+          "subject": "p:sld / p:sldLayout @showMasterSp and @showMasterPhAnim",
+          "value": {
+            "showMasterSp": "boolean (default true); when false on a slide or layout, non-placeholder decorative shapes from the parent layout/master are hidden",
+            "showMasterPhAnim": "boolean (default true); when false, master-level placeholder animations are suppressed on that slide"
+          },
+          "viewer_relevance": "title and full-bleed photo slides set showMasterSp='0' to suppress master logos and decorative bars without detaching the slide layout",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.3.1.38 sld, §19.3.1.39 sldLayout"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p01-title-body-slide"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.master.notesSzAndHandoutMaster",
+          "kind": "attributes",
+          "subject": "p:notesSz, p:notesMaster, and p:handoutMaster",
+          "value": {
+            "notesSz": "presentation.xml p:notesSz[@cx, @cy] in EMU (default 6858000 x 9144000 EMU = 7.5 x 10 in portrait)",
+            "notesMaster": "defines slide-image placeholder (sldImg) + notes body placeholder (body) + header/footer/date/slideNum for speaker-notes printing",
+            "handoutMaster": "defines multi-slide handout header/footer chrome independent of slide masters"
+          },
+          "viewer_relevance": "notes-page export and print views size the page to p:notesSz rather than p:sldSz",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.2.1.22 notesSz, §19.3.1.24 handoutMaster, §19.3.1.27 notesMaster"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p02-notes-zorder"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.props.presPropsPrint",
+          "kind": "attributes",
+          "subject": "ppt/presProps.xml p:prnPr print settings",
+          "value": {
+            "prnWhat": [
+              "slides (default)",
+              "handouts1",
+              "handouts2",
+              "handouts3",
+              "handouts4",
+              "handouts6",
+              "handouts9",
+              "notes",
+              "outline"
+            ],
+            "clrMode": [
+              "clr (default)",
+              "gray",
+              "pureBw"
+            ],
+            "flags": "frameSlides (boolean border around slides), scaleToFitPaper (boolean)"
+          },
+          "viewer_relevance": "drives print-dialog defaults and grayscale/pure-black-and-white slide rendering previews",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.2.1.28 prnPr, §19.7.10 ST_PrintWhat, §19.7.9 ST_PrintColorMode"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.props.viewPropsAndGuides",
+          "kind": "attributes",
+          "subject": "ppt/viewProps.xml and slide guides (p14:sldGuideLst)",
+          "value": {
+            "viewProps": {
+              "lastView_modes": [
+                "sldView",
+                "sldMasterView",
+                "notesView",
+                "handoutView",
+                "notesMasterView",
+                "outlineView",
+                "sldSorterView",
+                "sldThumbnailView"
+              ],
+              "other_keys": "showComments boolean, p:gridSpacing[@cx, @cy], and p:normalViewPr pane split ratios"
+            },
+            "guides": "p:guideLst/p:guide[@orient 'horz'|'vert', @pos in 1/8th pt] and p14:sldGuideLst with custom RGB guide colour"
+          },
+          "viewer_relevance": "editor and review viewers restore zoom, grid spacing, and alignment guides from viewProps.xml",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.2.2.18 viewPr, §19.2.2.5 guideLst"
+            },
+            {
+              "spec": "MS-PPTX",
+              "ref": "p14:sldGuideLst extension"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.ink.contentPartInkMl",
+          "kind": "content-model",
+          "subject": "Slide ink annotations (p:contentPart / InkML)",
+          "value": "freehand pen and highlighter strokes drawn during slide authoring or live presentation are stored in ppt/ink/ink*.xml (W3C InkML inkml:ink traces) referenced by p:spTree/p:contentPart[@r:id] or inside mc:AlternateContent with fallback drawing shapes",
+          "viewer_relevance": "viewers without an InkML renderer display the mc:Fallback vector paths when present",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.3.1.14 contentPart"
+            },
+            {
+              "spec": "MS-PPTX",
+              "ref": "p14:contentPart InkML integration"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.a11y.cNvPrAltHiddenDecorative",
+          "kind": "attributes",
+          "subject": "p:cNvPr @descr, @title, @hidden, and decorative flag",
+          "value": {
+            "descr": "alternative text description read by screen readers",
+            "title": "short accessible title",
+            "hidden": "boolean (default false); hides the shape from rendering and hit-testing while keeping it in spTree",
+            "decorative": "adec:decorative[@val='1'] extension marks purely visual shapes to be ignored by assistive tech"
+          },
+          "viewer_relevance": "viewers MUST skip rendering shapes with p:cNvPr/@hidden='1' (commonly used for template/toggle shapes)",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.3.1.12 cNvPr, §20.1.2.2.8 cNvPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.meta.custDataLstTags",
+          "kind": "packaging",
+          "subject": "p:custDataLst / p:tags metadata parts (ppt/tags/tag*.xml)",
+          "value": "presentations, slides, and individual shapes may attach p:custDataLst/p:tags[@r:id] pointing to ppt/tags/tagN.xml containing p:tagLst/p:tag[@name, @val] key-value string pairs",
+          "viewer_relevance": "add-ins and automated deck generators store semantic metadata in ppt/tags/* without altering visual rendering",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.3.1.18 custDataLst, §19.3.1.48 tags, §19.3.2.5 tagLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.bg.cascadeAndBgRef",
+          "kind": "behavior",
+          "subject": "Slide background cascade (p:bgPr vs p:bgRef)",
+          "value": "background resolves first from p:sld/p:cSld/p:bg, then p:sldLayout/p:cSld/p:bg, then p:sldMaster/p:cSld/p:bg, and finally solid white; inside p:bg, either explicit p:bgPr (fill+effect) or p:bgRef[@idx 1001+ into bgFillStyleLst + phClr] applies",
+          "viewer_relevance": "slide backgrounds paint beneath all master, layout, and slide shapes",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.3.1.2 bg, §19.3.1.4 bgPr, §19.3.1.5 bgRef"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p04-theme-colors-gradients"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.anim.bldLstAndParagraphBuilds",
+          "kind": "attributes",
+          "subject": "p:timing / p:bldLst paragraph and chart build list",
+          "value": {
+            "bldP": "p:bldP[@spid, @grpId, @build 'allAtOnce'|'p', @bldLvl 1..5, @animBg bool, @rev bool] splits bulleted paragraphs into sequential click steps",
+            "bldGraphic": "p:bldGraphic/p:bldSub animates charts by series/category or SmartArt shapes one-by-one"
+          },
+          "viewer_relevance": "presentation players step through bullet levels in bldLst order while static viewers render all text visible",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.5.14 bldGraphic, §19.5.15 bldLst, §19.5.16 bldP"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p05-transitions-size-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.anim.motionPathNormalized",
+          "kind": "attributes",
+          "subject": "p:animMotion normalized slide-fraction motion path",
+          "value": {
+            "path": "SVG-like command string (M, L, C, Z, E) where coordinates are fractions of slide width/height (0.0..1.0, relative to shape center when origin='layout')",
+            "attrs": "origin ('parent'|'layout'), pathEditMode ('relative'|'fixed'), rAng (rotation angle in 1/60000th deg)"
+          },
+          "viewer_relevance": "multiplying normalized path coordinates by p:sldSz cx/cy keeps motion paths resolution-independent",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.5.4 animMotion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.anim.colorScaleRotPrimitives",
+          "kind": "attributes",
+          "subject": "p:animClr, p:animScale, and p:animRot behavior units",
+          "value": {
+            "animClr": "clrSpc ('rgb'|'hsl'), dir ('cw'|'ccw'), with p:from/p:to/p:by colour children",
+            "animScale": "p:by/p:from/p:to x and y in 1/1000th % (100000 = 100%)",
+            "animRot": "@by, @from, @to in 1/60000th degree (21600000 = 360 deg)"
+          },
+          "viewer_relevance": "unifies animation units with DrawingML's 1/1000th % and 1/60000th deg conventions",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.5.2 animClr, §19.5.5 animRot, §19.5.6 animScale"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.action.ppactionVerbs",
+          "kind": "value-space",
+          "subject": "p:hlinkClick / p:hlinkHover @action ppaction:// verbs",
+          "value": [
+            "ppaction://hlinkshowjump?jump=nextslide|previousslide|firstslide|lastslide|endshow|lastslideviewed",
+            "ppaction://hlinksldjump (target slide via @r:id)",
+            "ppaction://customshow?id=N&return=true|false",
+            "ppaction://hlinkfile (external file)",
+            "ppaction://program (restricted in sandboxed viewers)"
+          ],
+          "viewer_relevance": "viewers handle showjump/sldjump/customshow internally while blocking ppaction://program for security",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §20.1.2.2.23 hlinkClick, §20.1.2.2.24 hlinkHover"
+            },
+            {
+              "spec": "corpus",
+              "ref": "p05-transitions-size-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.mastersAnimInk.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "hide master decorative shapes when p:sld/@showMasterSp='0' and skip any shape with p:cNvPr/@hidden='1'",
+            "resolve slide background via sld -> sldLayout -> sldMaster -> white, handling both p:bgPr and p:bgRef (idx 1001+)",
+            "allow ppaction://hlinkshowjump and hlinksldjump navigation while blocking ppaction://program",
+            "scale p:animMotion coordinates by p:sldSz cx/cy and size notes pages to p:notesSz"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "ref": "Part 1 §19.2–§19.5"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "pml-media-smartart-effects": {
       "$schema": "./facts.schema.json",
       "fact_set": "pml-media-smartart-effects",
@@ -37091,6 +37616,56 @@
         }
       ]
     },
+    "presentation-masters-anim": {
+      "mapping": "presentation-masters-anim",
+      "direction": "both",
+      "rows": [
+        {
+          "ooxml": "p:sld/@showMasterSp ('0'|'1')",
+          "odf": "style:drawing-page-properties/@presentation:background-objects-visible ('false'|'true')",
+          "rule": "map showMasterSp boolean directly to presentation:background-objects-visible on the slide's drawing-page style",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "p:bg cascade (p:sld -> p:sldLayout -> p:sldMaster -> white)",
+          "odf": "draw:page style draw:fill -> style:master-page style draw:fill (gated by presentation:background-visible)",
+          "rule": "flatten p:sldLayout background overrides into the slide's drawing-page style when converting PPTX to ODP",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "ODF lacks a separate slide-layout background tier between draw:page and style:master-page"
+        },
+        {
+          "ooxml": "p:cNvPr/@title and @descr",
+          "odf": "shape child elements svg:title and svg:desc",
+          "rule": "map accessible title and alt-text attributes 1-to-1 to svg:title and svg:desc child elements",
+          "fidelity": "lossless",
+          "viewer_impact": "metadata"
+        },
+        {
+          "ooxml": "p:hlinkClick/@action ('ppaction://hlinkshowjump?jump=nextslide|previousslide|firstslide|lastslide|endshow')",
+          "odf": "presentation:event-listener[@presentation:action='next-page'|'previous-page'|'first-page'|'last-page'|'stop']",
+          "rule": "translate standardized slide-show jump verbs between PresentationML ppaction URIs and ODF presentation:action tokens",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        },
+        {
+          "ooxml": "p:animMotion/@path (normalized [0..1] slide fractions)",
+          "odf": "anim:animateMotion/@svg:path (normalized [0..1] slide fractions)",
+          "rule": "preserve normalized M/L/C/Z motion path coordinates and map origin='layout' to smil:origin='parent'",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "p:bldLst / p:bldP[@build='p']",
+          "odf": "anim:iterate[@anim:iterate-type='by-paragraph']",
+          "rule": "map paragraph-level click builds to anim:iterate with iterate-type='by-paragraph'",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "OOXML p:bldP @bldLvl depth-specific triggers have no single-attribute equivalent in anim:iterate"
+        }
+      ]
+    },
     "presentation-slides": {
       "mapping": "presentation-slides",
       "direction": "both",
@@ -41277,6 +41852,81 @@
           },
           "expected": {
             "slides": []
+          }
+        }
+      ]
+    },
+    "presentation-masters-anim": {
+      "suite": "presentation-masters-anim",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "bg-cascade-layout-over-master",
+          "input": {
+            "sldBg": null,
+            "layoutBg": "layoutGrad",
+            "masterBg": "masterSolid"
+          },
+          "expected": {
+            "bg": "layoutGrad"
+          }
+        },
+        {
+          "id": "bg-cascade-default-white",
+          "input": {
+            "sldBg": null,
+            "layoutBg": null,
+            "masterBg": null
+          },
+          "expected": {
+            "bg": "white"
+          }
+        },
+        {
+          "id": "ppaction-endshow-to-stop",
+          "input": {
+            "jump": "endshow"
+          },
+          "expected": {
+            "odf": "stop"
+          }
+        },
+        {
+          "id": "ppaction-program-unsafe",
+          "input": {
+            "actionUri": "ppaction://program"
+          },
+          "expected": {
+            "safe": false
+          }
+        },
+        {
+          "id": "show-master-sp-false-hides",
+          "input": {
+            "layoutShow": true,
+            "slideShow": false
+          },
+          "expected": {
+            "visible": false
+          }
+        },
+        {
+          "id": "motion-half-slide-width-emu",
+          "input": {
+            "normMilli": 500,
+            "sldDimEmu": 9144000
+          },
+          "expected": {
+            "emu": 4572000
+          }
+        },
+        {
+          "id": "anim-rot-360-deg",
+          "input": {
+            "sixtyThousandths": 21600000
+          },
+          "expected": {
+            "deg": 360
           }
         }
       ]

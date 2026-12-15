@@ -48,6 +48,7 @@ import OfficeFormatFacts.PdfDocFormatting
 import OfficeFormatFacts.PdfShadingAndComposition
 import OfficeFormatFacts.PdfColorAndProducers
 import OfficeFormatFacts.PresentationVisualsMedia
+import OfficeFormatFacts.PresentationMastersAnim
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -99,6 +100,7 @@ open OfficeFormatFacts.PdfDocFormatting
 open OfficeFormatFacts.PdfShadingAndComposition
 open OfficeFormatFacts.PdfColorAndProducers
 open OfficeFormatFacts.PresentationVisualsMedia
+open OfficeFormatFacts.PresentationMastersAnim
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1260,6 +1262,22 @@ def presentationVisualsMediaCases : String :=
   "    {\"id\":\"morph-double-bang-match\",\"input\":{\"shapeName\":\"!!HeroCard\"},\"expected\":{\"explicitPair\":" ++ jsonBool morph ++ "}},\n" ++
   "    {\"id\":\"hanging-bullet-marl-plus-neg-indent\",\"input\":{\"marL\":342900,\"indent\":-342900},\"expected\":{\"firstLineEmu\":" ++ toString bul ++ "}}\n"
 
+def presentationMastersAnimCases : String :=
+  let bgLay := resolveSlideBg none (some "layoutGrad") (some "masterSolid")
+  let bgDef := resolveSlideBg none none none
+  let jmp := ppactionJumpToOdf "endshow"
+  let safeProg := isSafePpaction "ppaction://program"
+  let mVis := masterShapesVisible true false
+  let mot := motionNormToEmu 500 9144000
+  let rot := animRotToWholeDeg 21600000
+  "    {\"id\":\"bg-cascade-layout-over-master\",\"input\":{\"sldBg\":null,\"layoutBg\":\"layoutGrad\",\"masterBg\":\"masterSolid\"},\"expected\":{\"bg\":" ++ jsonStr bgLay ++ "}},\n" ++
+  "    {\"id\":\"bg-cascade-default-white\",\"input\":{\"sldBg\":null,\"layoutBg\":null,\"masterBg\":null},\"expected\":{\"bg\":" ++ jsonStr bgDef ++ "}},\n" ++
+  "    {\"id\":\"ppaction-endshow-to-stop\",\"input\":{\"jump\":\"endshow\"},\"expected\":{\"odf\":" ++ jsonOptStr jmp ++ "}},\n" ++
+  "    {\"id\":\"ppaction-program-unsafe\",\"input\":{\"actionUri\":\"ppaction://program\"},\"expected\":{\"safe\":" ++ jsonBool safeProg ++ "}},\n" ++
+  "    {\"id\":\"show-master-sp-false-hides\",\"input\":{\"layoutShow\":true,\"slideShow\":false},\"expected\":{\"visible\":" ++ jsonBool mVis ++ "}},\n" ++
+  "    {\"id\":\"motion-half-slide-width-emu\",\"input\":{\"normMilli\":500,\"sldDimEmu\":9144000},\"expected\":{\"emu\":" ++ toString mot ++ "}},\n" ++
+  "    {\"id\":\"anim-rot-360-deg\",\"input\":{\"sixtyThousandths\":21600000},\"expected\":{\"deg\":" ++ toString rot ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1312,4 +1330,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "pdf-shading-composition.json") (header "pdf-shading-composition" ++ pdfShadingCompositionCases ++ footer)
   IO.FS.writeFile (root / "pdf-color-producers.json") (header "pdf-color-producers" ++ pdfColorProducersCases ++ footer)
   IO.FS.writeFile (root / "presentation-visuals-media.json") (header "presentation-visuals-media" ++ presentationVisualsMediaCases ++ footer)
+  IO.FS.writeFile (root / "presentation-masters-anim.json") (header "presentation-masters-anim" ++ presentationMastersAnimCases ++ footer)
   IO.println "wrote conformance/*.json"
