@@ -3,7 +3,7 @@ id: "odf/colors-gradients"
 title: "ODF baked hex colors, opacity percentages, and named draw:gradient styles"
 format: "ODF 1.4 Drawing"
 elements: ["draw:fill-color","draw:opacity","draw:gradient","draw:fill-gradient-name"]
-facts: ["odf.color.hexLiterals","odf.color.drawOpacity","odf.gradient.decl","odf.themeColors.viewer","odf.color.drawFillEnum","odf.color.hatchAndFillImage","odf.color.opacityGradient","odf.gradient.geometryAndIntensity","odf.gradient.multiStop","odf.color.loextTheme","odf.gradient.stepCount"]
+facts: ["odf.color.hexLiterals","odf.color.drawOpacity","odf.gradient.decl","odf.themeColors.viewer","odf.color.drawFillEnum","odf.color.hatchAndFillImage","odf.color.opacityGradient","odf.gradient.geometryAndIntensity","odf.gradient.multiStop","odf.color.loextTheme","odf.gradient.stepCount","odf.color.bitmapTilePhysicalDpiAndBackdrop"]
 tests: ["corpus/odp/p04-theme-colors-gradients.odp","corpus/odp/p09-fmtscheme-sysclr-geom.odp"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -20,7 +20,7 @@ Unlike OOXML late-bound theme slots, standard ODF graphic and text properties en
 - `solid` — flat fill using `draw:fill-color`.
 - `gradient` — looks up `office:styles/draw:gradient` via `draw:fill-gradient-name`.
 - `hatch` — looks up `office:styles/draw:hatch` via `draw:fill-hatch-name` (`single`, `double`, `triple` styles with `draw:name`, `draw:color`, `draw:distance`, `draw:rotation`), with `draw:fill-hatch-solid` painting `draw:fill-color` underneath.
-- `bitmap` — looks up `draw:fill-image` via `draw:fill-image-name` (`xlink:href` or inline `office:binary-data`) with `repeat`/`no-repeat`/`stretch` and `draw:fill-image-width`, `draw:fill-image-height`, `draw:fill-image-ref-point`.
+- `bitmap` — looks up `draw:fill-image` via `draw:fill-image-name` (`xlink:href` or inline `office:binary-data`) with `style:repeat` (`repeat` default, `no-repeat`, `stretch`), `draw:fill-image-ref-point` (`top-left`..`bottom-right` alignment origin), `draw:fill-color` painting behind transparent/unfilled tile regions, and `draw:fill-image-width`/`draw:fill-image-height` (when `0` or omitted, native tile size comes from the image's embedded physical density — JPEG JFIF DPI or PNG `pHYs` px/m — falling back to 96 DPI only when no physical density is stored, e.g. `512x512` at 300 DPI -> `122.88pt` tile).
 
 In LibreOffice Extended ODF files, `loext:theme`/`loext:theme-colors` declares 12 named `loext:color` slots and `loext:fill-complex-color`, `loext:char-complex-color`, and `loext:line-complex-color` carry `loext:transformation` modifiers (`lummod`, `lumoff`, `tint`, `shade`), while preserving the resolved `#rrggbb` fallback on standard ODF color attributes.
 

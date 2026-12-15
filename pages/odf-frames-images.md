@@ -3,7 +3,7 @@ id: "odf/frames-images"
 title: "ODF frames, anchoring, and images"
 format: "OpenDocument Text"
 elements: ["draw:frame","draw:image","svg:title","svg:desc"]
-facts: ["odf.draw.frame","odf.draw.image","odf.draw.fallback","odf.draw.anchorType","odf.draw.wrap","odf.draw.altText","odf.draw.clip","odf.draw.viewer","odf.draw.anchorPageAndCoords","odf.draw.wrapContourAndThreshold","odf.draw.textBoxAndChaining","odf.draw.imageMimeAndLink"]
+facts: ["odf.draw.frame","odf.draw.image","odf.draw.fallback","odf.draw.anchorType","odf.draw.wrap","odf.draw.altText","odf.draw.clip","odf.draw.viewer","odf.draw.anchorPageAndCoords","odf.draw.wrapContourAndThreshold","odf.draw.textBoxAndChaining","odf.draw.imageMimeAndLink","odf.draw.wrapDefaultAndAnchorMapping"]
 tests: ["corpus/odt/t19-inline-image-drawing.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -22,7 +22,7 @@ Each `draw:image` loads via `xlink:href` (`xlink:type="simple"`, `xlink:show="em
 
 `text:anchor-type` selects `as-char` (inline in text flow), `char`, `paragraph`, `page` (targeting `text:anchor-page-number`), or `frame`. In text flow, `svg:x` is active when `style:horizontal-pos` is `from-left` or `from-inside`, and `svg:y` is active when `style:vertical-pos` is `from-top`, evaluated relative to `style:horizontal-rel` / `style:vertical-rel` bases (`page`, `page-content`, `paragraph`, `paragraph-content`, `char`, `line`, `baseline`, `frame`).
 
-On `style:graphic-properties`, `style:wrap` chooses `none`, `left`, `right`, `parallel`, `dynamic`, `biggest`, or `run-through` (paired with `style:run-through`: `foreground` or `background`). Enabling `style:wrap-contour` wraps around `draw:contour-polygon` or `draw:contour-path` (`style:wrap-contour-mode`: `outside` or `full`), while `style:wrap-dynamic-threshold` sets minimum margin clearance for `dynamic` wrap. `fo:clip` accepts `'auto'` or `'rect(<top> <right> <bottom> <left>)'` in non-percent edge length insets (`em` and `px` disallowed).
+On `style:graphic-properties`, `style:wrap` defaults to `parallel` and chooses `none` (top-and-bottom), `left`/`right`/`parallel`/`dynamic`/`biggest` (square wrap), or `run-through` (overlapping text, behind text when `style:run-through="background"`), while `text:anchor-type="as-char"` stays inline regardless of `style:wrap`. Enabling `style:wrap-contour` wraps around `draw:contour-polygon` or `draw:contour-path` (`style:wrap-contour-mode`: `outside` or `full`), while `style:wrap-dynamic-threshold` sets minimum margin clearance for `dynamic` wrap. `fo:clip` accepts `'auto'` or `'rect(<top> <right> <bottom> <left>)'` in non-percent edge length insets (`em` and `px` disallowed).
 
 ## Viewer checklist
 
