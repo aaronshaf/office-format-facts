@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "b4991eed3198d7f19dd8929e356b461eb2307bd2f05b30a71a1743b0c1ce46a8",
+  "sources_sha256": "7861ae870ff1d9d20896144484bb769c8b0bb845dc08c35b55e6d82ad1754b6f",
   "counts": {
-    "fact_sets": 97,
-    "facts": 1262,
+    "fact_sets": 101,
+    "facts": 1314,
     "mappings": 36,
-    "conformance_suites": 45,
-    "conformance_cases": 486
+    "conformance_suites": 46,
+    "conformance_cases": 493
   },
   "facts": {
     "dml-charts": {
@@ -15167,6 +15167,230 @@
         }
       ]
     },
+    "pdf-document-formatting-bridge": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-document-formatting-bridge",
+      "facts": [
+        {
+          "id": "pdf.docfmt.paragraphSpacingBaked",
+          "kind": "behavior",
+          "subject": "Paragraph spacing and inter-paragraph gaps in PDF",
+          "value": "PDF content streams have no paragraph object or margin-collapsing rule; producers bake Word/ODF space-before and space-after into explicit Td/Tm baseline jumps, while Tagged PDF records logical /SpaceBefore and /SpaceAfter on /P /StructElem",
+          "viewer_relevance": "reflowable viewers read /SpaceBefore and /SpaceAfter from /StructTreeRoot when available and infer paragraph breaks from larger baseline jumps in untagged PDFs",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.4.2 Text-Positioning Operators, §14.8.5.4.2 Block-Level Structure Elements"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.docfmt.listsAndHangingIndents",
+          "kind": "behavior",
+          "subject": "Lists, bullets, numbering, and hanging indents in PDF",
+          "value": "visual list markers are ordinary positioned glyphs (often in Symbol/Wingdings or embedded fonts) followed by a Td jump to the body indent; logical list hierarchy is preserved only via Tagged PDF /L -> /LI -> (/Lbl, /LBody) with /ListNumbering",
+          "viewer_relevance": "without Tagged PDF /Lbl separation, copy/paste merges bullet characters directly into body text",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.8.4.2 Grouping Elements, §14.8.5.5 List Attributes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.docfmt.tablesPathsPlusText",
+          "kind": "behavior",
+          "subject": "Tables rendered as decoupled paths and positioned text",
+          "value": "in PDF content streams, a table is simply stroked grid rules (m/l/re S), filled cell shading rectangles (re f), and positioned BT..ET text runs; logical rows, columns, and /RowSpan//ColSpan exist only in Tagged PDF /Table -> /TR -> (/TH, /TD)",
+          "viewer_relevance": "table extraction from untagged PDFs must intersect horizontal/vertical ruling paths with text bounding boxes",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5 Path Construction and Painting, §14.8.4.2 Table Elements"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d20-page-geometry-viewport"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.docfmt.underlinesAndStrikethrough",
+          "kind": "behavior",
+          "subject": "Underlines, double-underlines, and strikethrough in PDF",
+          "value": "PDF has no text-decoration operator; producers draw underlines, double-underlines, wavy lines, and strikethrough as independent stroked paths (m l S) or thin filled rectangles (re f) positioned relative to baseline using font UnderlinePosition/UnderlineThickness",
+          "viewer_relevance": "viewers paint these paths directly; Tagged PDF /TextDecorationType records the logical decoration for reflow/accessibility",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5 Path Construction and Painting, §14.8.5.4.3 Table 344"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.docfmt.textHighlightAndShading",
+          "kind": "behavior",
+          "subject": "Text highlight and background shading painter's order",
+          "value": "inline background shading is painted as filled rectangles (re f) BEFORE the text object in painter's order, whereas interactive /Highlight annotations are painted AFTER page content using /BM /Multiply (or translucent /CA) so dark text remains legible",
+          "viewer_relevance": "painting an opaque /Highlight annotation without Multiply blend mode obscures the underlying text",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.3.5 Blend Mode, §12.5.6.10 Text Markup Annotations"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d16-annotation-subtypes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.docfmt.headersFootersArtifacts",
+          "kind": "behavior",
+          "subject": "Headers, footers, page numbers, and watermarks as /Artifact",
+          "value": "running headers, footers, page numbers, and background watermarks are painted into each page's content stream (often via shared Form XObjects) and wrapped in '/Artifact << /Type /Pagination /Subtype /Header|/Footer|/Watermark >> BDC ... EMC' in Tagged PDF",
+          "viewer_relevance": "accessibility and reflow readers skip /Artifact /Pagination runs so headers/footers do not interrupt body paragraphs mid-sentence",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.8.2.2 Real Content and Artifacts, Table 330"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.docfmt.footnotesAndEndnotes",
+          "kind": "behavior",
+          "subject": "Footnotes and endnotes representation in PDF",
+          "value": "visually encoded as a short horizontal separator rule, superscript reference glyphs (via Ts or reduced Tf + elevated Tm), and smaller bottom-of-page text; logically linked via Tagged PDF /Note (or PDF 2.0 /FENote with /NoteType /Footnote|/Endnote)",
+          "viewer_relevance": "tagged readers can present footnotes inline or on demand without breaking main-column flow",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.8.4.4 Inline-Level Structure Elements"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.8.4.8.3 Footnotes and endnotes (FENote)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.docfmt.multiColumnReadingOrder",
+          "kind": "behavior",
+          "subject": "Multi-column text layout and reading order recovery",
+          "value": "PDF content streams need not paint columns in logical reading order (e.g. a stream may paint all bold headings first, then body text across columns); viewers determine reading order from /StructTreeRoot first, /Threads second, and geometric column segmentation last",
+          "viewer_relevance": "sorting text purely by Y coordinate interleaves left and right columns on every line",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.4.3 Articles, §14.8.2.5 Page Content Order"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.docfmt.hyperlinksDecoupledFromText",
+          "kind": "behavior",
+          "subject": "Hyperlinks decoupled from visual text runs",
+          "value": "blue underlined text in a PDF content stream has no inherent link semantics; clickability comes exclusively from a separate /Subtype /Link annotation in page /Annots whose /Rect (or /QuadPoints) overlaps the text and carries /A or /Dest",
+          "viewer_relevance": "viewers must render an interactive annotation layer over the canvas/text layer to make links clickable",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.5.6.5 Link Annotations"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d08-annotations-navigation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.docfmt.framesBordersTextBoxes",
+          "kind": "behavior",
+          "subject": "Text boxes, callout frames, and clipped drop caps",
+          "value": "boxed paragraphs and text frames compile to stroked/filled path rectangles (re B/S/f) paired with W n clipping rectangles (or Form XObject /BBox clips) that constrain overflowing inner text",
+          "viewer_relevance": "text clipped by W n remains in the content stream; strict text layers check clipping bounds when deciding whether hidden text should be selectable",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.5.4 Clipping Path Operators, §8.10.2 Form Dictionaries"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d20-page-geometry-viewport"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.docfmt.tabsAndLeadersBaked",
+          "kind": "behavior",
+          "subject": "Tab stops and dot leaders compiled into explicit positioning",
+          "value": "PDF has no tab-stop or leader operator; producers expand tabs into horizontal Td/Tm jumps and emit repeated period/dash glyphs or stroked dashed rules for table-of-contents dot leaders",
+          "viewer_relevance": "table-of-contents extractors collapse repeated leader dots (or /Artifact-tagged leaders) when generating clean outlines",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.4.2 Text-Positioning Operators, §14.8.2.2.3 Incidental Artifacts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.docfmt.marginsAndPageBoxes",
+          "kind": "behavior",
+          "subject": "Page margins vs PDF /MediaBox, /CropBox, /TrimBox, /ArtBox",
+          "value": "PDF /MediaBox holds the physical sheet size (e.g. Letter [0 0 612 792] or A4 [0 0 595.28 841.89]); Word/ODF page margins are baked directly into content coordinates while /ArtBox optionally marks the meaningful content bounding box",
+          "viewer_relevance": "viewers always size the page canvas to /CropBox (clamped to /MediaBox), never shrinking to /ArtBox unless explicitly cropping margins",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.11.2.1 Page Boundaries"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d02-pages-boxes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.docfmt.fontSubstitutionMetricDrift",
+          "kind": "behavior",
+          "subject": "Non-embedded font substitution and per-glyph width locking",
+          "value": "when a non-embedded font is substituted by a local system font whose native glyph widths differ, conforming viewers still place each glyph at the advance specified by the PDF /Widths array (or stretch/compress the run horizontally) to prevent line overflow and column collisions",
+          "viewer_relevance": "locking glyph x-positions to PDF /Widths preserves document layout fidelity even when the exact font is unavailable",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.2.2 Standard Type 1 Fonts, §9.8.1 Font Descriptors"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js canvas.js / text_layer.js width scaling"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "pdf-document-metadata-files": {
       "$schema": "./facts.schema.json",
       "fact_set": "pdf-document-metadata-files",
@@ -18040,6 +18264,238 @@
             {
               "spec": "corpus",
               "ref": "d15-multimedia-portfolios-profiles"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "pdf-page-geometry-viewport": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-page-geometry-viewport",
+      "facts": [
+        {
+          "id": "pdf.viewport.yAxisFlipMatrix",
+          "kind": "behavior",
+          "subject": "PDF bottom-left Y-up to screen top-left Y-down viewport transform",
+          "value": {
+            "pdf_space": "origin at bottom-left, +X right, +Y up (1 unit = UserUnit / 72 inch)",
+            "viewport_matrix_rot0": "[scale, 0, 0, -scale, -x0 * scale, y1 * scale] for normalized CropBox [x0, y0, x1, y1]",
+            "pixel_y": "y_screen = (y1 - y_pdf) * scale"
+          },
+          "viewer_relevance": "every HTML5 canvas, SVG, and DOM text-layer coordinate maps through this initial viewport transform before applying content-stream CTM",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.3.2 Coordinate Spaces"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js display_utils.js PageViewport transform"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d20-page-geometry-viewport"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.viewport.nonZeroOriginCropBox",
+          "kind": "behavior",
+          "subject": "Non-zero /MediaBox and /CropBox origin ([llx, lly, urx, ury])",
+          "value": "page boxes need not start at (0, 0); negative or positive llx/lly offsets (common in LaTeX, Illustrator, and cropped scans) must be subtracted in the viewport transform so (llx, ury) maps to screen top-left (0, 0)",
+          "viewer_relevance": "assuming MediaBox starts at (0, 0) shifts or clips the entire page off-canvas on cropped PDFs",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.3.3 Page Objects, §14.11.2.1 Page Boundaries"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d20-page-geometry-viewport"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.viewport.rotateDimensionSwap",
+          "kind": "behavior",
+          "subject": "Page /Rotate (0, 90, 180, 270 clockwise) viewport swap",
+          "value": {
+            "0_or_180": "viewport width = (x1 - x0) * scale, height = (y1 - y0) * scale",
+            "90_or_270": "viewport width = (y1 - y0) * scale, height = (x1 - x0) * scale",
+            "direction": "positive /Rotate rotates the displayed page CLOCKWISE (unlike mathematical counter-clockwise angle)"
+          },
+          "viewer_relevance": "landscape pages encoded as portrait MediaBox + /Rotate 90 render sideways or clipped if width/height are not swapped",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.3.3 Page Objects, Table 30"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d02-pages-boxes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.viewport.userUnitScaling",
+          "kind": "behavior",
+          "subject": "Page /UserUnit scaling (PDF 1.6+)",
+          "value": {
+            "default": 1,
+            "physical_size": "1 user-space unit = /UserUnit * (1 / 72) inch; physical dimensions scale linearly with /UserUnit",
+            "large_format_use": "architectural blueprints and maps use /UserUnit > 1 (e.g. 10 or 72) to exceed the legacy 200-inch (14400 pt) coordinate bound"
+          },
+          "viewer_relevance": "viewers multiply page dimensions and measurement scales by /UserUnit so physical zoom (100%) and print sizing stay accurate",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.3.3 Page Objects, Table 30"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d20-page-geometry-viewport"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.viewport.annotNoRotateNoZoom",
+          "kind": "behavior",
+          "subject": "Annotation /NoZoom (bit 4) and /NoRotate (bit 5) anchoring",
+          "value": "when /F bit 4 (NoZoom) or bit 5 (NoRotate) is set on an annotation, its appearance is anchored at the upper-left corner of /Rect (in rotated page space) and counter-scaled or counter-rotated against viewport zoom and page /Rotate",
+          "viewer_relevance": "sticky-note (/Text) icons stay upright and constant screen size when the user zooms or rotates a page",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.5.3 Annotation Flags, Table 165"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.viewport.formXObjectBBoxClipOrder",
+          "kind": "behavior",
+          "subject": "Form XObject /BBox clipping before /Matrix transform",
+          "value": "when painting a Form XObject via Do, the viewer saves state (q), concatenates /Matrix onto CTM, clips to /BBox (in Form coordinate space, which transforms via /Matrix into user space), executes the Form stream, and restores state (Q)",
+          "viewer_relevance": "applying /BBox in parent page coordinates instead of Form coordinates clips out valid embedded figures and headers",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.10.1 Form XObjects, §8.10.2 Table 95"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d20-page-geometry-viewport"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.viewport.hairlineZeroStrokeWidth",
+          "kind": "behavior",
+          "subject": "Zero line width (0 w) device-pixel hairline rule",
+          "value": "a line width of 0 ('0 w') paints the thinnest line renderable on the output device (1 device pixel on screen); it is device-dependent and discouraged for print but ubiquitous in table borders and CAD drawings",
+          "viewer_relevance": "canvas viewers clamp 0 w to 1 / devicePixelScale (rather than skipping the stroke) so hairline table borders remain visible",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.3.2 Line Width"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d20-page-geometry-viewport"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.viewport.nonUniformCtmStrokeScaling",
+          "kind": "behavior",
+          "subject": "Stroke width scaling under non-uniform CTM",
+          "value": "stroke width is defined in user space and transformed by the CTM at stroke-painting time (S/B/s/b), not when w is called; anisotropic scaling [sx 0 0 sy 0 0] cm produces unequal horizontal and vertical stroke thicknesses",
+          "viewer_relevance": "paths constructed under one CTM and stroked after Q or cm use the CTM active at S, matching PostScript and Canvas2D",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.3.2 Line Width, §8.5.3.2 Stroking"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.viewport.automaticStrokeAdjustment",
+          "kind": "behavior",
+          "subject": "Automatic stroke adjustment (/SA true)",
+          "value": "when ExtGState /SA is true (default false), the rasterizer snaps thin vertical/horizontal strokes to uniform device-pixel widths so table gridlines and box borders do not flicker between 1 px and 2 px",
+          "viewer_relevance": "prevents distracting uneven table borders at 100% screen zoom",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§10.6.5 Automatic Stroke Adjustment"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.viewport.contentsArrayConcatenation",
+          "kind": "behavior",
+          "subject": "Page /Contents array stream concatenation",
+          "value": "when a page's /Contents is an array of streams, the streams are logically concatenated in order with an implicit whitespace separator between streams; graphics state and path state persist across stream boundaries",
+          "viewer_relevance": "PDF editors and stamping tools routinely wrap existing page /Contents with a leading 'q' stream and trailing 'Q <watermark>' stream",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.3.3 Page Objects, Table 30"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.viewport.unbalancedQStackRecovery",
+          "kind": "behavior",
+          "subject": "Unbalanced q / Q graphics-state stack recovery",
+          "value": "conforming streams balance every q with Q, but real-world PDFs frequently contain extra Q operators or unclosed q blocks; viewers ignore underflowing Q operators and unwind any remaining q frames at end of page or Form XObject",
+          "viewer_relevance": "prevents a malformed Form XObject or stamped content stream from corrupting CTM or clip state for the rest of the page",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.4.2 Graphics State Stack"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js canvas.js save/restore stack balancing"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pdf.viewport.transparencyGroupBoxClipping",
+          "kind": "behavior",
+          "subject": "Transparency group Form XObject (/Group /I /K) backdrop compositing",
+          "value": "an isolated group (/I true) composites against a fully transparent initial backdrop (preventing blend modes inside from interacting with the page behind); a knockout group (/K true) composites each child against the group's initial backdrop rather than earlier siblings",
+          "viewer_relevance": "PDF drop shadows, translucent callout boxes, and highlighted table headers depend on /I and /K to avoid darkening overlaps",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.4 Transparency Groups, §11.6.6 Transparency Group XObjects"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.viewport.boxColorInfoGuidelines",
+          "kind": "attributes",
+          "subject": "Page /BoxColorInfo display guidelines",
+          "value": "optional page dictionary mapping /CropBox, /BleedBox, /TrimBox, and /ArtBox to guideline style dicts (/C RGB colour, /W line width, /S /S solid or /D dashed, /D dash array) for prepress preview overlays",
+          "viewer_relevance": "print-preview viewers can draw crop/trim/bleed boxes in the author-specified colours",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.11.2.2 Display of Page Boundaries, Table 364"
             }
           ],
           "confidence": "spec-stated"
@@ -21152,6 +21608,232 @@
         }
       ]
     },
+    "pdf-text-layout-bidi": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-text-layout-bidi",
+      "facts": [
+        {
+          "id": "pdf.layout.glyphAdvanceFormula",
+          "kind": "behavior",
+          "subject": "Exact glyph displacement equations (horizontal vs vertical)",
+          "value": {
+            "horizontal_WMode_0": "tx = ((w0 - Tj / 1000) * T_fs + T_c + T_w_if_0x20) * (T_h / 100); ty = 0",
+            "vertical_WMode_1": "tx = 0; ty = (w1 - Tj / 1000) * T_fs + T_c + T_w_if_0x20",
+            "w0_w1_units": "w0 and w1 are expressed in 1000-unit glyph space (divided by 1000 when applied to T_fs)"
+          },
+          "viewer_relevance": "exact glyph placement for both canvas painting and selectable text-layer span width depends on this formula",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.4.4 Text Space Details"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.layout.tjAdjustmentSign",
+          "kind": "behavior",
+          "subject": "TJ array numeric adjustment sign convention",
+          "value": "in '[ (A) 120 (V) ] TJ', numbers are in thousandths of an em and are SUBTRACTED from the current glyph position: positive numbers tighten/move left in horizontal mode (and down in vertical mode); negative numbers widen gaps/move right",
+          "viewer_relevance": "reversing the TJ sign turns kerning adjustments into giant word breaks and collapses intentional word spaces",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.4.3 Text-Showing Operators, Table 109"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.layout.lineAdvanceEquivalences",
+          "kind": "behavior",
+          "subject": "Text-positioning operator equivalences (Td, TD, T*, ', \")",
+          "value": {
+            "tx_ty_Td": "T_m = T_lm = [1 0 0 1 tx ty] * T_lm",
+            "tx_ty_TD": "equivalent to '(-ty) TL  tx ty Td'",
+            "T_star": "equivalent to '0 (-T_l) Td'",
+            "single_quote": "equivalent to 'T*  string Tj'",
+            "double_quote": "aw ac string \" is equivalent to 'aw Tw  ac Tc  string '''"
+          },
+          "viewer_relevance": "TD negates ty when storing T_l, so moving down by -14 pt sets positive leading T_l = 14",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.4.2 Text-Positioning Operators, §9.4.3 Table 108–109"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.layout.btEtStatePersistence",
+          "kind": "behavior",
+          "subject": "Text state persistence across BT ... ET boundaries",
+          "value": "BT initializes T_m and T_lm to the identity matrix [1 0 0 1 0 0] and ET discards them, whereas text state parameters (Tc, Tw, Tz, Tl, Tf, Tr, Ts) belong to the graphics state and PERSIST across BT ... ET until changed or restored by Q",
+          "viewer_relevance": "resetting Tf or Tl at BT breaks PDFs that set font and leading once at the top of a page before multiple BT ... ET blocks",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.3.1 Text State Parameters and Operators, §9.4.1 Text Objects"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.layout.justificationEncoding",
+          "kind": "behavior",
+          "subject": "How justified paragraphs appear in PDF content streams",
+          "value": "PDF has no native paragraph alignment or justification operator; producers bake full justification into per-line Tw adjustments, negative TJ numeric gaps between words, or explicit Td/Tm x-coordinates per word",
+          "viewer_relevance": "text extractors must synthesize space characters when a negative TJ gap or Td jump exceeds ~0.2–0.3 em even when no 0x20 glyph was emitted",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.4.3 Text-Showing Operators"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js evaluator text-content space inference"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.layout.bidiVisualVsLogicalOrder",
+          "kind": "behavior",
+          "subject": "Bidirectional (RTL Arabic/Hebrew) visual vs logical order",
+          "value": "PDF content streams frequently store RTL glyphs in visual left-to-right order (with Arabic presentation forms pre-shaped); viewers run Unicode Bidirectional Algorithm (UBA) heuristics or honor /ReversedChars to recover logical reading/copy order",
+          "viewer_relevance": "copying raw stream order from an RTL PDF reverses Hebrew and Arabic words unless logical reordering is applied",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.8.2.3.3 Reverse-Order Show Strings"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js core/bidi.js visual-to-logical reordering"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.layout.reversedCharsMarkedContent",
+          "kind": "behavior",
+          "subject": "/ReversedChars marked-content tag",
+          "value": "a '/ReversedChars BMC ... EMC' sequence explicitly signals that the enclosed show-string characters are stored in reverse (visual) order and must be reversed back to logical order during text extraction and reflow",
+          "viewer_relevance": "provides an unambiguous spec signal for RTL reversal without relying solely on heuristic UBA detection",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.8.2.3.3 Reverse-Order Show Strings"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.layout.softHyphenReflow",
+          "kind": "behavior",
+          "subject": "Soft hyphen (U+00AD) vs hard hyphen (U+002D) at line breaks",
+          "value": "ISO 32000 distinguishes soft hyphens (U+00AD, indicating an optional line-break hyphen that is removed when lines are joined during copy/search/reflow) from hard hyphens (U+002D, always preserved)",
+          "viewer_relevance": "stripping trailing U+00AD at line ends lets users search for hyphenated words across line breaks",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§14.8.2.2.3 Incidental Artifacts, §14.8.2.3.2 Hyphenation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.layout.textClipAccumulation",
+          "kind": "behavior",
+          "subject": "Text rendering modes 4..7 clipping path accumulation",
+          "value": "when Tr is 4 (fill+clip), 5 (stroke+clip), 6 (fill+stroke+clip), or 7 (clip only), every glyph painted within the same BT ... ET object is unioned into a single text clipping path that intersects the current clipping path only at ET",
+          "viewer_relevance": "intersecting the clip after each individual Tj instead of unioning across BT..ET clips out the second and subsequent words",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.3.6 Text Rendering Mode, Table 106"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.layout.invisibleOcrTextMode3",
+          "kind": "behavior",
+          "subject": "Invisible text rendering mode (3 Tr) for OCR layers",
+          "value": "rendering mode 3 ('3 Tr') advances T_m identically to visible text without painting or clipping; OCR tools place invisible 3 Tr text directly over scanned page images to make them searchable and selectable",
+          "viewer_relevance": "viewers must include Tr 3 runs in the text layer and search index while skipping pixel rasterization",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.3.6 Text Rendering Mode, Table 106"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.layout.eolAndSpaceInference",
+          "kind": "behavior",
+          "subject": "Line-break (hasEOL) and word-space reconstruction in untagged PDFs",
+          "value": "when reconstructing lines from untagged content streams, viewers emit an end-of-line break when the baseline shifts perpendicular to the text direction beyond a fraction of effective font size (or when matrix angle changes), and emit a space when horizontal advance gap exceeds a fraction of space width",
+          "viewer_relevance": "controls paragraph grouping, selection flow, and word boundaries in DOM text layers",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "pdf.js evaluator.js getTextContent hasEOL and space heuristics"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pdf.layout.ligatureAndMultiCodepointUnicode",
+          "kind": "behavior",
+          "subject": "Ligatures and 1-to-many /ToUnicode expansions",
+          "value": "a single glyph ID (e.g. fi, fl, ffi) may map in /ToUnicode beginbfchar/beginbfrange to a multi-code-unit UTF-16BE string (e.g. <00660069>), or decompose via Adobe Glyph List underscore splitting (f_i -> f + i)",
+          "viewer_relevance": "text search for 'office' fails if the 'ffi' ligature is not expanded to three characters",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.10.2 Mapping Character Codes to Unicode Values, §9.10.3 ToUnicode CMaps"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.layout.formXObjectTextIsolation",
+          "kind": "behavior",
+          "subject": "Text object isolation across Form XObject (Do) boundaries",
+          "value": "a BT ... ET text object must not span across a Form XObject invocation (Do is not valid inside BT ... ET); Form XObject execution wraps graphics/text state in an implicit q ... Q save/restore",
+          "viewer_relevance": "prevents a Form XObject (such as a header/footer or stamp) from leaking font or leading changes into the surrounding page stream",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.10.1 Form XObjects, §9.4.1 Text Objects"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "pdf-text-operators": {
       "$schema": "./facts.schema.json",
       "fact_set": "pdf-text-operators",
@@ -21806,6 +22488,270 @@
             {
               "spec": "ISO-32000-2",
               "ref": "§9.10.2 Mapping character codes to Unicode values"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "pdf-typography-metrics": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-typography-metrics",
+      "facts": [
+        {
+          "id": "pdf.typo.descriptorVerticalMetrics",
+          "kind": "attributes",
+          "subject": "FontDescriptor vertical metrics (/Ascent, /Descent, /CapHeight, /XHeight, /Leading)",
+          "value": {
+            "units": "1000-unit glyph space (1000 units = 1 em)",
+            "Ascent": "maximum height above baseline (positive number)",
+            "Descent": "maximum depth below baseline (negative number by convention)",
+            "CapHeight": "top of flat capital letters above baseline",
+            "XHeight": "top of flat non-ascending lowercase letters (optional)",
+            "Leading": "optional inter-baseline spacing hint (default 0)",
+            "bbox_fallback": "when /Ascent or /Descent is missing or 0 in malformed PDFs, viewers fall back to /FontBBox [llx lly urx ury] (ury and lly) or embedded font OS/2 / hhea tables"
+          },
+          "viewer_relevance": "accurate text selection highlight boxes and DOM text-layer vertical alignment depend on /Ascent, /Descent, and /FontBBox fallback",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.8.1 Font Descriptors, Table 122"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.typo.widthsAndMissingWidthPrecedence",
+          "kind": "behavior",
+          "subject": "Font /Widths array vs /MissingWidth vs embedded font hmtx",
+          "value": {
+            "lookup": "for simple fonts, character code c in [FirstChar, LastChar] uses /Widths[c - FirstChar]; codes outside that range use /FontDescriptor /MissingWidth (default 0)",
+            "embedded_precedence": "PDF dictionary /Widths (or CIDFont /W and /DW) govern glyph advance in text positioning even when the embedded font program's internal hmtx table differs"
+          },
+          "viewer_relevance": "advancing the cursor by embedded TrueType hmtx widths instead of PDF /Widths causes cumulative horizontal drift on every line",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6.2.1 Type 1 Fonts, §9.8.1 Table 122"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.typo.stemItalicAndFallbackMetrics",
+          "kind": "attributes",
+          "subject": "FontDescriptor /ItalicAngle, /StemV, /StemH, /AvgWidth, /MaxWidth",
+          "value": {
+            "ItalicAngle": "required angle in degrees counter-clockwise from vertical (negative for right-leaning italics; 0 for upright)",
+            "StemV": "required dominant vertical stem thickness (approx 80 regular, 140+ bold)",
+            "StemH": "optional dominant horizontal stem thickness",
+            "AvgWidth_MaxWidth": "optional average and maximum glyph widths for substitution synthesis"
+          },
+          "viewer_relevance": "when a non-embedded font is substituted, viewers match weight from /StemV and slant from /ItalicAngle",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.8.1 Font Descriptors, Table 122"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.typo.weightStretchFamily",
+          "kind": "attributes",
+          "subject": "FontDescriptor /FontWeight, /FontStretch, /FontFamily",
+          "value": {
+            "FontWeight": "numeric CSS-aligned weight 100..900 (400 normal, 700 bold)",
+            "FontStretch": "name: /UltraCondensed, /ExtraCondensed, /Condensed, /SemiCondensed, /Normal, /SemiExpanded, /Expanded, /ExtraExpanded, /UltraExpanded",
+            "FontFamily": "byte string naming the preferred font family for substitution"
+          },
+          "viewer_relevance": "allows viewers to pick a metric-compatible system or web font with matching weight and width",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.8.1 Font Descriptors, Table 122"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.typo.fontDescriptorFlagsBits",
+          "kind": "value-space",
+          "subject": "FontDescriptor /Flags 1-indexed typographic bits",
+          "value": {
+            "1": "FixedPitch (monospace)",
+            "2": "Serif",
+            "3": "Symbolic (mutually exclusive with bit 6)",
+            "4": "Script",
+            "6": "Nonsymbolic (Adobe Standard Latin set)",
+            "7": "Italic",
+            "17": "AllCap",
+            "18": "SmallCap",
+            "19": "ForceBold (thickens bold stems at small pixel sizes)"
+          },
+          "viewer_relevance": "bits 1, 2, 4, and 7 drive generic serif/sans/monospace/italic fallback selection when a font is not embedded",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.8.2 Font Descriptor Flags, Table 123"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.typo.syntheticBoldAndOblique",
+          "kind": "behavior",
+          "subject": "Synthetic bold and synthetic oblique in PDF content streams",
+          "value": {
+            "synthetic_bold": "producers without a bold face emit '2 Tr' (fill and stroke) with a small line width (e.g. 0.03 * fontSize) or double-strike the same text offset by ~0.3 pt",
+            "synthetic_oblique": "producers without an italic face shear the text matrix via '1 0 tan(angle) 1 x y Tm' (commonly 0.21..0.33 skew)"
+          },
+          "viewer_relevance": "text extractors must deduplicate double-struck synthetic bold runs so copy/paste does not emit 'HHeelllloo'",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.3.6 Text Rendering Mode, §9.4.2 Text-Positioning Operators"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.typo.charSetAndCidSetPdf20",
+          "kind": "behavior",
+          "subject": "/CharSet and /CIDSet deprecation in PDF 2.0",
+          "value": "ISO 32000-2 deprecates FontDescriptor /CharSet (Type 1 subset glyph list) and /CIDSet (CIDFont subset bitmask stream) because embedded font programs already enumerate their included glyphs",
+          "viewer_relevance": "PDF/A-1 validators checked /CIDSet strictly, whereas PDF/A-2/3/4 and PDF 2.0 do not require it",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.8.1 Table 122, §9.8.3.2 Table 124"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§9.8.1 Font descriptors"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.typo.negativeFontSize",
+          "kind": "behavior",
+          "subject": "Negative font size in Tf operator",
+          "value": "a negative T_fs value in 'font size Tf' is legal; it scales glyph space negatively (flipping glyphs vertically and reversing horizontal advance unless counter-flipped by T_m or CTM)",
+          "viewer_relevance": "viewers that take abs(T_fs) unconditionally invert text in PDFs that pair negative T_fs with a flipped Y-down CTM",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.3.1 Text State Parameters and Operators, §9.4.4 Text Space Details"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.typo.horizontalScalingTz",
+          "kind": "behavior",
+          "subject": "Horizontal scaling (Tz)",
+          "value": {
+            "default": 100,
+            "units": "percentage of normal glyph width (e.g. 50 compresses to half width, 150 expands to 1.5x)",
+            "scope": "scales glyph shapes, glyph advances, Tc, Tw, and TJ horizontal adjustments simultaneously"
+          },
+          "viewer_relevance": "text-layer overlays must apply horizontal scaleX matching Tz so selection boxes cover stretched or condensed text",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.3.4 Horizontal Scaling"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.typo.wordSpacingSingleByte0x20Only",
+          "kind": "behavior",
+          "subject": "Word spacing (Tw) single-byte 0x20 restriction",
+          "value": "word spacing Tw (default 0, unscaled text-space units) is added ONLY after a single-byte character code equal to 0x20 (ASCII space); it is NEVER applied to multi-byte CID codes (even 0x0020) or non-breaking space (0xA0)",
+          "viewer_relevance": "applying Tw to CIDFont space glyphs or Unicode U+0020 after ToUnicode decoding breaks justified CJK and Type 0 lines",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.3.3 Word Spacing"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.typo.charSpacingTc",
+          "kind": "behavior",
+          "subject": "Character spacing (Tc)",
+          "value": "character spacing Tc (default 0, unscaled text-space units) is added to every glyph displacement (both single-byte and multi-byte CID fonts), horizontally in WMode 0 and vertically in WMode 1",
+          "viewer_relevance": "used for letter-spaced headings and micro-justification; positive Tc expands tracking, negative Tc tightens it",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.3.2 Character Spacing"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.typo.textRiseTs",
+          "kind": "behavior",
+          "subject": "Text rise (Ts)",
+          "value": "text rise Ts (default 0, unscaled text-space units) shifts painted glyphs up (positive, superscript) or down (negative, subscript) in T_rm without mutating T_m or T_lm line baselines",
+          "viewer_relevance": "subsequent Td or T* line advances still measure from the un-risen T_lm baseline",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.3.7 Text Rise"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.typo.textRenderingMatrixComposition",
+          "kind": "behavior",
+          "subject": "Text rendering matrix (T_rm) composition",
+          "value": {
+            "formula": "T_rm = [T_fs * (T_h / 100), 0, 0; 0, T_fs, 0; 0, T_rise, 1] * T_m * CTM",
+            "effective_size": "rendered glyph height in user space depends on the product of T_fs and the vertical scale of T_m (many producers set '1 Tf' and put the real point size in Tm, e.g. '12 0 0 12 72 720 Tm')"
+          },
+          "viewer_relevance": "checking only T_fs without multiplying by T_m scale misreports 12 pt text as 1 pt text in PDFs exported from Cairo, Skia, and Chrome",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.4.4 Text Space Details"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d19-typography-metrics"
             }
           ],
           "confidence": "spec-stated"
@@ -36869,6 +37815,89 @@
           },
           "expected": {
             "quads": 2
+          }
+        }
+      ]
+    },
+    "pdf-doc-formatting": {
+      "suite": "pdf-doc-formatting",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "horiz-advance-tj-neg120-space",
+          "input": {
+            "w0": 600,
+            "tjAdj": -120,
+            "tfs": 12,
+            "tc": 0,
+            "tw": 2,
+            "isSingleByteSpace": true,
+            "tzPct": 100
+          },
+          "expected": {
+            "milliPt": 10640
+          }
+        },
+        {
+          "id": "viewport-rot90-swaps-dims",
+          "input": {
+            "x0": 18,
+            "y0": 18,
+            "x1": 594,
+            "y1": 774,
+            "rotDeg": 90
+          },
+          "expected": {
+            "width": 756,
+            "height": 576
+          }
+        },
+        {
+          "id": "pdf-to-viewport-y-flip",
+          "input": {
+            "cropTopY": 774,
+            "pdfY": 720
+          },
+          "expected": {
+            "screenY": 54
+          }
+        },
+        {
+          "id": "tr-mode-5-clips",
+          "input": {
+            "trClip": 5
+          },
+          "expected": {
+            "clips": true
+          }
+        },
+        {
+          "id": "tr-mode-3-invisible-no-fill",
+          "input": {
+            "trFill": 3
+          },
+          "expected": {
+            "fills": false
+          }
+        },
+        {
+          "id": "tw-cid-0x0020-ignored",
+          "input": {
+            "isMultiByte": true,
+            "charCode": 32
+          },
+          "expected": {
+            "applies": false
+          }
+        },
+        {
+          "id": "effective-font-size-tm-12",
+          "input": {
+            "tfs": 1,
+            "tmScaleY": 12
+          },
+          "expected": {
+            "pts": 12
           }
         }
       ]

@@ -1,19 +1,19 @@
 # Generated inventory (do not edit)
 
-facts-digest: 9db52b87fa93
+facts-digest: 074144689b8c
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 97 |
-| Unique facts | 1262 |
+| Fact sets | 101 |
+| Unique facts | 1314 |
 | Mappings | 36 |
-| Pages | 98 |
-| Conformance suites | 45 |
-| Conformance cases | 486 |
+| Pages | 102 |
+| Conformance suites | 46 |
+| Conformance cases | 493 |
 | Alloy models | 40 |
-| Corpus fixtures (paired) | 114 |
+| Corpus fixtures (paired) | 116 |
 | Corpus fixtures (Alloy) | 40 |
 | Word-pending facts | 70 |
 
@@ -68,6 +68,7 @@ facts-digest: 9db52b87fa93
 | pdf-annotation-subtypes | 13 | 13 | 0 | 0 | 0 |
 | pdf-annotations-navigation | 13 | 12 | 0 | 1 | 0 |
 | pdf-colors-transparency | 14 | 13 | 0 | 1 | 0 |
+| pdf-document-formatting-bridge | 13 | 13 | 0 | 0 | 0 |
 | pdf-document-metadata-files | 13 | 10 | 0 | 3 | 3 |
 | pdf-encryption-cryptography | 13 | 13 | 0 | 0 | 0 |
 | pdf-fonts-encoding | 14 | 10 | 0 | 4 | 4 |
@@ -77,6 +78,7 @@ facts-digest: 9db52b87fa93
 | pdf-images-filters-deep | 13 | 13 | 0 | 0 | 0 |
 | pdf-lexical-linearization | 13 | 13 | 0 | 0 | 0 |
 | pdf-multimedia-portfolios-profiles | 13 | 13 | 0 | 0 | 0 |
+| pdf-page-geometry-viewport | 13 | 12 | 0 | 1 | 0 |
 | pdf-pages-boxes | 14 | 11 | 0 | 3 | 3 |
 | pdf-paths-extgstate | 13 | 13 | 0 | 0 | 0 |
 | pdf-patterns-shadings-ocg | 13 | 11 | 0 | 2 | 2 |
@@ -86,8 +88,10 @@ facts-digest: 9db52b87fa93
 | pdf-syntax-xref | 13 | 8 | 0 | 5 | 5 |
 | pdf-tagged-attributes-layout | 13 | 13 | 0 | 0 | 0 |
 | pdf-tagged-structure | 13 | 12 | 0 | 1 | 0 |
+| pdf-text-layout-bidi | 13 | 12 | 0 | 1 | 0 |
 | pdf-text-operators | 18 | 16 | 0 | 2 | 2 |
 | pdf-type3-encodings-cmaps | 13 | 13 | 0 | 0 | 0 |
+| pdf-typography-metrics | 13 | 13 | 0 | 0 | 0 |
 | pml-comments-shows | 12 | 11 | 0 | 1 | 1 |
 | pml-layout-text-hf | 17 | 16 | 0 | 1 | 1 |
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |

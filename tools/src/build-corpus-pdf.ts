@@ -413,6 +413,54 @@ function d18ImagesFiltersDeep(): Buffer {
   return buildPdf({ version: "1.7", objects, rootId: 1 });
 }
 
+function d19TypographyMetrics(): Buffer {
+  // Exercises Tc, Tw, Tz, Ts, TL, TD, T*, TJ kerning, Tr 2 synthetic bold, Tr 3 invisible OCR text, and underline path.
+  const content =
+    "BT\n" +
+    "/F1 18 Tf 22 TL 0.5 Tc 2 Tw 100 Tz\n" +
+    "72 720 Td [(Typography ) -40 (Metrics)] TJ\n" +
+    "2 Tr 0.4 w 0 -24 TD (Synthetic Bold) Tj\n" +
+    "0 Tr 4 Ts (2) Tj 0 Ts\n" +
+    "3 Tr T* (Invisible OCR) Tj\n" +
+    "0 Tr\n" +
+    "ET\n" +
+    "0.75 w 72 716 m 240 716 l S";
+  return makeSimplePdf({ version: "1.7", pages: [{ content }] });
+}
+
+function d20PageGeometryViewport(): Buffer {
+  // Exercises non-zero CropBox origin, UserUnit 1.0, hairline 0 w table grid, and Form XObject with /BBox + /Matrix.
+  const formBody = streamBody(Buffer.from("0 w 0 0 120 40 re S\nBT /F1 12 Tf 8 14 Td (Form Box) Tj ET", "latin1"), false);
+  const pageContent = streamBody(
+    Buffer.from(
+      "q 1 0 0 1 72 620 cm /Fm1 Do Q\n" +
+      "BT /F1 18 Tf 72 720 Td (Page Geometry Viewport) Tj ET",
+      "latin1"
+    ),
+    false
+  );
+  const objects: PdfObjectInput[] = [
+    { id: 1, body: "<< /Type /Catalog /Pages 2 0 R >>" },
+    { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+    {
+      id: 3,
+      body:
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /CropBox [18 18 594 774] /UserUnit 1.0 " +
+        "/Resources << /Font << /F1 5 0 R >> /XObject << /Fm1 6 0 R >> >> /Contents 4 0 R >>",
+    },
+    { id: 4, body: pageContent },
+    { id: 5, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" },
+    {
+      id: 6,
+      body:
+        "<< /Type /XObject /Subtype /Form /BBox [0 0 120 40] /Matrix [1 0 0 1 0 0] " +
+        "/Resources << /Font << /F1 5 0 R >> >> " +
+        formBody.slice(3),
+    },
+  ];
+  return buildPdf({ version: "1.7", objects, rootId: 1 });
+}
+
 function main(): void {
   mkdirSync(PDF_DIR, { recursive: true });
   const fixtures: Array<[string, () => Buffer]> = [
@@ -434,6 +482,8 @@ function main(): void {
     ["d16-annotation-subtypes.pdf", d16AnnotationSubtypes],
     ["d17-forms-fdf-calc.pdf", d17FormsFdfCalc],
     ["d18-images-filters-deep.pdf", d18ImagesFiltersDeep],
+    ["d19-typography-metrics.pdf", d19TypographyMetrics],
+    ["d20-page-geometry-viewport.pdf", d20PageGeometryViewport],
   ];
   for (const [name, build] of fixtures) {
     const buf = build();
