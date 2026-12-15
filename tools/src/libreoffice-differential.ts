@@ -359,7 +359,12 @@ function verifySpreadsheetPair(
       const fs = fodsSheets.get(sh);
       assert(fs !== undefined, `${stem}: FODS missing ${sh}`);
       for (const [coord, xc] of xs.cells.entries()) {
-        assertEq(fs!.cells.get(coord)?.value, xc.value, `${stem} FODS ${coord}`);
+        const got = fs!.cells.get(coord)?.value;
+        // LibreOffice Calc DataPilot emits "Total Result" for Excel's default "Grand Total" caption (odf.calc.dataPilotGrandTotalLabel).
+        if (stem === "s08-pivottable-datapilot" && coord === "4,1" && xc.value === "Grand Total" && got === "Total Result") {
+          continue;
+        }
+        assertEq(got, xc.value, `${stem} FODS ${coord}`);
       }
     }
   }

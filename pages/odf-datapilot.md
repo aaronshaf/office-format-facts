@@ -3,7 +3,7 @@ id: "odf/datapilot"
 title: "ODF Calc DataPilot Tables and Materialized Summary Output"
 format: "ODF Calc"
 elements: ["table:data-pilot-tables","table:data-pilot-table","table:source-cell-range","table:database-source-sql","table:source-service","table:data-pilot-field","table:data-pilot-level","table:data-pilot-groups","table:data-pilot-subtotals","table:data-pilot-members"]
-facts: ["odf.calc.dataPilotTables","odf.calc.dataPilotSource","odf.calc.dataPilotField","odf.calc.dataPilotGrandTotal","odf.calc.dataPilotMaterialized","odf.calc.dataPilotDatabaseSources","odf.calc.dataPilotFieldAttrs","odf.calc.dataPilotLevelInfo","odf.calc.dataPilotGroups","odf.calc.dataPilotSubtotalsMembers","odf.calc.dataPilotTargetPlacement","odf.calcDataPilot.viewer"]
+facts: ["odf.calc.dataPilotTables","odf.calc.dataPilotSource","odf.calc.dataPilotField","odf.calc.dataPilotGrandTotal","odf.calc.dataPilotMaterialized","odf.calc.dataPilotDatabaseSources","odf.calc.dataPilotFieldAttrs","odf.calc.dataPilotLevelInfo","odf.calc.dataPilotGroups","odf.calc.dataPilotSubtotalsMembers","odf.calc.dataPilotTargetPlacement","odf.calc.dataPilotGrandTotalLabel","odf.calcDataPilot.viewer"]
 tests: ["corpus/ods/s08-pivottable-datapilot.ods"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -22,7 +22,7 @@ Each `table:data-pilot-table` inside `office:spreadsheet/table:data-pilot-tables
 - `table:database-source-query[@table:database-name, @table:query-name]`
 - `table:source-service[@table:name, @table:source-name, @table:object-name]` for external OLAP or database providers
 
-Normative grand totals sit on `table:data-pilot-table/@table:grand-total` with four values (`both`, `row`, `column`, `none`), defaulting to `both` when omitted; LibreOffice Extended mode may also emit an extension grand-total child element carrying custom captions or display flags. Materialized DataPilot output is written directly into `table:table` cells across `@table:target-range-address` so read-only viewers render snapshots without recalculating aggregates.
+Normative grand totals sit on `table:data-pilot-table/@table:grand-total` with four values (`both`, `row`, `column`, `none`), defaulting to `both` when omitted; LibreOffice Extended mode may also emit an extension grand-total child element carrying custom captions or display flags. When LibreOffice Calc refreshes or re-saves a DataPilot table without an explicit custom caption, it writes `"Total Result"` in the grand-total header cell (corresponding to Excel's default `"Grand Total"`). Materialized DataPilot output is written directly into `table:table` cells across `@table:target-range-address` so read-only viewers render snapshots without recalculating aggregates.
 
 ## Field attributes, levels, grouping, and members
 
