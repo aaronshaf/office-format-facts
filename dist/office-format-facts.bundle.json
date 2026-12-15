@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "4c031279550fa7ecee8ece884214152c05a9ef4360db0cd8438eea1d18c4389a",
+  "sources_sha256": "1d46da738ab9a3cb6637951b11e9e13b295ff328cd512ce3619bc535402e1511",
   "counts": {
-    "fact_sets": 119,
-    "facts": 1557,
+    "fact_sets": 121,
+    "facts": 1583,
     "mappings": 38,
-    "conformance_suites": 52,
-    "conformance_cases": 548
+    "conformance_suites": 53,
+    "conformance_cases": 557
   },
   "facts": {
     "dml-charts": {
@@ -19284,6 +19284,245 @@
         }
       ]
     },
+    "pdf-functions-shadings-ocg-deep": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-functions-shadings-ocg-deep",
+      "facts": [
+        {
+          "id": "pdf.func.type0SampledMultilinear",
+          "kind": "behavior",
+          "subject": "Type 0 Sampled Functions (/Size, /BitsPerSample, /Order, /Encode, /Decode)",
+          "value": "Type 0 sampled functions clamp each input x_i to /Domain, map through /Encode (default [0, Size_i - 1]) into an m-dimensional lookup table of /BitsPerSample (1, 2, 4, 8, 12, 16, 24, or 32) unsigned integers, interpolate via multilinear (/Order 1, default) or cubic spline (/Order 3), decode via /Decode (default /Range), and clamp outputs to /Range",
+          "viewer_relevance": "backs ICC-like separation tint transforms, transfer curves, and smooth non-linear shading colour ramps",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.10.2 Type 0 (Sampled) Functions, Table 40"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js function.js constructSampled"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d21-patterns-gradients-fills"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.func.type2ExponentialFormula",
+          "kind": "behavior",
+          "subject": "Type 2 Exponential Interpolation Functions (/C0, /C1, /N)",
+          "value": "takes a single input x clamped to /Domain and computes y_j = C0_j + (x ^ N) * (C1_j - C0_j) for each output channel j, defaulting /C0 to [0] and /C1 to [1]; when /N is non-integer, negative inputs are invalid",
+          "viewer_relevance": "most common tint transform for /Separation spot inks and two-stop linear/gamma gradients",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.10.3 Type 2 (Exponential Interpolation) Functions, Table 41"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d23-color-management-spaces"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.func.type3StitchingBounds",
+          "kind": "behavior",
+          "subject": "Type 3 Stitching Functions (/Functions, /Bounds, /Encode)",
+          "value": "combines k 1-input sub-functions using k - 1 strictly increasing /Bounds values partitioning [Domain_0, Domain_1]; clamped input x selects sub-function i where Bounds[i-1] <= x < Bounds[i] (with the final interval closed at x == Domain_1) and linearly remaps x into [Encode[2i], Encode[2i+1]]",
+          "viewer_relevance": "multi-stop PDF gradients compile to Type 3 stitching functions over Type 2 segments; off-by-one boundary checks glitch at the final stop x == 1",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.10.4 Type 3 (Stitching) Functions, Table 42"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js function.js constructStitched"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d21-patterns-gradients-fills"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.func.type4PostScriptSubset",
+          "kind": "behavior",
+          "subject": "Type 4 PostScript Calculator Functions restricted operator set",
+          "value": "executes a sandboxed stack-based PostScript subset inside '{ ... }' supporting arithmetic, trig in DEGREES (sin, cos, atan), relational/bitwise ops, if/ifelse, and stack ops (dup, exch, pop, copy, index, roll) — with NO loops, NO strings/dictionaries, and outputs clamped to /Range",
+          "viewer_relevance": "using radians instead of degrees for sin/cos/atan or allowing unbounded loops breaks /DeviceN colour transforms and opens DoS vectors",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.10.5 Type 4 (PostScript Calculator) Functions, Table 43"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js function.js constructPostScript"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.func.shadingMeshStreamRequired",
+          "kind": "invariant",
+          "subject": "Mesh Shadings (Types 4, 5, 6, 7) stream requirement and bit-depth keys",
+          "value": "Shading Types 4 (Free-form Gouraud), 5 (Lattice-form Gouraud), 6 (Coons patch), and 7 (Tensor-product patch) MUST be stream objects (never bare dictionaries) specifying /BitsPerCoordinate (1, 2, 4, 8, 12, 16, 24, 32), /BitsPerComponent (1, 2, 4, 8, 12, 16), /Decode, and (for Types 4/6/7) /BitsPerFlag (2, 4, 8)",
+          "viewer_relevance": "packed bit-stream vertices are padded to byte boundaries between flag/coordinate records according to BitsPerFlag and BitsPerCoordinate",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.4.5.5–§8.7.4.5.8 Mesh Shadings, Tables 81–84"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js pattern.js MeshShading validation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.func.shadingType1DomainMatrix",
+          "kind": "behavior",
+          "subject": "Type 1 Function-Based Shading /Domain and /Matrix",
+          "value": "evaluates a 2-input /Function over /Domain (default [0 1 0 1]) and maps (x, y) domain coordinates into shading space via /Matrix (default identity [1 0 0 1 0 0])",
+          "viewer_relevance": "requires inverting /Matrix when sampling pixels in shading space back to (x, y) function inputs",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.4.5.2 Type 1 (Function-Based) Shadings, Table 79"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.func.shadingAxialRadialExtend",
+          "kind": "behavior",
+          "subject": "Axial (Type 2) and Radial (Type 3) /Domain and /Extend [start end]",
+          "value": "evaluates parametric t over /Domain (default [0 1]); /Extend [extendStart extendEnd] (default [false false]) determines whether the colour at Domain[0] or Domain[1] extends infinitely beyond the start or end point",
+          "viewer_relevance": "CSS/Canvas gradients always extend both ends by default, so PDF viewers must clip un-extended Axial/Radial shadings strictly to [t0, t1]",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.4.5.3 Type 2 (Axial) Shadings, §8.7.4.5.4 Type 3 (Radial) Shadings"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d21-patterns-gradients-fills"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.func.shadingBackgroundVsShOp",
+          "kind": "behavior",
+          "subject": "Shading /Background colour honored for /PatternType 2, ignored by sh operator",
+          "value": "a shading dictionary's /Background colour array fills the target region outside the shading's painted domain ONLY when invoked as a Shading Pattern (/PatternType 2); when invoked directly via the 'sh' operator, /Background MUST be ignored",
+          "viewer_relevance": "painting /Background during a direct 'sh' operator overwrites underlying page content outside the gradient",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.4.3 Shading Dictionaries, Table 78 (/Background)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.func.shadingRadialConeDegeneracy",
+          "kind": "behavior",
+          "subject": "Radial (Type 3) shading quadratic r(s) >= 0 and nested vs disjoint circles",
+          "value": "for /Coords [x0 y0 r0 x1 y1 r1], circles interpolate center and radius r(s) = r0 + s*(r1 - r0) for all s with r(s) >= 0; when one circle encloses the other, extended circles fill the plane, whereas disjoint circles terminate at a cone apex where r(s) = 0",
+          "viewer_relevance": "higher s values always paint on top of lower s values when circles overlap, matching Canvas createRadialGradient when mapped to valid non-negative radii",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.7.4.5.4 Type 3 (Radial) Shadings"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.func.ocgUsageViewPrintExport",
+          "kind": "behavior",
+          "subject": "OCG /Usage (/View, /Print, /Export, /Zoom) intent-dependent visibility",
+          "value": "an OCG's /Usage dictionary provides /View /ViewState (ON|OFF), /Print /PrintState (ON|OFF), /Export /ExportState (ON|OFF), and /Zoom /min /max; viewers apply /ViewState for on-screen display and /PrintState when printing unless the user explicitly overrides the layer in the UI",
+          "viewer_relevance": "keeps print-only watermarks hidden on screen and screen-only interactive buttons hidden on printouts",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.11.4.4 Usage and Usage Application Dictionaries, Table 102"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js optional_content_config.js DISPLAY vs PRINT visibility"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d06-colors-transparency"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.func.ocgRadioButtonGroups",
+          "kind": "behavior",
+          "subject": "OCG /OCProperties /D /RBGroups mutually exclusive layer sets",
+          "value": "/RBGroups is an array of arrays of OCG references; when a user or action turns any OCG inside an RBGroup ON, every other OCG in that same RBGroup is automatically turned OFF",
+          "viewer_relevance": "enables CAD, map, and multilingual PDFs to switch cleanly between mutually exclusive layer overlays",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.11.4.2 Optional Content Configuration Dictionaries, Table 100 (/RBGroups)"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js optional_content_config.js rbGroups toggle"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.func.ocgLockedAndIntent",
+          "kind": "attributes",
+          "subject": "OCG /Locked array and /Intent (/View, /Design, /All)",
+          "value": {
+            "Locked": "/OCProperties /D /Locked lists OCGs whose state the user interface must not allow the user to toggle",
+            "Intent": "OCG /Intent (default /View, or /Design, or array [/View /Design]) and configuration /Intent (/View, /Design, /All) determine whether a group participates in viewer visibility evaluation"
+          },
+          "viewer_relevance": "prevents users from accidentally toggling locked legal/branding layers in the layer sidebar",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.11.2.1 Optional Content Groups, §8.11.4.2 Table 100"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.func.viewerChecklist",
+          "kind": "invariant",
+          "subject": "functions, shadings, and OCG deep viewer checklist",
+          "value": [
+            "clamp Type 0/2/3/4 function inputs to /Domain, use degrees in Type 4 trig, and close the last Type 3 /Bounds interval at Domain[1]",
+            "ignore shading /Background on direct 'sh' operators and clip Axial/Radial shadings when /Extend flags are false",
+            "require stream objects for Mesh Shadings (Types 4..7) with valid BitsPerCoordinate/BitsPerComponent/BitsPerFlag",
+            "evaluate OCG /Usage (/ViewState vs /PrintState) by rendering intent and enforce /RBGroups mutual exclusion and /Locked UI guards"
+          ],
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.10, §8.7.4, §8.11.4"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "pdf-graphics-ctm": {
       "$schema": "./facts.schema.json",
       "fact_set": "pdf-graphics-ctm",
@@ -19537,6 +19776,239 @@
             }
           ],
           "confidence": "spec-stated"
+        }
+      ]
+    },
+    "pdf-image-masking-matte-decode": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-image-masking-matte-decode",
+      "facts": [
+        {
+          "id": "pdf.imgmask.mattePreblendUndo",
+          "kind": "behavior",
+          "subject": "Soft-mask /Matte pre-blended colour removal",
+          "value": "when an image's /SMask stream carries a /Matte array [m_0 ... m_{n-1}], the parent image's colour samples c' were pre-blended against matte colour m (c' = m + alpha * (c - m)); viewers must recover the un-matted colour c = m + (c' - m) / alpha (for alpha > 0, clamped to [0, 1]) before compositing",
+          "viewer_relevance": "omitting /Matte un-preblending produces dark or white fringe halos around semi-transparent PNG/PSD artwork placed in PDFs",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§11.6.5.3 Soft-Mask Images, Table 145 (/Matte)"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js image.js sumPreblendedRow /Matte un-blending"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d18-images-filters-deep"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.imgmask.imageMaskPolarity",
+          "kind": "behavior",
+          "subject": "Stencil /ImageMask true (IM) polarity and /Decode [0 1] vs [1 0]",
+          "value": "an /ImageMask true image must have /BitsPerComponent 1 and omit /ColorSpace; under default /Decode [0 1], sample 0 paints the current non-stroking colour (or pattern) and sample 1 is transparent, while /Decode [1 0] inverts masked vs painted pixels",
+          "viewer_relevance": "reversing /ImageMask polarity turns scanned 1-bit signatures or bitmap fonts into inverted solid rectangles",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.9.6.2 Stencil Masking"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d07-streams-filters-images"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.imgmask.colorKeyMasking",
+          "kind": "behavior",
+          "subject": "Colour-key /Mask [min_0 max_0 ...] raw-sample range testing",
+          "value": "when /Mask is an integer array of length 2 * nComps, each pixel's raw integer samples (BEFORE /Decode mapping) are tested; a pixel is masked out (transparent) if and only if min_i <= sample_i <= max_i for every component i",
+          "viewer_relevance": "testing /Mask bounds after /Decode mapping breaks colour-key transparency on indexed and inverted-decode images",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.9.6.4 Colour Key Masking"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d18-images-filters-deep"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.imgmask.explicitStencilMask",
+          "kind": "behavior",
+          "subject": "Explicit /Mask stream independent resolution mapping",
+          "value": "when /Mask references an explicit 1-bit /ImageMask true stream, its pixel dimensions (W_m x H_m) need not equal the parent image's dimensions (W x H); both the image and its mask map onto the exact same [0, 1] x [0, 1] unit square in image space",
+          "viewer_relevance": "viewers must resample or align mismatched-resolution /Mask streams onto the parent image's unit square rather than assuming 1:1 pixel indexing",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.9.6.3 Explicit Masking"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.imgmask.smaskInDataJpx",
+          "kind": "value-space",
+          "subject": "JPEG2000 /SMaskInData values (0, 1, 2) and /SMask precedence",
+          "value": {
+            "0": "default; ignore any opacity channel inside the JPX stream",
+            "1": "use the JPX stream's un-premultiplied opacity channel as the image's soft mask",
+            "2": "use the JPX stream's pre-multiplied opacity channel (requiring un-premultiplication against colour channels)",
+            "precedence": "when /SMaskInData is 1 or 2, any separate /SMask entry in the image dictionary is ignored"
+          },
+          "viewer_relevance": "honoring /SMaskInData avoids opaque black backgrounds on JPEG2000 images with embedded alpha channels",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.9.5 Image Dictionaries, Table 89 (/SMaskInData)"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js image.js smaskInData handling"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.imgmask.decodeArrayMapping",
+          "kind": "behavior",
+          "subject": "Image /Decode linear sample mapping and /Indexed default",
+          "value": "for each component i, /Decode [D_min D_max] maps integer sample x in 0..(2^BPC - 1) linearly to D_min + x * (D_max - D_min) / (2^BPC - 1); omitted /Decode defaults to [0 1] per component for Device/Cal/ICC spaces, [0 100 -100 100 -100 100] (or Range) for /Lab, and [0 (2^BPC - 1)] for /Indexed",
+          "viewer_relevance": "applying [0 1] default decode to an /Indexed image collapses all palette indices above 1 to index 1",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.9.5.2 Decode Arrays, Table 90"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d07-streams-filters-images"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.imgmask.cmykJpegAdobeApp14Invert",
+          "kind": "producer-behavior",
+          "subject": "Adobe APP14 CMYK/YCCK JPEG channel inversion and /Decode [1 0 1 0 1 0 1 0]",
+          "value": "4-component CMYK/YCCK JPEGs written by Adobe tools store inverted ink values (marked by JPEG APP14 Adobe header) and pair them in PDF with /Decode [1 0 1 0 1 0 1 0]; decoders must coordinate APP14 transform handling with /Decode so channels are inverted once, not twice",
+          "viewer_relevance": "double-inverting APP14 CMYK JPEGs turns print photographs into photographic negatives",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.4.8 DCTDecode Filter, Table 13 (/ColorTransform)"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js jpeg_stream.js / jpg.js Adobe APP14 CMYK handling"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.imgmask.jbig2SingleBitImplicit",
+          "kind": "behavior",
+          "subject": "JBIG2Decode implicit 1-bit monochrome and /JBIG2Globals shared symbol stream",
+          "value": "streams filtered with /JBIG2Decode are implicitly 1-bit single-component monochrome (BitsPerComponent = 1, numComps = 1) and may reference a shared /DecodeParms /JBIG2Globals stream holding symbol dictionaries reused across multiple scanned pages",
+          "viewer_relevance": "omitting /JBIG2Globals causes JBIG2 decoding to fail with missing symbol-table errors on multi-page scanned archives",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.4.7 JBIG2Decode Filter, Table 12"
+            },
+            {
+              "spec": "observation",
+              "ref": "pdf.js image.js JBIG2Decode implicit 1-bit setup"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.imgmask.jpxColorSpaceFallback",
+          "kind": "behavior",
+          "subject": "JPXDecode optional PDF /ColorSpace falling back to embedded JPX colr box",
+          "value": "unlike other image filters, a /JPXDecode image may omit /ColorSpace in its PDF stream dictionary; when omitted, viewers read the colour space from the JPEG2000 file's embedded colr box (enumerated sRGB, Greyscale, sYCC, or embedded ICC profile)",
+          "viewer_relevance": "requiring a PDF-level /ColorSpace on /JPXDecode images rejects valid ISO 32000 JPEG2000 XObjects",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.4.9 JPXDecode Filter, §8.9.5 Table 89"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.imgmask.interpolateDefaultFalse",
+          "kind": "default",
+          "subject": "Image /Interpolate (I) default false",
+          "value": "/Interpolate defaults to false; when false, viewers should avoid blurring low-resolution 1-bit masks, pixel art, and barcodes, whereas /Interpolate true requests smooth resampling",
+          "viewer_relevance": "controls canvas imageSmoothingEnabled on upscaled 1-bit masks and barcodes",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.9.5.3 Image Interpolation, Table 89"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.imgmask.unitSquareYAxisFlip",
+          "kind": "behavior",
+          "subject": "Image XObject [0, 1] x [0, 1] unit square and top-down row order",
+          "value": "every Image XObject is defined in the [0, 1] x [0, 1] unit square with sample row 0 at y = 1 (top) descending to y = 0 (bottom); producers scale and position images via CTM (e.g. 'w 0 0 h x y cm /Im Do'), and negative h flips the image vertically",
+          "viewer_relevance": "canvas 2D drawImage uses top-down Y, so PDF renderers flip Y inside the unit square (scale(1, -1) + translate(0, -1)) before drawing",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.9.4 Image Coordinate System"
+            },
+            {
+              "spec": "corpus",
+              "ref": "d07-streams-filters-images"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.imgmask.smaskOverridesMask",
+          "kind": "behavior",
+          "subject": "Precedence when both /SMask and /Mask appear on an Image XObject",
+          "value": "ISO 32000 forbids specifying both /SMask and /Mask on the same image dictionary; when both appear in non-conforming PDFs, viewers apply /SMask and ignore /Mask",
+          "viewer_relevance": "avoids double-masking or hard-edge clipping when legacy producers emit both a fallback /Mask and a soft /SMask",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.9.5 Image Dictionaries, Table 89"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.imgmask.viewerChecklist",
+          "kind": "invariant",
+          "subject": "image masking, /Matte, and /Decode viewer checklist",
+          "value": [
+            "undo /Matte pre-blending via c = m + (c' - m) / alpha before compositing soft-masked images",
+            "evaluate colour-key /Mask [min max ...] on raw integer samples before applying /Decode",
+            "use [0 2^BPC - 1] default /Decode for /Indexed images and honour /ImageMask [0 1] vs [1 0] polarity",
+            "pass /JBIG2Globals for JBIG2Decode, fall back to JPX colr boxes when /ColorSpace is omitted, and avoid double-inverting APP14 CMYK JPEGs"
+          ],
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.4.7, §7.4.8, §7.4.9, §8.9.5, §8.9.6, §11.6.5.3"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
@@ -43131,6 +43603,111 @@
           },
           "expected": {
             "valid": false
+          }
+        }
+      ]
+    },
+    "pdf-image-and-functions": {
+      "suite": "pdf-image-and-functions",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "colorkey-250-in-245-255",
+          "input": {
+            "sample": 250,
+            "minVal": 245,
+            "maxVal": 255
+          },
+          "expected": {
+            "masked": true
+          }
+        },
+        {
+          "id": "colorkey-240-outside-245-255",
+          "input": {
+            "sample": 240,
+            "minVal": 245,
+            "maxVal": 255
+          },
+          "expected": {
+            "masked": false
+          }
+        },
+        {
+          "id": "matte-unpreblend-half-alpha",
+          "input": {
+            "preblendedMilli": 500,
+            "matteMilli": 1000,
+            "alphaMilli": 500
+          },
+          "expected": {
+            "channelMilli": 0
+          }
+        },
+        {
+          "id": "stitching-500-selects-idx-1",
+          "input": {
+            "x": 500,
+            "bounds": [
+              250,
+              750
+            ]
+          },
+          "expected": {
+            "index": 1
+          }
+        },
+        {
+          "id": "stitching-1000-selects-last-idx-2",
+          "input": {
+            "x": 1000,
+            "bounds": [
+              250,
+              750
+            ]
+          },
+          "expected": {
+            "index": 2
+          }
+        },
+        {
+          "id": "func0-bps-12-valid",
+          "input": {
+            "bps": 12
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "shading-sh-ignores-background",
+          "input": {
+            "isPatternPaint": false
+          },
+          "expected": {
+            "usesBackground": false
+          }
+        },
+        {
+          "id": "ocg-print-usage-off-hides",
+          "input": {
+            "userSet": false,
+            "baseVisible": true,
+            "isPrint": true,
+            "printState": false,
+            "viewState": true
+          },
+          "expected": {
+            "visible": false
+          }
+        },
+        {
+          "id": "jpx-smask-in-data-2-premultiplied",
+          "input": {
+            "smaskInData": 2
+          },
+          "expected": {
+            "mode": "premultiplied"
           }
         }
       ]
