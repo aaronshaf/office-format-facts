@@ -2186,6 +2186,21 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("prevIsWhitespace" in input && "nextIsWhitespaceOrDelim" in input) {
         return { valid: Boolean(input.prevIsWhitespace) && Boolean(input.nextIsWhitespaceOrDelim) };
       }
+      if ("tu" in input && "parentTu" in input && "contents" in input && "t" in input) {
+        const pick = (v: unknown): string | null => (typeof v === "string" ? v : null);
+        return { label: pick(input.tu) ?? pick(input.parentTu) ?? pick(input.contents) ?? pick(input.t) };
+      }
+      if ("pageTabs" in input) {
+        return { valid: new Set(["R", "C", "S", "A", "W"]).has(String(input.pageTabs)) };
+      }
+      if ("isArtifact" in input && "glyphText" in input) {
+        if (Boolean(input.isArtifact)) return { text: null };
+        const at = typeof input.actualText === "string" ? input.actualText : null;
+        return { text: at ?? String(input.glyphText) };
+      }
+      if ("tableScope" in input) {
+        return { valid: new Set(["Row", "Column", "Both"]).has(String(input.tableScope)) };
+      }
       break;
     }
     case "pdf-viewer-edge-cases": {

@@ -1,17 +1,17 @@
 # Generated inventory (do not edit)
 
-facts-digest: daa92cc598b4
+facts-digest: d22748a0d3c5
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 121 |
-| Unique facts | 1617 |
+| Unique facts | 1618 |
 | Mappings | 38 |
 | Pages | 122 |
 | Conformance suites | 53 |
-| Conformance cases | 577 |
+| Conformance cases | 583 |
 | Alloy models | 41 |
 | Corpus fixtures (paired) | 122 |
 | Corpus fixtures (Alloy) | 41 |
@@ -82,7 +82,7 @@ facts-digest: daa92cc598b4
 | pdf-fonts-encoding | 14 | 12 | 0 | 2 | 2 |
 | pdf-forms-appearance-rendering | 13 | 12 | 0 | 1 | 0 |
 | pdf-forms-fdf-calc | 13 | 13 | 0 | 0 | 0 |
-| pdf-forms-security | 13 | 12 | 0 | 1 | 0 |
+| pdf-forms-security | 14 | 13 | 0 | 1 | 0 |
 | pdf-functions-shadings-ocg-deep | 13 | 12 | 0 | 1 | 0 |
 | pdf-graphics-ctm | 14 | 13 | 0 | 1 | 1 |
 | pdf-image-masking-matte-decode | 14 | 13 | 0 | 1 | 0 |

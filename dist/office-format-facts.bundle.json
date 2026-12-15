@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "169406699ba1cfea428c78414707e9745db403ec1f4940f285ed95febc8e0f04",
+  "sources_sha256": "a4af67e34617e0f871fa49e7f639e878873cf6501f6d6b25b038da12748244bf",
   "counts": {
     "fact_sets": 121,
-    "facts": 1617,
+    "facts": 1618,
     "mappings": 38,
     "conformance_suites": 53,
-    "conformance_cases": 577
+    "conformance_cases": 583
   },
   "facts": {
     "dml-charts": {
@@ -19375,6 +19375,29 @@
             {
               "spec": "corpus",
               "ref": "d09-forms-security"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.forms.tuAccessibleLabel",
+          "kind": "behavior",
+          "subject": [
+            "/TU",
+            "/Parent",
+            "/Contents",
+            "/T"
+          ],
+          "value": "AcroForm field /TU (user-visible alternate field description) is the authoritative screen-reader accessible label for a widget field, inheritable upward through /Parent when omitted on the terminal widget dictionary, and takes precedence over widget /Contents and partial/qualified field name /T",
+          "viewer_relevance": "accessibility trees that read only /T or /Contents miss human-readable /TU labels and fail PDF/UA form-label requirements",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.7.3.1 Field Dictionaries, Table 220 (/TU)"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§12.7.3.1 Field dictionaries, Table 224 (/TU)"
             }
           ],
           "confidence": "spec-stated"
@@ -44060,6 +44083,70 @@
           "input": {
             "prevIsWhitespace": true,
             "nextIsWhitespaceOrDelim": true
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "widget-label-tu-beats-contents",
+          "input": {
+            "tu": "Email address",
+            "parentTu": "Contact",
+            "contents": "Enter email",
+            "t": "email"
+          },
+          "expected": {
+            "label": "Email address"
+          }
+        },
+        {
+          "id": "widget-label-parent-tu-fallback",
+          "input": {
+            "tu": null,
+            "parentTu": "Shipping address",
+            "contents": "Line 1",
+            "t": "addr1"
+          },
+          "expected": {
+            "label": "Shipping address"
+          }
+        },
+        {
+          "id": "page-tabs-structure-order-valid",
+          "input": {
+            "pageTabs": "S"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "marked-content-artifact-excluded",
+          "input": {
+            "isArtifact": true,
+            "actualText": "Page 1",
+            "glyphText": "1"
+          },
+          "expected": {
+            "text": null
+          }
+        },
+        {
+          "id": "marked-content-actualtext-replaces-glyphs",
+          "input": {
+            "isArtifact": false,
+            "actualText": "fi",
+            "glyphText": "?"
+          },
+          "expected": {
+            "text": "fi"
+          }
+        },
+        {
+          "id": "table-th-scope-column-valid",
+          "input": {
+            "tableScope": "Column"
           },
           "expected": {
             "valid": true
