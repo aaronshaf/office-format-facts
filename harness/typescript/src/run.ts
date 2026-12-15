@@ -53,6 +53,7 @@ export const SUITE_FILES = [
   "pdf-crypto-filters.json",
   "pdf-doc-formatting.json",
   "pdf-shading-composition.json",
+  "pdf-color-producers.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -1929,6 +1930,36 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("pageLayout" in input) {
         const pl = String(input.pageLayout);
         return { soloCover: pl === "TwoPageRight" || pl === "TwoColumnRight" };
+      }
+      break;
+    }
+    case "pdf-color-producers": {
+      if ("c" in input && "m" in input && "y" in input && "k" in input) {
+        const c = Number(input.c), m = Number(input.m), y = Number(input.y), k = Number(input.k);
+        return {
+          r: 1000 - Math.min(1000, c + k),
+          g: 1000 - Math.min(1000, m + k),
+          b: 1000 - Math.min(1000, y + k),
+        };
+      }
+      if ("a" in input && "b" in input && "c" in input && "d" in input) {
+        return { singular: Number(input.a) * Number(input.d) - Number(input.b) * Number(input.c) === 0 };
+      }
+      if ("w" in input && "h" in input) {
+        const area = Number(input.w) * Number(input.h);
+        return { winding: area > 0 ? 1 : area < 0 ? -1 : 0 };
+      }
+      if ("hival" in input) {
+        return { valid: Number(input.hival) <= 255 };
+      }
+      if ("obj1" in input && "obj2" in input) {
+        return { distinct: Number(input.obj1) !== Number(input.obj2) || Number(input.gen1) !== Number(input.gen2) };
+      }
+      if ("intent" in input) {
+        return { valid: new Set(["AbsoluteColorimetric", "RelativeColorimetric", "Saturation", "Perceptual"]).has(String(input.intent)) };
+      }
+      if ("headingLevel" in input) {
+        return { valid: Number(input.headingLevel) >= 1 };
       }
       break;
     }

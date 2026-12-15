@@ -65,6 +65,7 @@ pub const SUITE_FILES: &[&str] = &[
     "pdf-crypto-filters.json",
     "pdf-doc-formatting.json",
     "pdf-shading-composition.json",
+    "pdf-color-producers.json",
 ];
 
 pub trait ViewerOracle {
@@ -2758,6 +2759,59 @@ fn eval_pdf_shading_composition(input: &Value) -> Value {
     panic!("pdf-shading-composition input {:?}", input);
 }
 
+fn eval_pdf_color_producers(input: &Value) -> Value {
+    if let (Some(c), Some(m), Some(y), Some(k)) = (
+        input.get("c").and_then(|v| v.as_u64()),
+        input.get("m").and_then(|v| v.as_u64()),
+        input.get("y").and_then(|v| v.as_u64()),
+        input.get("k").and_then(|v| v.as_u64()),
+    ) {
+        return json!({
+            "r": 1000 - 1000u64.min(c + k),
+            "g": 1000 - 1000u64.min(m + k),
+            "b": 1000 - 1000u64.min(y + k),
+        });
+    }
+    if let (Some(a), Some(b), Some(c), Some(d)) = (
+        input.get("a").and_then(|v| v.as_i64()),
+        input.get("b").and_then(|v| v.as_i64()),
+        input.get("c").and_then(|v| v.as_i64()),
+        input.get("d").and_then(|v| v.as_i64()),
+    ) {
+        return json!({ "singular": a * d - b * c == 0 });
+    }
+    if let (Some(w), Some(h)) = (
+        input.get("w").and_then(|v| v.as_i64()),
+        input.get("h").and_then(|v| v.as_i64()),
+    ) {
+        let area = w * h;
+        let winding = if area > 0 { 1 } else if area < 0 { -1 } else { 0 };
+        return json!({ "winding": winding });
+    }
+    if let Some(hiv) = input.get("hival").and_then(|v| v.as_u64()) {
+        return json!({ "valid": hiv <= 255 });
+    }
+    if let (Some(o1), Some(g1), Some(o2), Some(g2)) = (
+        input.get("obj1").and_then(|v| v.as_u64()),
+        input.get("gen1").and_then(|v| v.as_u64()),
+        input.get("obj2").and_then(|v| v.as_u64()),
+        input.get("gen2").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "distinct": o1 != o2 || g1 != g2 });
+    }
+    if let Some(ri) = input.get("intent").and_then(|v| v.as_str()) {
+        let valid = matches!(
+            ri,
+            "AbsoluteColorimetric" | "RelativeColorimetric" | "Saturation" | "Perceptual"
+        );
+        return json!({ "valid": valid });
+    }
+    if let Some(lvl) = input.get("headingLevel").and_then(|v| v.as_u64()) {
+        return json!({ "valid": lvl >= 1 });
+    }
+    panic!("pdf-color-producers input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -2807,6 +2861,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "pdf-crypto-filters" => eval_pdf_crypto_filters(input),
         "pdf-doc-formatting" => eval_pdf_doc_formatting(input),
         "pdf-shading-composition" => eval_pdf_shading_composition(input),
+        "pdf-color-producers" => eval_pdf_color_producers(input),
         other => panic!("unknown suite {other}"),
     }
 }

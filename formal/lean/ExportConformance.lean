@@ -46,6 +46,7 @@ import OfficeFormatFacts.PdfInteractiveStructure
 import OfficeFormatFacts.PdfCryptoAndFilters
 import OfficeFormatFacts.PdfDocFormatting
 import OfficeFormatFacts.PdfShadingAndComposition
+import OfficeFormatFacts.PdfColorAndProducers
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -95,6 +96,7 @@ open OfficeFormatFacts.PdfInteractiveStructure
 open OfficeFormatFacts.PdfCryptoAndFilters
 open OfficeFormatFacts.PdfDocFormatting
 open OfficeFormatFacts.PdfShadingAndComposition
+open OfficeFormatFacts.PdfColorAndProducers
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1224,6 +1226,22 @@ def pdfShadingCompositionCases : String :=
   "    {\"id\":\"outline-neg3-collapsed\",\"input\":{\"outlineCount\":-3},\"expected\":{\"collapsed\":" ++ jsonBool col ++ "}},\n" ++
   "    {\"id\":\"page-layout-twopageright-solo-cover\",\"input\":{\"pageLayout\":\"TwoPageRight\"},\"expected\":{\"soloCover\":" ++ jsonBool cov ++ "}}\n"
 
+def pdfColorProducersCases : String :=
+  let rgb := pdfCmykToRgbMilli 200 400 0 100
+  let sing := pdfIsSingularMatrix 2 4 1 2
+  let wNeg := pdfRectWindingSign (-100) 50
+  let hiv := pdfIndexedHivalValid 256
+  let fck := pdfFontCacheKeysDistinct 12 0 47 0
+  let riOk := pdfIsValidRenderingIntent "Perceptual"
+  let h7 := pdfHeadingLevelValid 7
+  "    {\"id\":\"cmyk-to-rgb-milli\",\"input\":{\"c\":200,\"m\":400,\"y\":0,\"k\":100},\"expected\":{\"r\":" ++ toString rgb.1 ++ ",\"g\":" ++ toString rgb.2.1 ++ ",\"b\":" ++ toString rgb.2.2 ++ "}},\n" ++
+  "    {\"id\":\"singular-matrix-2-4-1-2\",\"input\":{\"a\":2,\"b\":4,\"c\":1,\"d\":2},\"expected\":{\"singular\":" ++ jsonBool sing ++ "}},\n" ++
+  "    {\"id\":\"rect-neg-width-cw-winding\",\"input\":{\"w\":-100,\"h\":50},\"expected\":{\"winding\":" ++ toString wNeg ++ "}},\n" ++
+  "    {\"id\":\"indexed-hival-256-invalid\",\"input\":{\"hival\":256},\"expected\":{\"valid\":" ++ jsonBool hiv ++ "}},\n" ++
+  "    {\"id\":\"font-cache-keys-distinct-objnums\",\"input\":{\"obj1\":12,\"gen1\":0,\"obj2\":47,\"gen2\":0},\"expected\":{\"distinct\":" ++ jsonBool fck ++ "}},\n" ++
+  "    {\"id\":\"rendering-intent-perceptual-valid\",\"input\":{\"intent\":\"Perceptual\"},\"expected\":{\"valid\":" ++ jsonBool riOk ++ "}},\n" ++
+  "    {\"id\":\"pdf20-heading-h7-valid\",\"input\":{\"headingLevel\":7},\"expected\":{\"valid\":" ++ jsonBool h7 ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1274,4 +1292,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "pdf-crypto-filters.json") (header "pdf-crypto-filters" ++ pdfCryptoAndFiltersCases ++ footer)
   IO.FS.writeFile (root / "pdf-doc-formatting.json") (header "pdf-doc-formatting" ++ pdfDocFormattingCases ++ footer)
   IO.FS.writeFile (root / "pdf-shading-composition.json") (header "pdf-shading-composition" ++ pdfShadingCompositionCases ++ footer)
+  IO.FS.writeFile (root / "pdf-color-producers.json") (header "pdf-color-producers" ++ pdfColorProducersCases ++ footer)
   IO.println "wrote conformance/*.json"
