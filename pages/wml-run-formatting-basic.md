@@ -29,7 +29,7 @@ Put `xml:space="preserve"` on `w:t` whenever text begins or ends with spaces; wi
 
 ## Size
 
-`w:sz` and `w:szCs` use `ST_HpsMeasure` (half-points, so `points = val / 2`; e.g., `21` = `10.5pt`, `28` = `14pt`), or a positive decimal number with an `ST_PositiveUniversalMeasure` suffix (`mm`, `cm`, `in`, `pt`, `pc`, `pi`). `w:szCs` is independent of `w:sz`—when absent it does not copy `w:sz`, instead resolving through styles to `w:docDefaults/w:rPrDefault` and then to an application default.
+`w:sz` and `w:szCs` use `ST_HpsMeasure` (half-points, so `points = val / 2`; e.g., `21` = `10.5pt`, `28` = `14pt`), or a positive decimal number with an `ST_PositiveUniversalMeasure` suffix (`mm`, `cm`, `in`, `pt`, `pc`, `pi`). `w:szCs` is independent of `w:sz`—when absent it does not copy `w:sz`, instead resolving through styles to `w:docDefaults/w:rPrDefault` and then to the implicit default of `20` half-points (`10pt`) in both Microsoft Word and LibreOffice Writer.
 
 ## The toggle trap
 

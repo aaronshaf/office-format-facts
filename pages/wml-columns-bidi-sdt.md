@@ -20,7 +20,7 @@ written_from: "facts only (no spec text in writer context)"
 
 `w:sectPr/w:bidi` orders multi-column sequences right-to-left and swaps default section RTL direction, while `w:sectPr/w:rtlGutter` moves the binding gutter to the right edge and `w:tblPr/w:bidiVisual` places table grid column 0 on the right. At the run level, `w:rPr/w:rtl` marks weak characters and embedding RTL alongside `w:rPr/w:lang` (`w:val`, `w:eastAsia`, `w:bidi`), while inline `w:r/w:dir` (embedding) and `w:r/w:bdo` (override) force `@w:val` (`ltr` or `rtl`).
 
-`w:pPr/w:outlineLvl` uses `0..8` for heading levels `1..9` and `9` for body paragraphs. Word forces built-in `Heading1` through `Heading9` paragraph styles (`w:pStyle`) to outline levels `0..8`, overriding any conflicting direct or style `w:outlineLvl`.
+`w:pPr/w:outlineLvl` uses `0..8` for heading levels `1..9` and `9` for body paragraphs. Word forces built-in `Heading1` through `Heading9` paragraph styles (`w:pStyle`) to outline levels `0..8`, overriding any conflicting direct or style `w:outlineLvl`. Outline levels are purely structural and imply no bold weight or enlarged font size, so HTML viewers emitting `<h1>`..`<h6>` must reset user-agent heading `font-size` and `font-weight`.
 
 ## Structured document tags, text boxes, and AlternateContent
 
@@ -32,4 +32,4 @@ written_from: "facts only (no spec text in writer context)"
 
 - Descend through `w:sdtContent` (all four contexts) and `w:txbxContent` rather than dropping nested blocks.
 - Render exactly one branch of `mc:AlternateContent`, never both `mc:Choice` and `mc:Fallback`.
-- Convert `0..8` `w:outlineLvl` (and `Heading1`..`Heading9` styles) to 1-based headings and treat `9` as body text.
+- Convert `0..8` `w:outlineLvl` (and `Heading1`..`Heading9` styles) to 1-based headings, treat `9` as body text, and reset HTML UA heading `font-size`/`font-weight` so visual styling comes solely from resolved OOXML styles.
