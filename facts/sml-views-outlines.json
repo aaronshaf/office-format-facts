@@ -227,6 +227,17 @@
       "confidence": "spec-stated"
     },
     {
+      "id": "sml.row.autoLineHeightAndWrap",
+      "kind": "behavior",
+      "subject": ["row/@ht", "row/@customHeight", "alignment/@wrapText"],
+      "value": {
+        "auto_fit": "when row/@customHeight is omitted or false, row height auto-expands across wrapped lines (alignment/@wrapText='1') and explicit LF line breaks using the tallest font's single-line height plus cell vertical padding",
+        "custom_clip": "when row/@customHeight='1', row/@ht (in points) locks the row height and clips overflowing lines vertically"
+      },
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.73 row, §18.3.1.81 sheetFormatPr, §18.8.1 alignment" }],
+      "confidence": "spec-stated"
+    },
+    {
       "id": "sml.viewsOutlines.viewer",
       "kind": "invariant",
       "subject": "viewer checklist",

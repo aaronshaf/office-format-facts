@@ -422,6 +422,27 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         };
         return { odfVerticalAlign: map[String(input.wmlTextAlign)] ?? null };
       }
+      if ("textHeightTwips" in input && "line240" in input && "inlineObjTwips" in input) {
+        const th = Number(input.textHeightTwips);
+        const l240 = Number(input.line240);
+        const inl = Number(input.inlineObjTwips);
+        const scaled = Math.floor((th * l240) / 240);
+        const extra = Math.max(0, scaled - th);
+        return { heightTwips: Math.max(scaled, inl + extra) };
+      }
+      if ("exactTwips" in input && "descentTwips" in input) {
+        return { baselineY: Math.max(0, Number(input.exactTwips) - Number(input.descentTwips)) };
+      }
+      if ("pMarkFontHalfPts" in input && "line240" in input) {
+        return { heightTwips: Math.floor((Number(input.pMarkFontHalfPts) * 10 * Number(input.line240)) / 240) };
+      }
+      if ("ascentThousandths" in input && "descentAbsThousandths" in input && "fontSizePts" in input) {
+        return {
+          heightPts: Math.floor(
+            ((Number(input.ascentThousandths) + Number(input.descentAbsThousandths)) * Number(input.fontSizePts)) / 1000
+          ),
+        };
+      }
       break;
     }
     case "links-notes": {

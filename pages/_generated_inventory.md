@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: e6c54353f4e7
+facts-digest: 1dc53bf54205
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 87 |
-| Unique facts | 1121 |
+| Unique facts | 1132 |
 | Mappings | 36 |
 | Pages | 88 |
 | Conformance suites | 42 |
-| Conformance cases | 459 |
+| Conformance cases | 465 |
 | Alloy models | 37 |
 | Corpus fixtures (paired) | 106 |
 | Corpus fixtures (Alloy) | 37 |
-| Word-pending facts | 68 |
+| Word-pending facts | 70 |
 
 ## Fact sets
 
@@ -43,9 +43,9 @@ facts-digest: e6c54353f4e7
 | odf-numbering-basic | 11 | 10 | 0 | 1 | 0 |
 | odf-openformula-errors-arrays | 12 | 11 | 0 | 1 | 0 |
 | odf-page-layout | 12 | 11 | 0 | 1 | 0 |
-| odf-paragraph-layout | 16 | 15 | 0 | 1 | 0 |
+| odf-paragraph-layout | 19 | 16 | 1 | 2 | 0 |
 | odf-presentation-comments-shows | 12 | 11 | 0 | 1 | 0 |
-| odf-presentation-layout-text-hf | 13 | 12 | 0 | 1 | 0 |
+| odf-presentation-layout-text-hf | 14 | 13 | 0 | 1 | 0 |
 | odf-presentation-slides | 12 | 11 | 0 | 1 | 0 |
 | odf-presentation-transitions | 12 | 11 | 0 | 1 | 0 |
 | odf-revisions-comments | 12 | 9 | 2 | 1 | 0 |
@@ -77,7 +77,7 @@ facts-digest: e6c54353f4e7
 | pdf-streams-filters-images | 13 | 12 | 0 | 1 | 0 |
 | pdf-syntax-xref | 13 | 8 | 0 | 5 | 5 |
 | pdf-tagged-structure | 13 | 12 | 0 | 1 | 0 |
-| pdf-text-operators | 16 | 14 | 0 | 2 | 2 |
+| pdf-text-operators | 18 | 16 | 0 | 2 | 2 |
 | pml-comments-shows | 12 | 11 | 0 | 1 | 1 |
 | pml-layout-text-hf | 17 | 16 | 0 | 1 | 1 |
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |
@@ -88,7 +88,7 @@ facts-digest: e6c54353f4e7
 | sml-page-setup-breaks | 13 | 12 | 0 | 1 | 1 |
 | sml-pivottables | 13 | 12 | 0 | 1 | 1 |
 | sml-tables-filters-print | 12 | 11 | 0 | 1 | 1 |
-| sml-views-outlines | 13 | 12 | 0 | 1 | 1 |
+| sml-views-outlines | 14 | 13 | 0 | 1 | 1 |
 | sml-workbook-cells | 12 | 10 | 0 | 2 | 1 |
 | style-resolution | 13 | 12 | 1 | 0 | 0 |
 | units-measures | 16 | 16 | 0 | 0 | 0 |
@@ -100,7 +100,7 @@ facts-digest: e6c54353f4e7
 | wml-forms-controls | 12 | 11 | 0 | 1 | 1 |
 | wml-links-notes | 12 | 11 | 0 | 1 | 1 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
-| wml-paragraph-layout | 17 | 16 | 0 | 1 | 2 |
+| wml-paragraph-layout | 21 | 18 | 0 | 3 | 4 |
 | wml-paragraph-run-basic | 14 | 8 | 6 | 0 | 2 |
 | wml-revisions-comments | 13 | 11 | 0 | 2 | 1 |
 | wml-sections-pages | 12 | 11 | 0 | 1 | 1 |

@@ -8,7 +8,7 @@ This guide gets an external **Rust** or **TypeScript** document viewer wired up 
    - Contains `bundle_version`, `sources_sha256`, `counts`, plus every JSON document from `facts/`, `mappings/`, and `conformance/`.
    - Verify `sources_sha256` by hashing sorted `facts/`, `mappings/`, and `conformance/` JSON streams (`"${relPath}\0" + bytes + "\n"`) as shown in `harness/rust/src/lib.rs` and `harness/typescript/src/run.test.ts`.
 2. **Direct directories**:
-   - Read individual files from `conformance/*.json` (42 suites, 459 Lean-emitted vectors), `facts/*.json` (87 sets, 1,121 facts), and `mappings/*.json` (36 cross-format tables).
+   - Read individual files from `conformance/*.json` (42 suites, 465 Lean-emitted vectors), `facts/*.json` (87 sets, 1,132 facts), and `mappings/*.json` (36 cross-format tables).
 
 ## 2. Wire `ViewerOracle`
 

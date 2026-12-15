@@ -3,7 +3,7 @@ id: "pdf/text-operators"
 title: "PDF text objects, text state, and text-showing operators"
 format: "PDF 1.7 / PDF 2.0 (ISO 32000)"
 elements: ["BT","ET","Tf","Td","TD","Tm","T*","TL","Tj","TJ","'","\"","Tc","Tw","Tz","Tr","Ts"]
-facts: ["pdf.text.objectBoundary","pdf.text.stateDefaults","pdf.text.setFont","pdf.text.positioningOps","pdf.text.showOps","pdf.text.tjAdjustment","pdf.text.glyphDisplacement","pdf.text.renderingMatrix","pdf.text.renderingModes","pdf.text.clipAccumulate","pdf.text.leadingRise","pdf.text.toUnicodeExtraction","pdf.text.undefinedFontOp","pdf.text.delta20Operators","pdf.text.lineAdvanceOperators","pdf.tagged.lineHeightAttr"]
+facts: ["pdf.text.objectBoundary","pdf.text.stateDefaults","pdf.text.setFont","pdf.text.positioningOps","pdf.text.showOps","pdf.text.tjAdjustment","pdf.text.glyphDisplacement","pdf.text.renderingMatrix","pdf.text.renderingModes","pdf.text.clipAccumulate","pdf.text.leadingRise","pdf.text.toUnicodeExtraction","pdf.text.undefinedFontOp","pdf.text.delta20Operators","pdf.text.lineAdvanceOperators","pdf.tagged.lineHeightAttr","pdf.text.fontBBoxAndAscentDescent","pdf.text.verticalWritingLineAdvance"]
 tests: ["corpus/pdf/d05-text-operators.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -46,7 +46,7 @@ For clip-adding modes, glyph outlines accumulate into one path during the text o
 
 ## Leading, line advance, and rise
 
-`TL` sets text leading `T_l` in unscaled text-space units (default `0`). `T*` executes `0 (-T_l) Td`, `tx ty TD` sets `T_l = -ty` and executes `tx ty Td`, `'` runs `T*` then `Tj`, and `aw ac str "` sets `T_w` and `T_c` before running `'`. Unlike OOXML and ODF, PDF content streams have no automatic line-box height; vertical spacing comes strictly from text matrices and `T_l`. `Ts` raises the baseline by a text-space amount without changing the font size. For reflow and accessibility in Tagged PDF, `/O /Layout /LineHeight` accepts `/Normal` (default), `/Auto`, or a positive number in default user-space units.
+`TL` sets text leading `T_l` in unscaled text-space units (default `0`). `T*` executes `0 (-T_l) Td`, `tx ty TD` sets `T_l = -ty` and executes `tx ty Td`, `'` runs `T*` then `Tj`, and `aw ac str "` sets `T_w` and `T_c` before running `'`. Unlike OOXML and ODF, PDF content streams have no automatic line-box height; vertical spacing comes strictly from text matrices and `T_l`. For text selection highlights, carets, and visual line grouping, viewers derive visual line height from the font descriptor's `/Ascent` and `|/Descent|` (or `/FontBBox` y-span) scaled by `T_fs / 1000` and active `T_m` vertical scale. In vertical CJK writing mode (`/WMode 1` on Type 0 CMaps), glyphs advance vertically along `-y` using `/DW2` and `/W2` (`vy`, `w1y`), while line steps advance across columns horizontally. `Ts` raises the baseline by a text-space amount without changing the font size. For reflow and accessibility in Tagged PDF, `/O /Layout /LineHeight` accepts `/Normal` (default), `/Auto`, or a positive number in default user-space units.
 
 ## Text extraction
 
