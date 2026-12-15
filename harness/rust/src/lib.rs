@@ -63,6 +63,7 @@ pub const SUITE_FILES: &[&str] = &[
     "pdf-paths-extgstate.json",
     "pdf-interactive-structure.json",
     "pdf-crypto-filters.json",
+    "pdf-doc-formatting.json",
 ];
 
 pub trait ViewerOracle {
@@ -2666,6 +2667,60 @@ fn eval_pdf_crypto_filters(input: &Value) -> Value {
     panic!("pdf-crypto-filters input {:?}", input);
 }
 
+fn eval_pdf_doc_formatting(input: &Value) -> Value {
+    if let (Some(w0), Some(tj), Some(tfs), Some(tc), Some(tw), Some(sp), Some(tz)) = (
+        input.get("w0").and_then(|v| v.as_i64()),
+        input.get("tjAdj").and_then(|v| v.as_i64()),
+        input.get("tfs").and_then(|v| v.as_i64()),
+        input.get("tc").and_then(|v| v.as_i64()),
+        input.get("tw").and_then(|v| v.as_i64()),
+        input.get("isSingleByteSpace").and_then(|v| v.as_bool()),
+        input.get("tzPct").and_then(|v| v.as_i64()),
+    ) {
+        let tw_term = if sp { tw } else { 0 };
+        let unscaled = (w0 - tj) * tfs + (tc + tw_term) * 1000;
+        return json!({ "milliPt": (unscaled * tz) / 100 });
+    }
+    if let (Some(x0), Some(y0), Some(x1), Some(y1), Some(rot)) = (
+        input.get("x0").and_then(|v| v.as_i64()),
+        input.get("y0").and_then(|v| v.as_i64()),
+        input.get("x1").and_then(|v| v.as_i64()),
+        input.get("y1").and_then(|v| v.as_i64()),
+        input.get("rotDeg").and_then(|v| v.as_i64()),
+    ) {
+        let w = x1 - x0;
+        let h = y1 - y0;
+        let r = rot.rem_euclid(360);
+        let (vw, vh) = if r == 90 || r == 270 { (h, w) } else { (w, h) };
+        return json!({ "width": vw, "height": vh });
+    }
+    if let (Some(top), Some(py)) = (
+        input.get("cropTopY").and_then(|v| v.as_i64()),
+        input.get("pdfY").and_then(|v| v.as_i64()),
+    ) {
+        return json!({ "screenY": top - py });
+    }
+    if let Some(tr) = input.get("trClip").and_then(|v| v.as_u64()) {
+        return json!({ "clips": (4..=7).contains(&tr) });
+    }
+    if let Some(tr) = input.get("trFill").and_then(|v| v.as_u64()) {
+        return json!({ "fills": matches!(tr, 0 | 2 | 4 | 6) });
+    }
+    if let (Some(mb), Some(cc)) = (
+        input.get("isMultiByte").and_then(|v| v.as_bool()),
+        input.get("charCode").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "applies": !mb && cc == 32 });
+    }
+    if let (Some(tfs), Some(sy)) = (
+        input.get("tfs").and_then(|v| v.as_i64()),
+        input.get("tmScaleY").and_then(|v| v.as_i64()),
+    ) {
+        return json!({ "pts": (tfs * sy).unsigned_abs() });
+    }
+    panic!("pdf-doc-formatting input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -2713,6 +2768,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "pdf-paths-extgstate" => eval_pdf_paths_extgstate(input),
         "pdf-interactive-structure" => eval_pdf_interactive_structure(input),
         "pdf-crypto-filters" => eval_pdf_crypto_filters(input),
+        "pdf-doc-formatting" => eval_pdf_doc_formatting(input),
         other => panic!("unknown suite {other}"),
     }
 }

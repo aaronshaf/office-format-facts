@@ -44,6 +44,7 @@ import OfficeFormatFacts.PdfPatternsOcgSig
 import OfficeFormatFacts.PdfPathsExtGState
 import OfficeFormatFacts.PdfInteractiveStructure
 import OfficeFormatFacts.PdfCryptoAndFilters
+import OfficeFormatFacts.PdfDocFormatting
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -91,6 +92,7 @@ open OfficeFormatFacts.PdfPatternsOcgSig
 open OfficeFormatFacts.PdfPathsExtGState
 open OfficeFormatFacts.PdfInteractiveStructure
 open OfficeFormatFacts.PdfCryptoAndFilters
+open OfficeFormatFacts.PdfDocFormatting
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1188,6 +1190,22 @@ def pdfCryptoAndFiltersCases : String :=
   "    {\"id\":\"ascii85-8-chars-6-bytes\",\"input\":{\"chars\":8},\"expected\":{\"bytes\":" ++ toString a85 ++ "}},\n" ++
   "    {\"id\":\"quadpoints-16-nums-2-quads\",\"input\":{\"coordsLen\":16},\"expected\":{\"quads\":" ++ toString qp ++ "}}\n"
 
+def pdfDocFormattingCases : String :=
+  let adv := pdfHorizGlyphAdvanceMilliPt 600 (-120) 12 0 2 true 100
+  let vp90 := pdfViewportDims 18 18 594 774 90
+  let vy := pdfToViewportY 774 720
+  let trClip := pdfTextRenderingClips 5
+  let trFill := pdfTextRenderingFills 3
+  let twCid := pdfWordSpacingApplies true 32
+  let effFs := pdfEffectiveFontSize 1 12
+  "    {\"id\":\"horiz-advance-tj-neg120-space\",\"input\":{\"w0\":600,\"tjAdj\":-120,\"tfs\":12,\"tc\":0,\"tw\":2,\"isSingleByteSpace\":true,\"tzPct\":100},\"expected\":{\"milliPt\":" ++ toString adv ++ "}},\n" ++
+  "    {\"id\":\"viewport-rot90-swaps-dims\",\"input\":{\"x0\":18,\"y0\":18,\"x1\":594,\"y1\":774,\"rotDeg\":90},\"expected\":{\"width\":" ++ toString vp90.1 ++ ",\"height\":" ++ toString vp90.2 ++ "}},\n" ++
+  "    {\"id\":\"pdf-to-viewport-y-flip\",\"input\":{\"cropTopY\":774,\"pdfY\":720},\"expected\":{\"screenY\":" ++ toString vy ++ "}},\n" ++
+  "    {\"id\":\"tr-mode-5-clips\",\"input\":{\"trClip\":5},\"expected\":{\"clips\":" ++ jsonBool trClip ++ "}},\n" ++
+  "    {\"id\":\"tr-mode-3-invisible-no-fill\",\"input\":{\"trFill\":3},\"expected\":{\"fills\":" ++ jsonBool trFill ++ "}},\n" ++
+  "    {\"id\":\"tw-cid-0x0020-ignored\",\"input\":{\"isMultiByte\":true,\"charCode\":32},\"expected\":{\"applies\":" ++ jsonBool twCid ++ "}},\n" ++
+  "    {\"id\":\"effective-font-size-tm-12\",\"input\":{\"tfs\":1,\"tmScaleY\":12},\"expected\":{\"pts\":" ++ toString effFs ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1236,4 +1254,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "pdf-paths-extgstate.json") (header "pdf-paths-extgstate" ++ pdfPathsExtGStateCases ++ footer)
   IO.FS.writeFile (root / "pdf-interactive-structure.json") (header "pdf-interactive-structure" ++ pdfInteractiveStructureCases ++ footer)
   IO.FS.writeFile (root / "pdf-crypto-filters.json") (header "pdf-crypto-filters" ++ pdfCryptoAndFiltersCases ++ footer)
+  IO.FS.writeFile (root / "pdf-doc-formatting.json") (header "pdf-doc-formatting" ++ pdfDocFormattingCases ++ footer)
   IO.println "wrote conformance/*.json"

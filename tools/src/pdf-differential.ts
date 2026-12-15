@@ -28,6 +28,8 @@ const FIXTURES = [
   "d16-annotation-subtypes.pdf",
   "d17-forms-fdf-calc.pdf",
   "d18-images-filters-deep.pdf",
+  "d19-typography-metrics.pdf",
+  "d20-page-geometry-viewport.pdf",
 ] as const;
 
 const TEXT_EXPECT: Record<(typeof FIXTURES)[number], string> = {
@@ -49,6 +51,8 @@ const TEXT_EXPECT: Record<(typeof FIXTURES)[number], string> = {
   "d16-annotation-subtypes.pdf": "Annotation Subtypes",
   "d17-forms-fdf-calc.pdf": "Forms FDF Calc",
   "d18-images-filters-deep.pdf": "Images Filters Deep",
+  "d19-typography-metrics.pdf": "Typography Metrics",
+  "d20-page-geometry-viewport.pdf": "Page Geometry Viewport",
 };
 
 function which(cmd: string): string | null {

@@ -51,6 +51,7 @@ export const SUITE_FILES = [
   "pdf-paths-extgstate.json",
   "pdf-interactive-structure.json",
   "pdf-crypto-filters.json",
+  "pdf-doc-formatting.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -1869,6 +1870,39 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("coordsLen" in input) {
         const n = Number(input.coordsLen);
         return { quads: n % 8 === 0 ? Math.floor(n / 8) : 0 };
+      }
+      break;
+    }
+    case "pdf-doc-formatting": {
+      if ("w0" in input && "tjAdj" in input) {
+        const w0 = Number(input.w0), tj = Number(input.tjAdj), tfs = Number(input.tfs);
+        const tc = Number(input.tc), tw = Number(input.tw), sp = Boolean(input.isSingleByteSpace);
+        const tz = Number(input.tzPct);
+        const unscaled = (w0 - tj) * tfs + (tc + (sp ? tw : 0)) * 1000;
+        return { milliPt: Math.trunc((unscaled * tz) / 100) };
+      }
+      if ("x0" in input && "rotDeg" in input) {
+        const w = Number(input.x1) - Number(input.x0);
+        const h = Number(input.y1) - Number(input.y0);
+        const r = ((Number(input.rotDeg) % 360) + 360) % 360;
+        return r === 90 || r === 270 ? { width: h, height: w } : { width: w, height: h };
+      }
+      if ("cropTopY" in input && "pdfY" in input) {
+        return { screenY: Number(input.cropTopY) - Number(input.pdfY) };
+      }
+      if ("trClip" in input) {
+        const tr = Number(input.trClip);
+        return { clips: tr >= 4 && tr <= 7 };
+      }
+      if ("trFill" in input) {
+        const tr = Number(input.trFill);
+        return { fills: tr === 0 || tr === 2 || tr === 4 || tr === 6 };
+      }
+      if ("isMultiByte" in input && "charCode" in input) {
+        return { applies: !Boolean(input.isMultiByte) && Number(input.charCode) === 32 };
+      }
+      if ("tfs" in input && "tmScaleY" in input) {
+        return { pts: Math.abs(Number(input.tfs) * Number(input.tmScaleY)) };
       }
       break;
     }
