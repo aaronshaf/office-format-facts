@@ -369,6 +369,24 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const s = input.odfMasterPageName;
         return { forcesBreak: typeof s === "string" && s.length > 0 };
       }
+      if ("marginTop" in input && "minHeight" in input && "contentHeight" in input && "gap" in input && "dynamicSpacing" in input) {
+        const mt = Number(input.marginTop);
+        const mh = Number(input.minHeight);
+        const c = Number(input.contentHeight);
+        const g = Number(input.gap);
+        const dyn = Boolean(input.dynamicSpacing);
+        const effGap = dyn ? Math.max(0, g - c) : g;
+        return { bodyOffsetTwips: mt + Math.max(mh, c) + effGap };
+      }
+      if ("isSoftBreak" in input && "isEmpty" in input && "hasSpace" in input) {
+        return {
+          absorbed:
+            Boolean(input.isSoftBreak) &&
+            Boolean(input.isEmpty) &&
+            !Boolean(input.hasSpace) &&
+            !Boolean(input.hasPageBreakBefore),
+        };
+      }
       break;
     }
     case "paragraph-layout": {
@@ -1110,6 +1128,9 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const g = Number(input.gapWidthPct);
         const ov = Number(input.overlapPct);
         return { totalUnits: s === 0 ? g : s * 100 - (s - 1) * ov + g };
+      }
+      if ("roundedCorners" in input) {
+        return { enabled: input.roundedCorners === true };
       }
       break;
     }

@@ -14,7 +14,7 @@ written_from: "facts only (no spec text in writer context)"
 
 ## Images, media, SmartArt, and OLE fallbacks
 
-- **Image fills (`a:blipFill`)**: `a:srcRect` (`l`, `t`, `r`, `b` in 1/1000th %) crops inward (positive) or pads outward (negative) before `a:stretch/a:fillRect` or `a:tile`; `a:blip` supports `a:alphaModFix`, `a:grayscl`, `a:biLevel`, `a:duotone`, and `a:clrChange`.
+- **Image fills (`a:blipFill`)**: `a:srcRect` (`l`, `t`, `r`, `b` in 1/1000th %) crops inward (positive) or pads outward (negative) before `a:stretch/a:fillRect` (non-uniform `100% x 100%` fill, `preserveAspectRatio="none"`, NOT aspect-preserving `cover`/`slice`, on both slide and chart backgrounds) or `a:tile`; `a:blip` supports `a:alphaModFix`, `a:grayscl`, `a:biLevel`, `a:duotone`, and `a:clrChange`.
 - **Audio, video & OLE**: `p:pic` wraps media references (`a:audioFile`, `a:videoFile`, `p14:media`) with a static poster `a:blipFill`; `p:oleObj` pairs embedded binaries with a static `p:pic` fallback inside `mc:AlternateContent`.
 - **SmartArt**: `dgm:relIds` links diagram data/layout/style/color parts, while `ppt/diagrams/drawing*.xml` (`dsp:drawing`) provides a pre-computed DrawingML shape tree for viewers without a SmartArt layout engine.
 

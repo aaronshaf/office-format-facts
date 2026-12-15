@@ -1,17 +1,17 @@
 # Generated inventory (do not edit)
 
-facts-digest: 171dc7023a5a
+facts-digest: a85d6a4c9403
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 121 |
-| Unique facts | 1597 |
+| Unique facts | 1600 |
 | Mappings | 38 |
 | Pages | 122 |
 | Conformance suites | 53 |
-| Conformance cases | 563 |
+| Conformance cases | 567 |
 | Alloy models | 41 |
 | Corpus fixtures (paired) | 122 |
 | Corpus fixtures (Alloy) | 41 |
@@ -21,7 +21,7 @@ facts-digest: 171dc7023a5a
 
 | fact_set | facts | spec-stated | observed | inferred | word-pending |
 |---|---:|---:|---:|---:|---:|
-| dml-charts | 17 | 15 | 0 | 2 | 1 |
+| dml-charts | 18 | 16 | 0 | 2 | 1 |
 | dml-connectors-lines | 13 | 12 | 0 | 1 | 1 |
 | dml-shapes-transforms | 12 | 11 | 0 | 1 | 1 |
 | dml-theme-colors | 12 | 11 | 0 | 1 | 2 |
@@ -40,9 +40,9 @@ facts-digest: 171dc7023a5a
 | odf-frames-images | 12 | 11 | 0 | 1 | 0 |
 | odf-links-notes | 12 | 11 | 0 | 1 | 0 |
 | odf-math | 11 | 8 | 2 | 1 | 1 |
-| odf-numbering-basic | 11 | 10 | 0 | 1 | 0 |
+| odf-numbering-basic | 12 | 10 | 1 | 1 | 0 |
 | odf-openformula-errors-arrays | 12 | 11 | 0 | 1 | 0 |
-| odf-page-layout | 15 | 13 | 1 | 1 | 0 |
+| odf-page-layout | 15 | 12 | 2 | 1 | 0 |
 | odf-paragraph-layout | 19 | 16 | 2 | 1 | 0 |
 | odf-presentation-comments-shows | 12 | 11 | 0 | 1 | 0 |
 | odf-presentation-layout-text-hf | 14 | 13 | 0 | 1 | 0 |
@@ -134,7 +134,7 @@ facts-digest: 171dc7023a5a
 | wml-forms-controls | 12 | 11 | 0 | 1 | 1 |
 | wml-links-notes | 15 | 11 | 1 | 3 | 1 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
-| wml-paragraph-layout | 23 | 20 | 0 | 3 | 4 |
+| wml-paragraph-layout | 24 | 20 | 1 | 3 | 4 |
 | wml-paragraph-run-basic | 14 | 8 | 6 | 0 | 2 |
 | wml-revisions-comments | 13 | 11 | 0 | 2 | 1 |
 | wml-sections-pages | 16 | 15 | 0 | 1 | 1 |

@@ -22,7 +22,7 @@ written_from: "facts only (no spec text in writer context)"
 
 Raw XML whitespace (`U+0009`, `U+000D`, `U+000A`) converts to `U+0020`, paragraph boundaries trim, and adjacent spaces collapse to one. Consequently, `N` repeated spaces serialize as one literal space plus `<text:s text:c="N-1"/>` (omitted `text:c` defaults to `1`).
 
-Empty `<text:line-break/>` forces a line wrap inside the current paragraph, whereas hard page/column breaks live on `style:paragraph-properties` or `style:table-properties` via `fo:break-before` and `fo:break-after` (`auto`, `column`, `page`). `<text:soft-page-break/>` is a cached writer pagination marker ignored during reflow.
+Empty `<text:line-break/>` forces a line wrap inside the current paragraph, whereas hard page/column breaks live on `style:paragraph-properties` or `style:table-properties` via `fo:break-before` and `fo:break-after` (`auto`, `column`, `page`). `<text:soft-page-break/>` is a cached layout hint for text extraction and accessibility, not a hard break directive; dynamic pagination must ignore it to avoid over-breaking when font metrics differ.
 
 Soft hyphens (`U+00AD`), non-breaking hyphens (`U+2011`), and non-breaking spaces (`U+00A0`) are encoded directly as Unicode text characters inside `text:p` and `text:span` without wrapper elements. Hyphenation controls use `fo:hyphenate` (boolean), `fo:hyphenation-remain-char-count`, and `fo:hyphenation-push-char-count` on `style:text-properties`, alongside `fo:hyphenation-ladder-count` (`no-limit` or `positiveInteger`) and `fo:hyphenation-keep` (`auto` or `page`) on `style:paragraph-properties`.
 

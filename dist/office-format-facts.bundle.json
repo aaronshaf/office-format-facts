@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "74a5cd0e541683f4d8bb418d8d8e398639ea5158d7645144d9b2ba39d727ee40",
+  "sources_sha256": "0da9f8df7b8b65b601fdcba840f5974220f14258eca6323db307c415b5497fc4",
   "counts": {
     "fact_sets": 121,
-    "facts": 1597,
+    "facts": 1600,
     "mappings": 38,
     "conformance_suites": 53,
-    "conformance_cases": 563
+    "conformance_cases": 567
   },
   "facts": {
     "dml-charts": {
@@ -430,6 +430,30 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §21.2.2.216 c:txPr, §21.1.2.3.9 a:rPr, §20.1.2.3.18 a:lumMod"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.chart.roundedCornersAndExtentAspect",
+          "kind": "behavior",
+          "subject": [
+            "c:roundedCorners",
+            "wp:extent",
+            "a:ext",
+            "c:title/c:txPr/a:defRPr/@sz"
+          ],
+          "value": {
+            "roundedCorners": "c:chartSpace/c:roundedCorners defaults to false (0) when omitted or val='0', giving sharp 90-degree chart/bar corners (rx = 0)",
+            "extent_aspect": "when clamping an embedded chart's wp:extent or a:ext viewBox to fit a container, scale cx and cy uniformly to preserve plot and bar aspect ratio rather than clamping width and height independently",
+            "title_band": "a non-overlay c:title reserves vertical band height proportional to c:title/c:txPr/a:defRPr/@sz (in hundredths of a point, sz / 100 pt) above c:plotArea"
+          },
+          "viewer_relevance": "prevents rounded-corner drift, squashed chart viewBoxes, and chart titles colliding with top plotArea gridlines",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.2.2.160 c:roundedCorners, §21.2.2.210 c:title, §20.4.2.7 wp:extent"
             }
           ],
           "confidence": "spec-stated"
@@ -6480,6 +6504,28 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.list.labelFontMetricsLine1",
+          "kind": "behavior",
+          "subject": [
+            "text:list-level-style-number/@text:style-name",
+            "text:outline-level-style/@text:style-name",
+            "style:text-properties"
+          ],
+          "value": "a list or outline level's label style (resolved via text:style-name or direct style:text-properties on the level style) participates in the paragraph's line-1 box height during pagination and rendering (for example, a 96 pt chapter number label expands line 1 of the heading)",
+          "viewer_relevance": "ignoring oversized outline/list label font metrics under-estimates chapter heading heights and causes page-count drift on ODT theses",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.34 text:list-level-style-number, §16.37 text:outline-level-style"
+            },
+            {
+              "spec": "LibreOffice-ODF-extensions",
+              "ref": "LibreOffice Writer line-1 height inclusion of chapter/list label font metrics"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
         }
       ]
     },
@@ -7099,15 +7145,19 @@
             "fo:min-height",
             "fo:margin-top"
           ],
-          "value": "when style:dynamic-spacing='true' on style:header-footer-properties, header/footer content grows into its own margin-bottom/margin-top spacing gap before pushing the body origin inward; when false, the full spacing gap is always preserved below fo:min-height (or content height) when computing the body frame origin",
+          "value": "when style:dynamic-spacing='true' on style:header-footer-properties, header/footer content height C absorbs its spacing gap before pushing the body origin inward, yielding effective body offset = margin-top + max(min-height, C) + max(0, gap - C); when false, the full spacing gap is always added: margin-top + max(min-height, C) + gap",
           "viewer_relevance": "determines exact top-of-body Y coordinate when headers grow past fo:min-height in ODT pages",
           "provenance": [
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §17.5 style:header-footer-properties, §20.212 fo:min-height, §20.264 style:dynamic-spacing"
+            },
+            {
+              "spec": "LibreOffice-ODF-extensions",
+              "ref": "LibreOffice Writer dynamic-spacing body-origin calculation"
             }
           ],
-          "confidence": "spec-stated"
+          "confidence": "observed-in-LibreOffice"
         }
       ]
     },
@@ -12900,11 +12950,16 @@
           "id": "odf.softPageBreak",
           "kind": "element-type",
           "subject": "text:soft-page-break",
-          "value": "cached pagination marker emitted by writers at natural page breaks; reflowing viewers may ignore it",
+          "value": "cached layout hint emitted by writers at natural page breaks for text extraction and accessibility, NOT a hard page-break directive; treating text:soft-page-break as a forced break over-breaks documents whenever reflow or font metrics differ slightly from the authoring environment",
+          "viewer_relevance": "ignore text:soft-page-break during dynamic pagination to avoid spurious short pages",
           "provenance": [
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §5.6 text:soft-page-break"
+            },
+            {
+              "spec": "observation",
+              "ref": "LibreOffice Writer ODT reflow counter-evidence against forcing breaks on text:soft-page-break"
             }
           ],
           "confidence": "spec-stated"
@@ -28514,14 +28569,14 @@
           "subject": "a:blipFill / a:srcRect, a:stretch, a:tile, and image effects",
           "value": {
             "srcRect": "l, t, r, b in 1/1000th percent (100000 = 100%); positive values crop inward, negative values pad outward",
-            "stretch_vs_tile": "a:stretch/a:fillRect stretches the cropped image across the shape; a:tile repeats with tx, ty, sx, sy, flip (none|x|y|xy), and algn",
+            "stretch_vs_tile": "a:stretch/a:fillRect stretches the cropped image non-uniformly to fill the exact target box (preserveAspectRatio='none' / 100% 100%, NOT aspect-preserving cover/slice) on both slide backgrounds (p:bgPr/a:blipFill) and chart backgrounds (c:chartSpace/c:spPr/a:blipFill); a:tile repeats with tx, ty, sx, sy, flip (none|x|y|xy), and algn",
             "color_effects": "a:blip children include a:alphaModFix (amt in 1/1000th % opacity), a:grayscl, a:biLevel (thresh), a:duotone, and a:clrChange (clrFrom -> clrTo)"
           },
-          "viewer_relevance": "cropping percentages apply to the source image dimensions before stretching into the shape's a:xfrm/a:ext bounding box",
+          "viewer_relevance": "cropping percentages apply to the source image dimensions before stretching non-uniformly (100% x 100%) into the target box",
           "provenance": [
             {
               "spec": "ECMA-376",
-              "ref": "Part 1 §20.1.8.14 blipFill, §20.1.8.55 srcRect, §20.1.8.58 tile"
+              "ref": "Part 1 §20.1.8.14 blipFill, §20.1.8.55 srcRect, §20.1.8.56 stretch, §20.1.8.58 tile"
             },
             {
               "spec": "corpus",
@@ -36799,6 +36854,28 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.pPr.softOverflowEmptyAbsorption",
+          "kind": "behavior",
+          "subject": [
+            "empty w:p",
+            "soft page break"
+          ],
+          "value": "when trailing empty paragraphs (no visible runs or drawings, zero w:before and w:after, no w:pageBreakBefore) overflow onto the top of the next page after a soft page break, Word and LibreOffice absorb them at the break rather than starting the new page with blank vertical space",
+          "viewer_relevance": "prevents trailing blank spacer paragraphs at the bottom of a page from pushing the opening heading of the next page downward",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.1.33 w:spacing"
+            },
+            {
+              "spec": "observation",
+              "ref": "Word and LibreOffice Writer trailing empty paragraph absorption across soft page breaks"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
         }
       ]
     },
@@ -41161,6 +41238,15 @@
           "expected": {
             "totalUnits": 250
           }
+        },
+        {
+          "id": "chart-rounded-corners-default-false",
+          "input": {
+            "roundedCorners": null
+          },
+          "expected": {
+            "enabled": false
+          }
         }
       ]
     },
@@ -43166,6 +43252,44 @@
           },
           "expected": {
             "forcesBreak": false
+          }
+        },
+        {
+          "id": "odf-header-dynamic-spacing-true",
+          "input": {
+            "marginTop": 1134,
+            "minHeight": 284,
+            "contentHeight": 400,
+            "gap": 284,
+            "dynamicSpacing": true
+          },
+          "expected": {
+            "bodyOffsetTwips": 1534
+          }
+        },
+        {
+          "id": "odf-header-dynamic-spacing-false",
+          "input": {
+            "marginTop": 1134,
+            "minHeight": 284,
+            "contentHeight": 400,
+            "gap": 284,
+            "dynamicSpacing": false
+          },
+          "expected": {
+            "bodyOffsetTwips": 1818
+          }
+        },
+        {
+          "id": "wml-soft-overflow-empty-absorbed",
+          "input": {
+            "isSoftBreak": true,
+            "isEmpty": true,
+            "hasSpace": false,
+            "hasPageBreakBefore": false
+          },
+          "expected": {
+            "absorbed": true
           }
         }
       ]

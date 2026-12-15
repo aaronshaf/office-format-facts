@@ -533,6 +533,24 @@ fn eval_page_layout(input: &Value) -> Value {
             .unwrap_or(false);
         return json!({ "forcesBreak": brk });
     }
+    if let (Some(mt), Some(mh), Some(c), Some(g), Some(dyn_)) = (
+        input.get("marginTop").and_then(|v| v.as_u64()),
+        input.get("minHeight").and_then(|v| v.as_u64()),
+        input.get("contentHeight").and_then(|v| v.as_u64()),
+        input.get("gap").and_then(|v| v.as_u64()),
+        input.get("dynamicSpacing").and_then(|v| v.as_bool()),
+    ) {
+        let eff_gap = if dyn_ { g.saturating_sub(c) } else { g };
+        return json!({ "bodyOffsetTwips": mt + mh.max(c) + eff_gap });
+    }
+    if let (Some(soft), Some(empty), Some(sp), Some(pb)) = (
+        input.get("isSoftBreak").and_then(|v| v.as_bool()),
+        input.get("isEmpty").and_then(|v| v.as_bool()),
+        input.get("hasSpace").and_then(|v| v.as_bool()),
+        input.get("hasPageBreakBefore").and_then(|v| v.as_bool()),
+    ) {
+        return json!({ "absorbed": soft && empty && !sp && !pb });
+    }
     panic!("page-layout input {:?}", input);
 }
 
@@ -1582,6 +1600,10 @@ fn eval_charts(input: &Value) -> Value {
     ) {
         let u = if s == 0 { g } else { s * 100 - (s - 1) * ov + g };
         return json!({ "totalUnits": u });
+    }
+    if input.get("roundedCorners").is_some() {
+        let en = input.get("roundedCorners").and_then(|v| v.as_bool()).unwrap_or(false);
+        return json!({ "enabled": en });
     }
     panic!("charts input {:?}", input);
 }

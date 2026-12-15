@@ -320,7 +320,10 @@ def pageLayoutCases : String :=
   "    {\"id\":\"section-continuous-no-break\",\"input\":{\"sectionType\":\"continuous\"},\"expected\":{\"forcesBreak\":" ++ jsonBool breakCont ++ "}},\n" ++
   "    {\"id\":\"wml-space-before-suppressed-soft-break\",\"input\":{\"isPage1\":false,\"isSoftBreak\":true,\"isPageBreakBefore\":false,\"suppressSpBfAfterPgBrk\":false},\"expected\":{\"suppressed\":" ++ jsonBool (suppressesSpaceBeforeAtPageTop false true false false) ++ "}},\n" ++
   "    {\"id\":\"wml-continuous-margin-only-same-sheet\",\"input\":{\"continuousPgSzChanged\":false},\"expected\":{\"newSheet\":" ++ jsonBool (continuousBreakForcesNewSheet false) ++ "}},\n" ++
-  "    {\"id\":\"odf-empty-master-page-no-break\",\"input\":{\"odfMasterPageName\":\"\"},\"expected\":{\"forcesBreak\":" ++ jsonBool (odfMasterPageForcesBreak (some "")) ++ "}}\n"
+  "    {\"id\":\"odf-empty-master-page-no-break\",\"input\":{\"odfMasterPageName\":\"\"},\"expected\":{\"forcesBreak\":" ++ jsonBool (odfMasterPageForcesBreak (some "")) ++ "}},\n" ++
+  "    {\"id\":\"odf-header-dynamic-spacing-true\",\"input\":{\"marginTop\":1134,\"minHeight\":284,\"contentHeight\":400,\"gap\":284,\"dynamicSpacing\":true},\"expected\":{\"bodyOffsetTwips\":" ++ toString (odfHeaderBodyOffsetTwips 1134 284 400 284 true) ++ "}},\n" ++
+  "    {\"id\":\"odf-header-dynamic-spacing-false\",\"input\":{\"marginTop\":1134,\"minHeight\":284,\"contentHeight\":400,\"gap\":284,\"dynamicSpacing\":false},\"expected\":{\"bodyOffsetTwips\":" ++ toString (odfHeaderBodyOffsetTwips 1134 284 400 284 false) ++ "}},\n" ++
+  "    {\"id\":\"wml-soft-overflow-empty-absorbed\",\"input\":{\"isSoftBreak\":true,\"isEmpty\":true,\"hasSpace\":false,\"hasPageBreakBefore\":false},\"expected\":{\"absorbed\":" ++ jsonBool (absorbsTrailingEmptyAtSoftBreak true true false false) ++ "}}\n"
 
 def paragraphLayoutCases : String :=
   let iFirst := firstLineOffsetTwips 720 360 0
@@ -731,7 +734,8 @@ def chartsCases : String :=
   "    {\"id\":\"chart-auto-title-single-series\",\"input\":{\"autoTitleDeleted\":false,\"hasExplicitTx\":false,\"seriesCount\":1,\"firstSeriesName\":\"Revenue\"},\"expected\":{\"autoTitle\":" ++ jsonOptStr (resolveChartAutoTitle false false 1 (some "Revenue")) ++ "}},\n" ++
   "    {\"id\":\"chart-auto-title-multi-series\",\"input\":{\"autoTitleDeleted\":false,\"hasExplicitTx\":false,\"seriesCount\":3,\"firstSeriesName\":\"Q1\"},\"expected\":{\"autoTitle\":" ++ jsonOptStr (resolveChartAutoTitle false false 3 (some "Q1")) ++ "}},\n" ++
   "    {\"id\":\"bar-cluster-2s-gap150-neg27\",\"input\":{\"barSeriesCount\":2,\"gapWidthPct\":150,\"overlapPct\":-27},\"expected\":{\"totalUnits\":" ++ toString (barClusterTotalUnits 2 150 (-27)) ++ "}},\n" ++
-  "    {\"id\":\"bar-cluster-1s-gap150\",\"input\":{\"barSeriesCount\":1,\"gapWidthPct\":150,\"overlapPct\":0},\"expected\":{\"totalUnits\":" ++ toString (barClusterTotalUnits 1 150 0) ++ "}}\n"
+  "    {\"id\":\"bar-cluster-1s-gap150\",\"input\":{\"barSeriesCount\":1,\"gapWidthPct\":150,\"overlapPct\":0},\"expected\":{\"totalUnits\":" ++ toString (barClusterTotalUnits 1 150 0) ++ "}},\n" ++
+  "    {\"id\":\"chart-rounded-corners-default-false\",\"input\":{\"roundedCorners\":null},\"expected\":{\"enabled\":" ++ jsonBool (chartRoundedCornersEnabled none) ++ "}}\n"
 
 def mathEquationsCases : String :=
   let o2mFrac := ommlToMathMl "f"
