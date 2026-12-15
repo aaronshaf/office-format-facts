@@ -67,6 +67,7 @@ pub const SUITE_FILES: &[&str] = &[
     "pdf-shading-composition.json",
     "pdf-color-producers.json",
     "presentation-visuals-media.json",
+    "presentation-masters-anim.json",
 ];
 
 pub trait ViewerOracle {
@@ -2864,6 +2865,49 @@ fn eval_presentation_visuals_media(input: &Value) -> Value {
     panic!("presentation-visuals-media input {:?}", input);
 }
 
+fn eval_presentation_masters_anim(input: &Value) -> Value {
+    if input.get("sldBg").is_some() || input.get("layoutBg").is_some() || input.get("masterBg").is_some() {
+        let bg = input
+            .get("sldBg")
+            .and_then(|v| v.as_str())
+            .or_else(|| input.get("layoutBg").and_then(|v| v.as_str()))
+            .or_else(|| input.get("masterBg").and_then(|v| v.as_str()))
+            .unwrap_or("white");
+        return json!({ "bg": bg });
+    }
+    if let Some(j) = input.get("jump").and_then(|v| v.as_str()) {
+        let odf = match j {
+            "nextslide" => Some("next-page"),
+            "previousslide" => Some("previous-page"),
+            "firstslide" => Some("first-page"),
+            "lastslide" => Some("last-page"),
+            "endshow" => Some("stop"),
+            _ => None,
+        };
+        return json!({ "odf": odf });
+    }
+    if let Some(uri) = input.get("actionUri").and_then(|v| v.as_str()) {
+        let safe = !uri.starts_with("ppaction://program") && !uri.starts_with("ppaction://hlinkfile");
+        return json!({ "safe": safe });
+    }
+    if let (Some(ls), Some(ss)) = (
+        input.get("layoutShow").and_then(|v| v.as_bool()),
+        input.get("slideShow").and_then(|v| v.as_bool()),
+    ) {
+        return json!({ "visible": ls && ss });
+    }
+    if let (Some(nm), Some(dim)) = (
+        input.get("normMilli").and_then(|v| v.as_i64()),
+        input.get("sldDimEmu").and_then(|v| v.as_i64()),
+    ) {
+        return json!({ "emu": (nm * dim) / 1000 });
+    }
+    if let Some(st) = input.get("sixtyThousandths").and_then(|v| v.as_i64()) {
+        return json!({ "deg": st / 60000 });
+    }
+    panic!("presentation-masters-anim input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -2915,6 +2959,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "pdf-shading-composition" => eval_pdf_shading_composition(input),
         "pdf-color-producers" => eval_pdf_color_producers(input),
         "presentation-visuals-media" => eval_presentation_visuals_media(input),
+        "presentation-masters-anim" => eval_presentation_masters_anim(input),
         other => panic!("unknown suite {other}"),
     }
 }

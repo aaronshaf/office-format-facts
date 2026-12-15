@@ -55,6 +55,7 @@ export const SUITE_FILES = [
   "pdf-shading-composition.json",
   "pdf-color-producers.json",
   "presentation-visuals-media.json",
+  "presentation-masters-anim.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -1988,6 +1989,35 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       }
       if ("marL" in input && "indent" in input) {
         return { firstLineEmu: Math.max(0, Number(input.marL) + Number(input.indent)) };
+      }
+      break;
+    }
+    case "presentation-masters-anim": {
+      if ("sldBg" in input || "layoutBg" in input || "masterBg" in input) {
+        return { bg: input.sldBg ?? input.layoutBg ?? input.masterBg ?? "white" };
+      }
+      if ("jump" in input) {
+        const map: Record<string, string> = {
+          nextslide: "next-page",
+          previousslide: "previous-page",
+          firstslide: "first-page",
+          lastslide: "last-page",
+          endshow: "stop",
+        };
+        return { odf: map[String(input.jump)] ?? null };
+      }
+      if ("actionUri" in input) {
+        const u = String(input.actionUri);
+        return { safe: !u.startsWith("ppaction://program") && !u.startsWith("ppaction://hlinkfile") };
+      }
+      if ("layoutShow" in input && "slideShow" in input) {
+        return { visible: Boolean(input.layoutShow) && Boolean(input.slideShow) };
+      }
+      if ("normMilli" in input && "sldDimEmu" in input) {
+        return { emu: Math.trunc((Number(input.normMilli) * Number(input.sldDimEmu)) / 1000) };
+      }
+      if ("sixtyThousandths" in input) {
+        return { deg: Math.trunc(Number(input.sixtyThousandths) / 60000) };
       }
       break;
     }

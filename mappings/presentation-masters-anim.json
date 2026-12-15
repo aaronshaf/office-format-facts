@@ -1,0 +1,50 @@
+{
+  "mapping": "presentation-masters-anim",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "p:sld/@showMasterSp ('0'|'1')",
+      "odf": "style:drawing-page-properties/@presentation:background-objects-visible ('false'|'true')",
+      "rule": "map showMasterSp boolean directly to presentation:background-objects-visible on the slide's drawing-page style",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "p:bg cascade (p:sld -> p:sldLayout -> p:sldMaster -> white)",
+      "odf": "draw:page style draw:fill -> style:master-page style draw:fill (gated by presentation:background-visible)",
+      "rule": "flatten p:sldLayout background overrides into the slide's drawing-page style when converting PPTX to ODP",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "ODF lacks a separate slide-layout background tier between draw:page and style:master-page"
+    },
+    {
+      "ooxml": "p:cNvPr/@title and @descr",
+      "odf": "shape child elements svg:title and svg:desc",
+      "rule": "map accessible title and alt-text attributes 1-to-1 to svg:title and svg:desc child elements",
+      "fidelity": "lossless",
+      "viewer_impact": "metadata"
+    },
+    {
+      "ooxml": "p:hlinkClick/@action ('ppaction://hlinkshowjump?jump=nextslide|previousslide|firstslide|lastslide|endshow')",
+      "odf": "presentation:event-listener[@presentation:action='next-page'|'previous-page'|'first-page'|'last-page'|'stop']",
+      "rule": "translate standardized slide-show jump verbs between PresentationML ppaction URIs and ODF presentation:action tokens",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "p:animMotion/@path (normalized [0..1] slide fractions)",
+      "odf": "anim:animateMotion/@svg:path (normalized [0..1] slide fractions)",
+      "rule": "preserve normalized M/L/C/Z motion path coordinates and map origin='layout' to smil:origin='parent'",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "p:bldLst / p:bldP[@build='p']",
+      "odf": "anim:iterate[@anim:iterate-type='by-paragraph']",
+      "rule": "map paragraph-level click builds to anim:iterate with iterate-type='by-paragraph'",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "OOXML p:bldP @bldLvl depth-specific triggers have no single-attribute equivalent in anim:iterate"
+    }
+  ]
+}

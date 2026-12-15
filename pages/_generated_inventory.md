@@ -1,17 +1,17 @@
 # Generated inventory (do not edit)
 
-facts-digest: 936e7025b8ac
+facts-digest: 07d369ee09fe
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 111 |
-| Unique facts | 1445 |
-| Mappings | 37 |
-| Pages | 112 |
-| Conformance suites | 49 |
-| Conformance cases | 514 |
+| Fact sets | 113 |
+| Unique facts | 1471 |
+| Mappings | 38 |
+| Pages | 114 |
+| Conformance suites | 50 |
+| Conformance cases | 521 |
 | Alloy models | 40 |
 | Corpus fixtures (paired) | 120 |
 | Corpus fixtures (Alloy) | 40 |
@@ -46,6 +46,7 @@ facts-digest: 936e7025b8ac
 | odf-paragraph-layout | 19 | 16 | 1 | 2 | 0 |
 | odf-presentation-comments-shows | 12 | 11 | 0 | 1 | 0 |
 | odf-presentation-layout-text-hf | 14 | 13 | 0 | 1 | 0 |
+| odf-presentation-masters-anim-views | 13 | 11 | 1 | 1 | 0 |
 | odf-presentation-media-tables-effects | 13 | 12 | 0 | 1 | 0 |
 | odf-presentation-slides | 12 | 11 | 0 | 1 | 0 |
 | odf-presentation-transitions | 12 | 11 | 0 | 1 | 0 |
@@ -103,6 +104,7 @@ facts-digest: 936e7025b8ac
 | pdf-vector-precision-layout | 13 | 12 | 0 | 1 | 0 |
 | pml-comments-shows | 12 | 11 | 0 | 1 | 1 |
 | pml-layout-text-hf | 17 | 16 | 0 | 1 | 1 |
+| pml-masters-view-ink | 13 | 12 | 0 | 1 | 0 |
 | pml-media-smartart-effects | 13 | 12 | 0 | 1 | 0 |
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |
 | pml-transitions-timing | 13 | 12 | 0 | 1 | 1 |
