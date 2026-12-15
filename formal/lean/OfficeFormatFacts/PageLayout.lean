@@ -161,4 +161,37 @@ theorem trailing_empty_after_tbl_zero_flow (fl : Bool) (pts : Nat) :
   unfold headerFooterFlowContributionPts
   simp
 
+/-- ODF 1.4 §20.125–§20.127 (`draw:fill-image-ref-point` / `-x` / `-y`):
+    tile grid origin = `fraction * (container - tile) + offsetRatio * tile`
+    (with `refFracPct ∈ {0, 50, 100}` and `offsetPct` in percent). -/
+def odfTileOriginMilli (containerMilli tileMilli refFracPct offsetPct : Int) : Int :=
+  (refFracPct * (containerMilli - tileMilli) + offsetPct * tileMilli) / 100
+
+theorem odf_tile_center_origin :
+    odfTileOriginMilli 1000 200 50 0 = 400 := rfl
+
+/-- ODF 1.4 §10.2.10 / §19.389: master-page shapes with `presentation:class` in
+    `{title, outline, subtitle, notes, page, handout}` are layout-only templates
+    and are never painted on slides. -/
+def isOdfMasterLayoutOnlyPlaceholder (presClass : String) : Bool :=
+  ["title", "outline", "subtitle", "notes", "page", "handout"].contains presClass
+
+theorem odf_master_outline_is_layout_only :
+    isOdfMasterLayoutOnlyPlaceholder "outline" = true := by native_decide
+
+/-- ECMA-376 §17.3.1.33: `w:spacing/@w:before` is preserved on the first content page of a
+    `w:sectPr` section (when not document Page 1 and not a soft wrap continuation). -/
+def wmlSpacingBeforePreservedAtBreak (isDocPage1 isSectionStart isSoftWrap : Bool) : Bool :=
+  !isDocPage1 && isSectionStart && !isSoftWrap
+
+theorem section_start_preserves_before :
+    wmlSpacingBeforePreservedAtBreak false true false = true := rfl
+
+/-- ECMA-376 §17.3.1.24 `w:pBdr`: paragraph border outset in eighth-points is
+    `w:space * 8 + w:sz` (`w:space` in points, `w:sz` in eighth-points). -/
+def pBdrOutsetEighthPt (spacePt borderSzEighthPt : Nat) : Nat :=
+  spacePt * 8 + borderSzEighthPt
+
+theorem pBdr_outset_4pt_1pt : pBdrOutsetEighthPt 4 8 = 40 := rfl
+
 end OfficeFormatFacts.PageLayout

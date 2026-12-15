@@ -392,6 +392,23 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           Boolean(input.hdrIsFloating) || Boolean(input.hdrTrailingEmptyAfterTable) ? 0 : Number(input.hdrContentPts);
         return { flowPts };
       }
+      if ("containerMilli" in input && "tileMilli" in input && "refFracPct" in input && "offsetPct" in input) {
+        const c = Number(input.containerMilli);
+        const t = Number(input.tileMilli);
+        const rf = Number(input.refFracPct);
+        const off = Number(input.offsetPct);
+        return { originMilli: Math.trunc((rf * (c - t) + off * t) / 100) };
+      }
+      if ("odfMasterPresClass" in input) {
+        const cls = String(input.odfMasterPresClass);
+        return { layoutOnly: new Set(["title", "outline", "subtitle", "notes", "page", "handout"]).has(cls) };
+      }
+      if ("isDocPage1" in input && "isSectionStart" in input && "isSoftWrap" in input) {
+        return { preserved: !Boolean(input.isDocPage1) && Boolean(input.isSectionStart) && !Boolean(input.isSoftWrap) };
+      }
+      if ("pBdrSpacePt" in input && "pBdrSzEighthPt" in input) {
+        return { outsetEighthPt: Number(input.pBdrSpacePt) * 8 + Number(input.pBdrSzEighthPt) };
+      }
       break;
     }
     case "paragraph-layout": {
@@ -1172,6 +1189,11 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       }
       if ("followsH" in input && "precedesS" in input) {
         return { isMinutes: Boolean(input.followsH) || Boolean(input.precedesS) };
+      }
+      if ("lineDataMin" in input && "lineDataMax" in input) {
+        const mn = Number(input.lineDataMin);
+        const mx = Number(input.lineDataMax);
+        return { anchorsZero: mn > 0 && mx >= mn && 6 * (mx - mn) >= mx };
       }
       break;
     }

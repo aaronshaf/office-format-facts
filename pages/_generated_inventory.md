@@ -1,17 +1,17 @@
 # Generated inventory (do not edit)
 
-facts-digest: 940c6425950c
+facts-digest: 400e5b17f7c8
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 121 |
-| Unique facts | 1628 |
+| Unique facts | 1635 |
 | Mappings | 38 |
 | Pages | 122 |
 | Conformance suites | 53 |
-| Conformance cases | 601 |
+| Conformance cases | 607 |
 | Alloy models | 41 |
 | Corpus fixtures (paired) | 122 |
 | Corpus fixtures (Alloy) | 41 |
@@ -21,13 +21,13 @@ facts-digest: 940c6425950c
 
 | fact_set | facts | spec-stated | observed | inferred | word-pending |
 |---|---:|---:|---:|---:|---:|
-| dml-charts | 20 | 18 | 0 | 2 | 1 |
+| dml-charts | 21 | 18 | 0 | 3 | 1 |
 | dml-connectors-lines | 13 | 12 | 0 | 1 | 1 |
 | dml-shapes-transforms | 13 | 12 | 0 | 1 | 1 |
 | dml-theme-colors | 12 | 11 | 0 | 1 | 2 |
 | mce-compat | 14 | 13 | 0 | 1 | 1 |
 | odf-charts | 11 | 10 | 0 | 1 | 0 |
-| odf-colors-gradients | 12 | 9 | 2 | 1 | 0 |
+| odf-colors-gradients | 13 | 10 | 2 | 1 | 0 |
 | odf-columns-bidi-sections | 12 | 11 | 0 | 1 | 0 |
 | odf-datapilot | 13 | 11 | 1 | 1 | 0 |
 | odf-decorations-borders | 12 | 10 | 1 | 1 | 0 |
@@ -46,7 +46,7 @@ facts-digest: 940c6425950c
 | odf-paragraph-layout | 19 | 16 | 2 | 1 | 0 |
 | odf-presentation-comments-shows | 12 | 11 | 0 | 1 | 0 |
 | odf-presentation-layout-text-hf | 14 | 13 | 0 | 1 | 0 |
-| odf-presentation-masters-anim-views | 15 | 13 | 1 | 1 | 0 |
+| odf-presentation-masters-anim-views | 16 | 14 | 1 | 1 | 0 |
 | odf-presentation-media-tables-effects | 13 | 12 | 0 | 1 | 0 |
 | odf-presentation-slides | 12 | 11 | 0 | 1 | 0 |
 | odf-presentation-transitions | 12 | 11 | 0 | 1 | 0 |
@@ -104,9 +104,9 @@ facts-digest: 940c6425950c
 | pdf-syntax-xref | 13 | 11 | 0 | 2 | 2 |
 | pdf-tagged-attributes-layout | 13 | 13 | 0 | 0 | 0 |
 | pdf-tagged-structure | 13 | 12 | 0 | 1 | 0 |
-| pdf-text-layout-bidi | 16 | 14 | 0 | 2 | 0 |
+| pdf-text-layout-bidi | 17 | 15 | 0 | 2 | 0 |
 | pdf-text-operators | 19 | 18 | 0 | 1 | 1 |
-| pdf-type3-encodings-cmaps | 14 | 14 | 0 | 0 | 0 |
+| pdf-type3-encodings-cmaps | 15 | 15 | 0 | 0 | 0 |
 | pdf-typography-metrics | 14 | 13 | 0 | 1 | 0 |
 | pdf-vector-precision-layout | 15 | 14 | 0 | 1 | 0 |
 | pdf-viewer-rendering-edge-cases | 14 | 6 | 0 | 8 | 0 |
@@ -127,14 +127,14 @@ facts-digest: 940c6425950c
 | style-resolution | 13 | 12 | 1 | 0 | 0 |
 | units-measures | 16 | 16 | 0 | 0 | 0 |
 | wml-columns-bidi-sdt | 13 | 12 | 0 | 1 | 0 |
-| wml-decorations-borders | 14 | 13 | 0 | 1 | 0 |
+| wml-decorations-borders | 15 | 14 | 0 | 1 | 0 |
 | wml-drawings-images | 13 | 12 | 0 | 1 | 1 |
 | wml-fields-basic | 13 | 11 | 0 | 2 | 1 |
 | wml-fonts-scripts | 18 | 15 | 0 | 3 | 1 |
 | wml-forms-controls | 12 | 11 | 0 | 1 | 1 |
 | wml-links-notes | 16 | 12 | 1 | 3 | 1 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
-| wml-paragraph-layout | 24 | 20 | 1 | 3 | 4 |
+| wml-paragraph-layout | 25 | 20 | 2 | 3 | 4 |
 | wml-paragraph-run-basic | 14 | 8 | 6 | 0 | 2 |
 | wml-revisions-comments | 13 | 11 | 0 | 2 | 1 |
 | wml-sections-pages | 17 | 16 | 0 | 1 | 1 |

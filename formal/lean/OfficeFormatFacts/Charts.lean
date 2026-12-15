@@ -133,4 +133,16 @@ theorem format_m_after_h_is_minutes (s : Bool) :
 theorem format_m_standalone_is_months :
     isFormatMMinutes false false = false := rfl
 
+/-- ECMA-376 Part 1 §21.2.2.97 / §21.2.2.226: all-positive line chart value axes with omitted
+    `c:scaling/c:min` anchor at `0` unless the data span `(dataMax - dataMin)` is strictly less
+    than `1/6` of `dataMax`. -/
+def lineAxisAnchorsAtZero (dataMin dataMax : Int) : Bool :=
+  if dataMin > 0 && dataMax >= dataMin then
+    6 * (dataMax - dataMin) >= dataMax
+  else
+    false
+
+theorem line_axis_wide_span_zero : lineAxisAnchorsAtZero 20 100 = true := rfl
+theorem line_axis_narrow_span_nonzero : lineAxisAnchorsAtZero 95 100 = false := rfl
+
 end OfficeFormatFacts.Charts

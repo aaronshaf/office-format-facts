@@ -325,7 +325,11 @@ def pageLayoutCases : String :=
   "    {\"id\":\"odf-header-dynamic-spacing-false\",\"input\":{\"marginTop\":1134,\"minHeight\":284,\"contentHeight\":400,\"gap\":284,\"dynamicSpacing\":false},\"expected\":{\"bodyOffsetTwips\":" ++ toString (odfHeaderBodyOffsetTwips 1134 284 400 284 false) ++ "}},\n" ++
   "    {\"id\":\"wml-soft-overflow-empty-absorbed\",\"input\":{\"isSoftBreak\":true,\"isEmpty\":true,\"hasSpace\":false,\"hasPageBreakBefore\":false},\"expected\":{\"absorbed\":" ++ jsonBool (absorbsTrailingEmptyAtSoftBreak true true false false) ++ "}},\n" ++
   "    {\"id\":\"hdr-floating-frame-zero-flow\",\"input\":{\"hdrIsFloating\":true,\"hdrTrailingEmptyAfterTable\":false,\"hdrContentPts\":48},\"expected\":{\"flowPts\":" ++ toString (headerFooterFlowContributionPts true false 48) ++ "}},\n" ++
-  "    {\"id\":\"hdr-trailing-empty-after-tbl-zero-flow\",\"input\":{\"hdrIsFloating\":false,\"hdrTrailingEmptyAfterTable\":true,\"hdrContentPts\":12},\"expected\":{\"flowPts\":" ++ toString (headerFooterFlowContributionPts false true 12) ++ "}}\n"
+  "    {\"id\":\"hdr-trailing-empty-after-tbl-zero-flow\",\"input\":{\"hdrIsFloating\":false,\"hdrTrailingEmptyAfterTable\":true,\"hdrContentPts\":12},\"expected\":{\"flowPts\":" ++ toString (headerFooterFlowContributionPts false true 12) ++ "}},\n" ++
+  "    {\"id\":\"odf-tile-origin-center-plus-25pct\",\"input\":{\"containerMilli\":1000,\"tileMilli\":200,\"refFracPct\":50,\"offsetPct\":25},\"expected\":{\"originMilli\":" ++ toString (odfTileOriginMilli 1000 200 50 25) ++ "}},\n" ++
+  "    {\"id\":\"odf-master-outline-layout-only\",\"input\":{\"odfMasterPresClass\":\"outline\"},\"expected\":{\"layoutOnly\":" ++ jsonBool (isOdfMasterLayoutOnlyPlaceholder "outline") ++ "}},\n" ++
+  "    {\"id\":\"wml-section-start-preserves-space-before\",\"input\":{\"isDocPage1\":false,\"isSectionStart\":true,\"isSoftWrap\":false},\"expected\":{\"preserved\":" ++ jsonBool (wmlSpacingBeforePreservedAtBreak false true false) ++ "}},\n" ++
+  "    {\"id\":\"wml-pbdr-outset-4pt-plus-1pt\",\"input\":{\"pBdrSpacePt\":4,\"pBdrSzEighthPt\":8},\"expected\":{\"outsetEighthPt\":" ++ toString (pBdrOutsetEighthPt 4 8) ++ "}}\n"
 
 def paragraphLayoutCases : String :=
   let iFirst := firstLineOffsetTwips 720 360 0
@@ -746,7 +750,9 @@ def chartsCases : String :=
   "    {\"id\":\"chart-rounded-corners-default-false\",\"input\":{\"roundedCorners\":null},\"expected\":{\"enabled\":" ++ jsonBool (chartRoundedCornersEnabled none) ++ "}},\n" ++
   "    {\"id\":\"axis-numfmt-overrides-cache-when-unlinked\",\"input\":{\"cacheFormatCode\":\"m/d/yyyy\",\"axisFormatCode\":\"yyyy-mm\",\"sourceLinked\":false},\"expected\":{\"formatCode\":" ++ jsonStr (resolveChartAxisFormatCode "m/d/yyyy" (some "yyyy-mm") false) ++ "}},\n" ++
   "    {\"id\":\"axis-numfmt-keeps-cache-when-linked\",\"input\":{\"cacheFormatCode\":\"m/d/yyyy\",\"axisFormatCode\":\"yyyy-mm\",\"sourceLinked\":true},\"expected\":{\"formatCode\":" ++ jsonStr (resolveChartAxisFormatCode "m/d/yyyy" (some "yyyy-mm") true) ++ "}},\n" ++
-  "    {\"id\":\"format-code-m-disambiguation\",\"input\":{\"followsH\":true,\"precedesS\":false},\"expected\":{\"isMinutes\":" ++ jsonBool (isFormatMMinutes true false) ++ "}}\n"
+  "    {\"id\":\"format-code-m-disambiguation\",\"input\":{\"followsH\":true,\"precedesS\":false},\"expected\":{\"isMinutes\":" ++ jsonBool (isFormatMMinutes true false) ++ "}},\n" ++
+  "    {\"id\":\"line-axis-wide-span-anchors-zero\",\"input\":{\"lineDataMin\":20,\"lineDataMax\":100},\"expected\":{\"anchorsZero\":" ++ jsonBool (lineAxisAnchorsAtZero 20 100) ++ "}},\n" ++
+  "    {\"id\":\"line-axis-narrow-span-no-zero\",\"input\":{\"lineDataMin\":95,\"lineDataMax\":100},\"expected\":{\"anchorsZero\":" ++ jsonBool (lineAxisAnchorsAtZero 95 100) ++ "}}\n"
 
 def mathEquationsCases : String :=
   let o2mFrac := ommlToMathMl "f"
