@@ -92,6 +92,7 @@ function writeInventory(): void {
     ["ods", ".ods"],
     ["pptx", ".pptx"],
     ["odp", ".odp"],
+    ["pdf", ".pdf"],
   ];
   const allCorpus: string[] = [];
   for (const [sub, ext] of corpusDirs) {

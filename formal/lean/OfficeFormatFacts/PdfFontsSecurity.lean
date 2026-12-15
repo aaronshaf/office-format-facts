@@ -1,0 +1,44 @@
+/-
+  PDF font character Unicode resolution, font subtypes, /P permission bitmask, and cipher selection.
+  Facts: ISO 32000-1 / 32000-2 §9.6–9.10 (Fonts, ToUnicode), §7.6.3 (Standard Security Handler).
+-/
+namespace OfficeFormatFacts.PdfFontsSecurity
+
+/-- Resolve a PDF character's Unicode mapping: `/ToUnicode` CMap takes precedence over `/Encoding`. -/
+def resolvePdfCharUnicode (toUnicode? encoding? : Option String) : Option String :=
+  toUnicode? <|> encoding?
+
+theorem toUnicode_beats_encoding (u e : String) :
+    resolvePdfCharUnicode (some u) (some e) = some u := rfl
+
+theorem encoding_used_when_no_toUnicode (e : String) :
+    resolvePdfCharUnicode none (some e) = some e := rfl
+
+/-- Test a 1-based ISO 32000 `/P` permission bit (bits 3..12) in `pMask`. -/
+def pdfPermAllows (pMask bitPos : Nat) : Bool :=
+  ((pMask >>> (bitPos - 1)) &&& 1) == 1
+
+theorem perm_bit3_print : pdfPermAllows 4 3 = true := rfl
+theorem perm_bit3_denied : pdfPermAllows 0 3 = false := rfl
+
+/-- Select the PDF Standard Security Handler cipher family from `/V` and `/R`. -/
+def selectPdfCipher (v r : Nat) : String :=
+  if v == 1 || v == 2 then "RC4"
+  else if v == 4 then "AES-128-or-RC4"
+  else if v == 5 && (r == 5 || r == 6) then "AES-256"
+  else "unsupported"
+
+theorem cipher_v1_rc4 (r : Nat) : selectPdfCipher 1 r = "RC4" := rfl
+theorem cipher_v4_aes128_or_rc4 (r : Nat) : selectPdfCipher 4 r = "AES-128-or-RC4" := rfl
+theorem cipher_v5_r6_aes256 : selectPdfCipher 5 6 = "AES-256" := rfl
+theorem cipher_v5_r4_unsupported : selectPdfCipher 5 4 = "unsupported" := rfl
+
+/-- Check whether `s` is a valid PDF font `/Subtype`. -/
+def isValidPdfFontSubtype (s : String) : Bool :=
+  ["Type0", "Type1", "MMType1", "Type3", "TrueType", "CIDFontType0", "CIDFontType2"].contains s
+
+theorem fontSubtype_type0_valid : isValidPdfFontSubtype "Type0" = true := by native_decide
+theorem fontSubtype_cid2_valid : isValidPdfFontSubtype "CIDFontType2" = true := by native_decide
+theorem fontSubtype_invalid : isValidPdfFontSubtype "OpenType" = false := by native_decide
+
+end OfficeFormatFacts.PdfFontsSecurity

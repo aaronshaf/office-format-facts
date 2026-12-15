@@ -36,4 +36,9 @@ import OfficeFormatFacts.SpreadsheetViewsOutlines
 import OfficeFormatFacts.PresentationCommentsShows
 import OfficeFormatFacts.SpreadsheetPageSetup
 import OfficeFormatFacts.ConnectorsLines
+import OfficeFormatFacts.PdfSyntaxXref
+import OfficeFormatFacts.PdfPagesBoxes
+import OfficeFormatFacts.PdfGraphicsCtm
+import OfficeFormatFacts.PdfFontsSecurity
+import OfficeFormatFacts.PdfPatternsOcgSig
 import OfficeFormatFacts.FactsGenerated

@@ -187,6 +187,7 @@ function checkCorpusLinks(loadedFacts: Map<string, FactFile>, testedPaths: Set<s
     ["ods", ".ods"],
     ["pptx", ".pptx"],
     ["odp", ".odp"],
+    ["pdf", ".pdf"],
   ];
   const fixtures: string[] = [];
   for (const [sub, ext] of dirs) {
@@ -205,7 +206,7 @@ function checkCorpusLinks(loadedFacts: Map<string, FactFile>, testedPaths: Set<s
       for (const prov of fact.provenance ?? []) {
         if (prov.spec !== "corpus") continue;
         const ref = prov.ref ?? "";
-        const matches = ref.match(/\b[tsp]\d\d-[A-Za-z0-9-]+/g) ?? [];
+        const matches = ref.match(/\b[tspd]\d\d-[A-Za-z0-9-]+/g) ?? [];
         for (const tok of matches) {
           if (!stems.has(tok)) {
             throw new Error(`${rel}: fact '${fact.id}' cites unknown corpus fixture '${tok}'`);

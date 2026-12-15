@@ -55,6 +55,11 @@ pub const SUITE_FILES: &[&str] = &[
     "presentation-comments-shows.json",
     "spreadsheet-page-setup.json",
     "connectors-lines.json",
+    "pdf-syntax-xref.json",
+    "pdf-pages-boxes.json",
+    "pdf-graphics-ctm.json",
+    "pdf-fonts-security.json",
+    "pdf-patterns-ocg-sig.json",
 ];
 
 pub trait ViewerOracle {
@@ -2268,6 +2273,213 @@ fn eval_connectors_lines(input: &Value) -> Value {
     panic!("connectors-lines input {:?}", input);
 }
 
+fn eval_pdf_syntax_xref(input: &Value) -> Value {
+    if let (Some(revs), Some(obj_num)) = (
+        input.get("revisions").and_then(|v| v.as_array()),
+        input.get("objNum").and_then(|v| v.as_u64()),
+    ) {
+        let mut found: Option<u64> = None;
+        for rev in revs {
+            if let Some(entries) = rev.as_array() {
+                for entry in entries {
+                    if let Some(pair) = entry.as_array() {
+                        if pair.len() >= 2 && pair[0].as_u64() == Some(obj_num) {
+                            found = pair[1].as_u64();
+                        }
+                    }
+                }
+            }
+        }
+        return json!({ "offset": found });
+    }
+    if let (Some(maj), Some(min)) = (
+        input.get("major").and_then(|v| v.as_u64()),
+        input.get("minor").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "valid": (maj == 1 && min <= 7) || (maj == 2 && min == 0) });
+    }
+    if let Some(st) = input.get("status").and_then(|v| v.as_str()) {
+        return json!({ "free": st == "f" });
+    }
+    panic!("pdf-syntax-xref input {:?}", input);
+}
+
+fn eval_pdf_pages_boxes(input: &Value) -> Value {
+    if let Some(mx0) = input.get("mX0").and_then(|v| v.as_i64()) {
+        let my0 = input["mY0"].as_i64().unwrap();
+        let mx1 = input["mX1"].as_i64().unwrap();
+        let my1 = input["mY1"].as_i64().unwrap();
+        let cx0 = input["cX0"].as_i64().unwrap();
+        let cy0 = input["cY0"].as_i64().unwrap();
+        let cx1 = input["cX1"].as_i64().unwrap();
+        let cy1 = input["cY1"].as_i64().unwrap();
+        return json!({
+            "x0": mx0.max(cx0),
+            "y0": my0.max(cy0),
+            "x1": mx1.min(cx1),
+            "y1": my1.min(cy1),
+        });
+    }
+    if let Some(deg) = input.get("deg").and_then(|v| v.as_i64()) {
+        let norm = (deg.rem_euclid(360) / 90) * 90;
+        return json!({ "rotate": norm });
+    }
+    if let (Some(raw), Some(uu)) = (
+        input.get("rawPts").and_then(|v| v.as_u64()),
+        input.get("userUnitScaled100").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "pts": (raw * uu) / 100 });
+    }
+    if input.get("pageVal").is_some() || input.get("parentVal").is_some() {
+        let res = input
+            .get("pageVal")
+            .and_then(|v| v.as_str())
+            .or_else(|| input.get("parentVal").and_then(|v| v.as_str()));
+        return json!({ "resolved": res });
+    }
+    panic!("pdf-pages-boxes input {:?}", input);
+}
+
+fn eval_pdf_graphics_ctm(input: &Value) -> Value {
+    if let (Some(a), Some(x)) = (
+        input.get("a").and_then(|v| v.as_i64()),
+        input.get("x").and_then(|v| v.as_i64()),
+    ) {
+        let b = input["b"].as_i64().unwrap();
+        let c = input["c"].as_i64().unwrap();
+        let d = input["d"].as_i64().unwrap();
+        let e = input["e"].as_i64().unwrap();
+        let f = input["f"].as_i64().unwrap();
+        let y = input["y"].as_i64().unwrap();
+        return json!({ "x": a * x + c * y + e, "y": b * x + d * y + f });
+    }
+    if let (Some(a), Some(b), Some(c)) = (
+        input.get("a").and_then(|v| v.as_i64()),
+        input.get("b").and_then(|v| v.as_i64()),
+        input.get("c").and_then(|v| v.as_i64()),
+    ) {
+        let p = a + b - c;
+        let pa = (p - a).abs();
+        let pb = (p - b).abs();
+        let pc = (p - c).abs();
+        let pred = if pa <= pb && pa <= pc {
+            a
+        } else if pb <= pc {
+            b
+        } else {
+            c
+        };
+        return json!({ "pred": pred });
+    }
+    if let Some(bm) = input.get("blendMode").and_then(|v| v.as_str()) {
+        let valid = matches!(
+            bm,
+            "Normal" | "Multiply" | "Screen" | "Overlay" | "Darken" | "Lighten"
+                | "ColorDodge" | "ColorBurn" | "HardLight" | "SoftLight"
+                | "Difference" | "Exclusion" | "Hue" | "Saturation" | "Color" | "Luminosity"
+        );
+        return json!({ "valid": valid });
+    }
+    panic!("pdf-graphics-ctm input {:?}", input);
+}
+
+fn eval_pdf_fonts_security(input: &Value) -> Value {
+    if input.get("toUnicode").is_some() || input.get("encoding").is_some() {
+        let t = input
+            .get("toUnicode")
+            .and_then(|v| v.as_str())
+            .or_else(|| input.get("encoding").and_then(|v| v.as_str()));
+        return json!({ "text": t });
+    }
+    if let (Some(mask), Some(bit)) = (
+        input.get("pMask").and_then(|v| v.as_u64()),
+        input.get("bitPos").and_then(|v| v.as_u64()),
+    ) {
+        let allowed = bit >= 1 && ((mask >> (bit - 1)) & 1) == 1;
+        return json!({ "allowed": allowed });
+    }
+    if let (Some(v), Some(r)) = (
+        input.get("v").and_then(|v| v.as_u64()),
+        input.get("r").and_then(|v| v.as_u64()),
+    ) {
+        let cipher = if v == 1 || v == 2 {
+            "RC4"
+        } else if v == 4 {
+            "AES-128-or-RC4"
+        } else if v == 5 && (r == 5 || r == 6) {
+            "AES-256"
+        } else {
+            "unsupported"
+        };
+        return json!({ "cipher": cipher });
+    }
+    if let Some(st) = input.get("fontSubtype").and_then(|v| v.as_str()) {
+        let valid = matches!(
+            st,
+            "Type0" | "Type1" | "MMType1" | "Type3" | "TrueType" | "CIDFontType0" | "CIDFontType2"
+        );
+        return json!({ "valid": valid });
+    }
+    panic!("pdf-fonts-security input {:?}", input);
+}
+
+fn eval_pdf_patterns_ocg_sig(input: &Value) -> Value {
+    if let (Some(pol), Some(states)) = (
+        input.get("policy").and_then(|v| v.as_str()),
+        input.get("states").and_then(|v| v.as_array()),
+    ) {
+        let bs: Vec<bool> = states.iter().filter_map(|v| v.as_bool()).collect();
+        let vis = match pol {
+            "AllOn" => bs.iter().all(|&b| b),
+            "AnyOn" => bs.iter().any(|&b| b),
+            "AnyOff" => bs.iter().any(|&b| !b),
+            "AllOff" => bs.iter().all(|&b| !b),
+            _ => bs.iter().any(|&b| b),
+        };
+        return json!({ "visible": vis });
+    }
+    if let Some(t) = input.get("shadingType").and_then(|v| v.as_u64()) {
+        return json!({ "valid": (1..=7).contains(&t) });
+    }
+    if let Some(t) = input.get("functionType").and_then(|v| v.as_u64()) {
+        return json!({ "valid": matches!(t, 0 | 2 | 3 | 4) });
+    }
+    if let Some(off1) = input.get("off1").and_then(|v| v.as_u64()) {
+        let len1 = input["len1"].as_u64().unwrap();
+        let off2 = input["off2"].as_u64().unwrap();
+        let len2 = input["len2"].as_u64().unwrap();
+        let fl = input["fileLen"].as_u64().unwrap();
+        return json!({ "valid": off1 == 0 && off1 + len1 < off2 && off2 + len2 <= fl });
+    }
+    if let (Some(p), Some(act)) = (
+        input.get("docMdpP").and_then(|v| v.as_u64()),
+        input.get("action").and_then(|v| v.as_str()),
+    ) {
+        let ok = match p {
+            1 => false,
+            2 => act == "fillForm" || act == "sign",
+            3 => act == "fillForm" || act == "sign" || act == "annotate",
+            _ => false,
+        };
+        return json!({ "allowed": ok });
+    }
+    if let (Some(b0), Some(b1), Some(b2)) = (
+        input.get("b0").and_then(|v| v.as_u64()),
+        input.get("b1").and_then(|v| v.as_u64()),
+        input.get("b2").and_then(|v| v.as_u64()),
+    ) {
+        let enc = if b0 == 0xFE && b1 == 0xFF {
+            "UTF-16BE"
+        } else if b0 == 0xEF && b1 == 0xBB && b2 == 0xBF {
+            "UTF-8"
+        } else {
+            "PDFDocEncoding"
+        };
+        return json!({ "encoding": enc });
+    }
+    panic!("pdf-patterns-ocg-sig input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -2307,6 +2519,11 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "presentation-comments-shows" => eval_presentation_comments_shows(input),
         "spreadsheet-page-setup" => eval_spreadsheet_page_setup(input),
         "connectors-lines" => eval_connectors_lines(input),
+        "pdf-syntax-xref" => eval_pdf_syntax_xref(input),
+        "pdf-pages-boxes" => eval_pdf_pages_boxes(input),
+        "pdf-graphics-ctm" => eval_pdf_graphics_ctm(input),
+        "pdf-fonts-security" => eval_pdf_fonts_security(input),
+        "pdf-patterns-ocg-sig" => eval_pdf_patterns_ocg_sig(input),
         other => panic!("unknown suite {other}"),
     }
 }

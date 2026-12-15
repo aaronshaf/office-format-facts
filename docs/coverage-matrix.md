@@ -1,6 +1,6 @@
 # Coverage Matrix
 
-Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (`odt`, `ods`, `odp`), aligned with `pages/_generated_inventory.md` (**73 fact sets / 922 facts / 36 mappings / 74 pages / 37 conformance suites (418 cases) / 32 Alloy models / 96 paired corpus fixtures + 32 Alloy fixtures**).
+Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`), **ODF** (`odt`, `ods`, `odp`), and **PDF** (`pdf`, ISO 32000-1/2), aligned with `pages/_generated_inventory.md` (**87 fact sets / 1,108 facts / 36 mappings / 88 pages / 42 conformance suites (453 cases) / 37 Alloy models / 106 positive corpus fixtures (96 OOXML/ODF + 10 PDF) + 37 Alloy fixtures**).
 
 ## Domain matrix
 
@@ -42,6 +42,25 @@ Current coverage summary across **OOXML** (`docx`, `xlsx`, `pptx`) and **ODF** (
 | Math: OMML ↔ MathML equations | `omml-math` | `odf-math` | `math-equations` | `MathEquations.lean` (`math-equations.json`) | `math_delims.als` | `t27`, `alloy-empty-omml-frac.docx` |
 | Security, encryption & path traversal | `opc-security-encryption` | `odf-security-encryption` | `security-packaging` | `SecurityPackaging.lean` (`security-packaging.json`) | `encryption.als` | `alloy-traversal-part.docx` |
 | Markup compatibility & foreign fallback | `mce-compat` | `odf-foreign-fallback` | `markup-compat` | `MarkupCompat.lean` (`markup-compat.json`) | `markup_compat.als` | `t28`, `alloy-dup-fallback.docx` |
+
+## PDF 1.7 / PDF 2.0 (ISO 32000-1 / ISO 32000-2) matrix
+
+| Domain | PDF facts & page | Lean module & suite | Alloy model | Corpus fixtures |
+|---|---|---|---|---|
+| Syntax, xref & incremental updates | `pdf-syntax-xref` | `PdfSyntaxXref.lean` (`pdf-syntax-xref.json`) | `pdf_xref.als` | `d01`, `alloy-pdf-bad-xref.pdf` |
+| Page tree, boxes, rotation & UserUnit | `pdf-pages-boxes` | `PdfPagesBoxes.lean` (`pdf-pages-boxes.json`) | `pdf_pagetree.als` | `d02`, `alloy-pdf-cyclic-pages.pdf` |
+| Graphics state, paths & CTM | `pdf-graphics-ctm` | `PdfGraphicsCtm.lean` (`pdf-graphics-ctm.json`) | — | `d03` |
+| Fonts, encodings & ToUnicode CMaps | `pdf-fonts-encoding` | `PdfFontsSecurity.lean` (`pdf-fonts-security.json`) | `pdf_resources.als` | `d04`, `alloy-pdf-dangling-resource.pdf` |
+| Text operators & extraction | `pdf-text-operators` | `PdfFontsSecurity.lean` (`pdf-fonts-security.json`) | — | `d05` |
+| Colors, ICC & transparency/blend modes | `pdf-colors-transparency` | `PdfGraphicsCtm.lean` (`pdf-graphics-ctm.json`) | — | `d06` |
+| Streams, filters, predictors & images | `pdf-streams-filters-images` | `PdfGraphicsCtm.lean` (`pdf-graphics-ctm.json`) | — | `d07` |
+| Annotations, outlines & navigation | `pdf-annotations-navigation` | — | — | `d08` |
+| AcroForms & encryption/permissions | `pdf-forms-security` | `PdfFontsSecurity.lean` (`pdf-fonts-security.json`) | `pdf_encrypt.als` | `d09`, `alloy-pdf-invalid-encrypt.pdf` |
+| Tagged PDF & structure tree | `pdf-tagged-structure` | — | — | `d10` |
+| Document metadata, trees & file specs | `pdf-document-metadata-files` | `PdfPatternsOcgSig.lean` (`pdf-patterns-ocg-sig.json`) | — | `d01`, `d08` |
+| Patterns, shadings, Form XObjects & OCG | `pdf-patterns-shadings-ocg` | `PdfPatternsOcgSig.lean` (`pdf-patterns-ocg-sig.json`) | `pdf_ocg.als` | `d06`, `alloy-pdf-dangling-ocg.pdf` |
+| Digital signatures, DocMDP & DSS/LTV | `pdf-signatures-dss` | `PdfPatternsOcgSig.lean` (`pdf-patterns-ocg-sig.json`) | — | `d09` |
+| Prepress, OutputIntents & print production | `pdf-prepress-outputintents` | — | — | `d06`, `d10` |
 
 ## Cross-check automation
 

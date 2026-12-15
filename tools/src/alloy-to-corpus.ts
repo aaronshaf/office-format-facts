@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildPdf } from "./lib/pdf.js";
 import { writeDeterministicPkg } from "./lib/pkg.js";
 import { cmpAscii } from "./lib/schema.js";
 import { parseXml, type XmlElement } from "./lib/xml.js";
@@ -14,6 +15,7 @@ const OUT_DIR = join(ROOT, "corpus", "docx");
 const ODT_OUT_DIR = join(ROOT, "corpus", "odt");
 const XLSX_OUT_DIR = join(ROOT, "corpus", "xlsx");
 const PPTX_OUT_DIR = join(ROOT, "corpus", "pptx");
+const PDF_OUT_DIR = join(ROOT, "corpus", "pdf");
 const CACHE_DIR = join(ROOT, "tools", ".cache");
 const JAR = join(CACHE_DIR, "org.alloytools.alloy.dist-6.2.0.jar");
 
@@ -1932,6 +1934,147 @@ function buildEmptyOmmlFracFromInstance(inst: Instance): string {
   return writeDocx(join(OUT_DIR, "alloy-empty-omml-frac.docx"), docXml);
 }
 
+function writeAlloyPdf(filename: string, buf: Buffer): string {
+  mkdirSync(PDF_OUT_DIR, { recursive: true });
+  const outPath = join(PDF_OUT_DIR, filename);
+  writeFileSync(outPath, buf);
+  return outPath;
+}
+
+function buildPdfBadXrefFromInstance(inst: Instance): string {
+  const entries = (inst.fields.get("entries") ?? [])
+    .filter((t) => t.length >= 2)
+    .map((t) => Number.parseInt(inst.lookup("objNum", t[1]) || "1", 10))
+    .filter((n) => n >= 1);
+  const entrySet = new Set(entries);
+  const refs = (inst.atoms.get("IndirectRef") ?? [])
+    .slice()
+    .sort(cmpAscii)
+    .map((a) => Number.parseInt(inst.lookup("targetObj", a) || "0", 10))
+    .filter((n) => n >= 1);
+  const badRef = refs.find((r) => !entrySet.has(r));
+  if (entries.length === 0 || badRef === undefined) {
+    throw new Error(`expected dangling PDF xref ref: entries=${JSON.stringify(entries)} refs=${JSON.stringify(refs)}`);
+  }
+  const danglingId = Math.max(99, badRef + 10);
+  const buf = buildPdf({
+    version: "1.7",
+    rootId: 1,
+    objects: [
+      { id: 1, body: `<< /Type /Catalog /Pages 2 0 R /Metadata ${danglingId} 0 R >>` },
+      { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+      { id: 3, body: "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>" },
+    ],
+  });
+  return writeAlloyPdf("alloy-pdf-bad-xref.pdf", buf);
+}
+
+function buildPdfCyclicPagesFromInstance(inst: Instance): string {
+  const kids = (inst.fields.get("kids") ?? []).filter((t) => t.length >= 2);
+  if (kids.length === 0) {
+    throw new Error("expected cyclic /Pages /Kids edges in pdf_pagetree");
+  }
+  const buf = buildPdf({
+    version: "1.7",
+    rootId: 1,
+    objects: [
+      { id: 1, body: "<< /Type /Catalog /Pages 2 0 R >>" },
+      { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+      { id: 3, body: "<< /Type /Pages /Parent 2 0 R /Kids [2 0 R] /Count 1 >>" },
+    ],
+  });
+  return writeAlloyPdf("alloy-pdf-cyclic-pages.pdf", buf);
+}
+
+function buildPdfDanglingResourceFromInstance(inst: Instance): string {
+  const pageFonts = new Map<string, Set<string>>();
+  for (const t of inst.fields.get("fontResources") ?? []) {
+    if (t.length >= 2) {
+      if (!pageFonts.has(t[0])) pageFonts.set(t[0], new Set());
+      pageFonts.get(t[0])!.add(base(t[1]));
+    }
+  }
+  let badFont: string | undefined;
+  for (const op of (inst.atoms.get("StreamFontOp") ?? []).slice().sort(cmpAscii)) {
+    const owner = inst.lookup("owner", op);
+    const fname = base(inst.lookup("fontName", op));
+    const defined = pageFonts.get(owner);
+    if (defined && defined.size > 0 && !defined.has(fname)) {
+      badFont = fname;
+      break;
+    }
+  }
+  if (!badFont) {
+    throw new Error("expected dangling PDF /Font resource reference");
+  }
+  const stream = `BT /${badFont} 12 Tf 72 720 Td (Dangling font) Tj ET`;
+  const buf = buildPdf({
+    version: "1.7",
+    rootId: 1,
+    objects: [
+      { id: 1, body: "<< /Type /Catalog /Pages 2 0 R >>" },
+      { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+      {
+        id: 3,
+        body: "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F0 4 0 R >> >> /Contents 5 0 R >>",
+      },
+      { id: 4, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" },
+      { id: 5, body: `<< /Length ${Buffer.from(stream, "ascii").length} >>\nstream\n${stream}\nendstream` },
+    ],
+  });
+  return writeAlloyPdf("alloy-pdf-dangling-resource.pdf", buf);
+}
+
+function buildPdfInvalidEncryptFromInstance(inst: Instance): string {
+  const dicts = (inst.atoms.get("EncryptDict") ?? [])
+    .slice()
+    .sort(cmpAscii)
+    .map((a) => ({
+      v: Number.parseInt(inst.lookup("v", a) || "0", 10),
+      r: Number.parseInt(inst.lookup("r", a) || "0", 10),
+      keyLen: Number.parseInt(inst.lookup("keyLen", a) || "0", 10),
+    }));
+  const bad = dicts.find((d) => d.v === 5 && (d.r < 5 || d.keyLen !== 256));
+  if (!bad) {
+    throw new Error(`expected invalid /V=5 EncryptDict: ${JSON.stringify(dicts)}`);
+  }
+  const buf = buildPdf({
+    version: "2.0",
+    rootId: 1,
+    objects: [
+      { id: 1, body: "<< /Type /Catalog /Pages 2 0 R >>" },
+      { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+      { id: 3, body: "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>" },
+      { id: 4, body: `<< /Filter /Standard /V ${bad.v} /R ${bad.r} /Length ${bad.keyLen} /P -4 >>` },
+    ],
+  });
+  return writeAlloyPdf("alloy-pdf-invalid-encrypt.pdf", buf);
+}
+
+function buildPdfDanglingOcgFromInstance(inst: Instance): string {
+  const declared = new Set(
+    (inst.fields.get("declared") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1]))
+  );
+  const ocmdOcgs = (inst.fields.get("ocgs") ?? []).filter((t) => t.length >= 2).map((t) => base(t[1]));
+  const dangling = ocmdOcgs.find((g) => !declared.has(g));
+  if (declared.size === 0 || !dangling) {
+    throw new Error(`expected dangling OCG ref: declared=${JSON.stringify([...declared])} ocmd=${JSON.stringify(ocmdOcgs)}`);
+  }
+  const buf = buildPdf({
+    version: "1.7",
+    rootId: 1,
+    objects: [
+      { id: 1, body: "<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [4 0 R] /D << /BaseState /ON >> >> >>" },
+      { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+      { id: 3, body: "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Properties << /MC0 5 0 R >> >> >>" },
+      { id: 4, body: "<< /Type /OCG /Name (DeclaredLayer) >>" },
+      { id: 5, body: "<< /Type /OCMD /OCGs [6 0 R] /P /AllOn >>" },
+      { id: 6, body: `<< /Type /OCG /Name (${dangling}Undeclared) >>` },
+    ],
+  });
+  return writeAlloyPdf("alloy-pdf-dangling-ocg.pdf", buf);
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -1965,6 +2108,11 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["drawings.als", "corpus_danglingBlip", buildDanglingBlipFromInstance],
   ["theme_colors.als", "corpus_missingClrMapSlot", buildMissingClrMapSlotFromInstance],
   ["math_delims.als", "corpus_emptyOmmlFrac", buildEmptyOmmlFracFromInstance],
+  ["pdf_xref.als", "corpus_pdfBadXref", buildPdfBadXrefFromInstance],
+  ["pdf_pagetree.als", "corpus_pdfCyclicPages", buildPdfCyclicPagesFromInstance],
+  ["pdf_resources.als", "corpus_pdfDanglingResource", buildPdfDanglingResourceFromInstance],
+  ["pdf_encrypt.als", "corpus_pdfInvalidEncrypt", buildPdfInvalidEncryptFromInstance],
+  ["pdf_ocg.als", "corpus_pdfDanglingOcg", buildPdfDanglingOcgFromInstance],
 ];
 
 async function main(): Promise<number> {

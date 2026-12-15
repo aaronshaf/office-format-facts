@@ -8,7 +8,7 @@ This guide gets an external **Rust** or **TypeScript** document viewer wired up 
    - Contains `bundle_version`, `sources_sha256`, `counts`, plus every JSON document from `facts/`, `mappings/`, and `conformance/`.
    - Verify `sources_sha256` by hashing sorted `facts/`, `mappings/`, and `conformance/` JSON streams (`"${relPath}\0" + bytes + "\n"`) as shown in `harness/rust/src/lib.rs` and `harness/typescript/src/run.test.ts`.
 2. **Direct directories**:
-   - Read individual files from `conformance/*.json` (37 suites, 418 Lean-emitted vectors), `facts/*.json` (73 sets, 922 facts), and `mappings/*.json` (36 cross-format tables).
+   - Read individual files from `conformance/*.json` (42 suites, 453 Lean-emitted vectors), `facts/*.json` (87 sets, 1,108 facts), and `mappings/*.json` (36 cross-format tables).
 
 ## 2. Wire `ViewerOracle`
 
@@ -19,12 +19,13 @@ Implement `ViewerOracle` in your own test suite and run all 37 conformance suite
 
 ## 3. Run paired corpus and negative Alloy fixtures
 
-- **Positive paired corpus** (`96` archives in `corpus/`):
+- **Positive corpus** (`106` fixtures in `corpus/`: `96` paired OOXML/ODF archives + `10` PDF 1.7/2.0 documents):
   - Writer: `t01`–`t29` (`docx` ↔ `odt`, including math equations `t27`, MCE/foreign elements `t28`, nested/advanced tables `t25`, metadata `t26`, and form controls `t29`) verified against LibreOffice FODT via `tools/dist/libreoffice-differential.js`.
   - Spreadsheets: `s01`–`s10` (`xlsx` ↔ `ods`, including shared formulas, defined names, 4-section formats, structured tables, filtered rows, print ranges, errors, CSE/matrix arrays, 1904 dates, comments, data validation, sheet protection, hyperlinks, PivotTables/DataPilot, sheet views/outlines/embedded bar charts, and landscape page setup/margins/headers/repeating print titles/manual page breaks).
   - Presentations: `p01`–`p09` (`pptx` ↔ `odp`, including grouped shapes, slide tables, theme `clrMap`/shade/tint, gradients, `fmtScheme`/`sysClr` styles, 16:9 widescreen transitions, slide-jump links, hidden slides, footers, autofit, outline bullets, slide comments, custom shows, playback loop settings, connectors, dashed strokes, and arrowheads).
-- **Adversarial / invalid containers** (`32` Alloy-synthesized `alloy-*.{docx,odt,xlsx,pptx}` packages):
-  - Feed these into your parser to assert graceful errors on duplicate relationship ids/SDT ids, undeclared ODF manifest streams (`alloy-odf-missing-manifest.odt`), unclosed complex fields (`alloy-unclosed-field.docx`), dangling `a:blip` image refs (`alloy-dangling-blip.docx`), missing theme `clrMap` slots (`alloy-missing-clrmap-slot.pptx`), incomplete OMML fractions (`alloy-empty-omml-frac.docx`), lonely bookmarks, missing headers/themes/slides/layouts/charts/pivot-caches, dangling footnotes/comments, dangling `w:abstractNumId` (`alloy-dangling-abstractnum.docx`), dangling `w:basedOn` style parents (`alloy-dangling-basedon.docx`), overflowing Word table `w:gridSpan` rows (`alloy-table-grid-overflow.docx`), duplicate SpreadsheetML `tableColumn/@id` (`alloy-dup-table-column-id.xlsx`), out-of-bounds `cellXfs` indices (`alloy-bad-cellxf-index.xlsx`), overlapping `<mergeCell>` ranges (`alloy-overlapping-merges.xlsx`), `<a:tbl>` row spans exceeding `<a:tblGrid>` columns (`alloy-mismatched-tblgrid.pptx`), dangling slide-jump hyperlinks, dangling connector endpoint IDs (`alloy-dangling-connector.pptx`), duplicate `mc:Fallback`, out-of-bounds shared-string indices, out-of-bounds comment author IDs (`alloy-bad-comment-author.xlsx`, `alloy-bad-slide-comment-author.pptx`), outline levels exceeding 7 (`alloy-invalid-outline-level.xlsx`), inverted row break spans (`alloy-invalid-break-span.xlsx`), and `../` ZIP traversal paths (`alloy-traversal-part.docx`).
+  - PDF 1.7 / PDF 2.0: `d01`–`d10` (`corpus/pdf/d01-syntax-xref.pdf` .. `d10-tagged-structure.pdf`) verified against Poppler (`pdfinfo`, `pdftotext`, and `pdftoppm` pixel sampling) via `tools/dist/pdf-differential.js`.
+- **Adversarial / invalid containers** (`37` Alloy-synthesized `alloy-*.{docx,odt,xlsx,pptx,pdf}` packages):
+  - Includes 32 OOXML/ODF negative archives plus 5 PDF negative fixtures (`alloy-pdf-bad-xref.pdf`, `alloy-pdf-cyclic-pages.pdf`, `alloy-pdf-dangling-resource.pdf`, `alloy-pdf-invalid-encrypt.pdf`, `alloy-pdf-dangling-ocg.pdf`).
 
 ## 4. Verify locally and inspect open observations
 
