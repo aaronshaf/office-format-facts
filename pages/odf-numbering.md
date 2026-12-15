@@ -3,7 +3,7 @@ id: "odf/numbering"
 title: "ODF lists"
 format: "OpenDocument Text"
 elements: ["text:list","text:list-item","text:list-style"]
-facts: ["odf.list.structure","odf.list-item","odf.list-level-style","odf.list.continue","odf.list.nesting","odf.list.viewer","odf.list.numberedParagraph","odf.list.bulletAndImageLevels","odf.list.startValueScopes","odf.list.levelPositionAndAlignment","odf.outlineStyle.chapterNumbering"]
+facts: ["odf.list.structure","odf.list-item","odf.list-level-style","odf.list.continue","odf.list.nesting","odf.list.viewer","odf.list.numberedParagraph","odf.list.bulletAndImageLevels","odf.list.startValueScopes","odf.list.levelPositionAndAlignment","odf.outlineStyle.chapterNumbering","odf.list.labelFontMetricsLine1"]
 tests: ["corpus/odt/t09-numbered-list.odt","corpus/odt/t12-numbering-override.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -26,7 +26,7 @@ Inside `text:list-style`:
 - `text:list-level-style-bullet` uses `text:level`, `text:bullet-char`, `text:bullet-relative-size`, `style:num-prefix`, `style:num-suffix`, and `text:style-name`. `text:list-level-style-image` loads via `xlink:href` (`xlink:type`, `xlink:show`, `xlink:actuate`) or `office:binary-data` and sizes via `fo:width` / `fo:height` on `style:list-level-properties`.
 - `style:list-level-properties` chooses `text:list-level-position-and-space-mode`: `label-alignment` (child `style:list-level-label-alignment` with `text:label-followed-by` `listtab|space|nothing`, `text:list-tab-stop-position`, `fo:margin-left`, `fo:text-indent`, overridden by paragraph style indents when present) vs `label-width-and-position` (`text:space-before`, `text:min-label-width`, `text:min-label-distance`, plus `fo:text-align`).
 
-`text:start-value` (`nonNegativeInteger`, `0` permitted) sets initial counts on `text:list-level-style-number` and `text:outline-level-style` (default `1`), and resets counters on `text:list-item`, `text:numbered-paragraph`, and `text:h`. In `office:styles`, `text:outline-style/text:outline-level-style` numbers `text:h` headings whenever their paragraph style lacks `style:list-style-name`.
+`text:start-value` (`nonNegativeInteger`, `0` permitted) sets initial counts on `text:list-level-style-number` and `text:outline-level-style` (default `1`), and resets counters on `text:list-item`, `text:numbered-paragraph`, and `text:h`. In `office:styles`, `text:outline-style/text:outline-level-style` numbers `text:h` headings whenever their paragraph style lacks `style:list-style-name`. The resolved font metrics of a list or outline level's label (`text:style-name` or direct `style:text-properties`) participate in the paragraph's line-1 box height during pagination and rendering.
 
 ## Viewer checklist
 

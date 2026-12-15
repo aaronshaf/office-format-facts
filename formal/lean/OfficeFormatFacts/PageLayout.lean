@@ -125,4 +125,25 @@ def odfMasterPageForcesBreak (masterPageName? : Option String) : Bool :=
 theorem odf_empty_masterPageName_no_break :
     odfMasterPageForcesBreak (some "") = false := rfl
 
+/-- ODF `style:header-footer-properties/@style:dynamic-spacing`:
+    when `dynamicSpacing = true`, body offset is `marginTop + max(minH, C) + max(0, gap - C)`;
+    when `false`, `marginTop + max(minH, C) + gap`. -/
+def odfHeaderBodyOffsetTwips
+    (marginTop minHeight contentHeight gap : Nat) (dynamicSpacing : Bool) : Nat :=
+  let boxH := max minHeight contentHeight
+  let effGap := if dynamicSpacing then gap - min gap contentHeight else gap
+  marginTop + boxH + effGap
+
+theorem dynamic_spacing_absorbs_gap (mt mh c g : Nat) (h : g ≤ c) :
+    odfHeaderBodyOffsetTwips mt mh c g true = mt + max mh c := by
+  unfold odfHeaderBodyOffsetTwips
+  have hmin : min g c = g := Nat.min_eq_left h
+  simp [hmin]
+
+/-- WordprocessingML §17.3.1.33: trailing empty `<w:p>` (no visible runs, zero before/after spacing,
+    no `pageBreakBefore`) overflowing across a soft page break is absorbed at the break. -/
+def absorbsTrailingEmptyAtSoftBreak
+    (isSoftBreak isEmpty hasSpace hasPageBreakBefore : Bool) : Bool :=
+  isSoftBreak && isEmpty && !hasSpace && !hasPageBreakBefore
+
 end OfficeFormatFacts.PageLayout

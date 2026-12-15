@@ -100,4 +100,11 @@ theorem single_series_bar_units (gap : Nat) (ov : Int) :
   unfold barClusterTotalUnits
   simp
 
+/-- ECMA-376 Part 1 §21.2.2.160 `c:roundedCorners`: omitted or `false` uses sharp 90-degree corners (`rx = 0`). -/
+def chartRoundedCornersEnabled (val? : Option Bool) : Bool :=
+  val?.getD false
+
+theorem roundedCorners_default_false :
+    chartRoundedCornersEnabled none = false := rfl
+
 end OfficeFormatFacts.Charts
