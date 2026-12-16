@@ -1,4 +1,4 @@
-.PHONY: check-all check-fast tools-build generate fetch-specs validate-json lean alloy similarity conformance fuzz hooks help
+.PHONY: check-all check-fast tools-build generate fetch-specs validate-json lean alloy similarity conformance fuzz visual-baselines hooks help
 
 TSC := ./harness/typescript/node_modules/.bin/tsc
 
@@ -15,6 +15,7 @@ help:
 	@echo "  similarity     Similarity gate (needs fetch-specs)"
 	@echo "  conformance    Run Rust & TypeScript conformance harnesses"
 	@echo "  fuzz           Seeded property fuzzing + TS/Python/Rust differential (post-merge CI)"
+	@echo "  visual-baselines  Compare corpus render fingerprints (needs LibreOffice + poppler)"
 	@echo "  hooks          Enable .githooks/pre-commit (staged checks)"
 
 check-all:
@@ -58,6 +59,9 @@ conformance:
 
 fuzz:
 	bash tools/run-fuzz.sh
+
+visual-baselines: tools-build
+	node tools/dist/corpus-visual-baselines.js --check
 
 hooks:
 	chmod +x .githooks/pre-commit tools/pre-commit-staged.sh

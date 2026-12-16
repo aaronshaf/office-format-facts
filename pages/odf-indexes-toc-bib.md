@@ -4,7 +4,7 @@ title: "ODF tables of contents, indexes, bibliography, and tracked format/table 
 format: "odf"
 elements: ["text:table-of-content","text:table-of-content-source","text:table-of-content-entry-template","text:index-body","text:index-title","text:alphabetical-index","text:illustration-index","text:table-index","text:object-index","text:user-index","text:bibliography","text:bibliography-mark","text:bibliography-configuration","text:format-change","table:tracked-changes"]
 facts: ["odf.index.indexBodyPrecedence","odf.index.tocSourceOutlineLevels","odf.index.entryTemplateTokens","odf.index.indexTitleAndProtection","odf.index.alphabeticalIndexMarks","odf.index.tocAndUserIndexMarks","odf.index.illustrationTableObjectIndexes","odf.index.bibliographyMarkAndTypes","odf.index.bibliographyConfiguration","odf.index.trackedFormatChangeRecord","odf.index.spreadsheetTrackedTableChanges","odf.index.viewerChecklist"]
-tests: ["corpus/odt/toc-index-body-and-bib.odt","corpus/ods/openformula-eval-and-3d.ods"]
+tests: ["corpus/odt/toc-index-body-and-bib.odt", "corpus/docx/toc-index-body-and-bib.docx", "corpus/ods/openformula-eval-and-3d.ods"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

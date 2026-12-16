@@ -4,7 +4,7 @@ title: "OOXML & OpenFormula Formula Evaluator Semantics"
 format: "OOXML SpreadsheetML / ODF OpenFormula"
 elements: ["c/f","c/f/@ca","_xlfn.SINGLE","table:formula","table:calculation-settings/@table:use-wildcards","table:calculation-settings/@table:use-regular-expressions","table:null-date"]
 facts: ["formula.eval.implicitIntersection","formula.eval.threeDSheetRefs","formula.eval.structuredTableRefs","formula.eval.scalarVsRangeCoercion","formula.eval.emptyCellDualIdentity","formula.eval.typeComparisonOrdering","formula.eval.wildcardVsRegex","formula.eval.dateSystemAndWeekday","formula.eval.powerZeroZeroAndModSign","formula.eval.ieee754AndZeroSnap","formula.eval.errorPropagationAndShortCircuit","formula.eval.operatorPrecedence","formula.eval.arrayBroadcasting","formula.eval.volatileFunctions","formula.eval.viewerChecklist"]
-tests: ["corpus/ods/openformula-eval-and-3d.ods"]
+tests: ["corpus/ods/openformula-eval-and-3d.ods", "corpus/xlsx/openformula-eval-and-3d.xlsx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

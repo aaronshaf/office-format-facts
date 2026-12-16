@@ -13,7 +13,7 @@ facts-digest: 83c7e4db6c1f
 | Conformance suites | 57 |
 | Conformance cases | 668 |
 | Alloy models | 50 |
-| Corpus fixtures (paired) | 128 |
+| Corpus fixtures (paired) | 134 |
 | Corpus fixtures (Alloy) | 50 |
 | Word-pending facts | 35 |
 
@@ -176,11 +176,11 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 |---|---:|---|---|---|
 | dml-charts | 23 | charts (26) | charts | 1 paired, 1 alloy |
 | dml-connectors-lines | 13 | connectors-lines (10) | slide_connectors | 1 paired, 1 alloy |
-| dml-preset-guides-effects | 15 | dml-guides-effects (12) | — | 1 paired |
+| dml-preset-guides-effects | 15 | dml-guides-effects (12) | — | 2 paired |
 | dml-shapes-transforms | 13 | drawing-transforms (11), presentation-visuals-media (7) | slide_tables | 1 paired |
 | dml-smartart-diagrams | 14 | dml-guides-effects (12) | smartart_diagrams | — |
 | dml-theme-colors | 12 | theme-colors (15) | theme_colors | 2 paired |
-| formula-evaluator-semantics | 15 | formula-semantics (22) | — | 1 paired |
+| formula-evaluator-semantics | 15 | formula-semantics (22) | — | 2 paired |
 | mce-compat | 14 | markup-compat (14) | markup_compat | 1 paired, 1 alloy |
 | metafile-wmf-emf | 15 | vml-metafiles (10) | — | — |
 | odf-charts | 11 | charts (26) | — | 1 paired |
@@ -190,13 +190,13 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-decorations-borders | 12 | decorations-borders (12) | — | 1 paired |
 | odf-draw-connectors-lines | 12 | connectors-lines (10) | — | 1 paired |
 | odf-draw-shapes-tables | 11 | drawing-transforms (11) | — | 1 paired |
-| odf-enhanced-geometry-3d | 15 | dml-guides-effects (12), odf-pdf-deep (14) | — | 1 paired |
+| odf-enhanced-geometry-3d | 15 | dml-guides-effects (12), odf-pdf-deep (14) | — | 2 paired |
 | odf-fields-basic | 12 | fields (10) | — | 2 paired |
 | odf-fonts-scripts | 17 | fonts-scripts (22) | — | 1 paired |
 | odf-foreign-fallback | 13 | markup-compat (14) | — | 1 paired |
 | odf-forms-controls | 12 | form-controls (10) | — | 1 paired |
 | odf-frames-images | 14 | drawings (13) | — | 1 paired |
-| odf-indexes-toc-bib | 12 | dml-guides-effects (12), odf-pdf-deep (14) | — | 2 paired |
+| odf-indexes-toc-bib | 12 | dml-guides-effects (12), odf-pdf-deep (14) | — | 3 paired |
 | odf-links-notes | 12 | links-notes (12) | — | 2 paired |
 | odf-math | 11 | math-equations (11) | — | 1 paired |
 | odf-numbering-basic | 12 | numbering (10) | — | 2 paired |
@@ -280,7 +280,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-comments-validation | 12 | spreadsheet-validation (10) | sheet_comments | 1 paired, 1 alloy |
 | sml-formats-formulas | 15 | spreadsheet-formats (12) | sheet_styles | 2 paired |
 | sml-formulas-errors-arrays | 13 | formula-semantics (22) | — | 1 paired |
-| sml-modern-excel-extensions | 15 | formula-semantics (22) | sml_dynamic_arrays | 1 paired, 1 alloy |
+| sml-modern-excel-extensions | 15 | formula-semantics (22) | sml_dynamic_arrays | 2 paired, 1 alloy |
 | sml-page-setup-breaks | 13 | spreadsheet-page-setup (10) | sheet_breaks | 1 paired, 1 alloy |
 | sml-pivottables | 13 | spreadsheet-pivottables (10) | pivot_caches | 1 paired, 1 alloy |
 | sml-tables-filters-print | 12 | spreadsheet-tables-filters (10) | sheet_tables | 1 paired |
@@ -296,7 +296,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | wml-fonts-scripts | 18 | fonts-scripts (22) | fonts | 1 paired, 1 alloy |
 | wml-forms-controls | 12 | form-controls (10) | sdt_controls | 1 paired, 1 alloy |
 | wml-links-notes | 16 | links-notes (12) | bookmarks, notes | 2 paired |
-| wml-modern-extensions-subparts | 15 | wml-modern (8) | wml_comments_ext, wml_customxml | 1 paired, 2 alloy |
+| wml-modern-extensions-subparts | 15 | wml-modern (8) | wml_comments_ext, wml_customxml | 2 paired, 2 alloy |
 | wml-numbering-basic | 12 | numbering (10) | numbering | 2 paired |
 | wml-paragraph-layout | 26 | paragraph-layout (24) | — | 2 paired |
 | wml-paragraph-run-basic | 14 | — | styles | 5 paired |

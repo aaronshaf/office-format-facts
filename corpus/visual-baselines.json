@@ -1,0 +1,410 @@
+{
+  "version": 1,
+  "dpi": 72,
+  "fixtures": {
+    "corpus/pdf/d01-syntax-xref.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "51cdb6792661464067fae0e49e97a6864b8fc2e1935ca0da81d29612e5e81797"
+        }
+      ]
+    },
+    "corpus/pdf/d02-pages-boxes.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "aa2da0ece3b99fee0ac8fc3d4c4def86464e032549b2ed10fa900e542a045e59"
+        },
+        {
+          "width": 842,
+          "height": 595,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "084e9f88f7baf63bf9609da37af5e3a8bbfc7fdc35086a983261a2201521b740"
+        }
+      ]
+    },
+    "corpus/pdf/d03-graphics-ctm.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "67a9044a922055bf62ed82992f91c459a5423ec2ff69b6fc768c2e99d3732de0"
+        }
+      ]
+    },
+    "corpus/pdf/d04-fonts-encoding.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "31cece3ac6a48c92fa221f1be775cd0b2f4e53d7ae7724c0996691da48032f1d"
+        }
+      ]
+    },
+    "corpus/pdf/d05-text-operators.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "d4b7cb25e1acaa994cce4b4e3ef2da3cf3c97c9b78e99b73d78c166c97e7dbe6"
+        }
+      ]
+    },
+    "corpus/pdf/d06-colors-transparency.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "fdceda0a6e390543d7bdeb938359a7956fa45d0c2a7b20c5925f9de0e856e4fa"
+        }
+      ]
+    },
+    "corpus/pdf/d07-streams-filters-images.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "175df96c1175bc96fd190c7d82f73913aa513f8a1b095ac257404752e438b129"
+        }
+      ]
+    },
+    "corpus/pdf/d08-annotations-navigation.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "7e3f1674f2d69ddec681f27ee3a0bf7609713f235a66f5ab7fa97712ed994daf"
+        }
+      ]
+    },
+    "corpus/pdf/d09-forms-security.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "7755bec5c87f056465bab88e377dee0c607547a77b316cddc8e350a61a090b2b"
+        }
+      ]
+    },
+    "corpus/pdf/d10-tagged-structure.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "c2cb31897a3f90c0541c37f5153b7b2283847768f066417ae3ef387e8686a83d"
+        }
+      ]
+    },
+    "corpus/pdf/d11-lexical-linearization.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "2d8a01939145cad673d4d8c364f89e33f664142c6a54348b7f3220453febda54"
+        }
+      ]
+    },
+    "corpus/pdf/d12-paths-extgstate.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000400000000000",
+          "pgm_sha256": "0ba6c8e4b5396eb8c31c8c8ed639d4657cfa8d85b2efb8190f924a33aa7344dd"
+        }
+      ]
+    },
+    "corpus/pdf/d13-type3-encodings.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "57edde585d7dba8423bd968db5ed251b3e2e1e08fb6d099a9a2d00d258dc5380"
+        }
+      ]
+    },
+    "corpus/pdf/d14-actions-transitions-measure.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "2edb40660cded99f00f1c645ff5c6de16e00e73ff6273d80470dcec804f24b4e"
+        }
+      ]
+    },
+    "corpus/pdf/d15-multimedia-portfolios-profiles.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "50670639405b6388766adeed435258852a9c2bd650e0cc8376d7b6126485ad49"
+        }
+      ]
+    },
+    "corpus/pdf/d16-annotation-subtypes.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "71f33854f2c61b1f8c5951653edb71448fe85fea64a990cb275f457cfa47f087"
+        }
+      ]
+    },
+    "corpus/pdf/d17-forms-fdf-calc.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "4fea06a548d5df30db0662fa620d4d3b9966eaf59e136eb56c561cd495aa1112"
+        }
+      ]
+    },
+    "corpus/pdf/d18-images-filters-deep.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "59b8bf437c4ab2916b1b2d603ef816f6bf3d09a64539b7fed7f84ae773adc077"
+        }
+      ]
+    },
+    "corpus/pdf/d19-typography-metrics.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "38ee65184a8f2574c72358b64a438966209c863ce6a6182c88a70e44b274ab82"
+        }
+      ]
+    },
+    "corpus/pdf/d20-page-geometry-viewport.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "af554c0c7e3226a138e89b7907e3b272e8ecb1a0eaca0ef7fa24d9772e5e54b8"
+        }
+      ]
+    },
+    "corpus/pdf/d21-patterns-gradients-fills.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "6622d22d6028d6cf59144ec8e8574a9542d22c6a29edaa5a6a49bfba2b10ee19"
+        }
+      ]
+    },
+    "corpus/pdf/d22-pagination-imposition.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "fc43d9f923e90dd1f2c1300b46e5b1fe9a983efdb30e493d63fe5b1d43e8471b"
+        },
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "4a7bd078584938ce07f7cf0e3493322695b0cc7b0e40b171303be169c2baea7e"
+        }
+      ]
+    },
+    "corpus/pdf/d23-color-management-spaces.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "eb0c12abebf1e8796f4955db3eb679c88b3f073e7db0b9fe0d8a00ca8aa5ffee"
+        }
+      ]
+    },
+    "corpus/pdf/d24-semantic-structure-reflow.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "48bdb52a7336d0c99a90e3d57627efde823472bf7e958298e809012e66509e53"
+        }
+      ]
+    },
+    "corpus/pdf/d25-archival-accessibility.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0040000000000000",
+          "pgm_sha256": "8b553556629ffa9d03752d8a648de0b84b930b5c567aa7e6c57d4a28223e3cc0"
+        }
+      ]
+    },
+    "corpus/pdf/d26-forms-appearances.pdf": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "3e1165d50f21584152245e80ebbcb419a2745f68941f9c78326e7a99df488ba8"
+        }
+      ]
+    },
+    "corpus/docx/modern-comments-rprchange.docx": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "b4211b4fc15f478f57a8e6bfbcf41ad713e5eb85d85d706aa93e864d1f064b56"
+        }
+      ]
+    },
+    "corpus/odt/modern-comments-rprchange.odt": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "04c042cb5440ea09d1dc42b0a93f27d4c453775fb0a64924d78db5daa60f33d7"
+        }
+      ]
+    },
+    "corpus/docx/toc-index-body-and-bib.docx": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "55f79232f3ce2feb1c82f931f2d6d41a90ec9505774a43e8d477b7948fd4f6b5"
+        }
+      ]
+    },
+    "corpus/odt/toc-index-body-and-bib.odt": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "4927df989b68ec3f6c3dd6b505057fd4e16c8d53b512104c1bcb33b9756cd4cb"
+        }
+      ]
+    },
+    "corpus/xlsx/dynamic-array-and-xlfn.xlsx": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "2edd81346ef12c1ae642ba4b97e90039f352d422371bf7e113b29831e0c2ac7c"
+        }
+      ]
+    },
+    "corpus/ods/dynamic-array-and-xlfn.ods": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0080000000000000",
+          "pgm_sha256": "2f89259f1f2f66c196e60656e7d44bff65a4e01f6e7d6cd715da414b7c97416b"
+        }
+      ]
+    },
+    "corpus/xlsx/openformula-eval-and-3d.xlsx": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "155537504deb5ac2970c1bcc19023f0ef96361e5840c9a59eaf95c30fefe4f14"
+        },
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "05ce7b973f65b7cdfe9943e4b7b3e6a26f2117c2495799a2f43b726145dbcd1e"
+        }
+      ]
+    },
+    "corpus/ods/openformula-eval-and-3d.ods": {
+      "pages": [
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "46e406f93d8e3af611e01424d37e5f63b47d69e0752154e0ada5ddd02dcb3d01"
+        },
+        {
+          "width": 612,
+          "height": 792,
+          "dhash": "0000000000000000",
+          "pgm_sha256": "ed686807787713ca7f5c800b37fe307d14b190c8bfbc24dbf833f8b8657e8723"
+        }
+      ]
+    },
+    "corpus/pptx/preset-guides-and-effects.pptx": {
+      "pages": [
+        {
+          "width": 720,
+          "height": 540,
+          "dhash": "0000844400000000",
+          "pgm_sha256": "16c6e84cae2a48439705e6fa305c82662eb3bafb93d01f6d5f5e51438918c897"
+        }
+      ]
+    },
+    "corpus/odp/preset-guides-and-effects.odp": {
+      "pages": [
+        {
+          "width": 794,
+          "height": 447,
+          "dhash": "00c0000000000000",
+          "pgm_sha256": "57ef2a903e5388db356c46effdb67a8b01e2a4f69c2be695c81e1bc8ab670b10"
+        }
+      ]
+    },
+    "corpus/pptx/custom-shape-equations-3d.pptx": {
+      "pages": [
+        {
+          "width": 720,
+          "height": 540,
+          "dhash": "0000808000000000",
+          "pgm_sha256": "f5fa4eb0fed29630c8e8d248bdeb441db4ee895745636575773b5663a594759c"
+        }
+      ]
+    },
+    "corpus/odp/custom-shape-equations-3d.odp": {
+      "pages": [
+        {
+          "width": 794,
+          "height": 447,
+          "dhash": "00008c0c0c0c0000",
+          "pgm_sha256": "cb12a1400a219d0134ecca7188ea6cd1809401c467a914f98e8138856641d41f"
+        }
+      ]
+    }
+  }
+}

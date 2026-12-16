@@ -1299,6 +1299,24 @@ export function buildExtendedCorpus(): void {
     }
   );
 
+  writeOdt(
+    "modern-comments-rprchange.odt",
+    `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="T_Bold" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <text:p><text:span text:style-name="T_Bold">Bold final view</text:span> reply target<office:annotation><dc:creator>Reviewer</dc:creator><dc:date>2026-01-01T00:00:00</dc:date><text:p>Check bold formatting</text:p></office:annotation><office:annotation><dc:creator>Author</dc:creator><dc:date>2026-01-01T01:00:00</dc:date><text:p>Confirmed bold</text:p></office:annotation></text:p>
+  </office:text></office:body>
+</office:document-content>`
+  );
+
   // Wave 6B: toc-index-body-and-bib.odt (table-of-content, table-of-content-source, index-body, bibliography-mark)
   writeOdt(
     "toc-index-body-and-bib.odt",
@@ -1327,7 +1345,21 @@ export function buildExtendedCorpus(): void {
     <text:h text:outline-level="1">1. Introduction</text:h>
     <text:p>See specification <text:bibliography-mark text:bibliography-type="techreport" text:identifier="ODF13" text:author="OASIS" text:title="OpenDocument v1.3" text:year="2021">[ODF13]</text:bibliography-mark> for details.</text:p>
   </office:text></office:body>
-</office:document-content>`
+  </office:document-content>`
+  );
+
+  writeBasic(
+    "toc-index-body-and-bib.docx",
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:t>Contents</w:t></w:r></w:p>
+    <w:p><w:r><w:t>1. Introduction ... 1</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>1. Introduction</w:t></w:r></w:p>
+    <w:p><w:r><w:t>See specification [ODF13] for details.</w:t></w:r></w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>`
   );
 
   console.log("wrote t07..t29 paired DOCX + ODT fixtures and Wave 6B DOCX/ODT fixtures");

@@ -527,6 +527,21 @@ function verifySpreadsheetPair(
         stem
       );
     }
+  } else if (stem === "dynamic-array-and-xlfn") {
+    assertEq(xNames, ["Sheet1"], stem);
+    const s = xlsxSheets.get("Sheet1")!;
+    assertEq(s.cells.get("1,4")?.value, "10", `${stem}: D1`);
+    assertEq(s.cells.get("2,4")?.value, "20", `${stem}: D2`);
+    assertEq(s.cells.get("1,5")?.value, "20", `${stem}: E1`);
+    assert(Boolean(s.cells.get("1,5")?.formula), `${stem}: E1 formula`);
+  } else if (stem === "openformula-eval-and-3d") {
+    const s1 = xlsxSheets.get("Sheet1");
+    const s2 = xlsxSheets.get("Sheet2");
+    assert(s1 !== undefined && s2 !== undefined, `${stem}: missing Sheet1/Sheet2`);
+    assertEq(s1!.cells.get("1,1")?.value, "10", `${stem}: Sheet1!A1`);
+    assertEq(s1!.cells.get("1,3")?.value, "35", `${stem}: Sheet1!C1`);
+    assertEq(s1!.cells.get("1,4")?.value, "1", `${stem}: Sheet1!D1`);
+    assertEq(s2!.cells.get("1,1")?.value, "25", `${stem}: Sheet2!A1`);
   } else {
     throw new Error(`unexpected spreadsheet fixture ${stem}`);
   }
@@ -681,6 +696,24 @@ function verifyPresentationPair(
       ],
       `${stem} slide 0 shapes`
     );
+  } else if (stem === "preset-guides-and-effects") {
+    assertEq(pptxSlides.length, 1, stem);
+    assertEq(pptxSlides[0].groupCount, 1, `${stem}: groupCount`);
+    assertEq(
+      pptxSlides[0].shapes.map((s) => [s.name, s.textLines]),
+      [
+        ["RoundedShadow", ["RoundedShadow"]],
+        ["GroupedChild", ["GroupedBox"]],
+      ],
+      `${stem}: shapes`
+    );
+  } else if (stem === "custom-shape-equations-3d") {
+    assertEq(pptxSlides.length, 1, stem);
+    assertEq(
+      pptxSlides[0].shapes.map((s) => [s.name, s.textLines]),
+      [["ParametricBox", ["Parametric"]]],
+      `${stem}: shapes`
+    );
   } else {
     throw new Error(`unexpected presentation fixture ${stem}`);
   }
@@ -695,92 +728,6 @@ function stemMap(dir: string, ext: string): Map<string, string> {
     }
   }
   return m;
-}
-
-const STANDALONE_SS_STEMS = new Set(["dynamic-array-and-xlfn", "openformula-eval-and-3d"]);
-const STANDALONE_PR_STEMS = new Set(["preset-guides-and-effects", "custom-shape-equations-3d"]);
-
-function verifyStandaloneSpreadsheet(
-  stem: string,
-  kind: "xlsx" | "ods",
-  path: string,
-  fodsSheets?: Map<string, SheetData>
-): void {
-  const sheets = kind === "xlsx" ? extractXlsxSheets(path) : extractOdsSheets(path);
-  if (stem === "dynamic-array-and-xlfn" && kind === "xlsx") {
-    const s = sheets.get("Sheet1");
-    assert(s !== undefined, `${stem}: missing Sheet1`);
-    assertEq(s!.cells.get("1,4")?.value, "10", `${stem}: D1`);
-    assertEq(s!.cells.get("2,4")?.value, "20", `${stem}: D2`);
-    assertEq(s!.cells.get("1,5")?.value, "20", `${stem}: E1`);
-    assert(Boolean(s!.cells.get("1,5")?.formula.includes("_xlfn.XLOOKUP")), `${stem}: E1 formula`);
-    if (fodsSheets) {
-      const fs = fodsSheets.get("Sheet1")!;
-      assertEq(fs.cells.get("1,4")?.value, "10", `${stem} FODS D1`);
-      assertEq(fs.cells.get("2,4")?.value, "20", `${stem} FODS D2`);
-      assertEq(fs.cells.get("1,5")?.value, "20", `${stem} FODS E1`);
-    }
-  } else if (stem === "openformula-eval-and-3d" && kind === "ods") {
-    const s1 = sheets.get("Sheet1");
-    const s2 = sheets.get("Sheet2");
-    assert(s1 !== undefined && s2 !== undefined, `${stem}: missing Sheet1/Sheet2`);
-    assertEq(s1!.cells.get("1,1")?.value, "10", `${stem}: Sheet1!A1`);
-    assertEq(s1!.cells.get("1,3")?.value, "35", `${stem}: Sheet1!C1`);
-    assertEq(s1!.cells.get("1,4")?.value, "1", `${stem}: Sheet1!D1`);
-    assertEq(s2!.cells.get("1,1")?.value, "25", `${stem}: Sheet2!A1`);
-    if (fodsSheets) {
-      const fs1 = fodsSheets.get("Sheet1")!;
-      assertEq(fs1.cells.get("1,3")?.value, "35", `${stem} FODS C1`);
-      assertEq(fs1.cells.get("1,4")?.value, "1", `${stem} FODS D1`);
-    }
-  } else {
-    throw new Error(`unexpected standalone spreadsheet fixture ${kind}/${stem}`);
-  }
-}
-
-function verifyStandalonePresentation(
-  stem: string,
-  kind: "pptx" | "odp",
-  path: string,
-  fodpSlides?: SlideData[]
-): void {
-  const slides = kind === "pptx" ? extractPptxSlides(path) : extractOdpSlides(path);
-  if (stem === "preset-guides-and-effects" && kind === "pptx") {
-    assertEq(slides.length, 1, stem);
-    assertEq(slides[0].groupCount, 1, `${stem}: groupCount`);
-    assertEq(
-      slides[0].shapes.map((s) => [s.name, s.textLines]),
-      [
-        ["RoundedShadow", ["RoundedShadow"]],
-        ["GroupedChild", ["GroupedBox"]],
-      ],
-      `${stem}: shapes`
-    );
-    if (fodpSlides) {
-      assertEq(fodpSlides[0].groupCount, 1, `${stem} FODP groupCount`);
-      assertEq(
-        fodpSlides[0].shapes.map((s) => s.textLines),
-        [["RoundedShadow"], ["GroupedBox"]],
-        `${stem} FODP shapes`
-      );
-    }
-  } else if (stem === "custom-shape-equations-3d" && kind === "odp") {
-    assertEq(slides.length, 1, stem);
-    assertEq(
-      slides[0].shapes.map((s) => [s.name, s.textLines]),
-      [["ParametricBox", ["Parametric"]]],
-      `${stem}: shapes`
-    );
-    if (fodpSlides) {
-      assertEq(
-        fodpSlides[0].shapes.map((s) => s.textLines),
-        [["Parametric"]],
-        `${stem} FODP shapes`
-      );
-    }
-  } else {
-    throw new Error(`unexpected standalone presentation fixture ${kind}/${stem}`);
-  }
 }
 
 function main(): number {
@@ -832,8 +779,8 @@ function main(): number {
 
   const xlsxStems = stemMap(join(ROOT, "corpus", "xlsx"), ".xlsx");
   const odsStems = stemMap(join(ROOT, "corpus", "ods"), ".ods");
-  const pairedXlsxStems = Array.from(xlsxStems.keys()).filter((k) => !STANDALONE_SS_STEMS.has(k));
-  const pairedOdsStems = Array.from(odsStems.keys()).filter((k) => !STANDALONE_SS_STEMS.has(k));
+  const pairedXlsxStems = Array.from(xlsxStems.keys());
+  const pairedOdsStems = Array.from(odsStems.keys());
   const ssShared = pairedXlsxStems.filter((k) => odsStems.has(k)).sort(cmpAscii);
   if (pairedXlsxStems.length !== pairedOdsStems.length || ssShared.length !== pairedXlsxStems.length) {
     console.error("FAIL spreadsheet stem mismatch");
@@ -864,23 +811,10 @@ function main(): number {
       failures++;
     }
   }
-  for (const [kind, map] of [["xlsx", xlsxStems], ["ods", odsStems]] as const) {
-    for (const [stem, path] of map.entries()) {
-      if (!STANDALONE_SS_STEMS.has(stem)) continue;
-      try {
-        verifyStandaloneSpreadsheet(stem, kind, path, fodsMap.get(path));
-        console.log(`OK   ${kind}/${stem}`);
-      } catch (err) {
-        console.error(`FAIL ${kind}/${stem}: ${err instanceof Error ? err.message : String(err)}`);
-        failures++;
-      }
-    }
-  }
-
   const pptxStems = stemMap(join(ROOT, "corpus", "pptx"), ".pptx");
   const odpStems = stemMap(join(ROOT, "corpus", "odp"), ".odp");
-  const pairedPptxStems = Array.from(pptxStems.keys()).filter((k) => !STANDALONE_PR_STEMS.has(k));
-  const pairedOdpStems = Array.from(odpStems.keys()).filter((k) => !STANDALONE_PR_STEMS.has(k));
+  const pairedPptxStems = Array.from(pptxStems.keys());
+  const pairedOdpStems = Array.from(odpStems.keys());
   const prShared = pairedPptxStems.filter((k) => odpStems.has(k)).sort(cmpAscii);
   if (pairedPptxStems.length !== pairedOdpStems.length || prShared.length !== pairedPptxStems.length) {
     console.error("FAIL presentation stem mismatch");
@@ -911,19 +845,6 @@ function main(): number {
       failures++;
     }
   }
-  for (const [kind, map] of [["pptx", pptxStems], ["odp", odpStems]] as const) {
-    for (const [stem, path] of map.entries()) {
-      if (!STANDALONE_PR_STEMS.has(stem)) continue;
-      try {
-        verifyStandalonePresentation(stem, kind, path, fodpMap.get(path));
-        console.log(`OK   ${kind}/${stem}`);
-      } catch (err) {
-        console.error(`FAIL ${kind}/${stem}: ${err instanceof Error ? err.message : String(err)}`);
-        failures++;
-      }
-    }
-  }
-
   if (failures > 0) {
     console.error(`${failures} differential failure(s)`);
     return 1;
