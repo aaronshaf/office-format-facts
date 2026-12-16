@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 3e1229475652
+facts-digest: b7dd872fd72b
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 148 |
-| Unique facts | 2013 |
+| Fact sets | 152 |
+| Unique facts | 2067 |
 | Mappings | 49 |
-| Pages | 149 |
+| Pages | 153 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -85,6 +85,7 @@ facts-digest: 3e1229475652
 | pdf-annotation-subtypes | 13 | 13 | 0 | 0 | 0 |
 | pdf-annotations-navigation | 13 | 12 | 0 | 1 | 0 |
 | pdf-archival-accessibility-profiles | 13 | 12 | 0 | 1 | 0 |
+| pdf-collections-threads-webcapture | 13 | 12 | 0 | 1 | 0 |
 | pdf-color-management-spaces | 13 | 13 | 0 | 0 | 0 |
 | pdf-colors-transparency | 14 | 13 | 0 | 1 | 0 |
 | pdf-complex-scripts-cjk | 13 | 12 | 0 | 1 | 0 |
@@ -99,7 +100,9 @@ facts-digest: 3e1229475652
 | pdf-forms-fdf-calc | 13 | 13 | 0 | 0 | 0 |
 | pdf-forms-security | 14 | 13 | 0 | 1 | 0 |
 | pdf-functions-shadings-ocg-deep | 13 | 12 | 0 | 1 | 0 |
+| pdf-geospatial-measure-viewports | 13 | 11 | 0 | 2 | 0 |
 | pdf-graphics-ctm | 14 | 13 | 0 | 1 | 1 |
+| pdf-halftones-transfer-overprint | 14 | 13 | 0 | 1 | 0 |
 | pdf-image-masking-matte-decode | 14 | 13 | 0 | 1 | 0 |
 | pdf-images-filters-deep | 13 | 13 | 0 | 0 | 0 |
 | pdf-lexical-linearization | 13 | 13 | 0 | 0 | 0 |
@@ -126,6 +129,7 @@ facts-digest: 3e1229475652
 | pdf-typography-metrics | 14 | 13 | 0 | 1 | 0 |
 | pdf-vector-precision-layout | 15 | 14 | 0 | 1 | 0 |
 | pdf-viewer-rendering-edge-cases | 14 | 6 | 0 | 8 | 0 |
+| pdf-xmp-metadata-schemas | 14 | 13 | 0 | 1 | 0 |
 | pml-comments-shows | 12 | 11 | 0 | 1 | 1 |
 | pml-layout-text-hf | 18 | 17 | 0 | 1 | 1 |
 | pml-masters-handouts-modern-ext | 14 | 13 | 0 | 1 | 0 |
@@ -178,13 +182,13 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 148 |
-| Unique facts | 2013 |
+| Fact sets (total) | 152 |
+| Unique facts | 2067 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
-| Fact sets with paired corpus fixture(s) | 128 |
+| Fact sets with paired corpus fixture(s) | 130 |
 | Fact sets with Alloy corpus fixture(s) | 32 |
-| Fact sets with any corpus fixture | 132 |
+| Fact sets with any corpus fixture | 134 |
 
 ### Per fact set
 
@@ -254,6 +258,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pdf-annotation-subtypes | 13 | pdf-interactive-structure (7) | — | 1 paired, 1 alloy |
 | pdf-annotations-navigation | 13 | pdf-interactive-structure (7) | pdf_annot_popup | 1 paired |
 | pdf-archival-accessibility-profiles | 13 | pdf-archival-and-forms (18) | — | 1 paired |
+| pdf-collections-threads-webcapture | 13 | — | — | — |
 | pdf-color-management-spaces | 13 | pdf-color-producers (7) | — | 1 paired |
 | pdf-colors-transparency | 14 | — | — | 1 paired |
 | pdf-complex-scripts-cjk | 13 | — | — | 2 paired |
@@ -268,7 +273,9 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pdf-forms-fdf-calc | 13 | pdf-archival-and-forms (18) | — | 1 paired, 1 alloy |
 | pdf-forms-security | 14 | pdf-fonts-security (17), pdf-interactive-structure (7) | pdf_acroform, pdf_encrypt | 1 paired, 1 alloy |
 | pdf-functions-shadings-ocg-deep | 13 | pdf-image-and-functions (9) | — | 3 paired |
+| pdf-geospatial-measure-viewports | 13 | — | — | 1 paired |
 | pdf-graphics-ctm | 14 | pdf-graphics-ctm (7) | — | 1 paired |
+| pdf-halftones-transfer-overprint | 14 | — | — | — |
 | pdf-image-masking-matte-decode | 14 | pdf-image-and-functions (9) | — | 2 paired |
 | pdf-images-filters-deep | 13 | pdf-image-and-functions (9) | — | 1 paired |
 | pdf-lexical-linearization | 13 | — | — | 1 paired |
@@ -295,6 +302,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pdf-typography-metrics | 14 | pdf-fonts-security (17) | — | 1 paired |
 | pdf-vector-precision-layout | 15 | — | — | 2 paired |
 | pdf-viewer-rendering-edge-cases | 14 | pdf-viewer-edge-cases (9) | — | 5 paired |
+| pdf-xmp-metadata-schemas | 14 | — | — | 2 paired |
 | pml-comments-shows | 12 | presentation-comments-shows (10) | slide_comments | 1 paired, 1 alloy |
 | pml-layout-text-hf | 18 | presentation-text-layout (10) | — | 1 paired, 1 alloy |
 | pml-masters-handouts-modern-ext | 14 | — | — | — |
