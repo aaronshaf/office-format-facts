@@ -3,6 +3,12 @@ name = "office-format-facts-harness"
 version = "0.1.0"
 edition = "2021"
 publish = false
+description = "Reference conformance harness and viewer oracle for OOXML, ODF, and PDF office-format-facts"
+repository = "https://github.com/office-format-facts/office-format-facts"
+readme = "../../README.md"
+keywords = ["ooxml", "odf", "pdf", "conformance", "office"]
+categories = ["encoding", "parser-implementations"]
+exclude = ["target"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
