@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "f84d29ee9ee8fbad677c143b57e6ae5513b52b03afd49040f751fb1262757313",
+  "sources_sha256": "833619743f2574db84b7f9ba23fa7d7eb1fddc28369fd2a12aaf0685e8bb6d44",
   "counts": {
-    "fact_sets": 125,
-    "facts": 1697,
-    "mappings": 38,
+    "fact_sets": 127,
+    "facts": 1727,
+    "mappings": 39,
     "conformance_suites": 55,
-    "conformance_cases": 634
+    "conformance_cases": 646
   },
   "facts": {
     "dml-charts": {
@@ -2387,6 +2387,465 @@
             }
           ],
           "confidence": "spec-stated"
+        }
+      ]
+    },
+    "formula-evaluator-semantics": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "formula-evaluator-semantics",
+      "facts": [
+        {
+          "id": "formula.eval.implicitIntersection",
+          "kind": "behavior",
+          "subject": [
+            "@",
+            "_xlfn.SINGLE",
+            "implicit intersection",
+            "non-scalar reduction"
+          ],
+          "value": {
+            "explicit_operator": "Excel 365 uses the '@' prefix operator (serialized in XML as _xlfn.SINGLE(expr)) to force single-value selection from an array or range",
+            "legacy_reduction": "Legacy OOXML evaluation and OpenFormula normal-mode scalar parameters reduce a 1D row or column range to the single cell sharing the formula cell's column or row",
+            "missing_intersection": "When the formula cell does not align with the 1D range or receives an unaligned multi-cell 2D range in scalar position, evaluation returns #VALUE!"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.2.4 Implicit Intersection"
+            },
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.2.2 Formulas, §2.6.199 CT_CalcFeature"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 4 §3.3 Non-Scalar Evaluation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "formula.eval.threeDSheetRefs",
+          "kind": "behavior",
+          "subject": [
+            "3D sheet reference",
+            "Sheet1:Sheet3!A1:B5",
+            "[Sheet1.A1:Sheet3.B5]"
+          ],
+          "value": {
+            "ooxml_syntax": "Sheet1:Sheet3!A1:B5 (enclosing sheet span in single quotes when names require quoting, e.g. 'Sheet 1:Sheet 3'!A1:B5)",
+            "openformula_syntax": "[Sheet1.A1:Sheet3.B5] with explicit sheet locators on both start and end coordinates",
+            "tab_order_resolution": "Resolves inclusively across all worksheets located between the start and end sheets in current workbook tab order; reordering or inserting sheets between the endpoints alters the included values",
+            "valid_contexts": "Accepted by sequence aggregators (SUM, AVERAGE, COUNT, COUNTA, MIN, MAX, PRODUCT, STDEV, VAR) and rejected as #VALUE! in scalar positions"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.2.3 Cell References"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 4 §5.8 References, §6.3.7 Conversion to NumberSequence"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "formula.eval.structuredTableRefs",
+          "kind": "value-space",
+          "subject": [
+            "Table1[[#This Row],[Col]]",
+            "structured table references",
+            "item specifiers"
+          ],
+          "value": {
+            "grammar": "TableName[Column] or TableName[[Specifier],[ColStart]:[ColEnd]] (omitting TableName inside the same table, e.g. [[#This Row],[Col]] or UI shorthand [@Col])",
+            "item_specifiers": [
+              "#All",
+              "#Data",
+              "#Headers",
+              "#Totals",
+              "#This Row"
+            ],
+            "shorthand_and_pairs": "'@' abbreviates [#This Row] in Excel display syntax; paired specifiers allow [#Headers],[#Data] and [#Data],[#Totals]",
+            "escaping": "Literal ', #, [, and ] characters inside column headers are escaped with a leading apostrophe (e.g. '', '#, '[, '])"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.2.5 Structured References"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "formula.eval.scalarVsRangeCoercion",
+          "kind": "behavior",
+          "subject": [
+            "scalar argument coercion",
+            "range aggregation",
+            "arithmetic coercion"
+          ],
+          "value": {
+            "direct_scalar_arguments": "Aggregators such as SUM, AVERAGE, MIN, MAX, and COUNT coerce direct literal or scalar arguments from booleans and numeric text (for example SUM(\"5\", TRUE) evaluates to 6)",
+            "cell_range_arguments": "When given a cell range or array reference, SUM, AVERAGE, MIN, MAX, and COUNT ignore text cells (including numeric strings) and logical booleans",
+            "arithmetic_operators": "Arithmetic operators (+, -, *, /, ^, unary -/+) coerce single-cell or scalar operands so TRUE becomes 1, FALSE becomes 0, and numeric strings parse as numbers (#VALUE! for non-numeric text)"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.7 Functions"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 4 §6.3.5 Conversion to Number, §6.3.7 Conversion to NumberSequence"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "formula.eval.emptyCellDualIdentity",
+          "kind": "behavior",
+          "subject": [
+            "empty cell coercion",
+            "A1=0",
+            "A1=\"\"",
+            "0=\"\""
+          ],
+          "value": {
+            "numeric_context": "Empty cell coerces to 0",
+            "string_context": "Empty cell coerces to \"\"",
+            "logical_context": "Empty cell coerces to FALSE",
+            "non_transitive_equality": "Comparison converts an empty cell to match the peer operand's type, so A1=0, A1=\"\", and A1=FALSE are all TRUE for blank A1 even though 0=\"\" is FALSE"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.2.2 Operators"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 4 §4.7 Empty Cell, §6.3 Conversions, §6.4.7"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "formula.eval.typeComparisonOrdering",
+          "kind": "behavior",
+          "subject": [
+            "cross-type comparison",
+            "<",
+            ">",
+            "=",
+            "<>"
+          ],
+          "value": {
+            "total_order": "Numbers < Text < Logical (FALSE < TRUE); every number compares less than any string, and every string compares less than FALSE and TRUE",
+            "case_sensitivity": "Text comparisons are case-insensitive in OOXML and default OpenFormula (unless case-sensitive calculation settings are enabled in ODF)",
+            "error_propagation": "Errors do not participate in ordering; any error operand propagates immediately as the result"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.2.2 Operators"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 4 §6.4.7–§6.4.10 Comparison Operators"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "formula.eval.wildcardVsRegex",
+          "kind": "behavior",
+          "subject": [
+            "COUNTIF",
+            "SUMIF",
+            "MATCH",
+            "VLOOKUP",
+            "table:use-wildcards",
+            "table:use-regular-expressions"
+          ],
+          "value": {
+            "ooxml_matching": "OOXML criteria and lookup functions (COUNTIF, SUMIF, AVERAGEIF, MATCH, VLOOKUP, HLOOKUP, SEARCH) always use wildcards: '*' (zero or more chars), '?' (one char), and '~' (escape before '*', '?', '~')",
+            "odf_calculation_settings": "ODF Calc toggles matching per workbook calculation settings via table:use-wildcards='true', table:use-regular-expressions='true' (POSIX ERE), or literal matching when both are false",
+            "interoperability_risk": "Patterns using regex tokens (., +, [], ^, $) or OOXML '~*' escapes diverge unless matching flags or pattern syntax are translated"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.7 Functions"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.4.1 table:calculation-settings, Part 4 §3.4 Regular Expressions and Wildcards"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "formula.eval.dateSystemAndWeekday",
+          "kind": "behavior",
+          "subject": [
+            "WEEKDAY",
+            "NETWORKDAYS",
+            "NETWORKDAYS.INTL",
+            "1900-02-29 serial 60"
+          ],
+          "value": {
+            "weekday_return_types": {
+              "1": "Sunday=1 through Saturday=7 (default)",
+              "2": "Monday=1 through Sunday=7",
+              "3": "Monday=0 through Sunday=6",
+              "11_to_17": "11: Mon=1..Sun=7, 12: Tue=1..Mon=7, 13: Wed=1..Tue=7, 14: Thu=1..Wed=7, 15: Fri=1..Thu=7, 16: Sat=1..Fri=7, 17: Sun=1..Sat=7"
+            },
+            "networkdays": "NETWORKDAYS uses fixed Saturday-Sunday weekends; NETWORKDAYS.INTL accepts numeric weekend codes 1..7 and 11..17 or a 7-bit '0'/'1' Mon-Sun string mask",
+            "phantom_leap_day": "Excel's 1900 epoch assigns serial 60 to nonexistent 1900-02-29 (making serials 1..59 one day earlier relative to 1899-12-30), whereas ODF uses a true Gregorian calendar from table:null-date 1899-12-30"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.4.1 Date Conversion, §18.17.7.226 NETWORKDAYS, §18.17.7.345 WEEKDAY"
+            },
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.5 NETWORKDAYS.INTL"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 4 §6.10.14 NETWORKDAYS, §6.10.20 WEEKDAY"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "formula.eval.powerZeroZeroAndModSign",
+          "kind": "behavior",
+          "subject": [
+            "POWER(0, 0)",
+            "0^0",
+            "MOD(n, d)"
+          ],
+          "value": {
+            "power_zero_zero": "POWER(0, 0) and 0^0 return #NUM! in Excel/ECMA-376, whereas OpenFormula defines POWER(0; 0) and 0^0 as 1",
+            "mod_divisor_sign": "Both OOXML and OpenFormula define MOD(n, d) = n - d * INT(n / d) so any non-zero remainder takes the sign of divisor d (e.g. MOD(-3, 2) = 1, MOD(3, -2) = -1), unlike C '%' which keeps the dividend's sign; d = 0 yields #DIV/0!"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.7.213 MOD, §18.17.7.259 POWER"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 4 §6.4.5, §6.16.44 MOD, §6.16.48 POWER"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "formula.eval.ieee754AndZeroSnap",
+          "kind": "behavior",
+          "subject": [
+            "IEEE-754 binary64",
+            "cancellation zero snap",
+            "numeric precision"
+          ],
+          "value": {
+            "precision": "Spreadsheet evaluators compute numbers in IEEE-754 binary64 (approximately 15 significant decimal digits)",
+            "excel_zero_snap": "When a final top-level addition or subtraction cancels nearly equal operands (such as =1.1-1.0-0.1), Excel snaps tiny near-zero residuals to exact 0",
+            "subexpression_retention": "Intermediate or parenthesized subexpressions (such as =(1.1-1.0-0.1)) bypass that final zero snap and retain the raw binary64 residual (~-2.77555756156289E-17)"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.5 Numbers"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 4 §4.3 Number"
+            },
+            {
+              "spec": "observation",
+              "ref": "Excel top-level addition/subtraction cancellation snap vs parenthesized IEEE-754 residual"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "formula.eval.errorPropagationAndShortCircuit",
+          "kind": "behavior",
+          "subject": [
+            "IF",
+            "IFERROR",
+            "IFNA",
+            "CHOOSE",
+            "IFS",
+            "SWITCH",
+            "error propagation"
+          ],
+          "value": {
+            "short_circuiting": "IF, IFERROR, IFNA, CHOOSE, IFS, and SWITCH evaluate only the selector/condition and the selected branch, so errors in untaken branches do not propagate",
+            "eager_propagation": "Arithmetic operators, comparisons, and range aggregations evaluate strictly and surface the first encountered error"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.7 Functions"
+            },
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.5 IFS, SWITCH"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 4 §6.15 Logical Functions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "formula.eval.operatorPrecedence",
+          "kind": "value-space",
+          "subject": [
+            "operator precedence",
+            "unary minus vs exponentiation",
+            "-2^2"
+          ],
+          "value": {
+            "precedence_order": [
+              "1. ':' (range)",
+              "2. ' ' (OOXML intersection) / '!' (OpenFormula intersection)",
+              "3. ',' (OOXML union) / '~' (OpenFormula union)",
+              "4. unary '-', unary '+'",
+              "5. '%' (postfix percent)",
+              "6. '^' (exponentiation)",
+              "7. '*', '/'",
+              "8. '+', '-' (binary)",
+              "9. '&' (text concatenation)",
+              "10. '=', '<>', '<', '<=', '>', '>=' (comparisons)"
+            ],
+            "unary_minus_precedence": "Unary '-' binds tighter than '^' in both OOXML and OpenFormula, so -2^2 evaluates as (-2)^2 = 4 rather than -(2^2) = -4"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.2.2 Operators"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 4 §5.5 Operators, §6.4 Standard Operators"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "formula.eval.arrayBroadcasting",
+          "kind": "behavior",
+          "subject": [
+            "array broadcasting",
+            "1D row x 1D column",
+            "#N/A padding"
+          ],
+          "value": {
+            "scalar_to_array": "Scalar operands replicate across every cell of a paired R×C array",
+            "row_by_column": "A 1×C row array paired with an R×1 column array broadcasts orthogonally across both dimensions to produce an R×C matrix",
+            "mismatched_lengths": "When paired arrays differ in size along a multi-element axis (for example 2×1 with 3×1), out-of-range positions in the expanded output fill with #N/A"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17.2.4"
+            },
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.2.4 Dynamic Array Formulas"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 4 §3.3 Non-Scalar Evaluation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "formula.eval.volatileFunctions",
+          "kind": "behavior",
+          "subject": [
+            "NOW",
+            "TODAY",
+            "RAND",
+            "RANDBETWEEN",
+            "OFFSET",
+            "INDIRECT",
+            "INFO",
+            "CELL",
+            "f/@ca"
+          ],
+          "value": {
+            "volatile_functions": [
+              "NOW",
+              "TODAY",
+              "RAND",
+              "RANDBETWEEN",
+              "OFFSET",
+              "INDIRECT",
+              "INFO",
+              "CELL"
+            ],
+            "recalculation": "Volatile functions recalculate on every workbook change pass (indicated in OOXML by f/@ca='1' and in ODF by forced-recalc of:==)",
+            "viewer_rule": "Read-only viewers display cached <v> or stored ODF cell values instead of re-evaluating volatile formulas so saved timestamps and random draws stay intact"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.40 f/@ca, §18.17.7"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 4 §2.2, §6"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "formula.eval.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "display cached cell values in read-only viewers rather than re-evaluating volatile functions (NOW, TODAY, RAND, RANDBETWEEN, OFFSET, INDIRECT, INFO, CELL)",
+            "bind unary '-' tighter than '^' (-2^2 = 4) and order reference operators (: > intersect > union) above arithmetic",
+            "preserve empty-cell dual identity (A1=0 and A1=\"\" both TRUE while 0=\"\" is FALSE) and cross-type order (number < text < logical)",
+            "coerce numeric text and booleans only on direct scalar arguments and arithmetic operators while ignoring them inside range arguments to SUM/AVERAGE/MIN/MAX",
+            "account for the 1900 synthetic leap day serial 60 divergence, POWER(0,0) (#NUM! vs 1), and ODF wildcard vs regex calculation settings"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.17"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 4"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
@@ -32645,6 +33104,448 @@
         }
       ]
     },
+    "sml-modern-excel-extensions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-modern-excel-extensions",
+      "facts": [
+        {
+          "id": "sml.modern.dynamicArrayMetadata",
+          "kind": "packaging",
+          "subject": [
+            "xl/metadata.xml",
+            "metadataTypes",
+            "XLDAPR",
+            "xlrd:dynamicArrayProperties",
+            "c/@cm",
+            "cellMetadata/bk"
+          ],
+          "value": {
+            "metadata_type": "xl/metadata.xml metadataTypes declares a type named XLDAPR for dynamic-array cell metadata",
+            "future_ext": "matching futureMetadata carries xlrd:dynamicArrayProperties with @fDynamic='1'",
+            "cell_binding": "the spill origin's c/@cm is a 1-based index into cellMetadata/bk selecting that XLDAPR record"
+          },
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.2.4.4 XLDAPR, §2.4.87 dynamicArrayProperties, §2.6.208 CT_DynamicArrayProperties"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.10 Metadata Part, §18.3.1.4 c, §18.9.3 cellMetadata, §18.9.4 futureMetadata, §18.9.10 metadataType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.modern.dynamicArraySpillFormula",
+          "kind": "content-model",
+          "subject": [
+            "c/f[@t='array']",
+            "f/@ref",
+            "c/@cm",
+            "spilled sibling c/v"
+          ],
+          "value": {
+            "anchor": "a cell with c/f[@t='array'][@ref] plus c/@cm is the dynamic-array spill origin",
+            "example_ref": "f/@ref='A1:C5' names the spilled rectangle from that origin",
+            "followers": "other cells inside the rectangle keep cached <v> results and do not repeat <f>"
+          },
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.2.4 Dynamic Array Formulas"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.40 f"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.modern.newErrorLiterals",
+          "kind": "value-space",
+          "subject": [
+            "c[@t='e']/v",
+            "modern error tokens"
+          ],
+          "value": {
+            "tokens": [
+              "#SPILL!",
+              "#CALC!",
+              "#FIELD!",
+              "#CONNECT!",
+              "#BLOCKED!",
+              "#UNKNOWN!"
+            ],
+            "storage": "Excel writes these tokens as typed errors in c[@t='e']/v"
+          },
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.2.2 Formula Grammar (extended error values)"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.18.11 ST_CellType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.modern.xlfnPrefixes",
+          "kind": "value-space",
+          "subject": [
+            "_xlfn.",
+            "_xlws.",
+            "_xlpm.",
+            "_xlfn.SINGLE",
+            "c/f"
+          ],
+          "value": {
+            "xlfn": "_xlfn. prefixes post-2007 functions such as _xlfn.XLOOKUP, _xlfn.FILTER, _xlfn.UNIQUE, _xlfn.SORT, _xlfn.LET, _xlfn.LAMBDA",
+            "xlws": "_xlws. wraps worksheet-scoped FILTER and SORT implementations",
+            "xlpm": "_xlpm. prefixes LAMBDA and LET parameter names in formula text",
+            "single": "_xlfn.SINGLE serializes the explicit '@' implicit-intersection operator"
+          },
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.2.2 Formulas, §2.6.199 CT_CalcFeature"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.modern.threadedCommentsPart",
+          "kind": "packaging",
+          "subject": [
+            "xl/threadedComments/threadedCommentN.xml",
+            "xl/persons/person.xml",
+            "personList",
+            "threadedComment"
+          ],
+          "value": {
+            "parts": [
+              "xl/threadedComments/threadedCommentN.xml",
+              "xl/persons/person.xml"
+            ],
+            "comment_attrs": "each threadedComment carries @id, @ref, @personId, @dT, optional @parentId linking a reply, and @done='1' when the thread is resolved",
+            "persons": "person.xml personList maps @personId to display identity"
+          },
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.17 Threaded Comments, §2.1.18 Persons, §2.4.85 personList, §2.4.86 ThreadedComments, §2.6.203 CT_Person, §2.6.205 CT_ThreadedComment"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.modern.threadedCommentsLegacyFallback",
+          "kind": "producer-behavior",
+          "subject": [
+            "xl/commentsN.xml",
+            "threadedComment/@ref",
+            "legacy placeholder note"
+          ],
+          "value": {
+            "producer": "Excel also writes a compatibility placeholder into legacy xl/commentsN.xml beside the threadedComments part",
+            "viewer": "modern viewers suppress that duplicate placeholder when a threadedComment/@ref already covers the same cell"
+          },
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.17 Threaded Comments"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.3 Comments Part, §18.7.3 comment"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.modern.sparklineGroups",
+          "kind": "content-model",
+          "subject": [
+            "worksheet/extLst",
+            "x14:sparklineGroups",
+            "x14:sparklineGroup",
+            "xm:f",
+            "xm:sqref"
+          ],
+          "value": {
+            "host": "x14:sparklineGroups lives in the worksheet extLst",
+            "type": [
+              "line",
+              "column",
+              "stacked"
+            ],
+            "displayEmptyCellsAs": [
+              "gap",
+              "zero",
+              "span"
+            ],
+            "flags": [
+              "@markers",
+              "@high",
+              "@low",
+              "@first",
+              "@last",
+              "@negative",
+              "@displayXAxis"
+            ],
+            "bindings": "each sparkline stores xm:f as the data range and xm:sqref as the target cell"
+          },
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.10 Sparklines, §2.4.73 sparkline, §2.4.74 sparklineGroups, §2.4.75 sparklineGroup"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.modern.x14DataBars",
+          "kind": "attributes",
+          "subject": [
+            "x14:conditionalFormattings",
+            "x14:cfRule",
+            "x14:dataBar"
+          ],
+          "value": {
+            "path": "x14:conditionalFormattings/x14:conditionalFormatting/x14:cfRule/x14:dataBar",
+            "attrs": [
+              "@gradient",
+              "@border",
+              "@negativeBarColorSameAsPositive",
+              "@axisPosition"
+            ],
+            "axisPosition": [
+              "automatic",
+              "middle",
+              "none"
+            ],
+            "colors": [
+              "x14:negativeFillColor",
+              "x14:axisColor"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.4.25 dataBar, §2.6.26 CT_DataBar"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.10 cfRule, §18.3.1.18 conditionalFormatting"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.modern.x14IconSets",
+          "kind": "value-space",
+          "subject": [
+            "x14:iconSet",
+            "x14:cfIcon",
+            "NoCellIcon"
+          ],
+          "value": {
+            "added_sets": [
+              "3Triangles",
+              "3Stars",
+              "5Boxes"
+            ],
+            "custom": "@custom='1' lets each threshold pick an x14:cfIcon override",
+            "blank": "NoCellIcon hides the glyph for a matching threshold"
+          },
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.4.22 cfIcon, §2.4.47 iconSet, §2.6.47 CT_IconSet"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.10 cfRule (iconSet)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.modern.slicersAndCaches",
+          "kind": "packaging",
+          "subject": [
+            "xl/slicers/slicerN.xml",
+            "sle:slicer",
+            "xl/slicerCaches/slicerCacheN.xml",
+            "tabular",
+            "olap"
+          ],
+          "value": {
+            "parts": [
+              "xl/slicers/slicerN.xml",
+              "xl/slicerCaches/slicerCacheN.xml"
+            ],
+            "drawing": "worksheet drawings host sle:slicer shapes that point at the slicer part",
+            "targets": "caches filter PivotTables or Tables and persist tabular or olap selected-item state"
+          },
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.8 Slicers, §2.1.9 Slicer Cache, §2.4.70 slicer, §2.4.71 slicerCacheDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.modern.timelines",
+          "kind": "packaging",
+          "subject": [
+            "xl/timelines/timelineN.xml",
+            "xl/timelineCaches/timelineCacheN.xml",
+            "level",
+            "selectionStartDate",
+            "selectionEndDate"
+          ],
+          "value": {
+            "parts": [
+              "xl/timelines/timelineN.xml",
+              "xl/timelineCaches/timelineCacheN.xml"
+            ],
+            "levels": [
+              "years",
+              "quarters",
+              "months",
+              "days"
+            ],
+            "selection": "the cache filters PivotTables by date-hierarchy @level plus selectionStartDate and selectionEndDate"
+          },
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.15 Timeline, §2.1.16 Timeline Cache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.modern.calcChain",
+          "kind": "packaging",
+          "subject": [
+            "xl/calcChain.xml",
+            "calcChain/c",
+            "@r",
+            "@i",
+            "@l"
+          ],
+          "value": {
+            "part": "xl/calcChain.xml",
+            "entries": "calcChain/c uses @r for the cell ref, @i for sheetId, and @l to start a new dependency level",
+            "viewer": "the chain is an optional recalc hint; read-only viewers keep cached <v> and skip it"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.1 Calculation Chain Part, §18.6.1 c, §18.6.2 calcChain"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.modern.richDataTypes",
+          "kind": "packaging",
+          "subject": [
+            "xl/richData/rdrichvalue.xml",
+            "rdrichvaluestructure.xml",
+            "XLRICHVALUE",
+            "c/@vm"
+          ],
+          "value": {
+            "parts": [
+              "xl/richData/rdrichvalue.xml",
+              "xl/richData/rdrichvaluestructure.xml",
+              "xl/metadata.xml"
+            ],
+            "metadata_type": "XLRICHVALUE records bind through cell @vm as a 1-based index",
+            "payloads": "stores linked data types, stocks/geography, and in-cell images",
+            "fallback": "cells still keep a cached <v> for viewers that ignore rich data"
+          },
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.19 Rich Data, §2.4 XLRICHVALUE metadata"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.4 c/@vm, §18.9 metadata"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.modern.sheetExtLstPreservation",
+          "kind": "behavior",
+          "subject": [
+            "worksheet/extLst/ext[@uri]",
+            "x14:conditionalFormattings",
+            "x14:sparklineGroups",
+            "x14:dataValidations",
+            "slicers"
+          ],
+          "value": {
+            "host": "worksheet extLst/ext[@uri] hosts x14: conditional formats, sparklines, extra data validations, and slicer hooks",
+            "compat": "unrecognized uri blocks are skipped by ECMA-376 strict parsers so the rest of the sheet still loads"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.2.10 extLst, §18.3.1.37 worksheet extLst"
+            },
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.1 Extension Lists (x14)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.modern.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "treat XLDAPR c/@cm plus f[@t='array']/@ref as a spill origin and read sibling cached v without expecting extra f",
+            "decode #SPILL!, #CALC!, #FIELD!, #CONNECT!, #BLOCKED!, #UNKNOWN! as typed c[@t='e'] tokens",
+            "preserve _xlfn., _xlws., and _xlpm. prefixes (including _xlfn.SINGLE) when round-tripping formula text",
+            "prefer threadedComment over a matching legacy commentsN.xml placeholder for the same @ref",
+            "keep worksheet extLst x14 sparklines, data bars, icon sets, and slicer/timeline parts even when not rendered",
+            "display cached c/v and ignore calcChain/@l ordering; use @vm rich-data fallbacks when the type part is unknown"
+          ],
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1–§2.4 modern parts"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3, §18.6, §18.9"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "sml-page-setup-breaks": {
       "$schema": "./facts.schema.json",
       "fact_set": "sml-page-setup-breaks",
@@ -42294,6 +43195,59 @@
         }
       ]
     },
+    "formulas-evaluator": {
+      "$schema": "./mappings.schema.json",
+      "mapping": "formulas-evaluator",
+      "direction": "both",
+      "rows": [
+        {
+          "ooxml": "_xlfn.SINGLE(expr) / UI '@' implicit intersection",
+          "odf": "OpenFormula normal-mode scalar argument implicit intersection",
+          "rule": "map explicit _xlfn.SINGLE scalar reduction to OpenFormula normal-mode scalar evaluation context",
+          "fidelity": "partial",
+          "viewer_impact": "text",
+          "loss_detail": "OpenFormula has no standard '@' prefix operator, and dynamic-array vs scalar contexts around ranges can differ on round-trip"
+        },
+        {
+          "ooxml": "Sheet1:Sheet3!A1:B5",
+          "odf": "[Sheet1.A1:Sheet3.B5]",
+          "rule": "convert colon-joined OOXML 3D sheet spans into bracketed OpenFormula start-sheet.cell:end-sheet.cell cuboid references",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        },
+        {
+          "ooxml": "Table1[[#This Row],[Col]] / Table1[[#Headers],[Col]]",
+          "odf": "explicit cell coordinates or table:database-range fallback",
+          "rule": "resolve OOXML structured table specifiers (#All, #Data, #Headers, #Totals, #This Row) into static coordinates or named ranges",
+          "fidelity": "structural-loss",
+          "viewer_impact": "structure",
+          "loss_detail": "ODF 1.4 OpenFormula has no structured table specifier syntax, so table-relative bindings downgrade to concrete cell ranges"
+        },
+        {
+          "ooxml": "COUNTIF/SUMIF/MATCH/VLOOKUP wildcards (*, ?, ~ escape)",
+          "odf": "table:calculation-settings[@table:use-wildcards | @table:use-regular-expressions]",
+          "rule": "enable table:use-wildcards='true' and disable regular expressions when importing OOXML, or rewrite regex criteria when exporting ODF",
+          "fidelity": "partial",
+          "viewer_impact": "text",
+          "loss_detail": "ODF POSIX regular expressions cannot be translated losslessly to OOXML wildcard-only criteria"
+        },
+        {
+          "ooxml": "POWER(0,0)=#NUM!; 1900 date serial 60 = 1900-02-29",
+          "odf": "POWER(0;0)=1; table:null-date='1899-12-30' Gregorian calendar",
+          "rule": "preserve formula text while accounting for 0^0 error-vs-1 semantics and the one-day offset for serials <= 60 across 1900 epochs",
+          "fidelity": "partial",
+          "viewer_impact": "text",
+          "loss_detail": "Excel evaluates 0^0 as #NUM! and retains synthetic 1900-02-29 (serial 60), whereas OpenFormula evaluates 0^0 as 1 without a 1900 leap day"
+        },
+        {
+          "ooxml": "unary '-' binds tighter than '^' (-2^2 = 4)",
+          "odf": "unary '-' binds tighter than '^' (-2^2 = 4)",
+          "rule": "preserve identical prefix unary minus and exponentiation precedence without rewriting parentheses",
+          "fidelity": "lossless",
+          "viewer_impact": "text"
+        }
+      ]
+    },
     "links-notes": {
       "mapping": "links-notes",
       "direction": "both",
@@ -45145,6 +46099,122 @@
           },
           "expected": {
             "offsetDays": 1462
+          }
+        },
+        {
+          "id": "xlfn-strip-xlookup",
+          "input": {
+            "xlfnName": "_xlfn.XLOOKUP"
+          },
+          "expected": {
+            "stripped": "XLOOKUP"
+          }
+        },
+        {
+          "id": "xlfn-strip-xlws-filter",
+          "input": {
+            "xlfnName": "_xlfn._xlws.FILTER"
+          },
+          "expected": {
+            "stripped": "FILTER"
+          }
+        },
+        {
+          "id": "cm-index-1-of-3-valid",
+          "input": {
+            "cmOneBased": 1,
+            "metadataCount": 3
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "cm-index-0-invalid",
+          "input": {
+            "cmOneBased": 0,
+            "metadataCount": 3
+          },
+          "expected": {
+            "valid": false
+          }
+        },
+        {
+          "id": "sum-scalar-bool-coerced",
+          "input": {
+            "isDirectScalar": true,
+            "argKind": "bool"
+          },
+          "expected": {
+            "coerced": true
+          }
+        },
+        {
+          "id": "sum-range-bool-ignored",
+          "input": {
+            "isDirectScalar": false,
+            "argKind": "bool"
+          },
+          "expected": {
+            "coerced": false
+          }
+        },
+        {
+          "id": "mod-neg3-by-2",
+          "input": {
+            "modN": -3,
+            "modD": 2
+          },
+          "expected": {
+            "result": 1
+          }
+        },
+        {
+          "id": "mod-3-by-neg2",
+          "input": {
+            "modN": 3,
+            "modD": -2
+          },
+          "expected": {
+            "result": -1
+          }
+        },
+        {
+          "id": "power00-excel-num",
+          "input": {
+            "power00OpenFormula": false
+          },
+          "expected": {
+            "result": "#NUM!"
+          }
+        },
+        {
+          "id": "structref-thisrow-valid",
+          "input": {
+            "structRefSpec": "#This Row"
+          },
+          "expected": {
+            "valid": true
+          }
+        },
+        {
+          "id": "three-d-slice-1-3-of-5",
+          "input": {
+            "startSheet": 1,
+            "endSheet": 3,
+            "totalSheets": 5
+          },
+          "expected": {
+            "sheetCount": 3
+          }
+        },
+        {
+          "id": "x14-databar-axis-middle",
+          "input": {
+            "x14AxisPos": "middle"
+          },
+          "expected": {
+            "valid": true
           }
         }
       ]

@@ -1,0 +1,230 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-modern-excel-extensions",
+  "facts": [
+    {
+      "id": "sml.modern.dynamicArrayMetadata",
+      "kind": "packaging",
+      "subject": ["xl/metadata.xml", "metadataTypes", "XLDAPR", "xlrd:dynamicArrayProperties", "c/@cm", "cellMetadata/bk"],
+      "value": {
+        "metadata_type": "xl/metadata.xml metadataTypes declares a type named XLDAPR for dynamic-array cell metadata",
+        "future_ext": "matching futureMetadata carries xlrd:dynamicArrayProperties with @fDynamic='1'",
+        "cell_binding": "the spill origin's c/@cm is a 1-based index into cellMetadata/bk selecting that XLDAPR record"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.4 XLDAPR, §2.4.87 dynamicArrayProperties, §2.6.208 CT_DynamicArrayProperties" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.10 Metadata Part, §18.3.1.4 c, §18.9.3 cellMetadata, §18.9.4 futureMetadata, §18.9.10 metadataType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.modern.dynamicArraySpillFormula",
+      "kind": "content-model",
+      "subject": ["c/f[@t='array']", "f/@ref", "c/@cm", "spilled sibling c/v"],
+      "value": {
+        "anchor": "a cell with c/f[@t='array'][@ref] plus c/@cm is the dynamic-array spill origin",
+        "example_ref": "f/@ref='A1:C5' names the spilled rectangle from that origin",
+        "followers": "other cells inside the rectangle keep cached <v> results and do not repeat <f>"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4 Dynamic Array Formulas" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.40 f" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.modern.newErrorLiterals",
+      "kind": "value-space",
+      "subject": ["c[@t='e']/v", "modern error tokens"],
+      "value": {
+        "tokens": ["#SPILL!", "#CALC!", "#FIELD!", "#CONNECT!", "#BLOCKED!", "#UNKNOWN!"],
+        "storage": "Excel writes these tokens as typed errors in c[@t='e']/v"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formula Grammar (extended error values)" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.18.11 ST_CellType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.modern.xlfnPrefixes",
+      "kind": "value-space",
+      "subject": ["_xlfn.", "_xlws.", "_xlpm.", "_xlfn.SINGLE", "c/f"],
+      "value": {
+        "xlfn": "_xlfn. prefixes post-2007 functions such as _xlfn.XLOOKUP, _xlfn.FILTER, _xlfn.UNIQUE, _xlfn.SORT, _xlfn.LET, _xlfn.LAMBDA",
+        "xlws": "_xlws. wraps worksheet-scoped FILTER and SORT implementations",
+        "xlpm": "_xlpm. prefixes LAMBDA and LET parameter names in formula text",
+        "single": "_xlfn.SINGLE serializes the explicit '@' implicit-intersection operator"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formulas, §2.6.199 CT_CalcFeature" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.modern.threadedCommentsPart",
+      "kind": "packaging",
+      "subject": ["xl/threadedComments/threadedCommentN.xml", "xl/persons/person.xml", "personList", "threadedComment"],
+      "value": {
+        "parts": ["xl/threadedComments/threadedCommentN.xml", "xl/persons/person.xml"],
+        "comment_attrs": "each threadedComment carries @id, @ref, @personId, @dT, optional @parentId linking a reply, and @done='1' when the thread is resolved",
+        "persons": "person.xml personList maps @personId to display identity"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.17 Threaded Comments, §2.1.18 Persons, §2.4.85 personList, §2.4.86 ThreadedComments, §2.6.203 CT_Person, §2.6.205 CT_ThreadedComment" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.modern.threadedCommentsLegacyFallback",
+      "kind": "producer-behavior",
+      "subject": ["xl/commentsN.xml", "threadedComment/@ref", "legacy placeholder note"],
+      "value": {
+        "producer": "Excel also writes a compatibility placeholder into legacy xl/commentsN.xml beside the threadedComments part",
+        "viewer": "modern viewers suppress that duplicate placeholder when a threadedComment/@ref already covers the same cell"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.17 Threaded Comments" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.3 Comments Part, §18.7.3 comment" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.modern.sparklineGroups",
+      "kind": "content-model",
+      "subject": ["worksheet/extLst", "x14:sparklineGroups", "x14:sparklineGroup", "xm:f", "xm:sqref"],
+      "value": {
+        "host": "x14:sparklineGroups lives in the worksheet extLst",
+        "type": ["line", "column", "stacked"],
+        "displayEmptyCellsAs": ["gap", "zero", "span"],
+        "flags": ["@markers", "@high", "@low", "@first", "@last", "@negative", "@displayXAxis"],
+        "bindings": "each sparkline stores xm:f as the data range and xm:sqref as the target cell"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.10 Sparklines, §2.4.73 sparkline, §2.4.74 sparklineGroups, §2.4.75 sparklineGroup" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.modern.x14DataBars",
+      "kind": "attributes",
+      "subject": ["x14:conditionalFormattings", "x14:cfRule", "x14:dataBar"],
+      "value": {
+        "path": "x14:conditionalFormattings/x14:conditionalFormatting/x14:cfRule/x14:dataBar",
+        "attrs": ["@gradient", "@border", "@negativeBarColorSameAsPositive", "@axisPosition"],
+        "axisPosition": ["automatic", "middle", "none"],
+        "colors": ["x14:negativeFillColor", "x14:axisColor"]
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.4.25 dataBar, §2.6.26 CT_DataBar" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.10 cfRule, §18.3.1.18 conditionalFormatting" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.modern.x14IconSets",
+      "kind": "value-space",
+      "subject": ["x14:iconSet", "x14:cfIcon", "NoCellIcon"],
+      "value": {
+        "added_sets": ["3Triangles", "3Stars", "5Boxes"],
+        "custom": "@custom='1' lets each threshold pick an x14:cfIcon override",
+        "blank": "NoCellIcon hides the glyph for a matching threshold"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.4.22 cfIcon, §2.4.47 iconSet, §2.6.47 CT_IconSet" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.10 cfRule (iconSet)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.modern.slicersAndCaches",
+      "kind": "packaging",
+      "subject": ["xl/slicers/slicerN.xml", "sle:slicer", "xl/slicerCaches/slicerCacheN.xml", "tabular", "olap"],
+      "value": {
+        "parts": ["xl/slicers/slicerN.xml", "xl/slicerCaches/slicerCacheN.xml"],
+        "drawing": "worksheet drawings host sle:slicer shapes that point at the slicer part",
+        "targets": "caches filter PivotTables or Tables and persist tabular or olap selected-item state"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.8 Slicers, §2.1.9 Slicer Cache, §2.4.70 slicer, §2.4.71 slicerCacheDefinition" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.modern.timelines",
+      "kind": "packaging",
+      "subject": ["xl/timelines/timelineN.xml", "xl/timelineCaches/timelineCacheN.xml", "level", "selectionStartDate", "selectionEndDate"],
+      "value": {
+        "parts": ["xl/timelines/timelineN.xml", "xl/timelineCaches/timelineCacheN.xml"],
+        "levels": ["years", "quarters", "months", "days"],
+        "selection": "the cache filters PivotTables by date-hierarchy @level plus selectionStartDate and selectionEndDate"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.15 Timeline, §2.1.16 Timeline Cache" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.modern.calcChain",
+      "kind": "packaging",
+      "subject": ["xl/calcChain.xml", "calcChain/c", "@r", "@i", "@l"],
+      "value": {
+        "part": "xl/calcChain.xml",
+        "entries": "calcChain/c uses @r for the cell ref, @i for sheetId, and @l to start a new dependency level",
+        "viewer": "the chain is an optional recalc hint; read-only viewers keep cached <v> and skip it"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.1 Calculation Chain Part, §18.6.1 c, §18.6.2 calcChain" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.modern.richDataTypes",
+      "kind": "packaging",
+      "subject": ["xl/richData/rdrichvalue.xml", "rdrichvaluestructure.xml", "XLRICHVALUE", "c/@vm"],
+      "value": {
+        "parts": ["xl/richData/rdrichvalue.xml", "xl/richData/rdrichvaluestructure.xml", "xl/metadata.xml"],
+        "metadata_type": "XLRICHVALUE records bind through cell @vm as a 1-based index",
+        "payloads": "stores linked data types, stocks/geography, and in-cell images",
+        "fallback": "cells still keep a cached <v> for viewers that ignore rich data"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.19 Rich Data, §2.4 XLRICHVALUE metadata" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.4 c/@vm, §18.9 metadata" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.modern.sheetExtLstPreservation",
+      "kind": "behavior",
+      "subject": ["worksheet/extLst/ext[@uri]", "x14:conditionalFormattings", "x14:sparklineGroups", "x14:dataValidations", "slicers"],
+      "value": {
+        "host": "worksheet extLst/ext[@uri] hosts x14: conditional formats, sparklines, extra data validations, and slicer hooks",
+        "compat": "unrecognized uri blocks are skipped by ECMA-376 strict parsers so the rest of the sheet still loads"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.10 extLst, §18.3.1.37 worksheet extLst" },
+        { "spec": "MS-XLSX", "ref": "§2.3.1 Extension Lists (x14)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.modern.viewerChecklist",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "treat XLDAPR c/@cm plus f[@t='array']/@ref as a spill origin and read sibling cached v without expecting extra f",
+        "decode #SPILL!, #CALC!, #FIELD!, #CONNECT!, #BLOCKED!, #UNKNOWN! as typed c[@t='e'] tokens",
+        "preserve _xlfn., _xlws., and _xlpm. prefixes (including _xlfn.SINGLE) when round-tripping formula text",
+        "prefer threadedComment over a matching legacy commentsN.xml placeholder for the same @ref",
+        "keep worksheet extLst x14 sparklines, data bars, icon sets, and slicer/timeline parts even when not rendered",
+        "display cached c/v and ignore calcChain/@l ordering; use @vm rich-data fallbacks when the type part is unknown"
+      ],
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1–§2.4 modern parts" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3, §18.6, §18.9" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}

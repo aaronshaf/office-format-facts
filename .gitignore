@@ -46,6 +46,7 @@ formal/alloy/pdf_annot_popup/
 formal/alloy/pdf_form_ap/
 formal/alloy/p/
 formal/alloy/smartart_diagrams/
+formal/alloy/sml_dynamic_arrays/
 tools/.cache/
 tools/dist/
 harness/rust/target/

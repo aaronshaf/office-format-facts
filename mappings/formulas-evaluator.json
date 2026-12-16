@@ -1,0 +1,53 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "formulas-evaluator",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "_xlfn.SINGLE(expr) / UI '@' implicit intersection",
+      "odf": "OpenFormula normal-mode scalar argument implicit intersection",
+      "rule": "map explicit _xlfn.SINGLE scalar reduction to OpenFormula normal-mode scalar evaluation context",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "OpenFormula has no standard '@' prefix operator, and dynamic-array vs scalar contexts around ranges can differ on round-trip"
+    },
+    {
+      "ooxml": "Sheet1:Sheet3!A1:B5",
+      "odf": "[Sheet1.A1:Sheet3.B5]",
+      "rule": "convert colon-joined OOXML 3D sheet spans into bracketed OpenFormula start-sheet.cell:end-sheet.cell cuboid references",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "Table1[[#This Row],[Col]] / Table1[[#Headers],[Col]]",
+      "odf": "explicit cell coordinates or table:database-range fallback",
+      "rule": "resolve OOXML structured table specifiers (#All, #Data, #Headers, #Totals, #This Row) into static coordinates or named ranges",
+      "fidelity": "structural-loss",
+      "viewer_impact": "structure",
+      "loss_detail": "ODF 1.4 OpenFormula has no structured table specifier syntax, so table-relative bindings downgrade to concrete cell ranges"
+    },
+    {
+      "ooxml": "COUNTIF/SUMIF/MATCH/VLOOKUP wildcards (*, ?, ~ escape)",
+      "odf": "table:calculation-settings[@table:use-wildcards | @table:use-regular-expressions]",
+      "rule": "enable table:use-wildcards='true' and disable regular expressions when importing OOXML, or rewrite regex criteria when exporting ODF",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "ODF POSIX regular expressions cannot be translated losslessly to OOXML wildcard-only criteria"
+    },
+    {
+      "ooxml": "POWER(0,0)=#NUM!; 1900 date serial 60 = 1900-02-29",
+      "odf": "POWER(0;0)=1; table:null-date='1899-12-30' Gregorian calendar",
+      "rule": "preserve formula text while accounting for 0^0 error-vs-1 semantics and the one-day offset for serials <= 60 across 1900 epochs",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "Excel evaluates 0^0 as #NUM! and retains synthetic 1900-02-29 (serial 60), whereas OpenFormula evaluates 0^0 as 1 without a 1900 leap day"
+    },
+    {
+      "ooxml": "unary '-' binds tighter than '^' (-2^2 = 4)",
+      "odf": "unary '-' binds tighter than '^' (-2^2 = 4)",
+      "rule": "preserve identical prefix unary minus and exponentiation precedence without rewriting parentheses",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    }
+  ]
+}

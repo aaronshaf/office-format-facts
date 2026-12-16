@@ -2035,6 +2035,67 @@ fn eval_formula_semantics(input: &Value) -> Value {
         let off = if date1904 { serial + 1462 } else { serial };
         return json!({ "offsetDays": off });
     }
+    if let Some(name) = input.get("xlfnName").and_then(|v| v.as_str()) {
+        let stripped = ["_xlfn._xlws.", "_xlfn.", "_xlpm."]
+            .iter()
+            .find_map(|p| name.strip_prefix(p))
+            .unwrap_or(name);
+        return json!({ "stripped": stripped });
+    }
+    if let (Some(idx), Some(count)) = (
+        input.get("cmOneBased").and_then(|v| v.as_u64()),
+        input.get("metadataCount").and_then(|v| v.as_u64()),
+    ) {
+        return json!({ "valid": idx >= 1 && idx <= count });
+    }
+    if let (Some(direct), Some(kind)) = (
+        input.get("isDirectScalar").and_then(|v| v.as_bool()),
+        input.get("argKind").and_then(|v| v.as_str()),
+    ) {
+        let coerced = match kind {
+            "number" => true,
+            "bool" | "numericText" => direct,
+            _ => false,
+        };
+        return json!({ "coerced": coerced });
+    }
+    if let (Some(n), Some(d)) = (
+        input.get("modN").and_then(|v| v.as_i64()),
+        input.get("modD").and_then(|v| v.as_i64()),
+    ) {
+        // Floor modulo: adjust the truncated remainder so it takes the divisor's sign,
+        // matching Lean's `n - d * Int.fdiv n d`. (`rem_euclid` is not sign-of-divisor.)
+        let result = if d == 0 {
+            None
+        } else {
+            let mut r = n.wrapping_rem(d);
+            if r != 0 && ((r < 0) != (d < 0)) {
+                r += d;
+            }
+            Some(r)
+        };
+        return json!({ "result": result });
+    }
+    if let Some(p00) = input.get("power00OpenFormula").and_then(|v| v.as_bool()) {
+        let result = if p00 { "1" } else { "#NUM!" };
+        return json!({ "result": result });
+    }
+    if let Some(spec) = input.get("structRefSpec").and_then(|v| v.as_str()) {
+        let valid = matches!(spec, "#All" | "#Data" | "#Headers" | "#Totals" | "#This Row");
+        return json!({ "valid": valid });
+    }
+    if let (Some(s), Some(e), Some(total)) = (
+        input.get("startSheet").and_then(|v| v.as_u64()),
+        input.get("endSheet").and_then(|v| v.as_u64()),
+        input.get("totalSheets").and_then(|v| v.as_u64()),
+    ) {
+        let count = if s <= e && e < total { e - s + 1 } else { 0 };
+        return json!({ "sheetCount": count });
+    }
+    if let Some(pos) = input.get("x14AxisPos").and_then(|v| v.as_str()) {
+        let valid = matches!(pos, "automatic" | "middle" | "none");
+        return json!({ "valid": valid });
+    }
     panic!("formula-semantics input {:?}", input);
 }
 
