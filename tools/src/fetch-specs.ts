@@ -29,6 +29,7 @@ const MIN_GATE_BYTES = 1000;
 export interface SpecManifestEntry {
   url: string;
   sha256: string;
+  bytes?: number;
 }
 
 export interface SpecManifest {
@@ -45,6 +46,7 @@ export const SOURCES: Array<[string, "html" | "pdf" | "ecma_zip", string]> = [
   ["ecma-376-part2-5th.txt", "ecma_zip", "https://ecma-international.org/wp-content/uploads/ECMA-376-2_5th_edition_december_2021.zip"],
   ["ecma-376-part1-5th.txt", "ecma_zip", "https://ecma-international.org/wp-content/uploads/ECMA-376-1_5th_edition_december_2016.zip"],
   ["ecma-376-part3-5th.txt", "ecma_zip", "https://ecma-international.org/wp-content/uploads/ECMA-376-3_5th_edition_december_2015.zip"],
+  ["ecma-388-openxps-1st.txt", "pdf", "https://ecma-international.org/wp-content/uploads/ECMA-388_1st_edition_june_2009.pdf"],
   ["ms-oi29500.txt", "pdf", "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-OI29500/%5bMS-OI29500%5d.pdf"],
   ["ms-docx.txt", "pdf", "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-DOCX/%5bMS-DOCX%5d.pdf"],
   ["ms-oe376.txt", "pdf", "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-OE376/%5bMS-OE376%5d.pdf"],
@@ -162,6 +164,13 @@ export function verifyGateTextManifest(): number {
     const exp = recorded[name]?.sha256;
     if (got !== exp) {
       errors.push(`${name}: sha256 mismatch (got ${got}, expected ${exp})`);
+    }
+    const expBytes = recorded[name]?.bytes;
+    if (typeof expBytes === "number") {
+      const gotBytes = statSync(join(GATE, name)).size;
+      if (gotBytes !== expBytes) {
+        errors.push(`${name}: byte size mismatch (got ${gotBytes}, expected ${expBytes})`);
+      }
     }
   }
   for (const name of recordedNames) {
