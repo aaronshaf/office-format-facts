@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "08bf1e6a7cf452d998247492a66e7503dcd22222368da5c722719c5f64cbdbd7",
+  "sources_sha256": "32e38a9c30bdff85fc810b974946dff6c162a37d31282ab7d053bcb47affefb4",
   "counts": {
-    "fact_sets": 180,
-    "facts": 2539,
+    "fact_sets": 182,
+    "facts": 2576,
     "mappings": 49,
     "conformance_suites": 58,
     "conformance_cases": 674
@@ -17060,6 +17060,515 @@
         }
       ]
     },
+    "odf-openformula-info-text-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-openformula-info-text-functions",
+      "facts": [
+        {
+          "id": "odf.of.infotext.cellInfoCatalog",
+          "kind": "value-space",
+          "subject": [
+            "CELL",
+            "CELL info_type"
+          ],
+          "value": {
+            "numeric_or_position": [
+              "COL",
+              "ROW",
+              "SHEET",
+              "WIDTH (zero-character units of the default font)",
+              "PROTECT (1 or 0)",
+              "PARENTHESES (1 or 0)",
+              "COLOR (1 when negative values carry a color format)"
+            ],
+            "text_results": [
+              "ADDRESS (absolute; sheet name only when it differs from the formula's sheet)",
+              "FILENAME (file IRI; empty text for an unsaved file)",
+              "CONTENTS (value without formatting)",
+              "PREFIX (alignment marker: apostrophe left, quotation mark right, circumflex centered, backslash fill, otherwise empty)"
+            ],
+            "type_codes": "TYPE returns b for blank, l for label or text, v for numeric value",
+            "reference_rule": "a range reference is resolved to its top-left cell; an omitted reference means the current cell"
+          },
+          "viewer_relevance": "Use CELL info types to answer alignment, protection, width, and content-class questions without re-deriving them from the cell model.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.13.3 CELL, Table 17 CELL"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.cellFormatCodes",
+          "kind": "value-space",
+          "subject": [
+            "CELL info_type FORMAT",
+            "number format code"
+          ],
+          "value": {
+            "numeric_classes": {
+              "comma": "thousands separator present",
+              "F": "no thousands separator",
+              "C": "currency",
+              "S": "exponential",
+              "P": "percentage"
+            },
+            "decimal_places": "a digit immediately after the class letter gives the decimal place count",
+            "date_time_classes": {
+              "D1": "month-day-year family such as MMM-D-YY",
+              "D2": "DD-MM",
+              "D3": "MM-YY",
+              "D4": "DD-MM-YYYY HH:MM:SS",
+              "D5": "MM-DD",
+              "D6": "HH:MM:SS AM/PM",
+              "D7": "HH:MM AM/PM",
+              "D8": "HH:MM:SS",
+              "D9": "HH:MM"
+            },
+            "fallback_class": "G for every other format",
+            "suffixes": {
+              "trailing hyphen-minus": "negative numbers use the color setting",
+              "trailing parentheses": "positive or all values use parenthesized formatting"
+            }
+          },
+          "viewer_relevance": "Map CELL FORMAT output to the display rules a viewer must reproduce: decimal count, date-time class, and the negative color and parenthesis suffixes.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.13.3 CELL, Info_Type FORMAT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.formulaSheetInspection",
+          "kind": "behavior",
+          "subject": [
+            "FORMULA",
+            "ISFORMULA",
+            "SHEET",
+            "SHEETS"
+          ],
+          "value": {
+            "FORMULA": "returns the formula of a referenced cell as text; the text syntax is implementation-defined and it never propagates errors",
+            "ISFORMULA": "TRUE when the referenced cell is driven by a formula, even if that formula yields a constant; non-reference or multi-cell arguments are implementation-defined",
+            "SHEET": "1-based sheet number of a reference or sheet name; hidden sheets count; a multi-sheet range yields its first sheet; no argument or a reference without a sheet gives the formula's sheet; errors outside a table cell",
+            "SHEETS": "count of sheets in a reference, or in the whole document when no argument is given; hidden sheets count"
+          },
+          "viewer_relevance": "Support formula-inspection and sheet-index lookups in a viewer; SHEET numbering includes hidden sheets, so do not filter them out before counting.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.13.12 FORMULA, §6.13.18 ISFORMULA, §6.13.31 SHEET, §6.13.32 SHEETS"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.environmentInfo",
+          "kind": "value-space",
+          "subject": [
+            "INFO",
+            "INFO category"
+          ],
+          "value": {
+            "required_categories": {
+              "directory": "text of the current directory, ending in a path separator",
+              "memavail": "number of bytes available; 0 when known to be exhausted",
+              "memused": "number of bytes used by the data",
+              "numfile": "number of active worksheets in open files",
+              "osversion": "text operating-system version",
+              "origin": "text such as $A:  naming the top-left visible cell (top-right in right-to-left locales)",
+              "recalc": "text Automatic or Manual in the locale's wording",
+              "release": "text version of the implementation",
+              "system": "text operating-system type",
+              "totmem": "number of bytes total, including memory already used"
+            },
+            "extension": "evaluators may support further categories"
+          },
+          "viewer_relevance": "Expose INFO categories only where the host can answer them truthfully; zero and empty results have specific meanings for memory and origin.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.13.13 INFO, Table 18 INFO"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.errorTrapPredicates",
+          "kind": "behavior",
+          "subject": [
+            "ISERR",
+            "ISERROR",
+            "ISNA",
+            "NA",
+            "ERROR.TYPE"
+          ],
+          "value": {
+            "ISERROR": "TRUE for any error value, including #N/A",
+            "ISERR": "TRUE for any error value except #N/A; equivalent to IF(ISNA(x), FALSE, ISERROR(x))",
+            "ISNA": "TRUE only for #N/A; a reference is judged by the value it refers to",
+            "NA": "zero arguments; returns #N/A",
+            "ERROR.TYPE": "returns 7 for #N/A; a non-error argument yields an error rather than a number",
+            "propagation": "none of these predicates propagate the errors they inspect"
+          },
+          "viewer_relevance": "Choose ISERR versus ISERROR deliberately: ISERR lets #N/A through as a meaningful lookup miss, while ISERROR traps it too.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.13.11 ERROR.TYPE, §6.13.15 ISERR, §6.13.16 ISERROR, §6.13.20 ISNA, §6.13.27 NA"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.typeTestPredicates",
+          "kind": "behavior",
+          "subject": [
+            "ISLOGICAL",
+            "ISNUMBER",
+            "ISTEXT",
+            "ISNONTEXT"
+          ],
+          "value": {
+            "ISLOGICAL": "TRUE for logical values; in evaluators without a distinct logical type it mirrors ISNUMBER",
+            "ISNUMBER": "TRUE for numbers; in evaluators without a logical type, ISNUMBER(TRUE) is TRUE",
+            "ISTEXT": "TRUE for text values; a reference to an empty cell is not text",
+            "ISNONTEXT": "exact complement of ISTEXT; a reference to an empty cell counts as non-text",
+            "errors": "none of these propagate errors; the predicates return FALSE (TRUE for ISNONTEXT) for error inputs"
+          },
+          "viewer_relevance": "Dispatch on value type with these predicates; an empty cell is non-text for ISNONTEXT but not text for ISTEXT, so test ISBLANK separately when emptiness matters.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.13.19 ISLOGICAL, §6.13.21 ISNONTEXT, §6.13.22 ISNUMBER, §6.13.25 ISTEXT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.blankCellTests",
+          "kind": "behavior",
+          "subject": [
+            "ISBLANK",
+            "COUNTBLANK",
+            "COUNTA"
+          ],
+          "value": {
+            "ISBLANK": "TRUE only for a genuinely empty cell; numbers, text, and logical values give FALSE; the empty string is not blank; errors give FALSE",
+            "COUNTBLANK": "counts cells that are blank for this purpose; a cell with numeric zero is not blank; whether an empty-string cell counts is implementation-defined; at least one reference must be accepted",
+            "COUNTA": "counts every non-blank cell, including error values and empty-string results"
+          },
+          "viewer_relevance": "Keep the three blank rules distinct: ISBLANK is per cell, COUNTBLANK depends on the empty-string policy, and COUNTA counts empty-string formulas as filled.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.13.7 COUNTA, §6.13.8 COUNTBLANK, §6.13.14 ISBLANK"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.typeCodeAndRefPredicate",
+          "kind": "value-space",
+          "subject": [
+            "TYPE",
+            "ISREF"
+          ],
+          "value": {
+            "TYPE_codes": {
+              "1": "number",
+              "2": "text",
+              "4": "logical",
+              "16": "error",
+              "64": "array"
+            },
+            "TYPE_reference_rule": "a reference is dereferenced and its formulas evaluated before the code is chosen",
+            "TYPE_interop_warning": "depending on code 4 for logical values harms interoperability",
+            "ISREF": "TRUE for a reference or a reference list, without dereferencing it; works on results of operators or functions that return references"
+          },
+          "viewer_relevance": "Branch on TYPE codes numerically, but never rely on the logical code 4 when writing portable documents; use ISREF before dereferencing an argument.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.13.24 ISREF, §6.13.33 TYPE, Table 19 TYPE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.parityPredicates",
+          "kind": "behavior",
+          "subject": [
+            "ISEVEN",
+            "ISODD",
+            "TRUNC"
+          ],
+          "value": {
+            "pre_step": "the argument is truncated toward zero first, so 3.9 counts as 3 (odd)",
+            "parity": "remainder after division by 2 decides: zero is even, one is odd",
+            "logical_argument": "implementation-defined; an evaluator may return an error or the numeric coercion of the logical value"
+          },
+          "viewer_relevance": "Truncate before testing parity; a fractional input never gets rounded up to the next integer.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.13.17 ISEVEN, §6.13.23 ISODD, §6.17.8 TRUNC"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.coercionN",
+          "kind": "behavior",
+          "subject": [
+            "N",
+            "T"
+          ],
+          "value": {
+            "N": "dereferences a reference, then returns numbers unchanged, 1 for TRUE and 0 for FALSE; text input is implementation-defined",
+            "T": "returns text unchanged and the empty string for any other type; T(5) is the empty string, not a numeric-to-text conversion"
+          },
+          "viewer_relevance": "Use N for numeric coercion of logical or reference inputs and T only to strip non-text values; neither converts numbers to digits.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.13.26 N, §6.20.22 T"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.textToNumberParsing",
+          "kind": "behavior",
+          "subject": [
+            "VALUE",
+            "NUMBERVALUE"
+          ],
+          "value": {
+            "VALUE": "accepts a signed or unsigned plain number with optional exponent and optional trailing percent regardless of locale; the en_US form also tolerates a leading currency sign and grouped thousands separators; date and time text becomes a serial number; unconvertible text is an error",
+            "NUMBERVALUE": "takes an optional single-character decimal separator and a group separator that must differ from it; the steps are: drop group separators before the first decimal separator, replace that decimal separator with a period, remove whitespace, prepend zero to a leading period, and strip trailing percent signs while dividing by 100 for each; the result must parse as a float or be an error"
+          },
+          "viewer_relevance": "Parse imported numeric text with NUMBERVALUE when the file's locale is unknown, and with VALUE when grouping and currency are expected to be en_US-style.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.13.28 NUMBERVALUE, §6.13.34 VALUE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.sliceLeftRightMidLen",
+          "kind": "behavior",
+          "subject": [
+            "LEFT",
+            "RIGHT",
+            "MID",
+            "LEN",
+            "CONCATENATE"
+          ],
+          "value": {
+            "LEFT": "first INT(Length) characters; default length 1; shorter text returns whole text; negative length is an error",
+            "RIGHT": "last INT(Length) characters; same default and error rules as LEFT",
+            "MID": "start must be at least 1 (negative start is an error); characters are taken for up to INT(length); start past the end gives the empty string; LEFT(T; n) equals MID(T; 1; n)",
+            "LEN": "counts characters, not bytes; numbers are converted to text first, including fractional digits and the decimal separator",
+            "normalization": "LEFT, RIGHT, MID, and LEN results can depend on Unicode normalization",
+            "CONCATENATE": "joins its arguments in order; the same result as the & operator"
+          },
+          "viewer_relevance": "Implement slicing on code-point or character boundaries as the spec counts them, not on bytes, and apply the normalization caveat when comparing extracted text.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.20.6 CONCATENATE, §6.20.12 LEFT, §6.20.13 LEN, §6.20.15 MID, §6.20.19 RIGHT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.replaceSubstituteRepeat",
+          "kind": "behavior",
+          "subject": [
+            "REPLACE",
+            "SUBSTITUTE",
+            "REPT"
+          ],
+          "value": {
+            "REPLACE": "start must be at least 1; start beyond the end clamps to the text length; count clamps to the remaining characters; count 0 inserts the new text before start; equivalent to LEFT, then new text, then MID",
+            "SUBSTITUTE": "without a which argument every occurrence of old text is replaced; with which, only that 1-based occurrence scanning from the left; no match or empty old text returns the input unchanged; which below 1 is an error; old and new text may differ in length",
+            "REPT": "count 0 gives the empty string; negative count is an error"
+          },
+          "viewer_relevance": "Apply REPLACE with clamped positions and SUBSTITUTE with occurrence numbering exactly as written; an empty search string is a no-op, not a match-everything.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.20.17 REPLACE, §6.20.18 REPT, §6.20.21 SUBSTITUTE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.findSearchExact",
+          "kind": "behavior",
+          "subject": [
+            "FIND",
+            "SEARCH",
+            "EXACT"
+          ],
+          "value": {
+            "FIND": "case-sensitive, literal match (no wildcards); returns the 1-based character position; start defaults to 1 and must be at least 1; missing text is an error",
+            "SEARCH": "same position semantics as FIND but case-insensitive; wildcard and regular-expression behavior depends on host properties",
+            "EXACT": "converts both arguments to text and returns TRUE only for a case-sensitive identical match"
+          },
+          "viewer_relevance": "Use FIND for literal case-sensitive positions and SEARCH only where the host's wildcard setting is known; EXACT is the safe equality test for text.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.20.8 EXACT, §6.20.9 FIND, §6.20.20 SEARCH"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.codepointMapping",
+          "kind": "value-space",
+          "subject": [
+            "CHAR",
+            "CODE",
+            "UNICHAR",
+            "UNICODE"
+          ],
+          "value": {
+            "CHAR": "numeric to character with a 127 limit for interoperability; values up to 255 are accepted by some evaluators; above 255 is an error; CODE(CHAR(n)) should return n for 1 to 255; above 127 the glyph can be code-page dependent",
+            "CODE": "numeric code of the first character; codes above 127 are implementation-defined",
+            "UNICHAR": "accepts 0 up to U+10FFFF; at least 1 to 0xFFFF must be supported; round-trips with UNICODE for graphic, format, and control code points",
+            "UNICODE": "Unicode code point of the first character; requires non-empty text",
+            "preference": "portable documents should use UNICHAR and UNICODE rather than CHAR and CODE"
+          },
+          "viewer_relevance": "Map code points through UNICHAR and UNICODE; keep CHAR and CODE for legacy 8-bit spreadsheets where code-page behavior is known.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.20.3 CHAR, §6.20.5 CODE, §6.20.25 UNICHAR, §6.20.26 UNICODE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.caseCleanupWhitespace",
+          "kind": "behavior",
+          "subject": [
+            "LOWER",
+            "UPPER",
+            "PROPER",
+            "CLEAN",
+            "TRIM"
+          ],
+          "value": {
+            "LOWER_UPPER": "Unicode default case mapping; every evaluator must map ASCII A-Z and a-z; locale-sensitive dotted and dotless I cases can differ",
+            "PROPER": "first letter uppercased; a letter after a non-letter uppercased; a letter after a letter lowercased; at least Latin letters must work",
+            "CLEAN": "removes characters in the Unicode Control (Cc) and unassigned (Cn) classes; space and all other printable characters keep their order",
+            "TRIM": "whitespace is TAB, LF, CR, or SPACE; removes leading and trailing whitespace and collapses each internal run to one space"
+          },
+          "viewer_relevance": "Normalize text for display or comparison with these rules; TRIM keeps a single internal space and CLEAN keeps spaces, so they are not interchangeable.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.20.4 CLEAN, §6.20.14 LOWER, §6.20.16 PROPER, §6.20.24 TRIM, §6.20.27 UPPER"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.fullHalfWidthMapping",
+          "kind": "behavior",
+          "subject": [
+            "ASC",
+            "JIS"
+          ],
+          "value": {
+            "ASC": "converts full-width ASCII and katakana to half-width forms; other characters pass through; some katakana expand to a base character plus a voiced or semi-voiced mark",
+            "JIS": "inverse direction: converts half-width ASCII and katakana to full-width forms"
+          },
+          "viewer_relevance": "Expect length changes: a single full-width katakana can become two half-width code points, so offsets measured before and after ASC or JIS differ.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.20.2 ASC, §6.20.11 JIS"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.baseDollarFixedText",
+          "kind": "behavior",
+          "subject": [
+            "BASE",
+            "DOLLAR",
+            "FIXED",
+            "TEXT"
+          ],
+          "value": {
+            "BASE": "non-negative integer to text in radix 2 to 36 using digits 0-9 then uppercase A-Z; MinimumLength pads with leading zeros and is ignored when the text is longer (lives in the number-conversion section, not the text section)",
+            "DOLLAR": "locale-specific currency text; the decimal count D sets the places shown, and a negative D rounds N; when D is omitted the locale's currency places apply, or 2 is assumed",
+            "FIXED": "rounds to D decimal places (default 2) and formats with locale rules; negative D rounds to the left; fractional D truncates toward zero; OmitSeparators TRUE drops group separators",
+            "TEXT": "formats a value with an implementation-defined format code"
+          },
+          "viewer_relevance": "Format display strings with FIXED and DOLLAR using explicit D; for radix output use BASE, remembering that its section sits under number conversion.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.19.3 BASE, §6.20.7 DOLLAR, §6.20.10 FIXED, §6.20.23 TEXT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.infotext.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "information functions",
+            "text functions"
+          ],
+          "value": [
+            "1. Evaluate error traps (ISERR, ISERROR, ISNA) before any function that would propagate the error.",
+            "2. Choose the type predicate matching the value, then use TYPE codes only when numeric codes are needed.",
+            "3. Resolve references with ISREF before dereferencing; take blank and empty-string policy from ISBLANK and COUNTBLANK.",
+            "4. Slice and search text by character positions, using FIND for case-sensitive literals and SEARCH only with known wildcard settings.",
+            "5. Normalize case and whitespace with TRIM and CLEAN before comparison, and recheck offsets after ASC or JIS width changes."
+          ],
+          "viewer_relevance": "Ordered checklist for a viewer that evaluates info and text functions consistently across locales and hosts.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.13 Information Functions, §6.20 Text Functions (synthesized)"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "odf-page-layout": {
       "$schema": "./facts.schema.json",
       "fact_set": "odf-page-layout",
@@ -22561,6 +23070,552 @@
             {
               "spec": "OASIS-ODF-1.3",
               "ref": "Part 3 §9, §19, §20"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-spreadsheet-tracked-changes-links": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-spreadsheet-tracked-changes-links",
+      "facts": [
+        {
+          "id": "odf.calctrack.consolidationElement",
+          "kind": "element-type",
+          "subject": [
+            "table:consolidation"
+          ],
+          "value": {
+            "purpose": "defines one consolidation: each cell of a target range aggregates the source cells that share its offset (or its row and column labels) across several source ranges",
+            "allowed_parents": [
+              "office:chart",
+              "office:drawing",
+              "office:presentation",
+              "office:spreadsheet",
+              "office:text"
+            ],
+            "children": "none",
+            "attributes": [
+              "table:function",
+              "table:link-to-source-data",
+              "table:source-cell-range-addresses",
+              "table:target-cell-address",
+              "table:use-labels"
+            ]
+          },
+          "viewer_relevance": "Locate the consolidation definition in a spreadsheet before recomputing a consolidated block; it carries no child elements, so all inputs come from its attributes.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §9.7 table:consolidation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.consolidationFunctions",
+          "kind": "value-space",
+          "subject": [
+            "table:consolidation/@table:function",
+            "table:function"
+          ],
+          "value": {
+            "numeric_reducers": [
+              "average",
+              "countnums",
+              "max",
+              "min",
+              "product",
+              "stdev",
+              "stdevp",
+              "sum",
+              "var",
+              "varp"
+            ],
+            "count": "counts non-empty cells including text; countnums counts only numeric cells",
+            "sample_vs_population": "stdev and var treat the inputs as a sample; stdevp and varp treat them as the whole population",
+            "other_names": "any string outside the enumerated set is implementation-defined"
+          },
+          "viewer_relevance": "Pick the aggregate for a consolidated cell from table:function; treat count and countnums differently when source ranges mix text and numbers.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §19.647 table:function, §19.647.2 table:consolidation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.consolidationLinkAndLabels",
+          "kind": "attributes",
+          "subject": [
+            "table:link-to-source-data",
+            "table:use-labels"
+          ],
+          "value": {
+            "link-to-source-data": "boolean, default false; when true the consolidated values stay tied to the sources and refresh when the sources change",
+            "use-labels": "one of none (default), row, column, both; when a label axis is enabled, cells pair by equal labels on that axis instead of by identical relative address"
+          },
+          "viewer_relevance": "Decide whether consolidated cells should be recomputed from the sources on load, and whether they match by label or by position.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §19.667 table:link-to-source-data, §19.747 table:use-labels, §9.7 table:consolidation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.consolidationRanges",
+          "kind": "attributes",
+          "subject": [
+            "table:source-cell-range-addresses",
+            "table:target-cell-address"
+          ],
+          "value": {
+            "source-cell-range-addresses": "cellRangeAddressList: one or more source cell ranges",
+            "target-cell-address": "cellAddress: the single anchor cell where the consolidated block starts"
+          },
+          "viewer_relevance": "Resolve the input ranges from the source list and anchor the output block at the single target address before evaluating table:function.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §19.717 table:source-cell-range-addresses, §19.735 table:target-cell-address, §18.3.4 cellAddress, §18.3.6 cellRangeAddressList"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.ddeLinksContainer",
+          "kind": "content-model",
+          "subject": [
+            "table:dde-links",
+            "table:dde-link"
+          ],
+          "value": {
+            "container": "table:dde-links holds every DDE link that spreadsheet formulas can reference; it has no attributes",
+            "allowed_parents": [
+              "office:chart",
+              "office:drawing",
+              "office:presentation",
+              "office:spreadsheet",
+              "office:text"
+            ],
+            "children": "one or more table:dde-link entries",
+            "stored_state": "each link keeps its DDE source and the data returned by its most recent connection"
+          },
+          "viewer_relevance": "Collect DDE link definitions from the container before evaluating formulas that depend on external DDE values; the stored last-connection data is what the file itself provides.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §9.8 table:dde-links; Part 3 §14.7.1 DDE connections overview"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.ddeLinkStructure",
+          "kind": "content-model",
+          "subject": [
+            "table:dde-link",
+            "office:dde-source",
+            "table:table"
+          ],
+          "value": {
+            "dde-link": "no attributes; children are one office:dde-source followed by one table:table cache",
+            "cache_table": "unnamed and unstyled grid; only the value attributes on its cells are used, and the cell elements themselves remain empty",
+            "dde-source_roles": {
+              "inside table:dde-link": "connection data for a DDE link usable in spreadsheet formulas",
+              "inside table:table": "the table is kept in sync through that DDE connection",
+              "inside text:section": "the section is kept in sync through that DDE connection"
+            }
+          },
+          "viewer_relevance": "Read the cached grid for the link's values and keep the office:dde-source connection data as the link's identity; the same element also appears on tables and text sections with a different role.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §14.7.4 table:dde-link, §14.7.5 office:dde-source, §9.8 table:dde-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.trackedChangesRoot",
+          "kind": "content-model",
+          "subject": [
+            "table:tracked-changes",
+            "table:track-changes"
+          ],
+          "value": {
+            "container": "single table:tracked-changes child of office:spreadsheet",
+            "enablement": "the container's presence further enables change tracking; table:track-changes is a boolean (default false) that states whether tracking is currently on",
+            "children": [
+              "table:cell-content-change",
+              "table:deletion",
+              "table:insertion",
+              "table:movement"
+            ],
+            "log_model": "one list entry per applied change, appended in the order changes were made"
+          },
+          "viewer_relevance": "Open the change log from tracked-changes before rendering cell values; each entry describes one edit that may or may not still be pending.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §9.9.1 General, §9.9.2 table:tracked-changes, §19.739 table:track-changes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.insertionRecord",
+          "kind": "content-model",
+          "subject": [
+            "table:insertion",
+            "table:count",
+            "table:position",
+            "table:type"
+          ],
+          "value": {
+            "parent": "table:tracked-changes",
+            "attributes": [
+              "table:acceptance-state",
+              "table:count",
+              "table:id",
+              "table:position",
+              "table:rejecting-change-id",
+              "table:table",
+              "table:type"
+            ],
+            "count": "number of inserted rows, columns, or tables; default 1",
+            "type": "row, column, or table",
+            "position": "integer index of the first inserted row, column, or table",
+            "children": [
+              "office:change-info",
+              "table:deletions",
+              "table:dependencies"
+            ]
+          },
+          "viewer_relevance": "Replay an insertion by inserting table:count rows, columns, or sheets at table:position on sheet table:table, then reconcile against acceptance state.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §9.9.3 table:insertion, §19.609 table:count, §19.695 table:position, §19.740.4 table:type for insertion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.deletionRecord",
+          "kind": "content-model",
+          "subject": [
+            "table:deletion",
+            "table:multi-deletion-spanned",
+            "table:type"
+          ],
+          "value": {
+            "parent": "table:tracked-changes",
+            "attributes": [
+              "table:acceptance-state",
+              "table:id",
+              "table:multi-deletion-spanned",
+              "table:position",
+              "table:rejecting-change-id",
+              "table:table",
+              "table:type"
+            ],
+            "type": "row, column, or table",
+            "simultaneous_deletes": "each removed row or column is its own element; the first element of a simultaneous set carries multi-deletion-spanned set to the total number removed",
+            "children": [
+              "office:change-info",
+              "table:cut-offs",
+              "table:deletions",
+              "table:dependencies"
+            ],
+            "content_rule": "the deleted cell content is held under table:dependencies or table:deletions"
+          },
+          "viewer_relevance": "Group consecutive deletion elements that share a simultaneous delete by reading multi-deletion-spanned on the first one, instead of treating each row as an independent edit.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §9.9.9 table:deletion, §19.676 table:multi-deletion-spanned, §19.740.3 table:type for deletion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.dependencyGraph",
+          "kind": "content-model",
+          "subject": [
+            "table:dependencies",
+            "table:dependency",
+            "table:id"
+          ],
+          "value": {
+            "containers": [
+              "table:cell-content-change",
+              "table:deletion",
+              "table:insertion",
+              "table:movement"
+            ],
+            "dependencies": "no attributes; zero or more table:dependency children",
+            "dependency": "no children; table:id names the earlier tracked change that the current change depends on"
+          },
+          "viewer_relevance": "Build an ordering graph from dependency ids so an accept or reject step never runs before the change it relies on.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §9.9.4 table:dependencies, §9.9.5 table:dependency, §19.652 table:id"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.deletionsContainers",
+          "kind": "content-model",
+          "subject": [
+            "table:deletions",
+            "table:cell-content-deletion",
+            "table:change-deletion"
+          ],
+          "value": {
+            "container": "table:deletions with no attributes; children are table:cell-content-deletion and table:change-deletion",
+            "cell-content-deletion": "optional table:id naming an earlier tracked change on the same cell that this deletion removes; children are table:cell-address and table:change-track-table-cell",
+            "change-deletion": "table:id of a previously tracked change removed by the current change; no children"
+          },
+          "viewer_relevance": "When a tracked change removes an earlier change, follow table:id from change-deletion or cell-content-deletion to find which entry is superseded.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §9.9.6 table:deletions, §9.9.7 table:cell-content-deletion, §9.9.8 table:change-deletion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.cutOffRecords",
+          "kind": "content-model",
+          "subject": [
+            "table:cut-offs",
+            "table:insertion-cut-off",
+            "table:movement-cut-off"
+          ],
+          "value": {
+            "container": "table:cut-offs, no attributes, child of table:deletion",
+            "insertion-cut-off": "table:id and table:position; marks where a tracked insertion was itself deleted",
+            "movement-cut-off": "table:position, table:start-position, table:end-position; marks deletion of a tracked movement; end-position is exclusive",
+            "span_rule": "start-position is inclusive and end-position is exclusive when several rows or columns are cut off together"
+          },
+          "viewer_relevance": "A cut-off marks an insertion or movement that was itself later deleted, so do not place its cells at that recorded location as if it were still live.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §9.9.10 table:cut-offs, §9.9.11 table:insertion-cut-off, §9.9.12 table:movement-cut-off, §19.633 table:end-position, §19.723 table:start-position"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.movementRecord",
+          "kind": "content-model",
+          "subject": [
+            "table:movement",
+            "table:source-range-address",
+            "table:target-range-address"
+          ],
+          "value": {
+            "parent": "table:tracked-changes",
+            "scope": "moves a single cell's content or a cell range's content",
+            "attributes": [
+              "table:acceptance-state",
+              "table:id",
+              "table:rejecting-change-id"
+            ],
+            "children": [
+              "office:change-info",
+              "table:deletions",
+              "table:dependencies",
+              "table:source-range-address",
+              "table:target-range-address"
+            ],
+            "address_leaves": "source-range-address and target-range-address have no children; they hold table:table plus either row and column (single cell) or start and end row, column, and table (range)",
+            "note": "the single-cell versus range attribute split is inferred from the attribute lists of the two address elements"
+          },
+          "viewer_relevance": "Apply a movement as a relocation from the source address to the target address, reading single-cell or range attributes depending on which form the element uses.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §9.9.13 table:movement, §9.9.14 table:source-range-address, §9.9.15 table:target-range-address"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.cellContentChangeRecord",
+          "kind": "content-model",
+          "subject": [
+            "table:cell-content-change",
+            "table:previous",
+            "table:cell-address"
+          ],
+          "value": {
+            "parent": "table:tracked-changes",
+            "attributes": [
+              "table:acceptance-state",
+              "table:id",
+              "table:rejecting-change-id"
+            ],
+            "children": [
+              "office:change-info",
+              "table:cell-address",
+              "table:deletions",
+              "table:dependencies",
+              "table:previous"
+            ],
+            "previous": "holds the content the change overwrote, with optional table:id naming an earlier tracked change on the same cell; its single child is table:change-track-table-cell"
+          },
+          "viewer_relevance": "To show the before-state of an edited cell, read table:previous; the cell address child identifies which cell changed.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §9.9.17 table:cell-content-change, §9.9.19 table:previous"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.cellAddressNumeric",
+          "kind": "value-space",
+          "subject": [
+            "table:cell-address",
+            "table:table",
+            "table:row",
+            "table:column"
+          ],
+          "value": {
+            "form": "numeric triple of table:table (sheet index), table:row, and table:column, all integers",
+            "not_a1_text": "change records never store A1-style text addresses",
+            "range_safety": "the numeric form can name positions outside the valid cell address range, unlike a normal cell reference",
+            "used_in": [
+              "table:cell-content-change",
+              "table:cell-content-deletion"
+            ]
+          },
+          "viewer_relevance": "Convert change-record addresses by integer row, column, and sheet index; do not parse them as A1 references.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §9.9.18 table:cell-address, §19.595 table:cell-address, §19.708 table:row, §19.598 table:column, §19.732 table:table"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.changeTrackTableCell",
+          "kind": "content-model",
+          "subject": [
+            "table:change-track-table-cell"
+          ],
+          "value": {
+            "allowed_parents": [
+              "table:cell-content-deletion",
+              "table:previous"
+            ],
+            "attributes": [
+              "office:value-type",
+              "office:value",
+              "office:date-value",
+              "office:time-value",
+              "office:boolean-value",
+              "office:string-value",
+              "office:currency",
+              "table:formula",
+              "table:cell-address",
+              "table:matrix-covered",
+              "table:number-matrix-columns-spanned",
+              "table:number-matrix-rows-spanned"
+            ],
+            "child": "one text:p carrying the displayed text",
+            "typing": "office:value-type decides which value attribute holds the stored content, using the same typing as ordinary table cells"
+          },
+          "viewer_relevance": "Decode a snapshot of a removed or overwritten cell with the usual cell-value rules, then show its text:p only as display fallback.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §9.9.16 table:change-track-table-cell, §19.595 table:cell-address, §19.646 table:formula, §19.371 office:boolean-value, §19.389 office:value-type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.acceptanceStateAndRejection",
+          "kind": "value-space",
+          "subject": [
+            "table:acceptance-state",
+            "table:rejecting-change-id"
+          ],
+          "value": {
+            "acceptance_state": [
+              "accepted",
+              "pending",
+              "rejected"
+            ],
+            "default": "pending",
+            "applies_to": [
+              "table:cell-content-change",
+              "table:deletion",
+              "table:insertion",
+              "table:movement"
+            ],
+            "rejecting_change_id": "string id of a previously tracked change that was rejected; present on the record that replaced it"
+          },
+          "viewer_relevance": "Only pending or accepted changes should show as live edits; rejected changes are history and their rejecting-change-id links them to the replacement.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §19.584 table:acceptance-state, §19.706 table:rejecting-change-id, §9.9.3 table:insertion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.calctrack.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "table:consolidation",
+            "table:dde-links",
+            "table:tracked-changes"
+          ],
+          "value": [
+            "1. Load table:dde-links and keep each link's cached grid as the offline value source.",
+            "2. For each table:consolidation, read the source list, target anchor, function, and label mode before computing output.",
+            "3. Walk the tracked-changes log in order, resolving table:id dependencies first.",
+            "4. Apply cut-offs and multi-deletion spans so removed rows, columns, or sheets are not drawn.",
+            "5. Render cell previous-state from table:previous only for pending or rejected entries, and keep accepted entries as current content."
+          ],
+          "viewer_relevance": "Ordered checklist for a viewer that replays spreadsheet consolidations, cached DDE values, and the change log.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 3 §9.7, §9.8, §9.9.2–§9.9.19 (synthesized)"
             }
           ],
           "confidence": "inferred"

@@ -1,0 +1,333 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-openformula-info-text-functions",
+  "facts": [
+    {
+      "id": "odf.of.infotext.cellInfoCatalog",
+      "kind": "value-space",
+      "subject": ["CELL", "CELL info_type"],
+      "value": {
+        "numeric_or_position": ["COL", "ROW", "SHEET", "WIDTH (zero-character units of the default font)", "PROTECT (1 or 0)", "PARENTHESES (1 or 0)", "COLOR (1 when negative values carry a color format)"],
+        "text_results": ["ADDRESS (absolute; sheet name only when it differs from the formula's sheet)", "FILENAME (file IRI; empty text for an unsaved file)", "CONTENTS (value without formatting)", "PREFIX (alignment marker: apostrophe left, quotation mark right, circumflex centered, backslash fill, otherwise empty)"],
+        "type_codes": "TYPE returns b for blank, l for label or text, v for numeric value",
+        "reference_rule": "a range reference is resolved to its top-left cell; an omitted reference means the current cell"
+      },
+      "viewer_relevance": "Use CELL info types to answer alignment, protection, width, and content-class questions without re-deriving them from the cell model.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.13.3 CELL, Table 17 CELL" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.cellFormatCodes",
+      "kind": "value-space",
+      "subject": ["CELL info_type FORMAT", "number format code"],
+      "value": {
+        "numeric_classes": {
+          "comma": "thousands separator present",
+          "F": "no thousands separator",
+          "C": "currency",
+          "S": "exponential",
+          "P": "percentage"
+        },
+        "decimal_places": "a digit immediately after the class letter gives the decimal place count",
+        "date_time_classes": {
+          "D1": "month-day-year family such as MMM-D-YY",
+          "D2": "DD-MM",
+          "D3": "MM-YY",
+          "D4": "DD-MM-YYYY HH:MM:SS",
+          "D5": "MM-DD",
+          "D6": "HH:MM:SS AM/PM",
+          "D7": "HH:MM AM/PM",
+          "D8": "HH:MM:SS",
+          "D9": "HH:MM"
+        },
+        "fallback_class": "G for every other format",
+        "suffixes": {"trailing hyphen-minus": "negative numbers use the color setting", "trailing parentheses": "positive or all values use parenthesized formatting"}
+      },
+      "viewer_relevance": "Map CELL FORMAT output to the display rules a viewer must reproduce: decimal count, date-time class, and the negative color and parenthesis suffixes.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.13.3 CELL, Info_Type FORMAT" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.formulaSheetInspection",
+      "kind": "behavior",
+      "subject": ["FORMULA", "ISFORMULA", "SHEET", "SHEETS"],
+      "value": {
+        "FORMULA": "returns the formula of a referenced cell as text; the text syntax is implementation-defined and it never propagates errors",
+        "ISFORMULA": "TRUE when the referenced cell is driven by a formula, even if that formula yields a constant; non-reference or multi-cell arguments are implementation-defined",
+        "SHEET": "1-based sheet number of a reference or sheet name; hidden sheets count; a multi-sheet range yields its first sheet; no argument or a reference without a sheet gives the formula's sheet; errors outside a table cell",
+        "SHEETS": "count of sheets in a reference, or in the whole document when no argument is given; hidden sheets count"
+      },
+      "viewer_relevance": "Support formula-inspection and sheet-index lookups in a viewer; SHEET numbering includes hidden sheets, so do not filter them out before counting.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.13.12 FORMULA, §6.13.18 ISFORMULA, §6.13.31 SHEET, §6.13.32 SHEETS" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.environmentInfo",
+      "kind": "value-space",
+      "subject": ["INFO", "INFO category"],
+      "value": {
+        "required_categories": {
+          "directory": "text of the current directory, ending in a path separator",
+          "memavail": "number of bytes available; 0 when known to be exhausted",
+          "memused": "number of bytes used by the data",
+          "numfile": "number of active worksheets in open files",
+          "osversion": "text operating-system version",
+          "origin": "text such as $A:  naming the top-left visible cell (top-right in right-to-left locales)",
+          "recalc": "text Automatic or Manual in the locale's wording",
+          "release": "text version of the implementation",
+          "system": "text operating-system type",
+          "totmem": "number of bytes total, including memory already used"
+        },
+        "extension": "evaluators may support further categories"
+      },
+      "viewer_relevance": "Expose INFO categories only where the host can answer them truthfully; zero and empty results have specific meanings for memory and origin.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.13.13 INFO, Table 18 INFO" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.errorTrapPredicates",
+      "kind": "behavior",
+      "subject": ["ISERR", "ISERROR", "ISNA", "NA", "ERROR.TYPE"],
+      "value": {
+        "ISERROR": "TRUE for any error value, including #N/A",
+        "ISERR": "TRUE for any error value except #N/A; equivalent to IF(ISNA(x), FALSE, ISERROR(x))",
+        "ISNA": "TRUE only for #N/A; a reference is judged by the value it refers to",
+        "NA": "zero arguments; returns #N/A",
+        "ERROR.TYPE": "returns 7 for #N/A; a non-error argument yields an error rather than a number",
+        "propagation": "none of these predicates propagate the errors they inspect"
+      },
+      "viewer_relevance": "Choose ISERR versus ISERROR deliberately: ISERR lets #N/A through as a meaningful lookup miss, while ISERROR traps it too.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.13.11 ERROR.TYPE, §6.13.15 ISERR, §6.13.16 ISERROR, §6.13.20 ISNA, §6.13.27 NA" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.typeTestPredicates",
+      "kind": "behavior",
+      "subject": ["ISLOGICAL", "ISNUMBER", "ISTEXT", "ISNONTEXT"],
+      "value": {
+        "ISLOGICAL": "TRUE for logical values; in evaluators without a distinct logical type it mirrors ISNUMBER",
+        "ISNUMBER": "TRUE for numbers; in evaluators without a logical type, ISNUMBER(TRUE) is TRUE",
+        "ISTEXT": "TRUE for text values; a reference to an empty cell is not text",
+        "ISNONTEXT": "exact complement of ISTEXT; a reference to an empty cell counts as non-text",
+        "errors": "none of these propagate errors; the predicates return FALSE (TRUE for ISNONTEXT) for error inputs"
+      },
+      "viewer_relevance": "Dispatch on value type with these predicates; an empty cell is non-text for ISNONTEXT but not text for ISTEXT, so test ISBLANK separately when emptiness matters.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.13.19 ISLOGICAL, §6.13.21 ISNONTEXT, §6.13.22 ISNUMBER, §6.13.25 ISTEXT" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.blankCellTests",
+      "kind": "behavior",
+      "subject": ["ISBLANK", "COUNTBLANK", "COUNTA"],
+      "value": {
+        "ISBLANK": "TRUE only for a genuinely empty cell; numbers, text, and logical values give FALSE; the empty string is not blank; errors give FALSE",
+        "COUNTBLANK": "counts cells that are blank for this purpose; a cell with numeric zero is not blank; whether an empty-string cell counts is implementation-defined; at least one reference must be accepted",
+        "COUNTA": "counts every non-blank cell, including error values and empty-string results"
+      },
+      "viewer_relevance": "Keep the three blank rules distinct: ISBLANK is per cell, COUNTBLANK depends on the empty-string policy, and COUNTA counts empty-string formulas as filled.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.13.7 COUNTA, §6.13.8 COUNTBLANK, §6.13.14 ISBLANK" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.typeCodeAndRefPredicate",
+      "kind": "value-space",
+      "subject": ["TYPE", "ISREF"],
+      "value": {
+        "TYPE_codes": {"1": "number", "2": "text", "4": "logical", "16": "error", "64": "array"},
+        "TYPE_reference_rule": "a reference is dereferenced and its formulas evaluated before the code is chosen",
+        "TYPE_interop_warning": "depending on code 4 for logical values harms interoperability",
+        "ISREF": "TRUE for a reference or a reference list, without dereferencing it; works on results of operators or functions that return references"
+      },
+      "viewer_relevance": "Branch on TYPE codes numerically, but never rely on the logical code 4 when writing portable documents; use ISREF before dereferencing an argument.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.13.24 ISREF, §6.13.33 TYPE, Table 19 TYPE" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.parityPredicates",
+      "kind": "behavior",
+      "subject": ["ISEVEN", "ISODD", "TRUNC"],
+      "value": {
+        "pre_step": "the argument is truncated toward zero first, so 3.9 counts as 3 (odd)",
+        "parity": "remainder after division by 2 decides: zero is even, one is odd",
+        "logical_argument": "implementation-defined; an evaluator may return an error or the numeric coercion of the logical value"
+      },
+      "viewer_relevance": "Truncate before testing parity; a fractional input never gets rounded up to the next integer.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.13.17 ISEVEN, §6.13.23 ISODD, §6.17.8 TRUNC" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.coercionN",
+      "kind": "behavior",
+      "subject": ["N", "T"],
+      "value": {
+        "N": "dereferences a reference, then returns numbers unchanged, 1 for TRUE and 0 for FALSE; text input is implementation-defined",
+        "T": "returns text unchanged and the empty string for any other type; T(5) is the empty string, not a numeric-to-text conversion"
+      },
+      "viewer_relevance": "Use N for numeric coercion of logical or reference inputs and T only to strip non-text values; neither converts numbers to digits.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.13.26 N, §6.20.22 T" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.textToNumberParsing",
+      "kind": "behavior",
+      "subject": ["VALUE", "NUMBERVALUE"],
+      "value": {
+        "VALUE": "accepts a signed or unsigned plain number with optional exponent and optional trailing percent regardless of locale; the en_US form also tolerates a leading currency sign and grouped thousands separators; date and time text becomes a serial number; unconvertible text is an error",
+        "NUMBERVALUE": "takes an optional single-character decimal separator and a group separator that must differ from it; the steps are: drop group separators before the first decimal separator, replace that decimal separator with a period, remove whitespace, prepend zero to a leading period, and strip trailing percent signs while dividing by 100 for each; the result must parse as a float or be an error"
+      },
+      "viewer_relevance": "Parse imported numeric text with NUMBERVALUE when the file's locale is unknown, and with VALUE when grouping and currency are expected to be en_US-style.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.13.28 NUMBERVALUE, §6.13.34 VALUE" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.sliceLeftRightMidLen",
+      "kind": "behavior",
+      "subject": ["LEFT", "RIGHT", "MID", "LEN", "CONCATENATE"],
+      "value": {
+        "LEFT": "first INT(Length) characters; default length 1; shorter text returns whole text; negative length is an error",
+        "RIGHT": "last INT(Length) characters; same default and error rules as LEFT",
+        "MID": "start must be at least 1 (negative start is an error); characters are taken for up to INT(length); start past the end gives the empty string; LEFT(T; n) equals MID(T; 1; n)",
+        "LEN": "counts characters, not bytes; numbers are converted to text first, including fractional digits and the decimal separator",
+        "normalization": "LEFT, RIGHT, MID, and LEN results can depend on Unicode normalization",
+        "CONCATENATE": "joins its arguments in order; the same result as the & operator"
+      },
+      "viewer_relevance": "Implement slicing on code-point or character boundaries as the spec counts them, not on bytes, and apply the normalization caveat when comparing extracted text.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.20.6 CONCATENATE, §6.20.12 LEFT, §6.20.13 LEN, §6.20.15 MID, §6.20.19 RIGHT" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.replaceSubstituteRepeat",
+      "kind": "behavior",
+      "subject": ["REPLACE", "SUBSTITUTE", "REPT"],
+      "value": {
+        "REPLACE": "start must be at least 1; start beyond the end clamps to the text length; count clamps to the remaining characters; count 0 inserts the new text before start; equivalent to LEFT, then new text, then MID",
+        "SUBSTITUTE": "without a which argument every occurrence of old text is replaced; with which, only that 1-based occurrence scanning from the left; no match or empty old text returns the input unchanged; which below 1 is an error; old and new text may differ in length",
+        "REPT": "count 0 gives the empty string; negative count is an error"
+      },
+      "viewer_relevance": "Apply REPLACE with clamped positions and SUBSTITUTE with occurrence numbering exactly as written; an empty search string is a no-op, not a match-everything.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.20.17 REPLACE, §6.20.18 REPT, §6.20.21 SUBSTITUTE" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.findSearchExact",
+      "kind": "behavior",
+      "subject": ["FIND", "SEARCH", "EXACT"],
+      "value": {
+        "FIND": "case-sensitive, literal match (no wildcards); returns the 1-based character position; start defaults to 1 and must be at least 1; missing text is an error",
+        "SEARCH": "same position semantics as FIND but case-insensitive; wildcard and regular-expression behavior depends on host properties",
+        "EXACT": "converts both arguments to text and returns TRUE only for a case-sensitive identical match"
+      },
+      "viewer_relevance": "Use FIND for literal case-sensitive positions and SEARCH only where the host's wildcard setting is known; EXACT is the safe equality test for text.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.20.8 EXACT, §6.20.9 FIND, §6.20.20 SEARCH" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.codepointMapping",
+      "kind": "value-space",
+      "subject": ["CHAR", "CODE", "UNICHAR", "UNICODE"],
+      "value": {
+        "CHAR": "numeric to character with a 127 limit for interoperability; values up to 255 are accepted by some evaluators; above 255 is an error; CODE(CHAR(n)) should return n for 1 to 255; above 127 the glyph can be code-page dependent",
+        "CODE": "numeric code of the first character; codes above 127 are implementation-defined",
+        "UNICHAR": "accepts 0 up to U+10FFFF; at least 1 to 0xFFFF must be supported; round-trips with UNICODE for graphic, format, and control code points",
+        "UNICODE": "Unicode code point of the first character; requires non-empty text",
+        "preference": "portable documents should use UNICHAR and UNICODE rather than CHAR and CODE"
+      },
+      "viewer_relevance": "Map code points through UNICHAR and UNICODE; keep CHAR and CODE for legacy 8-bit spreadsheets where code-page behavior is known.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.20.3 CHAR, §6.20.5 CODE, §6.20.25 UNICHAR, §6.20.26 UNICODE" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.caseCleanupWhitespace",
+      "kind": "behavior",
+      "subject": ["LOWER", "UPPER", "PROPER", "CLEAN", "TRIM"],
+      "value": {
+        "LOWER_UPPER": "Unicode default case mapping; every evaluator must map ASCII A-Z and a-z; locale-sensitive dotted and dotless I cases can differ",
+        "PROPER": "first letter uppercased; a letter after a non-letter uppercased; a letter after a letter lowercased; at least Latin letters must work",
+        "CLEAN": "removes characters in the Unicode Control (Cc) and unassigned (Cn) classes; space and all other printable characters keep their order",
+        "TRIM": "whitespace is TAB, LF, CR, or SPACE; removes leading and trailing whitespace and collapses each internal run to one space"
+      },
+      "viewer_relevance": "Normalize text for display or comparison with these rules; TRIM keeps a single internal space and CLEAN keeps spaces, so they are not interchangeable.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.20.4 CLEAN, §6.20.14 LOWER, §6.20.16 PROPER, §6.20.24 TRIM, §6.20.27 UPPER" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.fullHalfWidthMapping",
+      "kind": "behavior",
+      "subject": ["ASC", "JIS"],
+      "value": {
+        "ASC": "converts full-width ASCII and katakana to half-width forms; other characters pass through; some katakana expand to a base character plus a voiced or semi-voiced mark",
+        "JIS": "inverse direction: converts half-width ASCII and katakana to full-width forms"
+      },
+      "viewer_relevance": "Expect length changes: a single full-width katakana can become two half-width code points, so offsets measured before and after ASC or JIS differ.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.20.2 ASC, §6.20.11 JIS" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.baseDollarFixedText",
+      "kind": "behavior",
+      "subject": ["BASE", "DOLLAR", "FIXED", "TEXT"],
+      "value": {
+        "BASE": "non-negative integer to text in radix 2 to 36 using digits 0-9 then uppercase A-Z; MinimumLength pads with leading zeros and is ignored when the text is longer (lives in the number-conversion section, not the text section)",
+        "DOLLAR": "locale-specific currency text; the decimal count D sets the places shown, and a negative D rounds N; when D is omitted the locale's currency places apply, or 2 is assumed",
+        "FIXED": "rounds to D decimal places (default 2) and formats with locale rules; negative D rounds to the left; fractional D truncates toward zero; OmitSeparators TRUE drops group separators",
+        "TEXT": "formats a value with an implementation-defined format code"
+      },
+      "viewer_relevance": "Format display strings with FIXED and DOLLAR using explicit D; for radix output use BASE, remembering that its section sits under number conversion.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.19.3 BASE, §6.20.7 DOLLAR, §6.20.10 FIXED, §6.20.23 TEXT" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.infotext.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["information functions", "text functions"],
+      "value": [
+        "1. Evaluate error traps (ISERR, ISERROR, ISNA) before any function that would propagate the error.",
+        "2. Choose the type predicate matching the value, then use TYPE codes only when numeric codes are needed.",
+        "3. Resolve references with ISREF before dereferencing; take blank and empty-string policy from ISBLANK and COUNTBLANK.",
+        "4. Slice and search text by character positions, using FIND for case-sensitive literals and SEARCH only with known wildcard settings.",
+        "5. Normalize case and whitespace with TRIM and CLEAN before comparison, and recheck offsets after ASC or JIS width changes."
+      ],
+      "viewer_relevance": "Ordered checklist for a viewer that evaluates info and text functions consistently across locales and hosts.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.13 Information Functions, §6.20 Text Functions (synthesized)" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}

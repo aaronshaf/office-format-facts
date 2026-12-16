@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 9aa8dd21022b
+facts-digest: 7d927c45f017
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 180 |
-| Unique facts | 2539 |
+| Fact sets | 182 |
+| Unique facts | 2576 |
 | Mappings | 49 |
-| Pages | 181 |
+| Pages | 183 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -65,6 +65,7 @@ facts-digest: 9aa8dd21022b
 | odf-numbering-basic | 12 | 10 | 1 | 1 | 0 |
 | odf-openformula-calc-settings | 14 | 3 | 0 | 11 | 0 |
 | odf-openformula-errors-arrays | 12 | 11 | 0 | 1 | 0 |
+| odf-openformula-info-text-functions | 19 | 18 | 0 | 1 | 0 |
 | odf-page-layout | 15 | 12 | 2 | 1 | 0 |
 | odf-paragraph-layout | 19 | 16 | 2 | 1 | 0 |
 | odf-presentation-comments-shows | 12 | 11 | 0 | 1 | 0 |
@@ -82,6 +83,7 @@ facts-digest: 9aa8dd21022b
 | odf-spreadsheet-formats | 12 | 9 | 2 | 1 | 0 |
 | odf-spreadsheet-page-setup-breaks | 12 | 11 | 0 | 1 | 0 |
 | odf-spreadsheet-tables-filters | 11 | 9 | 1 | 1 | 0 |
+| odf-spreadsheet-tracked-changes-links | 18 | 17 | 0 | 1 | 0 |
 | odf-spreadsheet-views-outlines | 12 | 11 | 0 | 1 | 0 |
 | odf-tables-advanced | 12 | 11 | 0 | 1 | 0 |
 | odf-tables-basic | 12 | 12 | 0 | 0 | 0 |
@@ -210,8 +212,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 180 |
-| Unique facts | 2539 |
+| Fact sets (total) | 182 |
+| Unique facts | 2576 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -266,6 +268,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-numbering-basic | 12 | numbering (10) | — | 2 paired |
 | odf-openformula-calc-settings | 14 | — | — | — |
 | odf-openformula-errors-arrays | 12 | formula-semantics (22) | — | 1 paired |
+| odf-openformula-info-text-functions | 19 | — | — | — |
 | odf-page-layout | 15 | page-layout (23) | — | 2 paired |
 | odf-paragraph-layout | 19 | paragraph-layout (24) | — | 2 paired |
 | odf-presentation-comments-shows | 12 | presentation-comments-shows (10) | — | 1 paired |
@@ -283,6 +286,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-spreadsheet-formats | 12 | spreadsheet-formats (12) | — | 2 paired |
 | odf-spreadsheet-page-setup-breaks | 12 | spreadsheet-page-setup (10) | — | 1 paired |
 | odf-spreadsheet-tables-filters | 11 | spreadsheet-tables-filters (10) | — | 1 paired |
+| odf-spreadsheet-tracked-changes-links | 18 | — | — | — |
 | odf-spreadsheet-views-outlines | 12 | spreadsheet-views-outlines (10) | — | 1 paired |
 | odf-tables-advanced | 12 | tables-advanced (12) | — | 1 paired |
 | odf-tables-basic | 12 | tables (10) | — | 3 paired |
