@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: cc2e5c76490d
+facts-digest: a8e2707725e7
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 176 |
-| Unique facts | 2469 |
+| Fact sets | 178 |
+| Unique facts | 2505 |
 | Mappings | 49 |
-| Pages | 177 |
+| Pages | 179 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -21,6 +21,7 @@ facts-digest: cc2e5c76490d
 
 | fact_set | facts | spec-stated | observed | inferred | word-pending |
 |---|---:|---:|---:|---:|---:|
+| dml-2010-2022-drawing-theme-extensions | 19 | 18 | 0 | 1 | 0 |
 | dml-chart-2012-extensions | 17 | 17 | 0 | 0 | 0 |
 | dml-chart-2014-2017-extensions | 16 | 15 | 0 | 1 | 0 |
 | dml-chart-drawings | 15 | 13 | 0 | 2 | 0 |
@@ -32,6 +33,7 @@ facts-digest: cc2e5c76490d
 | dml-model3d-svg-sketchy-extensions | 18 | 17 | 0 | 1 | 0 |
 | dml-preset-guides-effects | 15 | 14 | 0 | 1 | 0 |
 | dml-shapes-transforms | 13 | 12 | 0 | 1 | 1 |
+| dml-smartart-diagram-extensions | 17 | 16 | 0 | 1 | 0 |
 | dml-smartart-diagrams | 14 | 12 | 0 | 2 | 0 |
 | dml-spreadsheet-drawings | 17 | 15 | 0 | 2 | 0 |
 | dml-theme-colors | 12 | 11 | 0 | 1 | 2 |
@@ -206,8 +208,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 176 |
-| Unique facts | 2469 |
+| Fact sets (total) | 178 |
+| Unique facts | 2505 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -218,6 +220,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Fact Set | Facts | Lean Suites (Vectors) | Alloy Models | Corpus Fixtures |
 |---|---:|---|---|---|
+| dml-2010-2022-drawing-theme-extensions | 19 | — | — | — |
 | dml-chart-2012-extensions | 17 | — | — | — |
 | dml-chart-2014-2017-extensions | 16 | — | — | — |
 | dml-chart-drawings | 15 | — | — | — |
@@ -229,6 +232,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | dml-model3d-svg-sketchy-extensions | 18 | — | — | — |
 | dml-preset-guides-effects | 15 | dml-guides-effects (12) | — | 2 paired |
 | dml-shapes-transforms | 13 | drawing-transforms (11), presentation-visuals-media (7) | slide_tables | 1 paired |
+| dml-smartart-diagram-extensions | 17 | — | — | — |
 | dml-smartart-diagrams | 14 | dml-guides-effects (12) | smartart_diagrams | — |
 | dml-spreadsheet-drawings | 17 | — | — | — |
 | dml-theme-colors | 12 | theme-colors (15) | theme_colors | 2 paired |
