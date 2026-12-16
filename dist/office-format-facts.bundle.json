@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "f604da56f3d4bef02383a00f0984b81bd8b74eec8a6a19a6ad9d0055b9c15ef3",
+  "sources_sha256": "2ddbaa604b5d19169e90c206fc23ff10dedf7e21f42547652697975ee556f6eb",
   "counts": {
-    "fact_sets": 138,
-    "facts": 1877,
+    "fact_sets": 141,
+    "facts": 1918,
     "mappings": 49,
     "conformance_suites": 58,
     "conformance_cases": 674
@@ -34683,6 +34683,782 @@
         }
       ]
     },
+    "sml-conditional-formatting-dxf": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-conditional-formatting-dxf",
+      "facts": [
+        {
+          "id": "sml.cf.sqrefMultiRange",
+          "kind": "attributes",
+          "subject": [
+            "worksheet/conditionalFormatting",
+            "@sqref",
+            "@pivot"
+          ],
+          "value": {
+            "sqref_syntax": "space-separated sequence of one or more A1 cell or range coordinates (for example 'B2:B10 D2:E8') sharing the child cfRule set",
+            "pivot_flag": "optional boolean @pivot marks conditional formatting bound to a PivotTable selection rather than static grid coordinates",
+            "overlap": "distinct conditionalFormatting blocks on the same sheet may intersect; every cfRule targeting a cell enters that cell's priority-sorted evaluation list"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.18 conditionalFormatting, §18.18.76 ST_Sqref"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.cf.ruleTypeEnum18",
+          "kind": "value-space",
+          "subject": [
+            "cfRule/@type",
+            "ST_CfType"
+          ],
+          "value": {
+            "types": [
+              "expression",
+              "cellIs",
+              "colorScale",
+              "dataBar",
+              "iconSet",
+              "top10",
+              "uniqueValues",
+              "duplicateValues",
+              "containsText",
+              "notContainsText",
+              "beginsWith",
+              "endsWith",
+              "containsBlanks",
+              "notContainsBlanks",
+              "containsErrors",
+              "notContainsErrors",
+              "timePeriod",
+              "aboveAverage"
+            ],
+            "count": 18,
+            "text_blank_error_flags": "containsText/notContainsText/beginsWith/endsWith pair @text with a generated formula; blanks and errors test empty strings/cells or # error states; uniqueValues/duplicateValues compare across the full sqref union"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.10 cfRule, §18.18.12 ST_CfType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.cf.priorityAndStopIfTrue",
+          "kind": "behavior",
+          "subject": [
+            "cfRule/@priority",
+            "cfRule/@stopIfTrue"
+          ],
+          "value": {
+            "priority": "required positive integer where 1 represents highest precedence and each cfRule on a worksheet carries a distinct rank",
+            "stopIfTrue": "boolean defaulting to false; when true and the dxf-backed rule matches a cell, lower-priority dxf overlays are skipped for that cell",
+            "visualizer_rules": "colorScale, dataBar, and iconSet paint range-normalized indicators and still allow non-conflicting dxf formatting unless blocked by an earlier stopIfTrue match"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.10 cfRule"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.cf.cellIsOperators",
+          "kind": "attributes",
+          "subject": [
+            "cfRule[@type='cellIs']/@operator",
+            "cfRule/formula"
+          ],
+          "value": {
+            "operators_1_formula": [
+              "lessThan",
+              "lessThanOrEqual",
+              "equal",
+              "notEqual",
+              "greaterThanOrEqual",
+              "greaterThan",
+              "containsText",
+              "notContains",
+              "beginsWith",
+              "endsWith"
+            ],
+            "operators_2_formulas": [
+              "between",
+              "notBetween"
+            ],
+            "formula_cardinality": "between and notBetween supply two child <formula> bounds evaluated inclusively; all other cellIs operators supply one <formula> operand"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.10 cfRule, §18.3.1.43 formula, §18.18.15 ST_ConditionalFormattingOperator"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.cf.expressionTopLeftAnchor",
+          "kind": "behavior",
+          "subject": [
+            "cfRule[@type='expression']/formula",
+            "conditionalFormatting/@sqref"
+          ],
+          "value": {
+            "anchor_cell": "unanchored A1 references inside <formula> are written relative to the top-left cell of the first range token in conditionalFormatting/@sqref",
+            "cell_shift": "for each evaluated cell in sqref, relative coordinates shift by row and column delta from that anchor while $-locked row or column coordinates stay fixed",
+            "truthiness": "the rule applies when the shifted expression evaluates to boolean TRUE or any non-zero numeric value"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.10 cfRule, §18.3.1.43 formula"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.cf.colorScaleInterpolation",
+          "kind": "content-model",
+          "subject": [
+            "cfRule/colorScale",
+            "colorScale/cfvo",
+            "colorScale/color"
+          ],
+          "value": {
+            "cfvo_types": [
+              "num",
+              "percent",
+              "max",
+              "min",
+              "formula",
+              "percentile"
+            ],
+            "stops": "two-stop scales pair 2 <cfvo> thresholds with 2 <color> entries; three-stop scales pair 3 <cfvo> thresholds (min, midpoint, max) with 3 <color> entries",
+            "interpolation": "numeric cell values clamp to endpoint stops and linearly interpolate R, G, and B channels between adjacent resolved stop values"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.11 cfvo, §18.3.1.16 colorScale, §18.18.13 ST_CfvoType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.cf.dataBarBounds",
+          "kind": "attributes",
+          "subject": [
+            "cfRule/dataBar",
+            "@minLength",
+            "@maxLength",
+            "@showValue"
+          ],
+          "value": {
+            "defaults": {
+              "minLength": 10,
+              "maxLength": 90,
+              "showValue": true
+            },
+            "children": "contains exactly two <cfvo> bounds (start and end thresholds) followed by one fill <color>",
+            "length_mapping": "cell fill width scales linearly between minLength and maxLength percent of cell width; showValue='0' hides cell text while retaining the bar"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.28 dataBar, §18.3.1.11 cfvo"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.cf.iconSetPresetsAndFlags",
+          "kind": "attributes",
+          "subject": [
+            "cfRule/iconSet",
+            "@iconSet",
+            "@showValue",
+            "@percent",
+            "@reverse",
+            "@gte"
+          ],
+          "value": {
+            "presets": [
+              "3Arrows",
+              "3ArrowsGray",
+              "3Flags",
+              "3TrafficLights1",
+              "3TrafficLights2",
+              "3Signs",
+              "3Symbols",
+              "3Symbols2",
+              "4Arrows",
+              "4ArrowsGray",
+              "4RedToBlack",
+              "4Rating",
+              "4TrafficLights",
+              "5Arrows",
+              "5ArrowsGray",
+              "5Rating",
+              "5Quarters"
+            ],
+            "defaults": {
+              "iconSet": "3TrafficLights1",
+              "showValue": true,
+              "percent": true,
+              "reverse": false,
+              "gte": true
+            },
+            "threshold_comparison": "cfvo/@gte (default true) selects >= against the threshold; false selects strict > ; reverse='1' flips icon assignment order across buckets"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.49 iconSet, §18.3.1.11 cfvo, §18.18.42 ST_IconSetType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.cf.top10AndAboveAverage",
+          "kind": "attributes",
+          "subject": [
+            "cfRule[@type='top10']",
+            "cfRule[@type='aboveAverage']"
+          ],
+          "value": {
+            "top10_defaults": {
+              "top": true,
+              "percent": false,
+              "rank": 10
+            },
+            "top10_behavior": "ranks numeric cells across sqref from highest (top='1') or lowest (top='0'); percent='1' treats rank as top/bottom percentage of numeric count",
+            "aboveAverage_defaults": {
+              "aboveAverage": true,
+              "equalAverage": false,
+              "stdDev": 0
+            },
+            "aboveAverage_behavior": "compares numeric cells against sqref arithmetic mean shifted by +/- stdDev sample standard deviations (0..3), optionally matching equality when equalAverage='1'"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.10 cfRule"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.cf.timePeriodBuckets",
+          "kind": "value-space",
+          "subject": [
+            "cfRule[@type='timePeriod']/@timePeriod",
+            "ST_TimePeriod"
+          ],
+          "value": {
+            "periods": [
+              "today",
+              "yesterday",
+              "tomorrow",
+              "last7Days",
+              "thisMonth",
+              "lastMonth",
+              "nextMonth",
+              "thisWeek",
+              "lastWeek",
+              "nextWeek"
+            ],
+            "evaluation": "evaluates numeric date serials (under workbook 1900 or 1904 epoch) against the viewer's current calendar day, week (Sunday–Saturday), or month boundaries"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.10 cfRule, §18.18.82 ST_TimePeriod"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.cf.dxfsTableAndId",
+          "kind": "content-model",
+          "subject": [
+            "styles/dxfs",
+            "dxfs/dxf",
+            "cfRule/@dxfId"
+          ],
+          "value": {
+            "index_base": "cfRule/@dxfId is a zero-based index into styleSheet/dxfs/dxf inside /xl/styles.xml",
+            "children": [
+              "font",
+              "numFmt",
+              "fill",
+              "alignment",
+              "border",
+              "protection"
+            ],
+            "count_attr": "dxfs/@count declares the record count; missing @dxfId leaves cell styling untouched when a rule carries no differential visual override"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.8.14 dxf, §18.8.15 dxfs, §18.3.1.10 cfRule"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.cf.dxfPartialMergePrecedence",
+          "kind": "behavior",
+          "subject": [
+            "dxf",
+            "cellXfs/xf",
+            "differential overlay merge"
+          ],
+          "value": {
+            "sparse_override": "each dxf acts as a sparse patch rather than a full cellXf replacement",
+            "subproperty_granularity": "only explicitly present child properties (for instance font/b or border/bottom without replacing font/name or border/left) override the resolved base cellXf",
+            "multi_rule_stacking": "when multiple matching rules apply without stopIfTrue, higher-priority rules (smaller @priority integer) win per conflicting sub-property"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.8.14 dxf, §18.8.15 dxfs"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.cf.dxfSolidFillBgColorQuirk",
+          "kind": "producer-behavior",
+          "subject": [
+            "dxf/fill/patternFill[@patternType='solid']",
+            "bgColor",
+            "fgColor"
+          ],
+          "value": {
+            "cellXf_normal": "in styleSheet/fills/fill/patternFill[@patternType='solid'], Excel writes the visible fill color in fgColor and ignores bgColor",
+            "dxf_solid_quirk": "inside styleSheet/dxfs/dxf/fill/patternFill[@patternType='solid'], Excel stores the solid highlight color in bgColor instead of fgColor",
+            "viewer_rule": "viewers evaluating dxf solid patternFills should read bgColor first when present and fall back to fgColor when bgColor is omitted"
+          },
+          "provenance": [
+            {
+              "spec": "MS-OE376",
+              "edition": "current",
+              "ref": "§2.1.240 Part 1 §18.8.32 patternFill (dxf solid fill bgColor)"
+            },
+            {
+              "spec": "observation",
+              "ref": "Excel and LibreOffice Calc dxf solid fill color lookup"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
+        },
+        {
+          "id": "sml.cf.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "split conditionalFormatting/@sqref on whitespace into all target ranges and honor @pivot when set",
+            "sort active cfRule entries per cell by ascending @priority (1 highest) and stop after matching @stopIfTrue='1'",
+            "anchor expression and formula-based rule references to the top-left cell of the first sqref range before offsetting per cell",
+            "validate cellIs @operator formula counts (2 for between/notBetween, 1 otherwise) and evaluate colorScale, dataBar, and iconSet cfvo thresholds",
+            "apply cfRule/@dxfId as a sparse sub-property overlay onto base cellXf and prefer bgColor for dxf solid patternFill"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.10, §18.3.1.18, §18.8.14–§18.8.15"
+            },
+            {
+              "spec": "MS-OE376",
+              "edition": "current",
+              "ref": "§2.1.240 patternFill"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "sml-external-links-names-connections": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-external-links-names-connections",
+      "facts": [
+        {
+          "id": "sml.extlink.externalReferencesIndex",
+          "kind": "mapping",
+          "subject": [
+            "workbook/externalReferences",
+            "externalReference/@r:id",
+            "[n]Sheet!A1"
+          ],
+          "value": {
+            "index_base": "1-based ordinal position in workbook/externalReferences/externalReference maps directly to [1], [2], ... in formula external workbook prefixes",
+            "syntax": "unquoted [1]Sheet1!A1 or quoted '[1]Sheet Name'!A1, plus workbook-level external defined name [1]!MyName",
+            "resolution": "each externalReference/@r:id resolves via xl/_rels/workbook.xml.rels to an /xl/externalLinks/externalLinkN.xml part"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.2.8 externalReference, §18.2.9 externalReferences, §18.17.2.3"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.extlink.externalBookCache",
+          "kind": "content-model",
+          "subject": [
+            "xl/externalLinks/externalLinkN.xml",
+            "externalBook",
+            "sheetNames",
+            "definedNames",
+            "sheetDataSet"
+          ],
+          "value": {
+            "root": "externalLink/@r:id? wraps one of externalBook, ddeLink, or oleLink",
+            "externalBook_children": [
+              "sheetNames/sheetName/@val",
+              "definedNames/definedName",
+              "sheetDataSet/sheetData"
+            ],
+            "offline_cache": "sheetData[@sheetId] indexes 0-based into sheetNames and holds row/cell[@r,@t]/v cached external values for offline rendering without opening the target workbook"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.9 External Workbook References, §18.14.7 externalBook, §18.14.8 externalLink, §18.14.13–§18.14.15"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.extlink.ddeAndOleLinks",
+          "kind": "content-model",
+          "subject": [
+            "externalLink/ddeLink",
+            "externalLink/oleLink"
+          ],
+          "value": {
+            "ddeLink": "carries @ddeService and @ddeTopic plus ddeItems/ddeItem[@name, @ole, @advise, @preferPic]/values cached matrix results",
+            "oleLink": "carries @r:id, @progId, and @update ('always' or 'onCall') plus oleItems/oleItem[@name, @icon, @advise, @preferPic]",
+            "viewer_fallback": "static viewers never open live DDE conversations or activate OLE servers; display cached values or formula cached <v> instead"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.14.4 ddeItem, §18.14.5 ddeLink, §18.14.10 oleItem, §18.14.11 oleLink, §18.18.51 ST_OleUpdate"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.extlink.definedNamesScope",
+          "kind": "behavior",
+          "subject": [
+            "workbook/definedNames/definedName",
+            "@localSheetId"
+          ],
+          "value": {
+            "global_scope": "definedName omitting @localSheetId applies across the entire workbook",
+            "local_scope": "definedName/@localSheetId holds a 0-based index into workbook/sheets/sheet scoping the name to one worksheet",
+            "shadowing": "when both a local and a global definedName share the same case-insensitive identifier, formula evaluation on that sheet resolves the sheet-local definition first"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.2.5 definedName, §18.2.6 definedNames"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.extlink.builtinXlnmNames",
+          "kind": "value-space",
+          "subject": [
+            "definedName/@name",
+            "_xlnm.* built-in names"
+          ],
+          "value": {
+            "reserved_names": [
+              "_xlnm.Print_Area",
+              "_xlnm.Print_Titles",
+              "_xlnm.Criteria",
+              "_xlnm.Database",
+              "_xlnm.Extract",
+              "_xlnm._FilterDatabase",
+              "_xlnm.Sheet_Title",
+              "_xlnm.Consolidate_Area"
+            ],
+            "semantics": "_xlnm.Print_Area and _xlnm.Print_Titles drive sheet pagination; _xlnm._FilterDatabase marks active autoFilter or advanced filter ranges; _xlnm.Criteria/_xlnm.Database/_xlnm.Extract back database queries; _xlnm.Sheet_Title names sheet-level title cells"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.2.5 definedName (Built-in Defined Names)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.extlink.definedNameFlags",
+          "kind": "attributes",
+          "subject": [
+            "definedName/@hidden",
+            "@function",
+            "@vbProcedure",
+            "@publishToServer"
+          ],
+          "value": {
+            "flags": {
+              "hidden": "boolean (default false) hiding the entry from Name Manager UI lists (commonly true for _xlnm._FilterDatabase)",
+              "function": "boolean indicating an XLM macro/custom function definition",
+              "vbProcedure": "boolean indicating the name calls a VBA procedure rather than returning a value/range",
+              "publishToServer": "boolean marking the range/name eligible for spreadsheet server web publishing"
+            },
+            "metadata_attrs": [
+              "comment",
+              "customMenu",
+              "description",
+              "help",
+              "statusBar",
+              "functionGroupId",
+              "xlm",
+              "shortcutKey"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.2.5 definedName"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.extlink.connectionsPart",
+          "kind": "packaging",
+          "subject": [
+            "xl/connections.xml",
+            "connections/connection",
+            "@id",
+            "@type",
+            "@keepAlive",
+            "@refreshOnLoad"
+          ],
+          "value": {
+            "part": "/xl/connections.xml linked from workbook.xml.rels",
+            "types": {
+              "1": "ODBC",
+              "2": "DAO",
+              "3": "File",
+              "4": "HTML (web query)",
+              "5": "OLEDB",
+              "6": "Text",
+              "7": "ADO",
+              "8": "DSP (Data Source Provider)"
+            },
+            "lifecycle_flags": "@id provides a unique positive integer key referenced by queryTables/PivotCaches; @keepAlive (default false), @refreshOnLoad (default false), @saveData (default true), and @credentials control connection retention and automatic reload behavior"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.4 Connections Part, §18.13.1 connection, §18.13.2 connections"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.extlink.connectionSubElements",
+          "kind": "content-model",
+          "subject": [
+            "connection/dbPr",
+            "connection/olapPr",
+            "connection/webPr",
+            "connection/textPr"
+          ],
+          "value": {
+            "dbPr": "SQL/OLEDB/ODBC settings carrying @connection string, @command query text, and @commandType (1 cube, 2 SQL, 3 table, 4 default, 5 list)",
+            "olapPr": "OLAP cube flags @local, @localConnection, @localRefresh, @sendLocale, and @rowDrillCount",
+            "webPr": "HTML scrape configuration carrying @url, @post, @htmlTables, @parsePre, @consecutive, @firstRow, @xl97, @xl2000, @textDates, @htmlFormat, and optional <tables>",
+            "textPr": "delimited/fixed-width import rules carrying @fileType, @codePage, @firstRow, @sourceFile, @delimited, @decimal, @thousands, delimiter flags (@tab/@space/@comma/@semicolon/@consecutive), @qualifier, and <textFields>"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.13.3 dbPr, §18.13.5 olapPr, §18.13.12 textPr, §18.13.13 webPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.extlink.queryTablesPart",
+          "kind": "packaging",
+          "subject": [
+            "xl/queryTables/queryTableN.xml",
+            "queryTable/@connectionId",
+            "queryTableRefresh"
+          ],
+          "value": {
+            "part": "/xl/queryTables/queryTableN.xml linked from each hosting worksheet's .rels",
+            "binding": "queryTable/@connectionId links to xl/connections.xml connection/@id; the target cell rectangle on the worksheet is tracked via a matching hidden/named workbook definedName (matching queryTable/@name)",
+            "layout_flags": [
+              "@autoFormatId",
+              "@preserveFormatting",
+              "@adjustColumnWidth",
+              "@fillFormulas",
+              "@rowNumbers",
+              "@disableRefresh",
+              "@growShrinkType"
+            ]
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.14 Query Table Part, §18.12.1–§18.12.2 queryTable"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.extlink.webPublishing",
+          "kind": "content-model",
+          "subject": [
+            "workbook/webPublishing",
+            "workbook/webPublishItems",
+            "webPublishItem"
+          ],
+          "value": {
+            "webPublishing": "workbook export defaults: @css, @thicket, @longFileNames, @vml, @allowPng, @targetScreenSize, @dpi, and @codePage",
+            "webPublishItems": "lists webPublishItem entries with @id, @divId, @sourceType ('sheet', 'printArea', 'autoFilter', 'range', 'chart', 'pivotTable', 'query', 'label'), @sourceRef, @sourceObject, @destinationFile, @title, and @autoRepublish"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.2.23 webPublishing, §18.2.24 webPublishItem, §18.2.25 webPublishItems, §18.18.90 ST_WebSourceType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.extlink.externalRelTargetMode",
+          "kind": "packaging",
+          "subject": [
+            "externalLinkN.xml.rels",
+            "Relationship/@TargetMode",
+            "externalBook/@r:id"
+          ],
+          "value": {
+            "rel_location": "xl/externalLinks/_rels/externalLinkN.xml.rels stores the Relationship referenced by externalBook/@r:id or oleLink/@r:id",
+            "target_mode": "Relationship/@TargetMode MUST be 'External', pointing via relative file path, UNC share, or remote URI rather than an internal ZIP part"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.9 External Workbook References, Part 2 §9.3 Relationships"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.extlink.securityNoAutoFetch",
+          "kind": "invariant",
+          "subject": [
+            "externalBook",
+            "connections/connection",
+            "TargetMode='External'"
+          ],
+          "value": {
+            "network_isolation": "viewers MUST NOT automatically fetch remote URIs, UNC shares, or external workbooks on document open",
+            "connection_isolation": "ignore connection/@refreshOnLoad and webPr/@url/dbPr/@connection credentials during static viewing; render cached worksheet <v> and externalBook/sheetDataSet values instead"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.13, §18.14"
+            },
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1 external links and connections trust model"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.extlink.updateLinksPolicy",
+          "kind": "attributes",
+          "subject": [
+            "workbook/workbookPr/@updateLinks",
+            "ST_UpdateLinks"
+          ],
+          "value": {
+            "values": [
+              "userSet",
+              "never",
+              "always"
+            ],
+            "default": "userSet",
+            "behavior": "'never' suppresses external link refresh prompts; 'always' requests automatic update in interactive spreadsheet apps; 'userSet' defers to user/host security preferences"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.2.28 workbookPr, §18.18.87 ST_UpdateLinks"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.extlink.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "map formula [n] prefixes 1-based to workbook/externalReferences/externalReference/@r:id and read cached sheetDataSet values offline",
+            "never auto-fetch TargetMode='External' paths, UNC targets, DDE/OLE servers, or refreshOnLoad data connections on open",
+            "resolve definedName by case-insensitive name with @localSheetId (0-based) shadowing workbook-global definitions",
+            "handle built-in _xlnm.* names (Print_Area, Print_Titles, _FilterDatabase, Criteria, Database, Extract, Sheet_Title) and respect @hidden",
+            "preserve xl/connections.xml, xl/queryTables/queryTableN.xml, webPublishing, and workbookPr/@updateLinks on round-trip"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.2, §18.12, §18.13, §18.14"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "sml-formats-formulas": {
       "$schema": "./facts.schema.json",
       "fact_set": "sml-formats-formulas",
@@ -36728,6 +37504,365 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §18.10"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "sml-shared-revisions-macros": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-shared-revisions-macros",
+      "facts": [
+        {
+          "id": "sml.revvba.revisionHeadersPart",
+          "kind": "packaging",
+          "subject": [
+            "xl/revisions/revisionHeaders.xml",
+            "headers/header",
+            "@guid",
+            "@dateTime",
+            "@userName",
+            "@minRId",
+            "@maxRId",
+            "@shared"
+          ],
+          "value": {
+            "part": "/xl/revisions/revisionHeaders.xml linked from workbook.xml.rels",
+            "header_attrs": [
+              "@guid",
+              "@dateTime",
+              "@userName",
+              "@minRId",
+              "@maxRId",
+              "@shared",
+              "@diskRevisions",
+              "@r:id"
+            ],
+            "sheet_id_map": "each <header> embeds <sheetIdMap> mapping revision @sId integers to workbook sheet indices across add/delete/reorder edits"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.15 Revision Headers Part, §18.11.1.1 header, §18.11.1.2 headers, §18.11.1.17 sheetIdMap"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.revvba.revisionLogPart",
+          "kind": "packaging",
+          "subject": [
+            "xl/revisions/revisionLogN.xml",
+            "revisions",
+            "@rId",
+            "@ua",
+            "@ra"
+          ],
+          "value": {
+            "part": "/xl/revisions/revisionLogN.xml referenced by header/@r:id in revisionHeaders/_rels/revisionHeaders.xml.rels",
+            "root": "<revisions> sequences individual edit records ordered by monotonically increasing integer @rId within the header's [minRId, maxRId] span",
+            "state_flags": "record attributes @ua (undo action) and @ra (redo action) distinguish replay direction"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.16 Revision Log Part, §18.11.1.14 revisions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.revvba.revisionCellChange",
+          "kind": "content-model",
+          "subject": [
+            "revisions/rcc",
+            "rcc/oc",
+            "rcc/nc"
+          ],
+          "value": {
+            "attrs": [
+              "@rId",
+              "@sId",
+              "@xfDxf",
+              "@numFmtId",
+              "@old",
+              "@s"
+            ],
+            "children": "optional <oc> (old cell state) and required <nc> (new cell state) carrying @r coordinate, @t cell type, and <v>, <f>, or <is> payload, plus optional <odxf>/<ndxf> differential styles",
+            "usage": "records cell value, formula, or formatting edits for shared-workbook change tracking and merge conflict resolution"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.11.1.3 nc, §18.11.1.5 oc, §18.11.1.10 rcc"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.revvba.revisionStructuralRecords",
+          "kind": "content-model",
+          "subject": [
+            "revisions/rrc",
+            "revisions/rm",
+            "revisions/raf",
+            "revisions/rcmt",
+            "revisions/rdn",
+            "revisions/rsnm"
+          ],
+          "value": {
+            "rrc": "row/column insert or delete carrying @action ('insertRow', 'deleteRow', 'insertCol', 'deleteCol'), @ref, @sId, @eol, and @eoc",
+            "rm": "range move carrying @source, @destination, @sourceSheetId, and target @sheetId",
+            "raf": "auto-format change carrying @sheetId, @ref, and format flags",
+            "rcmt": "cell comment add/edit/delete carrying @sheetId, @cellId, @guid, and @action ('add', 'delete')",
+            "rdn": "defined name add/modify/delete carrying @name, @oldFormula, @formula, and @localSheetId",
+            "rsnm": "worksheet rename carrying @sheetId, @oldName, and @newName"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.11.1.8–§18.11.1.16, §18.18.67 ST_rwColActionType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.revvba.userNamesPart",
+          "kind": "packaging",
+          "subject": [
+            "xl/revisions/userNames.xml",
+            "users",
+            "users/userInfo"
+          ],
+          "value": {
+            "part": "/xl/revisions/userNames.xml linked from workbook.xml.rels",
+            "root": "<users @count @activeCount>",
+            "entries": "each <userInfo> records @guid, @name, @id, and @dateTime identifying a shared-workbook editor"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.17 Revision User Names Part, §18.11.2.1 userInfo, §18.11.2.2 users"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.revvba.macroEnabledContentTypes",
+          "kind": "packaging",
+          "subject": [
+            "[Content_Types].xml",
+            "macroEnabled main parts",
+            ".xlsm/.docm/.pptm vs .xlsx/.docx/.pptx"
+          ],
+          "value": {
+            "macro_enabled_suffixes": [
+              ".xlsm",
+              ".docm",
+              ".pptm",
+              ".xltm",
+              ".dotm",
+              ".potm",
+              ".xlam",
+              ".ppsm"
+            ],
+            "macro_free_suffixes": [
+              ".xlsx",
+              ".docx",
+              ".pptx",
+              ".xltx",
+              ".dotx",
+              ".potx"
+            ],
+            "content_type_distinction": "macro-enabled main document parts declare '.macroEnabled.' MIME subtypes in [Content_Types].xml, whereas macro-free '.xlsx'/'.docx'/'.pptx' parts omit VBA project relationships and strict validators reject vbaProject.bin inside macro-free containers"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §11.2, §12.2, §13.2 Main Document Parts"
+            },
+            {
+              "spec": "MS-OI29500",
+              "edition": "current",
+              "ref": "§2.1 macro-enabled content types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.revvba.vbaProjectBin",
+          "kind": "packaging",
+          "subject": [
+            "xl/vbaProject.bin",
+            "OLE2 CFB",
+            "VBA/dir",
+            "_VBA_PROJECT",
+            "MS-OVBA RLE"
+          ],
+          "value": {
+            "container": "xl/vbaProject.bin is an OLE2 Compound File Binary (MS-CFB) package linked via vbaProject relationship from workbook.xml.rels",
+            "streams": "contains PROJECT metadata text, VBA/_VBA_PROJECT header, VBA/dir project directory, and one stream per module/form/class",
+            "compression": "module source text and VBA/dir are compressed with MS-OVBA LZNT1-like RLE containers prefixed by 0x01 signature byte and 4096-byte chunks"
+          },
+          "provenance": [
+            {
+              "spec": "MS-OVBA",
+              "ref": "§2.1 File Structure, §2.3.4 VBA Storage, §2.4.1 Compression Algorithm"
+            },
+            {
+              "spec": "MS-CFB",
+              "ref": "§2 Compound File Binary Structure"
+            },
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.7.56 VBA Project part"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.revvba.vbaDataXml",
+          "kind": "packaging",
+          "subject": [
+            "xl/vbaData.xml",
+            "vbaSuppData",
+            "docEvents",
+            "mcd"
+          ],
+          "value": {
+            "part": "/xl/vbaData.xml linked from xl/vbaProject.bin's relationships",
+            "content": "<vbaSuppData> stores supplemental SpreadsheetML macro metadata (<docEvents> workbook/sheet event flags and <mcd> macro command descriptors) outside the binary CFB"
+          },
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.7.57 VBA Supplemental Data, §2.4.80 vbaSuppData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.revvba.vbaProjectSignature",
+          "kind": "packaging",
+          "subject": [
+            "xl/vbaProjectSignature.bin",
+            "Authenticode VBA signature"
+          ],
+          "value": {
+            "part": "/xl/vbaProjectSignature.bin linked from xl/vbaProject.bin relationships",
+            "content": "PKCS#7 SignedData Authenticode envelope computed over canonicalized VBA module source streams, PROJECT properties, and VBA/dir inside vbaProject.bin"
+          },
+          "provenance": [
+            {
+              "spec": "MS-OVBA",
+              "ref": "§2.4.2 Content Hash, §2.4.3 Digital Signature"
+            },
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.7.58 VBA Project Signature"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.revvba.activeXControls",
+          "kind": "packaging",
+          "subject": [
+            "xl/activeX/activeX*.xml",
+            "xl/activeX/activeX*.bin",
+            "worksheet/controls/control",
+            "controlPr"
+          ],
+          "value": {
+            "parts": "xl/activeX/activeX*.xml (<ax:ocx> declaring @ax:classid and @ax:persistence) paired optionally with binary property stream xl/activeX/activeX*.bin",
+            "worksheet_binding": "worksheet <controls>/<control @shapeId @r:id @name> binds each ActiveX part to a VML/Drawing shape and optional <controlPr> sizing/print flags"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §15.2.1 Embedded Control Persistence, §18.3.1.19–§18.3.1.21 control/controlPr/controls"
+            },
+            {
+              "spec": "MS-OE376",
+              "edition": "current",
+              "ref": "§2.1 ActiveX controls"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.revvba.workbookAndSheetCodeNames",
+          "kind": "attributes",
+          "subject": [
+            "workbookPr/@codeName",
+            "sheetPr/@codeName"
+          ],
+          "value": {
+            "workbook_codeName": "workbook/workbookPr/@codeName identifies the workbook's VBA object module (default 'ThisWorkbook')",
+            "sheet_codeName": "worksheet/sheetPr/@codeName identifies the worksheet's VBA object module independently of user-facing sheet/@name tab renames"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.2.28 workbookPr, §18.3.1.82 sheetPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.revvba.securityMacroQuarantine",
+          "kind": "invariant",
+          "subject": [
+            "xl/vbaProject.bin",
+            "xl/activeX/*",
+            "static viewer quarantine"
+          ],
+          "value": {
+            "no_execution": "static viewers and headless renderers MUST quarantine or ignore xl/vbaProject.bin, xl/vbaData.xml, xl/vbaProjectSignature.bin, and xl/activeX/* without instantiating VBA engines or OCX COM objects",
+            "display_fallback": "render workbook grids from cached cell <v> values and render control visual placeholders from linked VML/Drawing fallback shapes"
+          },
+          "provenance": [
+            {
+              "spec": "MS-OVBA",
+              "ref": "§2.1, §2.4"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.19 control"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.revvba.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "never execute or load xl/vbaProject.bin macros or xl/activeX/* OCX controls in a static viewer; quarantine binary macro parts",
+            "check [Content_Types].xml macroEnabled vs macro-free main part types and reject unexpected VBA streams in .xlsx/.docx/.pptx",
+            "read workbookPr/@codeName and sheetPr/@codeName as metadata only without coupling display tab names to VBA identifiers",
+            "inspect xl/revisions/revisionHeaders.xml, userNames.xml, and revisionLogN.xml (<rcc>, <rrc>, <rm>, <raf>, <rcmt>, <rdn>, <rsnm>) for shared-workbook audit trails",
+            "render cached worksheet values and VML/Drawing shape fallbacks when ActiveX controls are present"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.15–§12.3.17, §18.11"
+            },
+            {
+              "spec": "MS-OVBA",
+              "ref": "§2.1–§2.4"
             }
           ],
           "confidence": "inferred"

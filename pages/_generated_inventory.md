@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: c3f173b13751
+facts-digest: a8ea19beadbc
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 138 |
-| Unique facts | 1877 |
+| Fact sets | 141 |
+| Unique facts | 1918 |
 | Mappings | 49 |
-| Pages | 139 |
+| Pages | 142 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -128,11 +128,14 @@ facts-digest: c3f173b13751
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |
 | pml-transitions-timing | 13 | 12 | 0 | 1 | 1 |
 | sml-comments-validation | 12 | 11 | 0 | 1 | 1 |
+| sml-conditional-formatting-dxf | 14 | 12 | 1 | 1 | 0 |
+| sml-external-links-names-connections | 14 | 12 | 0 | 2 | 0 |
 | sml-formats-formulas | 15 | 14 | 0 | 1 | 1 |
 | sml-formulas-errors-arrays | 13 | 12 | 0 | 1 | 1 |
 | sml-modern-excel-extensions | 15 | 14 | 0 | 1 | 0 |
 | sml-page-setup-breaks | 13 | 12 | 0 | 1 | 1 |
 | sml-pivottables | 13 | 12 | 0 | 1 | 1 |
+| sml-shared-revisions-macros | 13 | 11 | 0 | 2 | 0 |
 | sml-tables-filters-print | 12 | 11 | 0 | 1 | 1 |
 | sml-views-outlines | 14 | 13 | 0 | 1 | 1 |
 | sml-workbook-cells | 12 | 10 | 0 | 2 | 1 |
@@ -168,8 +171,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 138 |
-| Unique facts | 1877 |
+| Fact sets (total) | 141 |
+| Unique facts | 1918 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 128 |
@@ -287,11 +290,14 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pml-slides-placeholders | 14 | presentation-slides (11) | presentations, slide_masters | 2 paired, 1 alloy |
 | pml-transitions-timing | 13 | presentation-transitions (10) | slide_links | 1 paired, 1 alloy |
 | sml-comments-validation | 12 | spreadsheet-validation (10) | sheet_comments | 1 paired, 1 alloy |
+| sml-conditional-formatting-dxf | 14 | — | — | — |
+| sml-external-links-names-connections | 14 | — | — | — |
 | sml-formats-formulas | 15 | spreadsheet-formats (12) | sheet_styles | 2 paired |
 | sml-formulas-errors-arrays | 13 | formula-semantics (22) | — | 1 paired |
 | sml-modern-excel-extensions | 15 | formula-semantics (22) | sml_dynamic_arrays | 2 paired, 1 alloy |
 | sml-page-setup-breaks | 13 | spreadsheet-page-setup (10) | sheet_breaks | 1 paired, 1 alloy |
 | sml-pivottables | 13 | spreadsheet-pivottables (10) | pivot_caches | 1 paired, 1 alloy |
+| sml-shared-revisions-macros | 13 | — | — | — |
 | sml-tables-filters-print | 12 | spreadsheet-tables-filters (10) | sheet_tables | 1 paired |
 | sml-views-outlines | 14 | spreadsheet-views-outlines (10) | sheet_outlines | 1 paired, 1 alloy |
 | sml-workbook-cells | 12 | spreadsheet-cells (11) | charts, sheet_merges, spreadsheets | 2 paired, 1 alloy |

@@ -1,0 +1,195 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-shared-revisions-macros",
+  "facts": [
+    {
+      "id": "sml.revvba.revisionHeadersPart",
+      "kind": "packaging",
+      "subject": ["xl/revisions/revisionHeaders.xml", "headers/header", "@guid", "@dateTime", "@userName", "@minRId", "@maxRId", "@shared"],
+      "value": {
+        "part": "/xl/revisions/revisionHeaders.xml linked from workbook.xml.rels",
+        "header_attrs": ["@guid", "@dateTime", "@userName", "@minRId", "@maxRId", "@shared", "@diskRevisions", "@r:id"],
+        "sheet_id_map": "each <header> embeds <sheetIdMap> mapping revision @sId integers to workbook sheet indices across add/delete/reorder edits"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.15 Revision Headers Part, §18.11.1.1 header, §18.11.1.2 headers, §18.11.1.17 sheetIdMap" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.revvba.revisionLogPart",
+      "kind": "packaging",
+      "subject": ["xl/revisions/revisionLogN.xml", "revisions", "@rId", "@ua", "@ra"],
+      "value": {
+        "part": "/xl/revisions/revisionLogN.xml referenced by header/@r:id in revisionHeaders/_rels/revisionHeaders.xml.rels",
+        "root": "<revisions> sequences individual edit records ordered by monotonically increasing integer @rId within the header's [minRId, maxRId] span",
+        "state_flags": "record attributes @ua (undo action) and @ra (redo action) distinguish replay direction"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.16 Revision Log Part, §18.11.1.14 revisions" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.revvba.revisionCellChange",
+      "kind": "content-model",
+      "subject": ["revisions/rcc", "rcc/oc", "rcc/nc"],
+      "value": {
+        "attrs": ["@rId", "@sId", "@xfDxf", "@numFmtId", "@old", "@s"],
+        "children": "optional <oc> (old cell state) and required <nc> (new cell state) carrying @r coordinate, @t cell type, and <v>, <f>, or <is> payload, plus optional <odxf>/<ndxf> differential styles",
+        "usage": "records cell value, formula, or formatting edits for shared-workbook change tracking and merge conflict resolution"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.11.1.3 nc, §18.11.1.5 oc, §18.11.1.10 rcc" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.revvba.revisionStructuralRecords",
+      "kind": "content-model",
+      "subject": ["revisions/rrc", "revisions/rm", "revisions/raf", "revisions/rcmt", "revisions/rdn", "revisions/rsnm"],
+      "value": {
+        "rrc": "row/column insert or delete carrying @action ('insertRow', 'deleteRow', 'insertCol', 'deleteCol'), @ref, @sId, @eol, and @eoc",
+        "rm": "range move carrying @source, @destination, @sourceSheetId, and target @sheetId",
+        "raf": "auto-format change carrying @sheetId, @ref, and format flags",
+        "rcmt": "cell comment add/edit/delete carrying @sheetId, @cellId, @guid, and @action ('add', 'delete')",
+        "rdn": "defined name add/modify/delete carrying @name, @oldFormula, @formula, and @localSheetId",
+        "rsnm": "worksheet rename carrying @sheetId, @oldName, and @newName"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.11.1.8–§18.11.1.16, §18.18.67 ST_rwColActionType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.revvba.userNamesPart",
+      "kind": "packaging",
+      "subject": ["xl/revisions/userNames.xml", "users", "users/userInfo"],
+      "value": {
+        "part": "/xl/revisions/userNames.xml linked from workbook.xml.rels",
+        "root": "<users @count @activeCount>",
+        "entries": "each <userInfo> records @guid, @name, @id, and @dateTime identifying a shared-workbook editor"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.17 Revision User Names Part, §18.11.2.1 userInfo, §18.11.2.2 users" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.revvba.macroEnabledContentTypes",
+      "kind": "packaging",
+      "subject": ["[Content_Types].xml", "macroEnabled main parts", ".xlsm/.docm/.pptm vs .xlsx/.docx/.pptx"],
+      "value": {
+        "macro_enabled_suffixes": [".xlsm", ".docm", ".pptm", ".xltm", ".dotm", ".potm", ".xlam", ".ppsm"],
+        "macro_free_suffixes": [".xlsx", ".docx", ".pptx", ".xltx", ".dotx", ".potx"],
+        "content_type_distinction": "macro-enabled main document parts declare '.macroEnabled.' MIME subtypes in [Content_Types].xml, whereas macro-free '.xlsx'/'.docx'/'.pptx' parts omit VBA project relationships and strict validators reject vbaProject.bin inside macro-free containers"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §11.2, §12.2, §13.2 Main Document Parts" },
+        { "spec": "MS-OI29500", "edition": "current", "ref": "§2.1 macro-enabled content types" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.revvba.vbaProjectBin",
+      "kind": "packaging",
+      "subject": ["xl/vbaProject.bin", "OLE2 CFB", "VBA/dir", "_VBA_PROJECT", "MS-OVBA RLE"],
+      "value": {
+        "container": "xl/vbaProject.bin is an OLE2 Compound File Binary (MS-CFB) package linked via vbaProject relationship from workbook.xml.rels",
+        "streams": "contains PROJECT metadata text, VBA/_VBA_PROJECT header, VBA/dir project directory, and one stream per module/form/class",
+        "compression": "module source text and VBA/dir are compressed with MS-OVBA LZNT1-like RLE containers prefixed by 0x01 signature byte and 4096-byte chunks"
+      },
+      "provenance": [
+        { "spec": "MS-OVBA", "ref": "§2.1 File Structure, §2.3.4 VBA Storage, §2.4.1 Compression Algorithm" },
+        { "spec": "MS-CFB", "ref": "§2 Compound File Binary Structure" },
+        { "spec": "MS-XLSX", "ref": "§2.1.7.56 VBA Project part" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.revvba.vbaDataXml",
+      "kind": "packaging",
+      "subject": ["xl/vbaData.xml", "vbaSuppData", "docEvents", "mcd"],
+      "value": {
+        "part": "/xl/vbaData.xml linked from xl/vbaProject.bin's relationships",
+        "content": "<vbaSuppData> stores supplemental SpreadsheetML macro metadata (<docEvents> workbook/sheet event flags and <mcd> macro command descriptors) outside the binary CFB"
+      },
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.7.57 VBA Supplemental Data, §2.4.80 vbaSuppData" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.revvba.vbaProjectSignature",
+      "kind": "packaging",
+      "subject": ["xl/vbaProjectSignature.bin", "Authenticode VBA signature"],
+      "value": {
+        "part": "/xl/vbaProjectSignature.bin linked from xl/vbaProject.bin relationships",
+        "content": "PKCS#7 SignedData Authenticode envelope computed over canonicalized VBA module source streams, PROJECT properties, and VBA/dir inside vbaProject.bin"
+      },
+      "provenance": [
+        { "spec": "MS-OVBA", "ref": "§2.4.2 Content Hash, §2.4.3 Digital Signature" },
+        { "spec": "MS-XLSX", "ref": "§2.1.7.58 VBA Project Signature" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.revvba.activeXControls",
+      "kind": "packaging",
+      "subject": ["xl/activeX/activeX*.xml", "xl/activeX/activeX*.bin", "worksheet/controls/control", "controlPr"],
+      "value": {
+        "parts": "xl/activeX/activeX*.xml (<ax:ocx> declaring @ax:classid and @ax:persistence) paired optionally with binary property stream xl/activeX/activeX*.bin",
+        "worksheet_binding": "worksheet <controls>/<control @shapeId @r:id @name> binds each ActiveX part to a VML/Drawing shape and optional <controlPr> sizing/print flags"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §15.2.1 Embedded Control Persistence, §18.3.1.19–§18.3.1.21 control/controlPr/controls" },
+        { "spec": "MS-OE376", "edition": "current", "ref": "§2.1 ActiveX controls" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.revvba.workbookAndSheetCodeNames",
+      "kind": "attributes",
+      "subject": ["workbookPr/@codeName", "sheetPr/@codeName"],
+      "value": {
+        "workbook_codeName": "workbook/workbookPr/@codeName identifies the workbook's VBA object module (default 'ThisWorkbook')",
+        "sheet_codeName": "worksheet/sheetPr/@codeName identifies the worksheet's VBA object module independently of user-facing sheet/@name tab renames"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.28 workbookPr, §18.3.1.82 sheetPr" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.revvba.securityMacroQuarantine",
+      "kind": "invariant",
+      "subject": ["xl/vbaProject.bin", "xl/activeX/*", "static viewer quarantine"],
+      "value": {
+        "no_execution": "static viewers and headless renderers MUST quarantine or ignore xl/vbaProject.bin, xl/vbaData.xml, xl/vbaProjectSignature.bin, and xl/activeX/* without instantiating VBA engines or OCX COM objects",
+        "display_fallback": "render workbook grids from cached cell <v> values and render control visual placeholders from linked VML/Drawing fallback shapes"
+      },
+      "provenance": [
+        { "spec": "MS-OVBA", "ref": "§2.1, §2.4" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.19 control" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.revvba.viewerChecklist",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "never execute or load xl/vbaProject.bin macros or xl/activeX/* OCX controls in a static viewer; quarantine binary macro parts",
+        "check [Content_Types].xml macroEnabled vs macro-free main part types and reject unexpected VBA streams in .xlsx/.docx/.pptx",
+        "read workbookPr/@codeName and sheetPr/@codeName as metadata only without coupling display tab names to VBA identifiers",
+        "inspect xl/revisions/revisionHeaders.xml, userNames.xml, and revisionLogN.xml (<rcc>, <rrc>, <rm>, <raf>, <rcmt>, <rdn>, <rsnm>) for shared-workbook audit trails",
+        "render cached worksheet values and VML/Drawing shape fallbacks when ActiveX controls are present"
+      ],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.15–§12.3.17, §18.11" },
+        { "spec": "MS-OVBA", "ref": "§2.1–§2.4" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}

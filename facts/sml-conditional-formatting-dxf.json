@@ -1,0 +1,283 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-conditional-formatting-dxf",
+  "facts": [
+    {
+      "id": "sml.cf.sqrefMultiRange",
+      "kind": "attributes",
+      "subject": ["worksheet/conditionalFormatting", "@sqref", "@pivot"],
+      "value": {
+        "sqref_syntax": "space-separated sequence of one or more A1 cell or range coordinates (for example 'B2:B10 D2:E8') sharing the child cfRule set",
+        "pivot_flag": "optional boolean @pivot marks conditional formatting bound to a PivotTable selection rather than static grid coordinates",
+        "overlap": "distinct conditionalFormatting blocks on the same sheet may intersect; every cfRule targeting a cell enters that cell's priority-sorted evaluation list"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.18 conditionalFormatting, §18.18.76 ST_Sqref" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cf.ruleTypeEnum18",
+      "kind": "value-space",
+      "subject": ["cfRule/@type", "ST_CfType"],
+      "value": {
+        "types": [
+          "expression",
+          "cellIs",
+          "colorScale",
+          "dataBar",
+          "iconSet",
+          "top10",
+          "uniqueValues",
+          "duplicateValues",
+          "containsText",
+          "notContainsText",
+          "beginsWith",
+          "endsWith",
+          "containsBlanks",
+          "notContainsBlanks",
+          "containsErrors",
+          "notContainsErrors",
+          "timePeriod",
+          "aboveAverage"
+        ],
+        "count": 18,
+        "text_blank_error_flags": "containsText/notContainsText/beginsWith/endsWith pair @text with a generated formula; blanks and errors test empty strings/cells or # error states; uniqueValues/duplicateValues compare across the full sqref union"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.10 cfRule, §18.18.12 ST_CfType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cf.priorityAndStopIfTrue",
+      "kind": "behavior",
+      "subject": ["cfRule/@priority", "cfRule/@stopIfTrue"],
+      "value": {
+        "priority": "required positive integer where 1 represents highest precedence and each cfRule on a worksheet carries a distinct rank",
+        "stopIfTrue": "boolean defaulting to false; when true and the dxf-backed rule matches a cell, lower-priority dxf overlays are skipped for that cell",
+        "visualizer_rules": "colorScale, dataBar, and iconSet paint range-normalized indicators and still allow non-conflicting dxf formatting unless blocked by an earlier stopIfTrue match"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.10 cfRule" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cf.cellIsOperators",
+      "kind": "attributes",
+      "subject": ["cfRule[@type='cellIs']/@operator", "cfRule/formula"],
+      "value": {
+        "operators_1_formula": [
+          "lessThan",
+          "lessThanOrEqual",
+          "equal",
+          "notEqual",
+          "greaterThanOrEqual",
+          "greaterThan",
+          "containsText",
+          "notContains",
+          "beginsWith",
+          "endsWith"
+        ],
+        "operators_2_formulas": ["between", "notBetween"],
+        "formula_cardinality": "between and notBetween supply two child <formula> bounds evaluated inclusively; all other cellIs operators supply one <formula> operand"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.10 cfRule, §18.3.1.43 formula, §18.18.15 ST_ConditionalFormattingOperator" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cf.expressionTopLeftAnchor",
+      "kind": "behavior",
+      "subject": ["cfRule[@type='expression']/formula", "conditionalFormatting/@sqref"],
+      "value": {
+        "anchor_cell": "unanchored A1 references inside <formula> are written relative to the top-left cell of the first range token in conditionalFormatting/@sqref",
+        "cell_shift": "for each evaluated cell in sqref, relative coordinates shift by row and column delta from that anchor while $-locked row or column coordinates stay fixed",
+        "truthiness": "the rule applies when the shifted expression evaluates to boolean TRUE or any non-zero numeric value"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.10 cfRule, §18.3.1.43 formula" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cf.colorScaleInterpolation",
+      "kind": "content-model",
+      "subject": ["cfRule/colorScale", "colorScale/cfvo", "colorScale/color"],
+      "value": {
+        "cfvo_types": ["num", "percent", "max", "min", "formula", "percentile"],
+        "stops": "two-stop scales pair 2 <cfvo> thresholds with 2 <color> entries; three-stop scales pair 3 <cfvo> thresholds (min, midpoint, max) with 3 <color> entries",
+        "interpolation": "numeric cell values clamp to endpoint stops and linearly interpolate R, G, and B channels between adjacent resolved stop values"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.11 cfvo, §18.3.1.16 colorScale, §18.18.13 ST_CfvoType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cf.dataBarBounds",
+      "kind": "attributes",
+      "subject": ["cfRule/dataBar", "@minLength", "@maxLength", "@showValue"],
+      "value": {
+        "defaults": {
+          "minLength": 10,
+          "maxLength": 90,
+          "showValue": true
+        },
+        "children": "contains exactly two <cfvo> bounds (start and end thresholds) followed by one fill <color>",
+        "length_mapping": "cell fill width scales linearly between minLength and maxLength percent of cell width; showValue='0' hides cell text while retaining the bar"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.28 dataBar, §18.3.1.11 cfvo" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cf.iconSetPresetsAndFlags",
+      "kind": "attributes",
+      "subject": ["cfRule/iconSet", "@iconSet", "@showValue", "@percent", "@reverse", "@gte"],
+      "value": {
+        "presets": [
+          "3Arrows",
+          "3ArrowsGray",
+          "3Flags",
+          "3TrafficLights1",
+          "3TrafficLights2",
+          "3Signs",
+          "3Symbols",
+          "3Symbols2",
+          "4Arrows",
+          "4ArrowsGray",
+          "4RedToBlack",
+          "4Rating",
+          "4TrafficLights",
+          "5Arrows",
+          "5ArrowsGray",
+          "5Rating",
+          "5Quarters"
+        ],
+        "defaults": {
+          "iconSet": "3TrafficLights1",
+          "showValue": true,
+          "percent": true,
+          "reverse": false,
+          "gte": true
+        },
+        "threshold_comparison": "cfvo/@gte (default true) selects >= against the threshold; false selects strict > ; reverse='1' flips icon assignment order across buckets"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.49 iconSet, §18.3.1.11 cfvo, §18.18.42 ST_IconSetType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cf.top10AndAboveAverage",
+      "kind": "attributes",
+      "subject": ["cfRule[@type='top10']", "cfRule[@type='aboveAverage']"],
+      "value": {
+        "top10_defaults": {
+          "top": true,
+          "percent": false,
+          "rank": 10
+        },
+        "top10_behavior": "ranks numeric cells across sqref from highest (top='1') or lowest (top='0'); percent='1' treats rank as top/bottom percentage of numeric count",
+        "aboveAverage_defaults": {
+          "aboveAverage": true,
+          "equalAverage": false,
+          "stdDev": 0
+        },
+        "aboveAverage_behavior": "compares numeric cells against sqref arithmetic mean shifted by +/- stdDev sample standard deviations (0..3), optionally matching equality when equalAverage='1'"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.10 cfRule" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cf.timePeriodBuckets",
+      "kind": "value-space",
+      "subject": ["cfRule[@type='timePeriod']/@timePeriod", "ST_TimePeriod"],
+      "value": {
+        "periods": [
+          "today",
+          "yesterday",
+          "tomorrow",
+          "last7Days",
+          "thisMonth",
+          "lastMonth",
+          "nextMonth",
+          "thisWeek",
+          "lastWeek",
+          "nextWeek"
+        ],
+        "evaluation": "evaluates numeric date serials (under workbook 1900 or 1904 epoch) against the viewer's current calendar day, week (Sunday–Saturday), or month boundaries"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.10 cfRule, §18.18.82 ST_TimePeriod" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cf.dxfsTableAndId",
+      "kind": "content-model",
+      "subject": ["styles/dxfs", "dxfs/dxf", "cfRule/@dxfId"],
+      "value": {
+        "index_base": "cfRule/@dxfId is a zero-based index into styleSheet/dxfs/dxf inside /xl/styles.xml",
+        "children": ["font", "numFmt", "fill", "alignment", "border", "protection"],
+        "count_attr": "dxfs/@count declares the record count; missing @dxfId leaves cell styling untouched when a rule carries no differential visual override"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.8.14 dxf, §18.8.15 dxfs, §18.3.1.10 cfRule" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cf.dxfPartialMergePrecedence",
+      "kind": "behavior",
+      "subject": ["dxf", "cellXfs/xf", "differential overlay merge"],
+      "value": {
+        "sparse_override": "each dxf acts as a sparse patch rather than a full cellXf replacement",
+        "subproperty_granularity": "only explicitly present child properties (for instance font/b or border/bottom without replacing font/name or border/left) override the resolved base cellXf",
+        "multi_rule_stacking": "when multiple matching rules apply without stopIfTrue, higher-priority rules (smaller @priority integer) win per conflicting sub-property"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.8.14 dxf, §18.8.15 dxfs" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.cf.dxfSolidFillBgColorQuirk",
+      "kind": "producer-behavior",
+      "subject": ["dxf/fill/patternFill[@patternType='solid']", "bgColor", "fgColor"],
+      "value": {
+        "cellXf_normal": "in styleSheet/fills/fill/patternFill[@patternType='solid'], Excel writes the visible fill color in fgColor and ignores bgColor",
+        "dxf_solid_quirk": "inside styleSheet/dxfs/dxf/fill/patternFill[@patternType='solid'], Excel stores the solid highlight color in bgColor instead of fgColor",
+        "viewer_rule": "viewers evaluating dxf solid patternFills should read bgColor first when present and fall back to fgColor when bgColor is omitted"
+      },
+      "provenance": [
+        { "spec": "MS-OE376", "edition": "current", "ref": "§2.1.240 Part 1 §18.8.32 patternFill (dxf solid fill bgColor)" },
+        { "spec": "observation", "ref": "Excel and LibreOffice Calc dxf solid fill color lookup" }
+      ],
+      "confidence": "observed-in-LibreOffice"
+    },
+    {
+      "id": "sml.cf.viewerChecklist",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "split conditionalFormatting/@sqref on whitespace into all target ranges and honor @pivot when set",
+        "sort active cfRule entries per cell by ascending @priority (1 highest) and stop after matching @stopIfTrue='1'",
+        "anchor expression and formula-based rule references to the top-left cell of the first sqref range before offsetting per cell",
+        "validate cellIs @operator formula counts (2 for between/notBetween, 1 otherwise) and evaluate colorScale, dataBar, and iconSet cfvo thresholds",
+        "apply cfRule/@dxfId as a sparse sub-property overlay onto base cellXf and prefer bgColor for dxf solid patternFill"
+      ],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.10, §18.3.1.18, §18.8.14–§18.8.15" },
+        { "spec": "MS-OE376", "edition": "current", "ref": "§2.1.240 patternFill" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}
