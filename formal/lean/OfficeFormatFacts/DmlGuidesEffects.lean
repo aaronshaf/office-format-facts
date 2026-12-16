@@ -78,4 +78,42 @@ def isSemanticSmartArtPoint (ptType : String) : Bool :=
 theorem smartArt_pres_not_semantic : isSemanticSmartArtPoint "pres" = false := by
   native_decide
 
+/-! ## Wave 5: ODF enhanced geometry and index rendering
+    Facts: facts/odf-enhanced-geometry-3d.json (draw:equation, default viewBox),
+           facts/odf-indexes-toc-bib.json (text:index-body precedence). -/
+
+/-- ODF `draw:equation` `if(cond, a, b)`: yields `a` when `cond > 0`, otherwise `b`. -/
+def evalOdfGeomIf (cond a b : Int) : Int :=
+  if cond > 0 then a else b
+
+theorem odf_geom_if_pos (cond a b : Int) (h : 0 < cond) :
+    evalOdfGeomIf cond a b = a := by
+  simp [evalOdfGeomIf, h]
+
+/-- Default per-axis `svg:viewBox` span when the attribute is omitted (`0 0 21600 21600`). -/
+def odfDefaultViewBoxSpan : Int := 21600
+
+/-- Resolve the viewBox span: an explicit positive span wins; otherwise the 21600 default. -/
+def resolveOdfViewBox (explicitSpan : Option Int) : Int :=
+  match explicitSpan with
+  | some v => if v > 0 then v else odfDefaultViewBoxSpan
+  | none => odfDefaultViewBoxSpan
+
+theorem odf_viewbox_default_when_absent : resolveOdfViewBox none = 21600 := rfl
+
+theorem odf_viewbox_explicit_positive (v : Int) (h : 0 < v) :
+    resolveOdfViewBox (some v) = v := by
+  simp [resolveOdfViewBox, h]
+
+/-- Static viewer index source: the materialized `text:index-body` when present. Generated
+    indexes are never regenerated from their `*-source` template in a static viewer. -/
+def odfIndexRenderSource (hasIndexBody : Bool) : String :=
+  if hasIndexBody then "index-body" else "empty"
+
+theorem odf_index_body_rendered : odfIndexRenderSource true = "index-body" := rfl
+
+theorem odf_index_source_never_regenerates (b : Bool) :
+    odfIndexRenderSource b = "index-body" ∨ odfIndexRenderSource b = "empty" := by
+  cases b <;> simp [odfIndexRenderSource]
+
 end OfficeFormatFacts.DmlGuidesEffects

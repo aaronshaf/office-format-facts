@@ -1,0 +1,63 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "preset-geometry-guides",
+  "direction": "both",
+  "rows": [
+    {
+      "ooxml": "a:prstGeom/@prst + a:avLst/a:gd",
+      "odf": "draw:custom-shape/draw:enhanced-geometry[@draw:type][@draw:modifiers]",
+      "rule": "map ST_ShapeType names onto @draw:type tokens (dml.guide.avLstOverrideAndPinning, odf.geom3d.customShapeAndEnhancedGeometry) and rescale a:avLst 1/100000 adjusts into the $0 $1 … @draw:modifiers list (odf.geom3d.modifiersAndHandles)",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "preset catalogs and handle domains differ; unmatched DrawingML presets fall back to ODF non-primitive custom geometry"
+    },
+    {
+      "ooxml": "a:gdLst/a:gd @fmla (val, */, +-, +/, ?:, pin, abs, min, max)",
+      "odf": "draw:equation[@draw:name][@draw:formula] cited as ?name",
+      "rule": "rewrite prefix ST_GeomGuideFormula arithmetic (dml.guide.arithmeticOperators, dml.guide.builtInBoxVars) into sequential infix draw:formula expressions over $N, ?name, and built-ins left/top/right/bottom/width/height (odf.geom3d.equationsAndIdentifiers)",
+      "fidelity": "structural-loss",
+      "viewer_impact": "layout",
+      "loss_detail": "ODF has no pin operator or wdN/hdN/ssdN shorthands; those expand to min/max/if plus explicit width/height fractions"
+    },
+    {
+      "ooxml": "a:gdLst/a:gd trig (sin, cos, tan, at2, cat2, sat2, mod, sqrt) in 1/60000 deg",
+      "odf": "draw:formula sin/cos/tan/atan2/sqrt with degree angles and pi",
+      "rule": "convert 1/60000-degree arguments (dml.guide.trigAndVectorOperators, dml.guide.builtInAngleVars) to ODF degree/radian formula arguments (odf.geom3d.equationsAndIdentifiers, odf.geom3d.ooxmlPresetInterchangeLoss)",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "cat2/sat2 and cdN angle constants have no native ODF identifiers and must be expanded to sin/cos of atan2 plus explicit degree literals"
+    },
+    {
+      "ooxml": "a:pathLst/a:path (a:moveTo, a:lnTo, a:cubicBezTo, a:quadBezTo, a:arcTo, a:close) + @fill",
+      "odf": "draw:enhanced-geometry/@draw:enhanced-path (M L C Q A/W/T/U Z F S N G H)",
+      "rule": "emit M/L/C/Q/Z for move/line/cubic/quad/close, map a:arcTo wR/hR/stAng/swAng (dml.guide.arcToParameterization) onto A/W/T/U ellipse letters, and translate a:path/@fill='none' to F (dml.guide.pathFillLuminanceModes, odf.geom3d.enhancedPathCommands)",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "DrawingML arcTo is current-point + sweep in 1/60000 deg, while ODF arcs take bounding-box plus degree angles; lighten/darken path fills have no enhanced-path equivalent"
+    },
+    {
+      "ooxml": "a:rect @l @t @r @b (guide-name text box) + a:cxnLst",
+      "odf": "@draw:text-areas (left top right bottom quads) + @draw:glue-points/@draw:glue-point-type",
+      "rule": "resolve a:rect guide names after gdLst (dml.guide.inscribedTextRect) into numeric viewBox quads on @draw:text-areas, and map a:cxnLst sites onto @draw:glue-points (odf.geom3d.textAreasAndGluePoints)",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "ODF text-areas are numeric quads (optionally two) rather than live guide-name references, so later adjust drags do not automatically recompute the inscribed box unless equations are rewritten"
+    },
+    {
+      "ooxml": "a:ahLst adjust handles (a:ahXY / a:ahPolar)",
+      "odf": "draw:handle (@draw:handle-position, @draw:handle-range-*, @draw:handle-polar, @draw:handle-switched)",
+      "rule": "pair DrawingML XY/polar adjust handles with draw:handle Cartesian ranges or @draw:handle-polar (odf.geom3d.modifiersAndHandles) after converting 1/100000 adj values into viewBox $N modifiers",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "ODF @draw:handle-switched has no DrawingML counterpart; polar angle units still differ (1/60000 deg vs degrees)"
+    },
+    {
+      "ooxml": "a:scene3d (a:camera, a:lightRig) + a:sp3d (@extrusionH, @prstMaterial, a:bevelT/a:bevelB)",
+      "odf": "@draw:extrusion-* on draw:enhanced-geometry, or dr3d:scene camera/lights (@dr3d:vrp/@vpn/@vup, dr3d:light)",
+      "rule": "prefer shape-local extrusion mapping onto @draw:extrusion, @draw:extrusion-depth, @draw:extrusion-rotation-angle, @draw:extrusion-projection-mode, and metal/shininess (odf.geom3d.customShapeExtrusion); map full camera/light rigs onto dr3d:scene + dr3d:light (odf.geom3d.sceneCameraAndProjection, odf.geom3d.sceneLightingModel)",
+      "fidelity": "structural-loss",
+      "viewer_impact": "layout",
+      "loss_detail": "preset camera names, light-rig tokens, and bevel meshes do not exist on ODF custom-shape extrusion; dr3d:scene is a separate primitive/lathe model rather than a 2D shape extrude"
+    }
+  ]
+}

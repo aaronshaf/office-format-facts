@@ -44,6 +44,7 @@ formal/alloy/pdf_struct_tree/
 formal/alloy/pdf_acroform/
 formal/alloy/pdf_annot_popup/
 formal/alloy/pdf_form_ap/
+formal/alloy/pdf_signature_byterange/
 formal/alloy/p/
 formal/alloy/smartart_diagrams/
 formal/alloy/sml_dynamic_arrays/

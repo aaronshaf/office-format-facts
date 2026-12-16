@@ -74,6 +74,7 @@ pub const SUITE_FILES: &[&str] = &[
     "vml-metafiles.json",
     "dml-guides-effects.json",
     "wml-modern.json",
+    "odf-pdf-deep.json",
 ];
 
 pub trait ViewerOracle {
@@ -3623,6 +3624,96 @@ fn eval_dml_guides_effects(input: &Value) -> Value {
     panic!("dml-guides-effects input {:?}", input);
 }
 
+/// ODF geometry `if`, viewBox default, index-body source, AFSimple_Calculate, PAdES ByteRange,
+/// FieldMDP lock, and XFA mode (formal/lean DmlGuidesEffects, PdfPatternsOcgSig).
+/// Division is Euclidean, matching Lean `Int` `/`.
+fn eval_odf_pdf_deep(input: &Value) -> Value {
+    match input["fn"].as_str().unwrap_or("") {
+        "odfGeomIf" => {
+            let cond = input["cond"].as_i64().unwrap();
+            let value = if cond > 0 {
+                input["a"].as_i64().unwrap()
+            } else {
+                input["b"].as_i64().unwrap()
+            };
+            json!({ "value": value })
+        }
+        "odfViewBox" => {
+            let span = match input["explicitSpan"].as_i64() {
+                Some(v) if v > 0 => v,
+                _ => 21_600,
+            };
+            json!({ "span": span })
+        }
+        "odfIndexSource" => {
+            let source = if input["hasIndexBody"].as_bool().unwrap_or(false) {
+                "index-body"
+            } else {
+                "empty"
+            };
+            json!({ "source": source })
+        }
+        "afSimpleCalc" => {
+            let vals: Vec<i64> = input["vals"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_i64().unwrap())
+                .collect();
+            let value: i64 = if vals.is_empty() {
+                0
+            } else {
+                match input["op"].as_str().unwrap_or("") {
+                    "SUM" => vals.iter().sum::<i64>(),
+                    "PRD" => vals.iter().product::<i64>(),
+                    "MIN" => *vals.iter().min().unwrap(),
+                    "MAX" => *vals.iter().max().unwrap(),
+                    "AVG" => vals.iter().sum::<i64>().div_euclid(vals.len() as i64),
+                    _ => 0,
+                }
+            };
+            json!({ "value": value })
+        }
+        "fullRevisionByteRange" => {
+            let off0 = input["off0"].as_u64().unwrap();
+            let len0 = input["len0"].as_u64().unwrap();
+            let off1 = input["off1"].as_u64().unwrap();
+            let len1 = input["len1"].as_u64().unwrap();
+            let rev_end = input["revEnd"].as_u64().unwrap();
+            let valid = off0 == 0 && len0 > 0 && off0 + len0 < off1 && off1 + len1 == rev_end;
+            json!({ "valid": valid })
+        }
+        "fieldMdpLocks" => {
+            let target = input["target"].as_str();
+            let listed = input["fields"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|f| f.as_str() == target);
+            let locked = match input["action"].as_str().unwrap_or("") {
+                "All" => true,
+                "Include" => listed,
+                "Exclude" => !listed,
+                _ => false,
+            };
+            json!({ "locked": locked })
+        }
+        "xfaMode" => {
+            let has_xfa = input["hasXfa"].as_bool().unwrap_or(false);
+            let has_acro = input["hasAcroPages"].as_bool().unwrap_or(false);
+            let mode = if !has_xfa {
+                "acroform"
+            } else if has_acro {
+                "static-xfa"
+            } else {
+                "dynamic-xfa"
+            };
+            json!({ "mode": mode })
+        }
+        other => panic!("odf-pdf-deep fn {other:?}"),
+    }
+}
+
 /// Lower-cases-to-upper for hex letters `a`..`f`, strips one leading `{` and one trailing `}`
 /// (formal/lean WmlModern.normalizeStoreItemGuid).
 fn normalize_store_item_guid(s: &str) -> String {
@@ -3716,6 +3807,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "vml-metafiles" => eval_vml_metafiles(input),
         "dml-guides-effects" => eval_dml_guides_effects(input),
         "wml-modern" => eval_wml_modern(input),
+        "odf-pdf-deep" => eval_odf_pdf_deep(input),
         other => panic!("unknown suite {other}"),
     }
 }
