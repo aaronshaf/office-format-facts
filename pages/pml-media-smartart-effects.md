@@ -3,7 +3,7 @@ id: "pml/media-smartart-effects"
 title: "PowerPoint media, SmartArt fallbacks, 3D/WordArt, table styles, and text-box insets"
 format: "OOXML PresentationML (PPTX)"
 elements: ["a:blipFill","a:srcRect","a:tile","p:nvPr","dgm:relIds","dsp:drawing","a:scene3d","a:sp3d","a:prstTxWarp","p14:sectionLst","p159:morph","a:tblPr","a:tr","a:tcPr","p:style","a:bodyPr","a:tabLst","p:oleObj"]
-facts: ["pml.media.blipFillCropAndTile","pml.media.audioVideoPosterFrame","pml.smartart.relIdsAndFallbackDrawing","pml.effects.scene3dAndSp3d","pml.text.wordArtWarpAndTextEffects","pml.sections.p14SectionLst","pml.transitions.morphAndExclamationNaming","pml.table.styleFlagsAndTableStylesXml","pml.table.rowHeightAndCellMargins","pml.table.cellBordersAndUnstyledFallback","pml.style.shapeStyleRefsAndPhClr","pml.bodyPr.verticalTextAnchorAndInsets","pml.pPr.tabsHangingIndentsAndRtl","pml.ole.embeddedObjectsAndFallbackPic","pml.mediaVisuals.viewer"]
+facts: ["pml.media.blipFillCropAndTile","pml.pic.blipFillOpacityCropFlip","pml.media.audioVideoPosterFrame","pml.smartart.relIdsAndFallbackDrawing","pml.effects.scene3dAndSp3d","pml.text.wordArtWarpAndTextEffects","pml.sections.p14SectionLst","pml.transitions.morphAndExclamationNaming","pml.table.styleFlagsAndTableStylesXml","pml.table.rowHeightAndCellMargins","pml.table.cellBordersAndUnstyledFallback","pml.style.shapeStyleRefsAndPhClr","pml.bodyPr.verticalTextAnchorAndInsets","pml.pPr.tabsHangingIndentsAndRtl","pml.ole.embeddedObjectsAndFallbackPic","pml.mediaVisuals.viewer"]
 tests: ["corpus/pptx/p01-title-body-slide.pptx", "corpus/pptx/p03-shapes-group-table.pptx", "corpus/pptx/p04-theme-colors-gradients.pptx", "corpus/pptx/p06-hidden-hf-bullets.pptx", "corpus/pptx/p09-fmtscheme-sysclr-geom.pptx", "corpus/pptx/alloy-dgm-dangling-cxn.pptx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -14,7 +14,7 @@ written_from: "facts only (no spec text in writer context)"
 
 ## Images, media, SmartArt, and OLE fallbacks
 
-- **Image fills (`a:blipFill`)**: `a:srcRect` (`l`, `t`, `r`, `b` in 1/1000th %) crops inward (positive) or pads outward (negative) before `a:stretch/a:fillRect` (non-uniform `100% x 100%` fill, `preserveAspectRatio="none"`, NOT aspect-preserving `cover`/`slice`, on both slide and chart backgrounds) or `a:tile`; `a:blip` supports `a:alphaModFix`, `a:grayscl`, `a:biLevel`, `a:duotone`, and `a:clrChange`.
+- **Image fills (`a:blipFill`)**: `a:srcRect` (`l`, `t`, `r`, `b` in 1/1000th %) crops inward (positive) or pads outward (negative) before `a:stretch/a:fillRect` (non-uniform `100% x 100%` fill, `preserveAspectRatio="none"`, NOT aspect-preserving `cover`/`slice`, on both slide and chart backgrounds) or `a:tile`; `a:blip` supports `a:alphaModFix`, `a:grayscl`, `a:biLevel`, `a:duotone`, and `a:clrChange`. On **`p:pic`**, `a:alphaModFix/@amt` (1/100000ths opacity), `a:srcRect` crop, and `pic:spPr/a:xfrm/@flipH`/`@flipV` compose through placeholder and group transforms with `@rot` applied once about the picture center (not doubled on outer shape vs inner blip).
 - **Audio, video & OLE**: `p:pic` wraps media references (`a:audioFile`, `a:videoFile`, `p14:media`) with a static poster `a:blipFill`; `p:oleObj` pairs embedded binaries with a static `p:pic` fallback inside `mc:AlternateContent`.
 - **SmartArt**: `dgm:relIds` links diagram data/layout/style/color parts, while `ppt/diagrams/drawing*.xml` (`dsp:drawing`) provides a pre-computed DrawingML shape tree for viewers without a SmartArt layout engine.
 

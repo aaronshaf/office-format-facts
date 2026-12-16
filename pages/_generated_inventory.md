@@ -1,13 +1,13 @@
 # Generated inventory (do not edit)
 
-facts-digest: 7d927c45f017
+facts-digest: 9fc9c507fb26
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 182 |
-| Unique facts | 2576 |
+| Unique facts | 2583 |
 | Mappings | 49 |
 | Pages | 183 |
 | Conformance suites | 58 |
@@ -66,7 +66,7 @@ facts-digest: 7d927c45f017
 | odf-openformula-calc-settings | 14 | 3 | 0 | 11 | 0 |
 | odf-openformula-errors-arrays | 12 | 11 | 0 | 1 | 0 |
 | odf-openformula-info-text-functions | 19 | 18 | 0 | 1 | 0 |
-| odf-page-layout | 15 | 12 | 2 | 1 | 0 |
+| odf-page-layout | 18 | 14 | 3 | 1 | 0 |
 | odf-paragraph-layout | 19 | 16 | 2 | 1 | 0 |
 | odf-presentation-comments-shows | 12 | 11 | 0 | 1 | 0 |
 | odf-presentation-layout-text-hf | 14 | 13 | 0 | 1 | 0 |
@@ -106,7 +106,7 @@ facts-digest: 7d927c45f017
 | pdf-archival-accessibility-profiles | 13 | 12 | 0 | 1 | 0 |
 | pdf-arlington-version-predicates | 15 | 14 | 0 | 1 | 0 |
 | pdf-collections-threads-webcapture | 13 | 12 | 0 | 1 | 0 |
-| pdf-color-management-spaces | 13 | 13 | 0 | 0 | 0 |
+| pdf-color-management-spaces | 15 | 15 | 0 | 0 | 0 |
 | pdf-colors-transparency | 14 | 13 | 0 | 1 | 0 |
 | pdf-complex-scripts-cjk | 13 | 12 | 0 | 1 | 0 |
 | pdf-compositing-blending-math | 13 | 13 | 0 | 0 | 0 |
@@ -154,7 +154,7 @@ facts-digest: 7d927c45f017
 | pml-layout-text-hf | 18 | 17 | 0 | 1 | 1 |
 | pml-masters-handouts-modern-ext | 14 | 13 | 0 | 1 | 0 |
 | pml-masters-view-ink | 13 | 12 | 0 | 1 | 0 |
-| pml-media-smartart-effects | 15 | 14 | 0 | 1 | 0 |
+| pml-media-smartart-effects | 16 | 14 | 1 | 1 | 0 |
 | pml-modern-comments-tasks-reactions | 17 | 17 | 0 | 0 | 0 |
 | pml-odp-animations-timing | 12 | 10 | 0 | 2 | 0 |
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |
@@ -184,7 +184,7 @@ facts-digest: 7d927c45f017
 | wml-compat-flags | 15 | 14 | 0 | 1 | 0 |
 | wml-decorations-borders | 15 | 14 | 0 | 1 | 0 |
 | wml-drawing-shapes-groups-canvas | 18 | 17 | 0 | 1 | 0 |
-| wml-drawings-images | 14 | 13 | 0 | 1 | 0 |
+| wml-drawings-images | 15 | 13 | 1 | 1 | 0 |
 | wml-east-asian-ruby | 14 | 12 | 0 | 2 | 0 |
 | wml-fields-basic | 13 | 11 | 0 | 2 | 0 |
 | wml-fonts-scripts | 18 | 15 | 0 | 3 | 1 |
@@ -213,7 +213,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | Metric | Count |
 |---|---:|
 | Fact sets (total) | 182 |
-| Unique facts | 2576 |
+| Unique facts | 2583 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -269,7 +269,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-openformula-calc-settings | 14 | — | — | — |
 | odf-openformula-errors-arrays | 12 | formula-semantics (22) | — | 1 paired |
 | odf-openformula-info-text-functions | 19 | — | — | — |
-| odf-page-layout | 15 | page-layout (23) | — | 2 paired |
+| odf-page-layout | 18 | page-layout (23) | — | 2 paired |
 | odf-paragraph-layout | 19 | paragraph-layout (24) | — | 2 paired |
 | odf-presentation-comments-shows | 12 | presentation-comments-shows (10) | — | 1 paired |
 | odf-presentation-layout-text-hf | 14 | presentation-text-layout (10) | — | 1 paired |
@@ -309,7 +309,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pdf-archival-accessibility-profiles | 13 | pdf-archival-and-forms (18) | — | 1 paired |
 | pdf-arlington-version-predicates | 15 | — | — | — |
 | pdf-collections-threads-webcapture | 13 | — | — | — |
-| pdf-color-management-spaces | 13 | pdf-color-producers (7) | — | 1 paired |
+| pdf-color-management-spaces | 15 | pdf-color-producers (7) | — | 1 paired |
 | pdf-colors-transparency | 14 | — | — | 1 paired |
 | pdf-complex-scripts-cjk | 13 | — | — | 2 paired |
 | pdf-compositing-blending-math | 13 | pdf-shading-composition (7) | — | 1 paired |
@@ -357,7 +357,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pml-layout-text-hf | 18 | presentation-text-layout (10) | — | 1 paired, 1 alloy |
 | pml-masters-handouts-modern-ext | 14 | — | — | — |
 | pml-masters-view-ink | 13 | presentation-masters-anim (7) | — | 4 paired |
-| pml-media-smartart-effects | 15 | presentation-visuals-media (7) | — | 5 paired, 1 alloy |
+| pml-media-smartart-effects | 16 | presentation-visuals-media (7) | — | 5 paired, 1 alloy |
 | pml-modern-comments-tasks-reactions | 17 | — | — | — |
 | pml-odp-animations-timing | 12 | animations-timing (6), presentation-slides (11) | — | — |
 | pml-slides-placeholders | 14 | presentation-slides (11) | presentations, slide_masters | 2 paired, 1 alloy |
@@ -387,7 +387,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | wml-compat-flags | 15 | — | — | 1 paired |
 | wml-decorations-borders | 15 | decorations-borders (12) | — | 1 paired |
 | wml-drawing-shapes-groups-canvas | 18 | — | — | — |
-| wml-drawings-images | 14 | drawings (13) | drawings | 1 paired |
+| wml-drawings-images | 15 | drawings (13) | drawings | 1 paired |
 | wml-east-asian-ruby | 14 | — | — | — |
 | wml-fields-basic | 13 | fields (10) | fields | 2 paired |
 | wml-fonts-scripts | 18 | fonts-scripts (22) | fonts | 1 paired, 1 alloy |
