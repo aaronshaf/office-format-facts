@@ -108,6 +108,28 @@ function iterStrings(obj: unknown, prefix = "", skipMeta = true): Array<[string,
   return out;
 }
 
+/** Parse `--files`, `--only`, or positional paths. `null` means scan the full corpus. */
+export function parseSimilarityFiles(argv: string[]): string[] | null {
+  const files: string[] = [];
+  let sawFilterFlag = false;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--only" || arg === "--files") {
+      sawFilterFlag = true;
+      i++;
+      while (i < argv.length && !argv[i].startsWith("--")) {
+        files.push(...argv[i].split(",").map((s) => s.trim()).filter(Boolean));
+        i++;
+      }
+      i--;
+    } else if (!arg.startsWith("-")) {
+      files.push(...arg.split(",").map((s) => s.trim()).filter(Boolean));
+    }
+  }
+  if (sawFilterFlag || files.length > 0) return files;
+  return null;
+}
+
 function collectTargets(only: string[]): Array<[string, string]> {
   const targets: Array<[string, string]> = [];
   if (only.length > 0) {
@@ -162,19 +184,23 @@ function gramAt(w: string[], i: number, n: number): string | null {
   return s;
 }
 
-function main(): number {
-  const only: string[] = [];
-  const args = process.argv.slice(2);
-  for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--only") {
-      i++;
-      while (i < args.length && !args[i].startsWith("--")) {
-        only.push(args[i]);
-        i++;
-      }
-      i--;
-    }
+function isCliMain(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return fileURLToPath(import.meta.url) === resolve(entry);
+  } catch {
+    return false;
   }
+}
+
+function main(): number {
+  const parsed = parseSimilarityFiles(process.argv.slice(2));
+  if (parsed && parsed.length === 0) {
+    console.error("no files given to --files / --only");
+    return 2;
+  }
+  const only = parsed ?? [];
 
   if (!existsSync(GATE) || !statSync(GATE).isDirectory()) {
     console.error("spec-cache/gate-text missing; run: make fetch-specs");
@@ -351,4 +377,6 @@ function main(): number {
   return 0;
 }
 
-process.exit(main());
+if (isCliMain()) {
+  process.exit(main());
+}

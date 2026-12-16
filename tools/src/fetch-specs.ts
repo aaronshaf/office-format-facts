@@ -23,7 +23,17 @@ const ROOT = resolve(HERE, "../..");
 const CACHE = join(ROOT, "spec-cache");
 const GATE = join(CACHE, "gate-text");
 const MANIFEST = join(CACHE, ".manifest.json");
+export const COMMITTED_MANIFEST = join(ROOT, "tools", "spec-manifest.json");
 const MIN_GATE_BYTES = 1000;
+
+export interface SpecManifestEntry {
+  url: string;
+  sha256: string;
+}
+
+export interface SpecManifest {
+  files: Record<string, SpecManifestEntry>;
+}
 
 export const SOURCES: Array<[string, "html" | "pdf" | "ecma_zip", string]> = [
   ["odf13-part2-packages.txt", "html", "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part2-packages/OpenDocument-v1.3-os-part2-packages.html"],
@@ -96,6 +106,76 @@ function extractPdfFromZip(data: Buffer): string {
 function gateReady(stem: string): boolean {
   const p = join(GATE, stem);
   return existsSync(p) && statSync(p).isFile() && statSync(p).size > MIN_GATE_BYTES;
+}
+
+export function sha256File(path: string): string {
+  return createHash("sha256").update(readFileSync(path)).digest("hex");
+}
+
+function isCliMain(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return fileURLToPath(import.meta.url) === resolve(entry);
+  } catch {
+    return false;
+  }
+}
+
+function gateTextFiles(): string[] {
+  if (!existsSync(GATE) || !statSync(GATE).isDirectory()) return [];
+  return readdirSync(GATE)
+    .filter((name) => name.endsWith(".txt") && statSync(join(GATE, name)).isFile())
+    .sort(cmpAscii);
+}
+
+export function verifyGateTextManifest(): number {
+  if (!existsSync(COMMITTED_MANIFEST)) {
+    console.error(`missing committed manifest: tools/spec-manifest.json`);
+    return 1;
+  }
+  let manifest: SpecManifest;
+  try {
+    manifest = JSON.parse(readFileSync(COMMITTED_MANIFEST, "utf8")) as SpecManifest;
+  } catch (err) {
+    console.error(`invalid tools/spec-manifest.json: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+  const recorded = manifest.files && typeof manifest.files === "object" ? manifest.files : {};
+  if (!existsSync(GATE) || !statSync(GATE).isDirectory()) {
+    console.error("spec-cache/gate-text missing; run: make fetch-specs");
+    return 1;
+  }
+
+  const onDisk = gateTextFiles();
+  const recordedNames = Object.keys(recorded).sort(cmpAscii);
+  const diskSet = new Set(onDisk);
+  const recSet = new Set(recordedNames);
+  const errors: string[] = [];
+
+  for (const name of onDisk) {
+    if (!recSet.has(name)) {
+      errors.push(`unrecorded file in spec-cache/gate-text/: ${name}`);
+      continue;
+    }
+    const got = sha256File(join(GATE, name));
+    const exp = recorded[name]?.sha256;
+    if (got !== exp) {
+      errors.push(`${name}: sha256 mismatch (got ${got}, expected ${exp})`);
+    }
+  }
+  for (const name of recordedNames) {
+    if (!diskSet.has(name)) {
+      errors.push(`missing file in spec-cache/gate-text/: ${name}`);
+    }
+  }
+
+  if (errors.length > 0) {
+    for (const e of errors) console.error(e);
+    return 1;
+  }
+  console.log(`OK  spec-cache/gate-text (${onDisk.length} file(s) match tools/spec-manifest.json)`);
+  return 0;
 }
 
 function loadManifest(): Record<string, string> {
@@ -198,7 +278,10 @@ export async function runFetchSpecs(refresh = false): Promise<number> {
   return 0;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isCliMain()) {
+  if (process.argv.includes("--verify-manifest")) {
+    process.exit(verifyGateTextManifest());
+  }
   const refresh = process.argv.includes("--refresh");
   runFetchSpecs(refresh).then((code) => process.exit(code));
 }

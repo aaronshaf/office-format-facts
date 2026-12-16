@@ -8,6 +8,24 @@ import { validateSchema } from "./lib/schema.js";
 import { parseXml } from "./lib/xml.js";
 import { readZip, writeZip } from "./lib/zip.js";
 import { extractDocxParagraphs, extractOdtParagraphs, extractXlsxSheets } from "./reference-text.js";
+import { parseSimilarityFiles } from "./similarity-gate.js";
+
+test("similarity-gate --files / --only / positional filters parse without triggering a full scan", () => {
+  assert.equal(parseSimilarityFiles([]), null);
+  assert.deepEqual(parseSimilarityFiles(["--files", "facts/vml-shapes-drawings.json"]), [
+    "facts/vml-shapes-drawings.json",
+  ]);
+  assert.deepEqual(parseSimilarityFiles(["--files", "facts/a.json,facts/b.json"]), [
+    "facts/a.json",
+    "facts/b.json",
+  ]);
+  assert.deepEqual(parseSimilarityFiles(["--only", "pages/x.md", "facts/y.json"]), [
+    "pages/x.md",
+    "facts/y.json",
+  ]);
+  assert.deepEqual(parseSimilarityFiles(["facts/a.json"]), ["facts/a.json"]);
+  assert.deepEqual(parseSimilarityFiles(["--files"]), []);
+});
 
 test("zip writer is deterministic and round-trips stored + deflated entries", () => {
   const tmp = mkdtempSync(join(tmpdir(), "off-fmt-zip-test-"));

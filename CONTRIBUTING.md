@@ -43,14 +43,15 @@ After `make fetch-specs`, `make similarity` compares `pages/`, `facts/`, and `ma
 
 Flagged pages need a human writer review even if metrics pass.
 
-## Local verification (no GitHub Actions)
-
-This repository intentionally has **no** `.github/workflows`. Before pushing:
+## Local verification
 
 ```bash
 npm --prefix harness/typescript install
-make check-all
+make check-fast   # selective pre-commit / PR-style checks
+make check-all    # full suite (Lean, Alloy, differentials, similarity)
 ```
+
+PRs run `.github/workflows/pr-fast.yml`. Lean, Alloy, LibreOffice/PDF differentials, and the full similarity gate run on push to `main` via `.github/workflows/post-merge-heavy.yml`.
 
 Enable the shared **pre-commit** hook (staged-file checks only):
 
@@ -58,7 +59,7 @@ Enable the shared **pre-commit** hook (staged-file checks only):
 make hooks    # git config core.hooksPath .githooks
 ```
 
-The hook validates staged `facts/` JSON, runs the similarity gate on staged `pages/` when `spec-cache/gate-text/` exists (otherwise **warns** and skips), rebuilds Lean when formal facts change, refreshes generated outputs when fact inputs change, and runs Alloy on touched `.als` files. Run `make check-all` before pushing for the full suite.
+The hook compiles `tools/` and runs unit tests when `tools/src/*.ts` changes, validates changed `facts/` / `mappings/` / `pages/` plus a **selective** similarity gate when those paths change, `cargo check`s the Rust harness when it changes, and skips full Lean / Alloy / LibreOffice / corpus rebuilds (those stay in `make check-all` and post-merge CI). If `spec-cache/gate-text/` is missing, the similarity step **warns** and skips.
 
 ### Toolchain
 

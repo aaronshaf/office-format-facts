@@ -1,0 +1,93 @@
+name: Post-merge heavy checks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan / Lean toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Lean build and export conformance
+        run: |
+          cd formal/lean
+          lake build
+          lake exe exportConformance
+
+      - name: Conformance artifacts must match export
+        run: git diff --exit-code conformance/
+
+  alloy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Alloy models
+        run: bash tools/run_alloy.sh
+
+  libreoffice-and-pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install LibreOffice and PDF tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice poppler-utils qpdf
+
+      - name: Build tools
+        run: |
+          npm --prefix harness/typescript install
+          make tools-build
+
+      - name: LibreOffice differential
+        run: node tools/dist/libreoffice-differential.js
+
+      - name: PDF differential
+        run: node tools/dist/pdf-differential.js
+
+  similarity-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pdftotext
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+
+      - name: Fetch specs, verify manifest, run similarity gate
+        run: |
+          npm --prefix harness/typescript install
+          make fetch-specs
+          node tools/dist/fetch-specs.js --verify-manifest
+          node tools/dist/similarity-gate.js
