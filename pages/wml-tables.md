@@ -3,7 +3,7 @@ id: "wml/tables"
 title: "Word tables (w:tbl)"
 format: "OOXML WordprocessingML"
 elements: ["w:tbl","w:tr","w:tc","w:tblGrid"]
-facts: ["wml.tbl.children","wml.tblGrid.children","wml.gridCol.w","wml.tr.children","wml.tc.children","wml.tc.gridSpan","wml.tc.vMerge","wml.tc.vMerge.viewer","wml.tc.hMerge","wml.tc.tcW","wml.tbl.tblWAndAlign","wml.tr.gridBeforeAfter","wml.tbl.width.layout","wml.tbl.absoluteWidthOverflow"]
+facts: ["wml.tbl.children","wml.tblGrid.children","wml.gridCol.w","wml.tr.children","wml.tc.children","wml.tc.gridSpan","wml.tc.vMerge","wml.tc.vMerge.viewer","wml.tc.hMerge","wml.tc.tcW","wml.tbl.tblWAndAlign","wml.tr.gridBeforeAfter","wml.tbl.width.layout","wml.tbl.absoluteWidthOverflow","wml.tbl.tblIndOverrideAndSigned","wml.tbl.tblWAutoOverridesStyle"]
 tests: ["corpus/docx/t06-simple-table.docx","corpus/docx/t07-merge-span.docx","corpus/docx/t11-vmerge-omitted-val.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -31,7 +31,7 @@ Legacy `w:hMerge` uses the same `restart` / `continue` (or omitted `w:val`) patt
 
 ## Table and cell widths and alignment
 
-On `w:tblPr`, `w:tblW` specifies preferred table width (`CT_TblWidth`: `w:type` in `auto`, `dxa`, `pct`, `nil`), `w:tblInd` sets the leading-edge table indent (`CT_TblWidth`), `w:jc` aligns the table (`start`, `center`, `end`, `left`, `right`), and `w:tblCellSpacing` (`CT_TblWidth`) sets the inter-cell gap (`0` or `nil` collapses cell borders). In paginated layout, fixed-width tables with an explicit absolute `w:tblW` (`w:type="dxa"`) honor that dimension and overflow into the right margin when wider than the text column rather than clamping to `100%`.
+On `w:tblPr`, `w:tblW` specifies preferred table width (`CT_TblWidth`: `w:type` in `auto`, `dxa`, `pct`, `nil`), `w:tblInd` sets the leading-edge table indent (`CT_TblWidth`), `w:jc` aligns the table (`start`, `center`, `end`, `left`, `right`), and `w:tblCellSpacing` (`CT_TblWidth`) sets the inter-cell gap (`0` or `nil` collapses cell borders). `w:tblInd` is signed (allowing negative twip offsets), and an explicit `w:tblInd` with `w:w="0"` cancels an inherited table-style indent (distinct from omitting `w:tblInd`). Likewise, a direct `w:tblW` with `w:type="auto"` overrides and must not inherit a `w:tblStyle` `w:tblW` (`dxa` or `pct`). In paginated layout, fixed-width tables with an explicit absolute `w:tblW` (`w:type="dxa"`) honor that dimension and overflow into the right margin when wider than the text column rather than clamping to `100%`.
 
 `w:tcPr/w:tcW` pairs `w:w` (`ST_MeasurementOrPercent`) with `w:type` (`auto`, `dxa`, `pct`, `nil`). `dxa` values are twips, while `pct` accepts integer fiftieths of a percent (`5000 = 100%`) or `%`-suffixed strings. Together with `w:gridCol` widths, these guide auto-layout, though nested tables and merged cells can defer exact pixel assignment.
 
@@ -40,3 +40,4 @@ On `w:tblPr`, `w:tblW` specifies preferred table width (`CT_TblWidth`: `w:type` 
 - Build the column grid (`w:tblGrid` column count, or widest row fallback) before walking rows.
 - Advance the row column cursor by `w:gridBefore` before the first `w:tc` and by each cell's `w:gridSpan` even on `vMerge` continue cells; skip only their body content, not their column slot count.
 - Lay out nested `w:tbl` inside a cell as a separate grid.
+- Treat explicit `w:tblInd w:w="0"` and direct `w:tblW w:type="auto"` as overriding inherited `w:tblStyle` indents and widths.

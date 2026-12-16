@@ -3,7 +3,7 @@ id: "odf/enhanced-geometry-3d"
 title: "ODF enhanced geometry, custom shapes, and 3D scenes"
 format: "odf"
 elements: ["draw:custom-shape","draw:enhanced-geometry","draw:equation","draw:handle","draw:enhanced-path","dr3d:scene","dr3d:light","dr3d:cube","dr3d:sphere","dr3d:extrude","dr3d:rotate","chart:plot-area","chart:regression-curve","chart:error-indicator"]
-facts: ["odf.geom3d.customShapeAndEnhancedGeometry","odf.geom3d.modifiersAndHandles","odf.geom3d.equationsAndIdentifiers","odf.geom3d.enhancedPathCommands","odf.geom3d.textAreasAndGluePoints","odf.geom3d.customShapeExtrusion","odf.geom3d.sceneCameraAndProjection","odf.geom3d.sceneLightingModel","odf.geom3d.primitivesCubeSphere","odf.geom3d.extrudeAndRotateSolids","odf.geom3d.materialAndTextureProps","odf.geom3d.chartThreeDimPlotArea","odf.geom3d.chartRegressionAndErrorBars","odf.geom3d.ooxmlPresetInterchangeLoss","odf.geom3d.viewerChecklist"]
+facts: ["odf.geom3d.customShapeAndEnhancedGeometry","odf.geom3d.modifiersAndHandles","odf.geom3d.equationsAndIdentifiers","odf.geom3d.enhancedPathCommands","odf.geom3d.textAreasAndGluePoints","odf.geom3d.customShapeExtrusion","odf.geom3d.sceneCameraAndProjection","odf.geom3d.sceneLightingModel","odf.geom3d.primitivesCubeSphere","odf.geom3d.extrudeAndRotateSolids","odf.geom3d.materialAndTextureProps","odf.geom3d.chartThreeDimPlotArea","odf.geom3d.chartRegressionAndErrorBars","odf.geom3d.ooxmlPresetInterchangeLoss","odf.geom3d.viewerChecklist","odf.geom3d.equationLogDimensions","odf.geom3d.viewBoxNonUniformAndZeroFallback"]
 tests: ["corpus/odp/custom-shape-equations-3d.odp", "corpus/pptx/custom-shape-equations-3d.pptx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -14,11 +14,11 @@ written_from: "facts only (no spec text in writer context)"
 
 ## Custom shape container and enhanced path
 
-`<draw:custom-shape>` wraps optional `<text:p>` labels and a `<draw:enhanced-geometry>` child. That child carries `@draw:type` (preset token such as `rectangle`, `ellipse`, `right-arrow`, or `non-primitive`), `@svg:viewBox` (`minX minY width height`; default `0 0 21600 21600`), `@draw:mirror-horizontal` / `@draw:mirror-vertical`, `@draw:modifiers`, and `@draw:enhanced-path`.
+`<draw:custom-shape>` wraps optional `<text:p>` labels and a `<draw:enhanced-geometry>` child. That child carries `@draw:type` (preset token such as `rectangle`, `ellipse`, `right-arrow`, or `non-primitive`), `@svg:viewBox` (`minX minY width height`; default `0 0 21600 21600`), `@draw:mirror-horizontal` / `@draw:mirror-vertical`, `@draw:modifiers`, and `@draw:enhanced-path`. Viewers map `svg:viewBox` non-uniformly onto the frame box (`preserveAspectRatio="none"`), stretching X and Y independently into `svg:width` / `svg:height`. When `svg:viewBox` is omitted or degenerate (such as `0 0 0 0` emitted by Google Slides on `ooxml-rect`, OASIS OFFICE-3824), viewers fall back to the `21600` coordinate space stretched to the frame.
 
 `@draw:modifiers` is a whitespace-separated numeric list referenced as `$0`, `$1`, … . Child `<draw:handle>` elements expose those adjusts through `@draw:handle-position`, Cartesian `@draw:handle-range-x-minimum`/`maximum` and `@draw:handle-range-y-minimum`/`maximum`, polar `@draw:handle-polar`, and `@draw:handle-switched` (swap x/y ranges when height exceeds width).
 
-`<draw:equation>` binds `@draw:name` to `@draw:formula`. Paths, handles, and later formulas cite results as `?name`. Built-in identifiers are `left`, `top`, `right`, `bottom`, `width`, `height`, `xstretch`, `ystretch`, `hasstroke`, `hasfill`, `logwidth`, `logheight`, and `pi`. Functions include `abs`, `sqrt`, `sin`, `cos`, `tan`, `atan2`, `min`, `max`, and `if`. Equations evaluate sequentially before path or handle resolution.
+`<draw:equation>` binds `@draw:name` to `@draw:formula`. Paths, handles, and later formulas cite results as `?name`. Built-in identifiers are `left`, `top`, `right`, `bottom`, `width`, `height`, `xstretch`, `ystretch`, `hasstroke`, `hasfill`, `logwidth`, `logheight`, and `pi`. Here `logwidth` and `logheight` denote the shape's logical width and height (frame width/height in `1/100 mm` in ODF 1.3/1.4 versus `svg:viewBox` units in ODF 1.2)—never base-10 `log10`. Functions include `abs`, `sqrt`, `sin`, `cos`, `tan`, `atan2`, `min`, `max`, and `if`. Equations evaluate sequentially before path or handle resolution.
 
 `@draw:enhanced-path` commands: `M` `L` `C` `Q` `Z` plus subpath flags `F` (no fill), `S` (no stroke), `N` (end subpath without closing). Arc/ellipse letters are `A` `B` (counter-clockwise), `W` `V` (clockwise), `T` `U` (degree start/end angles), `X` `Y` (quadrants), and ODF 1.2/1.3 `G` `H`.
 
@@ -42,7 +42,7 @@ DrawingML `a:prstGeom` / `a:custGeom` uses 1/60000-degree angles, EMU extents, 1
 
 ## Viewer checklist
 
-- Default omitted `svg:viewBox` to `0 0 21600 21600` and scale into `svg:width` / `svg:height`.
-- Evaluate `<draw:equation>` in document order before path points or handle positions.
+- Default omitted or degenerate (`0 0 0 0`) `svg:viewBox` to `0 0 21600 21600` and stretch non-uniformly into `svg:width` / `svg:height`.
+- Evaluate `<draw:equation>` in document order before path points or handle positions, resolving `logwidth`/`logheight` as logical frame dimensions rather than `log10`.
 - Honor `F` (no fill), `S` (no stroke), and `N` (end subpath) while tessellating `M`/`L`/`C`/`Q`/`Z` and arc letters.
 - Without WebGL or a 3D pipeline, project `<dr3d:scene>` and `@draw:extrusion-*` back to the 2D enhanced outline.
