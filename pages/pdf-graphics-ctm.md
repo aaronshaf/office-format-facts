@@ -42,7 +42,7 @@ An image occupies the unit square of user space and is placed entirely by the CT
 
 ## Initial transform
 
-The viewer sets the starting CTM from the page box, `UserUnit`, and `Rotate` so the default user space fits the device. Which box is used for the mapping is a viewer choice, so placement can differ between viewers without either violating the content. Measure this per viewer before pinning it.
+The viewer sets the starting CTM from the page box, `UserUnit`, and `Rotate` so the default user space fits the device. ISO 32000-1 maps display through `CropBox` (`MediaBox` if `CropBox` is absent), but the exact box used for the device origin is still a viewer choice. Poppler 24.02 `pdfinfo` reports `CropBox` as page size while `pdftoppm` rasters `MediaBox`; Acrobat and pdf.js still need measuring.
 
 ## Version note
 

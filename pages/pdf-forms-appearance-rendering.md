@@ -14,7 +14,7 @@ written_from: "facts only (no spec text in writer context)"
 
 ## Appearance streams, `/DA`, `/Q`, and `/MK`
 
-- **`/AP` & `/NeedAppearances`**: `/AP` holds `/N` (normal), `/R` (rollover), and `/D` (down); for multi-state widgets (checkboxes, radios), `/N` is a state dictionary indexed by `/AS`. Each appearance Form XObject is transformed by its `/Matrix` and scaled/translated to fit the annotation `/Rect`. PDF 2.0 deprecates `/NeedAppearances` and requires writers to supply `/AP /N`.
+- **`/AP` & `/NeedAppearances`**: `/AP` holds `/N` (normal), `/R` (rollover), and `/D` (down); for multi-state widgets (checkboxes, radios), `/N` is a state dictionary indexed by `/AS`. Each appearance Form XObject maps all four `/BBox` corners through `/Matrix` (identity if omitted); the axis-aligned bounds of those corners are then fitted corner-to-corner onto the annotation `/Rect`. PDF 2.0 deprecates `/NeedAppearances` and requires writers to supply `/AP /N`.
 - **`/DA`, `/DR`, `/Q`, and `/MK`**: `/DA` inherits from parent field → `/AcroForm /DA` and resolves font names (like `/Helv`, `/ZaDb`) through `/AcroForm /DR`. A `0 Tf` font size in `/DA` triggers auto-sizing to fit `/Rect`. `/Q` selects left (`0`, default), center (`1`), or right (`2`) alignment. `/MK` supplies `/R` rotation, `/BC`/`/BG` border/background colour arrays (`0`/`1`/`3`/`4` components), captions (`/CA`, `/RC`, `/AC`), and icon placement (`/TP 0..6`).
 
 ## Field-type mechanics and XFA
@@ -25,7 +25,7 @@ written_from: "facts only (no spec text in writer context)"
 
 ## Viewer checklist
 
-- Select `/AP /N` by `/AS` for multi-state widgets and fit `/BBox` via `/Matrix` into annotation `/Rect`.
+- Select `/AP /N` by `/AS` for multi-state widgets and map `/BBox` corners through `/Matrix` onto `/Rect` corner-to-corner.
 - Synthesize appearances from `/V`, `/DA`, `/DR`, `/Q`, and `/MK` when `/AP /N` is missing or `/NeedAppearances` is true.
 - Compute a positive auto-fit font size whenever `/DA` specifies `0 Tf`.
 - Divide Comb `/Tx` widgets into `/MaxLen` equal-width cells and render `/Ch` `Opt[i][1]` display strings.

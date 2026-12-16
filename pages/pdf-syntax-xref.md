@@ -26,7 +26,7 @@ A `/Type /XRef` stream encodes each entry as three binary fields whose widths co
 
 ## Stream length and recovery
 
-`/Length` may be direct or indirect. When the declared length disagrees with the position of `endstream`, viewers commonly accept the data up to the keyword; the exact rule differs by viewer. When the cross-reference data is unusable, a rebuild scan for `N G obj` headers and trailers, with later definitions winning, recovers most files. Rebuild rules differ between implementations and should be compared before a rule is hard-coded.
+`/Length` may be direct or indirect. When the declared length disagrees with the position of `endstream`, qpdf 11.9 and Poppler 24.02 recover by scanning to the keyword (qpdf exit 3 with a recovered length). When the cross-reference data is unusable, a rebuild scan for `N G obj` headers and trailers, with later definitions winning, recovers most files. Rebuild rules differ between implementations (`alloy-pdf-bad-xref` is a dangling Metadata ref, not a broken xref table) and still need a two-viewer stale-`startxref` comparison.
 
 ## Text strings and version deltas
 

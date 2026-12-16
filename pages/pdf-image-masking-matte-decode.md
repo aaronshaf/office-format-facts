@@ -15,7 +15,7 @@ written_from: "facts only (no spec text in writer context)"
 ## Masking, `/Matte`, and `/SMaskInData`
 
 - **`/Matte` un-blending**: when `/SMask` carries `/Matte [m_0 ...]`, recover un-preblended colour `c = m + (c' - m) / alpha` (`alpha > 0`) before compositing so semi-transparent edges do not show dark or white halos.
-- **`/ImageMask`, `/Mask`, and `/SMaskInData`**: `/ImageMask true` (`BPC = 1`, no `/ColorSpace`) paints the current fill colour at `0` and leaves `1` transparent under default `/Decode [0 1]` (reversed by `[1 0]`). Colour-key `/Mask [min max ...]` tests raw integer samples **before** `/Decode`. Explicit `/Mask` streams may have different dimensions from the parent image and share the same `[0, 1] x [0, 1]` unit square. `/SMask` overrides `/Mask` if both appear; `/SMaskInData` `1` (un-premultiplied) or `2` (pre-multiplied) reads opacity from the JPX stream and overrides `/SMask`.
+- **`/ImageMask`, `/Mask`, and `/SMaskInData`**: `/ImageMask true` (`BPC = 1`, no `/ColorSpace`) paints the current fill colour at `0` and leaves `1` transparent under default `/Decode [0 1]` (reversed by `[1 0]`). Colour-key `/Mask [min max ...]` tests raw integer samples **before** `/Decode`. Explicit `/Mask` streams may have different dimensions from the parent image and share the same `[0, 1] x [0, 1]` unit square. `/SMask` overrides `/Mask` if both appear; `/SMaskInData` `1` reads straight JPX alpha, while `2` is pre-blended against `/Matte` and needs `c = m + (c' - m) / a` before compositing; either nonzero value overrides `/SMask`. `/Interpolate` defaults to `false` when omitted.
 
 ## `/Decode`, coordinates, and codec quirks
 

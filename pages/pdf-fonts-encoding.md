@@ -52,7 +52,7 @@ The `begincodespacerange` entries in a CMap set how many bytes each code occupie
 
 ## Missing resources and missing programs
 
-When a non-base-14 font has no embedded program, the viewer substitutes a face and keeps the producer's `Widths` so line breaks stay put; this is an expected behaviour but needs a measured render to confirm. A `Tf` that names a font absent from `Resources` is an error in the content; tolerant viewers skip the affected text or use a default font and keep running the stream. Which fallback each viewer uses still needs recording.
+When a non-base-14 font has no embedded program, the viewer substitutes a face and keeps the producer's `Widths` so line breaks stay put; Poppler 24.02 `pdftotext -bbox` advanced an unembedded Type1 face using its `Widths` (1000 units = 1 em) and wrapped at the page edge. A `Tf` that names a font absent from `Resources` is an error in the content; Poppler 24.02 skips the showing operator without substituting a default face and continues the stream. Acrobat and pdf.js fallbacks still need recording.
 
 ## Version note
 

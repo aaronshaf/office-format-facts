@@ -14,7 +14,7 @@ written_from: "facts only (no spec text in writer context)"
 
 ## Tree shape and traversal
 
-The catalog's `Pages` entry is the root. Interior nodes are `/Type /Pages` dictionaries with `Kids` and a `Count` total; leaves are `/Type /Page` dictionaries with a `Parent` reference. The root has no `Parent`. `Count` is a cached total; when it disagrees with what traversal finds, viewers generally show the leaves they reached. A `Kids` reference that leads back to an ancestor is malformed, and a viewer must guard against revisiting nodes.
+The catalog's `Pages` entry is the root. Interior nodes are `/Type /Pages` dictionaries with `Kids` and a `Count` total; leaves are `/Type /Page` dictionaries with a `Parent` reference. The root has no `Parent`. `Count` is a cached total; Poppler 24.02 `pdfinfo` and qpdf 11.9 `--show-npages` report `Count` rather than the leaf traversal, so a stale `Count` changes the UI total (and can hide extra `Kids` or make Poppler refuse the file). A `Kids` reference that leads back to an ancestor is malformed, and a viewer must guard against revisiting nodes.
 
 ## Inheritance
 
@@ -41,7 +41,7 @@ The catalog `Version` name can raise the header version and that rule is kept in
 
 ## Viewer checklist
 
-- Traverse `Kids` with a visited set and a depth limit; prefer the traversal count when `Count` disagrees.
+- Traverse `Kids` with a visited set and a depth limit; Poppler and qpdf report `Count` when it disagrees with traversal, so a stale `Count` changes the UI total.
 - Resolve `Resources`, `MediaBox`, `CropBox`, and `Rotate` from ancestors before defaulting.
 - Normalise every box rectangle, then clip the display to `CropBox`.
 - Apply `UserUnit` and `Rotate` in the initial transform, not inside the content stream.

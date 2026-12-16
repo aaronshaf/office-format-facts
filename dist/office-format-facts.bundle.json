@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "58b28ae59e7b6dffe4c637f9091d2c9f69db9e2c780bc45c6bc3fb286513d116",
+  "sources_sha256": "d85654bbab251e2716484a8a2cbf2721aacac0454235f5fa2d21da5dafa9f41e",
   "counts": {
     "fact_sets": 132,
-    "facts": 1797,
+    "facts": 1798,
     "mappings": 45,
     "conformance_suites": 57,
     "conformance_cases": 668
@@ -5481,15 +5481,19 @@
           "id": "odf.draw.transformList",
           "kind": "attributes",
           "subject": "draw:transform",
-          "value": "space-separated 2D transform list using rotate(<radians> CCW), translate(<x> <y>), skewX/Y, and scale functions applied to shape or group geometry",
-          "needs": "confirm combined rotation + flip sign equivalence against PowerPoint OOXML import in LibreOffice Impress",
+          "value": "space-separated 2D transform list using rotate(<radians> CCW), translate(<x> <y>), skewX/Y, and scale functions applied left-to-right to shape or group geometry; a horizontal flip is equivalent to negating the rotation sign",
+          "note": "LibreOffice Impress 24.2 PPTX import stores a:xfrm/@flipH as draw:mirror-horizontal (not scale(-1 1) in the list) and converts @rot (CW 60000ths) to rotate(-θ) CCW radians; Draw canonicalizes rotate(θ) scale(-1 1) to rotate(-θ) plus an adjusted translate",
           "provenance": [
             {
               "spec": "OASIS-ODF-1.4",
               "ref": "Part 3 §19.228 draw:transform"
+            },
+            {
+              "spec": "observation",
+              "ref": "LibreOffice 24.2 Impress PPTX flipH+rot import and Draw rotate+scale(-1 1) FODG rewrite"
             }
           ],
-          "confidence": "spec-stated"
+          "confidence": "observed-in-LibreOffice"
         },
         {
           "id": "odf.draw.customShape",
@@ -8693,8 +8697,8 @@
             "mrow",
             "annotation"
           ],
-          "value": "MathML pairs stretchy operator fences or mfenced wrappers while Writer/Math also stores a StarMath semantics annotation alongside the MathML tree",
-          "needs": "confirm StarMath annotation vs MathML tree edit precedence in LibreOffice Math round-trips",
+          "value": "MathML pairs stretchy operator fences or mfenced wrappers while Writer/Math also stores a StarMath 5.0 semantics annotation; on LibreOffice 24.2 Writer/Math round-trip a present annotation encoding='StarMath 5.0' is re-parsed and regenerates the presentation MathML tree, so a conflicting MathML tree is overwritten",
+          "note": "LibreOffice 24.2: ODT with MathML x/2+1 vs StarMath {y} over {3} + 9 round-tripped to y/3+9; MathML-only edits were restored from the annotation. Portable viewers should still parse the MathML tree when the annotation is absent.",
           "provenance": [
             {
               "spec": "OASIS-ODF-1.4",
@@ -8702,7 +8706,7 @@
             },
             {
               "spec": "observation",
-              "ref": "LibreOffice 24.2 Writer FODT equation probe"
+              "ref": "LibreOffice 24.2 Writer FODT equation probe (StarMath annotation vs MathML tree)"
             }
           ],
           "confidence": "observed-in-LibreOffice"
@@ -21598,13 +21602,17 @@
             "FontDescriptor",
             "Widths"
           ],
-          "value": "when no embedded program is present for a non-base-14 font, the viewer substitutes a face and keeps the Widths array for layout, so advances still match the producer",
+          "value": "when no embedded program is present for a non-base-14 font, the viewer substitutes a face and keeps the Widths array for layout, so advances still match the producer. Poppler 24.02 pdftotext -bbox advanced a missing Type1 face using its Widths (1000 units = 1 em) and wrapped at the page edge",
           "viewer_relevance": "keeping the producer's widths keeps line breaks stable even when the glyph shapes change",
-          "needs": "measure line-break drift in one substituted render before stating the widths rule as a viewer guarantee",
+          "note": "glyph shapes still differ by substitute face; Poppler honored Widths=1000 on /BaseFont /NotARealFont so line-break positions followed the producer",
           "provenance": [
             {
               "spec": "ISO-32000-1",
               "ref": "§9.6.2.1 General"
+            },
+            {
+              "spec": "observation",
+              "ref": "Poppler 24.02 pdftotext -bbox on unembedded Type1 with Widths 1000 vs Helvetica"
             },
             {
               "spec": "corpus",
@@ -21620,13 +21628,18 @@
             "Tf",
             "Resources /Font"
           ],
-          "value": "a Tf operand that names a font missing from the Resources dictionary is an error in the content; a viewer can skip the text run or use a default font and keep executing the stream",
+          "value": "a Tf operand that names a font missing from the Resources dictionary is an error in the content; a viewer can skip the text run or use a default font and keep executing the stream. Poppler 24.02 skips the showing operator (no default-face substitution, no glyph-width advance) and continues the stream",
           "viewer_relevance": "stopping at the first dangling name hides all later text on the page, so tolerant execution is the common choice",
-          "needs": "record which fallback each target viewer applies for a missing Tf font",
+          "needs": "record Acrobat and pdf.js fallback for a missing Tf font (Poppler 24.02 skips the run without substituting a face)",
+          "note": "genuinely multi-viewer: skip vs Helvetica-substitute",
           "provenance": [
             {
               "spec": "ISO-32000-1",
               "ref": "§7.8.3 Resource Dictionaries"
+            },
+            {
+              "spec": "observation",
+              "ref": "Poppler 24.02 pdftotext skip of missing Tf resource name"
             },
             {
               "spec": "corpus",
@@ -21880,7 +21893,10 @@
           "id": "pdf.formap.widgetBBoxTransform",
           "kind": "behavior",
           "subject": "Mapping widget /AP Form XObject /BBox and /Matrix into annotation /Rect",
-          "value": "a widget's /AP stream is transformed by its /Matrix to obtain transformed /BBox corners, then scaled and translated so the transformed /BBox fits exactly inside the annotation's /Rect (taking /MK /R rotation into account)",
+          "value": {
+            "algorithm": "map all four /AP Form XObject /BBox corners through /Matrix (identity when omitted), take the axis-aligned bounds of those transformed corners, then scale and translate so that bounding box maps corner-to-corner onto the annotation /Rect (then apply /MK /R rotation when present)",
+            "fit": "the transformed BBox min corner maps to Rect min and the max corner maps to Rect max; a rotation inside /Matrix is absorbed into that fit rather than applied twice"
+          },
           "viewer_relevance": "forgetting the /BBox-to-/Rect affine fit misplaces or clips checkboxes and signature stamps drawn in local [0 0 w h] coordinates",
           "provenance": [
             {
@@ -23068,17 +23084,22 @@
             "UserUnit",
             "Rotate"
           ],
-          "value": "the starting CTM is set by the viewer from the page box, UserUnit and Rotate so that the default user space fits the device; the exact box used for the initial mapping is a viewer choice",
+          "value": "the starting CTM is set by the viewer from the page box, UserUnit and Rotate so that the default user space fits the device; ISO 32000-1 maps display through CropBox (MediaBox if CropBox is absent), but the exact box used for the initial device mapping is still a viewer choice",
           "viewer_relevance": "the initial CTM is where page rotation and display scaling enter, so two viewers can disagree on placement without either violating the content",
-          "needs": "measure which box each target viewer maps to the device origin",
+          "needs": "confirm Acrobat and pdf.js CropBox vs MediaBox initial CTM (Poppler 24.02 pdfinfo reports CropBox as page size; pdftoppm rasters MediaBox)",
+          "note": "genuinely multi-viewer, including within Poppler: pdfinfo Page size followed CropBox [100 100 300 300] = 200x200 pts while pdftoppm -r 18 emitted a 153x198 MediaBox raster",
           "provenance": [
             {
               "spec": "ISO-32000-1",
-              "ref": "§8.3.2 Coordinate Spaces"
+              "ref": "§8.3.2 Coordinate Spaces, §14.11.2 Page Boundaries"
             },
             {
               "spec": "ISO-32000-1",
               "ref": "§7.7.3.3 Page Objects"
+            },
+            {
+              "spec": "observation",
+              "ref": "Poppler 24.02 pdfinfo CropBox page size vs pdftoppm MediaBox raster"
             }
           ],
           "confidence": "inferred"
@@ -23211,15 +23232,15 @@
           "subject": "JPEG2000 /SMaskInData values (0, 1, 2) and /SMask precedence",
           "value": {
             "0": "default; ignore any opacity channel inside the JPX stream",
-            "1": "use the JPX stream's un-premultiplied opacity channel as the image's soft mask",
-            "2": "use the JPX stream's pre-multiplied opacity channel (requiring un-premultiplication against colour channels)",
+            "1": "straight (un-premultiplied) opacity channel from the JPX stream becomes the image's soft mask",
+            "2": "pre-blended JPX colour against /Matte; recover un-preblended colour with c = m + (c' - m) / a for a > 0 (stored samples c' were m + a * (c - m))",
             "precedence": "when /SMaskInData is 1 or 2, any separate /SMask entry in the image dictionary is ignored"
           },
           "viewer_relevance": "honoring /SMaskInData avoids opaque black backgrounds on JPEG2000 images with embedded alpha channels",
           "provenance": [
             {
               "spec": "ISO-32000-1",
-              "ref": "§8.9.5 Image Dictionaries, Table 89 (/SMaskInData)"
+              "ref": "§8.9.5 Image Dictionaries, Table 89 (/SMaskInData), §11.6.5.3 Soft-Mask Images (/Matte)"
             },
             {
               "spec": "observation",
@@ -23300,7 +23321,7 @@
           "id": "pdf.imgmask.interpolateDefaultFalse",
           "kind": "default",
           "subject": "Image /Interpolate (I) default false",
-          "value": "/Interpolate defaults to false; when false, viewers should avoid blurring low-resolution 1-bit masks, pixel art, and barcodes, whereas /Interpolate true requests smooth resampling",
+          "value": "/Interpolate defaults to false when omitted; when false, viewers should avoid blurring low-resolution 1-bit masks, pixel art, and barcodes, whereas /Interpolate true requests smooth resampling",
           "viewer_relevance": "controls canvas imageSmoothingEnabled on upscaled 1-bit masks and barcodes",
           "provenance": [
             {
@@ -25103,13 +25124,17 @@
           "id": "pdf.pages.countMismatch",
           "kind": "behavior",
           "subject": "Pages /Count",
-          "value": "Count is a cached total; when it disagrees with the number of leaves actually reached by traversal, viewers generally trust the traversal and show the leaves they found",
-          "viewer_relevance": "a stale Count shows up as a wrong page total in the UI, while the page list itself stays correct",
-          "needs": "confirm which total a common viewer displays when Count and traversal differ",
+          "value": "Count is a cached total; when it disagrees with the number of leaves reached by traversal, Poppler 24.02 pdfinfo and qpdf 11.9 --show-npages report Count rather than the traversal. When Count is smaller than Kids, extra leaves are omitted from the page list; when Count exceeds the object count, Poppler errors while qpdf still reports Count",
+          "viewer_relevance": "a stale Count changes the UI page total and can hide extra Kids or make Poppler refuse the file, so trusting traversal alone disagrees with common tools",
+          "note": "micro-PDF: Count=1 with 2 Kids -> pdfinfo Pages=1 and pdftotext of the first leaf only; Count=99 with 1 Kid -> qpdf npages=99, Poppler pdfinfo errors",
           "provenance": [
             {
               "spec": "ISO-32000-1",
               "ref": "§7.7.3.2 Page Tree Nodes"
+            },
+            {
+              "spec": "observation",
+              "ref": "Poppler 24.02 pdfinfo and qpdf 11.9 --show-npages on Count vs Kids mismatch"
             },
             {
               "spec": "corpus",
@@ -27500,25 +27525,25 @@
           "kind": "value-space",
           "subject": "/SubFilter",
           "value": {
-            "adbe.pkcs7.detached": "detached CMS/PKCS#7 signature over the ByteRange digest",
-            "adbe.pkcs7.sha1": "older PKCS#7 form with a SHA-1 digest; deprecated",
-            "adbe.x509.rsa_sha1": "older X.509 form with an RSA over SHA-1; deprecated",
-            "ETSI.CAdES.detached": "CAdES detached signature profile from the ETSI PAdES family",
-            "ETSI.RFC3161": "RFC 3161 time-stamp token, used for document time stamps"
+            "adbe.pkcs7.detached": "detached CMS/PKCS#7 signature over the ByteRange digest; listed in the ISO 32000-2 signature dictionary",
+            "adbe.pkcs7.sha1": "older PKCS#7 form with a SHA-1 digest; listed in ISO 32000-2 and deprecated in PDF 2.0",
+            "adbe.x509.rsa_sha1": "older X.509 form with an RSA over SHA-1; listed in ISO 32000-2 and deprecated in PDF 2.0",
+            "ETSI.CAdES.detached": "CAdES detached profile; ISO 32000-2 §12.8.3.4 requires this SubFilter name (originating in ETSI EN 319 142 / PAdES)",
+            "ETSI.RFC3161": "RFC 3161 time-stamp token for document time stamps; ISO 32000-2 §12.8.5 requires this SubFilter name (originating in ETSI TS 102 778 / EN 319 142)"
           },
           "viewer_relevance": "a viewer that does not recognise the SubFilter must report the signature as unverifiable rather than valid",
-          "needs": "confirm which SubFilter names ISO 32000-2 lists as normative versus registered by ETSI",
+          "note": "ISO 32000-2 itself lists all five names; the ETSI.* values originated in ETSI PAdES but are normative PDF 2.0 SubFilter tokens, not merely registered extensions",
           "provenance": [
             {
               "spec": "ISO-32000-2",
-              "ref": "§12.8.3.3 Signature Dictionary"
+              "ref": "§12.8.3.3 Signature Dictionary, §12.8.3.4 CAdES, §12.8.5 Document time-stamp"
             },
             {
               "spec": "corpus",
               "ref": "d09-forms-security"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.sig.byteRangeCoverage",
@@ -27552,10 +27577,11 @@
           "value": {
             "reservation": "writers reserve a fixed-length zero-padded hex string before hashing",
             "fit": "the DER-encoded CMS value must fit in the reserved bytes; padding after the value is zeros",
-            "hex": "uppercase or lowercase hex digits are both accepted"
+            "hex": "uppercase or lowercase hex digits are both accepted",
+            "no_iso_minimum": "ISO 32000 does not prescribe a minimum reservation size; d09-forms-security has no signature /Contents placeholder (only a page content stream)"
           },
           "viewer_relevance": "a signature that overflows its reservation cannot be written in place, so writers that reserve too little must rewrite the file rather than patch it",
-          "needs": "measure the reserved size used in d09-forms-security before stating a minimum",
+          "note": "do not treat any corpus hex length as a required minimum; writers size the placeholder for the expected CMS/CAdES DER",
           "provenance": [
             {
               "spec": "ISO-32000-1",
@@ -27566,7 +27592,7 @@
               "ref": "d09-forms-security"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "pdf.sig.referenceTransform",
@@ -27777,20 +27803,20 @@
             "multiple signatures",
             "ByteRange"
           ],
-          "value": "a later signature covers the bytes of the earlier revision; the earlier signatures stay valid only if every change after their ByteRange is an appended update permitted by their DocMDP level, and a viewer checks each signature against its own range rather than against the whole file",
+          "value": "a later signature covers the bytes of the earlier revision, including the earlier signature's /Contents; each signature excludes only its own Contents gap from its ByteRange, so ranges are nested rather than mutually exclusive. Earlier signatures stay valid only if every later change is an appended update permitted by their DocMDP level. Rewriting any byte that an earlier ByteRange hashed invalidates that earlier signature even when the file still opens",
           "viewer_relevance": "a multi-signed file where a later update rewrites an earlier object invalidates the first signature even though the file still opens, so the viewer has to report each signature separately",
-          "needs": "build a multi-signed test file in d09-forms-security or a new corpus file before recording the exact rule for overlapping ranges",
+          "note": "ISO 32000-1 §7.5.6 and §12.8: overlapping is expected (later ByteRange includes prior signed bytes); a conflicting rewrite of hashed bytes is the failure case",
           "provenance": [
             {
               "spec": "ISO-32000-1",
-              "ref": "§7.5.6 Incremental Updates"
+              "ref": "§7.5.6 Incremental Updates, §12.8.1 Digital Signatures General"
             },
             {
               "spec": "corpus",
               "ref": "d09-forms-security"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         }
       ]
     },
@@ -28380,13 +28406,17 @@
             "/Length",
             "endstream"
           ],
-          "value": "/Length gives the byte count of stream data and may be a direct integer or an indirect reference; when the declared length disagrees with the position of the endstream keyword, viewers commonly accept the data up to endstream",
+          "value": "/Length gives the byte count of stream data and may be a direct integer or an indirect reference; when the declared length disagrees with the position of the endstream keyword, qpdf 11.9 and Poppler 24.02 recover the stream by scanning to endstream (qpdf exit 3 with a recovered length, whether Length was too short or too long)",
           "viewer_relevance": "stream length errors are common in files written by hand-edited tools, and a viewer must decide which of the two boundaries to trust",
-          "needs": "pin which boundary each major viewer prefers when they disagree",
+          "note": "Acrobat's preference when Length and endstream disagree was not measured; qpdf and Poppler both prefer endstream",
           "provenance": [
             {
               "spec": "ISO-32000-1",
               "ref": "§7.3.8.2 Stream Length"
+            },
+            {
+              "spec": "observation",
+              "ref": "qpdf 11.9 --check and Poppler 24.02 pdftotext on mismatched /Length vs endstream"
             },
             {
               "spec": "corpus",
@@ -28405,7 +28435,8 @@
           ],
           "value": "when the cross-reference data is unusable, a viewer can scan the body for N G obj headers and trailer dictionaries; the last definition of each object number wins, and Root comes from the last trailer that carries one",
           "viewer_relevance": "this is the usual recovery path for files with a stale startxref; the exact rules differ by implementation",
-          "needs": "compare rebuild rules across at least two viewers before recommending one behavior",
+          "needs": "compare rebuild rules across at least two viewers on a stale-startxref file before recommending one behavior",
+          "note": "alloy-pdf-bad-xref is a dangling Metadata reference (qpdf --check exit 0), not a broken xref table, so it does not exercise rebuild",
           "provenance": [
             {
               "spec": "ISO-32000-1",
@@ -29838,12 +29869,16 @@
             "TJ",
             "Tf"
           ],
-          "value": "a text-showing operator used while no font is set, or with a font that failed to load, is an error in the content; viewers either skip the glyphs and keep advancing the position, or draw with a default face",
-          "needs": "confirm whether each target viewer still advances the text position when it skips the glyphs",
+          "value": "a text-showing operator used while no font is set, or with a font that failed to load, is an error in the content; Poppler 24.02 skips the glyphs and does not advance the text position, so the next showing operator keeps the pre-error origin. Viewers that substitute a default face still advance by that face's widths",
+          "note": "Poppler 24.02 pdftotext -bbox: (A) Tj /Missing 24 Tf (WWWWWWWW) Tj /F1 24 Tf (B) Tj extracted as AB with Helvetica A+B width and no gap for the skipped WWWWWWWW",
           "provenance": [
             {
               "spec": "ISO-32000-1",
               "ref": "§9.4.3 Text-Showing Operators"
+            },
+            {
+              "spec": "observation",
+              "ref": "Poppler 24.02 pdftotext -bbox on missing Tf and unset-font Tj"
             }
           ],
           "confidence": "inferred"
@@ -41589,6 +41624,33 @@
             }
           ],
           "confidence": "spec-stated"
+        },
+        {
+          "id": "wml.pPr.spacing.autospacing",
+          "kind": "behavior",
+          "subject": [
+            "w:spacing/@w:beforeAutospacing",
+            "w:spacing/@w:afterAutospacing"
+          ],
+          "value": "when w:beforeAutospacing is true the consumer ignores explicit w:before and w:beforeLines and applies its own automatic space-before; w:afterAutospacing true likewise ignores w:after and w:afterLines",
+          "note": "ECMA-376 §17.3.1.33; LibreOffice Writer 24.2 FODT: w:before='2400' with beforeAutospacing=1 became fo:margin-top=0.1945in (auto), while beforeAutospacing=0 kept 1.6665in (2400 twips)",
+          "viewer_relevance": "honoring explicit w:before/w:after while autospacing is true double-applies spacing relative to Word and LibreOffice Writer",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.1.33 CT_Spacing beforeAutospacing/afterAutospacing"
+            },
+            {
+              "spec": "observation",
+              "ref": "LibreOffice 24.2 Writer beforeAutospacing/afterAutospacing vs explicit w:before/w:after"
+            },
+            {
+              "spec": "corpus",
+              "ref": "t15-paragraph-indents-spacing"
+            }
+          ],
+          "confidence": "observed-in-LibreOffice"
         },
         {
           "id": "wml.pPr.spacing.collapse",
