@@ -4,7 +4,7 @@ title: "OOXML WordprocessingML modern extensions and sub-parts"
 format: "docx"
 elements: ["w15:commentsEx","w15:commentEx","w16cid:commentId","w16cex:commentExtensible","w15:people","w15:person","ds:datastoreItem","w:dataBinding","w:glossaryDocument","w:docPart","w:mailMerge","w:rPrChange","w:tblPrChange","w14:textFill","w14:ligatures","w15:collapsed","w14:paraId","mc:AlternateContent"]
 facts: ["wml.modern.commentsExtendedThreading","wml.modern.commentsIdsAndExtensible","wml.modern.peoplePartAndAuthors","wml.modern.customXmlPartsAndItemProps","wml.modern.dataBindingXpathAndGuid","wml.modern.glossaryDocumentPart","wml.modern.mailMergeSettingsAndFields","wml.modern.trackedFormattingPrecedence","wml.modern.trackedTableRevisions","wml.modern.w14TextEffects","wml.modern.w14OpenTypeFeatures","wml.modern.w15CollapsedHeadings","wml.modern.w14ParaIdAndTextId","wml.modern.mcAlternateContentInWord","wml.modern.viewerChecklist"]
-tests: ["corpus/docx/modern-comments-rprchange.docx", "corpus/docx/alloy-dangling-comment-paraid.docx", "corpus/docx/alloy-dangling-customxml-binding.docx"]
+tests: ["corpus/docx/modern-comments-rprchange.docx", "corpus/odt/modern-comments-rprchange.odt", "corpus/docx/alloy-dangling-comment-paraid.docx", "corpus/docx/alloy-dangling-customxml-binding.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 
