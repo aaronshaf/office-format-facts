@@ -1001,6 +1001,7 @@ function buildS07(): void {
   xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
   xmlns:xlink="http://www.w3.org/1999/xlink"
   xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2"
   office:version="1.3">
   <office:body><office:spreadsheet>
     <table:content-validations>
@@ -2328,6 +2329,219 @@ function buildP09(): void {
   );
 }
 
+function buildDynamicArrayAndXlfn(): void {
+  const ct = `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  <Override PartName="/xl/metadata.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheetMetadata+xml"/>
+</Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sheetMetadata" Target="metadata.xml"/>
+</Relationships>`;
+  const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`;
+  const metadata = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<metadata xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+  xmlns:xda="http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray">
+  <metadataTypes count="1">
+    <metadataType name="XLDAPR" minSupportedVersion="120000" copy="1" pasteAll="1" pasteValues="1" merge="1" splitFirst="1" rowColShift="1" clearFormats="1" clearComments="1" assign="1" coerce="1" cellMeta="1"/>
+  </metadataTypes>
+  <futureMetadata name="XLDAPR" count="1">
+    <bk>
+      <extLst>
+        <ext uri="{BDBB8CDC-FA1E-496E-A857-3C3F30C029C3}">
+          <xda:dynamicArrayProperties fDynamic="1" fCollapsed="0"/>
+        </ext>
+      </extLst>
+    </bk>
+  </futureMetadata>
+  <cellMetadata count="1">
+    <bk><rc t="1" v="0"/></bk>
+  </cellMetadata>
+</metadata>`;
+  const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>
+    <row r="1">
+      <c r="A1" t="s"><v>0</v></c>
+      <c r="B1"><v>10</v></c>
+      <c r="C1" t="s"><v>1</v></c>
+      <c r="D1" cm="1"><f t="array" ref="D1:D2">B1:B2*1</f><v>10</v></c>
+      <c r="E1"><f>_xlfn.XLOOKUP(C1,A1:A2,B1:B2)</f><v>20</v></c>
+    </row>
+    <row r="2">
+      <c r="A2" t="s"><v>1</v></c>
+      <c r="B2"><v>20</v></c>
+      <c r="D2"><v>20</v></c>
+    </row>
+  </sheetData>
+</worksheet>`;
+  writeDeterministicPkg(
+    join(XLSX_DIR, "dynamic-array-and-xlfn.xlsx"),
+    {
+      "[Content_Types].xml": ct,
+      "_rels/.rels": rootRels,
+      "xl/_rels/workbook.xml.rels": wbRels,
+      "xl/workbook.xml": wb,
+      "xl/sharedStrings.xml": sharedStrings(["Alpha", "Beta"]),
+      "xl/styles.xml": xlsxStylesDefault(),
+      "xl/metadata.xml": metadata,
+      "xl/worksheets/sheet1.xml": sheet1,
+    },
+    FIXED_DT
+  );
+}
+
+function buildOpenFormulaEvalAnd3d(): void {
+  const odsContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2"
+  office:version="1.3">
+  <office:body><office:spreadsheet>
+    <table:tracked-changes table:track-changes="true">
+      <table:cell-content-change table:id="ct1" table:acceptance-state="accepted">
+        <table:cell-address table:column="0" table:row="0" table:table="0"/>
+        <office:change-info>
+          <dc:creator>Reviewer</dc:creator>
+          <dc:date>2026-01-01T00:00:00</dc:date>
+        </office:change-info>
+        <table:previous>
+          <table:change-track-table-cell office:value-type="float" office:value="5"/>
+        </table:previous>
+      </table:cell-content-change>
+    </table:tracked-changes>
+    <table:table table:name="Sheet1">
+      <table:table-row>
+        <table:table-cell office:value-type="float" office:value="10"><text:p>10</text:p></table:table-cell>
+        <table:table-cell/>
+        <table:table-cell table:formula="of:=SUM([.A1:Sheet2.A1])" office:value-type="float" office:value="35"><text:p>35</text:p></table:table-cell>
+        <table:table-cell table:formula="of:=IF([.B1]=0;1;0)" office:value-type="float" office:value="1"><text:p>1</text:p></table:table-cell>
+      </table:table-row>
+    </table:table>
+    <table:table table:name="Sheet2">
+      <table:table-row>
+        <table:table-cell office:value-type="float" office:value="25"><text:p>25</text:p></table:table-cell>
+      </table:table-row>
+    </table:table>
+  </office:spreadsheet></office:body>
+</office:document-content>`;
+  writeOdfPkg(
+    ODS_DIR,
+    "openformula-eval-and-3d.ods",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    { "content.xml": { payload: odsContent, mime: "text/xml" } },
+    FIXED_DT
+  );
+}
+
+function buildPresetGuidesAndEffects(): void {
+  const parts = pptxCommonParts(false);
+  parts["ppt/slides/_rels/slide1.xml.rels"] = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+</Relationships>`;
+  parts["ppt/slides/slide1.xml"] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+  <p:cSld>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="RoundedShadow"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr>
+          <a:xfrm><a:off x="914400" y="914400"/><a:ext cx="3200400" cy="1600200"/></a:xfrm>
+          <a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val 25000"/></a:avLst></a:prstGeom>
+          <a:solidFill><a:srgbClr val="4F81BD"/></a:solidFill>
+          <a:effectLst>
+            <a:outerShdw blurRad="50800" dist="38100" dir="2700000" algn="tl" rotWithShape="0">
+              <a:srgbClr val="000000"><a:alpha val="40000"/></a:srgbClr>
+            </a:outerShdw>
+          </a:effectLst>
+        </p:spPr>
+        <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>RoundedShadow</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+      <p:grpSp>
+        <p:nvGrpSpPr><p:cNvPr id="3" name="TransformedGroup"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+        <p:grpSpPr><a:xfrm rot="1800000"><a:off x="4572000" y="914400"/><a:ext cx="3657600" cy="2743200"/><a:chOff x="0" y="0"/><a:chExt cx="3657600" cy="2743200"/></a:xfrm></p:grpSpPr>
+        <p:sp>
+          <p:nvSpPr><p:cNvPr id="4" name="GroupedChild"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+          <p:spPr>
+            <a:xfrm flipH="1"><a:off x="457200" y="457200"/><a:ext cx="2743200" cy="1371600"/></a:xfrm>
+            <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+            <a:solidFill><a:srgbClr val="C0504D"/></a:solidFill>
+          </p:spPr>
+          <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>GroupedBox</a:t></a:r></a:p></p:txBody>
+        </p:sp>
+      </p:grpSp>
+    </p:spTree>
+  </p:cSld>
+</p:sld>`;
+  writeDeterministicPkg(join(PPTX_DIR, "preset-guides-and-effects.pptx"), parts, FIXED_DT);
+}
+
+function buildCustomShapeEquations3d(): void {
+  const odpContent = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
+  xmlns:dr3d="urn:oasis:names:tc:opendocument:xmlns:dr3d:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:automatic-styles>
+    <style:style style:name="grShape" style:family="graphic">
+      <style:graphic-properties draw:fill="solid" draw:fill-color="#4f81bd" svg:stroke-color="#1f497d" svg:stroke-width="1pt"/>
+    </style:style>
+    <style:style style:name="gr3dCube" style:family="graphic">
+      <style:graphic-properties draw:fill="solid" draw:fill-color="#c0504d" svg:stroke-color="#802020" dr3d:normals-kind="flat"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:presentation>
+    <draw:page draw:name="page1" draw:master-page-name="Default">
+      <draw:custom-shape draw:name="ParametricBox" draw:style-name="grShape" svg:width="8cm" svg:height="5cm" svg:x="2.5cm" svg:y="3cm">
+        <text:p>Parametric</text:p>
+        <draw:enhanced-geometry svg:viewBox="0 0 21600 21600" draw:type="non-primitive" draw:modifiers="5400" draw:enhanced-path="M ?x0 0 L 21600 0 21600 21600 0 21600 Z">
+          <draw:equation draw:name="x0" draw:formula="if($0-10800,10800,$0)"/>
+          <draw:handle draw:handle-position="$0 0" draw:handle-range-x-minimum="0" draw:handle-range-x-maximum="10800"/>
+        </draw:enhanced-geometry>
+      </draw:custom-shape>
+      <dr3d:scene svg:width="8cm" svg:height="8cm" svg:x="13cm" svg:y="3cm"
+        dr3d:vrp="(0 0 1000)" dr3d:vpn="(0 0 1)" dr3d:vup="(0 1 0)"
+        dr3d:projection="perspective" dr3d:distance="10cm" dr3d:focal-length="10cm"
+        dr3d:shadow-slant="0" dr3d:shade-mode="gouraud" dr3d:ambient-color="#666666" dr3d:lighting-mode="true">
+        <dr3d:light dr3d:diffuse-color="#ffffff" dr3d:direction="(0.5 0.5 1)" dr3d:enabled="true" dr3d:specular="true"/>
+        <dr3d:cube dr3d:style-name="gr3dCube" dr3d:min-edge="(-1500 -1500 -1500)" dr3d:max-edge="(1500 1500 1500)"/>
+      </dr3d:scene>
+    </draw:page>
+  </office:presentation></office:body>
+</office:document-content>`;
+  writeOdfPkg(
+    ODP_DIR,
+    "custom-shape-equations-3d.odp",
+    "application/vnd.oasis.opendocument.presentation",
+    { "content.xml": { payload: odpContent, mime: "text/xml" }, "styles.xml": { payload: odpStyles(), mime: "text/xml" } },
+    FIXED_DT
+  );
+}
+
 buildS01();
 buildS02();
 buildS03();
@@ -2347,4 +2561,8 @@ buildP06();
 buildP07();
 buildP08();
 buildP09();
-console.log("wrote s01..s10 XLSX+ODS and p01..p09 PPTX+ODP fixtures");
+buildDynamicArrayAndXlfn();
+buildOpenFormulaEvalAnd3d();
+buildPresetGuidesAndEffects();
+buildCustomShapeEquations3d();
+console.log("wrote s01..s10 XLSX+ODS, p01..p09 PPTX+ODP, and Wave 6B fixtures");

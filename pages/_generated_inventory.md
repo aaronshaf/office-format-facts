@@ -1,6 +1,6 @@
 # Generated inventory (do not edit)
 
-facts-digest: 32d7d8423f49
+facts-digest: 1539098e4a28
 
 ## Repository totals
 
@@ -8,14 +8,14 @@ facts-digest: 32d7d8423f49
 |---|---:|
 | Fact sets | 132 |
 | Unique facts | 1797 |
-| Mappings | 40 |
+| Mappings | 45 |
 | Pages | 133 |
 | Conformance suites | 57 |
 | Conformance cases | 668 |
 | Alloy models | 47 |
-| Corpus fixtures (paired) | 122 |
+| Corpus fixtures (paired) | 128 |
 | Corpus fixtures (Alloy) | 41 |
-| Word-pending facts | 48 |
+| Word-pending facts | 44 |
 
 ## Fact sets
 
@@ -125,7 +125,7 @@ facts-digest: 32d7d8423f49
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |
 | pml-transitions-timing | 13 | 12 | 0 | 1 | 1 |
 | sml-comments-validation | 12 | 11 | 0 | 1 | 1 |
-| sml-formats-formulas | 15 | 14 | 0 | 1 | 2 |
+| sml-formats-formulas | 15 | 14 | 0 | 1 | 1 |
 | sml-formulas-errors-arrays | 13 | 12 | 0 | 1 | 1 |
 | sml-modern-excel-extensions | 15 | 14 | 0 | 1 | 0 |
 | sml-page-setup-breaks | 13 | 12 | 0 | 1 | 1 |
@@ -138,15 +138,15 @@ facts-digest: 32d7d8423f49
 | vml-shapes-drawings | 15 | 14 | 0 | 1 | 0 |
 | wml-columns-bidi-sdt | 13 | 12 | 0 | 1 | 0 |
 | wml-decorations-borders | 15 | 14 | 0 | 1 | 0 |
-| wml-drawings-images | 14 | 13 | 0 | 1 | 1 |
-| wml-fields-basic | 13 | 11 | 0 | 2 | 1 |
+| wml-drawings-images | 14 | 13 | 0 | 1 | 0 |
+| wml-fields-basic | 13 | 11 | 0 | 2 | 0 |
 | wml-fonts-scripts | 18 | 15 | 0 | 3 | 1 |
 | wml-forms-controls | 12 | 11 | 0 | 1 | 1 |
 | wml-links-notes | 16 | 12 | 1 | 3 | 1 |
 | wml-modern-extensions-subparts | 15 | 14 | 0 | 1 | 0 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
 | wml-paragraph-layout | 25 | 20 | 2 | 3 | 4 |
-| wml-paragraph-run-basic | 14 | 8 | 6 | 0 | 2 |
+| wml-paragraph-run-basic | 14 | 8 | 6 | 0 | 1 |
 | wml-revisions-comments | 13 | 11 | 0 | 2 | 1 |
 | wml-sections-pages | 17 | 16 | 0 | 1 | 1 |
 | wml-settings-metadata | 14 | 13 | 0 | 1 | 1 |

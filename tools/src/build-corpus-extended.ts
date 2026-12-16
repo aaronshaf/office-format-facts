@@ -1233,7 +1233,104 @@ export function buildExtendedCorpus(): void {
 </office:document-content>`
   );
 
-  console.log("wrote t07..t29 paired DOCX + ODT fixtures");
+  // Wave 6B: modern-comments-rprchange.docx (w:rPrChange, w14:paraId, comments + commentsExtended)
+  writeDocxExtra(
+    "modern-comments-rprchange.docx",
+    `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/>
+  <Override PartName="/word/commentsExtended.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.commentsExtended+xml"/>
+</Types>`,
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  mc:Ignorable="w14">
+  <w:body>
+    <w:p w14:paraId="11111111" w14:textId="77777777">
+      <w:commentRangeStart w:id="0"/>
+      <w:r>
+        <w:rPr>
+          <w:b/>
+          <w:rPrChange w:id="1" w:author="Reviewer" w:date="2026-01-01T00:00:00Z">
+            <w:rPr><w:i/></w:rPr>
+          </w:rPrChange>
+        </w:rPr>
+        <w:t>Bold final view</w:t>
+      </w:r>
+      <w:commentRangeEnd w:id="0"/>
+      <w:r><w:commentReference w:id="0"/></w:r>
+      <w:commentRangeStart w:id="1"/>
+      <w:r><w:t xml:space="preserve"> reply target</w:t></w:r>
+      <w:commentRangeEnd w:id="1"/>
+      <w:r><w:commentReference w:id="1"/></w:r>
+    </w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>`,
+    `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.microsoft.com/office/2011/relationships/commentsExtended" Target="commentsExtended.xml"/>
+</Relationships>`,
+    {
+      "word/comments.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:comments xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  mc:Ignorable="w14">
+  <w:comment w:id="0" w:author="Reviewer" w:date="2026-01-01T00:00:00Z">
+    <w:p w14:paraId="22222222"><w:r><w:t>Check bold formatting</w:t></w:r></w:p>
+  </w:comment>
+  <w:comment w:id="1" w:author="Author" w:date="2026-01-01T01:00:00Z">
+    <w:p w14:paraId="33333333"><w:r><w:t>Confirmed bold</w:t></w:r></w:p>
+  </w:comment>
+</w:comments>`,
+      "word/commentsExtended.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w15:commentsEx xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  mc:Ignorable="w15">
+  <w15:commentEx w15:paraId="22222222" w15:done="1"/>
+  <w15:commentEx w15:paraId="33333333" w15:paraIdParent="22222222" w15:done="1"/>
+</w15:commentsEx>`,
+    }
+  );
+
+  // Wave 6B: toc-index-body-and-bib.odt (table-of-content, table-of-content-source, index-body, bibliography-mark)
+  writeOdt(
+    "toc-index-body-and-bib.odt",
+    `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  office:version="1.3">
+  <office:body><office:text>
+    <text:table-of-content text:name="Table of Contents1" text:protected="true">
+      <text:table-of-content-source text:outline-level="2" text:use-outline-level="true">
+        <text:index-title-template>Contents</text:index-title-template>
+        <text:table-of-content-entry-template text:outline-level="1" text:style-name="Standard">
+          <text:index-entry-link-start/>
+          <text:index-entry-text/>
+          <text:index-entry-tab-stop style:type="right" style:leader-char="."/>
+          <text:index-entry-page-number/>
+          <text:index-entry-link-end/>
+        </text:table-of-content-entry-template>
+      </text:table-of-content-source>
+      <text:index-body>
+        <text:index-title text:name="Table of Contents1_Head"><text:p>Contents</text:p></text:index-title>
+        <text:p>1. Introduction ... 1</text:p>
+      </text:index-body>
+    </text:table-of-content>
+    <text:h text:outline-level="1">1. Introduction</text:h>
+    <text:p>See specification <text:bibliography-mark text:bibliography-type="techreport" text:identifier="ODF13" text:author="OASIS" text:title="OpenDocument v1.3" text:year="2021">[ODF13]</text:bibliography-mark> for details.</text:p>
+  </office:text></office:body>
+</office:document-content>`
+  );
+
+  console.log("wrote t07..t29 paired DOCX + ODT fixtures and Wave 6B DOCX/ODT fixtures");
 }
 
 buildExtendedCorpus();

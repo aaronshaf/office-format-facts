@@ -1,10 +1,10 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "cc8e989d965f5766cf89dd80ed07d9154c9c0c0658fead3020f194f0cf1fd7dc",
+  "sources_sha256": "58b28ae59e7b6dffe4c637f9091d2c9f69db9e2c780bc45c6bc3fb286513d116",
   "counts": {
     "fact_sets": 132,
     "facts": 1797,
-    "mappings": 40,
+    "mappings": 45,
     "conformance_suites": 57,
     "conformance_cases": 668
   },
@@ -31601,8 +31601,14 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §21.1.2.1.1 a:bodyPr, §21.1.2.1.2 a:noAutofit, §21.1.2.1.3 a:normAutofit, §21.1.2.1.4 a:spAutoFit"
+            },
+            {
+              "spec": "MS-OI29500",
+              "edition": "current",
+              "ref": "§2.1.1381(1), §2.1.1382(a) Part 1 §21.1.2.1.3 normAutofit, §21.1.2.1.4 spAutoFit"
             }
           ],
+          "note": "Omitted normAutofit implies no autofit in PowerPoint; Word and Excel use a text-style hierarchy instead (MS-OI29500 §2.1.1381, §2.1.1382). fontScale floor and lnSpcReduction clamping remain open for PowerPoint.",
           "confidence": "spec-stated",
           "needs": "confirm a:normAutofit fontScale floor and line-spacing reduction clamping in Microsoft PowerPoint"
         },
@@ -33906,14 +33912,19 @@
             ],
             "resolution": "on cellXfs/xf, apply*='0' inherits that formatting group from cellStyleXfs[@xfId], whereas apply*='1' applies the direct slot on cellXfs/xf"
           },
-          "needs": "confirm omitted apply* flag precedence over non-zero cellStyleXfs[@xfId] attributes in Microsoft Excel",
           "provenance": [
             {
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §18.8.9 cellStyleXfs, §18.8.10 cellXfs, §18.8.45 xf"
+            },
+            {
+              "spec": "MS-OI29500",
+              "edition": "current",
+              "ref": "§2.1.721(e) Part 1 §18.8.45 xf (applyNumberFormat defaults)"
             }
           ],
+          "note": "An omitted apply* flag on cellXfs defaults to false, so the xf follows changes to its cellStyleXfs parent (MS-OI29500 §2.1.721(e)); set apply*='1' to keep a direct override.",
           "confidence": "spec-stated"
         },
         {
@@ -39052,10 +39063,15 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §20.1.8.55 CT_RelativeRect"
+            },
+            {
+              "spec": "MS-OI29500",
+              "edition": "current",
+              "ref": "§2.1.1307(a) Part 1 §20.1.8.55 srcRect"
             }
           ],
-          "confidence": "spec-stated",
-          "needs": "confirm negative srcRect expansion padding in Microsoft Word"
+          "note": "Negative percentages are outsets in Office only when the blip is not tiled (MS-OI29500 §2.1.1307(a)).",
+          "confidence": "spec-stated"
         },
         {
           "id": "wml.drawing.docPr",
@@ -39396,10 +39412,15 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §17.16.18 w:fldChar, §17.16.19 w:fldSimple"
+            },
+            {
+              "spec": "MS-OI29500",
+              "edition": "current",
+              "ref": "fldLock attribute (Part 1 §17.16.19 w:fldSimple)",
+              "method": "spec-cache text search"
             }
           ],
-          "confidence": "spec-stated",
-          "needs": "confirm locked-field display in Microsoft Word"
+          "confidence": "spec-stated"
         },
         {
           "id": "wml.field.dirtyAndSimpleVsComplex",
@@ -42350,12 +42371,17 @@
               "ref": "Part 1 §17.3.2.38 w:sz, §17.3.2.39 w:szCs"
             },
             {
+              "spec": "MS-OI29500",
+              "edition": "current",
+              "ref": "§2.1.99(a) Part 1 §17.3.2.39 szCs"
+            },
+            {
               "spec": "corpus",
               "ref": "t04-sizes"
             }
           ],
           "confidence": "observed-in-LibreOffice",
-          "needs": "confirm in Microsoft Word"
+          "needs": "confirm in Microsoft Word whether an absent w:szCs inherits w:sz for runs using cs or rtl (MS-OI29500 §2.1.99(a) covers only which runs use the complex-script size)"
         },
         {
           "id": "wml.toggle.xor",
@@ -42374,15 +42400,15 @@
             {
               "spec": "MS-OI29500",
               "edition": "current",
-              "ref": "§2.1.230 Part 1 §17.7.3 Toggle Properties"
+              "ref": "§2.1.230(a) Part 1 §17.7.3 Toggle Properties"
             },
             {
               "spec": "corpus",
               "ref": "t05-toggle-styles"
             }
           ],
-          "confidence": "observed-in-LibreOffice",
-          "needs": "confirm in Microsoft Word"
+          "note": "Word resolves toggle properties across style levels: with a document default of true, the effective value is true when the property is false on an even number of levels (MS-OI29500 §2.1.230(a)). Resolved for Word; LibreOffice observation retained.",
+          "confidence": "observed-in-LibreOffice"
         },
         {
           "id": "wml.default.size",
@@ -42925,10 +42951,15 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §17.10 Header/Footer inheritance"
+            },
+            {
+              "spec": "MS-OI29500",
+              "edition": "current",
+              "ref": "§2.1.298(b) Part 1 §17.10.5 headerReference; §2.1.299(b) Part 1 §17.10.6 titlePg"
             }
           ],
           "confidence": "spec-stated",
-          "needs": "confirm empty-header inheritance break in Microsoft Word"
+          "needs": "confirm in Microsoft Word whether a present but empty header/footer part breaks inheritance (omitted-slot and titlePg fallback to the previous section are documented in MS-OI29500 §2.1.298(b) and §2.1.299(b))"
         },
         {
           "id": "wml.cols",
@@ -45430,6 +45461,351 @@
           "fidelity": "partial",
           "viewer_impact": "layout",
           "loss_detail": "dynamic autofit line-spacing reduction bakes into a static fo:line-height percentage on export to ODF"
+        }
+      ]
+    },
+    "pdf-export-accessibility": {
+      "$schema": "./mappings.schema.json",
+      "mapping": "pdf-export-accessibility",
+      "direction": "ooxml-odf-to-pdf",
+      "rows": [
+        {
+          "ooxml": "w:pStyle Heading1..Heading9 / outlineLvl",
+          "odf": "text:h @text:outline-level 1..10",
+          "pdf": "/StructElem with /S /H1.. /H6 (and mapped levels in /RoleMap for deeper outlines)",
+          "rule": "map outline level to PDF heading roles; extend /RoleMap when levels exceed H6",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "levels 7–9 have no standard PDF role names without custom RoleMap entries"
+        },
+        {
+          "ooxml": "wp:docPr/@descr (DrawingML alt text) + w:drawing anchors",
+          "odf": "svg:desc, svg:title on draw:frame/draw:image",
+          "pdf": "/Figure structure element with /Alt text string or /ActualText on associated XObject",
+          "rule": "attach human-readable descriptions to figure structure nodes referencing the image XObject ID",
+          "fidelity": "lossless",
+          "viewer_impact": "metadata"
+        },
+        {
+          "ooxml": "w:lang @w:val on runs and proofing",
+          "odf": "fo:language, fo:country on styles and spans",
+          "pdf": "/Lang attribute on structure elements or BDC marked-content /Lang",
+          "rule": "normalize BCP-47 tags onto enclosing /Span or /P structure nodes for assistive language switching",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "untagged export drops language metadata except where embedded in ActualText heuristics"
+        },
+        {
+          "ooxml": "w:bookmarkStart/w:bookmarkEnd named anchors",
+          "odf": "text:bookmark-start/text:bookmark-end",
+          "pdf": "structure element /Link or /Span with /E expansion text; parallel /Dest or /Outlines entry",
+          "rule": "synchronize named bookmark tree with structure destinations for navigation and reflow landmarks",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "hidden bookmarks and collapsed outline state are viewer-specific"
+        },
+        {
+          "ooxml": "w:tblHeader rows + w:tblCaption when present",
+          "odf": "table:table-header-rows + table:coverage/caption elements",
+          "pdf": "/Table with /T title string; /TH header cells with /Scope",
+          "rule": "emit table summaries from caption text onto /Table /T where PDF/UA profile requires",
+          "fidelity": "structural-loss",
+          "viewer_impact": "structure",
+          "loss_detail": "many exports omit table captions entirely when source lacks explicit caption markup"
+        },
+        {
+          "ooxml": "w:headerReference/w:footerReference + w:pgNum field artifacts",
+          "odf": "style:header/footer text:page-number",
+          "pdf": "/Artifact marked content BDC … EMC with /Type Pagination or /Header /Footer",
+          "rule": "tag running headers and page numbers as artifacts so assistive tech can skip repetitive chrome",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "page number fields become literal text in the stream; live field update is lost"
+        },
+        {
+          "ooxml": "document core title cp:coreProperties/dc:title",
+          "odf": "dc:title in office:meta",
+          "pdf": "/Title document info entry; /ViewerPreferences /DisplayDocTitle true; /MarkInfo /Marked true",
+          "rule": "set catalog MarkInfo and viewer preferences for tagged PDF/UA baseline alongside StructTreeRoot",
+          "fidelity": "lossless",
+          "viewer_impact": "metadata"
+        }
+      ]
+    },
+    "pdf-export-images-colors": {
+      "$schema": "./mappings.schema.json",
+      "mapping": "pdf-export-images-colors",
+      "direction": "ooxml-odf-to-pdf",
+      "rows": [
+        {
+          "ooxml": "a:blip @r:embed / r:link + a:srcRect cropping",
+          "odf": "draw:image xlink:href + fo:clip rect or draw:transform crop",
+          "pdf": "/XObject /Subtype /Image or /Form; cm matrix; optional /SMask or /Mask soft mask",
+          "rule": "decode package image bytes to DCT or Flate image dictionary; apply crop box via image matrix or Form bounding box",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "linked-only images without embedded bytes fail unless fetched at export; exotic codecs may rasterize"
+        },
+        {
+          "ooxml": "a:srgbClr, a:schemeClr with tint/shade, a:prstClr",
+          "odf": "draw:fill-color, draw:stroke-color, draw:opacity",
+          "pdf": "rg/RG/k/K operators; /ColorSpace /DeviceRGB, /DeviceCMYK, or /ICCBased stream",
+          "rule": "resolve theme scheme colors to sRGB triplets then choose device or ICC-based space per output intent",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "spot/ Pantone and scheme tint math differ across hosts; PDF stores resolved device values only"
+        },
+        {
+          "ooxml": "a:alpha, a:alphaMod, a:alphaOff in fills",
+          "odf": "draw:opacity, draw:fill-opacity, draw:stroke-opacity",
+          "pdf": "/ExtGState dictionary with /ca and /CA; gs operator; /BM blend mode when supported",
+          "rule": "paint transparent fills and strokes using extended graphics state rather than simple alpha in image dictionaries alone",
+          "fidelity": "display-only",
+          "viewer_impact": "layout",
+          "loss_detail": "some blend modes and group isolation from DrawingML have no PDF equivalent on all viewers"
+        },
+        {
+          "ooxml": "a:gradFill (a:gs linear/lin/rad) + a:tileRect",
+          "odf": "draw:gradient draw:style linear/axial/radial with stop colors",
+          "pdf": "shading dictionary /ShadingType 2 (linear) or 3 (radial); sh operator",
+          "rule": "translate gradient stops and angles into PDF shading functions; axial ODF maps to Type 2 with transformed coords",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "path gradients, rectilinear fills with multiple stops beyond PDF function limits may segment into strips"
+        },
+        {
+          "ooxml": "a:effectLst (blur, glow, shadow)",
+          "odf": "svg:filter or draw:shadow on shapes",
+          "pdf": "/Form XObject with pre-rasterized effect or duplicate path with offset and reduced alpha",
+          "rule": "rasterize unsupported vector effects into sampled images referenced from Form XObjects on the page",
+          "fidelity": "structural-loss",
+          "viewer_impact": "layout",
+          "loss_detail": "effect parameters are not preserved; only flattened pixels remain"
+        },
+        {
+          "ooxml": "WMF/EMF metafile blips in wordprocessing or drawing parts",
+          "odf": "draw:image SVM or WMF binaries",
+          "pdf": "/Form XObject with recreated path operators or embedded raster fallback",
+          "rule": "prefer vector replay into Form streams when metafile records map to PDF path ops; otherwise rasterize at export resolution",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "metafile font and palette references may substitute faces and colors"
+        },
+        {
+          "ooxml": "blip compression target (JPEG vs PNG vs TIFF)",
+          "odf": "image/png, image/jpeg package entries",
+          "pdf": "/Filter /DCTDecode, /FlateDecode, /JPXDecode, /CCITTFaxDecode on image stream",
+          "rule": "pick PDF-native filters matching source compression when possible to avoid generation loss on re-encode",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "recompression of JPEG or conversion from alpha PNG to JPEG drops transparency unless SMask is added separately"
+        }
+      ]
+    },
+    "pdf-export-links-notes": {
+      "$schema": "./mappings.schema.json",
+      "mapping": "pdf-export-links-notes",
+      "direction": "ooxml-odf-to-pdf",
+      "rows": [
+        {
+          "ooxml": "w:hyperlink @w:anchor / @r:id external URI",
+          "odf": "text:a @xlink:href or @office:name internal bookmark",
+          "pdf": "/Subtype /Link annotation; /A << /S /URI /URI (…) >> or /Dest [page /XYZ left top zoom]",
+          "rule": "paint link border quads from glyph bounds; attach URI or named destination action per resolved target",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "mailto and custom protocol handlers depend on viewer; broken relationship targets drop the link"
+        },
+        {
+          "ooxml": "w:bookmarkStart hierarchy for outline levels",
+          "odf": "text:bookmark with outline nesting",
+          "pdf": "/Outlines tree with /Title strings and /First /Last /Next /Prev /Count kids",
+          "rule": "mirror source heading bookmark depth in first-open count flags on outline items",
+          "fidelity": "display-only",
+          "viewer_impact": "structure",
+          "loss_detail": "outline expansion state and color are not stored in portable PDF"
+        },
+        {
+          "ooxml": "w:footnote/w:endnote markers + w:footnoteRef",
+          "odf": "text:note text:note-citation + text:note-body",
+          "pdf": "/StructElem /Note with /ID; superscript link to footnote body at page bottom or endnotes section",
+          "rule": "number notes in document order; duplicate back-link destinations when tagged structure is required",
+          "fidelity": "partial",
+          "viewer_impact": "text",
+          "loss_detail": "note separation, restart numbering per section, and endnote versus footnote placement vary by exporter"
+        },
+        {
+          "ooxml": "w:commentRangeStart + comments.xml anchors",
+          "odf": "office:annotation draw:frame on text ranges",
+          "pdf": "/Subtype /Text annotation with /Contents; optional /Popup child; /IRT in reply chains",
+          "rule": "place comment icons at anchor quads; store author and timestamp in annotation /T and /M when available",
+          "fidelity": "structural-loss",
+          "viewer_impact": "metadata",
+          "loss_detail": "threaded modern comment extensions and resolved/rejected state are often flattened or omitted"
+        },
+        {
+          "ooxml": "w:fldSimple TOC / PAGEREF field codes",
+          "odf": "text:table-of-content source-index-key entries",
+          "pdf": "/Link annotations on TOC lines with /GoTo /Dest to numbered destinations",
+          "rule": "freeze page numbers at export; wire TOC rows to named destinations matching paragraph anchors",
+          "fidelity": "structural-loss",
+          "viewer_impact": "text",
+          "loss_detail": "TOC is no longer updatable; PAGEREF targets break if pages reflow outside the exporter"
+        },
+        {
+          "ooxml": "w:sdt content controls (plain text, drop-down, date)",
+          "odf": "form:form form:text/form:combobox/form:date",
+          "pdf": "/AcroForm /Fields array; /Subtype /Widget with /FT /Tx, /Ch, or /Btn; /DV default value",
+          "rule": "map each control to a field dictionary with terminal field flags; generate appearance streams from layout",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "content-control lock/edit restrictions and date picker calendars are not fully represented in AcroForm"
+        },
+        {
+          "ooxml": "w:instrText HYPERLINK with \\l bookmark switch",
+          "odf": "text:a linking to text:name bookmark",
+          "pdf": "/StructElem /Link with /OBJR object reference to link annotation for tagged PDF",
+          "rule": "pair structure link elements with annotation objects so screen readers associate visible text and click target",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "untagged export may expose only annotations without structure /Link wrappers"
+        }
+      ]
+    },
+    "pdf-export-tables-borders": {
+      "$schema": "./mappings.schema.json",
+      "mapping": "pdf-export-tables-borders",
+      "direction": "ooxml-odf-to-pdf",
+      "rows": [
+        {
+          "ooxml": "w:tbl/w:tblGrid/w:gridCol widths + w:tblW",
+          "odf": "table:table/table:table-column @table:number-columns-repeated + style:column-width",
+          "pdf": "column width budget in user units; optional /Width on /Table structure elements",
+          "rule": "sum grid column twips or ODF column widths into page-relative column edges before painting cell boxes",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "w:tcBorders (w:top, w:left, w:bottom, w:right, w:insideH, w:insideV)",
+          "odf": "style:table-cell-properties fo:border, fo:border-top/bottom/left/right",
+          "pdf": "path operators re/m/l with w line width, d dash pattern, j join style; S stroke or f fill for shading overlap",
+          "rule": "emit independent border segments per shared edge with single-sided ownership to avoid double stroking merged cells",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "triple/double border styles and ODF shadow borders have no native PDF line style; exporters approximate with dashes or parallel paths"
+        },
+        {
+          "ooxml": "w:tc/w:tcPr/w:shd (@w:fill, @w:val)",
+          "odf": "style:table-cell-properties fo:background-color",
+          "pdf": "filled re before text BT with rg/RG fill color; clip with W n if text must stay inside cell",
+          "rule": "paint cell background rectangles in table z-order then clip optional text runs to the cell bbox",
+          "fidelity": "display-only",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "w:gridSpan + w:vMerge (restart/continue)",
+          "odf": "table:number-columns-spanned, table:number-rows-spanned, covered cells",
+          "pdf": "/Table row children /TR with /TH or /TD; /ColSpan and /RowSpan integer attributes",
+          "rule": "merge logical anchor cells into one structure node spanning N columns and M rows; omit covered slots from the tag tree",
+          "fidelity": "structural-loss",
+          "viewer_impact": "structure",
+          "loss_detail": "visual merge without tagged export leaves only painted paths; covered-cell source anchors are not recoverable from PDF"
+        },
+        {
+          "ooxml": "w:tr/w:trPr/w:tblHeader",
+          "odf": "table:table-header-rows on table:table-header",
+          "pdf": "/TR with /TH elements; /Scope column or row when repeating header semantics are known",
+          "rule": "mark header rows in the structure tree and repeat scope hints for accessibility on each body page slice",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "PDF has no automatic header repetition on page break unless the exporter duplicates rows in content and structure"
+        },
+        {
+          "ooxml": "w:tblPr/w:tblLayout @w:type (fixed, autofit)",
+          "odf": "table:align, style:table-properties style:width",
+          "pdf": "fixed column geometry in content stream; no reflow property in untagged PDF",
+          "rule": "freeze layout at export: autofit tables become fixed widths derived from computed column widths",
+          "fidelity": "structural-loss",
+          "viewer_impact": "layout",
+          "loss_detail": "recipient cannot reflow table columns without source; tagged PDF still lacks live table model"
+        },
+        {
+          "ooxml": "w:tbl/cell text w:p in w:tc",
+          "odf": "table:table-cell/text:p blocks",
+          "pdf": "nested /TD structure elements containing /P or /Span marked-content sequences in the stream",
+          "rule": "walk cell paragraphs like body text but offset text matrix origins to cumulative row/column origins",
+          "fidelity": "partial",
+          "viewer_impact": "text",
+          "loss_detail": "cell padding from w:tcMar and ODF fo:padding is baked into offsets; margins are not editable in PDF"
+        }
+      ]
+    },
+    "pdf-export-text-layout": {
+      "$schema": "./mappings.schema.json",
+      "mapping": "pdf-export-text-layout",
+      "direction": "ooxml-odf-to-pdf",
+      "rows": [
+        {
+          "ooxml": "w:pPr/w:spacing (@w:before, @w:after, @w:line, @w:lineRule) + w:ind (@w:left, @w:hanging, @w:firstLine)",
+          "odf": "style:paragraph-properties fo:margin-top/bottom, fo:line-height, fo:margin-left/right, fo:text-indent",
+          "pdf": "BT/ET text object; Tm/Td baseline shifts; Tw word spacing when justification expands gaps",
+          "rule": "convert paragraph before/after/line spacing and indents from twips or ODF lengths into default-user-space em/ex offsets and TJ/Tj positioning on export",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "Word line-rule modes (exact, atLeast, multiple) and ODF line-height at= constraints do not map 1:1 to PDF leading; exports approximate with fixed leading"
+        },
+        {
+          "ooxml": "w:pPr/w:jc @w:val (left, center, right, both, distribute, mediumKashida, …)",
+          "odf": "style:paragraph-properties fo:text-align + fo:text-align-last for justify variants",
+          "pdf": "TJ with per-glyph position arrays; Tc character spacing; Tw for last-line justify gaps",
+          "rule": "emit justified lines as TJ kerning adjustments or Tw on the final line; center/right via Tm x origin or content-stream x shifts",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "distribute, mediumKashida, and ODF justify-with-last-left do not have identical PDF justification algorithms"
+        },
+        {
+          "ooxml": "w:pPr/w:tabs/w:tab (@w:val, @w:pos, @w:leader)",
+          "odf": "style:paragraph-properties style:tab-stops (@style:position, @style:type, @style:char)",
+          "pdf": "horizontal Tm/Td moves to tab-stop user coordinates; optional leader glyphs as repeated Tj",
+          "rule": "map tab-stop positions from twips or centimeters into page user units and advance the text matrix at tab characters",
+          "fidelity": "display-only",
+          "viewer_impact": "layout",
+          "loss_detail": "dot/underscore leaders and decimal-aligned tabs depend on font metrics; PDF stores only final glyph positions"
+        },
+        {
+          "ooxml": "w:rPr (w:rFonts, w:sz, w:szCs, w:b, w:i, w:strike, w:color, w:spacing, w:kern, w:position)",
+          "odf": "style:text-properties fo:font-family, fo:font-size, fo:font-weight/style, fo:color, fo:letter-spacing, fo:background-color",
+          "pdf": "/Tf font and size inside BT; Tc/Ts/Tz for spacing and horizontal scale; rg/RG text color operators",
+          "rule": "select /Type1 or CIDFont resources from resolved families and point sizes; apply synthetic bold/italic only when no matching face exists",
+          "fidelity": "partial",
+          "viewer_impact": "text",
+          "loss_detail": "complex-script size pairs, theme minor/major font slots, and ODF font-independent layout hints are flattened to one PDF font dictionary"
+        },
+        {
+          "ooxml": "w:r/w:t + w:lang/@w:val, w:rtl, w:cs",
+          "odf": "text spans with fo:language, fo:country, style:writing-mode",
+          "pdf": "literal UTF-16BE or byte string in Tj/TJ; optional marked content /Lang attribute on BT span",
+          "rule": "encode Unicode runs into the content stream using the active font encoding; set structure or marked-content language when tagged export is enabled",
+          "fidelity": "lossless",
+          "viewer_impact": "text"
+        },
+        {
+          "ooxml": "embedded font parts (fontTable + OOXML font embedding)",
+          "odf": "office:font-face-decls with embedded svg:font-face or binary font streams",
+          "pdf": "/FontFile2 (TrueType), /FontFile3 (CFF/OpenType), subset prefix, /ToUnicode CMap stream",
+          "rule": "subset embedded glyf/CFF tables to glyphs used in the export stream and attach a ToUnicode map for copy/search",
+          "fidelity": "partial",
+          "viewer_impact": "text",
+          "loss_detail": "hinting, GSUB/GPOS layout features, and color-font tables are usually dropped from subsets"
+        },
+        {
+          "ooxml": "w:sym, w:softHyphen, discretionary hyphenation in layout",
+          "odf": "text:tab-stop char U+00AD, automatic hyphenation rules",
+          "pdf": "/ActualText on TJ runs for ligatures; optional soft hyphen omitted or replaced in content stream",
+          "rule": "preserve visible glyphs in the stream while recording ActualText for accessibility when ligatures or hyphenation alter character codes",
+          "fidelity": "partial",
+          "viewer_impact": "text",
+          "loss_detail": "PDF has no soft-hyphen character property; line breaks are fixed at export time"
         }
       ]
     },

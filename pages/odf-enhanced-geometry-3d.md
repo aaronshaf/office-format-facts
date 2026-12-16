@@ -4,7 +4,7 @@ title: "ODF enhanced geometry, custom shapes, and 3D scenes"
 format: "odf"
 elements: ["draw:custom-shape","draw:enhanced-geometry","draw:equation","draw:handle","draw:enhanced-path","dr3d:scene","dr3d:light","dr3d:cube","dr3d:sphere","dr3d:extrude","dr3d:rotate","chart:plot-area","chart:regression-curve","chart:error-indicator"]
 facts: ["odf.geom3d.customShapeAndEnhancedGeometry","odf.geom3d.modifiersAndHandles","odf.geom3d.equationsAndIdentifiers","odf.geom3d.enhancedPathCommands","odf.geom3d.textAreasAndGluePoints","odf.geom3d.customShapeExtrusion","odf.geom3d.sceneCameraAndProjection","odf.geom3d.sceneLightingModel","odf.geom3d.primitivesCubeSphere","odf.geom3d.extrudeAndRotateSolids","odf.geom3d.materialAndTextureProps","odf.geom3d.chartThreeDimPlotArea","odf.geom3d.chartRegressionAndErrorBars","odf.geom3d.ooxmlPresetInterchangeLoss","odf.geom3d.viewerChecklist"]
-tests: []
+tests: ["corpus/odp/custom-shape-equations-3d.odp"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

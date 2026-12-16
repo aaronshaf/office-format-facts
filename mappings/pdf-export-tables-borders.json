@@ -1,0 +1,68 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "pdf-export-tables-borders",
+  "direction": "ooxml-odf-to-pdf",
+  "rows": [
+    {
+      "ooxml": "w:tbl/w:tblGrid/w:gridCol widths + w:tblW",
+      "odf": "table:table/table:table-column @table:number-columns-repeated + style:column-width",
+      "pdf": "column width budget in user units; optional /Width on /Table structure elements",
+      "rule": "sum grid column twips or ODF column widths into page-relative column edges before painting cell boxes",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:tcBorders (w:top, w:left, w:bottom, w:right, w:insideH, w:insideV)",
+      "odf": "style:table-cell-properties fo:border, fo:border-top/bottom/left/right",
+      "pdf": "path operators re/m/l with w line width, d dash pattern, j join style; S stroke or f fill for shading overlap",
+      "rule": "emit independent border segments per shared edge with single-sided ownership to avoid double stroking merged cells",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "triple/double border styles and ODF shadow borders have no native PDF line style; exporters approximate with dashes or parallel paths"
+    },
+    {
+      "ooxml": "w:tc/w:tcPr/w:shd (@w:fill, @w:val)",
+      "odf": "style:table-cell-properties fo:background-color",
+      "pdf": "filled re before text BT with rg/RG fill color; clip with W n if text must stay inside cell",
+      "rule": "paint cell background rectangles in table z-order then clip optional text runs to the cell bbox",
+      "fidelity": "display-only",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:gridSpan + w:vMerge (restart/continue)",
+      "odf": "table:number-columns-spanned, table:number-rows-spanned, covered cells",
+      "pdf": "/Table row children /TR with /TH or /TD; /ColSpan and /RowSpan integer attributes",
+      "rule": "merge logical anchor cells into one structure node spanning N columns and M rows; omit covered slots from the tag tree",
+      "fidelity": "structural-loss",
+      "viewer_impact": "structure",
+      "loss_detail": "visual merge without tagged export leaves only painted paths; covered-cell source anchors are not recoverable from PDF"
+    },
+    {
+      "ooxml": "w:tr/w:trPr/w:tblHeader",
+      "odf": "table:table-header-rows on table:table-header",
+      "pdf": "/TR with /TH elements; /Scope column or row when repeating header semantics are known",
+      "rule": "mark header rows in the structure tree and repeat scope hints for accessibility on each body page slice",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "PDF has no automatic header repetition on page break unless the exporter duplicates rows in content and structure"
+    },
+    {
+      "ooxml": "w:tblPr/w:tblLayout @w:type (fixed, autofit)",
+      "odf": "table:align, style:table-properties style:width",
+      "pdf": "fixed column geometry in content stream; no reflow property in untagged PDF",
+      "rule": "freeze layout at export: autofit tables become fixed widths derived from computed column widths",
+      "fidelity": "structural-loss",
+      "viewer_impact": "layout",
+      "loss_detail": "recipient cannot reflow table columns without source; tagged PDF still lacks live table model"
+    },
+    {
+      "ooxml": "w:tbl/cell text w:p in w:tc",
+      "odf": "table:table-cell/text:p blocks",
+      "pdf": "nested /TD structure elements containing /P or /Span marked-content sequences in the stream",
+      "rule": "walk cell paragraphs like body text but offset text matrix origins to cumulative row/column origins",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "cell padding from w:tcMar and ODF fo:padding is baked into offsets; margins are not editable in PDF"
+    }
+  ]
+}
