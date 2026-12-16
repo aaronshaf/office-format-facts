@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "d1bad618ae9bd705755409bc9a7d93f4832afc2d07cfd8c4843b08c878c21431",
+  "sources_sha256": "ef022f4bee0e34ddae2b0004ab6e7bd75ece1d873aa98f921f47afec10030ae4",
   "counts": {
-    "fact_sets": 152,
-    "facts": 2067,
+    "fact_sets": 154,
+    "facts": 2097,
     "mappings": 49,
     "conformance_suites": 58,
     "conformance_cases": 674
@@ -19443,6 +19443,427 @@
         }
       ]
     },
+    "opentype-sfnt-shaping-metrics": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "opentype-sfnt-shaping-metrics",
+      "facts": [
+        {
+          "id": "opentype.sfnt.offsetTableAndDirectory",
+          "kind": "packaging",
+          "subject": [
+            "sfnt Offset Table",
+            "Table Directory",
+            "sfntVersion"
+          ],
+          "value": {
+            "byte_order": "all multi-byte integers in an sfnt face are stored big-endian",
+            "sfntVersion": {
+              "TrueType_outlines": "0x00010000",
+              "CFF_or_CFF2_outlines": "four-character tag OTTO"
+            },
+            "table_records": "directory entries name each table with a 4-byte tag, a uint32 checksum, a file offset, and a length; checksums sum uint32 words after zero-padding the table payload to a 4-byte multiple",
+            "head_checksumAdjustment": "the head table's checksumAdjustment field is filled so the uint32 sum of the entire font equals 0xB1B0AFBA"
+          },
+          "viewer_relevance": "mis-reading little-endian integers, skipping 4-byte pad, or ignoring checksumAdjustment causes OpenType sanitizers to reject an otherwise valid face",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "Offset Table and Table Directory; head.checksumAdjustment"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.sfnt.headTable",
+          "kind": "attributes",
+          "subject": [
+            "head",
+            "unitsPerEm",
+            "indexToLocFormat",
+            "macStyle"
+          ],
+          "value": {
+            "unitsPerEm": "uint16 in the closed range 16..16384 (typical faces use 1000 or 2048)",
+            "indexToLocFormat": {
+              "0": "short loca: offsets are uint16 values that must be multiplied by 2",
+              "1": "long loca: offsets are uint32 byte positions"
+            },
+            "macStyle_bits": {
+              "0": "Bold",
+              "1": "Italic"
+            }
+          },
+          "viewer_relevance": "an out-of-range unitsPerEm or a loca format that disagrees with loca length yields scrambled glyph starts; macStyle bits recover bold/italic when name strings omit style suffixes",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "head table (unitsPerEm, indexToLocFormat, macStyle)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.sfnt.cmapSubtablePriority",
+          "kind": "behavior",
+          "subject": [
+            "cmap",
+            "platformID",
+            "encodingID",
+            "format"
+          ],
+          "value": {
+            "preferred_order": [
+              "full Unicode: Windows (3,10) or Unicode (0,4) using format 12 or 13",
+              "BMP Unicode: Windows (3,1) or Unicode (0,3) using format 4",
+              "symbol: Windows (3,0)",
+              "Mac Roman: Macintosh (1,0) using format 0 or 6"
+            ],
+            "selection_rule": "pick the first present subtable in that order; do not mix encodings from a lower-ranked subtable once a higher-ranked one is chosen"
+          },
+          "viewer_relevance": "preferring a Mac Roman or symbol cmap over a format-12 UCS-4 subtable maps supplementary-plane characters to .notdef",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "cmap table (platform/encoding selection)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.sfnt.verticalMetricsDivergence",
+          "kind": "behavior",
+          "subject": [
+            "OS/2.fsSelection bit 7",
+            "USE_TYPO_METRICS",
+            "sTypoAscender",
+            "usWinAscent",
+            "hhea"
+          ],
+          "value": {
+            "bit7_set": "line gap uses OS/2 sTypoAscender, sTypoDescender, and sTypoLineGap on every platform",
+            "bit7_clear_windows": "Win32 and Microsoft Word historically size the line box from OS/2 usWinAscent plus usWinDescent (clipping values, not typographic ones)",
+            "bit7_clear_macos": "macOS historically sizes the line box from hhea ascender, descender, and lineGap"
+          },
+          "viewer_relevance": "ignoring USE_TYPO_METRICS produces mismatched leading between Word-on-Windows and Pages-on-macOS for the same face",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "OS/2 fsSelection bit 7; OS/2 typographic vs Win metrics; hhea"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.sfnt.hmtxHheaAdvances",
+          "kind": "content-model",
+          "subject": [
+            "hmtx",
+            "hhea.numberOfHMetrics",
+            "advanceWidth",
+            "lsb"
+          ],
+          "value": {
+            "long_hor_metric": "the first numberOfHMetrics glyphs store a uint16 advanceWidth plus an int16 left side bearing",
+            "repeat_rule": "glyphs after that index reuse the final advanceWidth and store only an int16 lsb",
+            "hhea_count": "hhea.numberOfHMetrics must be at least 1 and at most maxp.numGlyphs"
+          },
+          "viewer_relevance": "treating every glyph as a full longHorMetric pair when numberOfHMetrics is smaller than the glyph count shifts later advances and bearings",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "hhea.numberOfHMetrics; hmtx longHorMetric vs leftSideBearing array"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.sfnt.vheaVmtxCjk",
+          "kind": "content-model",
+          "subject": [
+            "vhea",
+            "vmtx",
+            "advanceHeight",
+            "topSideBearing"
+          ],
+          "value": {
+            "purpose": "vertical writing metrics for CJK and other vertical layout, parallel to hhea/hmtx",
+            "vmtx_layout": "the first numberOfVMetrics glyphs store uint16 advanceHeight plus int16 topSideBearing; remaining glyphs reuse the last advanceHeight and store only topSideBearing",
+            "absent_tables": "when vhea/vmtx are omitted, vertical layout synthesizes height from the glyph y-extent rather than a designed vertical advance"
+          },
+          "viewer_relevance": "horizontal-only metric readers stack CJK glyphs with Latin line-gap instead of the font's vertical advances",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "vhea and vmtx tables"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.sfnt.os2StyleWeightEmbedding",
+          "kind": "value-space",
+          "subject": [
+            "OS/2.usWeightClass",
+            "OS/2.usWidthClass",
+            "OS/2.fsType",
+            "OS/2.fsSelection"
+          ],
+          "value": {
+            "usWeightClass": "integer 100..900 in CSS-weight steps (400 regular, 700 bold)",
+            "usWidthClass": "integer 1..9 (1 ultra-condensed through 9 ultra-expanded; 5 is medium)",
+            "fsType_bits": {
+              "1": "restricted license embedding",
+              "2": "preview and print embedding",
+              "3": "editable embedding",
+              "8": "no subsetting",
+              "9": "bitmap embedding only"
+            },
+            "fsSelection_bits": {
+              "0": "ITALIC",
+              "5": "BOLD",
+              "6": "REGULAR",
+              "7": "USE_TYPO_METRICS",
+              "8": "WWS (weight/width/slope family naming)",
+              "9": "OBLIQUE"
+            }
+          },
+          "viewer_relevance": "fsType bits 1/2/3/8/9 gate whether a host may embed or subset the face; fsSelection bits distinguish true italic from oblique and force typo metrics",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "OS/2 usWeightClass, usWidthClass, fsType, fsSelection"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.sfnt.gsubLookupsAndFeatures",
+          "kind": "value-space",
+          "subject": [
+            "GSUB",
+            "LookupType 1-8",
+            "liga",
+            "clig",
+            "rlig",
+            "calt",
+            "smcp",
+            "lnum",
+            "onum",
+            "tnum",
+            "pnum"
+          ],
+          "value": {
+            "lookup_types": {
+              "1": "single substitution",
+              "2": "multiple substitution",
+              "3": "alternate substitution",
+              "4": "ligature substitution",
+              "5": "contextual substitution",
+              "6": "chaining contextual substitution",
+              "7": "extension substitution",
+              "8": "reverse chaining contextual single substitution"
+            },
+            "common_features": {
+              "liga": "standard ligatures",
+              "clig": "contextual ligatures",
+              "rlig": "required ligatures (must apply)",
+              "calt": "contextual alternates",
+              "smcp": "small capitals",
+              "lnum": "lining figures",
+              "onum": "oldstyle figures",
+              "tnum": "tabular figures",
+              "pnum": "proportional figures"
+            }
+          },
+          "viewer_relevance": "shapers apply GSUB lookups in script/language/feature order; skipping rlig or liga leaves fi/fl collisions and required Arabic joins unformed",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "GSUB LookupType 1–8; Feature tags liga clig rlig calt smcp lnum onum tnum pnum"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.sfnt.gposLookupsAndKernFallback",
+          "kind": "value-space",
+          "subject": [
+            "GPOS",
+            "LookupType 1-9",
+            "kern"
+          ],
+          "value": {
+            "lookup_types": {
+              "1": "single adjustment",
+              "2": "pair adjustment (kerning pairs and classes)",
+              "3": "cursive attachment",
+              "4": "mark-to-base attachment",
+              "5": "mark-to-ligature attachment",
+              "6": "mark-to-mark attachment",
+              "7": "contextual positioning",
+              "8": "chaining contextual positioning",
+              "9": "extension positioning"
+            },
+            "legacy_kern": "when GPOS is absent, a 'kern' table (format 0 pairs, or format 2 class tables) supplies pairwise advances; GPOS pair lookups override kern when both exist"
+          },
+          "viewer_relevance": "a viewer that only reads the old kern table misses mark anchoring and cursive entry/exit anchors used by Arabic and Indic scripts",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "GPOS LookupType 1–9; kern table fallback"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.sfnt.gdefGlyphClasses",
+          "kind": "value-space",
+          "subject": [
+            "GDEF",
+            "GlyphClassDef",
+            "MarkAttachClassDef"
+          ],
+          "value": {
+            "glyph_class": {
+              "1": "Base",
+              "2": "Ligature",
+              "3": "Mark",
+              "4": "Component"
+            },
+            "mark_attachment": "optional MarkAttachClassDef partitions combining marks so GPOS lookups can ignore marks from other classes while matching bases"
+          },
+          "viewer_relevance": "classifying a combining mark as Base lets it take an advance and break mark-to-base attachment chains",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "GDEF GlyphClassDef and MarkAttachClassDef"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.sfnt.glyfVsCffOutlines",
+          "kind": "content-model",
+          "subject": [
+            "glyf",
+            "loca",
+            "CFF",
+            "CFF2"
+          ],
+          "value": {
+            "TrueType": "glyf stores quadratic B-spline contours; loca (short or long per head.indexToLocFormat) gives per-glyph byte starts including the empty .notdef at GID 0",
+            "PostScript_CFF": "CFF stores cubic Bézier CharStrings; CFF2 adds variation blend operators and drops some CFF private-dict defaults",
+            "mutual_exclusion": "a well-formed face uses glyf+loca with sfntVersion 0x00010000, or CFF/CFF2 with sfntVersion OTTO, not both outline formats as the primary scaler path"
+          },
+          "viewer_relevance": "feeding CFF CharStrings to a quadratic rasterizer (or glyf to a Type 2 interpreter) yields empty or corrupt outlines",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "glyf and loca tables; CFF and CFF2 tables"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.sfnt.variableFonts",
+          "kind": "content-model",
+          "subject": [
+            "fvar",
+            "avar",
+            "gvar",
+            "HVAR",
+            "MVAR",
+            "STAT"
+          ],
+          "value": {
+            "fvar_axes": {
+              "wght": "weight",
+              "wdth": "width",
+              "ital": "italic (typically 0 or 1)",
+              "slnt": "slant angle",
+              "opsz": "optical size"
+            },
+            "avar": "optional piecewise-linear axis-segment mapping from user-space to normalized [-1, 1] design space",
+            "deltas": "gvar stores per-glyph TrueType point deltas; HVAR/MVAR store advance and miscellaneous metric deltas; STAT names axis locations for UI"
+          },
+          "viewer_relevance": "without avar/gvar (or HVAR) a variable face snaps to the default master and ignores requested wght/opsz",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "fvar, avar, gvar, HVAR, MVAR, STAT tables"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.sfnt.colorFonts",
+          "kind": "content-model",
+          "subject": [
+            "COLR",
+            "CPAL",
+            "CBDT",
+            "CBLC",
+            "sbix",
+            "SVG "
+          ],
+          "value": {
+            "vector_layers": "COLR version 0 paints stacked GID layers tinted from a CPAL palette; COLR version 1 adds Paint graphs (transforms, composites, gradients) still keyed by CPAL",
+            "google_png": "CBDT pixel strikes plus CBLC location/index tables (PNG or raw bitmaps)",
+            "apple_bitmap": "sbix strikes (PNG, JPEG, or TIFF) selected by ppem",
+            "svg_ot_table": "the four-byte tag SVG (trailing space) wraps per-glyph SVG documents"
+          },
+          "viewer_relevance": "emoji and icon faces often ship only color tables; a monochrome glyf fallback may be empty or a black silhouette",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "COLR/CPAL; CBDT/CBLC; sbix; SVG table"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.sfnt.fontCollectionsTtc",
+          "kind": "packaging",
+          "subject": [
+            "ttcf",
+            "TTC",
+            "OTC"
+          ],
+          "value": {
+            "header_tag": "ttcf introduces a TrueType Collection or OpenType Collection",
+            "sharing": "the collection lists multiple Offset Table offsets; faces may share glyf, CFF, GSUB, or other tables by pointing at the same file range",
+            "per_face_identity": "each face still has its own directory, name table, and cmap; table checksums are computed per shared blob, not per referencing face"
+          },
+          "viewer_relevance": "loading only the first Offset Table from a .ttc/.otc file drops sibling faces (for example bold or CJK fallback) that share outlines",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "TrueType Collection / OpenType Collection (ttcf)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.sfnt.viewerChecklist",
+          "kind": "invariant",
+          "subject": "OpenType sfnt shaping and metrics viewer checklist",
+          "value": [
+            "parse the Offset Table as big-endian; treat 0x00010000 as glyf/loca and OTTO as CFF/CFF2; verify padded table checksums and head.checksumAdjustment",
+            "select cmap subtables in Unicode-full, BMP, symbol, then Mac Roman order, and honor head.unitsPerEm plus loca short/long format",
+            "when OS/2 fsSelection bit 7 is set, size lines from sTypo* metrics; otherwise expect Win32 usWin* vs macOS hhea divergence",
+            "repeat the last hmtx/vmtx advance for glyphs beyond numberOfHMetrics/numberOfVMetrics, and classify GDEF Base/Ligature/Mark/Component before GSUB/GPOS",
+            "prefer GPOS over legacy kern; apply variable-font fvar/avar/gvar (or HVAR/MVAR) and color tables (COLR/CPAL, CBDT/CBLC, sbix, SVG) when present; iterate every ttcf face"
+          ],
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "Offset Table, head, cmap, OS/2, hmtx/vmtx, GSUB/GPOS/GDEF, fvar, COLR, ttcf"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "pdf-a4-ua2-x-profiles": {
       "$schema": "./facts.schema.json",
       "fact_set": "pdf-a4-ua2-x-profiles",
@@ -21380,6 +21801,463 @@
             {
               "spec": "ISO-32000-2",
               "ref": "§14.3, §14.7, §14.8, §14.11"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "pdf-arlington-version-predicates": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-arlington-version-predicates",
+      "facts": [
+        {
+          "id": "pdf.arlington.catalogVersionOverride",
+          "kind": "behavior",
+          "subject": [
+            "/Catalog /Version",
+            "%PDF-x.y header"
+          ],
+          "value": {
+            "SinceVersion": "1.4",
+            "raise_only": "the catalog /Version name replaces the header version solely when it names a later PDF version; a catalog value older than the header must not downgrade feature gates",
+            "header_still_parsed": "readers still consume the first-line %PDF-m.n token even when /Version is present"
+          },
+          "viewer_relevance": "gating AES-256 or PDF 2.0 structure keys on the header alone rejects files whose catalog raises the version after a 1.7 header",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.5.2 File Header, §7.7.2 Document Catalog (/Version)"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.5.2, §7.7.2"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.arlington.catalogPdf20Deprecations",
+          "kind": "content-model",
+          "subject": [
+            "/Catalog",
+            "/SpiderInfo",
+            "/AcroForm /NeedAppearances",
+            "/OpenAction",
+            "/Info"
+          ],
+          "value": {
+            "SpiderInfo": "Web Capture catalog entry is deprecated in PDF 2.0; painting pipelines should ignore it",
+            "NeedAppearances": "AcroForm flag that asked viewers to rebuild widget appearances is deprecated; PDF 2.0 writers emit explicit /AP /N",
+            "OpenAction_JavaScript": "document-open JavaScript actions are restricted under PDF 2.0 interactive policies even when /OpenAction remains a destination array",
+            "Info": "the trailer Info dictionary is deprecated except /CreationDate and /ModDate; descriptive keys move to catalog Metadata"
+          },
+          "viewer_relevance": "a PDF 2.0 validator that still requires NeedAppearances or full Info keys flags conforming files; ignoring SpiderInfo avoids treating capture IDs as trailer IDs",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.7.2 Document catalog, §12.7.3 AcroForm, §12.6.4 Actions, §14.3.3 Info, §14.10 Web Capture"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.arlington.pageInheritableKeys",
+          "kind": "attributes",
+          "subject": [
+            "/Page",
+            "/Pages",
+            "inheritable attributes"
+          ],
+          "value": {
+            "inheritable": [
+              "/Resources",
+              "/MediaBox",
+              "/CropBox",
+              "/Rotate"
+            ],
+            "not_inheritable": [
+              "/BleedBox",
+              "/TrimBox",
+              "/ArtBox",
+              "/UserUnit",
+              "/Tabs",
+              "/Annots",
+              "/Contents"
+            ],
+            "lookup": "an inheritable key missing on the leaf is taken from the nearest ancestor Pages node; non-inheritable keys present only on a Pages node do not apply to descendant leaves"
+          },
+          "viewer_relevance": "copying BleedBox or Annots from a Pages ancestor, or failing to inherit Resources/MediaBox, mis-crops print boxes and drops shared resource dictionaries",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.3.3 Page Objects, §7.7.3.4 Inheritance of Page Attributes"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.7.3.3, §7.7.3.4"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.arlington.pageUserUnit",
+          "kind": "unit",
+          "subject": [
+            "/Page /UserUnit"
+          ],
+          "value": {
+            "SinceVersion": "1.6",
+            "default": 1,
+            "constraint": "positive number (not zero, not negative)",
+            "scale": "one default user-space unit equals UserUnit times 1/72 inch; the key is not inheritable"
+          },
+          "viewer_relevance": "large-format pages that set UserUnit to 10 render at one-tenth physical size if the default 1.0 is assumed",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.7.3.3 Page Objects (/UserUnit)"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.7.3.3"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.arlington.fontEncodingToUnicodeWidths",
+          "kind": "content-model",
+          "subject": [
+            "/Font",
+            "/Encoding",
+            "/ToUnicode",
+            "/Widths",
+            "/FontDescriptor",
+            "Standard 14"
+          ],
+          "value": {
+            "Encoding_vs_ToUnicode": "/Encoding (or a built-in encoding) selects glyphs for painting; /ToUnicode is an optional CMap used only for extraction, search, and accessibility",
+            "pdf17_standard14": "Type1/TrueType Standard 14 names could omit /FontDescriptor, /FirstChar, /LastChar, and /Widths",
+            "pdf20_non_type3": "PDF 2.0 removes that exemption: every non-Type3 font dictionary must carry /FontDescriptor, /FirstChar, /LastChar, and /Widths (and writers embed the program)"
+          },
+          "viewer_relevance": "PDF 2.0 files that skip Widths on Helvetica-style names produce zero advances; painting from ToUnicode instead of Encoding picks the wrong GID",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§9.6 Simple Fonts, §9.6.2.2 Standard Type 1 Fonts, §9.10.3 ToUnicode CMaps"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§9.6.2, §9.6.2.2, §9.10.3"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.arlington.imageXObjectExclusiveKeys",
+          "kind": "invariant",
+          "subject": [
+            "/XObject /Image",
+            "/ImageMask",
+            "/ColorSpace",
+            "/BitsPerComponent",
+            "/Mask",
+            "/SMask",
+            "/Matte"
+          ],
+          "value": {
+            "ImageMask_true": "forbids /ColorSpace and requires /BitsPerComponent 1",
+            "Mask_vs_SMask": "/Mask (colour-key array or explicit 1-bit image) and /SMask (soft-mask image) are mutually exclusive on the same Image XObject",
+            "Matte_scope": "/Matte exists only on a soft-mask image dictionary (the /SMask stream), never as a sibling of /SMask on the parent image"
+          },
+          "viewer_relevance": "honouring ColorSpace on a stencil, or applying both Mask and SMask, inverts bitmaps or double-applies alpha",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.9.5 Image Dictionaries, §8.9.6 Masking, §11.6.5.3 Soft-Mask Images"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§8.9.5, §8.9.6, §11.6.5.3"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.arlington.formXObjectDefaults",
+          "kind": "default",
+          "subject": [
+            "/XObject /Form",
+            "/FormType",
+            "/Matrix",
+            "/BBox",
+            "/Resources"
+          ],
+          "value": {
+            "FormType": "only value 1 is defined; default 1 when omitted",
+            "Matrix": "default identity [1 0 0 1 0 0] composed onto the current CTM at Do",
+            "BBox": "required rectangle in form space; clips form content",
+            "Resources": "optional from PDF 1.2 onward; when omitted, operators resolve names against the enclosing page (or parent form) resource dictionary"
+          },
+          "viewer_relevance": "assuming a missing Matrix is zero, or refusing a 1.7 form that inherits page Resources, drops reused XObjects",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.10 Form XObjects"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§8.10 Form XObjects"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.arlington.annotRequiredDefaults",
+          "kind": "default",
+          "subject": [
+            "/Annot",
+            "/Rect",
+            "/Subtype",
+            "/F",
+            "/Border",
+            "/BS",
+            "/P"
+          ],
+          "value": {
+            "required": [
+              "/Rect",
+              "/Subtype"
+            ],
+            "F_default": "annotation flags bitmask defaults to 0 when /F is omitted",
+            "Border_default": "when /BS is absent, /Border defaults to [0 0 1] (horizontal corner radius, vertical corner radius, stroke width)",
+            "P": "optional indirect reference to the hosting page object; viewers must not require it for rendering"
+          },
+          "viewer_relevance": "treating a missing /F as Print+Hidden, or requiring /P, hides markup or rejects valid notes",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.5.2 Annotation Dictionaries, §12.5.4 Border Styles"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§12.5.2, §12.5.4"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.arlington.actionTypesAndPdf20",
+          "kind": "content-model",
+          "subject": [
+            "/Action",
+            "/S",
+            "/Next",
+            "/Launch",
+            "/Sound",
+            "/Movie",
+            "/ImportData",
+            "/SetOCGState"
+          ],
+          "value": {
+            "Type": "/Type /Action is optional; /S (action subtype name) is required",
+            "Next": "either one action dictionary or an array of actions run in order after the parent",
+            "pdf20_deprecated": [
+              "/Launch platform dictionaries /Win, /Mac, and /Unix",
+              "/Sound",
+              "/Movie",
+              "/ImportData"
+            ],
+            "retained": "/SetOCGState remains a defined action in PDF 2.0"
+          },
+          "viewer_relevance": "PDF 2.0 readers should refuse deprecated Launch/Sound/Movie/ImportData without dropping in-document SetOCGState layer toggles",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§12.6.2 Action Dictionaries, §12.6.4 Action Types"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§12.6.2, §12.6.4"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.arlington.structElemPdf20Keys",
+          "kind": "attributes",
+          "subject": [
+            "/StructElem",
+            "/NS",
+            "/Ref",
+            "/AF",
+            "/Phoneme",
+            "/A",
+            "/C"
+          ],
+          "value": {
+            "NS": "optional namespace reference (SinceVersion 2.0) pointing at a catalog Namespaces entry; omitted NS means the PDF 1.7 default structure namespace",
+            "Ref": "array of indirect references to other structure elements (cross-links such as notes and captions)",
+            "AF": "associated-file array (SinceVersion 2.0)",
+            "Phoneme": "pronunciation hint string (SinceVersion 2.0), typically paired with a phonetic-alphabet name",
+            "A_and_C": "/A holds attribute objects (or revision arrays of attribute, revision integer); /C holds class names (or revision arrays of class, revision integer) resolved through /ClassMap"
+          },
+          "viewer_relevance": "dropping /NS maps PDF 2.0 custom types into the wrong role map; ignoring revision pairs in /A or /C applies stale attributes after structure edits",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.7.2 Structure Elements, §14.7.4 Namespaces, §14.7.6 Structure Attributes, §14.9.6 Pronunciation, §14.13 Associated Files"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.arlington.encryptVersionRevision",
+          "kind": "value-space",
+          "subject": [
+            "/Encrypt /V",
+            "/Encrypt /R",
+            "/StmF",
+            "/StrF"
+          ],
+          "value": {
+            "V1_or_V2": "RC4; deprecated for new PDF 2.0 files",
+            "V4": "crypt filters, typically AES-128 (/AESV2); SinceVersion 1.6",
+            "V5_R6": "AES-256 with revision 6 key derivation; SinceVersion 2.0",
+            "StmF_StrF": "stream and string crypt-filter names; both default to /Identity (pass-through) when omitted"
+          },
+          "viewer_relevance": "defaulting missing StmF/StrF to StdCF decrypts cleartext objects; refusing V=4 files labeled 1.6 breaks AES-128 archives",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.6.1 General, §7.6.3 Standard Security Handler, §7.6.5 Crypt Filters"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.6.1, §7.6.4, §7.6.6"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.arlington.xrefStreamWIndexPrev",
+          "kind": "packaging",
+          "subject": [
+            "/Type /XRef",
+            "/W",
+            "/Index",
+            "/Prev"
+          ],
+          "value": {
+            "SinceVersion": "1.5",
+            "W": "three field widths [w1 w2 w3] in bytes; w1 = 0 means every entry's type field is omitted and treated as 1 (uncompressed in-use object at the offset in field 2)",
+            "Index": "pairs of (first object number, count); default [0 Size] when omitted",
+            "Prev": "byte offset of the previous xref section (classic table or stream), used for incremental updates"
+          },
+          "viewer_relevance": "decoding w1=0 rows as type 0 (free) drops every object; assuming Index always starts at zero skips compressed-object windows",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.5.8 Cross-Reference Streams"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.5.8"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.arlington.trailerXrefParity",
+          "kind": "content-model",
+          "subject": [
+            "trailer dictionary",
+            "/Type /XRef stream dictionary",
+            "/Size",
+            "/Root",
+            "/ID",
+            "/Encrypt"
+          ],
+          "value": {
+            "Size": "required on both classic trailers and xref-stream dictionaries (one greater than the highest object number)",
+            "Root": "required catalog reference on both forms",
+            "ID": "required whenever /Encrypt is present; also required on every conforming PDF 2.0 file even without encryption",
+            "parity": "keys that a classic trailer may carry (/Info, /Encrypt, /Prev, /ID) appear on the xref-stream dictionary itself when streams replace the trailer"
+          },
+          "viewer_relevance": "opening an encrypted file whose xref stream omits /ID, or a PDF 2.0 file without /ID, should fail closed rather than decrypt with a guessed identity",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.5.5 File Trailer, §7.5.8 Cross-Reference Streams"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.5.5, §7.5.8, §14.4 File identifiers"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.arlington.indirectObjectOnly",
+          "kind": "invariant",
+          "subject": [
+            "streams",
+            "/Catalog",
+            "/Pages",
+            "/Page",
+            "/Info",
+            "/Encrypt",
+            "/StructTreeRoot",
+            "/FontFile",
+            "/FontFile2",
+            "/FontFile3"
+          ],
+          "value": {
+            "always_indirect": [
+              "stream objects",
+              "document catalog",
+              "Pages tree nodes",
+              "Page leaves",
+              "Info dictionary",
+              "StructTreeRoot",
+              "FontFile / FontFile2 / FontFile3 streams"
+            ],
+            "Encrypt_pdf20": "the encryption dictionary must be an indirect object in PDF 2.0 (writers must not inline it in the trailer)",
+            "never_direct": "a direct (inline) object in any of those roles is malformed; readers should reject or recover rather than treating the inline dict as the catalog or a font program"
+          },
+          "viewer_relevance": "accepting a direct Catalog or FontFile stream breaks xref reuse and encryption object-number key derivation",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.3.8 Stream Objects, §7.3.10 Indirect Objects, §7.7.2, §7.7.3, §9.9"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.3.8, §7.3.10, §7.6, §7.7.2, §14.7.2"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.arlington.viewerChecklist",
+          "kind": "invariant",
+          "subject": "Arlington version-predicate and dictionary-default viewer checklist",
+          "value": [
+            "raise the document version from catalog /Version only when it is later than the %PDF header (SinceVersion 1.4), and ignore PDF 2.0-deprecated SpiderInfo, NeedAppearances, and Info keys other than dates",
+            "inherit only Resources, MediaBox, CropBox, and Rotate; keep BleedBox, TrimBox, ArtBox, UserUnit, Tabs, Annots, and Contents leaf-only, with UserUnit default 1.0 (SinceVersion 1.6)",
+            "require FontDescriptor plus FirstChar/LastChar/Widths on every non-Type3 font in PDF 2.0; paint via Encoding, extract via ToUnicode",
+            "enforce ImageMask vs ColorSpace, Mask vs SMask, and Matte-on-SMask exclusivity; default FormType 1, Matrix identity, and optional Form Resources falling back to the page",
+            "default annot /F to 0 and /Border to [0 0 1] when /BS is missing; treat action /Type as optional and /S as required; map Encrypt V/R (V=4 SinceVersion 1.6, V=5 R=6 SinceVersion 2.0) with StmF/StrF default Identity; decode xref-stream W with w1=0 meaning type 1, Index default [0 Size], and keep Catalog/Pages/Page/Info/Encrypt/StructTreeRoot/FontFile* indirect"
+          ],
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§7.5, §7.6, §7.7, §8.9–8.10, §9.6, §12.5–12.6, §14.7"
+            },
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.5, §7.6, §7.7, §8.9–8.10, §9.6, §12.5–12.6, §14.7"
             }
           ],
           "confidence": "inferred"
