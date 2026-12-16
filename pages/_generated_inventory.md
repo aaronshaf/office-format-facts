@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: fea9878be9c4
+facts-digest: be0112bc554a
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 168 |
-| Unique facts | 2329 |
+| Fact sets | 170 |
+| Unique facts | 2365 |
 | Mappings | 49 |
-| Pages | 169 |
+| Pages | 171 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
 | Corpus fixtures (paired) | 134 |
 | Corpus fixtures (Alloy) | 50 |
-| Word-pending facts | 35 |
+| Word-pending facts | 44 |
 
 ## Fact sets
 
@@ -180,6 +180,7 @@ facts-digest: fea9878be9c4
 | wml-frames-dropcaps-textboxes | 14 | 11 | 1 | 2 | 0 |
 | wml-links-notes | 16 | 12 | 1 | 3 | 1 |
 | wml-modern-extensions-subparts | 15 | 14 | 0 | 1 | 0 |
+| wml-modern-sdt-conflicts-settings | 18 | 17 | 0 | 1 | 4 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
 | wml-paragraph-layout | 26 | 20 | 3 | 3 | 4 |
 | wml-paragraph-run-basic | 14 | 8 | 6 | 0 | 1 |
@@ -189,6 +190,7 @@ facts-digest: fea9878be9c4
 | wml-tables-advanced | 13 | 12 | 0 | 1 | 0 |
 | wml-tables-basic | 14 | 13 | 0 | 1 | 0 |
 | wml-tabs-breaks | 14 | 13 | 0 | 1 | 1 |
+| wml-word-extensions-2015-2026 | 18 | 18 | 0 | 0 | 5 |
 
 ## Formal Verification & Corpus Coverage Matrix
 
@@ -198,8 +200,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 168 |
-| Unique facts | 2329 |
+| Fact sets (total) | 170 |
+| Unique facts | 2365 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -369,6 +371,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | wml-frames-dropcaps-textboxes | 14 | — | — | 1 paired |
 | wml-links-notes | 16 | links-notes (12) | bookmarks, notes | 2 paired |
 | wml-modern-extensions-subparts | 15 | wml-modern (8) | wml_comments_ext, wml_customxml | 2 paired, 2 alloy |
+| wml-modern-sdt-conflicts-settings | 18 | — | — | — |
 | wml-numbering-basic | 12 | numbering (10) | numbering | 2 paired |
 | wml-paragraph-layout | 26 | paragraph-layout (24) | — | 2 paired |
 | wml-paragraph-run-basic | 14 | — | styles | 5 paired |
@@ -378,4 +381,5 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | wml-tables-advanced | 13 | tables-advanced (12) | — | 1 paired |
 | wml-tables-basic | 14 | tables (10) | word_tables | 3 paired |
 | wml-tabs-breaks | 14 | tabs-breaks (12) | — | 1 paired |
+| wml-word-extensions-2015-2026 | 18 | — | — | — |
 

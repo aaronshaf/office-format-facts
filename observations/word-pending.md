@@ -14,7 +14,7 @@ Resolved by Open Specifications text in `spec-cache/gate-text`; `needs` removed 
 | `wml.drawing.srcRect` | MS-OI29500 §2.1.1307(a) | Negative srcRect percentage is an outset in Office only when the blip is not tiled. |
 | `sml.xf.styleInheritance` | MS-OI29500 §2.1.721(e) | Omitted apply* flag on cellXfs defaults to false, so the xf follows its cellStyleXfs parent. |
 
-## Remaining Microsoft Word-Only Proprietary Ambiguities (15 items)
+## Remaining Microsoft Word-Only Proprietary Ambiguities (24 items)
 
 Behavior that only Word desktop/web builds can confirm; neither MS-OI29500, MS-OE376, MS-DOCX, ECMA-376 nor LibreOffice settles it.
 
@@ -24,6 +24,10 @@ Behavior that only Word desktop/web builds can confirm; neither MS-OI29500, MS-O
 | `wml.rFonts.themePrecedence` | `wml-fonts-scripts` | `w:rFonts` | confirm w:rFonts theme vs literal precedence edge cases in Microsoft Word | `corpus/docx/alloy-missing-theme.docx`, `corpus/docx/t23-fonts-scripts.docx` |  |  |
 | `wml.sdt.locking` | `wml-forms-controls` | `w:sdtPr/w:lock, w:sdtPr/w:showingPlcHdr` | confirm w14:checkbox glyph fallback and showingPlcHdr styling precedence in Microsoft Word | `corpus/docx/alloy-dup-sdt-id.docx`, `corpus/docx/t29-form-controls.docx` |  |  |
 | `wml.bookmark.internal` | `wml-links-notes` | `w:bookmarkStart` | confirm hidden underscore bookmark visibility in Microsoft Word | `corpus/docx/t17-hyperlinks-bookmarks.docx`, `corpus/docx/t18-footnotes-endnotes.docx` |  |  |
+| `wml.docxExt.stylesWithEffectsPart` | `wml-modern-sdt-conflicts-settings` | `stylesWithEffects part, Style Definitions part` | Confirm the content type string, relationship type, and target name from MS-OI29500 or from Word-produced output before a writer emits this part. | — |  |  |
+| `wml.docxExt.sdtPrExtensionChildren` | `wml-modern-sdt-conflicts-settings` | `w:sdtPr extension children` | Check which spelling Word writes before relying on either form. | — |  |  |
+| `wml.docxExt.webExtensionCreatedVsLinked` | `wml-modern-sdt-conflicts-settings` | `w15:webExtensionCreated, w15:webExtensionLinked` | The web extension definition is referenced from MS-DOCX but lives outside the cached text, so its structure is not covered here. | — |  |  |
+| `wml.docxExt.storeItemChecksum` | `wml-modern-sdt-conflicts-settings` | `w:dataBinding/w16sdtdh:storeItemChecksum` | The staleness reading is an inference from the checksum definition, not a rule stated in the spec. | — |  |  |
 | `wml.lvl.start` | `wml-numbering-basic` | `w:start` | confirm omitted w:start default in Microsoft Word | `corpus/docx/t09-numbered-list.docx`, `corpus/docx/t12-numbering-override.docx` |  |  |
 | `wml.numRestart` | `wml-numbering-basic` | `w:numRestart` | confirm footnote/endnote boundary restart behavior in Microsoft Word | `corpus/docx/t09-numbered-list.docx`, `corpus/docx/t12-numbering-override.docx` |  |  |
 | `wml.pPr.spacing.collapse` | `wml-paragraph-layout` | `w:spacing, w:contextualSpacing` | confirm contextualSpacing with borders in Microsoft Word | `corpus/docx/t15-paragraph-indents-spacing.docx`, `corpus/docx/t16-page-break-keep.docx` |  |  |
@@ -35,6 +39,11 @@ Behavior that only Word desktop/web builds can confirm; neither MS-OI29500, MS-O
 | `wml.headerFooter.inherit` | `wml-sections-pages` | `w:headerReference, w:footerReference` | confirm in Microsoft Word whether a present but empty header/footer part breaks inheritance (omitted-slot and titlePg fallback to the previous section are documented in MS-OI29500 §2.1.298(b) and §2.1.299(b)) | `corpus/docx/t13-page-layout-landscape.docx`, `corpus/docx/t14-headers-footers-titlepg.docx` |  |  |
 | `wml.compat.mode` | `wml-settings-metadata` | `w:compat/w:compatSetting[@w:name='compatibilityMode']` | confirm compatibilityMode 11 vs 12 vs 15 edge behavior in Microsoft Word | `corpus/docx/t26-doc-defaults-meta.docx` |  |  |
 | `wml.sym` | `wml-tabs-breaks` | `w:sym` | confirm Private Use Area F0xx remapping for Symbol/Wingdings in Microsoft Word | `corpus/docx/t22-tabs-breaks-spaces.docx` |  |  |
+| `wml.wordExt.compatUsePre2018iOSMacLayout` | `wml-word-extensions-2015-2026` | `w:compat/w:compatSetting[name=usePre2018iOSMacLayout]` | The element name says pre-2018 while the body text describes pre-2025 metrics. Confirm the intended year before implementing. | — |  |  |
+| `wml.wordExt.numFmtStringExtensions` | `wml-word-extensions-2015-2026` | `w:numFmt/@w:val extension strings` | The cached text extraction does not cleanly separate the two columns of the first table. Confirm token-to-sample pairs against the source document before implementing. | — |  |  |
+| `wml.wordExt.durableIdOnNumbering` | `wml-word-extensions-2015-2026` | `w16cid:durableId` | The spec types the same attribute on the same host twice, once as hexadecimal and once as decimal. Confirm which form Word writes before choosing a parser. | — |  |  |
+| `wml.wordExt.textFillAndOutlineEffects` | `wml-word-extensions-2015-2026` | `w14:textFill, w14:textOutline, CT_FillTextEffect, CT_TextOutlineEffect` | The spec states that an empty textOutline uses a bevel join. Verify that default against Word output. | — |  |  |
+| `wml.wordExt.commentEntityInfo` | `wml-word-extensions-2015-2026` | `w16cei:commentEntityInfo, CT_CommentEntityInfo` | The cached MS-DOCX text does not name the parent element of commentEntityInfo and does not list entityType values. Confirm placement against a Word-produced sample before writing. | — |  |  |
 
 ## Remaining ambiguities in other applications and viewers (20 items)
 
