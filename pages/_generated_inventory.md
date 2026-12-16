@@ -1,13 +1,13 @@
 # Generated inventory (do not edit)
 
-facts-digest: 1539098e4a28
+facts-digest: 83c7e4db6c1f
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 132 |
-| Unique facts | 1797 |
+| Unique facts | 1798 |
 | Mappings | 45 |
 | Pages | 133 |
 | Conformance suites | 57 |
@@ -15,7 +15,7 @@ facts-digest: 1539098e4a28
 | Alloy models | 50 |
 | Corpus fixtures (paired) | 128 |
 | Corpus fixtures (Alloy) | 50 |
-| Word-pending facts | 44 |
+| Word-pending facts | 35 |
 
 ## Fact sets
 
@@ -36,7 +36,7 @@ facts-digest: 1539098e4a28
 | odf-datapilot | 13 | 11 | 1 | 1 | 0 |
 | odf-decorations-borders | 12 | 10 | 1 | 1 | 0 |
 | odf-draw-connectors-lines | 12 | 11 | 0 | 1 | 0 |
-| odf-draw-shapes-tables | 11 | 10 | 0 | 1 | 1 |
+| odf-draw-shapes-tables | 11 | 9 | 1 | 1 | 0 |
 | odf-enhanced-geometry-3d | 15 | 14 | 0 | 1 | 0 |
 | odf-fields-basic | 12 | 10 | 0 | 2 | 0 |
 | odf-fonts-scripts | 17 | 15 | 1 | 1 | 0 |
@@ -45,7 +45,7 @@ facts-digest: 1539098e4a28
 | odf-frames-images | 14 | 13 | 0 | 1 | 0 |
 | odf-indexes-toc-bib | 12 | 11 | 0 | 1 | 0 |
 | odf-links-notes | 12 | 11 | 0 | 1 | 0 |
-| odf-math | 11 | 8 | 2 | 1 | 1 |
+| odf-math | 11 | 8 | 2 | 1 | 0 |
 | odf-numbering-basic | 12 | 10 | 1 | 1 | 0 |
 | odf-openformula-errors-arrays | 12 | 11 | 0 | 1 | 0 |
 | odf-page-layout | 15 | 12 | 2 | 1 | 0 |
@@ -86,7 +86,7 @@ facts-digest: 1539098e4a28
 | pdf-embedded-font-programs | 16 | 14 | 0 | 2 | 0 |
 | pdf-encryption-cryptography | 13 | 13 | 0 | 0 | 0 |
 | pdf-filespec-trees-incremental | 13 | 11 | 0 | 2 | 0 |
-| pdf-fonts-encoding | 14 | 12 | 0 | 2 | 2 |
+| pdf-fonts-encoding | 14 | 12 | 0 | 2 | 1 |
 | pdf-forms-appearance-rendering | 13 | 12 | 0 | 1 | 0 |
 | pdf-forms-fdf-calc | 13 | 13 | 0 | 0 | 0 |
 | pdf-forms-security | 14 | 13 | 0 | 1 | 0 |
@@ -98,7 +98,7 @@ facts-digest: 1539098e4a28
 | pdf-multimedia-portfolios-profiles | 13 | 13 | 0 | 0 | 0 |
 | pdf-pades-crypto-3d-richmedia | 14 | 14 | 0 | 0 | 0 |
 | pdf-page-geometry-viewport | 13 | 12 | 0 | 1 | 0 |
-| pdf-pages-boxes | 14 | 13 | 0 | 1 | 1 |
+| pdf-pages-boxes | 14 | 13 | 0 | 1 | 0 |
 | pdf-pagination-imposition | 13 | 13 | 0 | 0 | 0 |
 | pdf-parser-recovery-resilience | 13 | 10 | 0 | 3 | 0 |
 | pdf-paths-extgstate | 13 | 13 | 0 | 0 | 0 |
@@ -107,13 +107,13 @@ facts-digest: 1539098e4a28
 | pdf-prepress-outputintents | 12 | 12 | 0 | 0 | 0 |
 | pdf-producer-formatting-quirks | 15 | 6 | 0 | 9 | 0 |
 | pdf-semantic-structure-reflow | 13 | 13 | 0 | 0 | 0 |
-| pdf-signatures-dss | 13 | 10 | 0 | 3 | 3 |
+| pdf-signatures-dss | 13 | 13 | 0 | 0 | 0 |
 | pdf-streams-filters-images | 13 | 12 | 0 | 1 | 0 |
-| pdf-syntax-xref | 13 | 11 | 0 | 2 | 2 |
+| pdf-syntax-xref | 13 | 11 | 0 | 2 | 1 |
 | pdf-tagged-attributes-layout | 13 | 13 | 0 | 0 | 0 |
 | pdf-tagged-structure | 13 | 12 | 0 | 1 | 0 |
 | pdf-text-layout-bidi | 17 | 15 | 0 | 2 | 0 |
-| pdf-text-operators | 19 | 18 | 0 | 1 | 1 |
+| pdf-text-operators | 19 | 18 | 0 | 1 | 0 |
 | pdf-type3-encodings-cmaps | 15 | 15 | 0 | 0 | 0 |
 | pdf-typography-metrics | 14 | 13 | 0 | 1 | 0 |
 | pdf-vector-precision-layout | 15 | 14 | 0 | 1 | 0 |
@@ -145,7 +145,7 @@ facts-digest: 1539098e4a28
 | wml-links-notes | 16 | 12 | 1 | 3 | 1 |
 | wml-modern-extensions-subparts | 15 | 14 | 0 | 1 | 0 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
-| wml-paragraph-layout | 25 | 20 | 2 | 3 | 4 |
+| wml-paragraph-layout | 26 | 20 | 3 | 3 | 4 |
 | wml-paragraph-run-basic | 14 | 8 | 6 | 0 | 1 |
 | wml-revisions-comments | 13 | 11 | 0 | 2 | 1 |
 | wml-sections-pages | 17 | 16 | 0 | 1 | 1 |
@@ -163,7 +163,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | Metric | Count |
 |---|---:|
 | Fact sets (total) | 132 |
-| Unique facts | 1797 |
+| Unique facts | 1798 |
 | Fact sets with Lean conformance suite(s) | 114 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 126 |
@@ -298,7 +298,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | wml-links-notes | 16 | links-notes (12) | bookmarks, notes | 2 paired |
 | wml-modern-extensions-subparts | 15 | wml-modern (8) | wml_comments_ext, wml_customxml | 1 paired, 2 alloy |
 | wml-numbering-basic | 12 | numbering (10) | numbering | 2 paired |
-| wml-paragraph-layout | 25 | paragraph-layout (24) | — | 2 paired |
+| wml-paragraph-layout | 26 | paragraph-layout (24) | — | 2 paired |
 | wml-paragraph-run-basic | 14 | — | styles | 5 paired |
 | wml-revisions-comments | 13 | revisions-comments (10) | comments | 1 paired |
 | wml-sections-pages | 17 | page-layout (23) | sections | 2 paired |

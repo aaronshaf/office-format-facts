@@ -22,7 +22,7 @@ written_from: "facts only (no spec text in writer context)"
 
 ## Font selection
 
-`Tf` takes a font resource name and a size. The size is in text space and scales every later glyph advance and outline. Showing text before any `Tf` is an error in the content, and the viewer's error policy decides what appears.
+`Tf` takes a font resource name and a size. The size is in text space and scales every later glyph advance and outline. Showing text before any `Tf`, or after a `Tf` that failed to load, is an error in the content. Poppler 24.02 skips those glyphs and does not advance the text position, so the next showing operator keeps the pre-error origin.
 
 ## Positioning
 

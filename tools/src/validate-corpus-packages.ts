@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -156,6 +157,28 @@ function auditOdfPackage(absPath: string): void {
   }
 }
 
+function which(cmd: string): string | null {
+  const proc = spawnSync("which", [cmd], { timeout: 5000 });
+  if (proc.status === 0) {
+    const out = proc.stdout.toString("utf8").trim().split("\n")[0];
+    return out || null;
+  }
+  return null;
+}
+
+function auditPdfWithQpdf(absPath: string, qpdf: string): void {
+  const rel = relative(ROOT, absPath);
+  const proc = spawnSync(qpdf, ["--check", absPath], { timeout: 30_000 });
+  const status = proc.status;
+  // qpdf: 0 = OK, 3 = warnings only, 2 = errors.
+  if (status === 0 || status === 3) return;
+  const detail = `${proc.stdout.toString("utf8")}${proc.stderr.toString("utf8")}`.trim();
+  if (status === 2) {
+    throw new Error(`${rel}: qpdf --check reported errors (exit 2)${detail ? `:\n${detail}` : ""}`);
+  }
+  throw new Error(`${rel}: qpdf --check unexpected exit ${status}${detail ? `:\n${detail}` : ""}`);
+}
+
 function auditAlloyPackage(absPath: string): void {
   const rel = relative(ROOT, absPath);
   const entries = readZip(absPath);
@@ -203,6 +226,7 @@ function main(): void {
   }
   let pdfCount = 0;
   const pdfDir = join(ROOT, "corpus", "pdf");
+  const qpdf = which("qpdf");
   if (existsSync(pdfDir)) {
     for (const f of readdirSync(pdfDir).sort()) {
       if (!f.endsWith(".pdf")) continue;
@@ -215,11 +239,17 @@ function main(): void {
         alloyCount++;
       } else {
         auditPdfBuffer(buf, relative(ROOT, p));
+        if (qpdf) auditPdfWithQpdf(p, qpdf);
         pdfCount++;
       }
     }
   }
-  console.log(`OK  audited ${pairedCount} paired OOXML/ODF packages, ${pdfCount} PDF fixtures, and ${alloyCount} Alloy archives`);
+  const qpdfNote = qpdf
+    ? `, qpdf --check passed for ${pdfCount} PDFs`
+    : ", qpdf --check skipped (qpdf not on PATH)";
+  console.log(
+    `OK  audited ${pairedCount} paired OOXML/ODF packages, ${pdfCount} PDF fixtures, and ${alloyCount} Alloy archives${qpdfNote}`
+  );
 }
 
 main();

@@ -14,7 +14,7 @@ written_from: "facts only (no spec text in writer context)"
 
 ## Subdocument packaging and annotations
 
-Inline equations sit inside `draw:frame` (`@text:anchor-type="as-char"`) with `draw:object/@xlink:href="./Object N"` and a fallback `draw:image`. `META-INF/manifest.xml` must register `Object N/` with media-type `application/vnd.oasis.opendocument.formula`, and `Object N/content.xml` has root `<math display="inline|block">`. That root wraps `<semantics>`, pairing the presentation MathML tree (first child) with `<annotation encoding="StarMath 5.0">` containing LibreOffice Math source text.
+Inline equations sit inside `draw:frame` (`@text:anchor-type="as-char"`) with `draw:object/@xlink:href="./Object N"` and a fallback `draw:image`. `META-INF/manifest.xml` must register `Object N/` with media-type `application/vnd.oasis.opendocument.formula`, and `Object N/content.xml` has root `<math display="inline|block">`. That root wraps `<semantics>`, pairing the presentation MathML tree (first child) with `<annotation encoding="StarMath 5.0">` containing LibreOffice Math source text. On LibreOffice 24.2 Writer/Math round-trip the StarMath annotation is re-parsed and regenerates the MathML tree, so a conflicting presentation tree is overwritten.
 
 ## Tokens, layout schemata, scripts, matrices, and fences
 
