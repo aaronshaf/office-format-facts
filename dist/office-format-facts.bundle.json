@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "9751cac6623204f5374d455e41b70c7a27aefbe083a435f72fd69bf9472c899b",
+  "sources_sha256": "49347d3724c38f87cbe2ea77a29ce9c6df78afdede11ac97301db012f97ee255",
   "counts": {
-    "fact_sets": 170,
-    "facts": 2365,
+    "fact_sets": 172,
+    "facts": 2401,
     "mappings": 49,
     "conformance_suites": 58,
     "conformance_cases": 674
@@ -49388,6 +49388,693 @@
         }
       ]
     },
+    "sml-rich-data-and-feature-bags": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-rich-data-and-feature-bags",
+      "facts": [
+        {
+          "id": "sml.richData.partGraph",
+          "kind": "packaging",
+          "subject": [
+            "Rich Value Data part",
+            "Rich Value Structure part",
+            "Rich Value Array part",
+            "Rich Styles part",
+            "Supporting Property Bag Data part",
+            "Supporting Property Bag Structure part",
+            "Rich Value Types part"
+          ],
+          "value": {
+            "data": {
+              "content_type": "application/vnd.ms-excel.rdRichValue+xml",
+              "rel_host": "schemas.microsoft.com",
+              "rel_path": "office/2017/06/relationships/rdRichValue",
+              "incoming": "implicit from the Metadata part",
+              "root": "rvData (CT_RichValueData)"
+            },
+            "structure": {
+              "content_type": "application/vnd.ms-excel.rdRichValueStructure+xml",
+              "rel_path": "office/2017/06/relationships/rdRichValueStructure",
+              "incoming": "implicit from the data part",
+              "root": "rvStructures (CT_RichValueStructures)"
+            },
+            "array": {
+              "content_type": "application/vnd.ms-excel.rdArray+xml",
+              "rel_path": "office/2017/06/relationships/rdArray",
+              "incoming": "implicit from the data part",
+              "root": "arrayData (CT_ArrayData)"
+            },
+            "types": {
+              "content_type": "application/vnd.ms-excel.rdRichValuetypes+xml",
+              "rel_path": "office/2017/06/relationships/rdRichValueTypes",
+              "incoming": "optional implicit from the structure part",
+              "root": "rvTypesInfo (CT_RichValueTypesInfo)"
+            },
+            "coexistence": "data plus structure always travel together; array, styles, and supporting bags appear only when those payloads exist"
+          },
+          "viewer_relevance": "Walk Metadata → rvData → rvStructures first. Treat array, types, styles, and supporting bags as optional siblings of that pair.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.10 Rich Value Data, §2.1.11 Rich Value Structure, §2.1.12 Rich Value Array, §2.1.16 Rich Value Types, §2.4.77 rvData, §2.4.78 rvStructures, §2.4.74 arrayData, §2.4.79 rvTypesInfo"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.rvDataModel",
+          "kind": "content-model",
+          "subject": [
+            "CT_RichValue",
+            "CT_RichValueStructure",
+            "CT_RichValueFallback"
+          ],
+          "value": {
+            "triple": [
+              "type token on CT_RichValueStructure/@t",
+              "key/value rows shared by CT_RichValue and the matching structure",
+              "optional CT_RichValueFallback stand-in"
+            ],
+            "reserved_prefix": "type names that start with underscore may impose required keys and extra rules",
+            "extra_keys": "types that list required keys still allow additional pairs",
+            "vocab_ns": {
+              "namespace_host": "schemas.microsoft.com",
+              "namespace_path": "office/spreadsheetml/2017/richdata"
+            }
+          },
+          "viewer_relevance": "Resolve each payload by joining structure @t to its key list, then read values from rvData. Use the fallback when the type is unknown.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6 Rich Data, §2.3.6.1 Rich Values, §2.6.175 CT_RichValue, §2.6.178 CT_RichValueFallback, §2.6.180 CT_RichValueStructure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.arrayAndEntityTypes",
+          "kind": "content-model",
+          "subject": [
+            "_array",
+            "_entity",
+            "CT_ArrayValue"
+          ],
+          "value": {
+            "_array": {
+              "required_key": "array",
+              "key_type": "a",
+              "payload": "zero-based index into CT_ArrayValue on the arrayData part"
+            },
+            "_entity": "bag of arbitrary keyed fields with no mandated keys",
+            "other_key_flag_defaults": {
+              "ShowInCardView": true,
+              "ShowInDotNotation": true,
+              "ShowInAutoComplete": true
+            }
+          },
+          "viewer_relevance": "Follow the array index into arrayData. Treat _entity as an open property bag.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.1 Array Type, §2.3.6.1.2 Entity Type, §2.6.159 CT_ArrayValue"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.errorTypes",
+          "kind": "value-space",
+          "subject": [
+            "_error",
+            "errorType",
+            "subType"
+          ],
+          "value": {
+            "structure_t": "_error",
+            "required": {
+              "errorType": "integer (type i)"
+            },
+            "optional": {
+              "subType": "integer used to pick a help topic"
+            },
+            "codes": {
+              "4": "#NAME?",
+              "8": "#SPILL! (plus colOffset and rwOffset integers)",
+              "9": "#CONNECT!",
+              "10": "#BLOCKED!",
+              "11": "#UNKNOWN!",
+              "12": "#FIELD! (plus field string naming the missing key)",
+              "13": "#CALC!",
+              "18": "external-service failure (display token depends on the service, e.g. #PYTHON!)",
+              "19": "#TIMEOUT!",
+              "14_or_17": "#BUSY! (17 also carries targetValue index r)"
+            }
+          },
+          "viewer_relevance": "Map errorType to the display token. Keep extra keys such as field, colOffset, and targetValue for UI copy.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.3 Error Types, §2.3.6.1.3.1–§2.3.6.1.3.10"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.formattedNumberHyperlink",
+          "kind": "content-model",
+          "subject": [
+            "_formattednumber",
+            "_hyperlink"
+          ],
+          "value": {
+            "_formattednumber": {
+              "number_storage": "numeric stand-in lives on CT_RichValueFallback",
+              "required_key": "_Format typed spb, indexing a supporting bag of CT_RichStyle slots"
+            },
+            "_hyperlink": {
+              "required": {
+                "Address": "string (type s)"
+              },
+              "optional": {
+                "Text": "caption string (type s)"
+              },
+              "other_key_flag_defaults": {
+                "ShowInCardView": false,
+                "ShowInDotNotation": false,
+                "ShowInAutoComplete": false
+              }
+            }
+          },
+          "viewer_relevance": "Paint the fallback number with the _Format styles. For hyperlinks, use Address as the target and Text when present as the label.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.4 Formatted Number Type, §2.3.6.1.5 Hyperlink Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.imageTypes",
+          "kind": "content-model",
+          "subject": [
+            "_imageurl",
+            "_localImage",
+            "_webimage"
+          ],
+          "value": {
+            "_imageurl": {
+              "required": {
+                "Address": "locator string"
+              },
+              "optional": [
+                "Attribution Size (i, pixel threshold)",
+                "Attribution (r into a nested _sourceattribution)",
+                "Text (alt string)",
+                "More Images Address (locator string)",
+                "ComputedImage (b)"
+              ]
+            },
+            "_localImage": {
+              "required": {
+                "_rvRel:LocalImageIdentifier": "integer index into CT_RichValueRelRelationship"
+              },
+              "optional": [
+                "CalcOrigin (i, producer stamp; do not rewrite after creation)",
+                "Text (alt string)"
+              ]
+            },
+            "_webimage": {
+              "required": {
+                "WebImageIdentifier": "zero-based index into CT_WebImageSupportingRichData"
+              },
+              "optional": {
+                "Attribution": "spb index"
+              }
+            }
+          },
+          "viewer_relevance": "Resolve local pictures through rich-value rels, web pictures through webImagesSrd, and URL pictures from Address. Keep alt Text when present.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type, §2.3.6.1.8 Local Image Type, §2.3.6.1.11 Web Image Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.linkedEntityAttribution",
+          "kind": "content-model",
+          "subject": [
+            "_linkedentity",
+            "_linkedentitycore",
+            "_sourceattribution",
+            "_stockhistorycache"
+          ],
+          "value": {
+            "_linkedentity": {
+              "required": {
+                "%cvi": "r index of the nested core payload"
+              }
+            },
+            "_linkedentitycore": "service-returned fields for that entity; extra required keys are listed under the type",
+            "_sourceattribution": {
+              "required": {
+                "Source": "string or nested _hyperlink (s or r)"
+              },
+              "optional_rights": "string or nested _hyperlink under the rights key"
+            },
+            "_stockhistorycache": "optional service cache; producers may drop it on save"
+          },
+          "viewer_relevance": "Join %cvi to the core record. Show Source as provenance. Do not require the stock history cache to round-trip.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7 Linked Entity Types, §2.3.6.1.7.1, §2.3.6.1.9 SourceAttribution Type, §2.3.6.1.10 Stock History Cache Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.supportingPropertyBags",
+          "kind": "packaging",
+          "subject": [
+            "Supporting Property Bag Data part",
+            "Supporting Property Bag Structure part",
+            "supportingPropertyBags",
+            "spbStructures"
+          ],
+          "value": {
+            "data_part": {
+              "content_type": "application/vnd.ms-excel.rdSupportingPropertyBag+xml",
+              "rel_path": "office/2017/06/relationships/rdSupportingPropertyBag",
+              "incoming": "implicit from the rich-value data part",
+              "root": "supportingPropertyBags (CT_SupportingPropertyBags)"
+            },
+            "structure_part": {
+              "content_type": "application/vnd.ms-excel.rdSupportingPropertyBagStructure+xml",
+              "rel_path": "office/2017/06/relationships/rdSupportingPropertyBagStructure",
+              "incoming": "implicit from the bag data part",
+              "root": "spbStructures (CT_SupportingPropertyBagStructures)"
+            },
+            "role": "side bags attached as typed values (spb / spba) on rich-value keys",
+            "vocab_ns": {
+              "namespace_host": "schemas.microsoft.com",
+              "namespace_path": "office/spreadsheetml/2017/richdata2"
+            }
+          },
+          "viewer_relevance": "When a rich-value key is typed spb, look up the bag by index in supportingPropertyBags using the matching spbStructures key list.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.14 Supporting Property Bag Data, §2.1.15 Supporting Property Bag Structure, §2.3.6.2 Supporting Property Bags, §2.4.80 spbStructures, §2.4.81 supportingPropertyBags, §2.6.188 CT_SupportingPropertyBag, §2.6.195 CT_SupportingPropertyBagStructure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.specialKeysAndFlags",
+          "kind": "mapping",
+          "subject": [
+            "special rich-value keys",
+            "CT_RichValueGlobalType",
+            "CT_RichValueTypes"
+          ],
+          "value": {
+            "underscore_keys": {
+              "_Attribution": "spb describing origin and rights",
+              "_CanonicalPropertyNames": "spb mapping localized names to locale-neutral keys",
+              "_ClassificationId": "string for WIP policy",
+              "_CRID": "type-specific; preserve when the type is unknown",
+              "_Display": "spb that drives presentation",
+              "_DisplayString": "cell caption string",
+              "_Flags": "spb of per-key flag bags",
+              "_Format": "spb of CT_RichStyle indices keyed by rich-value key",
+              "_Icon": "icon descriptor",
+              "_Provider": "spb naming the service",
+              "_Self": "should not be written; a bag pointing here means the whole rich value",
+              "_SubLabel": "spb of caption strings per key",
+              "_ViewInfo": "spb that may customize visualizations"
+            },
+            "rvRel_prefix": "a key starting with _rvRel indexes CT_RichValueRelRelationship",
+            "order_key": "^Order on a supporting bag holds a string array that reorders keys for display",
+            "flag_names": [
+              "ShowInCardView",
+              "ShowInDotNotation",
+              "ShowInAutoComplete",
+              "ExcludeFromFile",
+              "ExcludeFromCalcComparison"
+            ],
+            "flag_absent": "treated as false unless the type lists a different default",
+            "unknown_type_info": "unrecognized CT_RichValueType rows are kept unless the type itself is deleted; contradictory rows are dropped"
+          },
+          "viewer_relevance": "Honor ShowIn* flags when building cards, formulas, and find. Preserve underscore keys even when the type is unknown.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.3 Special Keys and Key Flags, §2.6.179 CT_RichValueGlobalType, §2.6.182 CT_RichValueType, §2.6.186 CT_RichValueTypes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.richStyles",
+          "kind": "content-model",
+          "subject": [
+            "Rich Styles part",
+            "richStyleSheet",
+            "CT_RichStyle",
+            "_Format"
+          ],
+          "value": {
+            "part": {
+              "content_type": "application/vnd.ms-excel.richStyles+xml",
+              "rel_path": "office/2017/06/relationships/richStyles",
+              "incoming": "implicit from the supporting-bag data part",
+              "requires": [
+                "rvData",
+                "rvStructures",
+                "supportingPropertyBags",
+                "spbStructures"
+              ],
+              "root": "richStyleSheet (CT_RichStylesheet)"
+            },
+            "holds": [
+              "dxf records",
+              "CT_RichFormatProperties",
+              "CT_RichStyles"
+            ],
+            "hero_title_flags": "IsHeroFlag and IsTitleFlag on a format property mark the featured image and title field"
+          },
+          "viewer_relevance": "Apply styles through the _Format bag. Emphasize the hero image and title when those flags are set.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.13 Rich Styles, §2.3.6.4 Rich Styles and Properties, §2.4.75 richStyleSheet, §2.6.167 CT_RichFormatProperties, §2.6.170 CT_RichStyle"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.webImageAndRels",
+          "kind": "packaging",
+          "subject": [
+            "Web Image Supporting Rich Data part",
+            "Rich Value Rels part",
+            "webImagesSrd",
+            "richValueRels"
+          ],
+          "value": {
+            "web_image": {
+              "content_type": "application/vnd.ms-excel.rdrichvaluewebimage+xml",
+              "rel_path": "office/2020/07/relationships/rdRichValueWebImage",
+              "incoming": "implicit from the rich-value data part",
+              "root": "webImagesSrd (CT_WebImagesSupportingRichData)",
+              "vocab_ns": {
+                "namespace_host": "schemas.microsoft.com",
+                "namespace_path": "office/spreadsheetml/2020/richdatawebimage"
+              }
+            },
+            "rels": {
+              "content_type": "application/vnd.ms-excel.richvaluerel+xml",
+              "rel_path": "office/2022/10/relationships/richValueRel",
+              "incoming": "implicit from the rich-value data part",
+              "root": "richValueRels (CT_RichValueRels)",
+              "vocab_ns": {
+                "namespace_host": "schemas.microsoft.com",
+                "namespace_path": "office/spreadsheetml/2022/richvaluerel"
+              }
+            }
+          },
+          "viewer_relevance": "Index WebImageIdentifier into webImagesSrd. Index _rvRel keys into richValueRels, then follow the relationship to the media part.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.20 Web Image Supporting Rich Data, §2.1.21 Rich Value Rels, §2.4.90 webImagesSrd, §2.4.100 richValueRels, §2.6.217 CT_WebImageSupportingRichData, §2.6.241 CT_RichValueRelRelationship"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.featurePropertyBagPart",
+          "kind": "packaging",
+          "subject": [
+            "Feature Property Bag part",
+            "FeaturePropertyBags",
+            "CT_FeaturePropertyBag"
+          ],
+          "value": {
+            "content_type": "application/vnd.ms-excel.featurepropertybag+xml",
+            "rel_path": "office/2022/11/relationships/FeaturePropertyBag",
+            "root": "FeaturePropertyBags (CT_FeaturePropertyBags)",
+            "bag": "each CT_FeaturePropertyBag has a type token, optional attributes, and an open set of keyed children",
+            "known_types": [
+              "XFComplements",
+              "XFComplement",
+              "XFControls",
+              "Checkbox",
+              "DXFComplements"
+            ],
+            "vocab_ns": {
+              "namespace_host": "schemas.microsoft.com",
+              "namespace_path": "office/spreadsheetml/2022/featurepropertybag"
+            }
+          },
+          "viewer_relevance": "Parse bags by type. Keep unknown types intact on round-trip.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.22 Feature Property Bag, §2.3.9 Feature Property Bag, §2.4.98 FeaturePropertyBags, §2.6.233 CT_FeaturePropertyBag"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.xfComplementChain",
+          "kind": "content-model",
+          "subject": [
+            "XFComplements",
+            "XFComplement",
+            "XFControls",
+            "DXFComplements",
+            "xfComplement",
+            "DXFComplement"
+          ],
+          "value": {
+            "XFComplements": {
+              "required_key": "MappedFeaturePropertyBags",
+              "shape": "array (a / CT_ArrayFeatureProperty) of bagId entries pointing at XFComplement bags"
+            },
+            "xfComplement_element": "xfComplement (CT_XfComplement) on an xf means the Feature Property Bag part exists; @i is a 0-based slot in MappedFeaturePropertyBags",
+            "XFComplement": {
+              "role": "extra style payload for one xf",
+              "required_key": "XFControls (bagId / CT_BagFeatureProperty)"
+            },
+            "XFControls": {
+              "role": "cell-control styling for that xf",
+              "required_key": "CellControl (bagId pointing at a Checkbox bag)"
+            },
+            "DXFComplements": "same MappedFeaturePropertyBags array shape; DXFComplement @i indexes it for a dxf"
+          },
+          "viewer_relevance": "From xfComplement/@i walk MappedFeaturePropertyBags → XFComplement → XFControls → Checkbox. Repeat the walk from DXFComplement for differential formats.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.9.1 XFComplements, §2.3.9.2 XFComplement, §2.3.9.3 XFControls, §2.3.9.5 DXFComplements, §2.4.99 xfComplement, §2.4.103 DXFComplement, §2.6.238 CT_XFComplement, §2.6.255 CT_DXFComplement"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.checkboxDefault",
+          "kind": "behavior",
+          "subject": [
+            "Checkbox feature property bag",
+            "default"
+          ],
+          "value": {
+            "type_token": "Checkbox",
+            "optional_key": "default (i / CT_IntFeatureProperty)",
+            "states": {
+              "0": "false; inserting the control writes FALSE into the cell",
+              "1": "true; inserting the control writes TRUE into the cell",
+              "2": "empty; inserting the control clears the cell"
+            },
+            "absent": "treated as 0 (false)",
+            "back_pointer": "reached from XFControls.CellControl"
+          },
+          "viewer_relevance": "Render a three-state cell checkbox. Seed new insertions from default, treating a missing key as false.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.9.4 Checkbox"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.pythonPart",
+          "kind": "packaging",
+          "subject": [
+            "Python part",
+            "python",
+            "CT_Python"
+          ],
+          "value": {
+            "content_type": "application/vnd.ms-excel.python+xml",
+            "rel_path": "office/2023/09/relationships/Python",
+            "when": "at least one PY formula exists",
+            "incoming": "each script is an implicit target of a PY call on a worksheet",
+            "root": "python (CT_Python)",
+            "holds": "scripts plus the environment used to run them",
+            "vocab_ns": {
+              "namespace_host": "schemas.microsoft.com",
+              "namespace_path": "office/spreadsheetml/2023/python"
+            }
+          },
+          "viewer_relevance": "When PY appears in a formula, load this part and keep scripts even if the runtime is unavailable.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.23 Python, §2.3.10 Python in Excel, §2.4.102 python, §2.6.249 CT_Python"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.pythonCallEncoding",
+          "kind": "behavior",
+          "subject": [
+            "PY function",
+            "CT_PythonScript",
+            "CT_PythonEnvironmentDefinition",
+            "CT_PythonInitialization"
+          ],
+          "value": {
+            "environment": {
+              "required_guid": "CT_PythonEnvironmentDefinition identifies the runtime",
+              "init": "CT_PythonInitialization holds bootstrap code",
+              "user_touched": "optional boolean on initialization; true means the bootstrap was edited"
+            },
+            "py_args": {
+              "first": "required 0-based index of a CT_PythonScript",
+              "second": "required 0 or 1",
+              "rest": "optional values the script may read"
+            },
+            "scripts": "CT_PythonScripts lists every CT_PythonScript in the workbook",
+            "param_encoding": "%Px% inside script text, x is the 0-based PY argument (the third argument is %P2%)"
+          },
+          "viewer_relevance": "Bind PY's first argument to a script. Substitute %Px% placeholders from later arguments. Do not execute unknown environments; keep the cached cell result.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.10.1 Python environment, §2.3.10.2 Python Function, §2.3.10.3 Python Script, §2.3.10.4 Parameter reference encoding, §2.6.250 CT_PythonEnvironmentDefinition, §2.6.251 CT_PythonInitialization, §2.6.252 CT_PythonScript, §2.6.253 CT_PythonScripts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.valueSimpleTypes",
+          "kind": "value-space",
+          "subject": [
+            "ST_ArrayValueType",
+            "ST_RichFormatPropertyType",
+            "ST_RichValueFallbackType",
+            "ST_RichValueValueType",
+            "ST_SupportingPropertyBagArrayValueType",
+            "ST_SupportingPropertyBagValueType"
+          ],
+          "value": {
+            "ST_ArrayValueType": {
+              "d": "real",
+              "i": "int",
+              "b": "bool",
+              "e": "error",
+              "s": "text",
+              "r": "nested rich value",
+              "a": "nested array"
+            },
+            "ST_RichFormatPropertyType": {
+              "b": "bool",
+              "n": "real",
+              "i": "int",
+              "s": "text"
+            },
+            "ST_RichValueFallbackType": {
+              "b": "bool",
+              "n": "real",
+              "e": "error",
+              "s": "text"
+            },
+            "ST_RichValueValueType": {
+              "d": "real",
+              "i": "int",
+              "b": "bool",
+              "e": "error",
+              "s": "text",
+              "r": "nested rich value",
+              "a": "nested array",
+              "spb": "supporting bag"
+            },
+            "ST_SupportingPropertyBagArrayValueType": {
+              "d": "real",
+              "i": "int",
+              "b": "bool",
+              "s": "text",
+              "spb": "nested bag"
+            },
+            "ST_SupportingPropertyBagValueType": {
+              "d": "real",
+              "i": "int",
+              "b": "bool",
+              "s": "text",
+              "spb": "nested bag",
+              "spba": "bag array"
+            }
+          },
+          "viewer_relevance": "Decode each typed slot with this table before walking nested r, a, spb, or spba indices.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.32 ST_ArrayValueType, §2.7.33 ST_RichFormatPropertyType, §2.7.34 ST_RichValueFallbackType, §2.7.35 ST_RichValueValueType, §2.7.36 ST_SupportingPropertyBagArrayValueType, §2.7.37 ST_SupportingPropertyBagValueType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.richData.filterAndAggregationTypes",
+          "kind": "value-space",
+          "subject": [
+            "ST_RichFilterKey",
+            "ST_AggregationType"
+          ],
+          "value": {
+            "ST_RichFilterKey": {
+              "base": "ST_Xstring, at most 65535 characters",
+              "plain": "a single rich-value key",
+              "hashed": "#N#key where N is the character count of key; required when the key starts with #",
+              "nesting": "hashed forms may repeat to walk nested keys",
+              "inner_key_limit": 255
+            },
+            "ST_AggregationType": [
+              "distinctCount",
+              "median",
+              "distinctDuplicates",
+              "countValuesDuplicated",
+              "countRepeatValues"
+            ]
+          },
+          "viewer_relevance": "Parse filter keys with the hashed form when a key starts with #. ST_AggregationType names extra PivotTable reductions; it is listed here because it closes the MS-XLSX simple-type chapter after the rich-data types.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.38 ST_RichFilterKey, §2.7.39 ST_AggregationType"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "sml-shared-revisions-macros": {
       "$schema": "./facts.schema.json",
       "fact_set": "sml-shared-revisions-macros",
@@ -49744,6 +50431,718 @@
             }
           ],
           "confidence": "inferred"
+        }
+      ]
+    },
+    "sml-slicers-timelines-sheetviews": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-slicers-timelines-sheetviews",
+      "facts": [
+        {
+          "id": "sml.xlsxExt.controlPropertiesPart",
+          "kind": "packaging",
+          "subject": [
+            "Control Properties part",
+            "formControlPr",
+            "CT_FormControlPr"
+          ],
+          "value": {
+            "content_type": "application/vnd.ms-excel.controlproperties+xml",
+            "rel_host": "schemas.openxmlformats.org",
+            "rel_path": "officeDocument/2006/relationships/ctrlProp",
+            "incoming": "explicit from a SpreadsheetML control",
+            "mutex": "the same control must not also point at an embedded control persistence part",
+            "root": "formControlPr (CT_FormControlPr)",
+            "vocab_ns": {
+              "namespace_host": "schemas.microsoft.com",
+              "namespace_path": "office/spreadsheetml/2009/9/main"
+            },
+            "notable_attrs": [
+              "objectType",
+              "checked",
+              "dropStyle",
+              "seltype",
+              "editVal",
+              "fmlaLink",
+              "fmlaRange",
+              "fmlaTxbx",
+              "textHAlign",
+              "textVAlign"
+            ]
+          },
+          "viewer_relevance": "Read formControlPr for native form-control state. If this rel is present, do not look for an ActiveX persistence part on that control.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.1 Control Properties, §2.4.34 formControlPr, §2.6.65 CT_FormControlPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.formControlEnumerations",
+          "kind": "value-space",
+          "subject": [
+            "ST_ObjectType",
+            "ST_Checked",
+            "ST_DropStyle",
+            "ST_SelType",
+            "ST_EditValidation",
+            "ST_TextHAlign",
+            "ST_TextVAlign"
+          ],
+          "value": {
+            "ST_ObjectType": [
+              "Button",
+              "CheckBox",
+              "Drop",
+              "GBox",
+              "Label",
+              "List",
+              "Radio",
+              "Scroll",
+              "Spin",
+              "EditBox",
+              "Dialog"
+            ],
+            "ST_Checked": [
+              "Unchecked",
+              "Checked",
+              "Mixed"
+            ],
+            "ST_DropStyle": [
+              "combo",
+              "comboedit",
+              "simple"
+            ],
+            "ST_SelType": {
+              "single": "one item",
+              "multi": "toggle membership on click",
+              "extended": "multi-select while CTRL is held"
+            },
+            "ST_EditValidation": {
+              "tokens": [
+                "text",
+                "integer",
+                "number",
+                "reference",
+                "formula"
+              ],
+              "absent": "text"
+            },
+            "ST_TextHAlign": [
+              "left",
+              "center",
+              "right",
+              "justify",
+              "distributed"
+            ],
+            "ST_TextVAlign": [
+              "top",
+              "center",
+              "bottom",
+              "justify",
+              "distributed"
+            ]
+          },
+          "viewer_relevance": "Dispatch drawing and hit-testing from objectType, then apply checked/drop/sel/editVal and the two alignment tokens.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.14 ST_ObjectType, §2.7.15 ST_Checked, §2.7.16 ST_DropStyle, §2.7.17 ST_SelType, §2.7.18 ST_EditValidation, §2.7.22 ST_TextHAlign, §2.7.23 ST_TextVAlign"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.customDataParts",
+          "kind": "packaging",
+          "subject": [
+            "Custom Data part",
+            "Custom Data Properties part",
+            "datastoreItem",
+            "CT_DatastoreItem"
+          ],
+          "value": {
+            "blob": {
+              "content_type": "application/binary",
+              "rel_path": "officeDocument/2006/relationships/customData",
+              "incoming": "implicit from the matching properties part",
+              "payload": "opaque add-in bytes; no XML schema",
+              "outbound": "none"
+            },
+            "props": {
+              "content_type": "application/vnd.openxmlformats-officedocument.customDataProperties+xml",
+              "rel_path": "officeDocument/2006/relationships/customDataProps",
+              "incoming": "implicit from the workbook part",
+              "root": "datastoreItem (CT_DatastoreItem)",
+              "id": "required ST_Xstring unique per workbook, length below 65536"
+            },
+            "cardinality": "at most one blob per properties part"
+          },
+          "viewer_relevance": "Preserve each datastoreItem/@id with its binary sibling. Do not attempt to parse the blob.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.2 Custom Data, §2.1.3 Custom Data Properties, §2.4.35 datastoreItem, §2.6.66 CT_DatastoreItem"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.slicerCachePart",
+          "kind": "packaging",
+          "subject": [
+            "Slicer Cache part",
+            "slicerCacheDefinition",
+            "CT_SlicerCacheDefinition"
+          ],
+          "value": {
+            "content_type": "application/vnd.ms-excel.slicerCache+xml",
+            "rel_host": "schemas.microsoft.com",
+            "rel_path": "office/2007/relationships/slicerCache",
+            "incoming": "explicit from the workbook; one part per CT_SlicerCache in workbook markup",
+            "outbound": "none to other MS-XLSX parts",
+            "root": "slicerCacheDefinition (CT_SlicerCacheDefinition)",
+            "role": "cached distinct values plus filter state shared by one or more views"
+          },
+          "viewer_relevance": "Treat the cache as the source of selected items. Multiple on-sheet widgets may share one cache.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.4 Slicer Cache, §2.3.2.1 Slicer Cache, §2.4.38 slicerCacheDefinition, §2.6.70 CT_SlicerCacheDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.slicersPartAndView",
+          "kind": "packaging",
+          "subject": [
+            "Slicers part",
+            "slicers",
+            "CT_Slicer",
+            "drawing slicer"
+          ],
+          "value": {
+            "part": {
+              "content_type": "application/vnd.ms-excel.slicer+xml",
+              "rel_path": "office/2007/relationships/slicer",
+              "incoming": "explicit from the worksheet; presence means at least one view on that sheet",
+              "outbound": "none to other MS-XLSX parts",
+              "root": "slicers (CT_Slicers)"
+            },
+            "view": "each CT_Slicer is one on-sheet list widget",
+            "cache_bind": "CT_Slicer/@cache equals CT_SlicerCacheDefinition/@name",
+            "olap_level": "on an OLAP cache, CT_Slicer/@level picks which hierarchy level the widget shows",
+            "drawing": "a drawing CT_Slicer shares @name with the view"
+          },
+          "viewer_relevance": "Draw each slicer from the matching drawing shape. Drive checked items from the named cache, not from the view.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.5 Slicers, §2.3.2 Slicers, §2.3.2.2 Slicer View, §2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.4.36 slicers, §2.4.37 slicer, §2.6.67 CT_Slicers, §2.6.69 CT_Slicer"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.slicerSourceBindings",
+          "kind": "behavior",
+          "subject": [
+            "CT_OlapSlicerCache",
+            "CT_TabularSlicerCache",
+            "CT_TableSlicerCache",
+            "sourceName"
+          ],
+          "value": {
+            "olap": "CT_SlicerCacheData/CT_OlapSlicerCache; @pivotCacheId names an OLAP PivotCache whose slicerData flag is true; @sourceName is the hierarchy MDX unique name",
+            "tabular": "CT_SlicerCacheData/CT_TabularSlicerCache; @pivotCacheId names a non-OLAP PivotCache whose slicerData flag is false; @sourceName is the cache field",
+            "table": "extLst/CT_TableSlicerCache; @tableId plus @column name a Table column",
+            "pivot_views": "CT_SlicerCacheDefinition pivotTables lists views (and Non-Worksheet Pivot charts) that consume the filter",
+            "olap_uniqueness": "at most one OLAP cache per hierarchy on a given view; a cache that filters a Non-Worksheet Pivot chart must be OLAP"
+          },
+          "viewer_relevance": "Apply selected items as OLAP or tabular manual filters on every listed Pivot view, or as a Table column filter.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1.1 Slicer Source Data, §2.3.2.1.2 Slicer Cache Relationship to PivotCache, §2.3.2.1.3 Slicer Cache Relationship to Table, §2.3.2.1.4 Slicer Cache Relationship to PivotTable View, §2.3.2.1.5 Slicer Cache Relationship to Table column"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.slicerItemsCrossFilter",
+          "kind": "content-model",
+          "subject": [
+            "CT_TabularSlicerCacheItem",
+            "CT_OlapSlicerCacheItem",
+            "ST_OlapSlicerCacheSortOrder",
+            "ST_TabularSlicerCacheSortOrder",
+            "ST_SlicerCacheCrossFilter"
+          ],
+          "value": {
+            "tabular_items": "ordered CT_TabularSlicerCacheItem rows; @x is a cache-item index on the named cache field; two rows must not share @x",
+            "olap_items": "CT_OlapSlicerCacheRanges of CT_OlapSlicerCacheRange; @startItem is the 0-based first member in that window; selected members live under CT_OlapSlicerCacheSelections",
+            "has_data": "@nd on each item is false when the current cross-filter still has rows for that item",
+            "ST_OlapSlicerCacheSortOrder": [
+              "natural",
+              "ascending",
+              "descending"
+            ],
+            "ST_TabularSlicerCacheSortOrder": [
+              "ascending",
+              "descending"
+            ],
+            "ST_SlicerCacheCrossFilter": {
+              "none": "empty items keep their place and skip the no-data style",
+              "showItemsWithDataAtTop": "empty items take the no-data style and sort to the bottom",
+              "showItemsWithNoData": "empty items take the no-data style and keep their place"
+            }
+          },
+          "viewer_relevance": "Paint selection from the item list. Dim or restack empty items according to crossFilter and @nd.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1.6 Slicer Items, §2.3.2.1.6.1 Non-OLAP Slicer Items, §2.3.2.1.6.2 OLAP Slicer Items, §2.3.2.1.7 Slicer Cross Filtering, §2.7.19 ST_OlapSlicerCacheSortOrder, §2.7.20 ST_TabularSlicerCacheSortOrder, §2.7.21 ST_SlicerCacheCrossFilter"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.slicerStyleTypes",
+          "kind": "value-space",
+          "subject": "ST_SlicerStyleType",
+          "value": [
+            "unselectedItemWithData",
+            "selectedItemWithData",
+            "unselectedItemWithNoData",
+            "selectedItemWithNoData",
+            "hoveredUnselectedItemWithData",
+            "hoveredSelectedItemWithData",
+            "hoveredUnselectedItemWithNoData",
+            "hoveredSelectedItemWithNoData"
+          ],
+          "viewer_relevance": "Pick the table-style slot from selected × has-data × hover.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.4 Slicer Styles, §2.7.13 ST_SlicerStyleType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.dataModelAnnotations",
+          "kind": "packaging",
+          "subject": [
+            "Data Model part",
+            "Command Annotations",
+            "DimensionAttribute Annotations"
+          ],
+          "value": {
+            "content_type": "application/vnd.openxmlformats-officedocument.model+data",
+            "body": "MS-XLDM model; Annotations extensions are XML unless noted otherwise",
+            "command": {
+              "Type": "Implicit (created from the field list) or Explicit (author-defined)",
+              "Implicit_requires": [
+                "Name",
+                "Table",
+                "Column",
+                "Application"
+              ],
+              "Aggregation": "present only when Type is Implicit; form AGGREGATION(TABLENAME.COLUMNNAME) with TABLENAME/COLUMNNAME matching Table/Column",
+              "Aggregation_tokens": [
+                "SUM",
+                "MAX",
+                "COUNTA",
+                "AVERAGE",
+                "STDEV.S",
+                "STDEV.P",
+                "VAR.S",
+                "DISTINCTCOUNT"
+              ]
+            },
+            "dimension_attribute": {
+              "ShortColumnId": "token used for this column in push-to-model command text"
+            }
+          },
+          "viewer_relevance": "If the model part is present, keep Annotations on measures and columns. Implicit measures need Name/Table/Column plus a matching Aggregation formula.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.6 Data Model, §2.1.6.1 Command Annotations, §2.1.6.2 DimensionAttribute Annotations"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.timelineCacheAndViews",
+          "kind": "packaging",
+          "subject": [
+            "Timeline Cache part",
+            "Timelines part",
+            "timelineCacheDefinition",
+            "timelines",
+            "CT_Timeline"
+          ],
+          "value": {
+            "cache": {
+              "content_type": "application/vnd.ms-excel.TimelineCache+xml",
+              "rel_path": "office/2010/relationships/TimelineCache",
+              "incoming": "explicit from the workbook; one part per CT_TimelineCacheRef",
+              "outbound": "none to other MS-XLSX parts",
+              "root": "timelineCacheDefinition (CT_TimelineCacheDefinition)"
+            },
+            "views": {
+              "content_type": "application/vnd.ms-excel.Timeline+xml",
+              "rel_path": "office/2010/relationships/Timeline",
+              "incoming": "explicit from the worksheet; presence means at least one view on that sheet",
+              "root": "timelines (CT_Timeline)"
+            },
+            "bind": "CT_Timeline/@cache equals CT_TimelineCacheDefinition/@name",
+            "source": "OLAP: @sourceName is a key attribute of a hierarchy. Native: @sourceName is a table column. PivotCache link is CT_TimelineState/@pivotCacheId with timelineData true on that cache.",
+            "uniqueness": "one OLAP cache per hierarchy (or one native cache per column) on a given view; a cache that filters a Non-Worksheet Pivot chart must be OLAP"
+          },
+          "viewer_relevance": "Drive the date window from the cache. Several widgets may share one cache so the same range appears in more than one place.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.7 Timeline Cache, §2.1.8 Timelines, §2.3.5 Timelines, §2.3.5.1 Timeline Cache, §2.3.5.1.2 Timeline Cache Relationship to PivotCache, §2.3.5.1.3 Timeline Cache Relationship to PivotTable View, §2.3.5.2 Timeline View, §2.3.5.2.1 Timeline View Relationship to Timeline Cache, §2.4.57 timelines, §2.4.58 timelineCacheDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.timelineStateStylesCube",
+          "kind": "content-model",
+          "subject": [
+            "CT_TimelineState",
+            "CT_TimelineRange",
+            "ST_TimelineStyleType"
+          ],
+          "value": {
+            "selection": "CT_TimelineRange start/end used as the Pivot date filter and as a cube-function argument",
+            "bounds": "CT_TimelineRange min/max the widget may display",
+            "cube_name": "cache @name is a defined name whose value must be #N/A; OLAP cube functions may pass that name to read the selection",
+            "ST_TimelineStyleType": [
+              "selectionLabel",
+              "timeLevel",
+              "periodLabel1",
+              "periodLabel2",
+              "selectedTimeBlock",
+              "unselectedTimeBlock",
+              "selectedTimeBlockSpace"
+            ]
+          },
+          "viewer_relevance": "Clamp the scroller to bounds and highlight selection. Built-in or user Timeline styles paint the seven named slots.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.1.4 Timeline State, §2.3.5.3 Timelines and Cube Functions, §2.3.5.4 Timeline Styles, §2.7.24 ST_TimelineStyleType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.surveyPart",
+          "kind": "packaging",
+          "subject": [
+            "Survey part",
+            "survey",
+            "CT_SurveyQuestion",
+            "ST_QuestionType",
+            "ST_QuestionFormat",
+            "ST_SurveyPosition"
+          ],
+          "value": {
+            "content_type": "application/vnd.ms-excel.Survey+xml",
+            "rel_path": "office/2010/relationships/Survey",
+            "root": "survey (CT_Survey) bound to a Table",
+            "ST_QuestionType": [
+              "checkBox",
+              "choice",
+              "date",
+              "time",
+              "multipleLinesOfText",
+              "number",
+              "singleLineOfText"
+            ],
+            "ST_QuestionFormat": [
+              "generalDate",
+              "longDate",
+              "shortDate",
+              "longTime",
+              "shortTime",
+              "generalNumber",
+              "standard",
+              "fixed",
+              "percent",
+              "currency"
+            ],
+            "ST_SurveyPosition": [
+              "absolute",
+              "fixed",
+              "relative",
+              "static",
+              "inherit"
+            ]
+          },
+          "viewer_relevance": "If a survey part exists, treat it as form metadata on a Table. Input widgets follow type/format; layout follows position.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.9 Survey, §2.4.69 survey, §2.7.27 ST_QuestionType, §2.7.28 ST_QuestionFormat, §2.7.29 ST_SurveyPosition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.namedSheetViews",
+          "kind": "behavior",
+          "subject": [
+            "Named Sheet Views part",
+            "namedSheetViews",
+            "CT_NsvFilter"
+          ],
+          "value": {
+            "part": {
+              "content_type": "application/vnd.ms-excel.namedsheetviews+xml",
+              "rel_path": "office/2019/04/relationships/namedSheetView",
+              "incoming": "implicit from the worksheet; presence means at least one stored view",
+              "outbound": "none to other MS-XLSX parts",
+              "root": "namedSheetViews (CT_NamedSheetViews)"
+            },
+            "scope": "only AutoFilter sort/filter state; other sheet content is out of band",
+            "filter_owner": "a CT_AutoFilter under CT_Table is table-owned; under CT_Worksheet it is sheet-owned",
+            "match_filter": [
+              "CT_NsvFilter/@filterId equals AutoFilter uid",
+              "else @tableId != 0 and equals CT_Table/@id",
+              "else @tableId == 0 and a sheet-owned AutoFilter exists"
+            ],
+            "match_column": [
+              "table-owned: CT_ColumnFilter/@id equals tableColumn uid",
+              "else @colId falls inside AutoFilter/@ref"
+            ],
+            "unmatched": "drop the nsvfilter, columnFilter, or sortRule that cannot bind"
+          },
+          "viewer_relevance": "After all parts load, bind each stored view to AutoFilters in priority order. Skip entries that no longer match a filter or column.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.19 Named Sheet Views, §2.3.8 Named Sheet Views, §2.3.8.1 Table Filters and Worksheet Filters, §2.3.8.2 Reconciliation, §2.4.88 namedSheetViews, §2.6.212 CT_NsvFilter"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.pivotWhatIf",
+          "kind": "behavior",
+          "subject": [
+            "CT_PivotEdits",
+            "CT_PivotChanges",
+            "enableEdit",
+            "ST_PivotEditValueType",
+            "ST_AllocationMethod"
+          ],
+          "value": {
+            "gate": "enableEdit on CT_PivotTableDefinition must be true and the source must be OLAP; otherwise edits and changes must be absent",
+            "edits": "CT_PivotEdit holds CT_PivotUserEdit (literal or formula), a PivotArea locating the view cell, and CT_TupleItems locating the cube tuple",
+            "changes": "CT_PivotChange rows, in order, carry CT_PivotEditValue plus @allocationMethod and CT_TupleItems; on refresh they are sent to the provider",
+            "ST_PivotEditValueType": [
+              "number",
+              "dateTime",
+              "string",
+              "boolean",
+              "error"
+            ],
+            "ST_AllocationMethod": [
+              "equalAllocation",
+              "equalIncrement",
+              "weightedAllocation",
+              "weightedIncrement"
+            ]
+          },
+          "viewer_relevance": "If enableEdit is off, ignore stored what-if markup. If on, overlay edited values and, after refresh, prefer allocated provider results over original cube numbers.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.1 PivotTable What-if Analysis, §2.6.32 CT_PivotTableDefinition, §2.6.37 CT_PivotEdits, §2.6.39 CT_PivotChanges, §2.7.11 ST_PivotEditValueType, §2.7.12 ST_AllocationMethod"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.nonWorksheetPivotValues",
+          "kind": "content-model",
+          "subject": [
+            "Non-Worksheet PivotTable",
+            "pivotTableReference",
+            "pivotTableData",
+            "ST_SXVCellType"
+          ],
+          "value": {
+            "nwp": "a Pivot used only to feed a chart; referenced from the workbook, never from a worksheet",
+            "values_nwp": "two-dimensional PivotValueCells live under pivotTableData",
+            "values_sheet": "worksheet cells under the Pivot location element",
+            "cell": "each PivotValueCell has a typed value plus optional server formatting",
+            "ST_SXVCellType": {
+              "b": "boolean true/false",
+              "n": "number",
+              "e": [
+                "#N/A",
+                "#GETTING_DATA",
+                "#NUM!",
+                "#DIV/0!",
+                "#VALUE!"
+              ],
+              "str": "string, length at most 65535",
+              "d": "dateTime",
+              "bl": "blank; child v must be empty"
+            }
+          },
+          "viewer_relevance": "For a chart-only Pivot, read pivotTableData rather than a sheet range. Decode v using ST_SXVCellType.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.3 Non-Worksheet PivotTable, §2.3.4 PivotValues, §2.3.4.1 PivotValueCell, §2.4.1 pivotTableReference, §2.4.63 pivotTableData, §2.7.26 ST_SXVCellType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.refSqrefIconTypes",
+          "kind": "value-space",
+          "subject": [
+            "ST_Ref",
+            "ST_Sqref",
+            "ST_IconSetType"
+          ],
+          "value": {
+            "ST_Ref": "string matching (A1-cell [':' A1-cell]) or ref-constant from the MS-XLSX formula grammar; otherwise identical to ISO ST_Ref",
+            "ST_Sqref": {
+              "shape": "space-separated ST_Ref list",
+              "ref_error": "if any member is #REF! it must be the only member",
+              "count_cap": 2147483646
+            },
+            "ST_IconSetType": [
+              "3Arrows",
+              "3ArrowsGray",
+              "3Flags",
+              "3TrafficLights1",
+              "3TrafficLights2",
+              "3Signs",
+              "3Symbols",
+              "3Symbols2",
+              "4Arrows",
+              "4ArrowsGray",
+              "4RedToBlack",
+              "4Rating",
+              "4TrafficLights",
+              "5Arrows",
+              "5ArrowsGray",
+              "5Rating",
+              "5Quarters",
+              "3Stars",
+              "3Triangles",
+              "5Boxes",
+              "NoIcons"
+            ]
+          },
+          "viewer_relevance": "Parse MS-XLSX refs with the extra ref-constant form. Reject a mixed #REF! list. NoIcons means hide the glyph set.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.1 ST_Ref, §2.7.2 ST_Sqref, §2.7.10 ST_IconSetType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.modelTimeAndCalcMem",
+          "kind": "value-space",
+          "subject": [
+            "ST_ModelTimeGroupingContentType",
+            "ST_CalcMemNumberFormat",
+            "ST_Xrevid"
+          ],
+          "value": {
+            "ST_ModelTimeGroupingContentType": [
+              "years",
+              "quarters",
+              "monthsindex",
+              "months",
+              "daysindex",
+              "days",
+              "hours",
+              "minutes",
+              "seconds"
+            ],
+            "ST_CalcMemNumberFormat": {
+              "default": "keep the current number format",
+              "number": "thousands separators",
+              "percent": "percentage with two fraction digits"
+            },
+            "ST_Xrevid": "unsignedLong on CT_RevisionPtr; runtime-only, other consumers skip and must not persist it"
+          },
+          "viewer_relevance": "Use the time-grouping tokens when expanding model calculated columns. Format calculated members with ST_CalcMemNumberFormat. Ignore revisionPtr / ST_Xrevid.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.25 ST_CalcMemNumberFormat, §2.7.30 ST_ModelTimeGroupingContentType, §2.7.31 ST_Xrevid, §2.4.72 revisionPtr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxExt.slicerTimelineNamespaces",
+          "kind": "namespace",
+          "subject": [
+            "office/spreadsheetml/2009/9/main",
+            "office/drawing/2010/slicer",
+            "office/spreadsheetml/2010/11/main",
+            "office/spreadsheetml/2019/namedsheetviews"
+          ],
+          "value": {
+            "x14": {
+              "namespace_host": "schemas.microsoft.com",
+              "namespace_path": "office/spreadsheetml/2009/9/main",
+              "holds": [
+                "formControlPr",
+                "datastoreItem",
+                "slicers",
+                "slicerCacheDefinition"
+              ]
+            },
+            "sle": {
+              "namespace_host": "schemas.microsoft.com",
+              "namespace_path": "office/drawing/2010/slicer",
+              "holds": "drawing slicer shape"
+            },
+            "x15": {
+              "namespace_host": "schemas.microsoft.com",
+              "namespace_path": "office/spreadsheetml/2010/11/main",
+              "holds": [
+                "timelines",
+                "timelineCacheDefinition",
+                "survey",
+                "pivotCaches"
+              ]
+            },
+            "nsv": {
+              "namespace_host": "schemas.microsoft.com",
+              "namespace_path": "office/spreadsheetml/2019/namedsheetviews",
+              "holds": "namedSheetViews"
+            }
+          },
+          "viewer_relevance": "Dispatch these roots from their namespace, not from the ISO 2006 SpreadsheetML namespace.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.2 Extensions, §2.4.34–§2.4.38, §2.4.57–§2.4.58, §2.4.69, §2.4.88"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
