@@ -1,14 +1,481 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "21e7c619e88c91b7f155126e7fe666ae3cdbe8fe8ee3bf112372ec650223ceac",
+  "sources_sha256": "57d81e6d3b12d41327e828bab7627f2b98136e9d8036c07bc70af47546859dfa",
   "counts": {
-    "fact_sets": 158,
-    "facts": 2160,
+    "fact_sets": 160,
+    "facts": 2192,
     "mappings": 49,
     "conformance_suites": 58,
     "conformance_cases": 674
   },
   "facts": {
+    "dml-chart-drawings": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "dml-chart-drawings",
+      "facts": [
+        {
+          "id": "dml.cdr.packagingAndRoot",
+          "kind": "packaging",
+          "subject": [
+            "c:chartSpace/c:userShapes",
+            "c:userShapes",
+            "cdr:relSizeAnchor",
+            "/xl/drawings/drawingN.xml"
+          ],
+          "value": {
+            "pointer": "optional c:chartSpace/c:userShapes (CT_RelId) on the Chart part names a relationship to a Chart Drawing part",
+            "relationship": "chartUserShapes, TargetMode Internal; at most one Chart Drawing part per Chart part",
+            "content_type": "application/vnd.openxmlformats-officedocument.drawingml.chartshapes+xml",
+            "root": "the Chart Drawing part is rooted at c:userShapes (cdr:CT_Drawing) wrapping zero or more cdr anchors",
+            "namespace_split": "the root lives in the chart vocabulary; child anchors and shapes use the cdr (chartDrawing) vocabulary"
+          },
+          "viewer_relevance": "User shapes are a sibling part of the chart, not children of c:plotArea; missing c:userShapes means the chart has no overlay drawings.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §14.2.2 Chart Drawing Part, §21.2.2.220 c:userShapes, §21.2.2.221 c:userShapes (CT_RelId), Annex A.5.1 CT_ChartSpace, Annex A.5.2 cdr:CT_Drawing"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cdr.anchorChoice",
+          "kind": "content-model",
+          "subject": [
+            "c:userShapes",
+            "cdr:relSizeAnchor",
+            "cdr:absSizeAnchor"
+          ],
+          "value": {
+            "children": "c:userShapes repeats EG_Anchor zero or more times; each item is exactly one of relSizeAnchor or absSizeAnchor",
+            "relSizeAnchor_sequence": [
+              "cdr:from",
+              "cdr:to",
+              "EG_ObjectChoices payload"
+            ],
+            "absSizeAnchor_sequence": [
+              "cdr:from",
+              "cdr:ext",
+              "EG_ObjectChoices payload"
+            ],
+            "no_clientData": "chart-drawing anchors have no xdr-style clientData child"
+          },
+          "viewer_relevance": "Dispatch on relSizeAnchor versus absSizeAnchor; the prose for absSizeAnchor copies relative-corner wording, but the schema sizes it with from plus an EMU ext.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.3.2.1 cdr:absSizeAnchor, §21.3.2.21 cdr:relSizeAnchor, Annex A.5.2 CT_RelSizeAnchor CT_AbsSizeAnchor EG_Anchor cdr:CT_Drawing"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cdr.markerCoordinateSpace",
+          "kind": "value-space",
+          "subject": [
+            "cdr:from",
+            "cdr:to",
+            "cdr:x",
+            "cdr:y",
+            "ST_MarkerCoordinate"
+          ],
+          "value": {
+            "type": "xsd:double restricted to the closed interval 0.0 through 1.0",
+            "x_meaning": "horizontal share of the host chart rectangle; zero sits on the origin-x side and one sits on the far-x side",
+            "y_meaning": "vertical share of the host chart rectangle; zero sits on the origin-y (top) side and one sits on the far-y (bottom) side",
+            "from_role": "start marker: the overlay's top and left edges, expressed in that unit square",
+            "to_role": "end marker on relSizeAnchor: the overlay's bottom and right edges in the same unit square",
+            "marker_children": "CT_Marker is exactly cdr:x then cdr:y, each required once"
+          },
+          "viewer_relevance": "Multiply (x, y) by the laid-out chart width and height; these are not worksheet cell indices and not EMUs.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.3.2.11 cdr:from, §21.3.2.25 cdr:to, §21.3.2.27 cdr:x, §21.3.2.29 cdr:y, §21.3.3.1 ST_MarkerCoordinate, Annex A.5.2 CT_Marker"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cdr.absSizeExtent",
+          "kind": "unit",
+          "subject": [
+            "cdr:absSizeAnchor/cdr:ext",
+            "cdr:ext/@cx",
+            "cdr:ext/@cy"
+          ],
+          "value": {
+            "type": "CT_PositiveSize2D",
+            "cx": "overlay width in EMU (ST_PositiveCoordinate, 0..27273042316900)",
+            "cy": "overlay height in EMU (ST_PositiveCoordinate, 0..27273042316900)",
+            "pairing": "absSizeAnchor places the top-left via a normalized from marker and then applies this EMU size; it has no to marker"
+          },
+          "viewer_relevance": "Do not treat ext as a second normalized corner; it is an absolute size that stays in EMU after the chart box is known.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.3.2.1 cdr:absSizeAnchor, §21.3.2.10 cdr:ext, §20.1.10.41 ST_PositiveCoordinate, Annex A.5.2 CT_AbsSizeAnchor"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cdr.objectPayloadChoice",
+          "kind": "content-model",
+          "subject": [
+            "EG_ObjectChoices",
+            "cdr:sp",
+            "cdr:grpSp",
+            "cdr:graphicFrame",
+            "cdr:cxnSp",
+            "cdr:pic"
+          ],
+          "value": {
+            "choice": [
+              "cdr:sp",
+              "cdr:grpSp",
+              "cdr:graphicFrame",
+              "cdr:cxnSp",
+              "cdr:pic"
+            ],
+            "cardinality": "exactly one payload per anchor",
+            "no_contentPart": "chart drawings have no contentPart alternative",
+            "sp": "preset or custom geometry plus optional text (CT_Shape)",
+            "grpSp": "nested group whose children repeat sp, grpSp, graphicFrame, cxnSp, or pic",
+            "graphicFrame": "a:graphic host (CT_GraphicFrame) with required cdr:xfrm",
+            "cxnSp": "connector; routing between the named endpoints is left to the application",
+            "pic": "picture with required cdr:blipFill"
+          },
+          "viewer_relevance": "Same payload family as sheet drawings minus foreign XML; connectors may be re-routed by the viewer as long as endpoints stay attached.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.3.2.9 cdr:cxnSp, §21.3.2.12 cdr:graphicFrame, §21.3.2.13 cdr:grpSp, §21.3.2.20 cdr:pic, §21.3.2.22 cdr:sp, Annex A.5.2 EG_ObjectChoices CT_GroupShape"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cdr.nonVisualContainers",
+          "kind": "content-model",
+          "subject": [
+            "cdr:nvSpPr",
+            "cdr:nvGrpSpPr",
+            "cdr:nvGraphicFramePr",
+            "cdr:nvCxnSpPr",
+            "cdr:nvPicPr"
+          ],
+          "value": {
+            "nvSpPr": [
+              "cdr:cNvPr",
+              "cdr:cNvSpPr"
+            ],
+            "nvGrpSpPr": [
+              "cdr:cNvPr",
+              "cdr:cNvGrpSpPr"
+            ],
+            "nvGraphicFramePr": [
+              "cdr:cNvPr",
+              "cdr:cNvGraphicFramePr"
+            ],
+            "nvCxnSpPr": [
+              "cdr:cNvPr",
+              "cdr:cNvCxnSpPr"
+            ],
+            "nvPicPr": [
+              "cdr:cNvPr",
+              "cdr:cNvPicPr"
+            ],
+            "role": "identification and lock metadata that does not change painted geometry"
+          },
+          "viewer_relevance": "Read cdr:cNvPr from the matching nv* wrapper for id, name, descr, title, and hidden.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.3.2.15 cdr:nvCxnSpPr, §21.3.2.16 cdr:nvGraphicFramePr, §21.3.2.17 cdr:nvGrpSpPr, §21.3.2.18 cdr:nvPicPr, §21.3.2.19 cdr:nvSpPr, Annex A.5.2 CT_ShapeNonVisual CT_PictureNonVisual CT_ConnectorNonVisual CT_GraphicFrameNonVisual CT_GroupShapeNonVisual"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cdr.cNvPrAndTypeLocks",
+          "kind": "attributes",
+          "subject": [
+            "cdr:cNvPr",
+            "cdr:cNvSpPr",
+            "cdr:cNvPicPr",
+            "cdr:cNvGraphicFramePr",
+            "cdr:cNvCxnSpPr",
+            "cdr:cNvGrpSpPr"
+          ],
+          "value": {
+            "cNvPr": {
+              "id": "ST_DrawingElementId unique in the drawing; colliding ids are non-conformant",
+              "name": "object label",
+              "descr": "assistive alternate text; omitted means none",
+              "title": "caption; omitted means none",
+              "hidden": "boolean; omitted means the object is shown; true keeps it in the tree but skips painting"
+            },
+            "cNvSpPr_txBox": "boolean; omitted means the shape is not a dedicated text box",
+            "cNvPicPr_preferRelativeResize": "boolean schema default true: UI resize percentages use the originally inserted picture size",
+            "locks": "a:spLocks / a:picLocks / a:cxnSpLocks / a:graphicFrameLocks under the matching cNv*Pr constrain editor gestures"
+          },
+          "viewer_relevance": "Skip painting hidden user shapes; they still occupy the XML tree and z-order slot.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.3.2.3 cdr:cNvCxnSpPr, §21.3.2.4 cdr:cNvGraphicFramePr, §21.3.2.5 cdr:cNvGrpSpPr, §21.3.2.6 cdr:cNvPicPr, §21.3.2.7 cdr:cNvPr, §21.3.2.8 cdr:cNvSpPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cdr.shapeObjectAttributes",
+          "kind": "attributes",
+          "subject": [
+            "cdr:sp/@macro",
+            "cdr:sp/@textlink",
+            "cdr:sp/@fLocksText",
+            "cdr:sp/@fPublished"
+          ],
+          "value": {
+            "macro": "optional application-defined callback string on sp, pic, cxnSp, and graphicFrame; ignore when no macro host is present; Office expects a name-reference of length 0..256",
+            "textlink": "optional cell (or first cell of a range) whose value supplies the shape text; Excel requires cdr:txBody whenever textlink is present, otherwise the chart drawing part fails to load",
+            "fLocksText": {
+              "on": "cdr:sp",
+              "xsd_default": true,
+              "prose_omitted": "§21.3.2.22 states that an omitted flag is treated as false",
+              "office": "Excel ignores fLocksText on chart-drawing shapes"
+            },
+            "fPublished": {
+              "type": "boolean",
+              "schema_default": false,
+              "on": [
+                "cdr:sp",
+                "cdr:pic",
+                "cdr:cxnSp",
+                "cdr:graphicFrame"
+              ],
+              "effect": "include the object when the parent workbook is published to a spreadsheet host"
+            },
+            "pic_macro_default": "cdr:pic/@macro schema default is the empty string"
+          },
+          "viewer_relevance": "Prefer the XSD default of fLocksText=true when the attribute is absent, but do not rely on it for Excel-produced chart drawings; resolve textlink into txBody for display.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.3.2.9 cdr:cxnSp, §21.3.2.12 cdr:graphicFrame, §21.3.2.20 cdr:pic, §21.3.2.22 cdr:sp, Annex A.5.2 CT_Shape @fLocksText default true @fPublished default false"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1609 sp textlink txBody fLocksText macro"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cdr.visualChildrenAndXfrm",
+          "kind": "content-model",
+          "subject": [
+            "cdr:spPr",
+            "cdr:grpSpPr",
+            "cdr:blipFill",
+            "cdr:style",
+            "cdr:txBody",
+            "cdr:xfrm"
+          ],
+          "value": {
+            "sp_sequence": [
+              "cdr:nvSpPr",
+              "cdr:spPr (required)",
+              "cdr:style?",
+              "cdr:txBody?"
+            ],
+            "pic_sequence": [
+              "cdr:nvPicPr",
+              "cdr:blipFill (required)",
+              "cdr:spPr",
+              "cdr:style?"
+            ],
+            "graphicFrame_sequence": [
+              "cdr:nvGraphicFramePr",
+              "cdr:xfrm (required CT_Transform2D)",
+              "a:graphic"
+            ],
+            "xfrm_attrs": {
+              "rot": "ST_Angle clockwise about the box center",
+              "flipH": "horizontal mirror",
+              "flipV": "vertical mirror"
+            },
+            "grpSpPr": "shared group properties; a conflicting child spPr wins",
+            "bwMode": "optional ST_BlackWhiteMode on spPr and grpSpPr",
+            "blipFill_attrs": {
+              "dpi": "unsignedInt; omitted or 0 uses the blip's own DPI",
+              "rotWithShape": "boolean; rotate the fill with the picture transform"
+            }
+          },
+          "viewer_relevance": "Paint inside the box obtained from the normalized marker mapping; frame xfrm composes on top of that box.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.3.2.2 cdr:blipFill, §21.3.2.14 cdr:grpSpPr, §21.3.2.23 cdr:spPr, §21.3.2.24 cdr:style, §21.3.2.26 cdr:txBody, §21.3.2.28 cdr:xfrm"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cdr.chartBoxMapping",
+          "kind": "mapping",
+          "subject": [
+            "cdr:from",
+            "cdr:to",
+            "cdr:relSizeAnchor",
+            "c:chartSpace"
+          ],
+          "value": {
+            "unit_square": "map marker (x, y) to chart-box pixel/EMU as (chartLeft + x * chartWidth, chartTop + y * chartHeight)",
+            "relSize_box": "left-top from the from marker; right-bottom from the to marker; width = (to.x - from.x) * chartWidth; height = (to.y - from.y) * chartHeight",
+            "origin": "the chart bounding box is the laid-out c:chartSpace rectangle (the same box that already contains plot area, legend, and title)",
+            "host_move": "because the unit square is the chart box, translating or scaling that box translates or scales every relSize overlay with it"
+          },
+          "viewer_relevance": "Compute user-shape boxes only after the parent chart's final rectangle is known; using the worksheet cell grid here is wrong.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §14.2.2 Chart Drawing Part, §21.3.2.11 cdr:from, §21.3.2.21 cdr:relSizeAnchor, §21.3.2.25 cdr:to, §21.3.3.1 ST_MarkerCoordinate"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cdr.relVsAbsResize",
+          "kind": "behavior",
+          "subject": [
+            "cdr:relSizeAnchor",
+            "cdr:absSizeAnchor"
+          ],
+          "value": {
+            "relSizeAnchor": "both corners are fractions of the chart box, so the overlay's pixel size tracks chart resize on both axes",
+            "absSizeAnchor": "only the origin is a fraction of the chart box; cx/cy stay in EMU, so the overlay keeps a constant physical size while its top-left rides the chart origin",
+            "chart_move": "both modes travel with the parent chart because from is expressed inside the chart box",
+            "anisotropic_chart_scale": "relSize stretches with non-uniform chart scaling; absSize does not, which can leave a gap or overflow along the stretched axis"
+          },
+          "viewer_relevance": "When the host chart is resized, recompute relSize boxes from both markers and absSize boxes from from plus unscaled ext.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §14.2.2 Chart Drawing Part (move and resize with chart), §21.3.2.1 cdr:absSizeAnchor, §21.3.2.21 cdr:relSizeAnchor"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cdr.zOrderOverChart",
+          "kind": "behavior",
+          "subject": [
+            "c:userShapes",
+            "cdr:relSizeAnchor",
+            "cdr:absSizeAnchor",
+            "c:chart"
+          ],
+          "value": {
+            "layer": "every user shape paints above the parent chart's plot, axes, legend, and title",
+            "intra_part": "later EG_Anchor siblings in c:userShapes paint over earlier siblings",
+            "groups": "nested cdr:grpSp children stack in document order inside the group transform",
+            "hidden": "a hidden object is skipped for paint but does not change the stacking of its neighbors"
+          },
+          "viewer_relevance": "Render the chart fully, then composite userShapes in XML order; never let a series marker cover a user shape.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §14.2.2 Chart Drawing Part, §21.2.2.220 c:userShapes, §21.3.2.7 cdr:cNvPr/@hidden, Annex A.5.2 EG_Anchor"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cdr.coordinateValidation",
+          "kind": "behavior",
+          "subject": [
+            "ST_MarkerCoordinate",
+            "cdr:x",
+            "cdr:y"
+          ],
+          "value": {
+            "schema_range": "values outside [0.0, 1.0] are not legal ST_MarkerCoordinate",
+            "viewer_clamp": "a tolerant reader clamps each x and y into [0, 1] rather than dropping the whole Chart Drawing part",
+            "inverted_relSize": "when from.x > to.x or from.y > to.y the resulting box has a negative size; treat that as empty (skip paint) rather than mirroring",
+            "absSize_overflow": "an absSize ext that extends past the chart box is still painted; clip to the chart box if the host surface cannot overflow"
+          },
+          "viewer_relevance": "Rejecting the entire userShapes part for one out-of-range marker is worse than clamping; inverted relSize boxes should not flip the overlay.",
+          "note": "Clamping and clip-on-overflow are viewer robustness rules; the schema only states the closed [0,1] interval.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.3.3.1 ST_MarkerCoordinate, §21.3.2.1 cdr:absSizeAnchor, §21.3.2.21 cdr:relSizeAnchor, Annex A.5.2 ST_MarkerCoordinate minInclusive 0.0 maxInclusive 1.0"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "dml.cdr.connectorRouting",
+          "kind": "behavior",
+          "subject": [
+            "cdr:cxnSp",
+            "cdr:cNvCxnSpPr",
+            "a:stCxn",
+            "a:endCxn"
+          ],
+          "value": {
+            "endpoints": "a:stCxn/@id and a:endCxn/@id name the cNvPr ids of the connected shapes; @idx selects a connection site on each geometry",
+            "path": "the exact connector polyline is not stored; the viewer (or producing app) may pick any route that honors the endpoints",
+            "group_scope": "connectors typically sit beside their targets inside the same cdr:grpSp or as sibling anchors"
+          },
+          "viewer_relevance": "Rebuild connector geometry after the connected shapes' chart-relative boxes are known; a stored spPr path is a hint, not a frozen route.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.3.2.9 cdr:cxnSp, §21.3.2.15 cdr:nvCxnSpPr, §21.3.2.3 cdr:cNvCxnSpPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cdr.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "if c:chartSpace/c:userShapes/@r:id is present, load the Chart Drawing part rooted at c:userShapes",
+            "lay out the parent chart box first, then map each from/to marker through (x,y) in [0,1]",
+            "size relSizeAnchor from both markers and absSizeAnchor from from plus EMU ext",
+            "paint user shapes after the chart, in document order, skipping cNvPr/@hidden",
+            "dispatch sp, grpSp, graphicFrame, cxnSp, or pic; resolve textlink into txBody when present"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §14.2.2, §21.2.2.221, §21.3.2.1, §21.3.2.7, §21.3.2.21, §21.3.2.22, §21.3.3.1"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "dml-chartex-and-picture-3d-effects": {
       "$schema": "./facts.schema.json",
       "fact_set": "dml-chartex-and-picture-3d-effects",
@@ -2485,6 +2952,580 @@
             {
               "spec": "MS-ODRAWXML",
               "ref": "§2.3 Diagram Drawing"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "dml-spreadsheet-drawings": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "dml-spreadsheet-drawings",
+      "facts": [
+        {
+          "id": "dml.xdr.packagingAndRoot",
+          "kind": "packaging",
+          "subject": [
+            "worksheet/drawing",
+            "chartsheet/drawing",
+            "xdr:wsDr",
+            "/xl/drawings/drawingN.xml"
+          ],
+          "value": {
+            "sheet_pointer": "each worksheet or chartsheet hosts at most one drawing child whose r:id targets the Drawings part",
+            "part_path": "typically xl/drawings/drawingN.xml inside the workbook package",
+            "content_type": "application/vnd.openxmlformats-officedocument.drawing+xml",
+            "root": "xdr:wsDr (CT_Drawing); the xdr prefix is the SpreadsheetML Drawing vocabulary",
+            "relationship": "officeDocument drawing relationship, TargetMode Internal",
+            "cardinality": "one Drawings part per worksheet or chartsheet; the part may also be related from a chartsheet"
+          },
+          "viewer_relevance": "Resolve the sheet drawing relationship before looking for shapes; missing or dangling r:id means the sheet has no DrawingML overlay.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.8 Drawings Part, §18.3.1.36 drawing, §20.5.2.35 xdr:wsDr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.wsDrAnchorChoice",
+          "kind": "content-model",
+          "subject": [
+            "xdr:wsDr",
+            "xdr:twoCellAnchor",
+            "xdr:oneCellAnchor",
+            "xdr:absoluteAnchor"
+          ],
+          "value": {
+            "children": "xdr:wsDr repeats EG_Anchor zero or more times; each item is exactly one of twoCellAnchor, oneCellAnchor, or absoluteAnchor",
+            "z_order": "document order is paint order: earlier siblings sit behind later siblings on the sheet",
+            "required_tail": "every anchor ends with a required xdr:clientData child after the object payload"
+          },
+          "viewer_relevance": "Walk wsDr in order and dispatch on the three anchor tags; skipping an unknown sibling drops that overlay object.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.5.2.1 xdr:absoluteAnchor, §20.5.2.24 xdr:oneCellAnchor, §20.5.2.33 xdr:twoCellAnchor, §20.5.2.35 xdr:wsDr, Annex A.4.5 CT_Drawing EG_Anchor"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.twoCellAnchorAndEditAs",
+          "kind": "attributes",
+          "subject": [
+            "xdr:twoCellAnchor",
+            "xdr:twoCellAnchor/@editAs",
+            "ST_EditAs"
+          ],
+          "value": {
+            "sequence": [
+              "xdr:from",
+              "xdr:to",
+              "EG_ObjectChoices payload",
+              "xdr:clientData"
+            ],
+            "editAs_tokens": [
+              "twoCell",
+              "oneCell",
+              "absolute"
+            ],
+            "schema_default": "twoCell when @editAs is omitted",
+            "twoCell": "keep both markers pinned to their cells so the overlay translates and scales as those rows and columns change",
+            "oneCell": "keep the start marker pinned and rewrite the end marker so the EMU width and height stay fixed when rows or columns are inserted between the markers",
+            "absolute": "rewrite both markers so the overlay keeps a constant offset from the worksheet origin and a constant EMU size when the grid is edited"
+          },
+          "viewer_relevance": "editAs is a producer/editor contract on twoCellAnchor only; a read-only viewer still uses the stored from/to markers as the live box.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.5.2.33 xdr:twoCellAnchor, §20.5.3.2 ST_EditAs, Annex A.4.5 CT_TwoCellAnchor @editAs default twoCell"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.oneCellAndAbsoluteAnchors",
+          "kind": "content-model",
+          "subject": [
+            "xdr:oneCellAnchor",
+            "xdr:absoluteAnchor",
+            "xdr:ext",
+            "xdr:pos"
+          ],
+          "value": {
+            "oneCellAnchor": "xdr:from (CT_Marker) then xdr:ext (CT_PositiveSize2D) then payload then clientData; the overlay tracks the start cell while width and height come from ext",
+            "absoluteAnchor": "xdr:pos (CT_Point2D) then xdr:ext then payload then clientData; the overlay is placed in sheet space and does not follow cells",
+            "ext_attrs": {
+              "cx": "width in EMU (ST_PositiveCoordinate)",
+              "cy": "height in EMU (ST_PositiveCoordinate)"
+            },
+            "pos_attrs": {
+              "x": "horizontal EMU from the sheet origin (ST_Coordinate)",
+              "y": "vertical EMU from the sheet origin (ST_Coordinate)"
+            }
+          },
+          "viewer_relevance": "oneCellAnchor still needs the grid to locate its origin; absoluteAnchor can be laid out from pos+ext without summing any row or column.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.5.2.1 xdr:absoluteAnchor, §20.5.2.14 xdr:ext, §20.5.2.24 xdr:oneCellAnchor, §20.5.2.26 xdr:pos, Annex A.4.5 CT_OneCellAnchor CT_AbsoluteAnchor"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.cellMarkerCoordinates",
+          "kind": "value-space",
+          "subject": [
+            "xdr:from",
+            "xdr:to",
+            "xdr:col",
+            "xdr:colOff",
+            "xdr:row",
+            "xdr:rowOff",
+            "ST_ColID",
+            "ST_RowID"
+          ],
+          "value": {
+            "marker_order": [
+              "xdr:col",
+              "xdr:colOff",
+              "xdr:row",
+              "xdr:rowOff"
+            ],
+            "col": "ST_ColID: 0-based column index, xsd:int, minInclusive 0, and must not exceed the workbook column count",
+            "row": "ST_RowID: 0-based row index, xsd:int, minInclusive 0, and must not exceed the workbook row count",
+            "colOff": "EMU inset from the left edge of that column (ST_Coordinate)",
+            "rowOff": "EMU inset from the top edge of that row (ST_Coordinate)",
+            "from_role": "pins the overlay's top and left edges; moving that cell moves this corner",
+            "to_role": "pins the overlay's bottom and right edges on twoCellAnchor; moving that cell moves this corner",
+            "excel_index_caps": "Excel treats ST_ColID as 0..16383 and ST_RowID as 0..1048575"
+          },
+          "viewer_relevance": "Column 0 is grid column A and row 0 is the first sheet row; treating markers as 1-based shifts every overlay by one cell.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.5.2.10 xdr:col, §20.5.2.11 xdr:colOff, §20.5.2.15 xdr:from, §20.5.2.27 xdr:row, §20.5.2.28 xdr:rowOff, §20.5.2.32 xdr:to, §20.5.3.1 ST_ColID, §20.5.3.3 ST_RowID, Annex A.4.5 CT_Marker"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1361 col max 16383, §2.1.1370 row max 1048575"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.clientDataFlags",
+          "kind": "default",
+          "subject": [
+            "xdr:clientData",
+            "xdr:clientData/@fLocksWithSheet",
+            "xdr:clientData/@fPrintsWithSheet"
+          ],
+          "value": {
+            "presence": "required once on every twoCellAnchor, oneCellAnchor, and absoluteAnchor (CT_AnchorClientData)",
+            "fLocksWithSheet": {
+              "type": "boolean",
+              "schema_default": true,
+              "effect": "when the parent sheet is protected, treat the overlay as unselectable"
+            },
+            "fPrintsWithSheet": {
+              "type": "boolean",
+              "schema_default": true,
+              "effect": "include the overlay in printed and print-preview output of that sheet"
+            }
+          },
+          "viewer_relevance": "Honor both flags during protect and print; omitting them is not an empty element with false semantics because the schema defaults are true.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.5.2.3 xdr:clientData, Annex A.4.5 CT_AnchorClientData @fLocksWithSheet @fPrintsWithSheet default true"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.objectPayloadChoice",
+          "kind": "content-model",
+          "subject": [
+            "EG_ObjectChoices",
+            "xdr:sp",
+            "xdr:grpSp",
+            "xdr:graphicFrame",
+            "xdr:cxnSp",
+            "xdr:pic",
+            "xdr:contentPart"
+          ],
+          "value": {
+            "choice": [
+              "xdr:sp",
+              "xdr:grpSp",
+              "xdr:graphicFrame",
+              "xdr:cxnSp",
+              "xdr:pic",
+              "xdr:contentPart"
+            ],
+            "cardinality": "exactly one payload per anchor",
+            "sp": "preset or custom geometry plus optional text (CT_Shape)",
+            "grpSp": "nested group (CT_GroupShape) whose children repeat sp, grpSp, graphicFrame, cxnSp, or pic — not contentPart",
+            "graphicFrame": "container for an a:graphic tree (chart, diagram, table, SmartArt)",
+            "cxnSp": "connector between two shapes (CT_Connector)",
+            "pic": "picture with required blipFill (CT_Picture)",
+            "contentPart": "foreign XML payload referenced by relationship"
+          },
+          "viewer_relevance": "Dispatch the payload tag after resolving the anchor box; groups recurse, and graphicFrame is the usual host for embedded charts.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.5.2.12 xdr:contentPart, §20.5.2.13 xdr:cxnSp, §20.5.2.16 xdr:graphicFrame, §20.5.2.17 xdr:grpSp, §20.5.2.25 xdr:pic, §20.5.2.29 xdr:sp, Annex A.4.5 EG_ObjectChoices CT_GroupShape"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.contentPartForeignXml",
+          "kind": "packaging",
+          "subject": [
+            "xdr:contentPart",
+            "xdr:contentPart/@r:id"
+          ],
+          "value": {
+            "attr": "r:id is required (CT_Rel / ST_RelationshipId)",
+            "relationship_kind": "officeDocument customXml relationship with TargetMode Internal",
+            "payload": "XML that is not defined by ECMA-376 (commonly MathML, SMIL, or SVG hosted in a sibling part)",
+            "unknown_type": "if the viewer cannot interpret the target content type it keeps reading the rest of the package and should surface that the foreign part was skipped"
+          },
+          "viewer_relevance": "Do not fail the workbook open on an unrecognized contentPart; skip that overlay and continue with remaining anchors.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.8 Drawings Part Content Part relationship, §20.5.2.12 xdr:contentPart, Annex A.4.5 CT_Rel"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.nonVisualContainers",
+          "kind": "content-model",
+          "subject": [
+            "xdr:nvSpPr",
+            "xdr:nvGrpSpPr",
+            "xdr:nvGraphicFramePr",
+            "xdr:nvCxnSpPr",
+            "xdr:nvPicPr"
+          ],
+          "value": {
+            "nvSpPr": [
+              "xdr:cNvPr",
+              "xdr:cNvSpPr"
+            ],
+            "nvGrpSpPr": [
+              "xdr:cNvPr",
+              "xdr:cNvGrpSpPr"
+            ],
+            "nvGraphicFramePr": [
+              "xdr:cNvPr",
+              "xdr:cNvGraphicFramePr"
+            ],
+            "nvCxnSpPr": [
+              "xdr:cNvPr",
+              "xdr:cNvCxnSpPr"
+            ],
+            "nvPicPr": [
+              "xdr:cNvPr",
+              "xdr:cNvPicPr"
+            ],
+            "role": "identification and UI-lock metadata that does not change painted geometry; each payload type has a matching nv* wrapper required by schema"
+          },
+          "viewer_relevance": "Read cNvPr from the matching nv* wrapper; the wrapper name tells you which lock child (spLocks, picLocks, cxnSpLocks, graphicFrameLocks) may appear.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.5.2.19 xdr:nvCxnSpPr, §20.5.2.20 xdr:nvGraphicFramePr, §20.5.2.21 xdr:nvGrpSpPr, §20.5.2.22 xdr:nvPicPr, §20.5.2.23 xdr:nvSpPr, Annex A.4.5 CT_ShapeNonVisual CT_PictureNonVisual CT_ConnectorNonVisual CT_GraphicalObjectFrameNonVisual CT_GroupShapeNonVisual"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.cNvPrAndTypeLocks",
+          "kind": "attributes",
+          "subject": [
+            "xdr:cNvPr",
+            "xdr:cNvSpPr",
+            "xdr:cNvPicPr",
+            "xdr:cNvGraphicFramePr",
+            "xdr:cNvCxnSpPr",
+            "xdr:cNvGrpSpPr"
+          ],
+          "value": {
+            "cNvPr": {
+              "id": "ST_DrawingElementId unique within the drawing; duplicate ids make the document non-conformant",
+              "name": "object label (often the source filename for a picture)",
+              "descr": "assistive alternate text; omitted means none",
+              "title": "caption; omitted means none",
+              "hidden": "boolean; omitted means the object is shown; true keeps it in the tree but skips painting"
+            },
+            "cNvSpPr_txBox": "boolean; omitted means the shape is not a dedicated text box (it may still carry txBody)",
+            "cNvPicPr_preferRelativeResize": "boolean schema default true: UI resize percentages are relative to the originally inserted picture, not the current size",
+            "locks": "a:spLocks / a:picLocks / a:cxnSpLocks / a:graphicFrameLocks live under the matching cNv*Pr and constrain editor gestures, not paint"
+          },
+          "viewer_relevance": "Skip painting when cNvPr/@hidden is true, and expose descr as alt text; lock flags are editor-only.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.5.2.4 xdr:cNvCxnSpPr, §20.5.2.5 xdr:cNvGraphicFramePr, §20.5.2.6 xdr:cNvGrpSpPr, §20.5.2.7 xdr:cNvPicPr, §20.5.2.8 xdr:cNvPr, §20.5.2.9 xdr:cNvSpPr, Annex A.4.1 CT_NonVisualPictureProperties @preferRelativeResize default true"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.shapeObjectAttributes",
+          "kind": "attributes",
+          "subject": [
+            "xdr:sp/@macro",
+            "xdr:sp/@textlink",
+            "xdr:sp/@fLocksText",
+            "xdr:sp/@fPublished",
+            "xdr:pic",
+            "xdr:cxnSp",
+            "xdr:graphicFrame"
+          ],
+          "value": {
+            "macro": "optional application-defined callback string; ignore it when the viewer has no macro host; Office expects a name-reference of length 0..256",
+            "textlink": "optional formula string that binds the shape's visible text to a worksheet cell (or the first cell of a range in Excel); Excel also requires xdr:txBody when textlink is present",
+            "fLocksText": {
+              "type": "boolean",
+              "schema_default": true,
+              "on": "xdr:sp",
+              "effect": "block in-shape text edits while the parent sheet is protected"
+            },
+            "fPublished": {
+              "type": "boolean",
+              "schema_default": false,
+              "on": [
+                "xdr:sp",
+                "xdr:pic",
+                "xdr:cxnSp",
+                "xdr:graphicFrame"
+              ],
+              "effect": "include the object when the workbook is published to a spreadsheet host"
+            },
+            "pic_macro_default": "xdr:pic/@macro schema default is the empty string"
+          },
+          "viewer_relevance": "For display, resolve textlink against the sheet cache into txBody; macro and fPublished do not change local paint unless the viewer implements those hosts.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.5.2.13 xdr:cxnSp, §20.5.2.16 xdr:graphicFrame, §20.5.2.25 xdr:pic, §20.5.2.29 xdr:sp, Annex A.4.5 CT_Shape CT_Picture CT_Connector CT_GraphicalObjectFrame"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1372 sp textlink and txBody, §2.1.1363 cxnSp macro, §2.1.1366 graphicFrame macro, §2.1.1368 pic macro"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.visualChildrenAndXfrm",
+          "kind": "content-model",
+          "subject": [
+            "xdr:spPr",
+            "xdr:grpSpPr",
+            "xdr:blipFill",
+            "xdr:style",
+            "xdr:txBody",
+            "xdr:xfrm"
+          ],
+          "value": {
+            "sp_sequence": [
+              "xdr:nvSpPr",
+              "xdr:spPr (required CT_ShapeProperties)",
+              "xdr:style? (CT_ShapeStyle)",
+              "xdr:txBody? (CT_TextBody)"
+            ],
+            "pic_sequence": [
+              "xdr:nvPicPr",
+              "xdr:blipFill (required)",
+              "xdr:spPr",
+              "xdr:style?"
+            ],
+            "graphicFrame_sequence": [
+              "xdr:nvGraphicFramePr",
+              "xdr:xfrm (required CT_Transform2D)",
+              "a:graphic"
+            ],
+            "xfrm_attrs": {
+              "rot": "ST_Angle clockwise about the box center",
+              "flipH": "horizontal mirror about the box center",
+              "flipV": "vertical mirror about the box center"
+            },
+            "grpSpPr": "shared group properties; a child spPr that conflicts with the group wins",
+            "bwMode": "optional ST_BlackWhiteMode on spPr and grpSpPr selecting a black/white paint path",
+            "blipFill_attrs": {
+              "dpi": "unsignedInt; omitted or 0 uses the blip's own DPI",
+              "rotWithShape": "boolean; rotate the fill with the picture's transform"
+            }
+          },
+          "viewer_relevance": "Paint spPr geometry inside the resolved anchor box; for pictures apply blipFill first and then any extra fill on spPr; for frames honor xfrm on top of the anchor box.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.5.2.2 xdr:blipFill, §20.5.2.18 xdr:grpSpPr, §20.5.2.30 xdr:spPr, §20.5.2.31 xdr:style, §20.5.2.34 xdr:txBody, §20.5.2.36 xdr:xfrm"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.coordinateBounds",
+          "kind": "unit",
+          "subject": [
+            "xdr:colOff",
+            "xdr:rowOff",
+            "xdr:pos/@x",
+            "xdr:pos/@y",
+            "xdr:ext/@cx",
+            "xdr:ext/@cy",
+            "ST_Coordinate",
+            "ST_PositiveCoordinate"
+          ],
+          "value": {
+            "emu": "914400 per inch, 12700 per point",
+            "ST_CoordinateUnqualified": {
+              "min": -27273042329600,
+              "max": 27273042316900
+            },
+            "ST_PositiveCoordinate": {
+              "min": 0,
+              "max": 27273042316900
+            },
+            "office_offset_cap": "Excel skips painting when colOff or rowOff exceeds 20454781742437"
+          },
+          "viewer_relevance": "Clamp or reject out-of-range offsets before allocating a box; a huge colOff can place the overlay far off-sheet.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.10.16 ST_Coordinate, §20.1.10.41 ST_PositiveCoordinate, §20.5.2.11 xdr:colOff, §20.5.2.14 xdr:ext, §20.5.2.26 xdr:pos"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1362 colOff cap, §2.1.1371 rowOff cap"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.gridBoxResolution",
+          "kind": "behavior",
+          "subject": [
+            "xdr:twoCellAnchor",
+            "xdr:oneCellAnchor",
+            "xdr:absoluteAnchor"
+          ],
+          "value": {
+            "column_origin": "running EMU X for column c is the sum of display widths of columns 0..c-1",
+            "row_origin": "running EMU Y for row r is the sum of display heights of rows 0..r-1",
+            "twoCellAnchor_box": "left = origin(from.col) + from.colOff; top = origin(from.row) + from.rowOff; right = origin(to.col) + to.colOff; bottom = origin(to.row) + to.rowOff",
+            "oneCellAnchor_box": "origin from the from marker; width = ext.cx; height = ext.cy",
+            "absoluteAnchor_box": "left = pos.x; top = pos.y; width = ext.cx; height = ext.cy, independent of the grid",
+            "inverted_two_cell": "Excel does not paint the overlay when the top/left marker is greater than the bottom/right marker"
+          },
+          "viewer_relevance": "Convert the grid into EMU using current column widths and row heights before placing geometry; do not use 1-based cell indices.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.5.2.1 xdr:absoluteAnchor, §20.5.2.15 xdr:from, §20.5.2.24 xdr:oneCellAnchor, §20.5.2.32 xdr:to, §20.5.2.33 xdr:twoCellAnchor"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1365 from/to order"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.hiddenCollapsedResize",
+          "kind": "behavior",
+          "subject": [
+            "xdr:twoCellAnchor",
+            "row/@hidden",
+            "col/@hidden",
+            "row/@collapsed",
+            "col/@collapsed"
+          ],
+          "value": {
+            "display_size": "a row or column marked hidden, or collapsed by outline, contributes 0 to the running EMU origin used for from/to",
+            "twoCell_shrink": "a twoCell overlay that spans hidden rows or columns collapses along that axis because both markers still name those indices",
+            "oneCell_keep_extent": "oneCellAnchor origin can jump when preceding rows or columns hide, but ext.cx/ext.cy stay constant",
+            "absolute_unaffected_by_hide": "absoluteAnchor pos+ext does not consult the grid, so hiding rows or columns does not move it",
+            "editAs_note": "editAs describes how producers rewrite markers after insert/delete; a viewer applying live grid metrics already sees the stored markers"
+          },
+          "viewer_relevance": "Recompute overlay boxes whenever row heights, column widths, or hidden/collapsed flags change; otherwise two-cell pictures drift over the grid.",
+          "note": "ECMA-376 states the three anchor modes and editAs rewrite rules; using zero display size for hidden and collapsed rows or columns is the grid layout consequence a viewer must apply.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.3.1.13 col/@hidden @collapsed, §18.3.1.73 row/@hidden @collapsed, §20.5.2.1, §20.5.2.24, §20.5.2.33, §20.5.3.2 ST_EditAs"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "dml.xdr.zOrderAndGraphicFrameHost",
+          "kind": "behavior",
+          "subject": [
+            "xdr:wsDr",
+            "xdr:graphicFrame",
+            "xdr:xfrm",
+            "a:graphic"
+          ],
+          "value": {
+            "stacking": "later EG_Anchor siblings paint over earlier ones; nested grpSp children stack in document order inside the group transform",
+            "graphicFrame": "required xfrm plus a:graphic/a:graphicData hosts a chart, diagram, or other graphic whose own part is reached by relationship from the Drawings part",
+            "xfrm_vs_anchor": "the frame's xfrm is applied inside the already-resolved anchor rectangle; a zero a:ext still occupies the anchor box"
+          },
+          "viewer_relevance": "Charts embedded on a sheet almost always arrive as xdr:graphicFrame inside an anchor; paint the chart into that box after stacking other overlays.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.8 Drawings Part relationships, §20.5.2.16 xdr:graphicFrame, §20.5.2.17 xdr:grpSp, §20.5.2.35 xdr:wsDr, §20.5.2.36 xdr:xfrm, Annex A.4.5 CT_GraphicalObjectFrame"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.xdr.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "open the unique drawing relationship on the worksheet or chartsheet and parse xdr:wsDr",
+            "for each EG_Anchor, resolve an EMU box from twoCell from/to, oneCell from+ext, or absolute pos+ext using current display row/column metrics (hidden and collapsed contribute 0)",
+            "skip inverted twoCell boxes, out-of-range ST_ColID/ST_RowID, and overlays whose cNvPr/@hidden is true",
+            "dispatch the payload (sp, grpSp, graphicFrame, cxnSp, pic, contentPart); skip unknown contentPart types without aborting",
+            "honor clientData print and protect flags; paint later anchors above earlier ones"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.8, §18.3.1.36, §20.5.2.1, §20.5.2.3, §20.5.2.8, §20.5.2.12, §20.5.2.24, §20.5.2.33, §20.5.2.35"
             }
           ],
           "confidence": "inferred"

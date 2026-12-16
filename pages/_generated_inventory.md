@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 9799b6a2f514
+facts-digest: 3d39e2ff5a4f
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 158 |
-| Unique facts | 2160 |
+| Fact sets | 160 |
+| Unique facts | 2192 |
 | Mappings | 49 |
-| Pages | 159 |
+| Pages | 161 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -21,12 +21,14 @@ facts-digest: 9799b6a2f514
 
 | fact_set | facts | spec-stated | observed | inferred | word-pending |
 |---|---:|---:|---:|---:|---:|
+| dml-chart-drawings | 15 | 13 | 0 | 2 | 0 |
 | dml-chartex-and-picture-3d-effects | 15 | 14 | 0 | 1 | 0 |
 | dml-charts | 23 | 20 | 0 | 3 | 1 |
 | dml-connectors-lines | 13 | 12 | 0 | 1 | 1 |
 | dml-preset-guides-effects | 15 | 14 | 0 | 1 | 0 |
 | dml-shapes-transforms | 13 | 12 | 0 | 1 | 1 |
 | dml-smartart-diagrams | 14 | 12 | 0 | 2 | 0 |
+| dml-spreadsheet-drawings | 17 | 15 | 0 | 2 | 0 |
 | dml-theme-colors | 12 | 11 | 0 | 1 | 2 |
 | formula-evaluator-semantics | 15 | 14 | 0 | 1 | 0 |
 | mce-compat | 14 | 13 | 0 | 1 | 1 |
@@ -188,8 +190,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 158 |
-| Unique facts | 2160 |
+| Fact sets (total) | 160 |
+| Unique facts | 2192 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -200,12 +202,14 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Fact Set | Facts | Lean Suites (Vectors) | Alloy Models | Corpus Fixtures |
 |---|---:|---|---|---|
+| dml-chart-drawings | 15 | — | — | — |
 | dml-chartex-and-picture-3d-effects | 15 | — | — | — |
 | dml-charts | 23 | charts (26) | charts | 1 paired, 1 alloy |
 | dml-connectors-lines | 13 | connectors-lines (10) | slide_connectors | 1 paired, 1 alloy |
 | dml-preset-guides-effects | 15 | dml-guides-effects (12) | — | 2 paired |
 | dml-shapes-transforms | 13 | drawing-transforms (11), presentation-visuals-media (7) | slide_tables | 1 paired |
 | dml-smartart-diagrams | 14 | dml-guides-effects (12) | smartart_diagrams | — |
+| dml-spreadsheet-drawings | 17 | — | — | — |
 | dml-theme-colors | 12 | theme-colors (15) | theme_colors | 2 paired |
 | formula-evaluator-semantics | 15 | formula-semantics (22) | — | 2 paired |
 | mce-compat | 14 | markup-compat (14) | markup_compat | 1 paired, 1 alloy |
