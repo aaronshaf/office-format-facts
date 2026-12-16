@@ -75,6 +75,7 @@ pub const SUITE_FILES: &[&str] = &[
     "dml-guides-effects.json",
     "wml-modern.json",
     "odf-pdf-deep.json",
+    "animations-timing.json",
 ];
 
 pub trait ViewerOracle {
@@ -3726,6 +3727,40 @@ fn normalize_store_item_guid(s: &str) -> String {
 
 /// Tracked-format view, comment done flag, w14:paraId validity, and storeItemID matching
 /// (formal/lean WmlModern).
+/// Mirrors formal/lean Presentations (animation timing): total duration with autoRev
+/// doubling, static final/initial frame visibility, and click-triggered node types.
+fn eval_animations_timing(input: &Value) -> Value {
+    if let (Some(dur), Some(rep)) = (
+        input.get("durMs").and_then(|v| v.as_u64()),
+        input.get("repeatCount").and_then(|v| v.as_u64()),
+    ) {
+        let auto = input.get("autoRev").and_then(|v| v.as_bool()).unwrap_or(false);
+        let cycle = if auto { dur * 2 } else { dur };
+        return json!({ "totalMs": cycle * rep });
+    }
+    if input.get("hasExit").is_some() {
+        let has_exit = input.get("hasExit").and_then(|v| v.as_bool()).unwrap_or(false);
+        let has_entr = input.get("hasEntrance").and_then(|v| v.as_bool()).unwrap_or(false);
+        let init = input.get("initiallyVisible").and_then(|v| v.as_bool()).unwrap_or(false);
+        let visible = if has_exit {
+            false
+        } else if has_entr {
+            true
+        } else {
+            init
+        };
+        return json!({ "finalVisible": visible });
+    }
+    if let Some(has_entr) = input.get("hasEntrance").and_then(|v| v.as_bool()) {
+        let init = input.get("initiallyVisible").and_then(|v| v.as_bool()).unwrap_or(false);
+        return json!({ "initialVisible": if has_entr { false } else { init } });
+    }
+    if let Some(node) = input.get("nodeType").and_then(|v| v.as_str()) {
+        return json!({ "clickTriggered": node == "clickEffect" || node == "on-click" });
+    }
+    panic!("animations-timing input {:?}", input);
+}
+
 fn eval_wml_modern(input: &Value) -> Value {
     if let Some(parent) = input.get("parentVal").and_then(|v| v.as_str()) {
         let change = input["changeVal"].as_str().unwrap_or("");
@@ -3807,6 +3842,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "vml-metafiles" => eval_vml_metafiles(input),
         "dml-guides-effects" => eval_dml_guides_effects(input),
         "wml-modern" => eval_wml_modern(input),
+        "animations-timing" => eval_animations_timing(input),
         "odf-pdf-deep" => eval_odf_pdf_deep(input),
         other => panic!("unknown suite {other}"),
     }

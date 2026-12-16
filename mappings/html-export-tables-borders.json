@@ -1,0 +1,68 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "html-export-tables-borders",
+  "direction": "ooxml-odf-to-html",
+  "rows": [
+    {
+      "ooxml": "w:tbl/w:tblGrid/w:gridCol/@w:w + w:tblPr/w:tblW",
+      "odf": "table:table/table:table-column (@table:number-columns-repeated) + style:column-width",
+      "html": "<table><colgroup><col style='width: ...'/></colgroup></table> with CSS table width",
+      "rule": "expand repeated ODF columns and convert gridCol twips or physical lengths into colgroup col widths",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "w:tblPr/w:tblLayout/@w:type (fixed | autofit)",
+      "odf": "style:table-properties (style:width, table:align)",
+      "html": "CSS table-layout: fixed | auto and horizontal margin alignment",
+      "rule": "emit table-layout: fixed when grid widths are explicit and table-layout: auto for content-sized tables",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "browser autofit column redistribution algorithms differ slightly from Word and LibreOffice content-width heuristics"
+    },
+    {
+      "ooxml": "w:tcPr/w:gridSpan + w:tcPr/w:vMerge (restart | continue)",
+      "odf": "table:table-cell (@table:number-columns-spanned, @table:number-rows-spanned) + table:covered-table-cell",
+      "html": "<td colspan='N' rowspan='M'> (or <th>) omitting covered placeholder elements",
+      "rule": "compute row span lengths across vMerge continue runs, attach colspan/rowspan to the anchor cell, and suppress covered slots in HTML",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "w:tblBorders + w:tcBorders (top, left, bottom, right, insideH, insideV, tl2br, tr2bl)",
+      "odf": "style:table-cell-properties fo:border*, table:border-model",
+      "html": "CSS border-collapse: collapse, border-top/right/bottom/left properties, and inline SVG or CSS linear-gradient overlay for diagonal strokes",
+      "rule": "resolve border precedence between table, row, and cell declarations onto collapsed cell borders, falling back to background SVG strokes for diagonals",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "triple-line, wave, and 3D embossed OOXML/ODF border styles collapse onto standard CSS solid, double, dashed, or dotted strokes"
+    },
+    {
+      "ooxml": "w:tcPr/w:shd (@w:fill, @w:val) + w:tcPr/w:tcMar + w:tcPr/w:vAlign",
+      "odf": "style:table-cell-properties fo:background-color, fo:padding*, style:vertical-align",
+      "html": "CSS background-color (or repeating pattern gradient), padding-top/right/bottom/left, and vertical-align (top | middle | bottom)",
+      "rule": "map resolved shading fill colors, cell margins/padding, and vertical cell alignment directly onto td/th declarations",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "OOXML hatch shading patterns (pct25, diagStripe, etc.) flatten to solid blended RGB colors or approximate CSS repeating-linear-gradients"
+    },
+    {
+      "ooxml": "w:trPr/w:tblHeader + w:trPr/w:trHeight + w:trPr/w:cantSplit",
+      "odf": "table:table-header-rows + style:table-row-properties style:row-height / fo:keep-together",
+      "html": "<thead> grouping header rows, <tbody> for body rows, CSS height / min-height, and break-inside: avoid",
+      "rule": "wrap header rows in <thead> so print/paged views repeat headers, enforce exact vs atLeast heights via height/min-height, and set break-inside: avoid for cantSplit",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "non-contiguous header rows or nested split-prevention constraints outside print media do not repeat in continuous screen scrolling"
+    },
+    {
+      "ooxml": "w:tblPr/w:tblStyle + w:tblPr/w:tblLook conditional flags + w:cnfStyle",
+      "odf": "table:table/@table:template-name + @table:use-first-row-styles / @table:use-banding-rows-styles",
+      "html": "resolved inline/class styles per cell or CSS :first-child / :nth-child(even) table rules",
+      "rule": "evaluate conditional row/column/corner style overrides during export so every cell receives its effective computed border and shading",
+      "fidelity": "display-only",
+      "viewer_impact": "layout",
+      "loss_detail": "live conditional style inheritance metadata (tblLook flags) is flattened into static cell CSS rules"
+    }
+  ]
+}

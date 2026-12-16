@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "d85654bbab251e2716484a8a2cbf2721aacac0454235f5fa2d21da5dafa9f41e",
+  "sources_sha256": "8f53c9fdae763181cec01a39a37df53ce94a1500445ac348ac9ecc073a458fdb",
   "counts": {
-    "fact_sets": 132,
-    "facts": 1798,
-    "mappings": 45,
-    "conformance_suites": 57,
-    "conformance_cases": 668
+    "fact_sets": 135,
+    "facts": 1834,
+    "mappings": 49,
+    "conformance_suites": 58,
+    "conformance_cases": 674
   },
   "facts": {
     "dml-charts": {
@@ -16050,6 +16050,309 @@
         }
       ]
     },
+    "ole2-cfb-embedded-objects": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "ole2-cfb-embedded-objects",
+      "facts": [
+        {
+          "id": "ole2.cfb.headerMagicAndSectorVersions",
+          "kind": "packaging",
+          "subject": [
+            "MS-CFB Header",
+            "HeaderSignature",
+            "MajorVersion",
+            "SectorShift"
+          ],
+          "value": {
+            "signature_hex": "D0 CF 11 E0 A1 B1 1A E1",
+            "byte_order": "0xFFFE (little-endian)",
+            "version_3": "MajorVersion=3 uses SectorShift=9 (512-byte sectors), MiniSectorShift=6 (64-byte mini-sectors), and 32-bit stream lengths capped at 2 GB.",
+            "version_4": "MajorVersion=4 uses SectorShift=12 (4096-byte sectors), 64-bit stream sizes, and pads the 512-byte header with 3584 zero bytes up to sector 0."
+          },
+          "viewer_relevance": "Validates Compound File Binary magic bytes and determines sector stride before resolving any FAT or directory sector.",
+          "provenance": [
+            {
+              "spec": "MS-CFB",
+              "ref": "§2.2 Compound File Header"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ole2.cfb.fatDifatChainsAndSentinels",
+          "kind": "value-space",
+          "subject": [
+            "FAT",
+            "DIFAT",
+            "ENDOFCHAIN",
+            "FREESECT",
+            "FATSECT",
+            "DIFSECT"
+          ],
+          "value": {
+            "difat_layout": "The header embeds the first 109 uint32 FAT sector numbers (offsets 0x4C..0x1FF); overflow DIFAT sectors chain via their trailing 4-byte slot.",
+            "fat_chains": "FAT sectors store contiguous uint32 arrays mapping each sector index to the next sector index in a singly-linked chain.",
+            "sentinels": {
+              "MAXREGSECT": "0xFFFFFFFA",
+              "DIFSECT": "0xFFFFFFFC",
+              "FATSECT": "0xFFFFFFFD",
+              "ENDOFCHAIN": "0xFFFFFFFE",
+              "FREESECT": "0xFFFFFFFF"
+            }
+          },
+          "viewer_relevance": "Sentinels distinguish valid next-sector links from chain terminators, unallocated sectors, and FAT/DIFAT metadata blocks.",
+          "provenance": [
+            {
+              "spec": "MS-CFB",
+              "ref": "§2.1 Sectors, §2.2 Compound File Header, §2.3 Compound File FAT and DIFAT Sectors"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ole2.cfb.miniStreamAndCutoff",
+          "kind": "unit",
+          "subject": [
+            "MiniStreamCutoffSize",
+            "MiniFAT",
+            "MiniStream"
+          ],
+          "value": {
+            "cutoff_bytes": 4096,
+            "mini_sector_bytes": 64,
+            "routing_rule": "Streams smaller than MiniStreamCutoffSize (4096 bytes) live inside the Root Entry's MiniStream container and follow 64-byte MiniFAT chains; streams >= 4096 bytes and Root Entry itself use regular FAT sector chains."
+          },
+          "viewer_relevance": "Reading small streams (< 4096 bytes) directly from regular FAT sectors instead of Root Entry's MiniStream yields corrupt bytes.",
+          "provenance": [
+            {
+              "spec": "MS-CFB",
+              "ref": "§2.2 Compound File Header, §2.4 Compound File Mini FAT Sectors"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ole2.cfb.directoryEntryRedBlackTree",
+          "kind": "content-model",
+          "subject": [
+            "Directory Entry",
+            "Root Entry",
+            "CLSID",
+            "NOSTREAM"
+          ],
+          "value": {
+            "entry_bytes": 128,
+            "name_encoding": "Fixed 64-byte UTF-16LE buffer (up to 32 UTF-16 code units including trailing null) paired with byte length at offset 0x40.",
+            "object_types": {
+              "0x01": "storage",
+              "0x02": "stream",
+              "0x05": "Root Entry (slot 0)"
+            },
+            "tree_ordering": "Sibling storages and streams form a red-black tree via ColorFlag, LeftSiblingID, RightSiblingID, and ChildID (NOSTREAM = 0xFFFFFFFF), ordered first by name length and then case-insensitive UTF-16 code units.",
+            "metadata_fields": "Stores a 16-byte CLSID on Root Entry and storages, StartingSectorLocation, and 64-bit StreamSize."
+          },
+          "viewer_relevance": "Identifies embedded object CLSIDs and resolves stream names reliably without assuming sequential directory order.",
+          "provenance": [
+            {
+              "spec": "MS-CFB",
+              "ref": "§2.6 Compound File Directory Sectors"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ole2.cfb.ooxmlOleObjAndPreviewImage",
+          "kind": "packaging",
+          "subject": [
+            "p:oleObj",
+            "w:object",
+            "o:OLEObject",
+            "oleObject",
+            "embeddings/oleObjectN.bin"
+          ],
+          "value": {
+            "hosts": "PresentationML uses p:oleObj inside p:graphicFrame (often nested in mc:AlternateContent); WordprocessingML uses w:object/o:OLEObject; SpreadsheetML uses sheet oleObjects/oleObject.",
+            "binding_attrs": "@r:id targets an embeddings/oleObjectN.bin package part alongside @progId and icon flags (@showAsIcon or DrawAspect='Icon').",
+            "preview_graphic": "Producers pair a static visual placeholder (p:pic/a:blip or VML v:shape/v:imagedata) referencing an EMF, WMF, or PNG image."
+          },
+          "viewer_relevance": "Static viewers render the paired preview blip or VML imagedata directly within the frame bounds instead of unpacking OLE servers.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.3.19 w:object, §18.3.1.63 oleObject, §19.3.1.36a p:oleObj"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ole2.cfb.odfDrawObjectOleReplacement",
+          "kind": "content-model",
+          "subject": [
+            "draw:object-ole",
+            "draw:frame",
+            "draw:image",
+            "ObjectReplacements"
+          ],
+          "value": "Inside an ODF <draw:frame>, <draw:object-ole xlink:href='./Object N' draw:class-id='...'/> points to the embedded binary CFB payload registered in META-INF/manifest.xml, followed immediately by a fallback <draw:image xlink:href='./ObjectReplacements/Object N'/> preview image within the same frame.",
+          "viewer_relevance": "Guarantees ODF viewers can paint embedded OLE objects cleanly using the sibling replacement graphic.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §10.4.2 draw:frame, §10.4.6.3 draw:object-ole"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ole2.cfb.ole10NativeAttachmentWrapper",
+          "kind": "content-model",
+          "subject": [
+            "\\u0001Ole10Native",
+            "\\u0001CompObj",
+            "ProgID Package"
+          ],
+          "value": {
+            "stream_name": "\\u0001Ole10Native (prefixed with byte 0x01) paired with \\u0001CompObj inside ProgID='Package' containers.",
+            "payload_layout": "4-byte total byte count, 2-byte header flags (0x0002), null-terminated display label and original/temporary file paths, 4-byte attachment byte length, and raw embedded file bytes (such as PDF, ZIP, CSV, or executables)."
+          },
+          "viewer_relevance": "Explains why arbitrary non-Office file attachments inside Office documents arrive as CFB containers wrapping \\u0001Ole10Native.",
+          "provenance": [
+            {
+              "spec": "MS-CFB",
+              "ref": "§2.6 Directory Entry Names"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.3.19 w:object (ProgID Package)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ole2.cfb.equationNativeMtefLegacy",
+          "kind": "content-model",
+          "subject": [
+            "Equation Native",
+            "Equation.3",
+            "MTEF",
+            "EQNOLEFILEHDR"
+          ],
+          "value": "Legacy Equation Editor 3.0 and MathType objects (@progId='Equation.3') embed an 'Equation Native' stream starting with a 28-byte EQNOLEFILEHDR header (cbHdr=28) followed by MTEF v3 or v5 binary math records, accompanied by a WMF or EMF visual snapshot in the host document.",
+          "viewer_relevance": "Static viewers display the paired WMF/EMF image safely while specialized math extractors can convert MTEF records to OMML or MathML without running EQNEDT32.EXE.",
+          "provenance": [
+            {
+              "spec": "MS-CFB",
+              "ref": "§2.6 Compound File Directory Sectors"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.3.19 w:object (Equation.3)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ole2.cfb.embeddedLegacyOfficeStreams",
+          "kind": "packaging",
+          "subject": [
+            "Workbook",
+            "WordDocument",
+            "PowerPoint Document",
+            "\\u0005SummaryInformation"
+          ],
+          "value": {
+            "excel_biff8": "Embedded workbooks store BIFF8 records in 'Workbook' (or legacy 'Book').",
+            "word_binary": "Embedded Word files carry 'WordDocument' alongside '0Table' or '1Table' and 'Data' streams.",
+            "powerpoint_binary": "Embedded slides store 'PowerPoint Document' plus 'Current User'.",
+            "property_sets": "Optional '\\u0005SummaryInformation' and '\\u0005DocumentSummaryInformation' streams hold OLE property sets."
+          },
+          "viewer_relevance": "Allows read-only inspectors to classify embedded spreadsheet/document payloads by root stream names without instantiating host applications.",
+          "provenance": [
+            {
+              "spec": "MS-CFB",
+              "ref": "§2.6 Compound File Directory Sectors"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §15.2.9 Embedded Object Part"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ole2.cfb.chainCycleAndBoundsIntegrity",
+          "kind": "invariant",
+          "subject": "CFB chain cycle detection and stream bounds clamping",
+          "value": [
+            "Verify every DIFAT, FAT, MiniFAT, and directory sector index falls within the container's physical sector count before seeking.",
+            "Track visited sector indices and directory node IDs to abort cyclic FAT chains or cyclic red-black directory links.",
+            "Mask v3 stream lengths to the low 32 bits and clamp every stream read to min(StreamSize, actual remaining chain bytes)."
+          ],
+          "viewer_relevance": "Prevents infinite loops and excessive memory allocation when inspecting malformed or fuzzed CFB payloads.",
+          "provenance": [
+            {
+              "spec": "MS-CFB",
+              "ref": "§2.2, §2.3, §2.4, §2.6"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "ole2.cfb.activeOleSecurityHazards",
+          "kind": "behavior",
+          "subject": "security risks of active OLE activation and external monikers",
+          "value": {
+            "com_server_rce": "Automatically activating CLSID/@progId OS COM or ActiveX servers (including legacy Equation.3 EQNEDT32.EXE handlers) exposes viewers to memory-corruption and arbitrary code execution.",
+            "moniker_leaks": "Resolving external \\u0001Ole link monikers or UNC paths leaks NTLM credentials over SMB and triggers unintended network SSRF.",
+            "packaged_payloads": "Extracting or executing \\u0001Ole10Native packaged binaries without user consent bypasses host attachment controls."
+          },
+          "viewer_relevance": "Read-only viewers must treat all CFB payloads as untrusted data rather than invoking OS COM activation or remote link resolution.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.3.19, §19.3.1.36a"
+            },
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §10.4.6.3"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "ole2.cfb.viewerChecklist",
+          "kind": "invariant",
+          "subject": "OLE2 CFB embedded object viewer checklist",
+          "value": [
+            "Paint the paired static preview image (v:imagedata, p:pic/a:blip, mc:Fallback, or ODF ObjectReplacements/Object N) within the host frame and honor @showAsIcon.",
+            "Never invoke OS COM/ActiveX servers, external UNC/HTTP link monikers, or auto-launch \\u0001Ole10Native packaged payloads.",
+            "Enforce magic signature, sector-bounds, and chain-cycle checks before traversing FAT, MiniFAT (< 4096-byte MiniStream), or red-black directory trees.",
+            "Treat Equation Native MTEF and BIFF8/DOC/PPT streams strictly as read-only inspection targets if preview images are unavailable."
+          ],
+          "provenance": [
+            {
+              "spec": "MS-CFB",
+              "ref": "§2"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.3.19, §19.3.1.36a"
+            },
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §10.4.6.3"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "omml-math": {
       "$schema": "./facts.schema.json",
       "fact_set": "omml-math",
@@ -17099,6 +17402,276 @@
             }
           ],
           "confidence": "spec-stated"
+        }
+      ]
+    },
+    "pdf-a4-ua2-x-profiles": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pdf-a4-ua2-x-profiles",
+      "facts": [
+        {
+          "id": "pdf.profile2.pdfa4Pdf20Baseline",
+          "kind": "invariant",
+          "subject": [
+            "PDF/A-4",
+            "%PDF-2.0",
+            "pdfaid:part",
+            "pdfaid:rev"
+          ],
+          "value": {
+            "base_version": "PDF/A-4 (ISO 19005-4) builds on ISO 32000-2 (%PDF-2.0) rather than PDF 1.4 or 1.7.",
+            "xmp_identification": "Catalog /Metadata XMP sets pdfaid:part = 4 and pdfaid:rev = 2020 while omitting the older A, B, and U conformance letters.",
+            "unicode_and_info": "Unicode glyph mapping is mandatory across all PDF/A-4 files, structure tagging is recommended rather than split into a separate 'a' tier, and trailer /Info may only retain /CreationDate and /ModDate."
+          },
+          "viewer_relevance": "Viewers and preflight checks look for pdfaid:part 4 with pdfaid:rev 2020 and read metadata exclusively from XMP instead of trailer /Info.",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§7.5.2 File Header, §14.3.2 Metadata Streams, §14.3.3 Document Information Dictionary (ISO 19005-4 PDF/A-4)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile2.pdfa4eAndPdfa4fLevels",
+          "kind": "value-space",
+          "subject": [
+            "PDF/A-4e",
+            "PDF/A-4f",
+            "/AF",
+            "/AFRelationship",
+            "/RichMedia",
+            "/3D"
+          ],
+          "value": {
+            "pdfa4e": "pdfaid:conformance = 'E' identifies the engineering profile permitting /RichMedia and /3D annotations backed by PRC or U3D 3D streams alongside JavaScript disabled.",
+            "pdfa4f": "pdfaid:conformance = 'F' permits embedding arbitrary non-PDF/A file streams when every /Filespec belongs to an /AF associated-files array carrying an explicit /AFRelationship (/Source, /Data, /Alternative, /Supplement, /EncryptedPayload, /FormData, /Schema, or /Unspecified)."
+          },
+          "viewer_relevance": "Determines whether embedded attachments or PRC/U3D 3D viewports are archival-compliant rather than rejected as non-archival additions.",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§13.6 3D Artwork, §13.7 RichMedia, §14.13 Associated Files (ISO 19005-4 E and F)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile2.pdfa4JsBanAndFormAppearances",
+          "kind": "invariant",
+          "subject": [
+            "PDF/A-4 JavaScript",
+            "/AcroForm",
+            "/NeedAppearances",
+            "/AP"
+          ],
+          "value": {
+            "script_ban": "Executable /JavaScript actions, dynamic /XFA payloads, and multimedia launch actions remain prohibited across PDF/A-4, PDF/A-4e, and PDF/A-4f.",
+            "static_widgets": "/AcroForm /NeedAppearances must never be true, interactive script triggers that mutate widget state are barred, and every form widget annotation must embed a complete /AP /N normal appearance stream."
+          },
+          "viewer_relevance": "Static renderers paint widget /AP /N streams deterministically without running form calculation scripts or synthesizing missing appearances.",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§12.5.5 Appearance Streams, §12.6.4.17 JavaScript Actions, §12.7 Interactive Forms (ISO 19005-4)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile2.pdfua2StructTreeAndPdf20Ns",
+          "kind": "invariant",
+          "subject": [
+            "PDF/UA-2",
+            "/StructTreeRoot",
+            "/NS",
+            "/RoleMapNS",
+            "pdfuaid:part"
+          ],
+          "value": {
+            "profile_baseline": "PDF/UA-2 (ISO 14289-2) targets %PDF-2.0 and declares XMP pdfuaid:part = 2.",
+            "structure_namespace": "Requires a complete /StructTreeRoot covering all real page content, with structure elements bound via /NS to the PDF 2.0 standard structure namespace (or mapped into standard PDF 2.0 roles through namespace-aware /RoleMapNS)."
+          },
+          "viewer_relevance": "PDF 2.0 accessibility engines resolve element semantics through /NS and /RoleMapNS instead of relying solely on un-namespaced PDF 1.7 /RoleMap entries.",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.7 Logical Structure, §14.7.4 Namespaces, §14.8 Tagged PDF (ISO 14289-2 PDF/UA-2)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile2.pdfua2TitleDisplayAndLang",
+          "kind": "invariant",
+          "subject": [
+            "dc:title",
+            "/DisplayDocTitle",
+            "/Lang",
+            "PDF/UA-2"
+          ],
+          "value": {
+            "document_title": "Catalog /Metadata must supply a non-empty XMP dc:title and catalog /ViewerPreferences must set /DisplayDocTitle true.",
+            "language_tags": "Catalog /Lang must hold a valid BCP 47 primary language tag, supplemented by element-level /Lang attributes whenever passages switch languages."
+          },
+          "viewer_relevance": "Populates accessible document titles, screen-reader voice switching, and HTML <html lang> / <title> bridges accurately.",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§12.2 Viewer Preferences, §14.3.2 Metadata Streams, §14.9.2 Natural Language Specification (ISO 14289-2)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile2.pdfua2DeprecatedPdf17Types",
+          "kind": "mapping",
+          "subject": [
+            "FENote",
+            "Note",
+            "TOC",
+            "TOCI",
+            "Artifact"
+          ],
+          "value": {
+            "note_to_fenote": "PDF 1.7 Note is replaced by FENote (with optional NoteType attribute for Footnote vs Endnote) in the PDF 2.0 standard structure namespace.",
+            "toc_retired": "PDF 1.7 TOC and TOCI elements are eliminated under PDF 2.0 namespaces; tables of contents use standard L, LI, Lbl, and LBody lists paired with Reference links.",
+            "artifact_rule": "Artifact is disallowed as a structure element inside /StructTreeRoot; decorative content, headers, footers, and page numbers must use /Artifact marked-content sequences in page streams."
+          },
+          "viewer_relevance": "HTML and assistive exporters mapping PDF 2.0 tag trees must handle FENote semantics and avoid expecting Note, TOC, or Artifact nodes inside /StructTreeRoot.",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.8.4 Standard Structure Types (ISO 14289-2 role changes)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile2.pdfua2MathMlAndAssociatedFiles",
+          "kind": "content-model",
+          "subject": [
+            "MathML 3.0",
+            "/Formula",
+            "/AF",
+            "/AssociatedFiles"
+          ],
+          "value": "Under PDF/UA-2, mathematical /Formula nodes provide accessible equation structure either through child /StructElem trees assigned to the MathML 3.0 structure namespace /NS or through /AF (/AssociatedFiles) file specifications carrying MathML 3.0 markup (application/mathml+xml), paired with /Alt or /ActualText fallbacks.",
+          "viewer_relevance": "Allows assistive tools and HTML exporters to emit structured <math> MathML directly rather than relying solely on opaque alt strings.",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.7.4 Namespaces, §14.8.4.7.4 Formula, §14.13 Associated Files (ISO 14289-2)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile2.pdfx4TransparencyLayersAndBoxes",
+          "kind": "invariant",
+          "subject": [
+            "PDF/X-4",
+            "/OCProperties",
+            "/GTS_PDFX",
+            "/TrimBox",
+            "/ArtBox",
+            "/Trapped"
+          ],
+          "value": {
+            "imaging_features": "PDF/X-4 (ISO 15930-7) allows live transparency (/SMask, blend modes, alpha < 1.0), optional content layers (/OCProperties), 16-bit images, and JPEG2000 streams.",
+            "print_invariants": "Requires /OutputIntents with /S /GTS_PDFX, /MediaBox plus mutually exclusive /TrimBox or /ArtBox on every page, explicit /Trapped (/True or /False), full font embedding, and zero encryption."
+          },
+          "viewer_relevance": "Enables modern prepress transparency compositing and layer inspection while preserving unambiguous trim boundaries and press ink profiles.",
+          "provenance": [
+            {
+              "spec": "ISO-32000-1",
+              "ref": "§8.11 Optional Content, §11 Transparency, §14.11.2 Page Boundaries, §14.11.5 Output Intents (ISO 15930-7 PDF/X-4)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile2.pdfx6Pdf20PageIntentsAndBpc",
+          "kind": "content-model",
+          "subject": [
+            "PDF/X-6",
+            "page /OutputIntents",
+            "/UseBlackPtComp",
+            "PDF/X-6p",
+            "PDF/X-6n"
+          ],
+          "value": {
+            "pdf20_base": "PDF/X-6 (ISO 15930-9) builds on %PDF-2.0 and identifies compliance via XMP pdfxid:GTS_PDFXVersion = 'PDF/X-6'.",
+            "page_output_intents": "Permits per-page /OutputIntents arrays that override the catalog press condition when a job mixes substrates (such as coated covers with uncoated interior pages).",
+            "bpc_and_variants": "Supports /ExtGState /UseBlackPtComp for ISO 18619 black-point compensation, spectral spot data (CxF/X-4), plus PDF/X-6p (external reference ICC) and PDF/X-6n (n-channel ICC) sub-profiles."
+          },
+          "viewer_relevance": "Page-aware prepress renderers must resolve page-level /OutputIntents and /UseBlackPtComp state before falling back to the catalog intent.",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§8.6.5.9 UseBlackPtComp, §14.11.5 Output Intents (ISO 15930-9 PDF/X-6)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile2.outputIntentsIccEmbedding",
+          "kind": "invariant",
+          "subject": [
+            "/OutputIntents",
+            "/DestOutputProfile",
+            "ICC profile",
+            "/CS"
+          ],
+          "value": {
+            "icc_stream": "/DestOutputProfile must embed a valid ICC profile stream whose /N component count (1, 3, 4, or n) matches uncalibrated /Device* spaces used in the file (except PDF/X-4p and PDF/X-6p when referencing registered external profiles).",
+            "blending_fallback": "When a page dictionary lacks an explicit transparency group /CS color space, the active OutputIntent profile acts as the page blending space."
+          },
+          "viewer_relevance": "Prevents mismatched CMYK/RGB transparency flattening and uncalibrated device color shifts.",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§8.6.5.5 ICCBased Colour Spaces, §14.11.5 Output Intents"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile2.combinedPdf20Profiles",
+          "kind": "behavior",
+          "subject": [
+            "multi-profile PDF 2.0",
+            "pdfaid",
+            "pdfuaid",
+            "pdfxid"
+          ],
+          "value": "A single %PDF-2.0 document can satisfy PDF/A-4, PDF/UA-2, and PDF/X-6 simultaneously by declaring pdfaid, pdfuaid, and pdfxid schemas in catalog /Metadata (with pdfaExtension:schemas for any non-predefined XMP extensions) and sharing the exact same indirect /DestOutputProfile ICC stream across /GTS_PDFA1 and /GTS_PDFX /OutputIntents entries.",
+          "viewer_relevance": "Explains why multi-profile files emit parallel /OutputIntents dictionaries pointing to one shared ICC profile object.",
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§14.3.2 Metadata Streams, §14.11.5 Output Intents"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pdf.profile2.viewerChecklist",
+          "kind": "invariant",
+          "subject": "PDF/A-4, PDF/UA-2, and PDF/X-4/6 viewer checklist",
+          "value": [
+            "Treat XMP catalog /Metadata (pdfaid:part=4, pdfuaid:part=2, pdfxid, dc:title) as authoritative while ignoring legacy /Info keys on PDF/A-4 files.",
+            "Paint AcroForm widgets solely from embedded /AP /N appearance streams without running JavaScript or synthesizing missing appearances.",
+            "Resolve PDF/UA-2 structure elements through PDF 2.0 /NS and /RoleMapNS (mapping FENote, list-based TOCs, MathML 3.0 /Formula, and /AF), honoring /ViewerPreferences /DisplayDocTitle and /Lang.",
+            "Evaluate page-level /OutputIntents and /UseBlackPtComp in PDF/X-6 before falling back to catalog intents, and enforce mutually exclusive /TrimBox vs /ArtBox and valid /DestOutputProfile ICC profiles."
+          ],
+          "provenance": [
+            {
+              "spec": "ISO-32000-2",
+              "ref": "§12.2, §14.3, §14.7, §14.8, §14.11, §14.13"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
@@ -32672,6 +33245,352 @@
         }
       ]
     },
+    "pml-odp-animations-timing": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pml-odp-animations-timing",
+      "facts": [
+        {
+          "id": "anim.timing.rootAndTimeContainers",
+          "kind": "content-model",
+          "subject": [
+            "p:timing",
+            "p:tnLst",
+            "p:par",
+            "p:seq"
+          ],
+          "value": {
+            "hierarchy": "Slide timing lives under p:sld/p:timing/p:tnLst, opening with a tmRoot p:par container that holds parallel and sequential subtrees.",
+            "p_par": "Parallel time container whose child nodes evaluate their start conditions simultaneously relative to the parent container start.",
+            "p_seq": "Sequential container advancing strictly one child node after another; @concurrent allows overlapping triggers while @nextAc and @prevAc control skip/seek behavior."
+          },
+          "viewer_relevance": "Separating parallel tracks from click-gated sequential containers determines which animations fire together versus waiting for user advance.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.3.1.48 p:timing, §19.5.87 p:tnLst, §19.5.53 p:par, §19.5.65 p:seq"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "anim.timing.cTnNodeTypes",
+          "kind": "value-space",
+          "subject": [
+            "p:cTn",
+            "p:cTn/@nodeType",
+            "p:cTn/@presetClass",
+            "p:cTn/@fill"
+          ],
+          "value": {
+            "node_types": [
+              "tmRoot",
+              "mainSeq",
+              "interactiveSeq",
+              "clickPar",
+              "withGroup",
+              "afterGroup",
+              "clickEffect",
+              "withEffect",
+              "afterEffect"
+            ],
+            "preset_classes": [
+              "entr",
+              "exit",
+              "emph",
+              "path",
+              "verb",
+              "mediacall"
+            ],
+            "fill_modes": [
+              "hold",
+              "freeze",
+              "remove",
+              "transition"
+            ],
+            "timing_identity": "Each p:cTn carries a slide-unique integer @id and optional @dur in milliseconds or 'indefinite'."
+          },
+          "viewer_relevance": "A player walks mainSeq clickEffect steps interactively while chaining withEffect concurrently and afterEffect once the preceding sibling finishes.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.5.33 p:cTn, §19.7.41 ST_TLTimeNodeFillType, §19.7.44 ST_TLTimeNodePresetClassType, §19.7.47 ST_TLTimeNodeType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "anim.timing.triggerConditions",
+          "kind": "content-model",
+          "subject": [
+            "p:stCondLst",
+            "p:endCondLst",
+            "p:cond/@evt",
+            "p:cond/@delay"
+          ],
+          "value": {
+            "condition_lists": "p:stCondLst activates a node when any child p:cond fires; p:endCondLst terminates playback early on matching conditions.",
+            "events": [
+              "onBegin",
+              "onClick",
+              "onNext",
+              "onPrev",
+              "onEnd",
+              "begin",
+              "end"
+            ],
+            "delay_values": "p:cond/@delay specifies a millisecond offset or 'indefinite' (stalling activation until an explicit click or next-step signal).",
+            "interactive_triggers": "interactiveSeq containers bind p:cond/@evt='onClick' with p:tgtEl/p:spTgt[@spid] so clicking a specific shape triggers an independent timeline."
+          },
+          "viewer_relevance": "Distinguishes timed auto-starts from indefinite click-waits and clickable trigger shapes.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.5.31 p:cond, §19.5.37 p:endCondLst, §19.5.73 p:stCondLst, §19.7.48 ST_TLTriggerEvent"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "anim.timing.setVisibilityToggle",
+          "kind": "behavior",
+          "subject": [
+            "p:set",
+            "p:cBhvr",
+            "p:attrNameLst/p:attrName",
+            "p:to"
+          ],
+          "value": "Discrete property assignment via p:set updates the property named in p:cBhvr/p:attrNameLst/p:attrName (most often 'style.visibility') to p:to/p:strVal; entrance animations pair an initial p:set assigning 'visible' with @dur='1' and @fill='hold', whereas exit sequences assign 'hidden' after playback.",
+          "viewer_relevance": "Drives initial shape hiding before entrance effects and post-exit removal during playback.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.5.8 p:attrNameLst, §19.5.22 p:cBhvr, §19.5.66 p:set"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "anim.timing.interpolatedAndMotionBehaviors",
+          "kind": "content-model",
+          "subject": [
+            "p:anim",
+            "p:animClr",
+            "p:animScale",
+            "p:animRot",
+            "p:animMotion"
+          ],
+          "value": {
+            "p_anim": "Interpolates numeric or string properties across p:tavLst/p:tav keyframe stops (@tm in 1/1000ths) or @from/@to/@by values under @calcmode.",
+            "p_animClr": "Animates color properties in @clrSpc ('rgb' or 'hsl') along @dir ('cw' or 'ccw') using p:from, p:to, or p:by.",
+            "p_animScale": "Scales target width and height via p:from/p:to/p:by @x and @y measured in thousandths of a percent.",
+            "p_animRot": "Rotates a target shape using @from/@to/@by in 1/60000th-degree units.",
+            "p_animMotion": "Translates the shape center along p:animMotion/@path commands (M, L, C, E, Z and relative lowercase forms) in normalized 0..1 slide-size coordinates."
+          },
+          "viewer_relevance": "Motion paths must scale normalized 0..1 coordinate pairs by actual slide width and height before painting.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.5.1 p:anim, §19.5.2 p:animClr, §19.5.4 p:animMotion, §19.5.5 p:animRot, §19.5.6 p:animScale"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "anim.timing.animEffectFilter",
+          "kind": "attributes",
+          "subject": [
+            "p:animEffect",
+            "p:animEffect/@transition",
+            "p:animEffect/@filter"
+          ],
+          "value": {
+            "transition_modes": [
+              "in",
+              "out",
+              "none"
+            ],
+            "filter_syntax": "Identifies parameterized transition shaders such as 'fade', 'wipe(right)', 'blinds(horizontal)', 'box(in)', 'dissolve', and 'wheel(4)'.",
+            "progress_points": "Optional p:prLst keyframes modulate filter progress fraction when non-linear easing is specified."
+          },
+          "viewer_relevance": "Indicates whether an effect reveals a hidden target ('in') or conceals a visible target ('out').",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.5.3 p:animEffect, §19.7.29 ST_TLAnimateEffectTransition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "anim.timing.paragraphBuildList",
+          "kind": "content-model",
+          "subject": [
+            "p:bldLst",
+            "p:bldP",
+            "p:txEl/p:pRg"
+          ],
+          "value": {
+            "build_entry": "p:timing/p:bldLst/p:bldP declares @spid, @grpId, @build ('allAtOnce', 'p', 'cust', 'whole'), @bldLvl, @animBg, and @rev for shape text builds.",
+            "paragraph_slice": "Individual animation behaviors scope their target via p:tgtEl/p:spTgt/p:txEl/p:pRg using 0-based inclusive paragraph indices @st and @end."
+          },
+          "viewer_relevance": "Allows interactive players to reveal bullet paragraphs step-by-step while keeping sibling bullets hidden.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.5.14 p:bldLst, §19.5.16 p:bldP, §19.5.56 p:pRg, §19.5.91 p:txEl"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "anim.timing.odpSmilContainersAndNodeType",
+          "kind": "content-model",
+          "subject": [
+            "anim:par",
+            "anim:seq",
+            "anim:iterate",
+            "@presentation:node-type"
+          ],
+          "value": {
+            "containers": "ODP pages attach SMIL timelines via <anim:par presentation:node-type='timing-root'> wrapping <anim:seq presentation:node-type='main-sequence'> or 'interactive-sequence', plus <anim:iterate>.",
+            "node_types": [
+              "timing-root",
+              "main-sequence",
+              "interactive-sequence",
+              "on-click",
+              "with-previous",
+              "after-previous",
+              "default"
+            ],
+            "preset_classes": [
+              "entrance",
+              "exit",
+              "emphasis",
+              "motion-path",
+              "ole-action",
+              "media-call"
+            ],
+            "iterate_attrs": "<anim:iterate> splits text targets using @anim:iterate-type ('by-paragraph', 'by-word', 'by-letter') and @anim:iterate-interval."
+          },
+          "viewer_relevance": "Maps directly onto PresentationML p:par/p:seq trees, click-step semantics, and paragraph-level builds.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §15.2 anim:par, anim:seq, anim:iterate, §19.399 presentation:node-type, §19.403 presentation:preset-class"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "anim.timing.odpSmilLeafBehaviors",
+          "kind": "mapping",
+          "subject": [
+            "anim:set",
+            "anim:animate",
+            "anim:animateMotion",
+            "anim:transitionFilter"
+          ],
+          "value": {
+            "target_binding": "Leaf behaviors select a draw shape by @smil:targetElement matching xml:id, optionally refined by @anim:sub-item (such as 'text' or 'background').",
+            "primitives": {
+              "anim:set": "Assigns discrete property states like smil:attributeName='visibility' with smil:to='visible' or 'hidden'.",
+              "anim:animate": "Interpolates named attributes across smil:values and smil:keyTimes or smil:from/smil:to.",
+              "anim:animateMotion": "Moves a shape along an svg:path encoded in 0..1 normalized slide coordinates.",
+              "anim:animateColor_Transform": "anim:animateColor interpolates rgb/hsl stops; anim:animateTransform drives translate, scale, rotate, or skew.",
+              "anim:transitionFilter": "Applies SMIL visual transitions via @smil:type, @smil:subtype, and @smil:mode ('in' or 'out')."
+            }
+          },
+          "viewer_relevance": "Enables unified animation state extraction across both OOXML PresentationML and ODF Impress decks.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §15.3 anim:set, anim:animate, anim:animateMotion, anim:animateColor, anim:animateTransform, anim:transitionFilter"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "anim.timing.repeatAndAutoReverse",
+          "kind": "attributes",
+          "subject": [
+            "p:cTn/@repeatCount",
+            "p:cTn/@autoRev",
+            "@smil:repeatCount",
+            "@smil:autoReverse"
+          ],
+          "value": {
+            "ooxml": "p:cTn/@repeatCount counts cycles in 1/1000 units (1000 = one full pass, or 'indefinite'), optionally capped by @repeatDur; @autoRev='true' plays backward after each forward pass.",
+            "odp": "@smil:repeatCount takes a positive decimal iteration count or 'indefinite', paired with boolean @smil:autoReverse."
+          },
+          "viewer_relevance": "Auto-reversing nodes double each iteration's elapsed span and end back at their starting state after even pass counts.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.5.33 p:cTn (@repeatCount, @repeatDur, @autoRev)"
+            },
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §19.436 smil:autoReverse, §19.452 smil:repeatCount"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "anim.timing.staticFinalFrameVisibility",
+          "kind": "invariant",
+          "subject": "static-viewer final-frame vs initial-frame visibility invariant",
+          "value": {
+            "interactive_start": "At slide entry (t=0) during interactive playback, shapes bound to a mainSeq entrance preset ('entr'/'entrance') or initial visibility='hidden' remain hidden until their step triggers, while exit-only targets start visible and disappear after their exit step completes.",
+            "static_renderers": "Static slide, thumbnail, and PDF/print renderers must never blank out entrance-animated shapes; they either paint the resting shape tree without applying hide-at-start rules or resolve settled post-build visibility so entrance objects appear while explicitly deciding whether terminal exit objects stay visible for print legibility."
+          },
+          "viewer_relevance": "Prevents empty-looking slide previews when all body bullets carry click-triggered entrance effects.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.5.33 p:cTn, §19.5.66 p:set"
+            },
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §15.2, §15.3.3 anim:set"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "anim.timing.viewerChecklist",
+          "kind": "invariant",
+          "subject": "animation and SMIL timing viewer checklist",
+          "value": [
+            "Walk p:timing/p:tnLst and ODP <anim:par> timing-root containers recursively, keeping parallel vs sequential time-axis rules intact.",
+            "Advance clickEffect/on-click groups step-by-step while firing withEffect/with-previous concurrently and chaining afterEffect/after-previous upon completion.",
+            "Multiply normalized 0..1 coordinates in p:animMotion and <anim:animateMotion> by resolved slide canvas width and height.",
+            "Scope p:txEl/p:pRg paragraph ranges and <anim:iterate> text targets so bullet-by-bullet builds reveal individual paragraphs cleanly.",
+            "Preserve visibility of entrance-animated shapes in static/print views instead of evaluating t=0 hide rules without running the timeline."
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.3.1.48, §19.5"
+            },
+            {
+              "spec": "OASIS-ODF-1.3",
+              "ref": "Part 3 §15"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "pml-slides-placeholders": {
       "$schema": "./facts.schema.json",
       "fact_set": "pml-slides-placeholders",
@@ -45199,6 +46118,278 @@
         }
       ]
     },
+    "html-export-accessibility": {
+      "$schema": "./mappings.schema.json",
+      "mapping": "html-export-accessibility",
+      "direction": "ooxml-odf-to-html",
+      "rows": [
+        {
+          "ooxml": "docProps/core.xml dc:title + w:lang/@w:val",
+          "odf": "meta.xml office:meta/dc:title + fo:language / fo:country",
+          "html": "<html lang='bcp47'> and <head><title>...</title></head> with scoped lang attributes on foreign spans",
+          "rule": "normalize primary document language into a BCP-47 tag on <html>, emit dc:title into <title>, and attach lang overrides to mixed-language spans",
+          "fidelity": "lossless",
+          "viewer_impact": "metadata"
+        },
+        {
+          "ooxml": "w:pStyle Heading1..Heading9 + w:pPr/w:outlineLvl",
+          "odf": "text:h/@text:outline-level (1..10)",
+          "html": "<h1>..<h6> for outline levels 1..6; <div role='heading' aria-level='N'> for outline levels 7+",
+          "rule": "map heading outline depth directly to HTML heading elements and ARIA heading levels beyond h6 without breaking document hierarchy",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        },
+        {
+          "ooxml": "wp:docPr / p:cNvPr (@descr, @title, adec:decorative)",
+          "odf": "svg:title + svg:desc children inside draw:frame / draw:custom-shape",
+          "html": "<img alt='...'> or <svg role='img' aria-labelledby='titleId descId'>, and alt='' aria-hidden='true' when decorative",
+          "rule": "bind alternative descriptions to HTML alt/ARIA labels and suppress decorative graphics from the accessibility tree when flagged decorative",
+          "fidelity": "lossless",
+          "viewer_impact": "metadata"
+        },
+        {
+          "ooxml": "w:tblHeader + w:tblCaption + w:tblDescription + w:tblLook (@w:firstRow, @w:firstColumn)",
+          "odf": "table:table-header-rows + table:title / table:desc",
+          "html": "<table><caption>...</caption><thead>...</thead><th scope='col|row'>...</th></table>",
+          "rule": "emit table captions, convert repeating header rows into <th scope='col'>, and promote first-column header cells to <th scope='row'> when enabled",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "complex irregular merged headers require explicit headers/id references rather than simple scope attributes"
+        },
+        {
+          "ooxml": "w:hyperlink / a:hlinkClick (@r:id, @w:anchor, @w:tooltip) + w:bookmarkStart/@w:name",
+          "odf": "text:a (@xlink:href, @office:title) + text:bookmark/@text:name",
+          "html": "<a href='...' title='...'> and unique id='...' anchor targets on paragraphs or inline spans",
+          "rule": "resolve external relationship URIs or internal bookmark fragments onto href targets and emit matching id attributes at bookmark start offsets",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        },
+        {
+          "ooxml": "w:footnoteReference / w:endnoteReference + w:hdr / w:ftr",
+          "odf": "text:note (@text:note-class) + style:header / style:footer",
+          "html": "<a role='doc-noteref' href='#fn-N'> linked to <aside role='doc-footnote' id='fn-N'>, plus <header>/<footer aria-label='...'> once per section",
+          "rule": "collect note bodies into semantic DPUB-ARIA footnote regions with bidirectional jump links and emit running page chrome once outside main reading flow",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "per-page running header/footer repetition and page-bottom footnote placement condense into section-level HTML landmarks"
+        },
+        {
+          "ooxml": "m:oMath / m:oMathPara + PresentationML slide p:spTree shape sequence",
+          "odf": "draw:object MathML markup + draw:page/@draw:nav-order",
+          "html": "native HTML5 <math> MathML tree (converting OMML when needed) and DOM nodes ordered by @draw:nav-order while keeping visual CSS/SVG coordinates",
+          "rule": "serialize equations as accessible MathML subtrees and order slide DOM elements by draw:nav-order (decoupling keyboard tab/reading order from visual z-index)",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "legacy Equation.3 OLE objects lacking OMML/MathML fall back to paired raster image alt text unless an MTEF converter runs"
+        }
+      ]
+    },
+    "html-export-shapes-svg": {
+      "$schema": "./mappings.schema.json",
+      "mapping": "html-export-shapes-svg",
+      "direction": "ooxml-odf-to-html",
+      "rows": [
+        {
+          "ooxml": "a:prstGeom (@prst, a:avLst) and a:custGeom (a:gdLst, a:pathLst)",
+          "odf": "draw:custom-shape/draw:enhanced-geometry (@draw:type, @draw:modifiers, @draw:enhanced-path, draw:equation)",
+          "html": "<svg viewBox='0 0 W H'><path d='...'/></svg> emitted from evaluated geometry guides",
+          "rule": "solve adjustment modifiers and guide formulas into cubic/quadratic Bezier and arc SVG path commands inside a shape-local viewBox",
+          "fidelity": "display-only",
+          "viewer_impact": "layout",
+          "loss_detail": "parametric adjustment handles and guide equations are baked into static SVG path geometry"
+        },
+        {
+          "ooxml": "a:xfrm (a:off, a:ext, @rot, @flipH, @flipV) + grpSp/a:chOff/a:chExt",
+          "odf": "svg:x, svg:y, svg:width, svg:height, draw:transform, draw:g",
+          "html": "SVG <g transform='translate(...) rotate(...) scale(...)'> or CSS transform in px/pt coordinates",
+          "rule": "convert EMU/twip/cm coordinates and 1/60000-degree angles into CSS pixels and SVG matrix/transform lists with group child scaling",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "a:solidFill, a:gradFill (a:lin, a:path, a:gsLst), a:pattFill, a:alpha",
+          "odf": "draw:fill, draw:fill-color, draw:gradient, draw:hatch, draw:opacity",
+          "html": "SVG fill / fill-opacity attributes paired with <defs><linearGradient>, <radialGradient>, or <pattern>",
+          "rule": "emit resolved color stops, gradient vectors, and alpha multipliers into SVG paint servers referenced by fill='url(#...)'",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "DrawingML path/shape gradients and complex tileRect offsets approximate onto radialGradient or multi-layer SVG shapes"
+        },
+        {
+          "ooxml": "a:ln (@w, @cap, a:prstDash, a:custDash, a:headEnd, a:tailEnd)",
+          "odf": "svg:stroke-width, svg:stroke-linecap, draw:stroke-dash, draw:marker-start/end",
+          "html": "SVG stroke, stroke-width, stroke-linecap, stroke-linejoin, stroke-dasharray, and <defs><marker> arrowheads",
+          "rule": "map stroke widths, cap/join modes, dash patterns, and arrow geometries onto SVG stroke styling and orient='auto' marker definitions",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "compound double/triple line types (a:ln/@cmpd) and angled arrow tip clipping require expanded multi-stroke paths"
+        },
+        {
+          "ooxml": "wp:anchor (wp:positionH/V, wp:wrapSquare, wp:wrapTight, wp:wrapNone) + z-order",
+          "odf": "draw:frame (@text:anchor-type, style:wrap, @draw:z-index)",
+          "html": "CSS float with shape-outside: polygon(...) for wrapped figures, or position: absolute with explicit z-index",
+          "rule": "map behindDoc/inFrontOfText overlays to positioned layers using z-index and convert tight wrap polygons into CSS shape-outside",
+          "fidelity": "structural-loss",
+          "viewer_impact": "layout",
+          "loss_detail": "anchor-to-paragraph vertical page clamping and square wrap-both-sides reflow differ from standard CSS float box rules"
+        },
+        {
+          "ooxml": "a:blip (@r:embed, a:srcRect, a:alphaModFix) + asvg:svgBlip extension",
+          "odf": "draw:image (@xlink:href) + fo:clip crop rect",
+          "html": "inline <svg> when asvg:svgBlip or SVG payload exists; otherwise <img src='...'> or SVG <image> clipped via <clipPath> / CSS clip-path",
+          "rule": "prefer embedded vector SVG payloads over raster fallbacks when available and enforce srcRect/fo:clip bounds via clip-path",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "Office bitmap color-transform effects (duotone, recolor, biLevel) require CSS/SVG filter approximations or pre-baked PNGs"
+        },
+        {
+          "ooxml": "p:txBody / wps:txbx (a:bodyPr @anchor, @vert, @lIns/@rIns/@tIns/@bIns, a:normAutofit)",
+          "odf": "draw:text-box with fo:padding* and draw:textarea-vertical-align",
+          "html": "SVG <foreignObject> containing flex-aligned HTML text blocks, or native SVG <text>/<textPath> for curved WordArt",
+          "rule": "embed styled HTML text inside <foreignObject> matching bodyPr insets and vertical alignment, reserving <textPath> for warped Fontwork/WordArt",
+          "fidelity": "partial",
+          "viewer_impact": "text",
+          "loss_detail": "normAutofit font scaling and multi-column shape text flow do not auto-shrink inside static <foreignObject> without script measurement"
+        }
+      ]
+    },
+    "html-export-tables-borders": {
+      "$schema": "./mappings.schema.json",
+      "mapping": "html-export-tables-borders",
+      "direction": "ooxml-odf-to-html",
+      "rows": [
+        {
+          "ooxml": "w:tbl/w:tblGrid/w:gridCol/@w:w + w:tblPr/w:tblW",
+          "odf": "table:table/table:table-column (@table:number-columns-repeated) + style:column-width",
+          "html": "<table><colgroup><col style='width: ...'/></colgroup></table> with CSS table width",
+          "rule": "expand repeated ODF columns and convert gridCol twips or physical lengths into colgroup col widths",
+          "fidelity": "lossless",
+          "viewer_impact": "layout"
+        },
+        {
+          "ooxml": "w:tblPr/w:tblLayout/@w:type (fixed | autofit)",
+          "odf": "style:table-properties (style:width, table:align)",
+          "html": "CSS table-layout: fixed | auto and horizontal margin alignment",
+          "rule": "emit table-layout: fixed when grid widths are explicit and table-layout: auto for content-sized tables",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "browser autofit column redistribution algorithms differ slightly from Word and LibreOffice content-width heuristics"
+        },
+        {
+          "ooxml": "w:tcPr/w:gridSpan + w:tcPr/w:vMerge (restart | continue)",
+          "odf": "table:table-cell (@table:number-columns-spanned, @table:number-rows-spanned) + table:covered-table-cell",
+          "html": "<td colspan='N' rowspan='M'> (or <th>) omitting covered placeholder elements",
+          "rule": "compute row span lengths across vMerge continue runs, attach colspan/rowspan to the anchor cell, and suppress covered slots in HTML",
+          "fidelity": "lossless",
+          "viewer_impact": "structure"
+        },
+        {
+          "ooxml": "w:tblBorders + w:tcBorders (top, left, bottom, right, insideH, insideV, tl2br, tr2bl)",
+          "odf": "style:table-cell-properties fo:border*, table:border-model",
+          "html": "CSS border-collapse: collapse, border-top/right/bottom/left properties, and inline SVG or CSS linear-gradient overlay for diagonal strokes",
+          "rule": "resolve border precedence between table, row, and cell declarations onto collapsed cell borders, falling back to background SVG strokes for diagonals",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "triple-line, wave, and 3D embossed OOXML/ODF border styles collapse onto standard CSS solid, double, dashed, or dotted strokes"
+        },
+        {
+          "ooxml": "w:tcPr/w:shd (@w:fill, @w:val) + w:tcPr/w:tcMar + w:tcPr/w:vAlign",
+          "odf": "style:table-cell-properties fo:background-color, fo:padding*, style:vertical-align",
+          "html": "CSS background-color (or repeating pattern gradient), padding-top/right/bottom/left, and vertical-align (top | middle | bottom)",
+          "rule": "map resolved shading fill colors, cell margins/padding, and vertical cell alignment directly onto td/th declarations",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "OOXML hatch shading patterns (pct25, diagStripe, etc.) flatten to solid blended RGB colors or approximate CSS repeating-linear-gradients"
+        },
+        {
+          "ooxml": "w:trPr/w:tblHeader + w:trPr/w:trHeight + w:trPr/w:cantSplit",
+          "odf": "table:table-header-rows + style:table-row-properties style:row-height / fo:keep-together",
+          "html": "<thead> grouping header rows, <tbody> for body rows, CSS height / min-height, and break-inside: avoid",
+          "rule": "wrap header rows in <thead> so print/paged views repeat headers, enforce exact vs atLeast heights via height/min-height, and set break-inside: avoid for cantSplit",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "non-contiguous header rows or nested split-prevention constraints outside print media do not repeat in continuous screen scrolling"
+        },
+        {
+          "ooxml": "w:tblPr/w:tblStyle + w:tblPr/w:tblLook conditional flags + w:cnfStyle",
+          "odf": "table:table/@table:template-name + @table:use-first-row-styles / @table:use-banding-rows-styles",
+          "html": "resolved inline/class styles per cell or CSS :first-child / :nth-child(even) table rules",
+          "rule": "evaluate conditional row/column/corner style overrides during export so every cell receives its effective computed border and shading",
+          "fidelity": "display-only",
+          "viewer_impact": "layout",
+          "loss_detail": "live conditional style inheritance metadata (tblLook flags) is flattened into static cell CSS rules"
+        }
+      ]
+    },
+    "html-export-text-layout": {
+      "$schema": "./mappings.schema.json",
+      "mapping": "html-export-text-layout",
+      "direction": "ooxml-odf-to-html",
+      "rows": [
+        {
+          "ooxml": "w:pPr/w:spacing (@w:before, @w:after, @w:line, @w:lineRule) + w:ind (@w:left, @w:right, @w:hanging, @w:firstLine)",
+          "odf": "style:paragraph-properties fo:margin-top/bottom/left/right, fo:line-height, fo:text-indent",
+          "html": "<p> or <div> with CSS margin-block, margin-inline, line-height, and text-indent (negative for hanging indent paired with padding-inline-start)",
+          "rule": "convert twips/EMU or ODF physical lengths into CSS pt/px/em units; fold adjacent paragraph margins according to office collapse semantics when exporting fixed CSS margin-block values",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "Word exact/atLeast lineRule caps and contextualSpacing flags do not map 1:1 to standard CSS line-height without explicit per-line wrapping"
+        },
+        {
+          "ooxml": "w:pPr/w:jc @w:val (left, center, right, both, distribute, mediumKashida)",
+          "odf": "style:paragraph-properties fo:text-align + fo:text-align-last",
+          "html": "CSS text-align (start, center, end, justify) and text-align-last (start, justify)",
+          "rule": "map alignment tokens to logical CSS text-align values and emit text-align-last when justify behavior diverges on the final line",
+          "fidelity": "partial",
+          "viewer_impact": "layout",
+          "loss_detail": "kashida elongation and distributed inter-character spacing lack identical cross-browser CSS justification behavior"
+        },
+        {
+          "ooxml": "w:rPr (w:rFonts, w:sz, w:b, w:i, w:u, w:strike, w:color, w:vertAlign, w:highlight)",
+          "odf": "style:text-properties fo:font-family, fo:font-size, fo:font-weight/style, style:text-underline-style, fo:color, style:text-position",
+          "html": "<span>, <strong>, <em>, <sup>, <sub> styled with CSS font-family stack, font-size, color, background-color, and text-decoration-*",
+          "rule": "emit semantic inline elements or span classes with resolved theme colors, font fallback stacks, and vertical-align super/sub offsets",
+          "fidelity": "partial",
+          "viewer_impact": "text",
+          "loss_detail": "complex-script vs East Asian script font slot switching and custom underline patterns flatten onto CSS font-family fallback and basic text-decoration lines"
+        },
+        {
+          "ooxml": "w:pPr/w:bidi, w:rPr/w:rtl, w:lang/@w:val",
+          "odf": "style:writing-mode, fo:language, fo:country",
+          "html": "HTML dir='rtl'|'ltr', lang BCP-47 tags, <bdi>, and CSS writing-mode / direction",
+          "rule": "attach resolved BCP-47 lang attributes and explicit dir/writing-mode boundaries onto paragraph blocks and directional inline runs",
+          "fidelity": "lossless",
+          "viewer_impact": "text"
+        },
+        {
+          "ooxml": "w:pPr/w:numPr (w:ilvl, w:numId) referencing numbering.xml",
+          "odf": "text:list, text:list-item, text:list-style",
+          "html": "nested <ol> / <ul> / <li> elements styled with CSS counter-reset, counter-increment, and ::marker content",
+          "rule": "reconstruct list nesting from ilvl or text:list depth and emit CSS counters or explicit list-style-type strings for multi-level numbering templates",
+          "fidelity": "partial",
+          "viewer_impact": "structure",
+          "loss_detail": "custom tab alignment after bullet markers and picture/Wingdings glyph bullets lose exact native tab-stop metrics unless baked into ::marker padding"
+        },
+        {
+          "ooxml": "w:pPr/w:tabs/w:tab (@w:val, @w:pos, @w:leader) + w:r/w:tab",
+          "odf": "style:paragraph-properties/style:tab-stops + text:tab",
+          "html": "inline flex leader <span class='tab-leader'> with flex-grow and CSS border-bottom dotted/dashed, or measured inline-block spacer",
+          "rule": "approximate tab advance stops by computing horizontal offset to the next declared tab position or using flex-grow spans for right-aligned leader lines",
+          "fidelity": "display-only",
+          "viewer_impact": "layout",
+          "loss_detail": "HTML lacks native line-grid tab stops; decimal alignment and dynamic wrap-dependent tab jumps become fixed visual approximations"
+        },
+        {
+          "ooxml": "w:sectPr (w:cols, w:pgSz, w:pgMar) + w:br[@w:type='page']",
+          "odf": "style:columns, style:page-layout-properties, fo:break-before='page'",
+          "html": "<section> with CSS column-count / column-gap, @page print rules, and CSS break-before: page",
+          "rule": "wrap section ranges in CSS multi-column containers when cols > 1 and emit print media page dimensions plus explicit break hints",
+          "fidelity": "structural-loss",
+          "viewer_impact": "layout",
+          "loss_detail": "continuous HTML viewport scrolling drops fixed physical page frames, running headers/footers per page, and automatic column balancing boundaries"
+        }
+      ]
+    },
     "links-notes": {
       "mapping": "links-notes",
       "direction": "both",
@@ -46869,6 +48060,75 @@
     }
   },
   "conformance": {
+    "animations-timing": {
+      "suite": "animations-timing",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "autorev-doubles-cycle-total",
+          "input": {
+            "durMs": 500,
+            "repeatCount": 2,
+            "autoRev": true
+          },
+          "expected": {
+            "totalMs": 2000
+          }
+        },
+        {
+          "id": "no-autorev-total",
+          "input": {
+            "durMs": 500,
+            "repeatCount": 2,
+            "autoRev": false
+          },
+          "expected": {
+            "totalMs": 1000
+          }
+        },
+        {
+          "id": "exit-hides-final-frame",
+          "input": {
+            "initiallyVisible": true,
+            "hasEntrance": false,
+            "hasExit": true
+          },
+          "expected": {
+            "finalVisible": false
+          }
+        },
+        {
+          "id": "entrance-final-frame-visible",
+          "input": {
+            "initiallyVisible": false,
+            "hasEntrance": true,
+            "hasExit": false
+          },
+          "expected": {
+            "finalVisible": true
+          }
+        },
+        {
+          "id": "entrance-hides-initial-frame",
+          "input": {
+            "initiallyVisible": true,
+            "hasEntrance": true
+          },
+          "expected": {
+            "initialVisible": false
+          }
+        },
+        {
+          "id": "click-effect-node-is-click-triggered",
+          "input": {
+            "nodeType": "clickEffect"
+          },
+          "expected": {
+            "clickTriggered": true
+          }
+        }
+      ]
+    },
     "charts": {
       "suite": "charts",
       "source": "formal/lean reference model",

@@ -63,6 +63,7 @@ export const SUITE_FILES = [
   "dml-guides-effects.json",
   "wml-modern.json",
   "odf-pdf-deep.json",
+  "animations-timing.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -2593,6 +2594,27 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         }
         default:
           break;
+      }
+      break;
+    }
+    case "animations-timing": {
+      // Mirrors formal/lean Presentations (animation timing): total duration with
+      // autoRev doubling, static final/initial frame visibility, click-triggered nodes.
+      if ("durMs" in input) {
+        const cycle = input.autoRev === true ? Number(input.durMs) * 2 : Number(input.durMs);
+        return { totalMs: cycle * Number(input.repeatCount) };
+      }
+      if ("hasExit" in input) {
+        if (input.hasExit === true) return { finalVisible: false };
+        if (input.hasEntrance === true) return { finalVisible: true };
+        return { finalVisible: input.initiallyVisible === true };
+      }
+      if ("hasEntrance" in input) {
+        return { initialVisible: input.hasEntrance === true ? false : input.initiallyVisible === true };
+      }
+      if ("nodeType" in input) {
+        const t = String(input.nodeType);
+        return { clickTriggered: t === "clickEffect" || t === "on-click" };
       }
       break;
     }

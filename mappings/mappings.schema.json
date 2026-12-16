@@ -8,7 +8,7 @@
     "$schema": { "type": "string" },
     "mapping": { "type": "string" },
     "direction": {
-      "enum": ["both", "ooxml-to-odf", "odf-to-ooxml", "ooxml-odf-to-pdf"]
+      "enum": ["both", "ooxml-to-odf", "odf-to-ooxml", "ooxml-odf-to-pdf", "ooxml-odf-to-html"]
     },
     "rows": {
       "type": "array",
@@ -25,6 +25,7 @@
         "ooxml": { "type": "string" },
         "odf": { "type": "string" },
         "pdf": { "type": "string" },
+        "html": { "type": "string" },
         "rule": { "type": "string" },
         "fidelity": {
           "enum": ["lossless", "display-only", "partial", "structural-loss"]

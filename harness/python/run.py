@@ -68,6 +68,7 @@ SUITE_FILES: tuple[str, ...] = (
     "dml-guides-effects.json",
     "wml-modern.json",
     "odf-pdf-deep.json",
+    "animations-timing.json",
 )
 
 HERE = Path(__file__).resolve().parent
@@ -2526,6 +2527,25 @@ def _eval_odf_pdf_deep(inp: dict[str, Any]) -> dict[str, Any] | None:
     return None
 
 
+def _eval_animations_timing(inp: dict[str, Any]) -> dict[str, Any] | None:
+    # Mirrors formal/lean Presentations (animation timing): total duration with autoRev
+    # doubling, static final/initial frame visibility, and click-triggered node types.
+    if "durMs" in inp and "repeatCount" in inp:
+        cycle = inp["durMs"] * 2 if inp.get("autoRev") is True else inp["durMs"]
+        return {"totalMs": cycle * inp["repeatCount"]}
+    if "hasExit" in inp:
+        if inp["hasExit"] is True:
+            return {"finalVisible": False}
+        if inp.get("hasEntrance") is True:
+            return {"finalVisible": True}
+        return {"finalVisible": inp.get("initiallyVisible") is True}
+    if "hasEntrance" in inp:
+        return {"initialVisible": False if inp["hasEntrance"] is True else inp.get("initiallyVisible") is True}
+    if "nodeType" in inp:
+        return {"clickTriggered": js_str(inp["nodeType"]) in ("clickEffect", "on-click")}
+    return None
+
+
 def _eval_wml_modern(inp: dict[str, Any]) -> dict[str, Any] | None:
     if "parentVal" in inp:
         value = js_str(inp["changeVal"]) if inp.get("showOriginal") is True else js_str(inp["parentVal"])
@@ -2601,6 +2621,7 @@ _SUITE_EVALUATORS = {
     "dml-guides-effects": _eval_dml_guides_effects,
     "odf-pdf-deep": _eval_odf_pdf_deep,
     "wml-modern": _eval_wml_modern,
+    "animations-timing": _eval_animations_timing,
 }
 
 

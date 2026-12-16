@@ -15,7 +15,7 @@ test("traceability maps every conformance suite and Alloy model to real fact set
   validateTraceabilityMappings();
   const suites = buildConformanceTraces();
   const alloy = buildAlloyTraces();
-  assert.equal(suites.length, 57);
+  assert.equal(suites.length, 58);
   assert.equal(alloy.length, 50);
   for (const s of suites) {
     assert.ok(s.factSets.length > 0, `suite ${s.file} unmapped`);

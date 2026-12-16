@@ -57,4 +57,47 @@ def isValidPlaceholderType (ph : String) : Bool :=
 
 theorem phType_hdr_valid : isValidPlaceholderType "hdr" = true := by decide
 
+/-! ## Animation timing timeline resolution
+  Facts: facts/pml-odp-animations-timing.json
+  Pure Nat/Bool/String only: no Float, no sorry; proofs are kernel-checked decide/rfl. -/
+
+/-- Total wall-clock duration of one animation: a cycle of `durMs` (doubled by the
+    `autoRev` reverse pass) repeated `repeatCount` times. -/
+def animTotalDurationMs (durMs repeatCount : Nat) (autoRev : Bool) : Nat :=
+  let cycle := if autoRev then durMs * 2 else durMs
+  cycle * repeatCount
+
+theorem anim_autorev_doubles_cycle (durMs repeatCount : Nat) :
+    animTotalDurationMs durMs repeatCount true
+      = 2 * animTotalDurationMs durMs repeatCount false := by
+  show (durMs * 2) * repeatCount = 2 * (durMs * repeatCount)
+  rw [Nat.mul_right_comm, Nat.mul_comm]
+
+/-- Static-viewer final-frame visibility. An exit effect hides the shape at the end of
+    the timeline; otherwise an entrance effect leaves it shown; otherwise the initial
+    visibility stands. -/
+def animFinalFrameVisible (initiallyVisible : Bool) (hasEntrance hasExit : Bool) : Bool :=
+  if hasExit then false
+  else if hasEntrance then true
+  else initiallyVisible
+
+theorem anim_exit_hides_final_frame (initiallyVisible hasEntrance : Bool) :
+    animFinalFrameVisible initiallyVisible hasEntrance true = false := by
+  cases hasEntrance <;> rfl
+
+/-- Initial-frame visibility: an entrance effect hides the shape before it plays. -/
+def animInitialFrameVisible (initiallyVisible : Bool) (hasEntrance : Bool) : Bool :=
+  if hasEntrance then false else initiallyVisible
+
+theorem anim_entrance_hides_initial_frame (initiallyVisible : Bool) :
+    animInitialFrameVisible initiallyVisible true = false := rfl
+
+/-- Node types that wait for a user click before advancing. -/
+def isClickTriggered (nodeType : String) : Bool :=
+  nodeType == "clickEffect" || nodeType == "on-click"
+
+theorem isClickTriggered_click_effect : isClickTriggered "clickEffect" = true := by decide
+
+theorem isClickTriggered_with_effect_false : isClickTriggered "withEffect" = false := by decide
+
 end OfficeFormatFacts.Presentations

@@ -1,0 +1,69 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "html-export-shapes-svg",
+  "direction": "ooxml-odf-to-html",
+  "rows": [
+    {
+      "ooxml": "a:prstGeom (@prst, a:avLst) and a:custGeom (a:gdLst, a:pathLst)",
+      "odf": "draw:custom-shape/draw:enhanced-geometry (@draw:type, @draw:modifiers, @draw:enhanced-path, draw:equation)",
+      "html": "<svg viewBox='0 0 W H'><path d='...'/></svg> emitted from evaluated geometry guides",
+      "rule": "solve adjustment modifiers and guide formulas into cubic/quadratic Bezier and arc SVG path commands inside a shape-local viewBox",
+      "fidelity": "display-only",
+      "viewer_impact": "layout",
+      "loss_detail": "parametric adjustment handles and guide equations are baked into static SVG path geometry"
+    },
+    {
+      "ooxml": "a:xfrm (a:off, a:ext, @rot, @flipH, @flipV) + grpSp/a:chOff/a:chExt",
+      "odf": "svg:x, svg:y, svg:width, svg:height, draw:transform, draw:g",
+      "html": "SVG <g transform='translate(...) rotate(...) scale(...)'> or CSS transform in px/pt coordinates",
+      "rule": "convert EMU/twip/cm coordinates and 1/60000-degree angles into CSS pixels and SVG matrix/transform lists with group child scaling",
+      "fidelity": "lossless",
+      "viewer_impact": "layout"
+    },
+    {
+      "ooxml": "a:solidFill, a:gradFill (a:lin, a:path, a:gsLst), a:pattFill, a:alpha",
+      "odf": "draw:fill, draw:fill-color, draw:gradient, draw:hatch, draw:opacity",
+      "html": "SVG fill / fill-opacity attributes paired with <defs><linearGradient>, <radialGradient>, or <pattern>",
+      "rule": "emit resolved color stops, gradient vectors, and alpha multipliers into SVG paint servers referenced by fill='url(#...)'",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "DrawingML path/shape gradients and complex tileRect offsets approximate onto radialGradient or multi-layer SVG shapes"
+    },
+    {
+      "ooxml": "a:ln (@w, @cap, a:prstDash, a:custDash, a:headEnd, a:tailEnd)",
+      "odf": "svg:stroke-width, svg:stroke-linecap, draw:stroke-dash, draw:marker-start/end",
+      "html": "SVG stroke, stroke-width, stroke-linecap, stroke-linejoin, stroke-dasharray, and <defs><marker> arrowheads",
+      "rule": "map stroke widths, cap/join modes, dash patterns, and arrow geometries onto SVG stroke styling and orient='auto' marker definitions",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "compound double/triple line types (a:ln/@cmpd) and angled arrow tip clipping require expanded multi-stroke paths"
+    },
+    {
+      "ooxml": "wp:anchor (wp:positionH/V, wp:wrapSquare, wp:wrapTight, wp:wrapNone) + z-order",
+      "odf": "draw:frame (@text:anchor-type, style:wrap, @draw:z-index)",
+      "html": "CSS float with shape-outside: polygon(...) for wrapped figures, or position: absolute with explicit z-index",
+      "rule": "map behindDoc/inFrontOfText overlays to positioned layers using z-index and convert tight wrap polygons into CSS shape-outside",
+      "fidelity": "structural-loss",
+      "viewer_impact": "layout",
+      "loss_detail": "anchor-to-paragraph vertical page clamping and square wrap-both-sides reflow differ from standard CSS float box rules"
+    },
+    {
+      "ooxml": "a:blip (@r:embed, a:srcRect, a:alphaModFix) + asvg:svgBlip extension",
+      "odf": "draw:image (@xlink:href) + fo:clip crop rect",
+      "html": "inline <svg> when asvg:svgBlip or SVG payload exists; otherwise <img src='...'> or SVG <image> clipped via <clipPath> / CSS clip-path",
+      "rule": "prefer embedded vector SVG payloads over raster fallbacks when available and enforce srcRect/fo:clip bounds via clip-path",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "Office bitmap color-transform effects (duotone, recolor, biLevel) require CSS/SVG filter approximations or pre-baked PNGs"
+    },
+    {
+      "ooxml": "p:txBody / wps:txbx (a:bodyPr @anchor, @vert, @lIns/@rIns/@tIns/@bIns, a:normAutofit)",
+      "odf": "draw:text-box with fo:padding* and draw:textarea-vertical-align",
+      "html": "SVG <foreignObject> containing flex-aligned HTML text blocks, or native SVG <text>/<textPath> for curved WordArt",
+      "rule": "embed styled HTML text inside <foreignObject> matching bodyPr insets and vertical alignment, reserving <textPath> for warped Fontwork/WordArt",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "normAutofit font scaling and multi-column shape text flow do not auto-shrink inside static <foreignObject> without script measurement"
+    }
+  ]
+}

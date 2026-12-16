@@ -1,0 +1,66 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "html-export-accessibility",
+  "direction": "ooxml-odf-to-html",
+  "rows": [
+    {
+      "ooxml": "docProps/core.xml dc:title + w:lang/@w:val",
+      "odf": "meta.xml office:meta/dc:title + fo:language / fo:country",
+      "html": "<html lang='bcp47'> and <head><title>...</title></head> with scoped lang attributes on foreign spans",
+      "rule": "normalize primary document language into a BCP-47 tag on <html>, emit dc:title into <title>, and attach lang overrides to mixed-language spans",
+      "fidelity": "lossless",
+      "viewer_impact": "metadata"
+    },
+    {
+      "ooxml": "w:pStyle Heading1..Heading9 + w:pPr/w:outlineLvl",
+      "odf": "text:h/@text:outline-level (1..10)",
+      "html": "<h1>..<h6> for outline levels 1..6; <div role='heading' aria-level='N'> for outline levels 7+",
+      "rule": "map heading outline depth directly to HTML heading elements and ARIA heading levels beyond h6 without breaking document hierarchy",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "wp:docPr / p:cNvPr (@descr, @title, adec:decorative)",
+      "odf": "svg:title + svg:desc children inside draw:frame / draw:custom-shape",
+      "html": "<img alt='...'> or <svg role='img' aria-labelledby='titleId descId'>, and alt='' aria-hidden='true' when decorative",
+      "rule": "bind alternative descriptions to HTML alt/ARIA labels and suppress decorative graphics from the accessibility tree when flagged decorative",
+      "fidelity": "lossless",
+      "viewer_impact": "metadata"
+    },
+    {
+      "ooxml": "w:tblHeader + w:tblCaption + w:tblDescription + w:tblLook (@w:firstRow, @w:firstColumn)",
+      "odf": "table:table-header-rows + table:title / table:desc",
+      "html": "<table><caption>...</caption><thead>...</thead><th scope='col|row'>...</th></table>",
+      "rule": "emit table captions, convert repeating header rows into <th scope='col'>, and promote first-column header cells to <th scope='row'> when enabled",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "complex irregular merged headers require explicit headers/id references rather than simple scope attributes"
+    },
+    {
+      "ooxml": "w:hyperlink / a:hlinkClick (@r:id, @w:anchor, @w:tooltip) + w:bookmarkStart/@w:name",
+      "odf": "text:a (@xlink:href, @office:title) + text:bookmark/@text:name",
+      "html": "<a href='...' title='...'> and unique id='...' anchor targets on paragraphs or inline spans",
+      "rule": "resolve external relationship URIs or internal bookmark fragments onto href targets and emit matching id attributes at bookmark start offsets",
+      "fidelity": "lossless",
+      "viewer_impact": "structure"
+    },
+    {
+      "ooxml": "w:footnoteReference / w:endnoteReference + w:hdr / w:ftr",
+      "odf": "text:note (@text:note-class) + style:header / style:footer",
+      "html": "<a role='doc-noteref' href='#fn-N'> linked to <aside role='doc-footnote' id='fn-N'>, plus <header>/<footer aria-label='...'> once per section",
+      "rule": "collect note bodies into semantic DPUB-ARIA footnote regions with bidirectional jump links and emit running page chrome once outside main reading flow",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "per-page running header/footer repetition and page-bottom footnote placement condense into section-level HTML landmarks"
+    },
+    {
+      "ooxml": "m:oMath / m:oMathPara + PresentationML slide p:spTree shape sequence",
+      "odf": "draw:object MathML markup + draw:page/@draw:nav-order",
+      "html": "native HTML5 <math> MathML tree (converting OMML when needed) and DOM nodes ordered by @draw:nav-order while keeping visual CSS/SVG coordinates",
+      "rule": "serialize equations as accessible MathML subtrees and order slide DOM elements by draw:nav-order (decoupling keyboard tab/reading order from visual z-index)",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "legacy Equation.3 OLE objects lacking OMML/MathML fall back to paired raster image alt text unless an MTEF converter runs"
+    }
+  ]
+}
