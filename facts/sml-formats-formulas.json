@@ -94,8 +94,8 @@
         "apply_flags": ["applyNumberFormat", "applyFont", "applyFill", "applyBorder", "applyAlignment", "applyProtection"],
         "resolution": "on cellXfs/xf, apply*='0' inherits that formatting group from cellStyleXfs[@xfId], whereas apply*='1' applies the direct slot on cellXfs/xf"
       },
-      "needs": "confirm omitted apply* flag precedence over non-zero cellStyleXfs[@xfId] attributes in Microsoft Excel",
-      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.8.9 cellStyleXfs, §18.8.10 cellXfs, §18.8.45 xf" }],
+      "provenance": [{ "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.8.9 cellStyleXfs, §18.8.10 cellXfs, §18.8.45 xf" }, { "spec": "MS-OI29500", "edition": "current", "ref": "§2.1.721(e) Part 1 §18.8.45 xf (applyNumberFormat defaults)" }],
+      "note": "An omitted apply* flag on cellXfs defaults to false, so the xf follows changes to its cellStyleXfs parent (MS-OI29500 §2.1.721(e)); set apply*='1' to keep a direct override.",
       "confidence": "spec-stated"
     },
     {

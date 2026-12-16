@@ -1,0 +1,68 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "pdf-export-accessibility",
+  "direction": "ooxml-odf-to-pdf",
+  "rows": [
+    {
+      "ooxml": "w:pStyle Heading1..Heading9 / outlineLvl",
+      "odf": "text:h @text:outline-level 1..10",
+      "pdf": "/StructElem with /S /H1.. /H6 (and mapped levels in /RoleMap for deeper outlines)",
+      "rule": "map outline level to PDF heading roles; extend /RoleMap when levels exceed H6",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "levels 7–9 have no standard PDF role names without custom RoleMap entries"
+    },
+    {
+      "ooxml": "wp:docPr/@descr (DrawingML alt text) + w:drawing anchors",
+      "odf": "svg:desc, svg:title on draw:frame/draw:image",
+      "pdf": "/Figure structure element with /Alt text string or /ActualText on associated XObject",
+      "rule": "attach human-readable descriptions to figure structure nodes referencing the image XObject ID",
+      "fidelity": "lossless",
+      "viewer_impact": "metadata"
+    },
+    {
+      "ooxml": "w:lang @w:val on runs and proofing",
+      "odf": "fo:language, fo:country on styles and spans",
+      "pdf": "/Lang attribute on structure elements or BDC marked-content /Lang",
+      "rule": "normalize BCP-47 tags onto enclosing /Span or /P structure nodes for assistive language switching",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "untagged export drops language metadata except where embedded in ActualText heuristics"
+    },
+    {
+      "ooxml": "w:bookmarkStart/w:bookmarkEnd named anchors",
+      "odf": "text:bookmark-start/text:bookmark-end",
+      "pdf": "structure element /Link or /Span with /E expansion text; parallel /Dest or /Outlines entry",
+      "rule": "synchronize named bookmark tree with structure destinations for navigation and reflow landmarks",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "hidden bookmarks and collapsed outline state are viewer-specific"
+    },
+    {
+      "ooxml": "w:tblHeader rows + w:tblCaption when present",
+      "odf": "table:table-header-rows + table:coverage/caption elements",
+      "pdf": "/Table with /T title string; /TH header cells with /Scope",
+      "rule": "emit table summaries from caption text onto /Table /T where PDF/UA profile requires",
+      "fidelity": "structural-loss",
+      "viewer_impact": "structure",
+      "loss_detail": "many exports omit table captions entirely when source lacks explicit caption markup"
+    },
+    {
+      "ooxml": "w:headerReference/w:footerReference + w:pgNum field artifacts",
+      "odf": "style:header/footer text:page-number",
+      "pdf": "/Artifact marked content BDC … EMC with /Type Pagination or /Header /Footer",
+      "rule": "tag running headers and page numbers as artifacts so assistive tech can skip repetitive chrome",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "page number fields become literal text in the stream; live field update is lost"
+    },
+    {
+      "ooxml": "document core title cp:coreProperties/dc:title",
+      "odf": "dc:title in office:meta",
+      "pdf": "/Title document info entry; /ViewerPreferences /DisplayDocTitle true; /MarkInfo /Marked true",
+      "rule": "set catalog MarkInfo and viewer preferences for tagged PDF/UA baseline alongside StructTreeRoot",
+      "fidelity": "lossless",
+      "viewer_impact": "metadata"
+    }
+  ]
+}

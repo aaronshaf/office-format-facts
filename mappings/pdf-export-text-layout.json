@@ -1,0 +1,69 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "pdf-export-text-layout",
+  "direction": "ooxml-odf-to-pdf",
+  "rows": [
+    {
+      "ooxml": "w:pPr/w:spacing (@w:before, @w:after, @w:line, @w:lineRule) + w:ind (@w:left, @w:hanging, @w:firstLine)",
+      "odf": "style:paragraph-properties fo:margin-top/bottom, fo:line-height, fo:margin-left/right, fo:text-indent",
+      "pdf": "BT/ET text object; Tm/Td baseline shifts; Tw word spacing when justification expands gaps",
+      "rule": "convert paragraph before/after/line spacing and indents from twips or ODF lengths into default-user-space em/ex offsets and TJ/Tj positioning on export",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "Word line-rule modes (exact, atLeast, multiple) and ODF line-height at= constraints do not map 1:1 to PDF leading; exports approximate with fixed leading"
+    },
+    {
+      "ooxml": "w:pPr/w:jc @w:val (left, center, right, both, distribute, mediumKashida, …)",
+      "odf": "style:paragraph-properties fo:text-align + fo:text-align-last for justify variants",
+      "pdf": "TJ with per-glyph position arrays; Tc character spacing; Tw for last-line justify gaps",
+      "rule": "emit justified lines as TJ kerning adjustments or Tw on the final line; center/right via Tm x origin or content-stream x shifts",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "distribute, mediumKashida, and ODF justify-with-last-left do not have identical PDF justification algorithms"
+    },
+    {
+      "ooxml": "w:pPr/w:tabs/w:tab (@w:val, @w:pos, @w:leader)",
+      "odf": "style:paragraph-properties style:tab-stops (@style:position, @style:type, @style:char)",
+      "pdf": "horizontal Tm/Td moves to tab-stop user coordinates; optional leader glyphs as repeated Tj",
+      "rule": "map tab-stop positions from twips or centimeters into page user units and advance the text matrix at tab characters",
+      "fidelity": "display-only",
+      "viewer_impact": "layout",
+      "loss_detail": "dot/underscore leaders and decimal-aligned tabs depend on font metrics; PDF stores only final glyph positions"
+    },
+    {
+      "ooxml": "w:rPr (w:rFonts, w:sz, w:szCs, w:b, w:i, w:strike, w:color, w:spacing, w:kern, w:position)",
+      "odf": "style:text-properties fo:font-family, fo:font-size, fo:font-weight/style, fo:color, fo:letter-spacing, fo:background-color",
+      "pdf": "/Tf font and size inside BT; Tc/Ts/Tz for spacing and horizontal scale; rg/RG text color operators",
+      "rule": "select /Type1 or CIDFont resources from resolved families and point sizes; apply synthetic bold/italic only when no matching face exists",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "complex-script size pairs, theme minor/major font slots, and ODF font-independent layout hints are flattened to one PDF font dictionary"
+    },
+    {
+      "ooxml": "w:r/w:t + w:lang/@w:val, w:rtl, w:cs",
+      "odf": "text spans with fo:language, fo:country, style:writing-mode",
+      "pdf": "literal UTF-16BE or byte string in Tj/TJ; optional marked content /Lang attribute on BT span",
+      "rule": "encode Unicode runs into the content stream using the active font encoding; set structure or marked-content language when tagged export is enabled",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "embedded font parts (fontTable + OOXML font embedding)",
+      "odf": "office:font-face-decls with embedded svg:font-face or binary font streams",
+      "pdf": "/FontFile2 (TrueType), /FontFile3 (CFF/OpenType), subset prefix, /ToUnicode CMap stream",
+      "rule": "subset embedded glyf/CFF tables to glyphs used in the export stream and attach a ToUnicode map for copy/search",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "hinting, GSUB/GPOS layout features, and color-font tables are usually dropped from subsets"
+    },
+    {
+      "ooxml": "w:sym, w:softHyphen, discretionary hyphenation in layout",
+      "odf": "text:tab-stop char U+00AD, automatic hyphenation rules",
+      "pdf": "/ActualText on TJ runs for ligatures; optional soft hyphen omitted or replaced in content stream",
+      "rule": "preserve visible glyphs in the stream while recording ActualText for accessibility when ligatures or hyphenation alter character codes",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "PDF has no soft-hyphen character property; line breaks are fixed at export time"
+    }
+  ]
+}

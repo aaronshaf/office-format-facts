@@ -136,6 +136,15 @@ function writeInventory(): void {
   console.log(`wrote ${out}`);
 }
 
+// Wave 6C triage log: pending items resolved by MS-OI29500 / ECMA-376 text
+// (their `needs` was removed from facts/*.json). Keep in sync with the facts.
+const WAVE6C_RESOLVED: Array<[string, string, string]> = [
+  ["wml.toggle.xor", "MS-OI29500 §2.1.230(a)", "Word toggle-property resolution across style levels; document default true flips on even count of false levels."],
+  ["wml.field.locked", "MS-OI29500 fldLock attribute text", "Locked field contents remain the cached result regardless of recalculation."],
+  ["wml.drawing.srcRect", "MS-OI29500 §2.1.1307(a)", "Negative srcRect percentage is an outset in Office only when the blip is not tiled."],
+  ["sml.xf.styleInheritance", "MS-OI29500 §2.1.721(e)", "Omitted apply* flag on cellXfs defaults to false, so the xf follows its cellStyleXfs parent."],
+];
+
 function writeWordPending(): void {
   const factTests = parsePageLinks();
   const rows: Array<[string, string, string, string, string]> = [];
@@ -151,18 +160,44 @@ function writeWordPending(): void {
       rows.push([fid, fset, subj, fact.needs, tests]);
     }
   }
+  const isWord = (fset: string) => fset.startsWith("wml") || fset === "mce-compat";
+  const wordRows = rows.filter((r) => isWord(r[1]));
+  const otherRows = rows.filter((r) => !isWord(r[1]));
+  const tableRow = (r: [string, string, string, string, string]) =>
+    `| \`${r[0]}\` | \`${r[1]}\` | \`${r[2]}\` | ${r[3]} | ${r[4]} |  |  |`;
+  const header = [
+    "| Fact ID | Fact Set | Subject | Needs | Linked Corpus Tests | Word build | Observed result |",
+    "|---|---|---|---|---|---|---|",
+  ];
 
   const lines = [
     "# Pending Microsoft Word observations (do not edit)",
     "",
     "Generated from `facts/*.json` entries with `needs` and linked page `tests:`.",
+    "Regenerate with `node tools/dist/facts-to-pages.js`; the triage log below is maintained in `tools/src/facts-to-pages.ts`.",
     "",
-    "| Fact ID | Fact Set | Subject | Needs | Linked Corpus Tests | Word build | Observed result |",
-    "|---|---|---|---|---|---|---|",
+    `## Resolved in Wave 6C triage (${WAVE6C_RESOLVED.length} items)`,
+    "",
+    "Resolved by Open Specifications text in `spec-cache/gate-text`; `needs` removed from the fact.",
+    "",
+    "| Fact ID | Evidence | Rule recorded |",
+    "|---|---|---|",
+    ...WAVE6C_RESOLVED.map(([id, ev, rule]) => `| \`${id}\` | ${ev} | ${rule} |`),
+    "",
+    `## Remaining Microsoft Word-Only Proprietary Ambiguities (${wordRows.length} items)`,
+    "",
+    "Behavior that only Word desktop/web builds can confirm; neither MS-OI29500, MS-OE376, MS-DOCX, ECMA-376 nor LibreOffice settles it.",
+    "",
+    ...header,
+    ...wordRows.map(tableRow),
+    "",
+    `## Remaining ambiguities in other applications and viewers (${otherRows.length} items)`,
+    "",
+    "Excel, PowerPoint, ODF/LibreOffice and PDF viewer questions. Not Word-specific; listed here so they are not mistaken for Word-only items.",
+    "",
+    ...header,
+    ...otherRows.map(tableRow),
   ];
-  for (const [fid, fset, subj, needs, tests] of rows) {
-    lines.push(`| \`${fid}\` | \`${fset}\` | \`${subj}\` | ${needs} | ${tests} |  |  |`);
-  }
   const outDir = join(ROOT, "observations");
   mkdirSync(outDir, { recursive: true });
   const out = join(outDir, "word-pending.md");

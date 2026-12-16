@@ -1,0 +1,70 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "pdf-export-links-notes",
+  "direction": "ooxml-odf-to-pdf",
+  "rows": [
+    {
+      "ooxml": "w:hyperlink @w:anchor / @r:id external URI",
+      "odf": "text:a @xlink:href or @office:name internal bookmark",
+      "pdf": "/Subtype /Link annotation; /A << /S /URI /URI (…) >> or /Dest [page /XYZ left top zoom]",
+      "rule": "paint link border quads from glyph bounds; attach URI or named destination action per resolved target",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "mailto and custom protocol handlers depend on viewer; broken relationship targets drop the link"
+    },
+    {
+      "ooxml": "w:bookmarkStart hierarchy for outline levels",
+      "odf": "text:bookmark with outline nesting",
+      "pdf": "/Outlines tree with /Title strings and /First /Last /Next /Prev /Count kids",
+      "rule": "mirror source heading bookmark depth in first-open count flags on outline items",
+      "fidelity": "display-only",
+      "viewer_impact": "structure",
+      "loss_detail": "outline expansion state and color are not stored in portable PDF"
+    },
+    {
+      "ooxml": "w:footnote/w:endnote markers + w:footnoteRef",
+      "odf": "text:note text:note-citation + text:note-body",
+      "pdf": "/StructElem /Note with /ID; superscript link to footnote body at page bottom or endnotes section",
+      "rule": "number notes in document order; duplicate back-link destinations when tagged structure is required",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "note separation, restart numbering per section, and endnote versus footnote placement vary by exporter"
+    },
+    {
+      "ooxml": "w:commentRangeStart + comments.xml anchors",
+      "odf": "office:annotation draw:frame on text ranges",
+      "pdf": "/Subtype /Text annotation with /Contents; optional /Popup child; /IRT in reply chains",
+      "rule": "place comment icons at anchor quads; store author and timestamp in annotation /T and /M when available",
+      "fidelity": "structural-loss",
+      "viewer_impact": "metadata",
+      "loss_detail": "threaded modern comment extensions and resolved/rejected state are often flattened or omitted"
+    },
+    {
+      "ooxml": "w:fldSimple TOC / PAGEREF field codes",
+      "odf": "text:table-of-content source-index-key entries",
+      "pdf": "/Link annotations on TOC lines with /GoTo /Dest to numbered destinations",
+      "rule": "freeze page numbers at export; wire TOC rows to named destinations matching paragraph anchors",
+      "fidelity": "structural-loss",
+      "viewer_impact": "text",
+      "loss_detail": "TOC is no longer updatable; PAGEREF targets break if pages reflow outside the exporter"
+    },
+    {
+      "ooxml": "w:sdt content controls (plain text, drop-down, date)",
+      "odf": "form:form form:text/form:combobox/form:date",
+      "pdf": "/AcroForm /Fields array; /Subtype /Widget with /FT /Tx, /Ch, or /Btn; /DV default value",
+      "rule": "map each control to a field dictionary with terminal field flags; generate appearance streams from layout",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "content-control lock/edit restrictions and date picker calendars are not fully represented in AcroForm"
+    },
+    {
+      "ooxml": "w:instrText HYPERLINK with \\l bookmark switch",
+      "odf": "text:a linking to text:name bookmark",
+      "pdf": "/StructElem /Link with /OBJR object reference to link annotation for tagged PDF",
+      "rule": "pair structure link elements with annotation objects so screen readers associate visible text and click target",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "untagged export may expose only annotations without structure /Link wrappers"
+    }
+  ]
+}

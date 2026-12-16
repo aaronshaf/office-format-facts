@@ -1,0 +1,70 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "pdf-export-images-colors",
+  "direction": "ooxml-odf-to-pdf",
+  "rows": [
+    {
+      "ooxml": "a:blip @r:embed / r:link + a:srcRect cropping",
+      "odf": "draw:image xlink:href + fo:clip rect or draw:transform crop",
+      "pdf": "/XObject /Subtype /Image or /Form; cm matrix; optional /SMask or /Mask soft mask",
+      "rule": "decode package image bytes to DCT or Flate image dictionary; apply crop box via image matrix or Form bounding box",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "linked-only images without embedded bytes fail unless fetched at export; exotic codecs may rasterize"
+    },
+    {
+      "ooxml": "a:srgbClr, a:schemeClr with tint/shade, a:prstClr",
+      "odf": "draw:fill-color, draw:stroke-color, draw:opacity",
+      "pdf": "rg/RG/k/K operators; /ColorSpace /DeviceRGB, /DeviceCMYK, or /ICCBased stream",
+      "rule": "resolve theme scheme colors to sRGB triplets then choose device or ICC-based space per output intent",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "spot/ Pantone and scheme tint math differ across hosts; PDF stores resolved device values only"
+    },
+    {
+      "ooxml": "a:alpha, a:alphaMod, a:alphaOff in fills",
+      "odf": "draw:opacity, draw:fill-opacity, draw:stroke-opacity",
+      "pdf": "/ExtGState dictionary with /ca and /CA; gs operator; /BM blend mode when supported",
+      "rule": "paint transparent fills and strokes using extended graphics state rather than simple alpha in image dictionaries alone",
+      "fidelity": "display-only",
+      "viewer_impact": "layout",
+      "loss_detail": "some blend modes and group isolation from DrawingML have no PDF equivalent on all viewers"
+    },
+    {
+      "ooxml": "a:gradFill (a:gs linear/lin/rad) + a:tileRect",
+      "odf": "draw:gradient draw:style linear/axial/radial with stop colors",
+      "pdf": "shading dictionary /ShadingType 2 (linear) or 3 (radial); sh operator",
+      "rule": "translate gradient stops and angles into PDF shading functions; axial ODF maps to Type 2 with transformed coords",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "path gradients, rectilinear fills with multiple stops beyond PDF function limits may segment into strips"
+    },
+    {
+      "ooxml": "a:effectLst (blur, glow, shadow)",
+      "odf": "svg:filter or draw:shadow on shapes",
+      "pdf": "/Form XObject with pre-rasterized effect or duplicate path with offset and reduced alpha",
+      "rule": "rasterize unsupported vector effects into sampled images referenced from Form XObjects on the page",
+      "fidelity": "structural-loss",
+      "viewer_impact": "layout",
+      "loss_detail": "effect parameters are not preserved; only flattened pixels remain"
+    },
+    {
+      "ooxml": "WMF/EMF metafile blips in wordprocessing or drawing parts",
+      "odf": "draw:image SVM or WMF binaries",
+      "pdf": "/Form XObject with recreated path operators or embedded raster fallback",
+      "rule": "prefer vector replay into Form streams when metafile records map to PDF path ops; otherwise rasterize at export resolution",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "metafile font and palette references may substitute faces and colors"
+    },
+    {
+      "ooxml": "blip compression target (JPEG vs PNG vs TIFF)",
+      "odf": "image/png, image/jpeg package entries",
+      "pdf": "/Filter /DCTDecode, /FlateDecode, /JPXDecode, /CCITTFaxDecode on image stream",
+      "rule": "pick PDF-native filters matching source compression when possible to avoid generation loss on re-encode",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "recompression of JPEG or conversion from alpha PNG to JPEG drops transparency unless SMask is added separately"
+    }
+  ]
+}

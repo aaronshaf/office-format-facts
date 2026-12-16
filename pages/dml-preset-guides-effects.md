@@ -4,7 +4,7 @@ title: "DrawingML preset geometry guide evaluation and effect math"
 format: "OOXML DrawingML"
 elements: ["a:gd","a:gdLst","a:avLst","a:prstGeom","a:rect","a:arcTo","a:path","a:outerShdw","a:innerShdw","a:glow","a:softEdge","a:reflection","a:effectLst","a:effectDag","a:alphaModFix","a:lum","a:duotone","a:biLevel","a:clrChange"]
 facts: ["dml.guide.arithmeticOperators","dml.guide.trigAndVectorOperators","dml.guide.builtInBoxVars","dml.guide.builtInAngleVars","dml.guide.avLstOverrideAndPinning","dml.guide.inscribedTextRect","dml.guide.arcToParameterization","dml.guide.pathFillLuminanceModes","dml.effect.outerInnerShadow","dml.effect.glowAndSoftEdge","dml.effect.reflection","dml.effect.blipAlphaAndLum","dml.effect.blipDuotoneBiLevelClrChange","dml.effect.effectDagVsEffectLst","dml.guidesEffects.viewer"]
-tests: []
+tests: ["corpus/pptx/preset-guides-and-effects.pptx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 
