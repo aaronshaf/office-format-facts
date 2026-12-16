@@ -1,3 +1,4 @@
+import OfficeFormatFacts.IworkIwa
 import OfficeFormatFacts.Units
 import OfficeFormatFacts.OPC
 import OfficeFormatFacts.StyleResolution
@@ -113,6 +114,7 @@ open OfficeFormatFacts.PdfImageAndFunctions
 open OfficeFormatFacts.VmlMetafiles
 open OfficeFormatFacts.DmlGuidesEffects
 open OfficeFormatFacts.WmlModern
+open OfficeFormatFacts.IworkIwa
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1565,6 +1567,31 @@ def animationsTimingCases : String :=
   "    {\"id\":\"entrance-hides-initial-frame\",\"input\":{\"initiallyVisible\":true,\"hasEntrance\":true},\"expected\":{\"initialVisible\":" ++ jsonBool initEntr ++ "}},\n" ++
   "    {\"id\":\"click-effect-node-is-click-triggered\",\"input\":{\"nodeType\":" ++ jsonStr "clickEffect" ++ "},\"expected\":{\"clickTriggered\":" ++ jsonBool clickTok ++ "}}\n"
 
+def iworkVarintJson (bs : List Nat) : String :=
+  match decodeVarintPrefix bs with
+  | some (v, n) => "{\"value\":" ++ toString v ++ ",\"consumed\":" ++ toString n ++ "}"
+  | none => "{\"value\":null,\"consumed\":null}"
+
+def iworkIwaCases : String :=
+  let hdrOk := decodeIwaChunkHeader 0 44 1 0
+  let hdrBad := decodeIwaChunkHeader 1 0 0 0
+  let tagV := snappyTagKind 10
+  let eraV := classifyIworkEra true true false false
+  let tileV := tstTileIndex 300
+  let rowV := tstRowInTile 300
+  let inBounds := isValidTswpOffset 5 10
+  let outBounds := isValidTswpOffset 11 10
+  "    {\"id\":\"iwa-chunk-header-valid\",\"input\":{\"op\":\"decode_iwa_chunk_header\",\"b0\":0,\"b1\":44,\"b2\":1,\"b3\":0},\"expected\":{\"length\":" ++ jsonOptNat hdrOk ++ "}},\n" ++
+  "    {\"id\":\"iwa-chunk-header-nonzero-type-invalid\",\"input\":{\"op\":\"decode_iwa_chunk_header\",\"b0\":1,\"b1\":0,\"b2\":0,\"b3\":0},\"expected\":{\"length\":" ++ jsonOptNat hdrBad ++ "}},\n" ++
+  "    {\"id\":\"varint-prefix-1byte\",\"input\":{\"op\":\"decode_varint_prefix\",\"bytes\":[42]},\"expected\":" ++ iworkVarintJson [42] ++ "},\n" ++
+  "    {\"id\":\"varint-prefix-2byte\",\"input\":{\"op\":\"decode_varint_prefix\",\"bytes\":[172,2]},\"expected\":" ++ iworkVarintJson [172, 2] ++ "},\n" ++
+  "    {\"id\":\"varint-prefix-truncated\",\"input\":{\"op\":\"decode_varint_prefix\",\"bytes\":[128]},\"expected\":" ++ iworkVarintJson [128] ++ "},\n" ++
+  "    {\"id\":\"snappy-tag-copy2\",\"input\":{\"op\":\"snappy_tag_kind\",\"tagByte\":10},\"expected\":{\"kind\":" ++ jsonStr tagV ++ "}},\n" ++
+  "    {\"id\":\"classify-iwork-era-flat-beats-legacy\",\"input\":{\"op\":\"classify_iwork_era\",\"hasIndexXml\":true,\"hasIndexIwa\":true,\"hasNestedIndexZip\":false,\"hasEncryptedMarker\":false},\"expected\":{\"era\":" ++ jsonStr eraV ++ "}},\n" ++
+  "    {\"id\":\"tst-tile-coords-row-300\",\"input\":{\"op\":\"tst_tile_coords\",\"rowIdx\":300},\"expected\":{\"tile\":" ++ toString tileV ++ ",\"rowInTile\":" ++ toString rowV ++ "}},\n" ++
+  "    {\"id\":\"tswp-offset-in-bounds\",\"input\":{\"op\":\"is_valid_tswp_offset\",\"charIndex\":5,\"utf16Len\":10},\"expected\":{\"valid\":" ++ jsonBool inBounds ++ "}},\n" ++
+  "    {\"id\":\"tswp-offset-out-of-bounds\",\"input\":{\"op\":\"is_valid_tswp_offset\",\"charIndex\":11,\"utf16Len\":10},\"expected\":{\"valid\":" ++ jsonBool outBounds ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1626,4 +1653,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "wml-modern.json") (header "wml-modern" ++ wmlModernCases ++ footer)
   IO.FS.writeFile (root / "animations-timing.json") (header "animations-timing" ++ animationsTimingCases ++ footer)
   IO.FS.writeFile (root / "odf-pdf-deep.json") (header "odf-pdf-deep" ++ odfPdfDeepCases ++ footer)
+  IO.FS.writeFile (root / "iwork-iwa.json") (header "iwork-iwa" ++ iworkIwaCases ++ footer)
   IO.println "wrote conformance/*.json"

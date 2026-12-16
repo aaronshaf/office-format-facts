@@ -10,9 +10,9 @@ facts-digest: 27b79bb21434
 | Unique facts | 2756 |
 | Mappings | 52 |
 | Pages | 193 |
-| Conformance suites | 58 |
-| Conformance cases | 674 |
-| Alloy models | 50 |
+| Conformance suites | 59 |
+| Conformance cases | 684 |
+| Alloy models | 51 |
 | Corpus fixtures (paired) | 134 |
 | Corpus fixtures (Alloy) | 50 |
 | Word-pending facts | 44 |
@@ -224,8 +224,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 |---|---:|
 | Fact sets (total) | 192 |
 | Unique facts | 2756 |
-| Fact sets with Lean conformance suite(s) | 115 |
-| Fact sets with Alloy structural model(s) | 43 |
+| Fact sets with Lean conformance suite(s) | 118 |
+| Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 130 |
 | Fact sets with Alloy corpus fixture(s) | 32 |
 | Fact sets with any corpus fixture | 134 |
@@ -252,11 +252,11 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | dml-spreadsheet-drawings | 17 | — | — | — |
 | dml-theme-colors | 12 | theme-colors (15) | theme_colors | 2 paired |
 | formula-evaluator-semantics | 15 | formula-semantics (22) | — | 2 paired |
-| iwork-container-iwa-framing | 15 | — | — | — |
+| iwork-container-iwa-framing | 15 | iwork-iwa (10) | iwork_iwa | — |
 | iwork-keynote-kn-slides | 15 | — | — | — |
 | iwork-legacy-09-xml | 14 | — | — | — |
-| iwork-numbers-tst-tables | 15 | — | — | — |
-| iwork-pages-tswp-document | 15 | — | — | — |
+| iwork-numbers-tst-tables | 15 | iwork-iwa (10) | iwork_iwa | — |
+| iwork-pages-tswp-document | 15 | iwork-iwa (10) | iwork_iwa | — |
 | iwork-shared-tsd-tss-styles | 15 | — | — | — |
 | mce-compat | 14 | markup-compat (14) | markup_compat | 1 paired, 1 alloy |
 | metafile-wmf-emf | 15 | vml-metafiles (10) | — | — |

@@ -28,8 +28,8 @@ test("traceability maps every conformance suite and Alloy model to real fact set
   validateTraceabilityMappings();
   const suites = buildConformanceTraces();
   const alloy = buildAlloyTraces();
-  assert.equal(suites.length, 58);
-  assert.equal(alloy.length, 50);
+  assert.equal(suites.length, 59);
+  assert.equal(alloy.length, 51);
   for (const s of suites) {
     assert.ok(s.factSets.length > 0, `suite ${s.file} unmapped`);
   }
@@ -312,9 +312,9 @@ test("packages/bundle loadBundle, findFactById, searchFacts, listConformanceSuit
   };
   const bundle = mod.loadBundle();
   assert.ok(bundle.counts.facts >= 1834);
-  assert.equal(bundle.counts.conformance_suites, 58);
+  assert.equal(bundle.counts.conformance_suites, 59);
   const suites = mod.listConformanceSuites(bundle);
-  assert.equal(suites.length, 58);
+  assert.equal(suites.length, 59);
   const fact = mod.findFactById(bundle, "opc.container");
   assert.ok(fact);
   assert.equal(fact.id, "opc.container");

@@ -38,7 +38,7 @@ class ReferenceHarnessTests(unittest.TestCase):
 
     def test_suite_files_covers_every_json_file_in_conformance(self) -> None:
         disk = sorted(p.name for p in CONFORMANCE_DIR.iterdir() if p.is_file() and p.name.endswith(".json"))
-        self.assertEqual(len(SUITE_FILES), 58)
+        self.assertEqual(len(SUITE_FILES), 59)
         self.assertEqual(sorted(SUITE_FILES), disk)
 
     def test_custom_viewer_oracle_contract_works_as_drop_in_swap(self) -> None:
@@ -190,8 +190,8 @@ class ReferenceHarnessTests(unittest.TestCase):
 
     def test_run_all_suites_passes_all_conformance_suites(self) -> None:
         suites, cases, fails = run_all_suites_detailed()
-        self.assertEqual(suites, 58)
-        self.assertEqual(cases, 674)
+        self.assertEqual(suites, 59)
+        self.assertEqual(cases, 684)
         self.assertEqual(fails, 0)
 
     def test_dist_bundle_sources_sha256_and_embedded_conformance_match(self) -> None:
@@ -232,8 +232,8 @@ class ReferenceHarnessTests(unittest.TestCase):
         self.assertEqual(checked, bundle["counts"]["conformance_cases"])
 
         verified_suites, verified_cases = harness_run.verify_bundle(root)
-        self.assertEqual(verified_suites, 58)
-        self.assertEqual(verified_cases, 674)
+        self.assertEqual(verified_suites, 59)
+        self.assertEqual(verified_cases, 684)
 
     def test_deterministic_prng_property_sweeps_preserve_formal_invariants(self) -> None:
         state = 0x9E3779B9

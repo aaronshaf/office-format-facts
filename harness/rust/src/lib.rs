@@ -76,6 +76,7 @@ pub const SUITE_FILES: &[&str] = &[
     "wml-modern.json",
     "odf-pdf-deep.json",
     "animations-timing.json",
+    "iwork-iwa.json",
 ];
 
 pub trait ViewerOracle {
@@ -3761,6 +3762,78 @@ fn eval_animations_timing(input: &Value) -> Value {
     panic!("animations-timing input {:?}", input);
 }
 
+// Mirrors formal/lean IworkIwa: .iwa chunk header, varint prefix, Snappy tag kind,
+// container era priority, TST tile coordinates and TSWP offset bounds.
+fn eval_iwork_iwa(input: &Value) -> Value {
+    let num = |k: &str| input[k].as_u64().unwrap_or(256);
+    let flag = |k: &str| input[k].as_bool().unwrap_or(false);
+    match input["op"].as_str().unwrap_or("") {
+        "decode_iwa_chunk_header" => {
+            let (b0, b1, b2, b3) = (num("b0"), num("b1"), num("b2"), num("b3"));
+            let ok = b0 == 0 && b1 < 256 && b2 < 256 && b3 < 256;
+            let length: Value = if ok {
+                json!(b1 + b2 * 256 + b3 * 65536)
+            } else {
+                Value::Null
+            };
+            json!({ "length": length })
+        }
+        "decode_varint_prefix" => {
+            let bytes: Vec<u64> = input["bytes"]
+                .as_array()
+                .map(|a| a.iter().map(|v| v.as_u64().unwrap_or(256)).collect())
+                .unwrap_or_default();
+            let mut acc: u64 = 0;
+            let mut shift: u32 = 0;
+            for (n, &b) in bytes.iter().enumerate() {
+                if b >= 256 || n >= 10 {
+                    break;
+                }
+                acc = acc.wrapping_add((b % 128) << shift);
+                if b < 128 {
+                    return json!({ "value": acc, "consumed": n + 1 });
+                }
+                shift += 7;
+            }
+            json!({ "value": Value::Null, "consumed": Value::Null })
+        }
+        "snappy_tag_kind" => {
+            let kind = match input["tagByte"].as_u64().unwrap_or(0) % 4 {
+                0 => "literal",
+                1 => "copy1",
+                2 => "copy2",
+                _ => "copy4",
+            };
+            json!({ "kind": kind })
+        }
+        "classify_iwork_era" => {
+            let era = if flag("hasEncryptedMarker") {
+                "encrypted"
+            } else if flag("hasIndexIwa") {
+                "iwa-flat"
+            } else if flag("hasNestedIndexZip") {
+                "iwa-nested-zip"
+            } else if flag("hasIndexXml") {
+                "legacy-09-xml"
+            } else {
+                "unknown"
+            };
+            json!({ "era": era })
+        }
+        "tst_tile_coords" => {
+            let r = input["rowIdx"].as_u64().unwrap_or(0);
+            json!({ "tile": r / 256, "rowInTile": r % 256 })
+        }
+        "is_valid_tswp_offset" => {
+            let c = input["charIndex"].as_u64().unwrap_or(0);
+            let l = input["utf16Len"].as_u64().unwrap_or(0);
+            let valid = c <= l;
+            json!({ "valid": valid })
+        }
+        other => panic!("iwork-iwa op {other:?}"),
+    }
+}
+
 fn eval_wml_modern(input: &Value) -> Value {
     if let Some(parent) = input.get("parentVal").and_then(|v| v.as_str()) {
         let change = input["changeVal"].as_str().unwrap_or("");
@@ -3843,6 +3916,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "dml-guides-effects" => eval_dml_guides_effects(input),
         "wml-modern" => eval_wml_modern(input),
         "animations-timing" => eval_animations_timing(input),
+        "iwork-iwa" => eval_iwork_iwa(input),
         "odf-pdf-deep" => eval_odf_pdf_deep(input),
         other => panic!("unknown suite {other}"),
     }
