@@ -3,7 +3,7 @@ id: "odf/tabs-breaks"
 title: "ODF tab stops, inline spaces, and line breaks"
 format: "OpenDocument Text"
 elements: ["style:tab-stops","style:tab-stop","text:tab","text:line-break","text:s","text:soft-page-break"]
-facts: ["odf.tabStops","odf.tabStopDistance","odf.tab.inline","odf.lineBreak","odf.spaces.repeated","odf.softPageBreak","odf.tabsBreaks.viewer","odf.tabStops.inheritanceOverride","odf.breaks.lineVsBlockPageColumn","odf.spaces.whitespaceNormalization","odf.hyphens.unicodeChars","odf.hyphenation.properties"]
+facts: ["odf.tabStops","odf.tabStopDistance","odf.tab.inline","odf.lineBreak","odf.spaces.repeated","odf.softPageBreak","odf.tabsBreaks.viewer","odf.tabStops.inheritanceOverride","odf.breaks.lineVsBlockPageColumn","odf.spaces.whitespaceNormalization","odf.hyphens.unicodeChars","odf.hyphenation.properties","odf.tabStops.originAndLineBreakReset"]
 tests: ["corpus/odt/t22-tabs-breaks-spaces.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -16,7 +16,7 @@ written_from: "facts only (no spec text in writer context)"
 
 `style:paragraph-properties/style:tab-stops` lists `style:tab-stop` entries (`style:position` `nonNegativeLength` from paragraph start, `style:type` in `left|center|right|char`, alignment character `style:char`, `style:leader-style` in `none|solid|dotted|dash|long-dash|dot-dash|dot-dot-dash|wave`, `style:leader-type` in `none|single|double`, `style:leader-width` as `auto|bold|thin|medium|thick|dash|percent|length`, `style:leader-color` as `'font-color'|#rrggbb`, and `style:leader-text`). A child style that declares `style:tab-stops` replaces its parent's `style:tab-stops` list completely with zero inherited entries carried over; only an absent `style:tab-stops` inherits the parent's list.
 
-`style:tab-stop-distance` (`nonNegativeLength` automatic stop interval) is evaluated only inside `style:default-style`. Inline `<text:tab/>` inside `text:p` accepts an optional non-negative `text:tab-ref` hint (`0` = paragraph start margin, `1+` = 1-based stop index; layout engines compute effective stops from styles).
+`style:tab-stop-distance` (`nonNegativeLength` automatic stop interval) is evaluated only inside `style:default-style`. Inline `<text:tab/>` inside `text:p` accepts an optional non-negative `text:tab-ref` hint (`0` = paragraph start margin, `1+` = 1-based stop index; layout engines compute effective stops from styles). Left `style:tab-stop` positions are cumulative offsets from the paragraph's left origin, and each hard `<text:line-break/>` resets the cursor and restarts tab-stop consumption from the first stop.
 
 ## Whitespace folding, breaks, and hyphenation
 
@@ -30,4 +30,4 @@ Soft hyphens (`U+00AD`), non-breaking hyphens (`U+2011`), and non-breaking space
 
 - Replace parent `style:tab-stops` wholesale when a child style defines its own `style:tab-stops`, and read `style:tab-stop-distance` from `style:default-style`.
 - Expand `<text:s/>` with omitted `text:c` to `1` space while folding raw XML whitespace outside `text:s`.
-- Honor `<text:line-break/>` inside the current paragraph and ignore cached `<text:soft-page-break/>` markers during layout reflow.
+- Honor `<text:line-break/>` inside the current paragraph (restarting left `style:tab-stop` consumption from the first stop on the new line) and ignore cached `<text:soft-page-break/>` markers during layout reflow.

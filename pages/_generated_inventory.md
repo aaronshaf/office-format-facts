@@ -1,13 +1,13 @@
 # Generated inventory (do not edit)
 
-facts-digest: c193b1e526f0
+facts-digest: 4096b5eae85c
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 184 |
-| Unique facts | 2618 |
+| Unique facts | 2630 |
 | Mappings | 49 |
 | Pages | 185 |
 | Conformance suites | 58 |
@@ -52,7 +52,7 @@ facts-digest: c193b1e526f0
 | odf-decorations-borders | 12 | 10 | 1 | 1 | 0 |
 | odf-draw-connectors-lines | 12 | 11 | 0 | 1 | 0 |
 | odf-draw-shapes-tables | 11 | 9 | 1 | 1 | 0 |
-| odf-enhanced-geometry-3d | 15 | 14 | 0 | 1 | 0 |
+| odf-enhanced-geometry-3d | 17 | 16 | 0 | 1 | 0 |
 | odf-fields-basic | 12 | 10 | 0 | 2 | 0 |
 | odf-fonts-scripts | 17 | 15 | 1 | 1 | 0 |
 | odf-foreign-fallback | 13 | 10 | 2 | 1 | 0 |
@@ -69,7 +69,7 @@ facts-digest: c193b1e526f0
 | odf-openformula-lookup-functions | 17 | 16 | 0 | 1 | 0 |
 | odf-openformula-statistical-functions | 18 | 17 | 0 | 1 | 0 |
 | odf-page-layout | 18 | 14 | 3 | 1 | 0 |
-| odf-paragraph-layout | 19 | 16 | 2 | 1 | 0 |
+| odf-paragraph-layout | 20 | 16 | 3 | 1 | 0 |
 | odf-presentation-comments-shows | 12 | 11 | 0 | 1 | 0 |
 | odf-presentation-layout-text-hf | 14 | 13 | 0 | 1 | 0 |
 | odf-presentation-masters-anim-views | 16 | 14 | 1 | 1 | 0 |
@@ -89,7 +89,7 @@ facts-digest: c193b1e526f0
 | odf-spreadsheet-views-outlines | 12 | 11 | 0 | 1 | 0 |
 | odf-tables-advanced | 12 | 11 | 0 | 1 | 0 |
 | odf-tables-basic | 12 | 12 | 0 | 0 | 0 |
-| odf-tabs-breaks | 12 | 11 | 0 | 1 | 0 |
+| odf-tabs-breaks | 13 | 11 | 1 | 1 | 0 |
 | odf-text-p-span-basic | 12 | 9 | 3 | 0 | 0 |
 | ole2-cfb-embedded-objects | 12 | 9 | 0 | 3 | 0 |
 | omml-math | 14 | 13 | 0 | 1 | 0 |
@@ -126,7 +126,7 @@ facts-digest: c193b1e526f0
 | pdf-graphics-ctm | 14 | 13 | 0 | 1 | 1 |
 | pdf-halftones-transfer-overprint | 14 | 13 | 0 | 1 | 0 |
 | pdf-image-masking-matte-decode | 14 | 13 | 0 | 1 | 0 |
-| pdf-images-filters-deep | 13 | 13 | 0 | 0 | 0 |
+| pdf-images-filters-deep | 16 | 16 | 0 | 0 | 0 |
 | pdf-lexical-linearization | 13 | 13 | 0 | 0 | 0 |
 | pdf-multimedia-portfolios-profiles | 13 | 13 | 0 | 0 | 0 |
 | pdf-pades-crypto-3d-richmedia | 14 | 14 | 0 | 0 | 0 |
@@ -201,8 +201,8 @@ facts-digest: c193b1e526f0
 | wml-revisions-comments | 13 | 11 | 0 | 2 | 1 |
 | wml-sections-pages | 17 | 16 | 0 | 1 | 1 |
 | wml-settings-metadata | 14 | 13 | 0 | 1 | 1 |
-| wml-tables-advanced | 13 | 12 | 0 | 1 | 0 |
-| wml-tables-basic | 14 | 13 | 0 | 1 | 0 |
+| wml-tables-advanced | 16 | 15 | 0 | 1 | 0 |
+| wml-tables-basic | 16 | 15 | 0 | 1 | 0 |
 | wml-tabs-breaks | 14 | 13 | 0 | 1 | 1 |
 | wml-word-extensions-2015-2026 | 18 | 18 | 0 | 0 | 5 |
 
@@ -215,7 +215,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | Metric | Count |
 |---|---:|
 | Fact sets (total) | 184 |
-| Unique facts | 2618 |
+| Unique facts | 2630 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -257,7 +257,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-decorations-borders | 12 | decorations-borders (12) | — | 1 paired |
 | odf-draw-connectors-lines | 12 | connectors-lines (10) | — | 1 paired |
 | odf-draw-shapes-tables | 11 | drawing-transforms (11) | — | 1 paired |
-| odf-enhanced-geometry-3d | 15 | dml-guides-effects (12), odf-pdf-deep (14) | — | 2 paired |
+| odf-enhanced-geometry-3d | 17 | dml-guides-effects (12), odf-pdf-deep (14) | — | 2 paired |
 | odf-fields-basic | 12 | fields (10) | — | 2 paired |
 | odf-fonts-scripts | 17 | fonts-scripts (22) | — | 1 paired |
 | odf-foreign-fallback | 13 | markup-compat (14) | — | 1 paired |
@@ -274,7 +274,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-openformula-lookup-functions | 17 | — | — | — |
 | odf-openformula-statistical-functions | 18 | — | — | — |
 | odf-page-layout | 18 | page-layout (23) | — | 2 paired |
-| odf-paragraph-layout | 19 | paragraph-layout (24) | — | 2 paired |
+| odf-paragraph-layout | 20 | paragraph-layout (24) | — | 2 paired |
 | odf-presentation-comments-shows | 12 | presentation-comments-shows (10) | — | 1 paired |
 | odf-presentation-layout-text-hf | 14 | presentation-text-layout (10) | — | 1 paired |
 | odf-presentation-masters-anim-views | 16 | presentation-masters-anim (7) | — | 4 paired |
@@ -294,7 +294,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-spreadsheet-views-outlines | 12 | spreadsheet-views-outlines (10) | — | 1 paired |
 | odf-tables-advanced | 12 | tables-advanced (12) | — | 1 paired |
 | odf-tables-basic | 12 | tables (10) | — | 3 paired |
-| odf-tabs-breaks | 12 | tabs-breaks (12) | — | 1 paired |
+| odf-tabs-breaks | 13 | tabs-breaks (12) | — | 1 paired |
 | odf-text-p-span-basic | 12 | — | — | 5 paired |
 | ole2-cfb-embedded-objects | 12 | — | — | — |
 | omml-math | 14 | math-equations (11) | math_delims | 1 paired |
@@ -331,7 +331,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pdf-graphics-ctm | 14 | pdf-graphics-ctm (7) | — | 1 paired |
 | pdf-halftones-transfer-overprint | 14 | — | — | — |
 | pdf-image-masking-matte-decode | 14 | pdf-image-and-functions (9) | — | 2 paired |
-| pdf-images-filters-deep | 13 | pdf-image-and-functions (9) | — | 1 paired |
+| pdf-images-filters-deep | 16 | pdf-image-and-functions (9) | — | 1 paired |
 | pdf-lexical-linearization | 13 | — | — | 1 paired |
 | pdf-multimedia-portfolios-profiles | 13 | pdf-archival-and-forms (18) | — | 1 paired |
 | pdf-pades-crypto-3d-richmedia | 14 | odf-pdf-deep (14), pdf-patterns-ocg-sig (7) | pdf_signature_byterange | 2 paired, 1 alloy |
@@ -406,8 +406,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | wml-revisions-comments | 13 | revisions-comments (10) | comments | 1 paired |
 | wml-sections-pages | 17 | page-layout (23) | sections | 2 paired |
 | wml-settings-metadata | 14 | settings-metadata (12) | — | 1 paired |
-| wml-tables-advanced | 13 | tables-advanced (12) | — | 1 paired |
-| wml-tables-basic | 14 | tables (10) | word_tables | 3 paired |
+| wml-tables-advanced | 16 | tables-advanced (12) | — | 1 paired |
+| wml-tables-basic | 16 | tables (10) | word_tables | 3 paired |
 | wml-tabs-breaks | 14 | tabs-breaks (12) | — | 1 paired |
 | wml-word-extensions-2015-2026 | 18 | — | — | — |
 
