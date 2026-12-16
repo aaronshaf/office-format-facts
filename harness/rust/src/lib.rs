@@ -72,6 +72,7 @@ pub const SUITE_FILES: &[&str] = &[
     "pdf-viewer-edge-cases.json",
     "pdf-image-and-functions.json",
     "vml-metafiles.json",
+    "dml-guides-effects.json",
 ];
 
 pub trait ViewerOracle {
@@ -3500,6 +3501,66 @@ fn eval_vml_metafiles(input: &Value) -> Value {
     panic!("vml-metafiles input {:?}", input);
 }
 
+/// DrawingML guide operators, built-in guide values, alpha-mod clamp, and SmartArt
+/// classification (formal/lean DmlGuidesEffects). Division is Euclidean, matching Lean `Int` `/`.
+fn eval_dml_guides_effects(input: &Value) -> Value {
+    if let Some(op) = input.get("guideOp").and_then(|v| v.as_str()) {
+        let x = input["x"].as_i64().unwrap();
+        let y = input["y"].as_i64().unwrap();
+        let z = input["z"].as_i64().unwrap();
+        let value: i64 = match op {
+            "*/" => if z == 0 { 0 } else { (x * y).div_euclid(z) },
+            "+-" => x + y - z,
+            "+/" => if z == 0 { 0 } else { (x + y).div_euclid(z) },
+            "?:" => if x > 0 { y } else { z },
+            "abs" => x.abs(),
+            "max" => x.max(y),
+            "min" => x.min(y),
+            "pin" => if y < x { x } else if y > z { z } else { y },
+            "val" => x,
+            _ => 0,
+        };
+        return json!({ "value": value });
+    }
+    if let Some(name) = input.get("builtInName").and_then(|v| v.as_str()) {
+        let w = input["w"].as_i64().unwrap();
+        let h = input["h"].as_i64().unwrap();
+        let value: Option<i64> = match name {
+            "l" | "t" => Some(0),
+            "r" | "w" => Some(w),
+            "b" | "h" => Some(h),
+            "hc" | "wd2" => Some(w.div_euclid(2)),
+            "vc" | "hd2" => Some(h.div_euclid(2)),
+            "ss" => Some(w.min(h)),
+            "ls" => Some(w.max(h)),
+            "cd2" => Some(10_800_000),
+            "cd4" => Some(5_400_000),
+            "cd8" => Some(2_700_000),
+            "3cd4" => Some(16_200_000),
+            _ => None,
+        };
+        return json!({ "value": value });
+    }
+    if let Some(amt) = input.get("alphaModFix").and_then(|v| v.as_i64()) {
+        return json!({ "clamped": amt.clamp(0, 100_000) });
+    }
+    if let Some(dsp) = input.get("hasDspDrawing").and_then(|v| v.as_bool()) {
+        let has_model = input["hasDataModel"].as_bool().unwrap_or(false);
+        let source = if dsp {
+            "dspDrawing"
+        } else if has_model {
+            "dataModelOutline"
+        } else {
+            "none"
+        };
+        return json!({ "source": source });
+    }
+    if let Some(pt) = input.get("smartArtPtType").and_then(|v| v.as_str()) {
+        return json!({ "semantic": matches!(pt, "doc" | "node" | "asst") });
+    }
+    panic!("dml-guides-effects input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -3556,6 +3617,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "pdf-viewer-edge-cases" => eval_pdf_viewer_edge_cases(input),
         "pdf-image-and-functions" => eval_pdf_image_and_functions(input),
         "vml-metafiles" => eval_vml_metafiles(input),
+        "dml-guides-effects" => eval_dml_guides_effects(input),
         other => panic!("unknown suite {other}"),
     }
 }

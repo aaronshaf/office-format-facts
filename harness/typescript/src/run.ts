@@ -60,6 +60,7 @@ export const SUITE_FILES = [
   "pdf-viewer-edge-cases.json",
   "pdf-image-and-functions.json",
   "vml-metafiles.json",
+  "dml-guides-effects.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -2443,6 +2444,58 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       }
       if ("emfPlusContFlags" in input) {
         return { isContinuation: (Number(input.emfPlusContFlags) & 0x8000) !== 0 };
+      }
+      break;
+    }
+    case "dml-guides-effects": {
+      // Euclidean division (matches Lean `Int` `/`): floor for positive divisors.
+      const ediv = (n: number, d: number): number => {
+        const q = Math.trunc(n / d);
+        const r = n - q * d;
+        return r < 0 ? (d > 0 ? q - 1 : q + 1) : q;
+      };
+      if ("guideOp" in input) {
+        const op = String(input.guideOp);
+        const x = Number(input.x);
+        const y = Number(input.y);
+        const z = Number(input.z);
+        let value: number;
+        switch (op) {
+          case "*/": value = z === 0 ? 0 : ediv(x * y, z); break;
+          case "+-": value = x + y - z; break;
+          case "+/": value = z === 0 ? 0 : ediv(x + y, z); break;
+          case "?:": value = x > 0 ? y : z; break;
+          case "abs": value = Math.abs(x); break;
+          case "max": value = Math.max(x, y); break;
+          case "min": value = Math.min(x, y); break;
+          case "pin": value = y < x ? x : y > z ? z : y; break;
+          case "val": value = x; break;
+          default: value = 0;
+        }
+        return { value };
+      }
+      if ("builtInName" in input) {
+        const w = Number(input.w);
+        const h = Number(input.h);
+        const table: Record<string, number> = {
+          l: 0, t: 0, r: w, w: w, b: h, h: h,
+          hc: ediv(w, 2), wd2: ediv(w, 2), vc: ediv(h, 2), hd2: ediv(h, 2),
+          ss: Math.min(w, h), ls: Math.max(w, h),
+          cd2: 10800000, cd4: 5400000, cd8: 2700000, "3cd4": 16200000,
+        };
+        const name = String(input.builtInName);
+        return { value: Object.prototype.hasOwnProperty.call(table, name) ? table[name] : null };
+      }
+      if ("alphaModFix" in input) {
+        const amt = Number(input.alphaModFix);
+        return { clamped: amt < 0 ? 0 : amt > 100000 ? 100000 : amt };
+      }
+      if ("hasDspDrawing" in input) {
+        const source = input.hasDspDrawing ? "dspDrawing" : input.hasDataModel ? "dataModelOutline" : "none";
+        return { source };
+      }
+      if ("smartArtPtType" in input) {
+        return { semantic: ["doc", "node", "asst"].includes(String(input.smartArtPtType)) };
       }
       break;
     }

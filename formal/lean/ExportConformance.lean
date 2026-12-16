@@ -53,6 +53,7 @@ import OfficeFormatFacts.PdfArchivalAndForms
 import OfficeFormatFacts.PdfViewerEdgeCases
 import OfficeFormatFacts.PdfImageAndFunctions
 import OfficeFormatFacts.VmlMetafiles
+import OfficeFormatFacts.DmlGuidesEffects
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -109,6 +110,7 @@ open OfficeFormatFacts.PdfArchivalAndForms
 open OfficeFormatFacts.PdfViewerEdgeCases
 open OfficeFormatFacts.PdfImageAndFunctions
 open OfficeFormatFacts.VmlMetafiles
+open OfficeFormatFacts.DmlGuidesEffects
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1444,6 +1446,37 @@ def vmlMetafilesCases : String :=
   "    {\"id\":\"emfplus-dual-mode-flag\",\"input\":{\"emfPlusDualFlags\":1},\"expected\":{\"isDual\":" ++ jsonBool dualOk ++ "}},\n" ++
   "    {\"id\":\"emfplus-continuation-flag\",\"input\":{\"emfPlusContFlags\":32768},\"expected\":{\"isContinuation\":" ++ jsonBool contOk ++ "}}\n"
 
+def jsonOptInt (o : Option Int) : String :=
+  match o with
+  | some n => toString n
+  | none => "null"
+
+def dmlGuidesEffectsCases : String :=
+  let g1 := evalGuideOp "*/" 1000 25000 100000
+  let g2 := evalGuideOp "+-" 500 200 100
+  let g3 := evalGuideOp "+/" 300 500 2
+  let g4 := evalGuideOp "?:" 1 42 99
+  let g5 := evalGuideOp "pin" 0 75000 50000
+  let g6 := evalGuideOp "abs" (-360) 0 0
+  let b7 := builtInGuideVal "ss" 800 500
+  let b8 := builtInGuideVal "cd4" 800 500
+  let a9 := clampAlphaModFix 125000
+  let s10 := smartArtRenderSource true true
+  let p11 := isSemanticSmartArtPoint "node"
+  let p12 := isSemanticSmartArtPoint "pres"
+  "    {\"id\":\"guide-muldiv\",\"input\":{\"guideOp\":\"*/\",\"x\":1000,\"y\":25000,\"z\":100000},\"expected\":{\"value\":" ++ toString g1 ++ "}},\n" ++
+  "    {\"id\":\"guide-addsub\",\"input\":{\"guideOp\":\"+-\",\"x\":500,\"y\":200,\"z\":100},\"expected\":{\"value\":" ++ toString g2 ++ "}},\n" ++
+  "    {\"id\":\"guide-adddiv\",\"input\":{\"guideOp\":\"+/\",\"x\":300,\"y\":500,\"z\":2},\"expected\":{\"value\":" ++ toString g3 ++ "}},\n" ++
+  "    {\"id\":\"guide-ifelse-pos\",\"input\":{\"guideOp\":\"?:\",\"x\":1,\"y\":42,\"z\":99},\"expected\":{\"value\":" ++ toString g4 ++ "}},\n" ++
+  "    {\"id\":\"guide-pin-clamp-high\",\"input\":{\"guideOp\":\"pin\",\"x\":0,\"y\":75000,\"z\":50000},\"expected\":{\"value\":" ++ toString g5 ++ "}},\n" ++
+  "    {\"id\":\"guide-abs-neg\",\"input\":{\"guideOp\":\"abs\",\"x\":-360,\"y\":0,\"z\":0},\"expected\":{\"value\":" ++ toString g6 ++ "}},\n" ++
+  "    {\"id\":\"builtin-ss\",\"input\":{\"builtInName\":\"ss\",\"w\":800,\"h\":500},\"expected\":{\"value\":" ++ jsonOptInt b7 ++ "}},\n" ++
+  "    {\"id\":\"builtin-cd4\",\"input\":{\"builtInName\":\"cd4\",\"w\":800,\"h\":500},\"expected\":{\"value\":" ++ jsonOptInt b8 ++ "}},\n" ++
+  "    {\"id\":\"alpha-mod-fix-clamp\",\"input\":{\"alphaModFix\":125000},\"expected\":{\"clamped\":" ++ toString a9 ++ "}},\n" ++
+  "    {\"id\":\"smartart-prefers-dsp\",\"input\":{\"hasDspDrawing\":true,\"hasDataModel\":true},\"expected\":{\"source\":" ++ jsonStr s10 ++ "}},\n" ++
+  "    {\"id\":\"smartart-node-semantic\",\"input\":{\"smartArtPtType\":\"node\"},\"expected\":{\"semantic\":" ++ jsonBool p11 ++ "}},\n" ++
+  "    {\"id\":\"smartart-pres-not-semantic\",\"input\":{\"smartArtPtType\":\"pres\"},\"expected\":{\"semantic\":" ++ jsonBool p12 ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1501,4 +1534,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "pdf-viewer-edge-cases.json") (header "pdf-viewer-edge-cases" ++ pdfViewerEdgeCasesCases ++ footer)
   IO.FS.writeFile (root / "pdf-image-and-functions.json") (header "pdf-image-and-functions" ++ pdfImageAndFunctionsCases ++ footer)
   IO.FS.writeFile (root / "vml-metafiles.json") (header "vml-metafiles" ++ vmlMetafilesCases ++ footer)
+  IO.FS.writeFile (root / "dml-guides-effects.json") (header "dml-guides-effects" ++ dmlGuidesEffectsCases ++ footer)
   IO.println "wrote conformance/*.json"
