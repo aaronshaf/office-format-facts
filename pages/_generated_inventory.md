@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: e35ec6358984
+facts-digest: 3e1229475652
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 143 |
-| Unique facts | 1947 |
+| Fact sets | 148 |
+| Unique facts | 2013 |
 | Mappings | 49 |
-| Pages | 144 |
+| Pages | 149 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -31,9 +31,11 @@ facts-digest: e35ec6358984
 | formula-evaluator-semantics | 15 | 14 | 0 | 1 | 0 |
 | mce-compat | 14 | 13 | 0 | 1 | 1 |
 | metafile-wmf-emf | 15 | 14 | 0 | 1 | 0 |
+| odf-14-normative-delta | 14 | 0 | 0 | 14 | 0 |
 | odf-charts | 11 | 10 | 0 | 1 | 0 |
 | odf-colors-gradients | 13 | 10 | 2 | 1 | 0 |
 | odf-columns-bidi-sections | 12 | 11 | 0 | 1 | 0 |
+| odf-database-xforms | 13 | 11 | 1 | 1 | 0 |
 | odf-datapilot | 13 | 11 | 1 | 1 | 0 |
 | odf-decorations-borders | 12 | 10 | 1 | 1 | 0 |
 | odf-draw-connectors-lines | 12 | 11 | 0 | 1 | 0 |
@@ -46,8 +48,10 @@ facts-digest: e35ec6358984
 | odf-frames-images | 14 | 13 | 0 | 1 | 0 |
 | odf-indexes-toc-bib | 12 | 11 | 0 | 1 | 0 |
 | odf-links-notes | 12 | 11 | 0 | 1 | 0 |
+| odf-master-docs-linked-sections | 12 | 10 | 1 | 1 | 0 |
 | odf-math | 11 | 8 | 2 | 1 | 0 |
 | odf-numbering-basic | 12 | 10 | 1 | 1 | 0 |
+| odf-openformula-calc-settings | 14 | 3 | 0 | 11 | 0 |
 | odf-openformula-errors-arrays | 12 | 11 | 0 | 1 | 0 |
 | odf-page-layout | 15 | 12 | 2 | 1 | 0 |
 | odf-paragraph-layout | 19 | 16 | 2 | 1 | 0 |
@@ -57,6 +61,7 @@ facts-digest: e35ec6358984
 | odf-presentation-media-tables-effects | 13 | 12 | 0 | 1 | 0 |
 | odf-presentation-slides | 12 | 11 | 0 | 1 | 0 |
 | odf-presentation-transitions | 12 | 11 | 0 | 1 | 0 |
+| odf-rdf-metadata-xmldsig | 13 | 12 | 0 | 1 | 0 |
 | odf-revisions-comments | 12 | 9 | 2 | 1 | 0 |
 | odf-security-encryption | 11 | 10 | 0 | 1 | 0 |
 | odf-settings-metadata | 13 | 10 | 2 | 1 | 0 |
@@ -173,8 +178,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 143 |
-| Unique facts | 1947 |
+| Fact sets (total) | 148 |
+| Unique facts | 2013 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 128 |
@@ -195,9 +200,11 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | formula-evaluator-semantics | 15 | formula-semantics (22) | — | 2 paired |
 | mce-compat | 14 | markup-compat (14) | markup_compat | 1 paired, 1 alloy |
 | metafile-wmf-emf | 15 | vml-metafiles (10) | — | — |
+| odf-14-normative-delta | 14 | — | — | — |
 | odf-charts | 11 | charts (26) | — | 1 paired |
 | odf-colors-gradients | 13 | theme-colors (15) | — | 2 paired |
 | odf-columns-bidi-sections | 12 | columns-bidi-sdt (12) | — | 1 paired |
+| odf-database-xforms | 13 | — | — | — |
 | odf-datapilot | 13 | spreadsheet-pivottables (10) | — | 1 paired |
 | odf-decorations-borders | 12 | decorations-borders (12) | — | 1 paired |
 | odf-draw-connectors-lines | 12 | connectors-lines (10) | — | 1 paired |
@@ -210,8 +217,10 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-frames-images | 14 | drawings (13) | — | 1 paired |
 | odf-indexes-toc-bib | 12 | dml-guides-effects (12), odf-pdf-deep (14) | — | 3 paired |
 | odf-links-notes | 12 | links-notes (12) | — | 2 paired |
+| odf-master-docs-linked-sections | 12 | — | — | — |
 | odf-math | 11 | math-equations (11) | — | 1 paired |
 | odf-numbering-basic | 12 | numbering (10) | — | 2 paired |
+| odf-openformula-calc-settings | 14 | — | — | — |
 | odf-openformula-errors-arrays | 12 | formula-semantics (22) | — | 1 paired |
 | odf-page-layout | 15 | page-layout (23) | — | 2 paired |
 | odf-paragraph-layout | 19 | paragraph-layout (24) | — | 2 paired |
@@ -221,6 +230,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-presentation-media-tables-effects | 13 | presentation-visuals-media (7) | — | 6 paired |
 | odf-presentation-slides | 12 | presentation-slides (11) | — | 2 paired |
 | odf-presentation-transitions | 12 | presentation-transitions (10) | — | 1 paired |
+| odf-rdf-metadata-xmldsig | 13 | — | — | — |
 | odf-revisions-comments | 12 | revisions-comments (10) | — | 1 paired |
 | odf-security-encryption | 11 | security-packaging (16) | odf_manifest, odf_manifest_crypto | 2 alloy |
 | odf-settings-metadata | 13 | settings-metadata (12) | — | 1 paired |
