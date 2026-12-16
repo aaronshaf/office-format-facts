@@ -1,17 +1,17 @@
 # Generated inventory (do not edit)
 
-facts-digest: 83c7e4db6c1f
+facts-digest: 3441051460ed
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 132 |
-| Unique facts | 1798 |
-| Mappings | 45 |
-| Pages | 133 |
-| Conformance suites | 57 |
-| Conformance cases | 668 |
+| Fact sets | 135 |
+| Unique facts | 1834 |
+| Mappings | 49 |
+| Pages | 136 |
+| Conformance suites | 58 |
+| Conformance cases | 674 |
 | Alloy models | 50 |
 | Corpus fixtures (paired) | 134 |
 | Corpus fixtures (Alloy) | 50 |
@@ -69,9 +69,11 @@ facts-digest: 83c7e4db6c1f
 | odf-tables-basic | 12 | 12 | 0 | 0 | 0 |
 | odf-tabs-breaks | 12 | 11 | 0 | 1 | 0 |
 | odf-text-p-span-basic | 12 | 9 | 3 | 0 | 0 |
+| ole2-cfb-embedded-objects | 12 | 9 | 0 | 3 | 0 |
 | omml-math | 14 | 13 | 0 | 1 | 0 |
 | opc-packaging | 15 | 15 | 0 | 0 | 0 |
 | opc-security-encryption | 12 | 11 | 0 | 1 | 1 |
+| pdf-a4-ua2-x-profiles | 12 | 11 | 0 | 1 | 0 |
 | pdf-acroform-calc-js | 14 | 14 | 0 | 0 | 0 |
 | pdf-actions-transitions-measure | 13 | 13 | 0 | 0 | 0 |
 | pdf-annotation-subtypes | 13 | 13 | 0 | 0 | 0 |
@@ -122,6 +124,7 @@ facts-digest: 83c7e4db6c1f
 | pml-layout-text-hf | 18 | 17 | 0 | 1 | 1 |
 | pml-masters-view-ink | 13 | 12 | 0 | 1 | 0 |
 | pml-media-smartart-effects | 15 | 14 | 0 | 1 | 0 |
+| pml-odp-animations-timing | 12 | 10 | 0 | 2 | 0 |
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |
 | pml-transitions-timing | 13 | 12 | 0 | 1 | 1 |
 | sml-comments-validation | 12 | 11 | 0 | 1 | 1 |
@@ -162,9 +165,9 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 132 |
-| Unique facts | 1798 |
-| Fact sets with Lean conformance suite(s) | 114 |
+| Fact sets (total) | 135 |
+| Unique facts | 1834 |
+| Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 126 |
 | Fact sets with Alloy corpus fixture(s) | 32 |
@@ -222,9 +225,11 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-tables-basic | 12 | tables (10) | — | 3 paired |
 | odf-tabs-breaks | 12 | tabs-breaks (12) | — | 1 paired |
 | odf-text-p-span-basic | 12 | — | — | 5 paired |
+| ole2-cfb-embedded-objects | 12 | — | — | — |
 | omml-math | 14 | math-equations (11) | math_delims | 1 paired |
 | opc-packaging | 15 | opc (12) | odf_manifest, packaging | 2 paired, 2 alloy |
 | opc-security-encryption | 12 | security-packaging (16) | encryption | 1 alloy |
+| pdf-a4-ua2-x-profiles | 12 | — | — | — |
 | pdf-acroform-calc-js | 14 | odf-pdf-deep (14), pdf-patterns-ocg-sig (7) | — | 2 paired |
 | pdf-actions-transitions-measure | 13 | pdf-interactive-structure (7) | — | 1 paired |
 | pdf-annotation-subtypes | 13 | pdf-interactive-structure (7) | — | 1 paired, 1 alloy |
@@ -275,6 +280,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pml-layout-text-hf | 18 | presentation-text-layout (10) | — | 1 paired, 1 alloy |
 | pml-masters-view-ink | 13 | presentation-masters-anim (7) | — | 4 paired |
 | pml-media-smartart-effects | 15 | presentation-visuals-media (7) | — | 5 paired, 1 alloy |
+| pml-odp-animations-timing | 12 | animations-timing (6), presentation-slides (11) | — | — |
 | pml-slides-placeholders | 14 | presentation-slides (11) | presentations, slide_masters | 2 paired, 1 alloy |
 | pml-transitions-timing | 13 | presentation-transitions (10) | slide_links | 1 paired, 1 alloy |
 | sml-comments-validation | 12 | spreadsheet-validation (10) | sheet_comments | 1 paired, 1 alloy |

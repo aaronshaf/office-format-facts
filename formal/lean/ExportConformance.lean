@@ -1551,6 +1551,20 @@ def odfPdfDeepCases : String :=
   "    {\"id\":\"fieldmdp-include-miss\",\"input\":{\"fn\":\"fieldMdpLocks\",\"action\":\"Include\",\"fields\":[\"Name\",\"Total\"],\"target\":\"Email\"},\"expected\":{\"locked\":" ++ jsonBool m13 ++ "}},\n" ++
   "    {\"id\":\"xfa-dynamic-stub\",\"input\":{\"fn\":\"xfaMode\",\"hasXfa\":true,\"hasAcroPages\":false},\"expected\":{\"mode\":" ++ jsonStr x14 ++ "}}\n"
 
+def animationsTimingCases : String :=
+  let totAuto := animTotalDurationMs 500 2 true
+  let totNoAuto := animTotalDurationMs 500 2 false
+  let finExit := animFinalFrameVisible true false true
+  let finEntr := animFinalFrameVisible false true false
+  let initEntr := animInitialFrameVisible true true
+  let clickTok := isClickTriggered "clickEffect"
+  "    {\"id\":\"autorev-doubles-cycle-total\",\"input\":{\"durMs\":500,\"repeatCount\":2,\"autoRev\":true},\"expected\":{\"totalMs\":" ++ toString totAuto ++ "}},\n" ++
+  "    {\"id\":\"no-autorev-total\",\"input\":{\"durMs\":500,\"repeatCount\":2,\"autoRev\":false},\"expected\":{\"totalMs\":" ++ toString totNoAuto ++ "}},\n" ++
+  "    {\"id\":\"exit-hides-final-frame\",\"input\":{\"initiallyVisible\":true,\"hasEntrance\":false,\"hasExit\":true},\"expected\":{\"finalVisible\":" ++ jsonBool finExit ++ "}},\n" ++
+  "    {\"id\":\"entrance-final-frame-visible\",\"input\":{\"initiallyVisible\":false,\"hasEntrance\":true,\"hasExit\":false},\"expected\":{\"finalVisible\":" ++ jsonBool finEntr ++ "}},\n" ++
+  "    {\"id\":\"entrance-hides-initial-frame\",\"input\":{\"initiallyVisible\":true,\"hasEntrance\":true},\"expected\":{\"initialVisible\":" ++ jsonBool initEntr ++ "}},\n" ++
+  "    {\"id\":\"click-effect-node-is-click-triggered\",\"input\":{\"nodeType\":" ++ jsonStr "clickEffect" ++ "},\"expected\":{\"clickTriggered\":" ++ jsonBool clickTok ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1610,5 +1624,6 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "vml-metafiles.json") (header "vml-metafiles" ++ vmlMetafilesCases ++ footer)
   IO.FS.writeFile (root / "dml-guides-effects.json") (header "dml-guides-effects" ++ dmlGuidesEffectsCases ++ footer)
   IO.FS.writeFile (root / "wml-modern.json") (header "wml-modern" ++ wmlModernCases ++ footer)
+  IO.FS.writeFile (root / "animations-timing.json") (header "animations-timing" ++ animationsTimingCases ++ footer)
   IO.FS.writeFile (root / "odf-pdf-deep.json") (header "odf-pdf-deep" ++ odfPdfDeepCases ++ footer)
   IO.println "wrote conformance/*.json"

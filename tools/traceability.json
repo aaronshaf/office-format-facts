@@ -55,6 +55,9 @@
         "pdf-images-filters-deep"
       ]
     },
+    "animations-timing.json": {
+      "fact_sets": ["pml-odp-animations-timing"]
+    },
     "presentation-visuals-media.json": {
       "fact_sets": [
         "dml-shapes-transforms",

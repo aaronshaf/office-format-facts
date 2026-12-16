@@ -1,0 +1,69 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "html-export-text-layout",
+  "direction": "ooxml-odf-to-html",
+  "rows": [
+    {
+      "ooxml": "w:pPr/w:spacing (@w:before, @w:after, @w:line, @w:lineRule) + w:ind (@w:left, @w:right, @w:hanging, @w:firstLine)",
+      "odf": "style:paragraph-properties fo:margin-top/bottom/left/right, fo:line-height, fo:text-indent",
+      "html": "<p> or <div> with CSS margin-block, margin-inline, line-height, and text-indent (negative for hanging indent paired with padding-inline-start)",
+      "rule": "convert twips/EMU or ODF physical lengths into CSS pt/px/em units; fold adjacent paragraph margins according to office collapse semantics when exporting fixed CSS margin-block values",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "Word exact/atLeast lineRule caps and contextualSpacing flags do not map 1:1 to standard CSS line-height without explicit per-line wrapping"
+    },
+    {
+      "ooxml": "w:pPr/w:jc @w:val (left, center, right, both, distribute, mediumKashida)",
+      "odf": "style:paragraph-properties fo:text-align + fo:text-align-last",
+      "html": "CSS text-align (start, center, end, justify) and text-align-last (start, justify)",
+      "rule": "map alignment tokens to logical CSS text-align values and emit text-align-last when justify behavior diverges on the final line",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "kashida elongation and distributed inter-character spacing lack identical cross-browser CSS justification behavior"
+    },
+    {
+      "ooxml": "w:rPr (w:rFonts, w:sz, w:b, w:i, w:u, w:strike, w:color, w:vertAlign, w:highlight)",
+      "odf": "style:text-properties fo:font-family, fo:font-size, fo:font-weight/style, style:text-underline-style, fo:color, style:text-position",
+      "html": "<span>, <strong>, <em>, <sup>, <sub> styled with CSS font-family stack, font-size, color, background-color, and text-decoration-*",
+      "rule": "emit semantic inline elements or span classes with resolved theme colors, font fallback stacks, and vertical-align super/sub offsets",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "complex-script vs East Asian script font slot switching and custom underline patterns flatten onto CSS font-family fallback and basic text-decoration lines"
+    },
+    {
+      "ooxml": "w:pPr/w:bidi, w:rPr/w:rtl, w:lang/@w:val",
+      "odf": "style:writing-mode, fo:language, fo:country",
+      "html": "HTML dir='rtl'|'ltr', lang BCP-47 tags, <bdi>, and CSS writing-mode / direction",
+      "rule": "attach resolved BCP-47 lang attributes and explicit dir/writing-mode boundaries onto paragraph blocks and directional inline runs",
+      "fidelity": "lossless",
+      "viewer_impact": "text"
+    },
+    {
+      "ooxml": "w:pPr/w:numPr (w:ilvl, w:numId) referencing numbering.xml",
+      "odf": "text:list, text:list-item, text:list-style",
+      "html": "nested <ol> / <ul> / <li> elements styled with CSS counter-reset, counter-increment, and ::marker content",
+      "rule": "reconstruct list nesting from ilvl or text:list depth and emit CSS counters or explicit list-style-type strings for multi-level numbering templates",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "custom tab alignment after bullet markers and picture/Wingdings glyph bullets lose exact native tab-stop metrics unless baked into ::marker padding"
+    },
+    {
+      "ooxml": "w:pPr/w:tabs/w:tab (@w:val, @w:pos, @w:leader) + w:r/w:tab",
+      "odf": "style:paragraph-properties/style:tab-stops + text:tab",
+      "html": "inline flex leader <span class='tab-leader'> with flex-grow and CSS border-bottom dotted/dashed, or measured inline-block spacer",
+      "rule": "approximate tab advance stops by computing horizontal offset to the next declared tab position or using flex-grow spans for right-aligned leader lines",
+      "fidelity": "display-only",
+      "viewer_impact": "layout",
+      "loss_detail": "HTML lacks native line-grid tab stops; decimal alignment and dynamic wrap-dependent tab jumps become fixed visual approximations"
+    },
+    {
+      "ooxml": "w:sectPr (w:cols, w:pgSz, w:pgMar) + w:br[@w:type='page']",
+      "odf": "style:columns, style:page-layout-properties, fo:break-before='page'",
+      "html": "<section> with CSS column-count / column-gap, @page print rules, and CSS break-before: page",
+      "rule": "wrap section ranges in CSS multi-column containers when cols > 1 and emit print media page dimensions plus explicit break hints",
+      "fidelity": "structural-loss",
+      "viewer_impact": "layout",
+      "loss_detail": "continuous HTML viewport scrolling drops fixed physical page frames, running headers/footers per page, and automatic column balancing boundaries"
+    }
+  ]
+}
