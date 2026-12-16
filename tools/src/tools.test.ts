@@ -17,6 +17,12 @@ import {
   parseGateTextSections,
   twoLevelKey,
 } from "./spec-coverage-report.js";
+import {
+  classifyIworkPackage,
+  decodeIwaChunkHeader,
+  decodeVarint,
+  decompressRawSnappy,
+} from "./inspect-iwork.js";
 
 test("traceability maps every conformance suite and Alloy model to real fact sets", () => {
   validateTraceabilityMappings();
@@ -401,4 +407,54 @@ test("spec-coverage report without gate text still counts facts and reports unav
   const s = report.specs.find((r) => r.spec === "ECMA-388");
   assert.equal(s?.factCount, 1);
   assert.equal(s?.coveragePct, null);
+});
+
+test("decodeIwaChunkHeader reads 4-byte type + 24-bit little-endian length", () => {
+  const buf = Uint8Array.from([0x00, 0x15, 0x16, 0x00, 0xff]);
+  assert.deepEqual(decodeIwaChunkHeader(buf, 0), { type: 0, length: 0x1615 });
+  assert.deepEqual(decodeIwaChunkHeader(Uint8Array.from([0x00, 0x01, 0x00, 0x01]), 0), {
+    type: 0,
+    length: 0x010001,
+  });
+  assert.equal(decodeIwaChunkHeader(buf, 2), null);
+  assert.equal(decodeIwaChunkHeader(Uint8Array.from([0x00, 0x01]), 0), null);
+});
+
+test("decompressRawSnappy decodes literals plus copy-1 and copy-2 offsets", () => {
+  const literal = decompressRawSnappy(Uint8Array.from([2, 0x04, 104, 105]));
+  assert.equal(Buffer.from(literal).toString("utf8"), "hi");
+
+  const copy1 = decompressRawSnappy(Uint8Array.from([5, 0x00, 97, 0x01, 1]));
+  assert.equal(Buffer.from(copy1).toString("utf8"), "aaaaa");
+
+  const hello = [104, 101, 108, 108, 111];
+  const copy2 = decompressRawSnappy(Uint8Array.from([10, 0x10, ...hello, 0x12, 5, 0]));
+  assert.equal(Buffer.from(copy2).toString("utf8"), "hellohello");
+});
+
+test("decodeVarint reads protobuf base-128 integers and rejects truncated input", () => {
+  assert.deepEqual(decodeVarint(Uint8Array.from([1]), 0), { value: 1, nextOffset: 1 });
+  assert.deepEqual(decodeVarint(Uint8Array.from([0xac, 0x02]), 0), { value: 300, nextOffset: 2 });
+  assert.deepEqual(decodeVarint(Uint8Array.from([0xff, 0x01, 0x00]), 0), { value: 255, nextOffset: 2 });
+  assert.equal(decodeVarint(Uint8Array.from([0x80]), 0), null);
+  assert.equal(decodeVarint(Uint8Array.from([]), 0), null);
+});
+
+test("classifyIworkPackage distinguishes IWA, nested Index.zip, XML, encrypted, and unknown packages", () => {
+  assert.equal(
+    classifyIworkPackage(["Index/Document.iwa", "Index/Metadata.iwa", "preview.jpg"]),
+    "iwork-13-iwa"
+  );
+  assert.equal(
+    classifyIworkPackage(["Presentation.key/Index/Tables/Tile.iwa"]),
+    "iwork-13-iwa"
+  );
+  assert.equal(classifyIworkPackage(["Index.zip", "Metadata/Properties.plist"]), "iwork-13-nested-index-zip");
+  assert.equal(classifyIworkPackage(["mac.numbers/Index.zip"]), "iwork-13-nested-index-zip");
+  assert.equal(classifyIworkPackage(["index.xml", "QuickLook/Thumbnail.jpg"]), "iwork-09-xml");
+  assert.equal(classifyIworkPackage(["index.apxl"]), "iwork-09-xml");
+  assert.equal(classifyIworkPackage([".iwph", "Index/", "Metadata/"]), "encrypted");
+  assert.equal(classifyIworkPackage(["IwEncrypt/Key.plist", "Index.zip"]), "encrypted");
+  assert.equal(classifyIworkPackage(["SFUtility/foo", "Metadata/Properties.plist"]), "encrypted");
+  assert.equal(classifyIworkPackage(["Metadata/Properties.plist"]), "unknown");
 });
