@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "49347d3724c38f87cbe2ea77a29ce9c6df78afdede11ac97301db012f97ee255",
+  "sources_sha256": "ee6c7e5a92cef8ed7f5a0cf6680909c974ab89394b094a5cc6818a3ed66b2878",
   "counts": {
-    "fact_sets": 172,
-    "facts": 2401,
+    "fact_sets": 174,
+    "facts": 2435,
     "mappings": 49,
     "conformance_suites": 58,
     "conformance_cases": 674
@@ -2881,6 +2881,1067 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §19.3.1, §20.1.2, §20.1.8"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "dml-ink-extensions-and-actions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "dml-ink-extensions-and-actions",
+      "facts": [
+        {
+          "id": "dml.inkExt.namespaces",
+          "kind": "namespace",
+          "subject": [
+            "msink",
+            "iact",
+            "office/drawing/2016/ink"
+          ],
+          "value": {
+            "namespace_host": "schemas.microsoft.com",
+            "namespaces": {
+              "msink": {
+                "namespace_path": "ink/2010/main",
+                "schema_prefix": "msink"
+              },
+              "iact": {
+                "namespace_path": "office/powerpoint/2014/inkAction",
+                "schema_prefix": "iact"
+              },
+              "ink2016": {
+                "namespace_path": "office/drawing/2016/ink",
+                "schema_prefix": "none declared in prefix table"
+              }
+            }
+          },
+          "viewer_relevance": "Map ink/2010/main for ink analysis context trees, powerpoint/2014/inkAction for stroke replay/edit timelines, and drawing/2016/ink for textured brush properties.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.11, §2.21, §2.30, §5.0"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.contentPartPackaging",
+          "kind": "packaging",
+          "subject": [
+            "msink:context",
+            "p:contentPart",
+            "inkml:traceGroup"
+          ],
+          "value": {
+            "slide_host": "mc:AlternateContent/mc:Choice holds p:contentPart/@r:id (or iact:actions in PowerPoint), while mc:Fallback holds a static p:pic snapshot",
+            "part_xml": "Ink content part combines W3C InkML, W3C EMMA, and msink:context",
+            "required_nesting": "inkml:traceGroup -> inkml:annotationXML -> emma:interpretation -> msink:context"
+          },
+          "viewer_relevance": "Walk traceGroup -> annotationXML -> interpretation -> msink:context to read recognition structure; use the Fallback picture if InkML/inkAction is unsupported.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§1.3.2 Content Parts and Ink, §2.11.1.1 context, §3.2"
+            },
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.3.1 Ink Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.ctxNodeHierarchy",
+          "kind": "content-model",
+          "subject": [
+            "msink:context",
+            "CT_CtxNode"
+          ],
+          "value": {
+            "required_attr": "type (ST_CtxNodeType: ST_KnownCtxNodeType or ST_Guid)",
+            "common_optional_attrs": {
+              "id": "ST_Guid identifying this context node",
+              "rotatedBoundingBox": "ST_Points enclosing rectangle; valid on any node type"
+            },
+            "children_sequence": [
+              "property (CT_Property, 0..unbounded)",
+              "sourceLink (CT_CtxLink, 0..unbounded)",
+              "destinationLink (CT_CtxLink, 0..unbounded)"
+            ],
+            "typical_nesting": "traceGroup nodes nest writingRegion -> paragraph -> line -> inkWord/inkBullet/textWord, or mathRegion -> mathEquation -> mathStruct -> leaf math nodes"
+          },
+          "viewer_relevance": "Build the logical writing, drawing, or math hierarchy from nested InkML traceGroups annotated by msink:context.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.11.3.2 CT_CtxNode, §3.2"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.knownCtxNodeTypes",
+          "kind": "value-space",
+          "subject": [
+            "ST_CtxNodeType",
+            "ST_KnownCtxNodeType"
+          ],
+          "value": {
+            "union": [
+              "ST_KnownCtxNodeType",
+              "ST_Guid"
+            ],
+            "known_tokens": [
+              "root",
+              "unclassifiedInk",
+              "writingRegion",
+              "analysisHint",
+              "object",
+              "inkDrawing",
+              "image",
+              "paragraph",
+              "line",
+              "inkBullet",
+              "inkWord",
+              "textWord",
+              "customRecognizer",
+              "mathRegion",
+              "mathEquation",
+              "mathStruct",
+              "mathSymbol",
+              "mathIdentifier",
+              "mathOperator",
+              "mathNumber",
+              "nonInkDrawing",
+              "groupNode",
+              "mixedDrawing"
+            ]
+          },
+          "viewer_relevance": "Dispatch recognition layout across the 23 built-in node categories and tolerate custom ST_Guid node types without aborting.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.11.4.1 ST_CtxNodeType, §2.11.4.4 ST_KnownCtxNodeType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.ctxNodeTypeGatedAttrs",
+          "kind": "attributes",
+          "subject": "CT_CtxNode/@type attribute constraints",
+          "value": {
+            "paragraph_only": {
+              "alignmentLevel": "int, default 0",
+              "contentType": "int, default 0"
+            },
+            "line_only": {
+              "ascender": "ST_Points, default '0,0'",
+              "descender": "ST_Points, default '0,0'",
+              "baseline": "ST_Points, default '0,0'",
+              "midline": "ST_Points, default '0,0'"
+            },
+            "customRecognizer_only": {
+              "customRecognizerId": "ST_Guid"
+            },
+            "math_nodes": {
+              "mathML": "string, default '', requires type='mathEquation'",
+              "mathStruct": "string, default '', requires type='mathStruct'",
+              "mathSymbol": "string, default '', requires type='mathSymbol'"
+            },
+            "drawing_nodes_ink_nonInk_mixed": {
+              "beginModifierType": "string, default ''",
+              "endModifierType": "string, default ''",
+              "rotationAngle": "int degrees, default 0",
+              "hotPoints": "ST_Points",
+              "centroid": "ST_Point",
+              "shapeName": "string, default ''"
+            },
+            "nonInkDrawing_only": {
+              "shapeGeometry": "ST_Points"
+            },
+            "writingRegion_or_drawing_nodes": {
+              "semanticType": "ST_SemanticType, default 'none'"
+            }
+          },
+          "viewer_relevance": "Validate and interpret specialized attributes only under their permitted node @type (for example, mathML only on mathEquation and typographic baselines only on line).",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.11.3.2 CT_CtxNode"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.ctxLinksAndRefs",
+          "kind": "content-model",
+          "subject": [
+            "sourceLink",
+            "destinationLink",
+            "CT_CtxLink",
+            "ST_Dir",
+            "ST_Ref"
+          ],
+          "value": {
+            "elements": [
+              "sourceLink",
+              "destinationLink"
+            ],
+            "direction_tokens": {
+              "to": "origin of a directed link such as an arrow tail",
+              "from": "target of a directed link such as an arrow head",
+              "with": "undirected association such as an underline linked to its word"
+            },
+            "ref_union": {
+              "ST_Guid": "links to another msink:context node in the document",
+              "unsignedInt": "links to a DrawingML shape ID elsewhere in the drawing"
+            }
+          },
+          "viewer_relevance": "Inspect @ref syntax to tell context-node GUID links apart from integer shape-ID links, and use @direction to resolve arrow endpoints versus undirected annotations.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.11.3.1 CT_CtxLink, §2.11.4.2 ST_Dir, §2.11.4.8 ST_Ref"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.ctxSemanticTypes",
+          "kind": "value-space",
+          "subject": [
+            "ST_SemanticType",
+            "ST_KnownSemanticType"
+          ],
+          "value": {
+            "union": [
+              "ST_KnownSemanticType",
+              "xsd:unsignedInt"
+            ],
+            "known_tokens": [
+              "none",
+              "underline",
+              "strikethrough",
+              "highlight",
+              "scratchOut",
+              "verticalRange",
+              "callout",
+              "enclosure",
+              "comment",
+              "container",
+              "connector"
+            ]
+          },
+          "viewer_relevance": "Identify ink annotations (underline, highlight, scratchOut, callout, enclosure, connector) via semanticType; treat numeric values as custom semantic IDs.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.11.4.5 ST_KnownSemanticType, §2.11.4.9 ST_SemanticType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.pointUnitsAndBinaryProperty",
+          "kind": "unit",
+          "subject": [
+            "ST_Point",
+            "ST_Points",
+            "ST_Guid",
+            "CT_Property"
+          ],
+          "value": {
+            "ST_Point": {
+              "syntax": "'-?[0-9]+,-?[0-9]+' (signed integer x,y pair)",
+              "unit": "1/1000 of 1 centimeter (10 micrometers / 1 Himetric unit)"
+            },
+            "ST_Points": "whitespace-delimited list of zero or more ST_Point tokens",
+            "ST_Guid": "braced uppercase RFC 4122 hex UUID (8-4-4-4-12 digits inside {})",
+            "CT_Property": "msink:property element holding hexBinary custom data tagged by @type (ST_Guid)"
+          },
+          "viewer_relevance": "Scale ST_Point coordinates by 1/1000 cm when aligning bounding boxes or baselines with slide geometry, and preserve opaque hexBinary property blocks by GUID.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.11.3.3 CT_Property, §2.11.4.3 ST_Guid, §2.11.4.6 ST_Point, §2.11.4.7 ST_Points"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.inkActionsRoot",
+          "kind": "content-model",
+          "subject": [
+            "iact:actions",
+            "CT_Actions"
+          ],
+          "value": {
+            "availability": "PowerPoint February 10, 2015 update and later; stored inside mc:Choice alongside p14:contentPart",
+            "children_order": [
+              "optional inkml:definitions (0..1)",
+              "unbounded choice of actionGroup (CT_ActionGroup) or action (CT_Action)"
+            ],
+            "attributes": {
+              "lengthUnit": "required inkml:ST_StandardLengthUnits",
+              "timeUnit": "required inkml:ST_StandardTimeUnits",
+              "xml:id": "optional string, default ''"
+            }
+          },
+          "viewer_relevance": "Read lengthUnit and timeUnit from iact:actions first because all child startTime and stroke coordinates interpret their scales from those root attributes.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.21.1.1 actions, §2.21.3.6 CT_Actions, §5.19"
+            },
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.3.1 Ink Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.inkActionAndGroup",
+          "kind": "attributes",
+          "subject": [
+            "CT_Action",
+            "CT_ActionGroup"
+          ],
+          "value": {
+            "shared_required_attrs": {
+              "type": "ST_ActionType (reserved or user string)",
+              "startTime": "xsd:decimal timestamp in CT_Actions/@timeUnit"
+            },
+            "shared_optional_attrs": {
+              "xml:id": "string, default ''"
+            },
+            "CT_ActionGroup_children": "1..unbounded action elements",
+            "CT_Action_children": [
+              "property (CT_ActionProperty, 0..unbounded)",
+              "choice of actionData (CT_ActionData) or actionDataGroup (CT_ActionDataGroup) (0..unbounded)"
+            ]
+          },
+          "viewer_relevance": "Sort or schedule ink replay using each action or actionGroup's decimal @startTime relative to the root @timeUnit.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.21.3.1 CT_Action, §2.21.3.4 CT_ActionGroup"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.inkActionTypesAndDataNames",
+          "kind": "behavior",
+          "subject": [
+            "ST_ActionTypeReserved",
+            "ST_DataNameReserved"
+          ],
+          "value": {
+            "reserved_actions": {
+              "add": "inserts ink or eraser strokes; requires 1 child actionData/actionDataGroup named 'stroke' or 'path'",
+              "remove": "deletes existing strokes; requires 1 child actionData/actionDataGroup named 'stroke'",
+              "transform": "moves/warps strokes; requires 2 child actionData/actionDataGroup elements named 'target' and 'path'"
+            },
+            "data_names": {
+              "stroke": "ink stroke payload",
+              "path": "eraser or transform path payload",
+              "target": "target strokes affected by transform"
+            },
+            "extensibility": "ST_ActionType and ST_DataName union reserved enums with arbitrary user strings (ST_ActionTypeUser, ST_DataNameUser)"
+          },
+          "viewer_relevance": "Match each action/@type to its expected named actionData parameters (stroke, path, target) to apply incremental ink replay and erasing.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.21.4.1–§2.21.4.6"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.inkActionDataPayloads",
+          "kind": "content-model",
+          "subject": [
+            "CT_ActionData",
+            "CT_ActionDataGroup"
+          ],
+          "value": {
+            "CT_ActionData": {
+              "children": [
+                "optional transform (inkml:CT_Matrix)",
+                "0..unbounded choice of inkml:trace or inkml:traceView"
+              ],
+              "attrs": {
+                "xml:id": "optional string, default ''",
+                "name": "ST_DataName, optional, default 'stroke'",
+                "ref": "optional anyURI referencing external/existing action data, default ''"
+              }
+            },
+            "CT_ActionDataGroup": {
+              "children": "1..unbounded actionData",
+              "attrs": {
+                "xml:id": "optional string, default ''",
+                "name": "ST_DataName, optional, default 'stroke'"
+              }
+            }
+          },
+          "viewer_relevance": "Apply inkml:CT_Matrix transforms to referenced traceViews or inline traces inside actionData, and resolve @ref URIs when strokes are defined elsewhere.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.21.3.2 CT_ActionData, §2.21.3.3 CT_ActionDataGroup"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.inkActionPropertiesAndReplay",
+          "kind": "behavior",
+          "subject": [
+            "CT_ActionProperty",
+            "ST_PropertyNameReserved",
+            "ST_PropertyValueReserved"
+          ],
+          "value": {
+            "attrs": {
+              "name": "required ST_PropertyName",
+              "value": "optional ST_PropertyValue, default 'ink'"
+            },
+            "reserved_properties": {
+              "dataType": [
+                "ink",
+                "pointEraser",
+                "strokeEraser"
+              ],
+              "style": {
+                "instant": "draw or apply action immediately, ignoring per-sample timing inside CT_ActionData"
+              }
+            },
+            "extensibility": "unions ST_PropertyNameUser and ST_PropertyValueUser allow custom string metadata"
+          },
+          "viewer_relevance": "Distinguish partial point erasing from whole-stroke erasing via dataType, and skip intra-stroke timing delays whenever style='instant' is present.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.21.3.5 CT_ActionProperty, §2.21.4.7–§2.21.4.12"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.extendedBrushProperties",
+          "kind": "attributes",
+          "subject": [
+            "ST_ExtendedBrushPropertyName",
+            "inkml:brushProperty"
+          ],
+          "value": {
+            "host": "extends inkml:brushProperty/@name (InkML §4.3.2) inside brush definitions; schema defines simple types only",
+            "properties": {
+              "inkEffects": {
+                "meaning": "textured ink preset (ST_InkEffectsType)",
+                "default": "none"
+              },
+              "anchorX": {
+                "meaning": "horizontal texture offset from left edge in High Metric Units",
+                "default": 0
+              },
+              "anchorY": {
+                "meaning": "vertical texture offset from top edge in High Metric Units",
+                "default": 0
+              },
+              "scaleFactor": {
+                "meaning": "texture zoom factor (1.0 equals 100%)",
+                "default": 0.5
+              }
+            }
+          },
+          "viewer_relevance": "Apply textured brush tiling using anchorX, anchorY (in High Metric Units), and scaleFactor (default 0.5) on top of standard InkML brush color and width.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.30.4.1 ST_ExtendedBrushPropertyName, §5.28"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.inkEffectsPresets",
+          "kind": "value-space",
+          "subject": "ST_InkEffectsType",
+          "value": [
+            "none",
+            "pencil",
+            "rainbow",
+            "galaxy",
+            "gold",
+            "silver",
+            "lava",
+            "ocean",
+            "rosegold",
+            "bronze"
+          ],
+          "viewer_relevance": "Map the 9 non-none inkEffects tokens to texture shaders or fall back to solid brush color when textured pens are not implemented.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.30.4.2 ST_InkEffectsType, §5.28"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.inkExt.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "render p:pic in mc:Fallback when InkML/iact replay is unsupported, or decode msink:context inside traceGroup/annotationXML/emma:interpretation",
+            "enforce CT_CtxNode/@type gating for math, line, paragraph, and drawing attributes while tolerating GUID extensions",
+            "convert ST_Point values from 1/1000 cm and distinguish GUID vs shape-ID references in CT_CtxLink/@ref",
+            "drive iact:actions replay using root lengthUnit/timeUnit, action @startTime, dataType (ink/pointEraser/strokeEraser), and style='instant'",
+            "honor inkEffects (10 tokens), anchorX/anchorY (High Metric Units), and scaleFactor (default 0.5) on inkml:brushProperty"
+          ],
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§1.3.2, §2.11, §2.21, §2.30, §3.2"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "dml-model3d-svg-sketchy-extensions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "dml-model3d-svg-sketchy-extensions",
+      "facts": [
+        {
+          "id": "dml.modernExt.namespaces",
+          "kind": "namespace",
+          "subject": [
+            "SVG/main",
+            "model3d",
+            "animation/model3d",
+            "animation",
+            "sketchyshapes"
+          ],
+          "value": {
+            "namespace_host": "schemas.microsoft.com",
+            "namespaces": {
+              "svg": {
+                "namespace_path": "office/drawing/2016/SVG/main",
+                "schema_prefix": "none declared in prefix table (commonly asvg)"
+              },
+              "model3d": {
+                "namespace_path": "office/drawing/2017/model3d",
+                "schema_prefix": "am3d"
+              },
+              "animation_model3d": {
+                "namespace_path": "office/drawing/2018/animation/model3d",
+                "schema_prefix": "a3danim (imported prefix in model3d schema)"
+              },
+              "animation": {
+                "namespace_path": "office/drawing/2018/animation",
+                "schema_prefix": "aanim (imported prefix in animation/model3d schema)"
+              },
+              "sketchyshapes": {
+                "namespace_path": "office/drawing/2018/sketchyshapes",
+                "schema_prefix": "none declared in prefix table"
+              }
+            }
+          },
+          "viewer_relevance": "Register all five target namespaces under schemas.microsoft.com when dispatching DrawingML extLst payloads for modern vectors, 3D scenes, animations, and hand-drawn shapes.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.26, §2.31, §2.36, §2.37, §2.38, §5.0"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.svgBlipPackaging",
+          "kind": "packaging",
+          "subject": [
+            "svgBlip",
+            "CT_SVGBlip",
+            "a:blip"
+          ],
+          "value": {
+            "element": "svgBlip (CT_SVGBlip)",
+            "location": "extension inside a:blip/a:extLst",
+            "attributes": {
+              "r:embed": "relationship ID to an embedded SVG image part inside the package",
+              "r:link": "relationship ID to an external SVG file outside the package"
+            },
+            "attr_group": "a:AG_Blob",
+            "part_kind": "packaged as a standard OOXML image part (Part 1 §15.2.14)",
+            "raster_fallback": "parent a:blip/@r:embed carries a pre-rendered PNG snapshot for viewers without SVG support (Office 2013 and earlier)"
+          },
+          "viewer_relevance": "Prefer svgBlip over the parent raster blip for sharp scaling; render the parent PNG when SVG decoding fails or a linked target is unreachable.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§1.3.3 Pictures, §2.26.1.1 svgBlip, §2.26.3.1 CT_SVGBlip, §5.24"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.model3dContainer",
+          "kind": "content-model",
+          "subject": [
+            "am3d:model3d",
+            "CT_Model3D"
+          ],
+          "value": {
+            "blob_attrs": "a:AG_Blob (@r:embed for local binary model asset, @r:link for external model)",
+            "required_children_order": [
+              "spPr (a:CT_ShapeProperties)",
+              "camera (CT_Model3DCamera)",
+              "trans (CT_Model3DTransform)",
+              "viewport choice: objViewport OR winViewport"
+            ],
+            "optional_children": [
+              "attrSrcUrl (a1611:CT_PictureAttributionSourceURL, @r:id to source URL content part)",
+              "raster (CT_Model3DRaster fallback snapshot)",
+              "extLst (a:CT_OfficeArtExtensionList)",
+              "ambientLight (CT_AmbientLight, 0..1)",
+              "lights (unbounded choice of ptLight, spotLight, dirLight, unkLight)"
+            ]
+          },
+          "viewer_relevance": "Load the 3D asset from r:embed or r:link, position it inside spPr bounds using camera, trans, and viewport mode, and keep attrSrcUrl for attribution metadata.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.31.1.1 model3d, §2.31.3.3 CT_Model3D, §2.27.3.1 CT_PictureAttributionSourceURL, §5.29"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.model3dRasterFallback",
+          "kind": "content-model",
+          "subject": [
+            "raster",
+            "CT_Model3DRaster"
+          ],
+          "value": {
+            "child": "optional blip (a:CT_Blip) referencing the pre-rasterized 2D image of the model",
+            "required_attrs": {
+              "rName": "string naming the renderer that produced the snapshot",
+              "rVer": "string giving that renderer's version"
+            }
+          },
+          "viewer_relevance": "Draw raster/blip when a 3D pipeline is absent or disabled; treat rName and rVer as provenance for cache invalidation.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.31.3.5 CT_Model3DRaster"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.model3dCamera",
+          "kind": "content-model",
+          "subject": [
+            "camera",
+            "CT_Model3DCamera",
+            "orthographic",
+            "perspective"
+          ],
+          "value": {
+            "required_vectors": {
+              "pos": "a:CT_Point3D camera origin relative to the model origin",
+              "up": "a:CT_Vector3D world-space up axis",
+              "lookAt": "a:CT_Point3D world-space aim target"
+            },
+            "projection_choice": {
+              "orthographic": "CT_OrthographicProjection with required child sz (CT_PositiveRatio) giving 1 model unit relative to viewport height",
+              "perspective": "CT_PerspectiveProjection with required @fov (a:ST_FOVAngle) strictly inside (0, 180) degrees vertical field of view"
+            },
+            "optional_child": "extLst"
+          },
+          "viewer_relevance": "Build the view matrix from pos, lookAt, and up, then switch between parallel scaling via orthographic/sz and perspective projection via @fov.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.31.3.4 CT_Model3DCamera, §2.31.3.8 CT_OrthographicProjection, §2.31.3.9 CT_PerspectiveProjection"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.model3dTransformOrder",
+          "kind": "behavior",
+          "subject": [
+            "trans",
+            "CT_Model3DTransform",
+            "CT_Scale3D",
+            "CT_Rotate3D"
+          ],
+          "value": {
+            "unit_scale": "meterPerModelUnit (optional CT_PositiveRatio converting model units to meters)",
+            "pipeline_order": [
+              "1. preTrans (a:CT_Vector3D) shifts the rotation pivot",
+              "2. scale (CT_Scale3D: required sx, sy, sz of a:CT_Ratio)",
+              "3. rot (CT_Rotate3D: optional @ax, @ay, @az Euler angles in a:ST_Angle, default 0)",
+              "4. postTrans (a:CT_Vector3D) shifts the final model origin"
+            ],
+            "optional_child": "extLst"
+          },
+          "viewer_relevance": "Compose preTrans, scale, rot, and postTrans in that exact sequence; reordering collapses the split between rotation center and world origin.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.31.3.6 CT_Model3DTransform, §2.31.3.11 CT_Rotate3D, §2.31.3.12 CT_Scale3D"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.model3dPositiveRatio",
+          "kind": "value-space",
+          "subject": "CT_PositiveRatio",
+          "value": {
+            "attributes": {
+              "n": "required unsignedLong numerator (>= 0)",
+              "d": "required unsignedLong denominator (> 0)"
+            },
+            "consumers": [
+              "meterPerModelUnit",
+              "orthographic/sz",
+              "ambientLight/illuminance",
+              "dirLight/illuminance",
+              "ptLight/intensity",
+              "spotLight/intensity"
+            ]
+          },
+          "viewer_relevance": "Evaluate every CT_PositiveRatio as n / d and guard against d == 0 when validating untrusted files.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.31.3.16 CT_PositiveRatio"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.model3dViewportModes",
+          "kind": "behavior",
+          "subject": [
+            "objViewport",
+            "winViewport"
+          ],
+          "value": {
+            "objViewport": {
+              "default_mode": true,
+              "required_attr": "viewportSz (a:ST_PositiveCoordinate square viewport size centered at lookAt)",
+              "behavior": "frame dimensions and projection recompute when rotated so visible model bounds fit inside the graphics frame; viewport center equals frame center"
+            },
+            "winViewport": {
+              "attrs": "none (optional extLst only)",
+              "behavior": "preserves user-sized frame; panning shifts lookAt to the model point at frame center and edges may clip the 3D scene"
+            }
+          },
+          "viewer_relevance": "Auto-fit the frame on rotation under objViewport, whereas under winViewport keep the frame rectangle fixed and clip overflowing geometry.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.31.3.7 CT_ObjectViewport, §2.31.3.15 CT_WindowViewport"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.model3dAmbientAndDirLight",
+          "kind": "content-model",
+          "subject": [
+            "ambientLight",
+            "dirLight",
+            "ST_AngularRadius"
+          ],
+          "value": {
+            "ambientLight": {
+              "children": [
+                "clr (a:CT_Color)",
+                "illuminance (CT_PositiveRatio in lux)",
+                "optional extLst"
+              ],
+              "attrs": {
+                "enabled": "boolean, optional, default true"
+              }
+            },
+            "dirLight": {
+              "children": [
+                "clr (a:CT_Color)",
+                "illuminance (CT_PositiveRatio in lux)",
+                "pos (a:CT_Point3D, UI/visual placement only; does not alter lighting)",
+                "lookAt (a:CT_Point3D)",
+                "optional extLst"
+              ],
+              "attrs": {
+                "enabled": "boolean, optional, default true",
+                "angularRad": "required ST_AngularRadius in 1/60000 deg, range [0, 5400000] ([0, 90] deg); 0 yields sharp parallel shadows, > 0 softens shadow edges"
+              }
+            }
+          },
+          "viewer_relevance": "Ignore dirLight/pos for shading math and derive parallel rays from lookAt; use angularRad to control shadow penumbra softness.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.31.3.1 CT_AmbientLight, §2.31.3.2 CT_DirectionalLight, §2.31.4.1 ST_AngularRadius"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.model3dPointSpotUnknownLights",
+          "kind": "content-model",
+          "subject": [
+            "ptLight",
+            "spotLight",
+            "unkLight"
+          ],
+          "value": {
+            "ptLight": {
+              "children": [
+                "clr",
+                "intensity (CT_PositiveRatio in Candela)",
+                "pos (a:CT_Point3D)",
+                "optional extLst"
+              ],
+              "attrs": {
+                "enabled": "boolean, default true",
+                "rad": "required a:ST_PositiveCoordinate radius in EMU"
+              }
+            },
+            "spotLight": {
+              "children": [
+                "clr",
+                "intensity (CT_PositiveRatio in Candela)",
+                "pos",
+                "lookAt",
+                "optional extLst"
+              ],
+              "attrs": {
+                "enabled": "boolean, default true",
+                "rad": "required distance/radius in EMU",
+                "spotAng": "required a:ST_FOVAngle cone angle"
+              }
+            },
+            "unkLight": "empty CT_UnknownLight element preserving forward-compatible light slots"
+          },
+          "viewer_relevance": "Convert Candela intensity and EMU rad into physical shader units for point and spot emitters; skip unkLight safely without failing the scene load.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.31.3.10 CT_PointLight, §2.31.3.13 CT_SpotLight, §2.31.3.14 CT_UnknownLight"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.model3dEmbeddedAnim",
+          "kind": "content-model",
+          "subject": [
+            "embedAnim",
+            "CT_EmbeddedAnimation",
+            "ST_EmbeddedAnimationID"
+          ],
+          "value": {
+            "required_attr": "animId (ST_EmbeddedAnimationID, unsignedInt 0-based index picking one animation embedded inside the 3D asset)",
+            "children": [
+              "animPr (required aanim:CT_AnimationProperties)",
+              "extLst (optional a:CT_OfficeArtExtensionList)"
+            ]
+          },
+          "viewer_relevance": "Index into the glTF/embedded animation list with @animId (0-based) and drive its timeline via the child animPr attributes.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.36.1.2 embedAnim, §2.36.3.1 CT_EmbeddedAnimation, §2.36.4.1 ST_EmbeddedAnimationID"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.model3dPosterFrame",
+          "kind": "behavior",
+          "subject": [
+            "posterFrame",
+            "CT_PosterFrame"
+          ],
+          "value": {
+            "required_attr": "animId (ST_EmbeddedAnimationID, 0-based animation index)",
+            "optional_attr": "frame (a:ST_PositiveFixedPercentage, default 0, 1/1000th percent from 0% start to 100% end)",
+            "when_used": "static rendering targets where motion is disabled or disallowed, such as printing and print preview"
+          },
+          "viewer_relevance": "Seek the indexed embedded animation to frame / 1000 percent for static thumbnails, printouts, or when continuous playback is turned off.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.36.1.1 posterFrame, §2.36.3.2 CT_PosterFrame"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.animPrTimingAndLoop",
+          "kind": "attributes",
+          "subject": [
+            "animPr",
+            "CT_AnimationProperties",
+            "ST_PlayCount",
+            "ST_Indefinite"
+          ],
+          "value": {
+            "length": "required ST_UniversalTimeOffset duration of one pass",
+            "count": "optional ST_PlayCount (unsignedInt or token 'indefinite'), default 1; 0 suppresses animation and 'indefinite' loops forever",
+            "auto": "optional boolean, default true (start automatically when ready, e.g., on open)",
+            "offset": "optional ST_UniversalTimeOffset start delay for staggering objects, default '0'",
+            "name": "optional ST_AnimationName descriptive label, default ''; has no behavioral effect",
+            "child": "optional extLst"
+          },
+          "viewer_relevance": "Treat count=0 as static, loop until count passes or continuously on 'indefinite', and delay start by offset after auto-triggering.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.37.1.1 animPr, §2.37.3.1 CT_AnimationProperties, §2.37.4.1–§2.37.4.3"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.animPrTrimAndReverse",
+          "kind": "behavior",
+          "subject": [
+            "animPr/@st",
+            "animPr/@end",
+            "ST_UniversalTimeOffset"
+          ],
+          "value": {
+            "st": "optional ST_UniversalTimeOffset trimming from the start of the sequence, default '0'",
+            "end": "optional ST_UniversalTimeOffset trimming from the end of the sequence, default '0'",
+            "reverse_rule": "when st specifies a later point than end, play the enclosed sub-range in reverse",
+            "time_offset_grammar": {
+              "pattern": "digits with optional fractional part plus optional unit suffix",
+              "units": [
+                "h",
+                "min",
+                "s",
+                "ms",
+                "µs",
+                "ns"
+              ],
+              "default_unit": "ms when suffix is omitted"
+            }
+          },
+          "viewer_relevance": "Parse bare numeric offsets as milliseconds, support sub-millisecond and hour units, and invert playback direction whenever st > end.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.37.3.1 CT_AnimationProperties, §2.37.4.4 ST_UniversalTimeOffset"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.sketchyLineStyleProps",
+          "kind": "content-model",
+          "subject": [
+            "lineSketchStyleProps",
+            "CT_LineSketchStyleProperties"
+          ],
+          "value": {
+            "children": [
+              "optional a:EG_Geometry (custGeom for freeform or prstGeom storing the original preset shape)",
+              "optional type (CT_LineSketchTypeProperties)",
+              "optional seed (ST_LineSketchSeed element)",
+              "optional extLst (a:CT_OfficeArtExtensionList)"
+            ],
+            "attributes": {
+              "sd": "optional ST_LineSketchSeed attribute"
+            }
+          },
+          "viewer_relevance": "Read either prstGeom or custGeom inside lineSketchStyleProps to recover the base geometry before perturbing edges into hand-drawn strokes.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.38.1.1 lineSketchStyleProps, §2.38.3.2 CT_LineSketchStyleProperties, §5.36"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.sketchyLineTypes",
+          "kind": "value-space",
+          "subject": [
+            "CT_LineSketchTypeProperties",
+            "EG_LineSketchType"
+          ],
+          "value": {
+            "representation": "choice of 0..1 empty CT_Empty child element inside type, acting as an extensible enum",
+            "options": {
+              "lineSketchNone": "no sketch distortion (equivalent to empty type)",
+              "lineSketchCurved": "bows each edge into a single smooth curve",
+              "lineSketchFreehand": "subtle organic jitter mimicking a hand-drawn line",
+              "lineSketchScribble": "heavy oscillation producing an intentionally messy stroke"
+            }
+          },
+          "viewer_relevance": "Treat an omitted type element or unknown child equivalently to lineSketchNone rather than failing shape rendering.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.38.3.1 CT_Empty, §2.38.3.3 CT_LineSketchTypeProperties"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.sketchySeedDeterminism",
+          "kind": "invariant",
+          "subject": [
+            "ST_LineSketchSeed",
+            "seed",
+            "sd"
+          ],
+          "value": {
+            "type": "xsd:unsignedInt",
+            "carriers": [
+              "seed child element",
+              "@sd attribute"
+            ],
+            "guarantee": "identical shape type, transform, sketch type, and seed produce identical perturbed geometry across independent viewers"
+          },
+          "viewer_relevance": "Feed ST_LineSketchSeed into a deterministic PRNG keyed on shape type and transform so copied or re-opened shapes keep stable outlines.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.38.3.2 CT_LineSketchStyleProperties, §2.38.4.1 ST_LineSketchSeed"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.modernExt.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "decode svgBlip from a:blip/a:extLst and fall back to the parent PNG blip when SVG is unsupported or an external link fails",
+            "render am3d:model3d via raster/blip when 3D is unavailable; otherwise apply preTrans -> scale -> rot -> postTrans and obey objViewport vs winViewport",
+            "validate CT_PositiveRatio (d > 0) and dirLight/@angularRad in [0, 5400000] 1/60000 deg while ignoring dirLight/pos for shading",
+            "drive embedAnim via animPr (@length, @count/indefinite, @offset, reverse when @st > @end) and sample posterFrame/@frame on static/print output",
+            "apply sketchy EG_LineSketchType styles deterministically from ST_LineSketchSeed alongside custGeom/prstGeom"
+          ],
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§1.3.3, §2.26, §2.31, §2.36, §2.37, §2.38"
             }
           ],
           "confidence": "inferred"
