@@ -10,6 +10,7 @@ import { readZip, writeZip } from "./lib/zip.js";
 import { extractDocxParagraphs, extractOdtParagraphs, extractXlsxSheets } from "./reference-text.js";
 import { parseSimilarityFiles } from "./similarity-gate.js";
 import { buildAlloyTraces, buildConformanceTraces, validateTraceabilityMappings } from "./lib/traceability.js";
+import { formatFactJsonl, queryFacts, type QueryableFact } from "./query-facts.js";
 
 test("traceability maps every conformance suite and Alloy model to real fact sets", () => {
   validateTraceabilityMappings();
@@ -220,4 +221,92 @@ test("reference-text resolves MCE AlternateContent, ODF process-content, and sha
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+const QUERY_FIXTURES: QueryableFact[] = [
+  {
+    fact_set: "pdf-signatures-dss",
+    id: "pdf.sig.dict",
+    kind: "behavior",
+    subject: ["/ByteRange"],
+    value: { ByteRange: "four integers" },
+    note: "gap framing",
+    provenance: [{ spec: "ISO-32000-2", ref: "12.8" }],
+    confidence: "spec-stated",
+  },
+  {
+    fact_set: "ole2-cfb-embedded-objects",
+    id: "ole2.cfb.headerMagicAndSectorVersions",
+    kind: "packaging",
+    subject: ["MS-CFB Header"],
+    value: { signature_hex: "D0 CF 11 E0 A1 B1 1A E1" },
+    provenance: [{ spec: "MS-CFB", ref: "§2.2 Compound File Header" }],
+    confidence: "spec-stated",
+    needs: "confirm embedded ole in Word",
+  },
+  {
+    fact_set: "opc-packaging",
+    id: "opc.container",
+    kind: "packaging",
+    subject: "OOXML package",
+    value: "ZIP archive per OPC",
+    provenance: [{ spec: "ECMA-376", ref: "Part 2" }],
+    confidence: "spec-stated",
+  },
+];
+
+test("queryFacts --tag is case-insensitive across id, subject, value, note, provenance", () => {
+  const hits = queryFacts(QUERY_FIXTURES, { tag: "/byterange" });
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].id, "pdf.sig.dict");
+});
+
+test("queryFacts --spec matches provenance[].spec", () => {
+  const hits = queryFacts(QUERY_FIXTURES, { spec: "MS-CFB" });
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].id, "ole2.cfb.headerMagicAndSectorVersions");
+  assert.ok(hits[0].provenance.some((p) => p.spec === "MS-CFB"));
+});
+
+test("queryFacts --needs keeps only facts with a non-empty needs field", () => {
+  const hits = queryFacts(QUERY_FIXTURES, { needs: true });
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].id, "ole2.cfb.headerMagicAndSectorVersions");
+  assert.ok(hits[0].needs && hits[0].needs.trim() !== "");
+});
+
+test("queryFacts --jsonl output includes fact_set and all fact fields", () => {
+  const hits = queryFacts(QUERY_FIXTURES, { spec: "MS-CFB", limit: 2 });
+  assert.equal(hits.length, 1);
+  const line = formatFactJsonl(hits[0]);
+  assert.equal(line.includes("\n"), false);
+  const parsed = JSON.parse(line) as QueryableFact;
+  assert.equal(parsed.fact_set, "ole2-cfb-embedded-objects");
+  assert.equal(parsed.id, "ole2.cfb.headerMagicAndSectorVersions");
+  assert.equal(parsed.kind, "packaging");
+  assert.equal(parsed.confidence, "spec-stated");
+  assert.equal(parsed.needs, "confirm embedded ole in Word");
+  assert.deepEqual(parsed.provenance, [{ spec: "MS-CFB", ref: "§2.2 Compound File Header" }]);
+});
+
+test("packages/bundle loadBundle, findFactById, searchFacts, listConformanceSuites", async () => {
+  const mod = (await import(new URL("../../packages/bundle/index.mjs", import.meta.url).href)) as {
+    loadBundle: (path?: string) => {
+      counts: { facts: number; conformance_suites: number };
+    };
+    findFactById: (bundle: unknown, id: string) => { id: string; fact_set: string } | undefined;
+    searchFacts: (bundle: unknown, query: string) => Array<{ id: string }>;
+    listConformanceSuites: (bundle: unknown) => string[];
+  };
+  const bundle = mod.loadBundle();
+  assert.equal(bundle.counts.facts, 1834);
+  assert.equal(bundle.counts.conformance_suites, 58);
+  const suites = mod.listConformanceSuites(bundle);
+  assert.equal(suites.length, 58);
+  const fact = mod.findFactById(bundle, "opc.container");
+  assert.ok(fact);
+  assert.equal(fact.id, "opc.container");
+  assert.equal(fact.fact_set, "opc-packaging");
+  const hits = mod.searchFacts(bundle, "ByteRange");
+  assert.ok(hits.length > 0);
 });

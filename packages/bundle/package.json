@@ -1,0 +1,28 @@
+{
+  "name": "@office-format-facts/bundle",
+  "version": "0.1.0",
+  "description": "Versioned office-format-facts bundle loader (OOXML, ODF, PDF facts + conformance suites)",
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "bin": {
+    "office-format-facts-query": "../../tools/dist/query-facts.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "default": "./index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "README.md",
+    "bundle.json"
+  ],
+  "scripts": {
+    "prepack": "cp ../../dist/office-format-facts.bundle.json ./bundle.json"
+  }
+}
