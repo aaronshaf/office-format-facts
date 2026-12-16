@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "e29df77fe0eef969413c4cee5c065febd496f8873210516bdae96e2b6cc580f8",
+  "sources_sha256": "bef02ec206681c89198341fb3e42c7aca7d41eb0d895ce520f7973fe0b8a4b6c",
   "counts": {
-    "fact_sets": 184,
-    "facts": 2630,
+    "fact_sets": 186,
+    "facts": 2667,
     "mappings": 49,
     "conformance_suites": 58,
     "conformance_cases": 674
@@ -16839,6 +16839,409 @@
         }
       ]
     },
+    "odf-openformula-complex-database-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-openformula-complex-database-functions",
+      "facts": [
+        {
+          "id": "odf.of.complex.constructionSuffix",
+          "kind": "behavior",
+          "subject": [
+            "COMPLEX"
+          ],
+          "value": {
+            "inputs": "real and imaginary coefficients as numbers, with an optional suffix text",
+            "suffix": "the suffix is optional and must be the lowercase letter i or the lowercase letter j; uppercase I or J is rejected",
+            "constraints": "none beyond the suffix rule"
+          },
+          "viewer_relevance": "Accept both i and j spellings when parsing complex text, but write back the suffix the user chose; reject uppercase forms when the suffix is passed explicitly.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.8.1 General, §6.8.2 COMPLEX"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.complex.realImagConjugate",
+          "kind": "behavior",
+          "subject": [
+            "IMREAL",
+            "IMAGINARY",
+            "IMCONJUGATE"
+          ],
+          "value": {
+            "IMREAL": "real coefficient a of a + bi or a + bj",
+            "IMAGINARY": "imaginary coefficient b of a + bi or a + bj",
+            "IMCONJUGATE": "returns the complex value a - bi; the result is complex, not numeric",
+            "constraints": "none"
+          },
+          "viewer_relevance": "Keep IMREAL and IMAGINARY numeric-typed so they can feed SUM or charting directly; IMCONJUGATE stays a complex value and needs the suffix preserved.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.8.4 IMAGINARY, §6.8.6 IMCONJUGATE, §6.8.19 IMREAL"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.complex.magnitudeArgument",
+          "kind": "behavior",
+          "subject": [
+            "IMABS",
+            "IMARGUMENT"
+          ],
+          "value": {
+            "IMABS": "modulus, the square root of a squared plus b squared; in polar form r(cos φ + i sin φ) the result is r",
+            "IMARGUMENT": "angle φ in radians, with a or b nonzero and φ in the half-open range above minus π up to π",
+            "zero_input": "IMARGUMENT of zero is implementation-defined; an implementation may return 0 or an error",
+            "constraints": "none"
+          },
+          "viewer_relevance": "Document the zero-argument behaviour chosen for IMARGUMENT(0), since spreadsheets disagree on it and it feeds IMLN and IMSQRT.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.8.3 IMABS, §6.8.5 IMARGUMENT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.complex.arithmetic",
+          "kind": "behavior",
+          "subject": [
+            "IMSUM",
+            "IMSUB",
+            "IMPRODUCT",
+            "IMDIV"
+          ],
+          "value": {
+            "IMSUM": "adds any number of complex arguments including whole ranges; text that cannot convert to complex is ignored; zero arguments is implementation-defined (error or the number 0)",
+            "IMSUB": "subtracts the second complex argument from the first",
+            "IMPRODUCT": "multiplies any number of complex arguments in order; the two-argument product is (ac - bd) + (ad + bc) i",
+            "IMDIV": "quotient of two complex values; dividing by zero returns an error",
+            "constraints": "none"
+          },
+          "viewer_relevance": "Let IMSUM skip non-complex text exactly as the spec says, and map IMDIV's divide-by-zero to the error token rather than an infinite value.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.8.12 IMDIV, §6.8.18 IMPRODUCT, §6.8.25 IMSUB, §6.8.26 IMSUM"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.complex.powerRoot",
+          "kind": "behavior",
+          "subject": [
+            "IMPOWER",
+            "IMSQRT"
+          ],
+          "value": {
+            "IMPOWER": "X raised to Y, defined as the exponential of Y times the complex logarithm of X; X must be nonzero; Y may be a real Number, and evaluators may also accept a complex Y",
+            "IMSQRT": "zero maps to zero; otherwise the principal root takes the square root of the modulus with half the argument for the real and imaginary parts",
+            "constraints": "IMPOWER requires X nonzero; IMSQRT has no stated constraint"
+          },
+          "viewer_relevance": "Implement IMPOWER through IMEXP and IMLN so the branch cut matches IMLN; use IMSQRT's half-argument form for the principal root.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.8.17 IMPOWER, §6.8.24 IMSQRT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.complex.expLog",
+          "kind": "behavior",
+          "subject": [
+            "IMEXP",
+            "IMLN",
+            "IMLOG10",
+            "IMLOG2"
+          ],
+          "value": {
+            "IMEXP": "e raised to a + bi equals e to the a times (cos b + i sin b)",
+            "IMLN": "COMPLEX(LN(IMABS(X)), IMARGUMENT(X)); X must be nonzero",
+            "IMLOG10": "IMLN(X) divided by the complex form of ln(10) with zero imaginary part; X must be nonzero",
+            "IMLOG2": "IMLN(X) divided by the complex form of ln(2) with zero imaginary part; X must be nonzero",
+            "base_change": "base-10 and base-2 logs are both change-of-base quotients of IMLN, so they inherit IMLN's branch choice"
+          },
+          "viewer_relevance": "Compute IMLOG10 and IMLOG2 from IMLN rather than separate code paths, so the three logarithms stay consistent.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.8.13 IMEXP, §6.8.14 IMLN, §6.8.15 IMLOG10, §6.8.16 IMLOG2"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.complex.trigPrimary",
+          "kind": "behavior",
+          "subject": [
+            "IMCOS",
+            "IMSIN",
+            "IMTAN"
+          ],
+          "value": {
+            "IMCOS": "for a + bi, the real part is cos(a) cosh(b) and the imaginary part is minus sin(a) sinh(b)",
+            "IMSIN": "for a + bi, the real part is sin(a) cosh(b) and the imaginary part is cos(a) sinh(b)",
+            "IMTAN": "IMDIV of IMSIN and IMCOS, with the argument evaluated once",
+            "constraints": "none"
+          },
+          "viewer_relevance": "Evaluate the argument once and reuse it when computing IMTAN, so the sine and cosine share a single operand.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.8.7 IMCOS, §6.8.20 IMSIN, §6.8.27 IMTAN"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.complex.trigReciprocal",
+          "kind": "behavior",
+          "subject": [
+            "IMCOT",
+            "IMCSC",
+            "IMSEC"
+          ],
+          "value": {
+            "IMCOT": "IMDIV of IMCOS and IMSIN, with the argument evaluated once",
+            "IMCSC": "IMDIV of 1 and IMSIN",
+            "IMSEC": "IMDIV of 1 and IMCOS",
+            "constraints": "none; division by a zero sine or cosine returns the error from IMDIV"
+          },
+          "viewer_relevance": "Express the three reciprocal trig functions as IMDIV calls over the primary helpers, so one zero-division rule covers them all.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.8.9 IMCOT, §6.8.10 IMCSC, §6.8.22 IMSEC"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.complex.hyperbolicPrimary",
+          "kind": "behavior",
+          "subject": [
+            "IMCOSH",
+            "IMSINH"
+          ],
+          "value": {
+            "IMCOSH": "for a + bi, the real part is cosh(a) cos(b) and the imaginary part is sinh(a) sin(b)",
+            "IMSINH": "for a + bi, the real part is sinh(a) cos(b) and the imaginary part is cosh(a) sin(b)",
+            "constraints": "none"
+          },
+          "viewer_relevance": "Implement the hyperbolic pair as separate component formulas rather than deriving them from the circular pair, and test a purely real and a purely imaginary input for each.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.8.8 IMCOSH, §6.8.21 IMSINH"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.complex.hyperbolicReciprocal",
+          "kind": "behavior",
+          "subject": [
+            "IMCSCH",
+            "IMSECH"
+          ],
+          "value": {
+            "IMCSCH": "IMDIV of 1 and IMSINH",
+            "IMSECH": "IMDIV of 1 and IMCOSH",
+            "constraints": "none; division by a zero hyperbolic value returns the error from IMDIV"
+          },
+          "viewer_relevance": "Build IMCSCH and IMSECH from the hyperbolic helpers so their zero handling matches IMDIV.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.8.11 IMCSCH, §6.8.23 IMSECH"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.db.matchingModel",
+          "kind": "behavior",
+          "subject": [
+            "Database",
+            "Field",
+            "Criteria"
+          ],
+          "value": {
+            "arguments": "every database function takes a Database range, a Field selector and a Criteria range; the database functions share this three-argument shape",
+            "record_selection": "only records that satisfy the Criteria range are passed to the aggregate",
+            "host_sensitivity": "results can change with the host switches for regular expressions, wildcards and whole-cell matching in criteria, so those switches belong in the file's metadata"
+          },
+          "viewer_relevance": "Implement one criteria matcher and share it across all twelve database functions; host switches must be read before any database result is cached.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.9.1 General"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.db.aggregates",
+          "kind": "behavior",
+          "subject": [
+            "DAVERAGE",
+            "DSUM",
+            "DPRODUCT"
+          ],
+          "value": {
+            "DAVERAGE": "the average field value over matching records, as AVERAGE would compute it",
+            "DSUM": "the sum of the field over matching records, as SUM would compute it",
+            "DPRODUCT": "the product of the field over matching records only",
+            "constraints": "none"
+          },
+          "viewer_relevance": "Reuse the ordinary AVERAGE, SUM and product paths over the filtered record set so a database aggregate and its plain counterpart stay in agreement.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.9.2 DAVERAGE, §6.9.8 DPRODUCT, §6.9.11 DSUM"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.db.counts",
+          "kind": "behavior",
+          "subject": [
+            "DCOUNT",
+            "DCOUNTA"
+          ],
+          "value": {
+            "DCOUNT": "counts matching records whose field holds a numeric value, as COUNT does; when Field is omitted it counts every matching record",
+            "DCOUNTA": "counts matching records whose field holds any value, as COUNTA does; when Field is omitted it counts every matching record",
+            "distinction": "DCOUNT ignores text and empty cells in the field; DCOUNTA counts text as well"
+          },
+          "viewer_relevance": "Make the Field argument optional in both counters, and test DCOUNT against text values so it does not over-count.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.9.3 DCOUNT, §6.9.4 DCOUNTA"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.db.dget",
+          "kind": "behavior",
+          "subject": [
+            "DGET"
+          ],
+          "value": {
+            "result": "returns the field value of the single record that matches the criteria",
+            "no_match": "zero matching records returns an error",
+            "multiple_matches": "more than one matching record returns an error"
+          },
+          "viewer_relevance": "Surface both error cases distinctly to the user; DGET is only a lookup when the criteria select exactly one row.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.9.5 DGET"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.db.extremes",
+          "kind": "behavior",
+          "subject": [
+            "DMAX",
+            "DMIN"
+          ],
+          "value": {
+            "DMAX": "the maximum field value among matching records, as MAX computes it",
+            "DMIN": "the minimum field value among matching records, as MIN computes it",
+            "constraints": "none"
+          },
+          "viewer_relevance": "Apply the criteria before taking the extreme; an extreme computed over the whole column is a common mistake.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.9.6 DMAX, §6.9.7 DMIN"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.db.deviationVariance",
+          "kind": "behavior",
+          "subject": [
+            "DSTDEV",
+            "DSTDEVP",
+            "DVAR",
+            "DVARP"
+          ],
+          "value": {
+            "DSTDEV": "sample standard deviation over matching records, as STDEV computes it",
+            "DSTDEVP": "population standard deviation over matching records, as STDEVP computes it",
+            "DVAR": "sample variance over matching records, as VAR computes it",
+            "DVARP": "population variance over matching records, as VARP computes it",
+            "constraints": "none"
+          },
+          "viewer_relevance": "Pick the sample or population variant by name, and make sure the filtered set is the input to the same statistics code the plain functions use.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.9.9 DSTDEV, §6.9.10 DSTDEVP, §6.9.12 DVAR, §6.9.13 DVARP"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.complexDb.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "complex number functions",
+            "database functions"
+          ],
+          "value": [
+            "1. Parse complex text with i or j suffixes, and reject uppercase suffixes when passed explicitly.",
+            "2. Define IMARGUMENT(0) behaviour in the viewer's documentation, since the spec allows zero or an error.",
+            "3. Route IMDIV-based reciprocal functions through one divide-by-zero error path.",
+            "4. Implement IMLN first and derive IMLOG10, IMLOG2 and IMPOWER from it.",
+            "5. Apply one criteria matcher, with host regex and wildcard switches read before evaluation, across all database functions.",
+            "6. Return the error token for DGET when zero or several records match, instead of picking one."
+          ],
+          "viewer_relevance": "Ordered checklist for evaluating ODF complex-number and database functions without interoperability drift.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.8 Complex Number Functions (synthesized), §6.9 Database Functions (synthesized)"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "odf-openformula-errors-arrays": {
       "$schema": "./facts.schema.json",
       "fact_set": "odf-openformula-errors-arrays",
@@ -17114,6 +17517,506 @@
             {
               "spec": "OASIS-ODF-1.3",
               "ref": "Part 3 §9, Part 4 §4-5"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-openformula-financial-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-openformula-financial-functions",
+      "facts": [
+        {
+          "id": "odf.of.fin.generalConventions",
+          "kind": "invariant",
+          "subject": [
+            "financial functions"
+          ],
+          "value": {
+            "annuity_terms": "a simple annuity pays equal amounts at equal intervals, with compounding at the same interval; payments at the end of an interval form an ordinary annuity, payments at the start form an annuity due",
+            "period_numbering": "periods are numbered from 1",
+            "cash_flow_sign": "amounts paid out by the holder are entered as negative numbers and amounts received as positive numbers",
+            "syntax_label_slips": "some syntax lines print a neighbouring function name (ACCRINTM prints ACCRINT, COUPDAYSNC prints COUPDAYNC, SLN prints DDB); the section heading names the function that is meant"
+          },
+          "viewer_relevance": "Fix the sign convention and period numbering before evaluating any cash-flow function, and dispatch on the section heading rather than the printed syntax label.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.1 General, §6.12.2 ACCRINT, §6.12.3 ACCRINTM, §6.12.7 COUPDAYSNC, §6.12.45 SLN"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.sharedBasisFrequency",
+          "kind": "value-space",
+          "subject": [
+            "Basis",
+            "Frequency"
+          ],
+          "value": {
+            "basis_codes": {
+              "0": "US (NASD) 30/360 convention; day count by procedure A and year length by procedure D",
+              "1": "actual/actual; day count by procedure B and year length by procedure E",
+              "2": "actual/360; day count by procedure B and year length by procedure D",
+              "3": "actual/365; day count by procedure B and year length by procedure F",
+              "4": "European 30/360; day count by procedure C and year length by procedure D"
+            },
+            "basis_default": "omitting Basis means basis 0",
+            "coupon_frequency": "coupon functions accept 1 (annual), 2 (semiannual) or 4 (quarterly); ACCRINT additionally accepts 12 (monthly)",
+            "odd_period_frequency": "ODD-period price and yield functions list 1, 2 and 4 as the frequency values"
+          },
+          "viewer_relevance": "Use one day-count helper keyed by Basis 0–4 for every date-based function, and reject frequencies outside each function's allowed set.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §4.11.7 Basis, §4.11.7.1 General, §4.11.7.2 Procedural Notation, §4.11.7.3 Procedure A, §4.11.7.4 Procedure B, §4.11.7.5 Procedure C, §4.11.7.6 Procedure D, §4.11.7.7 Procedure E, §4.11.7.8 Procedure F, §6.12.2 ACCRINT, §6.12.31 ODDFPRICE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.accruedInterest",
+          "kind": "behavior",
+          "subject": [
+            "ACCRINT",
+            "ACCRINTM"
+          ],
+          "value": {
+            "ACCRINT_ordering": "Issue before First before Settlement; Coupon and Par must be positive",
+            "ACCRINT_calc_method": "CalcMethod TRUE (default) sums accrued interest from the issue date to settlement; FALSE sums from the first interest date to settlement",
+            "ACCRINT_per_period": "each coupon period contributes Par times Coupon times the year fraction of that period under Basis",
+            "ACCRINTM_inputs": "Issue, maturity date in the Settlement slot, Coupon, Par and optional Basis; no frequency parameter",
+            "ACCRINTM_scope": "for securities that pay all interest at maturity; the value is simple interest over the issue-to-maturity span"
+          },
+          "viewer_relevance": "Expose CalcMethod explicitly for ACCRINT, since the two settings differ whenever settlement falls after the first interest date.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.2 ACCRINT, §6.12.3 ACCRINTM"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.amortlinc",
+          "kind": "behavior",
+          "subject": [
+            "AMORLINC"
+          ],
+          "value": {
+            "inputs": "Cost, PurchaseDate, FirstPeriodEndDate, Salvage, Period, Rate and optional Basis",
+            "constraints": "Cost positive; PurchaseDate not after FirstPeriodEndDate; Salvage not negative; Period not negative; Rate positive",
+            "period_zero": "period 0 is the partial stub from PurchaseDate to FirstPeriodEndDate, charged as Cost times Rate times the year fraction",
+            "full_periods": "each full period charges Cost times Rate until the last, partial period, which takes whatever depreciable amount remains above Salvage",
+            "after_life": "periods beyond the depreciated life return zero",
+            "implementation_defined": "behaviour is left to the implementation when PurchaseDate equals FirstPeriodEndDate"
+          },
+          "viewer_relevance": "Model the stub period separately from full periods; the depreciation is capped by Salvage, so the last period can be shorter than Cost times Rate.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.4 AMORLINC"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.couponSchedule",
+          "kind": "behavior",
+          "subject": [
+            "COUPDAYBS",
+            "COUPDAYS",
+            "COUPDAYSNC",
+            "COUPNCD",
+            "COUPNUM",
+            "COUPPCD"
+          ],
+          "value": {
+            "shared_constraint": "Settlement must be strictly before Maturity; Frequency is 1, 2 or 4; Basis defaults to 0",
+            "day_counts": "COUPDAYBS counts days from the start of the coupon period containing Settlement up to Settlement; COUPDAYS counts all days in that period; COUPDAYSNC counts days from Settlement to the next coupon date",
+            "coupon_dates": "COUPNCD returns the first coupon date after Settlement; COUPPCD returns the last coupon date on or before Settlement, both anchored on Maturity",
+            "coupon_count": "COUPNUM counts the coupons remaining between Settlement and Maturity",
+            "consistency": "COUPDAYBS plus COUPDAYSNC equals COUPDAYS under the same basis, so viewers can cross-check their coupon arithmetic"
+          },
+          "viewer_relevance": "Derive every coupon-period quantity from the Maturity-anchored schedule; a single off-by-one date shifts accrued interest, price and yield together.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.5 COUPDAYBS, §6.12.6 COUPDAYS, §6.12.7 COUPDAYSNC, §6.12.8 COUPNCD, §6.12.9 COUPNUM, §6.12.10 COUPPCD"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.loanSchedule",
+          "kind": "behavior",
+          "subject": [
+            "IPMT",
+            "ISPMT",
+            "PPMT",
+            "CUMIPMT",
+            "CUMPRINC"
+          ],
+          "value": {
+            "IPMT": "interest share of the payment for one period, equal to the periodic rate times the opening balance; FV defaults to 0 and Type defaults to 0 (end of period)",
+            "ISPMT": "interest for one period of an amortised loan using a straight-principal schedule; takes Rate, Period, Nper and the amount Pv with no FV or Type argument",
+            "PPMT": "principal share of the payment for one period; requires Rate and Present positive and 0 < Period < Nper",
+            "CUMIPMT": "sums IPMT over Start through End with Type 0 or 1; requires Rate and Value positive and 1 ≤ Start ≤ End ≤ Periods",
+            "CUMPRINC": "sums PPMT over Start through End with the same Type convention; the spec states only the Type constraint for this function",
+            "type_values": "Type 0 means payments fall due at the end of a period; Type 1 means at the beginning"
+          },
+          "viewer_relevance": "Build amortisation tables from IPMT and PPMT so that the two parts sum to PMT each period; reuse the CUMIPMT range checks for CUMPRINC defensively (inferred).",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.11 CUMIPMT, §6.12.12 CUMPRINC, §6.12.23 IPMT, §6.12.25 ISPMT, §6.12.37 PPMT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.decliningDepreciation",
+          "kind": "behavior",
+          "subject": [
+            "DB",
+            "DDB",
+            "VDB"
+          ],
+          "value": {
+            "DB_fixed_rate": "fixed-declining-balance; Cost positive, Salvage not negative, LifeTime and Period positive, Month between 1 and 12 with default 12; the rate is rounded to three decimals",
+            "DB_first_and_last_years": "a Month value below 12 gives a partial first year, and periods after LifeTime plus one minus the whole years in the first period are zero",
+            "DDB_declination": "DeclinationFactor defaults to 2 (double-declining); Period must satisfy 1 ≤ Period ≤ LifeTime; each period charges the smaller of the opening book value times the rate and the book value above Salvage",
+            "DDB_vdb_equivalence": "for integer Period, DDB equals VDB over the single period from Period minus 1 to Period with NoSwitch TRUE",
+            "VDB_range": "Salvage below Cost; LifeTime positive; 0 ≤ StartPeriod ≤ EndPeriod ≤ LifeTime; DepreciationFactor not negative, default 2",
+            "VDB_switch": "NoSwitch FALSE (default) lets VDB change to straight-line once that exceeds the declining charge; NoSwitch TRUE forbids the change",
+            "VDB_fraction": "fractional parts of StartPeriod and EndPeriod select an initial partial-period convention; if both have fractions, StartPeriod's fraction governs"
+          },
+          "viewer_relevance": "Route all three declining methods through one book-value loop; the switch to straight-line in VDB and the floor at Salvage are the usual sources of mismatched schedules.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.13 DB, §6.12.14 DDB, §6.12.50 VDB"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.straightLineSumOfYears",
+          "kind": "behavior",
+          "subject": [
+            "SLN",
+            "SYD"
+          ],
+          "value": {
+            "SLN": "straight-line charge per period from Cost, Salvage and LifeTime; no range checks beyond LifeTime being a positive integer",
+            "SYD": "sum-of-the-years'-digits charge for the requested Period, using Cost, Salvage and a positive integer LifeTime",
+            "alternatives": "other depreciation methods are handled by the declining-balance family in the DDB section"
+          },
+          "viewer_relevance": "Implement SLN and SYD as closed-form helpers next to the declining-balance loop; they need no iterative state.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.45 SLN, §6.12.46 SYD"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.annuityBalance",
+          "kind": "behavior",
+          "subject": [
+            "FV",
+            "PV",
+            "NPER",
+            "PMT",
+            "RATE"
+          ],
+          "value": {
+            "shared_arguments": "Rate per period; Fv defaults to 0; PayType defaults to 0 (end of period), 1 means beginning of period; the five functions solve for one of Rate, Nper, Payment, Pv or Fv",
+            "zero_rate": "when Rate is 0 each function reduces to linear arithmetic on the cash amounts, as the spec gives separately for NPER, PMT and PV",
+            "PMT_constraint": "Nper must be positive",
+            "RATE_constraint": "Nper of zero or less yields an error; Guess defaults to 0.1 and seeds an iterative solve",
+            "NPER_negative_rates": "evaluators claiming the Medium or Large set must accept negative rates; Small-set evaluators may omit them"
+          },
+          "viewer_relevance": "Keep the five time-value functions on one sign-consistent cash-flow model so that PV, FV, PMT and NPER round-trip; handle the zero-rate branch separately.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.20 FV, §6.12.29 NPER, §6.12.36 PMT, §6.12.41 PV, §6.12.42 RATE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.growthAndPeriods",
+          "kind": "behavior",
+          "subject": [
+            "RRI",
+            "FVSCHEDULE",
+            "PDURATION"
+          ],
+          "value": {
+            "RRI": "returns the constant periodic growth rate that takes Pv to Fv in Nper periods; Nper must be positive",
+            "FVSCHEDULE": "applies a sequence of per-period rates to Principal and returns the accumulated value; the rates may vary by period",
+            "PDURATION": "returns the number of periods a Rate-compounded CurrentValue needs to reach SpecifiedValue; Rate, CurrentValue and SpecifiedValue must all be positive"
+          },
+          "viewer_relevance": "Use RRI for CAGR-style questions and PDURATION for doubling-time questions; FVSCHEDULE is the only one here that accepts a changing rate per period.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.21 FVSCHEDULE, §6.12.35 PDURATION, §6.12.44 RRI"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.periodicCashFlows",
+          "kind": "behavior",
+          "subject": [
+            "IRR",
+            "NPV",
+            "MIRR"
+          ],
+          "value": {
+            "NPV_order": "values are discounted in the order given; ranges are read row-wise from the top left; inflows are positive and outflows negative",
+            "IRR": "returns the rate at which NPV of the same values is zero; Guess defaults to 0.1; no closed form, so an evaluator may iterate from Guess and may return an error when it does not converge",
+            "MIRR_inputs": "Values must hold at least one positive and one negative entry; Investment is the financing rate applied to negative entries and ReinvestRate the reinvestment rate applied to positive entries; text and empty cells are ignored",
+            "MIRR_output": "a single annualised rate derived from the modified cash flows and the count of entries N"
+          },
+          "viewer_relevance": "Preserve cell order and skip text or empty cells in NPV and MIRR inputs; surface a non-convergence error from IRR instead of returning a guessed rate.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.24 IRR, §6.12.27 MIRR, §6.12.30 NPV"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.nonperiodicCashFlows",
+          "kind": "behavior",
+          "subject": [
+            "XIRR",
+            "XNPV"
+          ],
+          "value": {
+            "XIRR_constraints": "Values and Dates must pair up one to one; the leading entry is the outlay that opens the series, and the series must include inflows as well as outflows; Guess defaults to 0.1",
+            "XIRR_dates": "the first date marks the start of the series and each later flow is timed from its own date",
+            "XNPV_constraints": "Rate greater than -1; Values and Dates have equal length, all numeric; every date is on or after the first date",
+            "XNPV_timing": "each flow is discounted by its elapsed time from the first date, measured in a 365-day year (spec formula)"
+          },
+          "viewer_relevance": "Validate date ordering before calling XNPV, since a date earlier than the first one is a constraint violation rather than a discount of zero.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.51 XIRR, §6.12.52 XNPV"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.rateConversions",
+          "kind": "behavior",
+          "subject": [
+            "EFFECT",
+            "NOMINAL"
+          ],
+          "value": {
+            "EFFECT": "converts a nominal rate and a number of payments per period into the net annual rate; Rate ≥ 0, Payments > 0",
+            "NOMINAL": "converts an effective annual rate and a number of compounding periods per year into the nominal rate; EffectiveRate > 0, CompoundingPeriods > 0",
+            "round_trip": "NOMINAL and EFFECT are inverses for the same compounding count"
+          },
+          "viewer_relevance": "Expose the compounding count next to any rate conversion so users see why 12% nominal monthly is not 12% effective.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.19 EFFECT, §6.12.28 NOMINAL"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.dollarFractions",
+          "kind": "behavior",
+          "subject": [
+            "DOLLARDE",
+            "DOLLARFR"
+          ],
+          "value": {
+            "shared_constraint": "Denominator is a positive integer",
+            "DOLLARDE": "converts a fractional dollar quotation into a decimal value over the given denominator",
+            "DOLLARFR": "converts a decimal dollar value into the fractional quotation over the given denominator; the inverse of DOLLARDE",
+            "note": "the spec describes the inputs as a decimal fraction and does not spell out the digit convention for fractional quotations; viewers should document whichever convention they implement (inferred)"
+          },
+          "viewer_relevance": "Round-trip quotations through DOLLARDE and DOLLARFR in tests; the fractional quotation convention is an interop trap for bond-price tables.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.16 DOLLARDE, §6.12.17 DOLLARFR"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.duration",
+          "kind": "behavior",
+          "subject": [
+            "DURATION",
+            "MDURATION"
+          ],
+          "value": {
+            "constraints": "Yield ≥ 0; Coupon ≥ 0; Settlement ≤ Maturity; Frequency is 1, 2 or 4; Basis defaults to 0",
+            "DURATION": "Macaulay duration of a fixed-interest security, reported in years",
+            "MDURATION": "DURATION divided by one plus Yield over Frequency, so it is the modified form of the Macaulay value"
+          },
+          "viewer_relevance": "Compute MDURATION from DURATION rather than re-deriving cash-flow timing; both values share the same date and Basis inputs.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.18 DURATION, §6.12.26 MDURATION"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.discountAndZeroCoupon",
+          "kind": "behavior",
+          "subject": [
+            "DISC",
+            "PRICEDISC",
+            "YIELDDISC",
+            "INTRATE",
+            "RECEIVED"
+          ],
+          "value": {
+            "DISC": "discount rate of a discounted security from its price and redemption value; Settlement before Maturity",
+            "PRICEDISC": "price per 100 face value from a discount rate; Discount and Redemption positive",
+            "YIELDDISC": "yield per 100 face value from a price; Price and Redemption positive",
+            "INTRATE": "annual interest rate earned by buying at Investment and selling at Redemption, with no coupons paid; Settlement before Maturity",
+            "RECEIVED": "amount due at maturity for a zero-coupon bond bought at Investment with a Discount rate; Investment and Discount positive, Settlement before Maturity"
+          },
+          "viewer_relevance": "Keep the discount-basis and yield-basis formulas in separate helpers; mixing a discount rate with a yield rate is a common source of pricing errors.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.15 DISC, §6.12.22 INTRATE, §6.12.39 PRICEDISC, §6.12.43 RECEIVED, §6.12.54 YIELDDISC"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.treasuryBills",
+          "kind": "behavior",
+          "subject": [
+            "TBILLEQ",
+            "TBILLPRICE",
+            "TBILLYIELD"
+          ],
+          "value": {
+            "shared_constraint": "maturity must fall less than one year after settlement; Discount or Price is any positive value",
+            "TBILLPRICE": "price per 100 face value from a discount rate",
+            "TBILLEQ": "bond-equivalent yield from a discount rate, using the days from settlement to maturity counted on the 360-day basis (basis 2)",
+            "TBILLYIELD": "yield from a quoted price per 100 face value"
+          },
+          "viewer_relevance": "Count DSM on basis 2 for every treasury bill calculation, even when the workbook's date basis is different.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.47 TBILLEQ, §6.12.48 TBILLPRICE, §6.12.49 TBILLYIELD"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.bondPricingYield",
+          "kind": "behavior",
+          "subject": [
+            "PRICE",
+            "YIELD",
+            "PRICEMAT",
+            "YIELDMAT"
+          ],
+          "value": {
+            "PRICE": "price per 100 face value of a periodic-coupon bond; Rate, AnnualYield and Redemption positive, Frequency 1, 2 or 4; built from days to the next coupon, days in the period, number of remaining coupons and days since the period start",
+            "YIELD": "yield for a periodic-coupon bond from its price; Rate, Price and Redemption positive, Frequency 1, 2 or 4",
+            "PRICEMAT": "price per 100 face value for a security whose interest is settled on the maturity date; settlement must precede maturity, neither Rate nor AnnualYield may fall below zero, and a zero rate combined with a zero yield produces exactly 100",
+            "YIELDMAT": "yield on a security whose interest is settled on the maturity date, computed from its issue date, rate and quoted price; the rate and the price must each exceed zero",
+            "inverse_pairs": "YIELD and PRICE are paired in the spec's see-also lists, so a viewer's yield solver should reproduce the price it was given (inferred)"
+          },
+          "viewer_relevance": "Solve YIELD and YIELDMAT iteratively against the matching PRICE or PRICEMAT, and check the zero-rate PRICEMAT case to return exactly 100.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.38 PRICE, §6.12.40 PRICEMAT, §6.12.53 YIELD, §6.12.55 YIELDMAT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.oddPeriodSecurities",
+          "kind": "behavior",
+          "subject": [
+            "ODDFPRICE",
+            "ODDFYIELD",
+            "ODDLPRICE",
+            "ODDLYIELD"
+          ],
+          "value": {
+            "first_period": "ODDFPRICE and ODDFYIELD handle an irregular first coupon: they take Issue and First dates as well as Settlement and Maturity; ODDFYIELD requires Maturity after First after Settlement after Issue",
+            "last_period": "ODDLPRICE and ODDLYIELD handle an irregular last coupon: they take the Last interest date; ODDLPRICE requires Maturity after Settlement and Settlement after Last",
+            "shared_constraints": "Rate, Yield or Price, and Redemption positive; quotes are per 100 currency units of face value; Frequency 1, 2 or 4",
+            "pairing": "each price function has a matching yield function in the spec's see-also lists, so solvers should round-trip them"
+          },
+          "viewer_relevance": "Detect the odd-period case from the date ordering, then route to the first- or last-period helper; reject inputs whose date chain is out of order.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12.31 ODDFPRICE, §6.12.32 ODDFYIELD, §6.12.33 ODDLPRICE, §6.12.34 ODDLYIELD"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.fin.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "financial functions"
+          ],
+          "value": [
+            "1. Apply the cash-flow sign convention and 1-based period numbering before evaluating annuity or NPV-style functions.",
+            "2. Validate Basis 0–4 and coupon Frequency 1, 2 or 4 (12 only for ACCRINT) before any date arithmetic.",
+            "3. Keep Settlement strictly before Maturity for coupon, bond and discount-security functions.",
+            "4. Build coupon schedules backward from Maturity so COUPNCD, COUPPCD and COUPNUM agree with each other.",
+            "5. Pair each price function with its yield function and round-trip them in tests.",
+            "6. Return the documented error when IRR or RATE fails to converge, rather than a guessed rate."
+          ],
+          "viewer_relevance": "Ordered checklist for evaluating ODF financial functions without silent drift between viewers.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.12 Financial Functions (synthesized)"
             }
           ],
           "confidence": "inferred"
