@@ -55,6 +55,13 @@
         "pdf-images-filters-deep"
       ]
     },
+    "iwork-iwa.json": {
+      "fact_sets": [
+        "iwork-container-iwa-framing",
+        "iwork-numbers-tst-tables",
+        "iwork-pages-tswp-document"
+      ]
+    },
     "animations-timing.json": {
       "fact_sets": ["pml-odp-animations-timing"]
     },
@@ -77,6 +84,13 @@
     "encryption.als": { "fact_sets": ["opc-security-encryption"] },
     "fields.als": { "fact_sets": ["wml-fields-basic"] },
     "fonts.als": { "fact_sets": ["wml-fonts-scripts"] },
+    "iwork_iwa.als": {
+      "fact_sets": [
+        "iwork-container-iwa-framing",
+        "iwork-numbers-tst-tables",
+        "iwork-pages-tswp-document"
+      ]
+    },
     "markup_compat.als": { "fact_sets": ["mce-compat"] },
     "math_delims.als": { "fact_sets": ["omml-math"] },
     "notes.als": { "fact_sets": ["wml-links-notes"] },

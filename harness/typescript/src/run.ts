@@ -64,6 +64,7 @@ export const SUITE_FILES = [
   "wml-modern.json",
   "odf-pdf-deep.json",
   "animations-timing.json",
+  "iwork-iwa.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -187,6 +188,20 @@ function complexDisplay(pieces: string[]): string {
     }
   }
   return out;
+}
+
+// Mirrors formal/lean IworkIwa.decodeVarintGo: base-128, max 10 bytes, bytes < 256.
+function iworkVarintPrefix(bytes: number[]): { value: number | null; consumed: number | null } {
+  let acc = 0;
+  let shift = 0;
+  for (let n = 0; n < bytes.length; n++) {
+    const b = bytes[n];
+    if (b >= 256 || n >= 10) break;
+    acc += (b % 128) * 2 ** shift;
+    if (b < 128) return { value: acc, consumed: n + 1 };
+    shift += 7;
+  }
+  return { value: null, consumed: null };
 }
 
 function referenceEvaluate(suite: string, input: Record<string, unknown>): unknown {
@@ -2641,6 +2656,44 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
           return t.replace(/[a-f]/g, (c) => c.toUpperCase());
         };
         return { match: norm(String(input.guidA)) === norm(String(input.guidB)) };
+      }
+      break;
+    }
+    case "iwork-iwa": {
+      // Mirrors formal/lean IworkIwa: .iwa chunk header, varint prefix, Snappy tag kind,
+      // container era priority, TST tile coordinates and TSWP offset bounds.
+      switch (String(input.op)) {
+        case "decode_iwa_chunk_header": {
+          const b0 = Number(input.b0);
+          const b1 = Number(input.b1);
+          const b2 = Number(input.b2);
+          const b3 = Number(input.b3);
+          const ok = b0 === 0 && b1 < 256 && b2 < 256 && b3 < 256;
+          return { length: ok ? b1 + b2 * 256 + b3 * 65536 : null };
+        }
+        case "decode_varint_prefix":
+          return iworkVarintPrefix((input.bytes as unknown[]).map(Number));
+        case "snappy_tag_kind": {
+          const m = Number(input.tagByte) % 4;
+          const kind = m === 0 ? "literal" : m === 1 ? "copy1" : m === 2 ? "copy2" : "copy4";
+          return { kind };
+        }
+        case "classify_iwork_era": {
+          let era = "unknown";
+          if (input.hasEncryptedMarker === true) era = "encrypted";
+          else if (input.hasIndexIwa === true) era = "iwa-flat";
+          else if (input.hasNestedIndexZip === true) era = "iwa-nested-zip";
+          else if (input.hasIndexXml === true) era = "legacy-09-xml";
+          return { era };
+        }
+        case "tst_tile_coords": {
+          const r = Number(input.rowIdx);
+          return { tile: Math.floor(r / 256), rowInTile: r % 256 };
+        }
+        case "is_valid_tswp_offset":
+          return { valid: Number(input.charIndex) <= Number(input.utf16Len) };
+        default:
+          break;
       }
       break;
     }

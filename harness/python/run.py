@@ -69,6 +69,7 @@ SUITE_FILES: tuple[str, ...] = (
     "wml-modern.json",
     "odf-pdf-deep.json",
     "animations-timing.json",
+    "iwork-iwa.json",
 )
 
 HERE = Path(__file__).resolve().parent
@@ -2546,6 +2547,53 @@ def _eval_animations_timing(inp: dict[str, Any]) -> dict[str, Any] | None:
     return None
 
 
+def _iwork_varint_prefix(bytes_: list[int]) -> dict[str, Any]:
+    # Mirrors formal/lean IworkIwa.decodeVarintGo: base-128, max 10 bytes, bytes < 256.
+    acc = 0
+    shift = 0
+    for n, b in enumerate(bytes_):
+        if b >= 256 or n >= 10:
+            break
+        acc += (b % 128) * (1 << shift)
+        if b < 128:
+            return {"value": acc, "consumed": n + 1}
+        shift += 7
+    return {"value": None, "consumed": None}
+
+
+def _eval_iwork_iwa(inp: dict[str, Any]) -> dict[str, Any] | None:
+    # Mirrors formal/lean IworkIwa: .iwa chunk header, varint prefix, Snappy tag kind,
+    # container era priority, TST tile coordinates and TSWP offset bounds.
+    op = inp.get("op")
+    if op == "decode_iwa_chunk_header":
+        b0, b1, b2, b3 = inp["b0"], inp["b1"], inp["b2"], inp["b3"]
+        ok = b0 == 0 and b1 < 256 and b2 < 256 and b3 < 256
+        return {"length": b1 + b2 * 256 + b3 * 65536 if ok else None}
+    if op == "decode_varint_prefix":
+        return _iwork_varint_prefix(list(inp["bytes"]))
+    if op == "snappy_tag_kind":
+        kind = ["literal", "copy1", "copy2", "copy4"][inp["tagByte"] % 4]
+        return {"kind": kind}
+    if op == "classify_iwork_era":
+        if inp.get("hasEncryptedMarker") is True:
+            era = "encrypted"
+        elif inp.get("hasIndexIwa") is True:
+            era = "iwa-flat"
+        elif inp.get("hasNestedIndexZip") is True:
+            era = "iwa-nested-zip"
+        elif inp.get("hasIndexXml") is True:
+            era = "legacy-09-xml"
+        else:
+            era = "unknown"
+        return {"era": era}
+    if op == "tst_tile_coords":
+        r = inp["rowIdx"]
+        return {"tile": r // 256, "rowInTile": r % 256}
+    if op == "is_valid_tswp_offset":
+        return {"valid": inp["charIndex"] <= inp["utf16Len"]}
+    return None
+
+
 def _eval_wml_modern(inp: dict[str, Any]) -> dict[str, Any] | None:
     if "parentVal" in inp:
         value = js_str(inp["changeVal"]) if inp.get("showOriginal") is True else js_str(inp["parentVal"])
@@ -2622,6 +2670,7 @@ _SUITE_EVALUATORS = {
     "odf-pdf-deep": _eval_odf_pdf_deep,
     "wml-modern": _eval_wml_modern,
     "animations-timing": _eval_animations_timing,
+    "iwork-iwa": _eval_iwork_iwa,
 }
 
 
