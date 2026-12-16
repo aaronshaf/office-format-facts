@@ -1,18 +1,18 @@
 # Generated inventory (do not edit)
 
-facts-digest: c0756c6be361
+facts-digest: 254a8e6771c1
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 123 |
-| Unique facts | 1668 |
+| Fact sets | 125 |
+| Unique facts | 1697 |
 | Mappings | 38 |
-| Pages | 124 |
-| Conformance suites | 54 |
-| Conformance cases | 622 |
-| Alloy models | 42 |
+| Pages | 126 |
+| Conformance suites | 55 |
+| Conformance cases | 634 |
+| Alloy models | 43 |
 | Corpus fixtures (paired) | 122 |
 | Corpus fixtures (Alloy) | 41 |
 | Word-pending facts | 48 |
@@ -23,7 +23,9 @@ facts-digest: c0756c6be361
 |---|---:|---:|---:|---:|---:|
 | dml-charts | 23 | 20 | 0 | 3 | 1 |
 | dml-connectors-lines | 13 | 12 | 0 | 1 | 1 |
+| dml-preset-guides-effects | 15 | 14 | 0 | 1 | 0 |
 | dml-shapes-transforms | 13 | 12 | 0 | 1 | 1 |
+| dml-smartart-diagrams | 14 | 12 | 0 | 2 | 0 |
 | dml-theme-colors | 12 | 11 | 0 | 1 | 2 |
 | mce-compat | 14 | 13 | 0 | 1 | 1 |
 | metafile-wmf-emf | 15 | 14 | 0 | 1 | 0 |

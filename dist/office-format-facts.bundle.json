@@ -1,12 +1,12 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "874f8fc35b5a341b06f3c4d5c3d77f8a876187438bce41b98999c1518cf1b57f",
+  "sources_sha256": "f84d29ee9ee8fbad677c143b57e6ae5513b52b03afd49040f751fb1262757313",
   "counts": {
-    "fact_sets": 123,
-    "facts": 1668,
+    "fact_sets": 125,
+    "facts": 1697,
     "mappings": 38,
-    "conformance_suites": 54,
-    "conformance_cases": 622
+    "conformance_suites": 55,
+    "conformance_cases": 634
   },
   "facts": {
     "dml-charts": {
@@ -1030,6 +1030,378 @@
         }
       ]
     },
+    "dml-preset-guides-effects": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "dml-preset-guides-effects",
+      "facts": [
+        {
+          "id": "dml.guide.arithmeticOperators",
+          "kind": "value-space",
+          "subject": [
+            "a:gd/@fmla",
+            "ST_GeomGuideFormula"
+          ],
+          "value": {
+            "*/": "(x * y) / z",
+            "+-": "x + y - z",
+            "+/": "(x + y) / z",
+            "?:": "if x > 0 then y else z",
+            "abs": "absolute value of x",
+            "max": "greater of x and y",
+            "min": "smaller of x and y",
+            "pin": "clamp y into [x, z]",
+            "val": "literal constant x"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.9.11 a:gd, §20.1.10.41 ST_GeomGuideFormula"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.guide.trigAndVectorOperators",
+          "kind": "value-space",
+          "subject": [
+            "a:gd/@fmla",
+            "ST_GeomGuideFormula"
+          ],
+          "value": {
+            "at2": "atan2(y, x) in 1/60000 deg",
+            "cat2": "x * cos(atan2(z, y))",
+            "sat2": "x * sin(atan2(z, y))",
+            "cos": "x * cos(y) with y in 1/60000 deg",
+            "sin": "x * sin(y) with y in 1/60000 deg",
+            "tan": "x * tan(y) with y in 1/60000 deg",
+            "mod": "sqrt(x^2 + y^2 + z^2)",
+            "sqrt": "sqrt(x)"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.9.11 a:gd, §20.1.10.41 ST_GeomGuideFormula"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.guide.builtInBoxVars",
+          "kind": "default",
+          "subject": [
+            "a:gdLst",
+            "a:path",
+            "preset geometry guides"
+          ],
+          "value": {
+            "edges": {
+              "l": 0,
+              "t": 0,
+              "r": "w",
+              "b": "h"
+            },
+            "size": {
+              "w": "shape width",
+              "h": "shape height"
+            },
+            "centers": {
+              "hc": "w/2",
+              "vc": "h/2"
+            },
+            "extrema": {
+              "ss": "min(w, h)",
+              "ls": "max(w, h)"
+            },
+            "fractional_width": "wd2..wd32 shorthand for w/2 through w/32",
+            "fractional_height": "hd2..hd10 shorthand for h/2 through h/10",
+            "fractional_short_side": "ssd2..ssd32 shorthand for ss/2 through ss/32"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.9.11 a:gd, §20.1.9.18 a:prstGeom"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.guide.builtInAngleVars",
+          "kind": "unit",
+          "subject": [
+            "a:gdLst",
+            "preset geometry angular guides"
+          ],
+          "value": {
+            "units_per_degree": 60000,
+            "cd2": {
+              "raw": 10800000,
+              "degrees": 180
+            },
+            "cd4": {
+              "raw": 5400000,
+              "degrees": 90
+            },
+            "cd8": {
+              "raw": 2700000,
+              "degrees": 45
+            },
+            "3cd4": {
+              "raw": 16200000,
+              "degrees": 270
+            },
+            "3cd8": {
+              "raw": 8100000,
+              "degrees": 135
+            },
+            "5cd8": {
+              "raw": 13500000,
+              "degrees": 225
+            },
+            "7cd8": {
+              "raw": 18900000,
+              "degrees": 315
+            }
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.9.11 a:gd, §20.1.10.3 ST_Angle"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.guide.avLstOverrideAndPinning",
+          "kind": "behavior",
+          "subject": [
+            "a:prstGeom/a:avLst/a:gd",
+            "a:gdLst"
+          ],
+          "value": "a:avLst/a:gd entries that share a name with a preset default adjust guide replace that guide's value before a:gdLst evaluates top-to-bottom; preset definitions clamp user-supplied adjust values with pin(lo, adj, hi) so handle positions stay inside valid geometry bounds",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.9.2 a:avLst, §20.1.9.11 a:gd, §20.1.9.18 a:prstGeom"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.guide.inscribedTextRect",
+          "kind": "content-model",
+          "subject": [
+            "a:rect",
+            "a:custGeom",
+            "a:prstGeom"
+          ],
+          "value": "a:rect @l, @t, @r, @b hold guide name references (not raw EMUs) delimiting the shape's inscribed text box; a:bodyPr inset margins apply after this rectangle is resolved in path coordinates",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.9.16 a:rect, §21.1.2.1.1 a:bodyPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.guide.arcToParameterization",
+          "kind": "behavior",
+          "subject": "a:arcTo",
+          "value": {
+            "wR_hR": "ellipse semi-axis radii along x and y in path coordinate units",
+            "stAng_swAng": "start angle and sweep in 1/60000 deg clockwise from +x",
+            "anchor": "current point fixes the arc start on the ellipse perimeter; the ellipse center shifts so the segment connects from the pen position through the requested sweep"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.9.4 a:arcTo"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.guide.pathFillLuminanceModes",
+          "kind": "value-space",
+          "subject": "a:path/@fill",
+          "value": {
+            "norm": "base path fill color unchanged",
+            "none": "subpath renders without fill",
+            "lighten": "tint fill color +40% toward white",
+            "lightenLess": "tint +20% toward white",
+            "darken": "shade -40% toward black",
+            "darkenLess": "shade -20% toward black"
+          },
+          "note": "preset 3D solids such as cube and can use contrasting lighten/darken faces for bevel illusion",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.9.15 a:path, §20.1.10.55 ST_PathFillMode"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.effect.outerInnerShadow",
+          "kind": "attributes",
+          "subject": [
+            "a:outerShdw",
+            "a:innerShdw"
+          ],
+          "value": {
+            "blurRad": "Gaussian blur radius in EMU",
+            "dist": "offset distance in EMU",
+            "dir": "offset direction in 1/60000 deg clockwise from +x",
+            "sx_sy": "horizontal and vertical scale in 1/100000",
+            "kx_ky": "skew factors",
+            "algn": "nine-point anchor for shadow alignment relative to shape bounds",
+            "rotWithShape": "boolean: shadow rotates when shape @rot changes",
+            "inner_vs_outer": "inner shadow clips inside shape boundary; outer shadow renders outside"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.40 a:innerShdw, §20.1.8.45 a:outerShdw"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.effect.glowAndSoftEdge",
+          "kind": "attributes",
+          "subject": [
+            "a:glow",
+            "a:softEdge"
+          ],
+          "value": {
+            "a:glow": "@rad EMU radius of outward color halo using child fill color and alpha",
+            "a:softEdge": "@rad EMU inward alpha feather from shape edge toward interior"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.32 a:glow, §20.1.8.53 a:softEdge"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.effect.reflection",
+          "kind": "attributes",
+          "subject": "a:reflection",
+          "value": {
+            "blurRad": "Gaussian blur in EMU",
+            "stA_endA": "start and end alpha in 1/100000",
+            "stPos_endPos": "fade ramp positions along reflection axis in 1/100000",
+            "dist_dir": "offset distance (EMU) and direction (1/60000 deg CW from +x)",
+            "fadeDir": "axis along which alpha ramp progresses",
+            "sy": "vertical scale in 1/100000; typically -100000 for flip",
+            "algn": "nine-point anchor for reflection placement"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.50 a:reflection"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.effect.blipAlphaAndLum",
+          "kind": "content-model",
+          "subject": [
+            "a:alphaModFix",
+            "a:lum",
+            "a:grayscl"
+          ],
+          "value": {
+            "a:alphaModFix/@amt": "multiplicative alpha factor in 1/100000 applied to blip pixels",
+            "a:lum": "@bright and @contrast signed adjustments in 1/100000",
+            "a:grayscl": "desaturate blip to luminance grayscale"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.1 a:alphaModFix, §20.1.8.39 a:lum, §20.1.8.34 a:grayscl"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.effect.blipDuotoneBiLevelClrChange",
+          "kind": "content-model",
+          "subject": [
+            "a:duotone",
+            "a:biLevel",
+            "a:clrChange"
+          ],
+          "value": {
+            "a:duotone": "two child colors map blip luminance ramp from black toward first color and white toward second",
+            "a:biLevel/@thresh": "hard monochrome threshold in 1/100000",
+            "a:clrChange": "replace pixels matching a:clrFrom with a:clrTo for chroma keying and recolor"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.19 a:biLevel, §20.1.8.16 a:clrChange, §20.1.8.22 a:duotone"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.effect.effectDagVsEffectLst",
+          "kind": "behavior",
+          "subject": [
+            "a:effectLst",
+            "a:effectDag",
+            "a:cont",
+            "a:blend"
+          ],
+          "value": "a:effectLst applies its child effects in a fixed document order as a flat stack; a:effectDag composes the same primitives through a directed acyclic graph of a:cont containers grouping subtrees and a:blend nodes merging sibling branches",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.26 a:effectLst, §20.1.8.27 a:effectDag, §20.1.8.14 a:blend, §20.1.8.15 a:cont"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.guidesEffects.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "evaluate a:avLst overrides then walk a:gdLst sequentially with built-in l/t/r/b/w/h and pin/max/min trig operators",
+            "resolve a:rect guide names before applying a:bodyPr insets for text layout",
+            "position a:arcTo from current point using @wR/@hR and 1/60000 deg @stAng/@swAng",
+            "honor a:path/@fill luminance modes on multi-subpath presets",
+            "render a:effectLst in order or traverse a:effectDag blend/cont graph; apply blip alpha/lum and duotone/biLevel/clrChange on picture fills"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.9, §20.1.8"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "dml-shapes-transforms": {
       "$schema": "./facts.schema.json",
       "fact_set": "dml-shapes-transforms",
@@ -1352,6 +1724,363 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §19.3.1.22, §20.1.7.6, §21.1.3.13"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "dml-smartart-diagrams": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "dml-smartart-diagrams",
+      "facts": [
+        {
+          "id": "dgm.packaging.fourPartsAndRelIds",
+          "kind": "packaging",
+          "subject": [
+            "a:graphicData",
+            "dgm:relIds",
+            "dgm:dataModel",
+            "dgm:layoutDef",
+            "dgm:styleDef",
+            "dgm:colorsDef"
+          ],
+          "value": {
+            "host_wrapper": "a:graphic/a:graphicData scoped to the DrawingML 2006 diagram namespace contains one dgm:relIds element",
+            "r:dm": "diagrams/dataN.xml (root dgm:dataModel) holding points, graph edges, and text bodies",
+            "r:lo": "diagrams/layoutN.xml (root dgm:layoutDef) holding layout nodes, algorithms, and constraints",
+            "r:qs": "diagrams/quickStyleN.xml (root dgm:styleDef) holding theme matrix references and 3D presets per style label",
+            "r:cs": "diagrams/colorsN.xml (root dgm:colorsDef) holding color-application palettes per style label",
+            "rel_scope": "all four relationship IDs resolve through the host slide, worksheet drawing, or Word document .rels part"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §14.2.3..14.2.6 Diagram Parts, §21.4.2.22 dgm:relIds"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dgm.packaging.dspDrawingFallback",
+          "kind": "packaging",
+          "subject": [
+            "diagrams/drawingN.xml",
+            "dsp:drawing",
+            "dsp:spTree",
+            "dgm:dataModel/dgm:extLst",
+            "dsp:dataModelExt/@relId"
+          ],
+          "value": {
+            "extension_link": "dgm:dataModel/dgm:extLst/a:ext wraps dsp:dataModelExt whose @relId targets diagrams/drawingN.xml",
+            "part_structure": "root dsp:drawing owns a dsp:spTree of positioned dsp:sp and dsp:grpSp shapes carrying resolved transforms, geometry, fills, strokes, and text",
+            "role": "caches Office-computed SmartArt shapes so viewers paint exact diagram geometry without running the dgm:layoutDef constraint engine"
+          },
+          "viewer_relevance": "resolve dsp:dataModelExt/@relId in the host part .rels (with dataN.xml.rels as fallback) to render cached Office SmartArt shapes directly",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.3 Diagram Drawing (dsp:drawing, dsp:spTree, dsp:dataModelExt)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dgm.dataModel.ptTypes",
+          "kind": "value-space",
+          "subject": [
+            "dgm:ptLst/dgm:pt",
+            "dgm:pt/@type",
+            "dgm:pt/@modelId",
+            "ST_PtType"
+          ],
+          "value": {
+            "default": "node",
+            "doc": "single root point anchoring the diagram data graph",
+            "node": "semantic content item holding user hierarchy text",
+            "asst": "assistant branch node attached under a parent in organization charts",
+            "parTrans": "parent-to-child transition element associated with a hierarchy edge",
+            "sibTrans": "sibling-to-sibling transition element between adjacent peer nodes",
+            "pres": "presentation layout node mapped onto visual diagram shapes"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.4.3 (dgm:ptLst, dgm:pt), §21.4.7 (ST_PtType)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dgm.dataModel.cxnTypesAndOrder",
+          "kind": "attributes",
+          "subject": [
+            "dgm:cxnLst/dgm:cxn",
+            "dgm:cxn/@type",
+            "dgm:cxn/@srcId",
+            "dgm:cxn/@destId",
+            "dgm:cxn/@srcOrd",
+            "dgm:cxn/@destOrd",
+            "ST_CxnType"
+          ],
+          "value": {
+            "default_type": "parOf",
+            "parOf": "semantic parent-to-child hierarchy edge between data points",
+            "presOf": "binds a semantic data point (@srcId) to a generated pres point (@destId)",
+            "presParOf": "parent-to-child containment edge inside the presentation layout tree",
+            "unknownRelationship": "fallback token when relationship semantics are unspecified",
+            "endpoints_and_order": "@srcId and @destId match dgm:pt/@modelId keys; @srcOrd and @destOrd supply 0-based sibling indices at the source and destination endpoints"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.4.3 (dgm:cxnLst, dgm:cxn), §21.4.7 (ST_CxnType)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dgm.dataModel.textAndPrSet",
+          "kind": "content-model",
+          "subject": [
+            "dgm:pt/dgm:t",
+            "dgm:pt/dgm:prSet",
+            "a:bodyPr",
+            "a:lstStyle",
+            "a:p"
+          ],
+          "value": {
+            "dgm:t": "embeds a standard DrawingML text body consisting of a:bodyPr, optional a:lstStyle, and a:p paragraph runs",
+            "phldr": "boolean flag on dgm:prSet marking unedited placeholder prompt text",
+            "presLayoutVars": "per-node layout variable overrides (such as org-chart branch style, direction, or bullet enablement) attached to dgm:prSet",
+            "presStyleLbl": "style label name on dgm:prSet linking the point to matching dgm:styleLbl definitions in quickStyleN.xml and colorsN.xml",
+            "presStyleIdx_presStyleCnt": "0-based palette index (@presStyleIdx) and peer count (@presStyleCnt) driving color-list interpolation or cycling"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.4.3 (dgm:pt, dgm:t, dgm:prSet)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dgm.dataModel.bgAndWhole",
+          "kind": "content-model",
+          "subject": [
+            "dgm:dataModel/dgm:bg",
+            "dgm:dataModel/dgm:whole"
+          ],
+          "value": {
+            "dgm:bg": "carries DrawingML fill properties (solid, gradient, picture, or pattern) and optional effect lists painted across the diagram background canvas",
+            "dgm:whole": "carries an a:ln outline stroke and DrawingML effect lists applied to the outer frame of the entire diagram"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.4.3 (dgm:dataModel, dgm:bg, dgm:whole)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dgm.layout.nodesAndAlgorithms",
+          "kind": "value-space",
+          "subject": [
+            "dgm:layoutDef/dgm:layoutNode",
+            "dgm:alg/@type",
+            "ST_AlgorithmType"
+          ],
+          "value": {
+            "composite": "places child layout nodes via explicit position and proportion constraints",
+            "conn": "routes connector lines or arrows between referenced layout nodes",
+            "cycle": "distributes items radially around a circle or ellipse",
+            "hierChild": "arranges subordinate child branches within a hierarchy or org chart",
+            "hierRoot": "positions a hierarchy parent relative to its child subtree block",
+            "lin": "stacks child nodes sequentially along a horizontal or vertical line",
+            "pyra": "slices horizontal bands proportionally inside a pyramid profile",
+            "snake": "wraps linear flow items across multiple rows or columns",
+            "sp": "inserts empty spacing intervals between adjacent layout nodes",
+            "tx": "lays out and aligns DrawingML text runs inside a shape box"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.4.2 (dgm:layoutDef, dgm:layoutNode, dgm:alg), §21.4.7 (ST_AlgorithmType)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dgm.layout.forEachAndChoose",
+          "kind": "behavior",
+          "subject": [
+            "dgm:forEach",
+            "dgm:choose",
+            "dgm:if",
+            "dgm:else",
+            "ST_AxisType"
+          ],
+          "value": {
+            "vertical_axes": "root selects the doc node; self keeps the current point; par and ancst walk upward; ch and des walk direct children or full descendant subtrees",
+            "ordered_axes": "precedSib and followSib walk peer siblings; preced and follow step backward or forward in document tree order",
+            "filtering_and_slicing": "@ptType filters candidate point kinds while 1-based @st, max count @cnt, and stride @step slice the matched sequence",
+            "conditional_branching": "dgm:choose tests child dgm:if predicates (evaluating node counts, positions, depths, or layout variables) in order and falls back to dgm:else"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.4.2 (dgm:forEach, dgm:choose, dgm:if, dgm:else), §21.4.7 (ST_AxisType)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dgm.layout.constraintsAndRules",
+          "kind": "content-model",
+          "subject": [
+            "dgm:constrLst/dgm:constr",
+            "dgm:ruleLst/dgm:rule",
+            "ST_ConstraintType"
+          ],
+          "value": {
+            "constraints": "dgm:constrLst/dgm:constr binds dimensions such as width w, height h, primary font size primFontSz, spacing sp, and margins begMarg/endMarg via literal @val or @fact ratios against a referenced node's @refType",
+            "rules": "dgm:ruleLst/dgm:rule defines lower @val bounds, @fact step factors, and @max ceilings so the layout solver iteratively shrinks primFontSz or spacing when text overflows its box"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.4.2 (dgm:constrLst, dgm:constr, dgm:ruleLst, dgm:rule), §21.4.7 (ST_ConstraintType)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dgm.colors.styleLblAndCycle",
+          "kind": "value-space",
+          "subject": [
+            "dgm:colorsDef/dgm:styleLbl",
+            "dgm:clrData",
+            "dgm:fillClrLst",
+            "dgm:linClrLst",
+            "dgm:effectClrLst",
+            "dgm:txFillClrLst",
+            "ST_ClrAppMethod",
+            "ST_HueDir"
+          ],
+          "value": {
+            "color_slots": "each dgm:colorsDef/dgm:styleLbl binds dgm:clrData color-list models for shape fill (dgm:fillClrLst), stroke (dgm:linClrLst), effect (dgm:effectClrLst), and text fill/line/effect lists",
+            "meth_span": "linearly interpolates color stops across peer items using @presStyleIdx and @presStyleCnt (default @meth)",
+            "meth_repeat": "indexes palette entries cyclically modulo the color list length (with cycle available for back-and-forth reflection)",
+            "hueDir": "@hueDir selects clockwise (cw, default) or counter-clockwise (ccw) hue wheel traversal when interpolating spans"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.4.4 (dgm:colorsDef, dgm:styleLbl), §21.4.7 (ST_ClrAppMethod, ST_HueDir)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dgm.quickStyle.styleLbl",
+          "kind": "content-model",
+          "subject": [
+            "dgm:styleDef/dgm:styleLbl",
+            "dgm:style",
+            "dgm:scene3d",
+            "dgm:sp3d",
+            "dgm:txPr",
+            "dgm:prSet/@presStyleLbl"
+          ],
+          "value": {
+            "binding": "matches presentation nodes whose dgm:prSet/@presStyleLbl equals dgm:styleDef/dgm:styleLbl/@name",
+            "dgm:style": "bundles theme format-scheme references a:lnRef, a:fillRef, a:effectRef, and a:fontRef whose placeholder colors combine with colorsN.xml palettes",
+            "3d_and_text": "attaches optional dgm:scene3d camera/lighting rigs, dgm:sp3d bevel/extrusion properties, and dgm:txPr text-level formatting"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.4.5 (dgm:styleDef, dgm:styleLbl, dgm:style, dgm:scene3d, dgm:sp3d, dgm:txPr)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dgm.dsp.modelIdLinkage",
+          "kind": "attribute",
+          "subject": [
+            "dsp:sp/@modelId",
+            "dgm:pt/@modelId",
+            "dsp:sp/dsp:txBody",
+            "dsp:sp/dsp:txXfrm"
+          ],
+          "value": "dsp:sp/@modelId maps each pre-rendered shape in diagrams/drawingN.xml back to its originating dgm:pt/@modelId in diagrams/dataN.xml, aligning cached shape geometry (and optional dsp:txXfrm text-box transforms) with semantic node text and accessibility metadata",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.3.2.4 dsp:sp (@modelId, dsp:spPr, dsp:txBody, dsp:txXfrm)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dgm.viewer.fallbackHierarchy",
+          "kind": "behavior",
+          "subject": [
+            "dsp:drawing/dsp:spTree",
+            "dgm:dataModel",
+            "dgm:pt[@type='doc']",
+            "dgm:cxn[@type='parOf']"
+          ],
+          "value": {
+            "priority_1_dsp_cache": "when diagrams/drawingN.xml is present via dsp:dataModelExt/@relId, render dsp:drawing/dsp:spTree directly over dgm:bg and inside dgm:whole",
+            "priority_2_semantic_outline": "when dsp:drawing is absent and no full layout solver runs, start at dgm:pt[@type='doc'], traverse outgoing dgm:cxn[@type='parOf'] (the default @type) sorted ascending by numeric @srcOrd, emit nested dgm:t text from node and asst points, and skip pres, parTrans, and sibTrans points"
+          },
+          "viewer_relevance": "delivers pixel-accurate Office SmartArt whenever cached shapes exist while guaranteeing clean hierarchical text extraction on stripped ECMA-376 packages",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.4.3 (dgm:dataModel, dgm:ptLst, dgm:cxnLst)"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.3 (dsp:drawing, dsp:spTree)"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "dgm.viewer.checklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "resolve dgm:relIds (@r:dm, @r:lo, @r:qs, @r:cs) against the host slide, worksheet drawing, or document .rels",
+            "check dgm:dataModel/dgm:extLst for dsp:dataModelExt/@relId and render dsp:drawing/dsp:spTree first when available, painting dgm:bg behind and dgm:whole around the canvas",
+            "correlate dsp:sp/@modelId back to dgm:pt/@modelId for accessibility/text alignment and apply dsp:txXfrm when text rotation or bounds differ from shape xfrm",
+            "when evaluating dgm:layoutDef directly, execute dgm:forEach axes/slices, dgm:choose branches, dgm:alg layouts, dgm:constrLst/dgm:ruleLst shrink rules, and @presStyleLbl lookups across quickStyleN.xml and colorsN.xml (@meth span/repeat)",
+            "when dsp:drawing is absent without a layout engine, walk parOf connections from the doc root ordered by @srcOrd and extract node/asst dgm:t text while skipping pres, parTrans, and sibTrans points"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §21.4 DrawingML Diagrams"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.3 Diagram Drawing"
             }
           ],
           "confidence": "inferred"
@@ -43445,6 +44174,143 @@
           },
           "expected": {
             "css": null
+          }
+        }
+      ]
+    },
+    "dml-guides-effects": {
+      "suite": "dml-guides-effects",
+      "source": "formal/lean reference model",
+      "cases": [
+        {
+          "id": "guide-muldiv",
+          "input": {
+            "guideOp": "*/",
+            "x": 1000,
+            "y": 25000,
+            "z": 100000
+          },
+          "expected": {
+            "value": 250
+          }
+        },
+        {
+          "id": "guide-addsub",
+          "input": {
+            "guideOp": "+-",
+            "x": 500,
+            "y": 200,
+            "z": 100
+          },
+          "expected": {
+            "value": 600
+          }
+        },
+        {
+          "id": "guide-adddiv",
+          "input": {
+            "guideOp": "+/",
+            "x": 300,
+            "y": 500,
+            "z": 2
+          },
+          "expected": {
+            "value": 400
+          }
+        },
+        {
+          "id": "guide-ifelse-pos",
+          "input": {
+            "guideOp": "?:",
+            "x": 1,
+            "y": 42,
+            "z": 99
+          },
+          "expected": {
+            "value": 42
+          }
+        },
+        {
+          "id": "guide-pin-clamp-high",
+          "input": {
+            "guideOp": "pin",
+            "x": 0,
+            "y": 75000,
+            "z": 50000
+          },
+          "expected": {
+            "value": 50000
+          }
+        },
+        {
+          "id": "guide-abs-neg",
+          "input": {
+            "guideOp": "abs",
+            "x": -360,
+            "y": 0,
+            "z": 0
+          },
+          "expected": {
+            "value": 360
+          }
+        },
+        {
+          "id": "builtin-ss",
+          "input": {
+            "builtInName": "ss",
+            "w": 800,
+            "h": 500
+          },
+          "expected": {
+            "value": 500
+          }
+        },
+        {
+          "id": "builtin-cd4",
+          "input": {
+            "builtInName": "cd4",
+            "w": 800,
+            "h": 500
+          },
+          "expected": {
+            "value": 5400000
+          }
+        },
+        {
+          "id": "alpha-mod-fix-clamp",
+          "input": {
+            "alphaModFix": 125000
+          },
+          "expected": {
+            "clamped": 100000
+          }
+        },
+        {
+          "id": "smartart-prefers-dsp",
+          "input": {
+            "hasDspDrawing": true,
+            "hasDataModel": true
+          },
+          "expected": {
+            "source": "dspDrawing"
+          }
+        },
+        {
+          "id": "smartart-node-semantic",
+          "input": {
+            "smartArtPtType": "node"
+          },
+          "expected": {
+            "semantic": true
+          }
+        },
+        {
+          "id": "smartart-pres-not-semantic",
+          "input": {
+            "smartArtPtType": "pres"
+          },
+          "expected": {
+            "semantic": false
           }
         }
       ]
