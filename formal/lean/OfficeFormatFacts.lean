@@ -52,4 +52,5 @@ import OfficeFormatFacts.PresentationMastersAnim
 import OfficeFormatFacts.PdfArchivalAndForms
 import OfficeFormatFacts.PdfViewerEdgeCases
 import OfficeFormatFacts.PdfImageAndFunctions
+import OfficeFormatFacts.VmlMetafiles
 import OfficeFormatFacts.FactsGenerated

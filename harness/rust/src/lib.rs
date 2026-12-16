@@ -71,6 +71,7 @@ pub const SUITE_FILES: &[&str] = &[
     "pdf-archival-and-forms.json",
     "pdf-viewer-edge-cases.json",
     "pdf-image-and-functions.json",
+    "vml-metafiles.json",
 ];
 
 pub trait ViewerOracle {
@@ -3449,6 +3450,56 @@ fn eval_pdf_image_and_functions(input: &Value) -> Value {
     panic!("pdf-image-and-functions input {:?}", input);
 }
 
+/// VML projection/flip/fixed-point and EMF/EMF+ header constants (formal/lean VmlMetafiles).
+/// Division uses `div_euclid`, which matches Lean's `Int` `/` (Euclidean).
+fn eval_vml_metafiles(input: &Value) -> Value {
+    if let Some(x) = input.get("x").and_then(|v| v.as_i64()) {
+        let origin = input["coordOrigin"].as_i64().unwrap();
+        let size = input["coordSize"].as_i64().unwrap();
+        let extent = input["boxExtent"].as_i64().unwrap();
+        let projected = if size == 0 {
+            0
+        } else {
+            ((x - origin) * extent).div_euclid(size)
+        };
+        return json!({ "projected": projected });
+    }
+    if let Some(fixed) = input.get("vmlFixed65536").and_then(|v| v.as_i64()) {
+        return json!({ "perMille": (fixed * 1000).div_euclid(65536) });
+    }
+    if let Some(flip) = input.get("vmlFlip").and_then(|v| v.as_str()) {
+        let (flip_x, flip_y) = match flip {
+            "x" => (true, false),
+            "y" => (false, true),
+            "xy" | "yx" => (true, true),
+            _ => (false, false),
+        };
+        return json!({ "flipX": flip_x, "flipY": flip_y });
+    }
+    if let Some(sig) = input.get("emfSignature").and_then(|v| v.as_u64()) {
+        return json!({ "valid": sig == 0x464D_4520 });
+    }
+    if let (Some(lo), Some(hi)) = (
+        input.get("emfFrameLo").and_then(|v| v.as_i64()),
+        input.get("emfFrameHi").and_then(|v| v.as_i64()),
+    ) {
+        return json!({ "twips": ((hi - lo) * 1440).div_euclid(2540) });
+    }
+    if let Some(ih) = input.get("emfIhObject").and_then(|v| v.as_u64()) {
+        return json!({ "isStock": ih >= 0x8000_0000 });
+    }
+    if let Some(id) = input.get("emfPlusCommentId").and_then(|v| v.as_u64()) {
+        return json!({ "valid": id == 0x2B46_4D45 });
+    }
+    if let Some(flags) = input.get("emfPlusDualFlags").and_then(|v| v.as_u64()) {
+        return json!({ "isDual": (flags & 1) != 0 });
+    }
+    if let Some(flags) = input.get("emfPlusContFlags").and_then(|v| v.as_u64()) {
+        return json!({ "isContinuation": (flags & 0x8000) != 0 });
+    }
+    panic!("vml-metafiles input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -3504,6 +3555,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "pdf-archival-and-forms" => eval_pdf_archival_and_forms(input),
         "pdf-viewer-edge-cases" => eval_pdf_viewer_edge_cases(input),
         "pdf-image-and-functions" => eval_pdf_image_and_functions(input),
+        "vml-metafiles" => eval_vml_metafiles(input),
         other => panic!("unknown suite {other}"),
     }
 }

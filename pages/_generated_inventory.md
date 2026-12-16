@@ -1,18 +1,18 @@
 # Generated inventory (do not edit)
 
-facts-digest: 50fc15b11bd8
+facts-digest: c0756c6be361
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 121 |
-| Unique facts | 1638 |
+| Fact sets | 123 |
+| Unique facts | 1668 |
 | Mappings | 38 |
-| Pages | 122 |
-| Conformance suites | 53 |
-| Conformance cases | 612 |
-| Alloy models | 41 |
+| Pages | 124 |
+| Conformance suites | 54 |
+| Conformance cases | 622 |
+| Alloy models | 42 |
 | Corpus fixtures (paired) | 122 |
 | Corpus fixtures (Alloy) | 41 |
 | Word-pending facts | 48 |
@@ -26,6 +26,7 @@ facts-digest: 50fc15b11bd8
 | dml-shapes-transforms | 13 | 12 | 0 | 1 | 1 |
 | dml-theme-colors | 12 | 11 | 0 | 1 | 2 |
 | mce-compat | 14 | 13 | 0 | 1 | 1 |
+| metafile-wmf-emf | 15 | 14 | 0 | 1 | 0 |
 | odf-charts | 11 | 10 | 0 | 1 | 0 |
 | odf-colors-gradients | 13 | 10 | 2 | 1 | 0 |
 | odf-columns-bidi-sections | 12 | 11 | 0 | 1 | 0 |
@@ -126,6 +127,7 @@ facts-digest: 50fc15b11bd8
 | sml-workbook-cells | 12 | 10 | 0 | 2 | 1 |
 | style-resolution | 13 | 12 | 1 | 0 | 0 |
 | units-measures | 16 | 16 | 0 | 0 | 0 |
+| vml-shapes-drawings | 15 | 14 | 0 | 1 | 0 |
 | wml-columns-bidi-sdt | 13 | 12 | 0 | 1 | 0 |
 | wml-decorations-borders | 15 | 14 | 0 | 1 | 0 |
 | wml-drawings-images | 14 | 13 | 0 | 1 | 1 |

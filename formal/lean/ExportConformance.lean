@@ -52,6 +52,7 @@ import OfficeFormatFacts.PresentationMastersAnim
 import OfficeFormatFacts.PdfArchivalAndForms
 import OfficeFormatFacts.PdfViewerEdgeCases
 import OfficeFormatFacts.PdfImageAndFunctions
+import OfficeFormatFacts.VmlMetafiles
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -107,6 +108,7 @@ open OfficeFormatFacts.PresentationMastersAnim
 open OfficeFormatFacts.PdfArchivalAndForms
 open OfficeFormatFacts.PdfViewerEdgeCases
 open OfficeFormatFacts.PdfImageAndFunctions
+open OfficeFormatFacts.VmlMetafiles
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1420,6 +1422,28 @@ def pdfImageAndFunctionsCases : String :=
   "    {\"id\":\"ocg-print-usage-off-hides\",\"input\":{\"userSet\":false,\"baseVisible\":true,\"isPrint\":true,\"printState\":false,\"viewState\":true},\"expected\":{\"visible\":" ++ jsonBool ocgPr ++ "}},\n" ++
   "    {\"id\":\"jpx-smask-in-data-2-premultiplied\",\"input\":{\"smaskInData\":2},\"expected\":{\"mode\":" ++ jsonStr jpx2 ++ "}}\n"
 
+def vmlMetafilesCases : String :=
+  let pVal := vmlProjectCoord 500 0 1000 200
+  let fHalf := vmlFixed65536ToPerMille 32768
+  let flip := vmlNormalizeFlip "xy"
+  let sigOk := isEmfSignature 1179469088
+  let twips := emfFrameHundredthMmToTwips 0 2540
+  let stockOk := emfIsStockObject 2147483648
+  let slotStock := emfIsStockObject 1
+  let idOk := isEmfPlusCommentId 726027589
+  let dualOk := emfPlusIsDualMode 1
+  let contOk := emfPlusIsContinuation 32768
+  "    {\"id\":\"vml-project-midpoint\",\"input\":{\"x\":500,\"coordOrigin\":0,\"coordSize\":1000,\"boxExtent\":200},\"expected\":{\"projected\":" ++ toString pVal ++ "}},\n" ++
+  "    {\"id\":\"vml-fixed-65536-half\",\"input\":{\"vmlFixed65536\":32768},\"expected\":{\"perMille\":" ++ toString fHalf ++ "}},\n" ++
+  "    {\"id\":\"vml-flip-xy\",\"input\":{\"vmlFlip\":\"xy\"},\"expected\":{\"flipX\":" ++ jsonBool flip.1 ++ ",\"flipY\":" ++ jsonBool flip.2 ++ "}},\n" ++
+  "    {\"id\":\"emf-signature-valid\",\"input\":{\"emfSignature\":1179469088},\"expected\":{\"valid\":" ++ jsonBool sigOk ++ "}},\n" ++
+  "    {\"id\":\"emf-frame-1inch-twips\",\"input\":{\"emfFrameLo\":0,\"emfFrameHi\":2540},\"expected\":{\"twips\":" ++ toString twips ++ "}},\n" ++
+  "    {\"id\":\"emf-stock-object-white-brush\",\"input\":{\"emfIhObject\":2147483648},\"expected\":{\"isStock\":" ++ jsonBool stockOk ++ "}},\n" ++
+  "    {\"id\":\"emf-handle-table-slot-1\",\"input\":{\"emfIhObject\":1},\"expected\":{\"isStock\":" ++ jsonBool slotStock ++ "}},\n" ++
+  "    {\"id\":\"emfplus-comment-id-valid\",\"input\":{\"emfPlusCommentId\":726027589},\"expected\":{\"valid\":" ++ jsonBool idOk ++ "}},\n" ++
+  "    {\"id\":\"emfplus-dual-mode-flag\",\"input\":{\"emfPlusDualFlags\":1},\"expected\":{\"isDual\":" ++ jsonBool dualOk ++ "}},\n" ++
+  "    {\"id\":\"emfplus-continuation-flag\",\"input\":{\"emfPlusContFlags\":32768},\"expected\":{\"isContinuation\":" ++ jsonBool contOk ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1476,4 +1500,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "pdf-archival-and-forms.json") (header "pdf-archival-and-forms" ++ pdfArchivalAndFormsCases ++ footer)
   IO.FS.writeFile (root / "pdf-viewer-edge-cases.json") (header "pdf-viewer-edge-cases" ++ pdfViewerEdgeCasesCases ++ footer)
   IO.FS.writeFile (root / "pdf-image-and-functions.json") (header "pdf-image-and-functions" ++ pdfImageAndFunctionsCases ++ footer)
+  IO.FS.writeFile (root / "vml-metafiles.json") (header "vml-metafiles" ++ vmlMetafilesCases ++ footer)
   IO.println "wrote conformance/*.json"
