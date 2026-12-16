@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateTraceabilityMappings } from "./lib/traceability.js";
 import { cmpAscii, listFiles, parseFrontmatter, validateSchema, type JsonSchema } from "./lib/schema.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -433,6 +434,7 @@ function main(): number {
 
   const fixtureCount = checkCorpusLinks(loaded, testedPaths);
   const suiteCount = checkConformanceSuites();
+  validateTraceabilityMappings();
   const alloyCount = checkAlloyGitignore();
   const mdPolicyCount = checkNoLicenseMentionsOutsideReadme();
   if (checkBundle) {

@@ -4653,3 +4653,379 @@ mod tests {
         }
     }
 }
+/// Deterministic property fuzzing against `reference_evaluate` (mirrors harness/typescript/src/fuzz.ts).
+///
+/// Ignored by default so `cargo test` stays fast. Run with:
+///   cargo test --manifest-path harness/rust/Cargo.toml -- --ignored fuzz_algebraic_invariants --nocapture
+/// Env: FUZZ_ITERS (default 10000), FUZZ_SEED (decimal or 0x-hex), and FUZZ_JSONL, a file of
+/// `{"suite","input","expected"}` lines (from `fuzz.js --emit-differential`) checked for identical
+/// inputs across TypeScript, Python and Rust.
+#[cfg(test)]
+mod fuzz {
+    use super::*;
+
+    /// Unwraps an oracle value, or reports the check as failed (never silently passes).
+    macro_rules! expect_some {
+        ($e:expr, $($arg:tt)*) => {
+            match $e {
+                Some(v) => v,
+                None => return Some(format!($($arg)*)),
+            }
+        };
+    }
+
+    const MAX_COLUMN: i64 = 16384;
+    const MAX_REPORTED: usize = 10;
+
+    struct Xorshift32(u32);
+
+    impl Xorshift32 {
+        fn new(seed: u32) -> Self {
+            Xorshift32(if seed == 0 { 0x9e37_79b9 } else { seed })
+        }
+        fn next_u32(&mut self) -> u32 {
+            let mut x = self.0;
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            self.0 = x;
+            x
+        }
+        /// Uniform integer in [lo, hi], inclusive.
+        fn int(&mut self, lo: i64, hi: i64) -> i64 {
+            lo + (self.next_u32() as i64) % (hi - lo + 1)
+        }
+        fn chance(&mut self, p: f64) -> bool {
+            (self.next_u32() as f64) / 4_294_967_296.0 < p
+        }
+        fn pick<T: Copy>(&mut self, xs: &[T]) -> T {
+            xs[self.int(0, xs.len() as i64 - 1) as usize]
+        }
+    }
+
+    fn iters() -> usize {
+        std::env::var("FUZZ_ITERS")
+            .ok()
+            .and_then(|s| s.parse::<usize>().ok())
+            .filter(|n| *n > 0)
+            .unwrap_or(10_000)
+    }
+
+    fn seed() -> u32 {
+        match std::env::var("FUZZ_SEED") {
+            Ok(s) => {
+                let t = s.trim();
+                let parsed = match t.strip_prefix("0x") {
+                    Some(h) => u32::from_str_radix(h, 16),
+                    None => t.parse::<u32>(),
+                };
+                parsed.unwrap_or(0x5eed_1234)
+            }
+            Err(_) => 0x5eed_1234,
+        }
+    }
+
+    fn ev(suite: &str, input: Value) -> Value {
+        reference_evaluate(suite, &input)
+    }
+
+    fn hex_chars(rng: &mut Xorshift32, n: usize) -> String {
+        const HEX: &[u8] = b"0123456789abcdef";
+        (0..n)
+            .map(|_| {
+                let c = HEX[rng.int(0, 15) as usize] as char;
+                if rng.chance(0.5) { c.to_ascii_uppercase() } else { c }
+            })
+            .collect()
+    }
+
+    fn random_guid(rng: &mut Xorshift32) -> String {
+        format!(
+            "{}-{}-{}-{}-{}",
+            hex_chars(rng, 8),
+            hex_chars(rng, 4),
+            hex_chars(rng, 4),
+            hex_chars(rng, 4),
+            hex_chars(rng, 12)
+        )
+    }
+
+    fn random_col_name(rng: &mut Xorshift32) -> String {
+        let len = rng.int(1, 4);
+        (0..len).map(|_| (b'A' + rng.int(0, 25) as u8) as char).collect()
+    }
+
+    /// Builds a PAdES ByteRange case; returns the input and whether it is a valid full-revision range.
+    fn byte_range_case(rng: &mut Xorshift32) -> (Value, bool) {
+        let len0 = rng.int(1, 400);
+        let off1 = len0 + rng.int(1, 400);
+        let len1 = rng.int(1, 400);
+        let base = json!({
+            "fn": "fullRevisionByteRange",
+            "off0": 0, "len0": len0, "off1": off1, "len1": len1, "revEnd": off1 + len1
+        });
+        match rng.int(0, 4) {
+            0 => (base, true),
+            1 => {
+                let mut v = base;
+                v["off0"] = json!(rng.int(1, 50));
+                (v, false)
+            }
+            2 => {
+                let mut v = base;
+                v["revEnd"] = json!(off1 + len1 + rng.int(1, 50));
+                (v, false)
+            }
+            3 => {
+                let mut v = base;
+                v["off1"] = json!(len0);
+                v["revEnd"] = json!(len0 + len1);
+                (v, false)
+            }
+            _ => {
+                let mut v = base;
+                v["len0"] = json!(0);
+                (v, false)
+            }
+        }
+    }
+
+    fn check_units(rng: &mut Xorshift32, _i: usize) -> Option<String> {
+        let twips = rng.int(0, 2_000_000);
+        let pts = expect_some!(ev("units", json!({ "twips": twips }))["points"].as_f64(), "twips={twips}: no numeric points");
+        let bigger = expect_some!(ev("units", json!({ "twips": twips + rng.int(0, 5000) }))["points"].as_f64(), "twips: no numeric points");
+        if (pts * 20.0 - twips as f64).abs() > 1e-9 {
+            return Some(format!("twips={twips}: points*20 != twips (points={pts})"));
+        }
+        if bigger < pts {
+            return Some(format!("twips monotonicity violated at {twips}"));
+        }
+        let hp = rng.int(0, 2_000_000);
+        let hp_pts = expect_some!(ev("units", json!({ "halfPoints": hp }))["points"].as_f64(), "halfPoints={hp}: no numeric points");
+        let hp_bigger = expect_some!(ev("units", json!({ "halfPoints": hp + rng.int(0, 5000) }))["points"].as_f64(), "halfPoints: no numeric points");
+        if (hp_pts * 2.0 - hp as f64).abs() > 1e-9 {
+            return Some(format!("halfPoints={hp}: points*2 != halfPoints (points={hp_pts})"));
+        }
+        if hp_bigger < hp_pts {
+            return Some(format!("halfPoints monotonicity violated at {hp}"));
+        }
+        None
+    }
+
+    fn check_col_index(rng: &mut Xorshift32, i: usize) -> Option<String> {
+        let idx = if (i as i64) < MAX_COLUMN { i as i64 + 1 } else { rng.int(1, MAX_COLUMN) };
+        let name = ev("spreadsheet-cells", json!({ "colIndex": idx }))["colName"]
+            .as_str()
+            .map(str::to_owned);
+        let Some(name) = name else {
+            return Some(format!("colIndex={idx} produced no name"));
+        };
+        if name.is_empty() || !name.chars().all(|c| c.is_ascii_uppercase()) {
+            return Some(format!("colIndex={idx} produced invalid name {name}"));
+        }
+        let back = ev("spreadsheet-cells", json!({ "colName": name }))["colIndex"].as_i64();
+        if back != Some(idx) {
+            return Some(format!("colIndex={idx} -> {name} -> {back:?}"));
+        }
+        None
+    }
+
+    fn check_col_name(rng: &mut Xorshift32, _i: usize) -> Option<String> {
+        let name = random_col_name(rng);
+        let idx = expect_some!(ev("spreadsheet-cells", json!({ "colName": name }))["colIndex"].as_i64(), "colName={name}: no colIndex");
+        if idx < 1 {
+            return Some(format!("colName={name} produced index {idx}"));
+        }
+        let back = ev("spreadsheet-cells", json!({ "colIndex": idx }))["colName"].as_str().map(str::to_owned);
+        if back.as_deref() != Some(name.as_str()) {
+            return Some(format!("colName={name} -> {idx} -> {back:?}"));
+        }
+        None
+    }
+
+    fn check_color(rng: &mut Xorshift32, _i: usize) -> Option<String> {
+        let raw = if rng.chance(0.85) {
+            hex_chars(rng, 6)
+        } else {
+            rng.pick(&["auto", "AUTO", "12345", "1234567", "GGGGGG", "", "#ABCDEF"]).to_string()
+        };
+        let css = ev("decorations-borders", json!({ "ooxmlColor": raw }))["css"].clone();
+        let lower = ev("decorations-borders", json!({ "ooxmlColor": raw.to_lowercase() }))["css"].clone();
+        let upper = ev("decorations-borders", json!({ "ooxmlColor": raw.to_uppercase() }))["css"].clone();
+        if lower != upper {
+            return Some(format!("case-insensitivity violated for {raw:?}"));
+        }
+        let css_str = match css.as_str() {
+            Some(s) => s.to_owned(),
+            None => return if css.is_null() { None } else { Some(format!("{raw:?} -> {css}")) },
+        };
+        if css_str != format!("#{}", raw.to_uppercase()) {
+            return Some(format!("normalize({raw:?}) = {css_str}"));
+        }
+        let again = ev("decorations-borders", json!({ "ooxmlColor": &css_str[1..] }))["css"].clone();
+        if again != css {
+            return Some(format!("not idempotent: {css_str} -> {again}"));
+        }
+        None
+    }
+
+    fn check_byte_range(rng: &mut Xorshift32, _i: usize) -> Option<String> {
+        let (input, expect_valid) = byte_range_case(rng);
+        let got = ev("odf-pdf-deep", input.clone())["valid"].clone();
+        if got != json!(expect_valid) {
+            return Some(format!("{input} expected valid={expect_valid} got {got}"));
+        }
+        None
+    }
+
+    fn check_af_simple(rng: &mut Xorshift32, _i: usize) -> Option<String> {
+        let n = rng.int(1, 12);
+        let vals: Vec<i64> = (0..n).map(|_| rng.int(0, 100_000)).collect();
+        let calc = |op: &str| ev("odf-pdf-deep", json!({ "fn": "afSimpleCalc", "op": op, "vals": vals }))["value"].as_i64();
+        let (mn, avg, mx, sum) = (
+            expect_some!(calc("MIN"), "vals={vals:?}: no MIN"),
+            expect_some!(calc("AVG"), "vals={vals:?}: no AVG"),
+            expect_some!(calc("MAX"), "vals={vals:?}: no MAX"),
+            expect_some!(calc("SUM"), "vals={vals:?}: no SUM"),
+        );
+        let total: i64 = vals.iter().sum();
+        if !(mn <= avg && avg <= mx) {
+            return Some(format!("vals={vals:?}: MIN={mn} AVG={avg} MAX={mx}"));
+        }
+        if sum != total {
+            return Some(format!("vals={vals:?}: SUM={sum} expected {total}"));
+        }
+        if avg != total / n {
+            return Some(format!("vals={vals:?}: AVG={avg} not floor(sum/n)"));
+        }
+        None
+    }
+
+    fn check_geom_if(rng: &mut Xorshift32, _i: usize) -> Option<String> {
+        let cond = rng.int(-5, 5);
+        let a = rng.int(-1000, 1000);
+        let b = rng.int(-1000, 1000);
+        let geom = |c: i64, x: i64, y: i64| ev("odf-pdf-deep", json!({ "fn": "odfGeomIf", "cond": c, "a": x, "b": y }))["value"].as_i64();
+        let expected = if cond > 0 { a } else { b };
+        let got = expect_some!(geom(cond, a, b), "if({cond}, {a}, {b}): no value");
+        if got != expected {
+            return Some(format!("if({cond}, {a}, {b}) = {got}, expected {expected}"));
+        }
+        let pos = rng.int(1, 1000);
+        let non_pos = -rng.int(0, 1000);
+        if expect_some!(geom(pos, a, b), "pos: no value") != a {
+            return Some(format!("positive cond {pos} did not select a"));
+        }
+        if expect_some!(geom(non_pos, a, b), "non_pos: no value") != b {
+            return Some(format!("non-positive cond {non_pos} did not select b"));
+        }
+        if expect_some!(geom(cond, a, a), "equal branches: no value") != a {
+            return Some(format!("if({cond}, {a}, {a}) did not return {a}"));
+        }
+        None
+    }
+
+    fn check_store_item(rng: &mut Xorshift32, _i: usize) -> Option<String> {
+        let guid = random_guid(rng);
+        let braces = |r: &mut Xorshift32, s: &str| {
+            let body = if r.chance(0.5) { s.to_uppercase() } else { s.to_lowercase() };
+            match (r.chance(0.5), body) {
+                (true, b) => format!("{{{b}}}"),
+                (false, b) => b,
+            }
+        };
+        let variant = braces(rng, &guid);
+        let fwd = ev("wml-modern", json!({ "guidA": guid, "guidB": variant }))["match"].clone();
+        let bwd = ev("wml-modern", json!({ "guidA": variant, "guidB": guid }))["match"].clone();
+        if fwd != json!(true) || bwd != json!(true) {
+            return Some(format!("{guid} vs {variant}: forward={fwd} backward={bwd}"));
+        }
+        // Change one hex digit; the GUIDs must now differ in both directions.
+        let mut digits: Vec<char> = guid.chars().filter(|c| *c != '-').collect();
+        let pos = rng.int(0, 31) as usize;
+        let orig = digits[pos].to_ascii_uppercase();
+        let replacement = loop {
+            let c = rng.pick(&['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F']);
+            if c != orig {
+                break c;
+            }
+        };
+        digits[pos] = replacement;
+        let d: String = digits.into_iter().collect();
+        let mutated = format!("{}-{}-{}-{}-{}", &d[0..8], &d[8..12], &d[12..16], &d[16..20], &d[20..]);
+        let f = ev("wml-modern", json!({ "guidA": guid, "guidB": mutated }))["match"].clone();
+        let b = ev("wml-modern", json!({ "guidA": mutated, "guidB": guid }))["match"].clone();
+        if f != json!(false) || b != json!(false) {
+            return Some(format!("{guid} vs mutated {mutated} reported match (forward={f}, backward={b})"));
+        }
+        None
+    }
+
+    type Check = fn(&mut Xorshift32, usize) -> Option<String>;
+
+    #[test]
+    #[ignore]
+    fn fuzz_algebraic_invariants() {
+        let iters = iters();
+        let base = seed();
+        let properties: &[(&str, Check)] = &[
+            ("units: twips/halfPoints round-trip and monotonicity", check_units),
+            ("spreadsheet: column index <-> name bijection", check_col_index),
+            ("spreadsheet: column name -> index -> name round-trip", check_col_name),
+            ("color: OOXML hex normalization idempotent and case-insensitive", check_color),
+            ("pdf: PAdES ByteRange full-revision coverage", check_byte_range),
+            ("pdf: AFSimple_Calculate bounds", check_af_simple),
+            ("odf: geometry if() sign dependence", check_geom_if),
+            ("wml: storeItemID GUID symmetry and case-insensitivity", check_store_item),
+        ];
+
+        let mut failures: Vec<String> = Vec::new();
+        let mut total = 0usize;
+        for (idx, (name, check)) in properties.iter().enumerate() {
+            let mut rng = Xorshift32::new(base ^ (idx as u32 + 1).wrapping_mul(0x9e37_79b9));
+            let mut prop_failures = 0usize;
+            for i in 0..iters {
+                total += 1;
+                if let Some(msg) = check(&mut rng, i) {
+                    prop_failures += 1;
+                    if prop_failures <= MAX_REPORTED {
+                        failures.push(format!("[{name}] iteration {i}: {msg}"));
+                    }
+                }
+            }
+            eprintln!("{name}: {iters} cases, {prop_failures} failures");
+        }
+
+        if let Ok(path) = std::env::var("FUZZ_JSONL") {
+            let text = fs::read_to_string(&path).expect("read FUZZ_JSONL");
+            let mut n = 0usize;
+            let mut bad = 0usize;
+            for (lineno, line) in text.lines().enumerate() {
+                if line.trim().is_empty() {
+                    continue;
+                }
+                let rec: Value = serde_json::from_str(line).expect("valid JSONL record");
+                let suite = rec["suite"].as_str().expect("suite string");
+                let got = reference_evaluate(suite, &rec["input"]);
+                n += 1;
+                if !values_equal(&got, &rec["expected"]) {
+                    bad += 1;
+                    if bad <= MAX_REPORTED {
+                        failures.push(format!(
+                            "[differential] line {}: [{suite}] input={} expected={} got={got}",
+                            lineno + 1,
+                            rec["input"],
+                            rec["expected"]
+                        ));
+                    }
+                }
+            }
+            assert!(n > 0, "FUZZ_JSONL contained no cases");
+            eprintln!("differential (FUZZ_JSONL): {n} cases, {bad} failures");
+            total += n;
+        }
+
+        eprintln!("fuzz: {total} cases, {} failures", failures.len());
+        assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n"));
+    }
+}

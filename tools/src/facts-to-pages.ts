@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { formatCoverageMatrixMarkdown } from "./lib/traceability.js";
 import { cmpAscii, listFiles, parseFrontmatter } from "./lib/schema.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -131,6 +132,7 @@ function writeInventory(): void {
   for (const [fset, cnt, specN, obsN, infN, pendN] of factRows) {
     lines.push(`| ${fset} | ${cnt} | ${specN} | ${obsN} | ${infN} | ${pendN} |`);
   }
+  lines.push("", ...formatCoverageMatrixMarkdown(ROOT));
   const out = join(ROOT, "pages", "_generated_inventory.md");
   writeFileSync(out, lines.join("\n") + "\n");
   console.log(`wrote ${out}`);

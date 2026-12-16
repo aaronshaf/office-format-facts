@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Optional: Rust + TypeScript harness against reference semantics.
+# Optional: Rust + TypeScript + Python harness against reference semantics.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FAIL=0
@@ -23,6 +23,13 @@ if command -v node >/dev/null 2>&1 && [[ -f "$ROOT/harness/typescript/package.js
   fi
 else
   echo "SKIP harness/typescript (node not found)"
+fi
+
+if command -v python3 >/dev/null 2>&1 && [[ -f "$ROOT/harness/python/run.py" ]]; then
+  echo "→ harness/python (reference evaluator)"
+  ( cd "$ROOT" && python3 harness/python/run.py && python3 -m unittest discover -s harness/python ) || FAIL=1
+else
+  echo "SKIP harness/python (python3 not found)"
 fi
 
 exit "$FAIL"

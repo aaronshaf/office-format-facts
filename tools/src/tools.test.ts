@@ -9,6 +9,21 @@ import { parseXml } from "./lib/xml.js";
 import { readZip, writeZip } from "./lib/zip.js";
 import { extractDocxParagraphs, extractOdtParagraphs, extractXlsxSheets } from "./reference-text.js";
 import { parseSimilarityFiles } from "./similarity-gate.js";
+import { buildAlloyTraces, buildConformanceTraces, validateTraceabilityMappings } from "./lib/traceability.js";
+
+test("traceability maps every conformance suite and Alloy model to real fact sets", () => {
+  validateTraceabilityMappings();
+  const suites = buildConformanceTraces();
+  const alloy = buildAlloyTraces();
+  assert.equal(suites.length, 57);
+  assert.equal(alloy.length, 50);
+  for (const s of suites) {
+    assert.ok(s.factSets.length > 0, `suite ${s.file} unmapped`);
+  }
+  for (const m of alloy) {
+    assert.ok(m.factSets.length > 0, `alloy ${m.file} unmapped`);
+  }
+});
 
 test("similarity-gate --files / --only / positional filters parse without triggering a full scan", () => {
   assert.equal(parseSimilarityFiles([]), null);

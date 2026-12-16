@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "check": "node dist/run.js",
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.json",
+    "fuzz": "npm run build && node dist/fuzz.js"
   },
   "devDependencies": {
     "typescript": "^5.7.2"

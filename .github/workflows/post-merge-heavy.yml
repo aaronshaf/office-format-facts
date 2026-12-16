@@ -91,3 +91,19 @@ jobs:
           make fetch-specs
           node tools/dist/fetch-specs.js --verify-manifest
           node tools/dist/similarity-gate.js
+
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install harness dependencies
+        run: npm --prefix harness/typescript install
+
+      - name: Property fuzzing and TypeScript/Python/Rust differential
+        run: bash tools/run-fuzz.sh

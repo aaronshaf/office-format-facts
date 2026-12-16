@@ -43,3 +43,8 @@ jobs:
 
       - name: Rust conformance harness
         run: cargo test --manifest-path harness/rust/Cargo.toml
+
+      - name: Python conformance harness
+        run: |
+          python3 harness/python/run.py
+          python3 -m unittest discover -s harness/python
