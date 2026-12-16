@@ -11,6 +11,12 @@ import { extractDocxParagraphs, extractOdtParagraphs, extractXlsxSheets } from "
 import { parseSimilarityFiles } from "./similarity-gate.js";
 import { buildAlloyTraces, buildConformanceTraces, validateTraceabilityMappings } from "./lib/traceability.js";
 import { formatFactJsonl, queryFacts, type QueryableFact } from "./query-facts.js";
+import {
+  buildSpecCoverageReport,
+  extractCitedSections,
+  parseGateTextSections,
+  twoLevelKey,
+} from "./spec-coverage-report.js";
 
 test("traceability maps every conformance suite and Alloy model to real fact sets", () => {
   validateTraceabilityMappings();
@@ -309,4 +315,90 @@ test("packages/bundle loadBundle, findFactById, searchFacts, listConformanceSuit
   assert.equal(fact.fact_set, "opc-packaging");
   const hits = mod.searchFacts(bundle, "ByteRange");
   assert.ok(hits.length > 0);
+});
+
+test("spec-coverage extractCitedSections handles §, Clause, ranges and bare dotted refs", () => {
+  assert.deepEqual(extractCitedSections("Part 1 §17.3.1.33 spacing, §12.8.4 tabs"), ["17.3.1.33", "12.8.4"]);
+  assert.deepEqual(extractCitedSections("Clause 7.5 and 19.3.1 wording"), ["7.5", "19.3.1"]);
+  assert.deepEqual(extractCitedSections("§7.3.8.1–7.3.8.2 stream objects"), ["7.3.8.1", "7.3.8.2"]);
+  assert.deepEqual(extractCitedSections("§2.1.1489 w:suppressSpBfAfterPgBrk"), ["2.1.1489"]);
+  assert.deepEqual(extractCitedSections("§14 Document, §14.11.5 Output Intents"), ["14", "14.11.5"]);
+  assert.deepEqual(extractCitedSections("OASIS-ODF-1.4 Part 3 §19.405 presentation:name"), ["19.405"]);
+  assert.deepEqual(extractCitedSections("§12.8.4 and §12.8.4 again"), ["12.8.4"]);
+  assert.deepEqual(extractCitedSections("no clause numbers here"), []);
+});
+
+test("spec-coverage twoLevelKey reduces clauses to 2-level sections", () => {
+  assert.equal(twoLevelKey("17.3.1.33"), "17.3");
+  assert.equal(twoLevelKey("18.8"), "18.8");
+  assert.equal(twoLevelKey("14"), null);
+});
+
+test("spec-coverage parseGateTextSections finds headings and skips ToC leaders and page numbers", () => {
+  const text = [
+    "17.3.1.33 spacing (Spacing Between Lines and Above/Below Paragraph)................ 246",
+    "Some body text mentioning §17.3.1.99 inline.",
+    "17.3.1.33",
+    "spacing (Spacing Between Lines)",
+    "17.3.1.34 contextualSpacing",
+    "18.8",
+    "Styles",
+    "7",
+    "Annex A Normative",
+    "2008:2.1.600",
+  ].join("\n");
+  assert.deepEqual(parseGateTextSections(text), ["17.3.1.33", "17.3.1.34", "18.8"]);
+});
+
+test("spec-coverage buildSpecCoverageReport computes per-spec coverage and ranked gaps", () => {
+  const gate = {
+    "ms-oi29500.txt": [
+      "2.1.60 Part 1 spacing",
+      "2.1.61 Part 1 tabs",
+      "2.1.62 more",
+      "2.2.1 extra",
+      "2.3.1 other",
+    ].join("\n"),
+  };
+  const facts = [
+    { id: "a", fact_set: "s", provenance: [{ spec: "MS-OI29500", ref: "§2.1.60 spacing" }] },
+    { id: "b", fact_set: "s", provenance: [
+      { spec: "MS-OI29500", ref: "§2.1.61" },
+      { spec: "ECMA-376", ref: "Part 1 §17.3.1.33" },
+    ] },
+    { id: "c", fact_set: "s", provenance: [{ spec: "ISO-32000-1", ref: "§7.6 Encryption" }] },
+  ];
+  const report = buildSpecCoverageReport(facts, gate, { top: 5 });
+  const oi = report.specs.find((s) => s.spec === "MS-OI29500");
+  assert.ok(oi);
+  assert.equal(oi.factCount, 2);
+  assert.equal(oi.citationCount, 2);
+  assert.equal(oi.discoveredSections, 3); // 2.1, 2.2, 2.3
+  assert.equal(oi.citedSections, 1); // only 2.1 is cited
+  assert.equal(oi.coveredSections, 1);
+  assert.equal(oi.coveragePct, 33.3);
+  assert.equal(oi.citedNotInGate, 0);
+  assert.deepEqual(oi.topUncovered, [
+    { section: "2.2", subClauses: 1 },
+    { section: "2.3", subClauses: 1 },
+  ]);
+  const ecma = report.specs.find((s) => s.spec === "ECMA-376");
+  assert.ok(ecma);
+  assert.equal(ecma.coveragePct, null);
+  assert.equal(ecma.gateFilesPresent.length, 0);
+  const iso = report.specs.find((s) => s.spec === "ISO-32000-1");
+  assert.equal(iso?.citedSections, 1);
+  assert.equal(iso?.discoveredSections, 0);
+  assert.equal(report.gateTextAvailable, true);
+});
+
+test("spec-coverage report without gate text still counts facts and reports unavailable coverage", () => {
+  const report = buildSpecCoverageReport(
+    [{ id: "x", provenance: [{ spec: "ECMA-388", ref: "§7.1" }] }],
+    {},
+  );
+  assert.equal(report.gateTextAvailable, false);
+  const s = report.specs.find((r) => r.spec === "ECMA-388");
+  assert.equal(s?.factCount, 1);
+  assert.equal(s?.coveragePct, null);
 });
