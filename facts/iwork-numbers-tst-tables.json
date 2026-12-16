@@ -1,0 +1,310 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "iwork-numbers-tst-tables",
+  "facts": [
+    {
+      "id": "iwork.numbers.documentAndSheetHierarchy",
+      "kind": "content-model",
+      "subject": ["TN.DocumentArchive", "TN.SheetArchive", "Index/Document.iwa", "archive ID 1", "drawable_infos", "TST.TableInfoArchive"],
+      "value": {
+        "document_root": "TN.DocumentArchive resides at archive ID 1 in Index/Document.iwa and holds an ordered list of TN.SheetArchive references.",
+        "sheet_fields": "Each TN.SheetArchive supplies its sheet name along with drawable_infos, a list of positioned top-level TSD drawables.",
+        "canvas_vs_grid": "Unlike Excel or Calc where every worksheet is a single unbounded row-column grid, each Numbers sheet is a free-form 2D canvas hosting zero or more independent named TST.TableInfoArchive tables alongside shapes, textboxes, and charts."
+      },
+      "viewer_relevance": "Iterate TN.SheetArchive canvases from TN.DocumentArchive and render every TST.TableInfoArchive, shape, textbox, and chart in sheet coordinates rather than assuming one grid per tab.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "Numbers TN.DocumentArchive and TN.SheetArchive canvas structure",
+          "method": "Clean-room structural inspection of Index/Document.iwa across Apple Numbers workbooks"
+        }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "iwork.numbers.tableModelAndDataStore",
+      "kind": "content-model",
+      "subject": ["TST.TableInfoArchive", "TST.TableModelArchive", "TST.DataStore", "base_data_store", "header_rows_frozen", "header_columns_frozen"],
+      "value": {
+        "drawable_wrapper": "TST.TableInfoArchive is the drawable container on a sheet canvas and wraps a TST.TableModelArchive describing the logical grid.",
+        "table_dimensions": "TST.TableModelArchive stores table_name, number_of_rows, number_of_columns, number_of_header_rows, number_of_header_columns, and number_of_footer_rows.",
+        "freeze_and_data": "Boolean flags header_rows_frozen and header_columns_frozen control sticky headers, while base_data_store points to the backing TST.DataStore."
+      },
+      "viewer_relevance": "Read table dimensions, header/footer band counts, freeze flags, and the base_data_store reference from TST.TableModelArchive before decoding cell tiles.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "TST.TableInfoArchive and TST.TableModelArchive fields",
+          "method": "Clean-room protobuf field inspection of table info and model archives in Numbers files"
+        }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "iwork.numbers.tiledRowStorage256",
+      "kind": "content-model",
+      "subject": ["TST.DataStore", "TST.Tile", "TST.TileRowInfo", "Index/Tables/Tile*.iwa", "cell_storage_buffer", "cell_storage_buffer_pre_bnc", "cell_offsets", "0xFFFF"],
+      "value": {
+        "tile_partitioning": "TST.DataStore partitions table rows into fixed-height TST.Tile objects—typically 256 rows per tile—persisted in Index/Tables/Tile*.iwa archives.",
+        "row_records": "Each TST.Tile holds TST.TileRowInfo entries containing tile_row_index, cell_count, cell_storage_buffer (or cell_storage_buffer_pre_bnc in pre-BNC revisions), and cell_offsets.",
+        "offset_sentinel": "The cell_offsets table stores 16-bit byte offsets per column within the row storage buffer, where 0xFFFF marks an empty cell slot with no packed record."
+      },
+      "viewer_relevance": "Map global row index to tile band and tile_row_index, read 16-bit entries from cell_offsets, and treat 0xFFFF as empty without reading cell_storage_buffer.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "TST.Tile and TST.TileRowInfo row buffer indexing",
+          "method": "Clean-room inspection of Index/Tables/Tile*.iwa archives and row offset tables"
+        }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "iwork.numbers.cellStorageBinaryV3V5",
+      "kind": "content-model",
+      "subject": ["cell_storage_buffer", "cell storage v3", "cell storage v5", "cell data type byte", "flags bitmask", "Decimal128"],
+      "value": {
+        "binary_header": "Each cell record inside cell_storage_buffer is a compact little-endian binary struct opening with a version byte (3 in pre-BNC files, 5 in modern Numbers) and a cell data type byte.",
+        "type_codes": {
+          "0": "empty",
+          "2": "number",
+          "3": "text",
+          "5": "date",
+          "6": "bool",
+          "7": "duration",
+          "8": "formula-error",
+          "9": "rich-text"
+        },
+        "flags_and_optional_ids": "A flags bitmask indicates which optional trailing fields are present, covering cell style ID, text style ID, conditional style ID, formula ID, control spec, comment ID, and format ID.",
+        "typed_payload": "Value payloads depend on version and type: IEEE-754 float64 in v3 versus 128-bit Decimal128 in v5 for numeric values, seconds float64 for dates/durations, or 32-bit lookup keys for strings, rich text, and errors."
+      },
+      "viewer_relevance": "Branch cell payload parsing on both the storage version byte (3 vs. 5) and the type byte, then walk only the optional ID fields enabled in the flags bitmask.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "TST binary cell storage v3 and v5 struct layout",
+          "method": "Clean-room byte-level decoding of cell_storage_buffer_pre_bnc and cell_storage_buffer entries"
+        }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "iwork.numbers.decimal128NumericPrecision",
+      "kind": "value-space",
+      "subject": ["IEEE 754-2008 decimal128", "Decimal128", "cell storage v5", "34 decimal digits"],
+      "value": {
+        "encoding": "Modern Numbers (cell storage v5) encodes numeric cell values as 16-byte little-endian IEEE 754-2008 decimal128 base-10 floating-point numbers.",
+        "precision": "Decimal128 provides 34 significant base-10 digits, preserving exact decimal fractions such as currency amounts.",
+        "contrast": "Base-10 encoding avoids the binary float representation artifacts inherent in 64-bit binary IEEE-754 doubles used by Excel and pre-BNC v3 cells."
+      },
+      "viewer_relevance": "Decode v5 numeric payloads with an IEEE 754-2008 decimal128 reader rather than interpreting the 16 bytes as binary floats or truncating prematurely to float64.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "Numbers v5 numeric payload encoding",
+          "method": "Clean-room verification of 16-byte decimal cell payloads in v5 cell_storage_buffer records"
+        }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "iwork.numbers.appleEpoch2001",
+      "kind": "unit",
+      "subject": ["2001-01-01T00:00:00Z", "Apple reference date", "978307200", "date cell payload"],
+      "value": {
+        "reference_epoch": "2001-01-01T00:00:00Z (Apple Cocoa / Core Foundation reference date)",
+        "unit": "Seconds elapsed relative to the reference epoch, stored as a signed floating-point count.",
+        "unix_offset_seconds": 978307200,
+        "contrast": "Differs fundamentally from Excel's 1900 and 1904 day-serial date systems."
+      },
+      "viewer_relevance": "Convert Numbers date cell timestamps to Unix epoch seconds by adding 978307200 before applying number/date formatting.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "Numbers date cell timestamp origin",
+          "method": "Clean-room comparison of stored date floats against displayed calendar dates in Numbers"
+        }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "iwork.numbers.dataListLookupTables",
+      "kind": "mapping",
+      "subject": ["TST.TableDataList", "Index/Tables/DataList*.iwa", "string_table", "formula_table", "formula_error_table", "rich_text_table", "format_table_pre_bnc", "custom_format_table", "comment_storage_table"],
+      "value": {
+        "storage_archives": "TST.DataStore deduplicates shared cell payloads into indexed TST.TableDataList archives stored under Index/Tables/DataList*.iwa.",
+        "table_roles": [
+          "string_table",
+          "formula_table",
+          "formula_error_table",
+          "rich_text_table",
+          "format_table_pre_bnc",
+          "custom_format_table",
+          "comment_storage_table"
+        ],
+        "key_addressing": "Binary cell records carry 32-bit integer keys that index entries in the corresponding TableDataList table."
+      },
+      "viewer_relevance": "Load the TST.TableDataList archives referenced by TST.DataStore so 32-bit cell keys resolve to strings, rich-text storages, formats, formula definitions, errors, and comments.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "TST.DataStore TableDataList lookup tables",
+          "method": "Clean-room cross-referencing of 32-bit cell record keys against Index/Tables/DataList*.iwa entries"
+        }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "iwork.numbers.headerStorageBuckets",
+      "kind": "content-model",
+      "subject": ["TST.HeaderStorage", "TST.HeaderStorageBucket", "Index/Tables/HeaderStorageBucket*.iwa", "hiding_state"],
+      "value": {
+        "storage": "Row heights, column widths, hidden states, and default row or column styles reside in TST.HeaderStorage and TST.HeaderStorageBucket records inside Index/Tables/HeaderStorageBucket*.iwa.",
+        "size_metric": "Sparse row and column entries map indices to explicit size values measured in 72-DPI points.",
+        "hiding_state": "A hiding_state bitmask differentiates user-hidden, filter-hidden, and summary-collapsed rows or columns."
+      },
+      "viewer_relevance": "Query HeaderStorageBucket entries for row/column geometry and skip or collapse rows and columns whose hiding_state bits are set.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "TST.HeaderStorage and HeaderStorageBucket layout",
+          "method": "Clean-room inspection of Index/Tables/HeaderStorageBucket*.iwa size and visibility entries"
+        }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "iwork.numbers.mergedCellRanges",
+      "kind": "content-model",
+      "subject": ["TST.MergeRegionMapArchive", "merge_owner_archive", "origin_row", "origin_col", "num_rows", "num_cols"],
+      "value": {
+        "archive_location": "Merged cell regions are persisted in TST.MergeRegionMapArchive or in merge_owner_archive on modern Numbers tables.",
+        "rectangle_fields": "Each merged block specifies (origin_row, origin_col, num_rows, num_cols) in zero-based table grid coordinates.",
+        "anchor_rule": "Only the top-left anchor cell at (origin_row, origin_col) holds the displayed value; covered interior cells do not contribute separate visible content."
+      },
+      "viewer_relevance": "Expand each cell at (origin_row, origin_col) across num_rows by num_cols during table layout and suppress rendering of covered slave cells.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "TST.MergeRegionMapArchive and merge_owner_archive spans",
+          "method": "Clean-room inspection of merged table ranges against tile cell occupancy"
+        }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "iwork.numbers.conditionalHighlightingAndFormats",
+      "kind": "behavior",
+      "subject": ["TST.ConditionalStyleSetArchive", "TST.ConditionalStyleRule", "TST.CellStyleArchive", "TSWP.ParagraphStyleArchive", "conditional_style_id"],
+      "value": {
+        "rule_set": "TST.ConditionalStyleSetArchive holds an ordered list of TST.ConditionalStyleRule items, referenced from binary cell records by conditional_style_id.",
+        "rule_structure": "Each TST.ConditionalStyleRule pairs a predicate condition with target override styles—TST.CellStyleArchive for fills/borders and TSWP.ParagraphStyleArchive for typography."
+      },
+      "viewer_relevance": "Evaluate TST.ConditionalStyleRule predicates in order for cells carrying a conditional_style_id and apply the first matching cell and paragraph style overrides.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "TST.ConditionalStyleSetArchive and rule override targets",
+          "method": "Clean-room inspection of conditional highlight sets attached to Numbers cells"
+        }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "iwork.numbers.calculationEngineAndAst",
+      "kind": "content-model",
+      "subject": ["Index/CalculationEngine.iwa", "TSCE.CalculationEngineArchive", "TSCE.ASTNodeArrayArchive", "Reverse Polish Notation", "formula_table"],
+      "value": {
+        "engine_archive": "Index/CalculationEngine.iwa houses TSCE.CalculationEngineArchive, storing the spreadsheet dependency graph and a UUID-keyed registry of tables.",
+        "rpn_ast": "Each formula entry in formula_table contains a TSCE.ASTNodeArrayArchive representing the expression as a flat Reverse Polish Notation (RPN) node stream.",
+        "node_kinds": "AST nodes encode explicit numeric function IDs, cell and range coordinate nodes with sticky/absolute flags, operators, and typed literals."
+      },
+      "viewer_relevance": "Walk TSCE.ASTNodeArrayArchive in postfix order using a stack when inspecting or reconstructing formula text, while relying on TSCE.CalculationEngineArchive for table UUID mappings.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "TSCE.CalculationEngineArchive and RPN AST encoding",
+          "method": "Clean-room inspection of Index/CalculationEngine.iwa and formula_table AST nodes"
+        }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "iwork.numbers.tableUuidCrossReferences",
+      "kind": "invariant",
+      "subject": ["TSCE.CFUUIDArchive", "128-bit table UUID", "cross-table formula references"],
+      "value": {
+        "uuid_keying": "Cross-table formula references in modern Numbers identify target tables by 128-bit table UUID (TSCE.CFUUIDArchive) rather than mutable sheet or table display names.",
+        "rename_durability": "Renaming a sheet or table updates display metadata without rewriting existing formula coordinate nodes."
+      },
+      "viewer_relevance": "Resolve cross-table formula references through the CalculationEngineArchive 128-bit UUID registry instead of matching table_name strings.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "TSCE.CFUUIDArchive cross-table reference binding",
+          "method": "Clean-room inspection of cross-table formula AST nodes before and after table renames"
+        }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "iwork.numbers.cachedCellValuesPrecedence",
+      "kind": "behavior",
+      "subject": ["formula_id", "cached cell value", "TSCE evaluation bypass"],
+      "value": {
+        "dual_storage": "Like OOXML and ODF, every formula cell stores both its formula_id key and its last evaluated cached value directly inside the tile cell record.",
+        "viewer_shortcut": "Read-only viewers can render accurate formula results immediately from the cached tile payload without re-evaluating TSCE RPN ASTs."
+      },
+      "viewer_relevance": "Display the cached typed value stored in the tile cell record by default for formula cells, reserving TSCE AST evaluation for formula-auditing or recalculating tools.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "Cached value presence alongside formula_id in TST tiles",
+          "method": "Clean-room inspection of formula-bearing cells in TST.TileRowInfo buffers"
+        }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "iwork.numbers.numbersChartArchives",
+      "kind": "content-model",
+      "subject": ["TSCH.ChartDrawableArchive", "TSCH.ChartGridArchive", "2D/3D chart types", "TSCE chart links"],
+      "value": {
+        "chart_drawable": "Embedded charts use TSCH.ChartDrawableArchive, capturing chart family (bar, column, line, area, pie, scatter, bubble, stacked) in 2D or 3D projections.",
+        "labels_and_cache": "Series names, category labels, and last plotted numeric series live directly in TSCH.ChartGridArchive.",
+        "live_links": "Optional TSCE formula links bind chart series back to source TST tables when live synchronization is active."
+      },
+      "viewer_relevance": "Render chart geometry and labels using the cached TSCH.ChartGridArchive dataset so charts display accurately even without running TSCE recalculation.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "TSCH.ChartDrawableArchive and ChartGridArchive structure",
+          "method": "Clean-room inspection of embedded chart archives in Numbers sheets"
+        }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "iwork.numbers.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["Numbers viewer checklist", "TN.SheetArchive", "TST.Tile", "Decimal128", "2001-01-01 epoch", "TST.TableDataList"],
+      "value": [
+        "Walk TN.DocumentArchive at archive ID 1 to enumerate every TN.SheetArchive canvas, rendering multiple independent TST.TableInfoArchive tables plus shapes, textboxes, and TSCH charts per sheet.",
+        "Locate row tiles (typically 256 rows per TST.Tile in Index/Tables/Tile*.iwa) and skip empty cells marked with 0xFFFF in cell_offsets.",
+        "Decode both v3 (cell_storage_buffer_pre_bnc, IEEE-754 float64) and v5 (cell_storage_buffer, 16-byte little-endian decimal128) binary cell records and parse only optional fields indicated by the flags bitmask.",
+        "Convert date cell timestamps from seconds relative to 2001-01-01T00:00:00Z by adding 978307200 seconds for Unix-epoch alignment.",
+        "Resolve 32-bit lookup keys through TST.TableDataList archives (string_table, rich_text_table, format tables, formula_error_table, comment_storage_table) and apply HeaderStorageBucket row/column sizes, hiding_state masks, and MergeRegionMapArchive spans.",
+        "Display the cached typed values stored in formula cell records and TSCH.ChartGridArchive datasets without requiring TSCE RPN AST re-evaluation."
+      ],
+      "viewer_relevance": "End-to-end clean-room rendering sequence for Apple Numbers .numbers spreadsheets without proprietary calculation or protobuf libraries.",
+      "provenance": [
+        {
+          "spec": "observation",
+          "ref": "Numbers clean-room viewer pipeline",
+          "method": "Synthesis of TN, TST, TSCE, and TSCH structural facts in this set"
+        }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}
