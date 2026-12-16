@@ -1431,6 +1431,45 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
         const serial = Number(input.serial);
         return { offsetDays: input.date1904 ? serial + 1462 : serial };
       }
+      if ("xlfnName" in input) {
+        const name = String(input.xlfnName);
+        const prefixes = ["_xlfn._xlws.", "_xlfn.", "_xlpm."];
+        const hit = prefixes.find((p) => name.startsWith(p));
+        return { stripped: hit ? name.slice(hit.length) : name };
+      }
+      if ("cmOneBased" in input && "metadataCount" in input) {
+        const idx = Number(input.cmOneBased);
+        const count = Number(input.metadataCount);
+        return { valid: idx >= 1 && idx <= count };
+      }
+      if ("isDirectScalar" in input && "argKind" in input) {
+        const kind = String(input.argKind);
+        const direct = Boolean(input.isDirectScalar);
+        const coerced = kind === "number" ? true : kind === "bool" || kind === "numericText" ? direct : false;
+        return { coerced };
+      }
+      if ("modN" in input && "modD" in input) {
+        const n = Number(input.modN);
+        const d = Number(input.modD);
+        // Floor division: the result takes the sign of the divisor (Excel / OpenFormula MOD).
+        return { result: d === 0 ? null : n - d * Math.floor(n / d) };
+      }
+      if ("power00OpenFormula" in input) {
+        return { result: input.power00OpenFormula ? "1" : "#NUM!" };
+      }
+      if ("structRefSpec" in input) {
+        const specs = new Set(["#All", "#Data", "#Headers", "#Totals", "#This Row"]);
+        return { valid: specs.has(String(input.structRefSpec)) };
+      }
+      if ("startSheet" in input && "endSheet" in input && "totalSheets" in input) {
+        const s = Number(input.startSheet);
+        const e = Number(input.endSheet);
+        const total = Number(input.totalSheets);
+        return { sheetCount: s <= e && e < total ? e - s + 1 : 0 };
+      }
+      if ("x14AxisPos" in input) {
+        return { valid: new Set(["automatic", "middle", "none"]).has(String(input.x14AxisPos)) };
+      }
       break;
     }
     case "presentation-transitions": {

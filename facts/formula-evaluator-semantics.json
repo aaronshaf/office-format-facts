@@ -1,0 +1,253 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "formula-evaluator-semantics",
+  "facts": [
+    {
+      "id": "formula.eval.implicitIntersection",
+      "kind": "behavior",
+      "subject": ["@", "_xlfn.SINGLE", "implicit intersection", "non-scalar reduction"],
+      "value": {
+        "explicit_operator": "Excel 365 uses the '@' prefix operator (serialized in XML as _xlfn.SINGLE(expr)) to force single-value selection from an array or range",
+        "legacy_reduction": "Legacy OOXML evaluation and OpenFormula normal-mode scalar parameters reduce a 1D row or column range to the single cell sharing the formula cell's column or row",
+        "missing_intersection": "When the formula cell does not align with the 1D range or receives an unaligned multi-cell 2D range in scalar position, evaluation returns #VALUE!"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.2.4 Implicit Intersection" },
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formulas, §2.6.199 CT_CalcFeature" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §3.3 Non-Scalar Evaluation" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "formula.eval.threeDSheetRefs",
+      "kind": "behavior",
+      "subject": ["3D sheet reference", "Sheet1:Sheet3!A1:B5", "[Sheet1.A1:Sheet3.B5]"],
+      "value": {
+        "ooxml_syntax": "Sheet1:Sheet3!A1:B5 (enclosing sheet span in single quotes when names require quoting, e.g. 'Sheet 1:Sheet 3'!A1:B5)",
+        "openformula_syntax": "[Sheet1.A1:Sheet3.B5] with explicit sheet locators on both start and end coordinates",
+        "tab_order_resolution": "Resolves inclusively across all worksheets located between the start and end sheets in current workbook tab order; reordering or inserting sheets between the endpoints alters the included values",
+        "valid_contexts": "Accepted by sequence aggregators (SUM, AVERAGE, COUNT, COUNTA, MIN, MAX, PRODUCT, STDEV, VAR) and rejected as #VALUE! in scalar positions"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.2.3 Cell References" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §5.8 References, §6.3.7 Conversion to NumberSequence" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "formula.eval.structuredTableRefs",
+      "kind": "value-space",
+      "subject": ["Table1[[#This Row],[Col]]", "structured table references", "item specifiers"],
+      "value": {
+        "grammar": "TableName[Column] or TableName[[Specifier],[ColStart]:[ColEnd]] (omitting TableName inside the same table, e.g. [[#This Row],[Col]] or UI shorthand [@Col])",
+        "item_specifiers": ["#All", "#Data", "#Headers", "#Totals", "#This Row"],
+        "shorthand_and_pairs": "'@' abbreviates [#This Row] in Excel display syntax; paired specifiers allow [#Headers],[#Data] and [#Data],[#Totals]",
+        "escaping": "Literal ', #, [, and ] characters inside column headers are escaped with a leading apostrophe (e.g. '', '#, '[, '])"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.2.5 Structured References" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "formula.eval.scalarVsRangeCoercion",
+      "kind": "behavior",
+      "subject": ["scalar argument coercion", "range aggregation", "arithmetic coercion"],
+      "value": {
+        "direct_scalar_arguments": "Aggregators such as SUM, AVERAGE, MIN, MAX, and COUNT coerce direct literal or scalar arguments from booleans and numeric text (for example SUM(\"5\", TRUE) evaluates to 6)",
+        "cell_range_arguments": "When given a cell range or array reference, SUM, AVERAGE, MIN, MAX, and COUNT ignore text cells (including numeric strings) and logical booleans",
+        "arithmetic_operators": "Arithmetic operators (+, -, *, /, ^, unary -/+) coerce single-cell or scalar operands so TRUE becomes 1, FALSE becomes 0, and numeric strings parse as numbers (#VALUE! for non-numeric text)"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.7 Functions" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §6.3.5 Conversion to Number, §6.3.7 Conversion to NumberSequence" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "formula.eval.emptyCellDualIdentity",
+      "kind": "behavior",
+      "subject": ["empty cell coercion", "A1=0", "A1=\"\"", "0=\"\""],
+      "value": {
+        "numeric_context": "Empty cell coerces to 0",
+        "string_context": "Empty cell coerces to \"\"",
+        "logical_context": "Empty cell coerces to FALSE",
+        "non_transitive_equality": "Comparison converts an empty cell to match the peer operand's type, so A1=0, A1=\"\", and A1=FALSE are all TRUE for blank A1 even though 0=\"\" is FALSE"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.2.2 Operators" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §4.7 Empty Cell, §6.3 Conversions, §6.4.7" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "formula.eval.typeComparisonOrdering",
+      "kind": "behavior",
+      "subject": ["cross-type comparison", "<", ">", "=", "<>"],
+      "value": {
+        "total_order": "Numbers < Text < Logical (FALSE < TRUE); every number compares less than any string, and every string compares less than FALSE and TRUE",
+        "case_sensitivity": "Text comparisons are case-insensitive in OOXML and default OpenFormula (unless case-sensitive calculation settings are enabled in ODF)",
+        "error_propagation": "Errors do not participate in ordering; any error operand propagates immediately as the result"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.2.2 Operators" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §6.4.7–§6.4.10 Comparison Operators" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "formula.eval.wildcardVsRegex",
+      "kind": "behavior",
+      "subject": ["COUNTIF", "SUMIF", "MATCH", "VLOOKUP", "table:use-wildcards", "table:use-regular-expressions"],
+      "value": {
+        "ooxml_matching": "OOXML criteria and lookup functions (COUNTIF, SUMIF, AVERAGEIF, MATCH, VLOOKUP, HLOOKUP, SEARCH) always use wildcards: '*' (zero or more chars), '?' (one char), and '~' (escape before '*', '?', '~')",
+        "odf_calculation_settings": "ODF Calc toggles matching per workbook calculation settings via table:use-wildcards='true', table:use-regular-expressions='true' (POSIX ERE), or literal matching when both are false",
+        "interoperability_risk": "Patterns using regex tokens (., +, [], ^, $) or OOXML '~*' escapes diverge unless matching flags or pattern syntax are translated"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.7 Functions" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 3 §9.4.1 table:calculation-settings, Part 4 §3.4 Regular Expressions and Wildcards" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "formula.eval.dateSystemAndWeekday",
+      "kind": "behavior",
+      "subject": ["WEEKDAY", "NETWORKDAYS", "NETWORKDAYS.INTL", "1900-02-29 serial 60"],
+      "value": {
+        "weekday_return_types": {
+          "1": "Sunday=1 through Saturday=7 (default)",
+          "2": "Monday=1 through Sunday=7",
+          "3": "Monday=0 through Sunday=6",
+          "11_to_17": "11: Mon=1..Sun=7, 12: Tue=1..Mon=7, 13: Wed=1..Tue=7, 14: Thu=1..Wed=7, 15: Fri=1..Thu=7, 16: Sat=1..Fri=7, 17: Sun=1..Sat=7"
+        },
+        "networkdays": "NETWORKDAYS uses fixed Saturday-Sunday weekends; NETWORKDAYS.INTL accepts numeric weekend codes 1..7 and 11..17 or a 7-bit '0'/'1' Mon-Sun string mask",
+        "phantom_leap_day": "Excel's 1900 epoch assigns serial 60 to nonexistent 1900-02-29 (making serials 1..59 one day earlier relative to 1899-12-30), whereas ODF uses a true Gregorian calendar from table:null-date 1899-12-30"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.4.1 Date Conversion, §18.17.7.226 NETWORKDAYS, §18.17.7.345 WEEKDAY" },
+        { "spec": "MS-XLSX", "ref": "§2.5 NETWORKDAYS.INTL" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §6.10.14 NETWORKDAYS, §6.10.20 WEEKDAY" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "formula.eval.powerZeroZeroAndModSign",
+      "kind": "behavior",
+      "subject": ["POWER(0, 0)", "0^0", "MOD(n, d)"],
+      "value": {
+        "power_zero_zero": "POWER(0, 0) and 0^0 return #NUM! in Excel/ECMA-376, whereas OpenFormula defines POWER(0; 0) and 0^0 as 1",
+        "mod_divisor_sign": "Both OOXML and OpenFormula define MOD(n, d) = n - d * INT(n / d) so any non-zero remainder takes the sign of divisor d (e.g. MOD(-3, 2) = 1, MOD(3, -2) = -1), unlike C '%' which keeps the dividend's sign; d = 0 yields #DIV/0!"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.7.213 MOD, §18.17.7.259 POWER" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §6.4.5, §6.16.44 MOD, §6.16.48 POWER" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "formula.eval.ieee754AndZeroSnap",
+      "kind": "behavior",
+      "subject": ["IEEE-754 binary64", "cancellation zero snap", "numeric precision"],
+      "value": {
+        "precision": "Spreadsheet evaluators compute numbers in IEEE-754 binary64 (approximately 15 significant decimal digits)",
+        "excel_zero_snap": "When a final top-level addition or subtraction cancels nearly equal operands (such as =1.1-1.0-0.1), Excel snaps tiny near-zero residuals to exact 0",
+        "subexpression_retention": "Intermediate or parenthesized subexpressions (such as =(1.1-1.0-0.1)) bypass that final zero snap and retain the raw binary64 residual (~-2.77555756156289E-17)"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.5 Numbers" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §4.3 Number" },
+        { "spec": "observation", "ref": "Excel top-level addition/subtraction cancellation snap vs parenthesized IEEE-754 residual" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "formula.eval.errorPropagationAndShortCircuit",
+      "kind": "behavior",
+      "subject": ["IF", "IFERROR", "IFNA", "CHOOSE", "IFS", "SWITCH", "error propagation"],
+      "value": {
+        "short_circuiting": "IF, IFERROR, IFNA, CHOOSE, IFS, and SWITCH evaluate only the selector/condition and the selected branch, so errors in untaken branches do not propagate",
+        "eager_propagation": "Arithmetic operators, comparisons, and range aggregations evaluate strictly and surface the first encountered error"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.7 Functions" },
+        { "spec": "MS-XLSX", "ref": "§2.5 IFS, SWITCH" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §6.15 Logical Functions" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "formula.eval.operatorPrecedence",
+      "kind": "value-space",
+      "subject": ["operator precedence", "unary minus vs exponentiation", "-2^2"],
+      "value": {
+        "precedence_order": [
+          "1. ':' (range)",
+          "2. ' ' (OOXML intersection) / '!' (OpenFormula intersection)",
+          "3. ',' (OOXML union) / '~' (OpenFormula union)",
+          "4. unary '-', unary '+'",
+          "5. '%' (postfix percent)",
+          "6. '^' (exponentiation)",
+          "7. '*', '/'",
+          "8. '+', '-' (binary)",
+          "9. '&' (text concatenation)",
+          "10. '=', '<>', '<', '<=', '>', '>=' (comparisons)"
+        ],
+        "unary_minus_precedence": "Unary '-' binds tighter than '^' in both OOXML and OpenFormula, so -2^2 evaluates as (-2)^2 = 4 rather than -(2^2) = -4"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.2.2 Operators" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §5.5 Operators, §6.4 Standard Operators" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "formula.eval.arrayBroadcasting",
+      "kind": "behavior",
+      "subject": ["array broadcasting", "1D row x 1D column", "#N/A padding"],
+      "value": {
+        "scalar_to_array": "Scalar operands replicate across every cell of a paired R×C array",
+        "row_by_column": "A 1×C row array paired with an R×1 column array broadcasts orthogonally across both dimensions to produce an R×C matrix",
+        "mismatched_lengths": "When paired arrays differ in size along a multi-element axis (for example 2×1 with 3×1), out-of-range positions in the expanded output fill with #N/A"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17.2.4" },
+        { "spec": "MS-XLSX", "ref": "§2.2.4 Dynamic Array Formulas" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §3.3 Non-Scalar Evaluation" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "formula.eval.volatileFunctions",
+      "kind": "behavior",
+      "subject": ["NOW", "TODAY", "RAND", "RANDBETWEEN", "OFFSET", "INDIRECT", "INFO", "CELL", "f/@ca"],
+      "value": {
+        "volatile_functions": ["NOW", "TODAY", "RAND", "RANDBETWEEN", "OFFSET", "INDIRECT", "INFO", "CELL"],
+        "recalculation": "Volatile functions recalculate on every workbook change pass (indicated in OOXML by f/@ca='1' and in ODF by forced-recalc of:==)",
+        "viewer_rule": "Read-only viewers display cached <v> or stored ODF cell values instead of re-evaluating volatile formulas so saved timestamps and random draws stay intact"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.40 f/@ca, §18.17.7" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4 §2.2, §6" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "formula.eval.viewerChecklist",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "display cached cell values in read-only viewers rather than re-evaluating volatile functions (NOW, TODAY, RAND, RANDBETWEEN, OFFSET, INDIRECT, INFO, CELL)",
+        "bind unary '-' tighter than '^' (-2^2 = 4) and order reference operators (: > intersect > union) above arithmetic",
+        "preserve empty-cell dual identity (A1=0 and A1=\"\" both TRUE while 0=\"\" is FALSE) and cross-type order (number < text < logical)",
+        "coerce numeric text and booleans only on direct scalar arguments and arithmetic operators while ignoring them inside range arguments to SUM/AVERAGE/MIN/MAX",
+        "account for the 1900 synthetic leap day serial 60 divergence, POWER(0,0) (#NUM! vs 1), and ODF wildcard vs regex calculation settings"
+      ],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.17" },
+        { "spec": "OASIS-ODF-1.4", "ref": "Part 4" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}

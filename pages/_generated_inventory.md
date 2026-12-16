@@ -1,18 +1,18 @@
 # Generated inventory (do not edit)
 
-facts-digest: 254a8e6771c1
+facts-digest: 5c3173a77c73
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 125 |
-| Unique facts | 1697 |
-| Mappings | 38 |
-| Pages | 126 |
+| Fact sets | 127 |
+| Unique facts | 1727 |
+| Mappings | 39 |
+| Pages | 128 |
 | Conformance suites | 55 |
-| Conformance cases | 634 |
-| Alloy models | 43 |
+| Conformance cases | 646 |
+| Alloy models | 44 |
 | Corpus fixtures (paired) | 122 |
 | Corpus fixtures (Alloy) | 41 |
 | Word-pending facts | 48 |
@@ -27,6 +27,7 @@ facts-digest: 254a8e6771c1
 | dml-shapes-transforms | 13 | 12 | 0 | 1 | 1 |
 | dml-smartart-diagrams | 14 | 12 | 0 | 2 | 0 |
 | dml-theme-colors | 12 | 11 | 0 | 1 | 2 |
+| formula-evaluator-semantics | 15 | 14 | 0 | 1 | 0 |
 | mce-compat | 14 | 13 | 0 | 1 | 1 |
 | metafile-wmf-emf | 15 | 14 | 0 | 1 | 0 |
 | odf-charts | 11 | 10 | 0 | 1 | 0 |
@@ -122,6 +123,7 @@ facts-digest: 254a8e6771c1
 | sml-comments-validation | 12 | 11 | 0 | 1 | 1 |
 | sml-formats-formulas | 15 | 14 | 0 | 1 | 2 |
 | sml-formulas-errors-arrays | 13 | 12 | 0 | 1 | 1 |
+| sml-modern-excel-extensions | 15 | 14 | 0 | 1 | 0 |
 | sml-page-setup-breaks | 13 | 12 | 0 | 1 | 1 |
 | sml-pivottables | 13 | 12 | 0 | 1 | 1 |
 | sml-tables-filters-print | 12 | 11 | 0 | 1 | 1 |

@@ -906,6 +906,18 @@ def formulaSemanticsCases : String :=
   let qSpace := needsSheetQuoting "Sales Data"
   let qDigit := needsSheetQuoting "2024Q1"
   let off1904 := excelSerialToOffsetDays true 0
+  let xlfnX := stripXlfnPrefix "_xlfn.XLOOKUP"
+  let xlfnF := stripXlfnPrefix "_xlfn._xlws.FILTER"
+  let cmOk := isValidCellMetadataIndex 1 3
+  let cmZero := isValidCellMetadataIndex 0 3
+  let sumScalar := sumCoercesArg true "bool"
+  let sumRange := sumCoercesArg false "bool"
+  let modA := spreadsheetMod (-3) 2
+  let modB := spreadsheetMod 3 (-2)
+  let p00 := powerZeroZeroResult false
+  let srThis := isValidStructuredRefSpecifier "#This Row"
+  let slices := threeDSheetSliceCount 1 3 5
+  let x14Mid := isValidX14DataBarAxisPos "middle"
   "    {\"id\":\"error-div0-valid\",\"input\":{\"token\":" ++ jsonStr "#DIV/0!" ++ "},\"expected\":{\"canonical\":" ++ jsonBool eDiv ++ "}},\n" ++
   "    {\"id\":\"error-na-valid\",\"input\":{\"token\":" ++ jsonStr "#N/A" ++ "},\"expected\":{\"canonical\":" ++ jsonBool eNa ++ "}},\n" ++
   "    {\"id\":\"error-unknown-token\",\"input\":{\"token\":" ++ jsonStr "Err:502" ++ "},\"expected\":{\"canonical\":" ++ jsonBool eBad ++ "}},\n" ++
@@ -915,7 +927,19 @@ def formulaSemanticsCases : String :=
   "    {\"id\":\"sheet-quote-simple\",\"input\":{\"sheetName\":" ++ jsonStr "Sales_2024" ++ "},\"expected\":{\"quoted\":" ++ jsonBool qSimple ++ "}},\n" ++
   "    {\"id\":\"sheet-quote-space\",\"input\":{\"sheetName\":" ++ jsonStr "Sales Data" ++ "},\"expected\":{\"quoted\":" ++ jsonBool qSpace ++ "}},\n" ++
   "    {\"id\":\"sheet-quote-digit-start\",\"input\":{\"sheetName\":" ++ jsonStr "2024Q1" ++ "},\"expected\":{\"quoted\":" ++ jsonBool qDigit ++ "}},\n" ++
-  "    {\"id\":\"epoch-1904-offset-zero\",\"input\":{\"date1904\":true,\"serial\":0},\"expected\":{\"offsetDays\":" ++ toString off1904 ++ "}}\n"
+  "    {\"id\":\"epoch-1904-offset-zero\",\"input\":{\"date1904\":true,\"serial\":0},\"expected\":{\"offsetDays\":" ++ toString off1904 ++ "}},\n" ++
+  "    {\"id\":\"xlfn-strip-xlookup\",\"input\":{\"xlfnName\":" ++ jsonStr "_xlfn.XLOOKUP" ++ "},\"expected\":{\"stripped\":" ++ jsonStr xlfnX ++ "}},\n" ++
+  "    {\"id\":\"xlfn-strip-xlws-filter\",\"input\":{\"xlfnName\":" ++ jsonStr "_xlfn._xlws.FILTER" ++ "},\"expected\":{\"stripped\":" ++ jsonStr xlfnF ++ "}},\n" ++
+  "    {\"id\":\"cm-index-1-of-3-valid\",\"input\":{\"cmOneBased\":1,\"metadataCount\":3},\"expected\":{\"valid\":" ++ jsonBool cmOk ++ "}},\n" ++
+  "    {\"id\":\"cm-index-0-invalid\",\"input\":{\"cmOneBased\":0,\"metadataCount\":3},\"expected\":{\"valid\":" ++ jsonBool cmZero ++ "}},\n" ++
+  "    {\"id\":\"sum-scalar-bool-coerced\",\"input\":{\"isDirectScalar\":true,\"argKind\":\"bool\"},\"expected\":{\"coerced\":" ++ jsonBool sumScalar ++ "}},\n" ++
+  "    {\"id\":\"sum-range-bool-ignored\",\"input\":{\"isDirectScalar\":false,\"argKind\":\"bool\"},\"expected\":{\"coerced\":" ++ jsonBool sumRange ++ "}},\n" ++
+  "    {\"id\":\"mod-neg3-by-2\",\"input\":{\"modN\":-3,\"modD\":2},\"expected\":{\"result\":" ++ toString (modA.getD 0) ++ "}},\n" ++
+  "    {\"id\":\"mod-3-by-neg2\",\"input\":{\"modN\":3,\"modD\":-2},\"expected\":{\"result\":" ++ toString (modB.getD 0) ++ "}},\n" ++
+  "    {\"id\":\"power00-excel-num\",\"input\":{\"power00OpenFormula\":false},\"expected\":{\"result\":" ++ jsonStr p00 ++ "}},\n" ++
+  "    {\"id\":\"structref-thisrow-valid\",\"input\":{\"structRefSpec\":" ++ jsonStr "#This Row" ++ "},\"expected\":{\"valid\":" ++ jsonBool srThis ++ "}},\n" ++
+  "    {\"id\":\"three-d-slice-1-3-of-5\",\"input\":{\"startSheet\":1,\"endSheet\":3,\"totalSheets\":5},\"expected\":{\"sheetCount\":" ++ toString slices ++ "}},\n" ++
+  "    {\"id\":\"x14-databar-axis-middle\",\"input\":{\"x14AxisPos\":" ++ jsonStr "middle" ++ "},\"expected\":{\"valid\":" ++ jsonBool x14Mid ++ "}}\n"
 
 def presentationTransitionsCases : String :=
   let msFast := transitionSpeedMs "fast"
