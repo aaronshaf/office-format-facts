@@ -21,6 +21,7 @@
         "spec": {
           "enum": [
             "ECMA-376",
+            "ECMA-388",
             "MS-OI29500",
             "MS-OE376",
             "MS-DOCX",
@@ -28,6 +29,7 @@
             "MS-PPTX",
             "MS-ODRAWXML",
             "MS-OFFCRYPTO",
+            "MS-XPS-1.0",
             "MS-OVBA",
             "MS-CFB",
             "MS-WMF",

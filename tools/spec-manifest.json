@@ -12,6 +12,11 @@
       "url": "https://ecma-international.org/wp-content/uploads/ECMA-376-3_5th_edition_december_2015.zip",
       "sha256": "4642d8578e537da581d756c7d61c9faf69b912402079ff0f6354f85c4b65e56d"
     },
+    "ecma-388-openxps-1st.txt": {
+      "url": "https://ecma-international.org/wp-content/uploads/ECMA-388_1st_edition_june_2009.pdf",
+      "sha256": "457aa5db96ff299918d7d3901accb61372be2dc2d4a665a6894475e70a82f20b",
+      "bytes": 926945
+    },
     "libreoffice-release-7.0.txt": {
       "url": "https://wiki.documentfoundation.org/ReleaseNotes/7.0",
       "sha256": "0c27ea1afa8dae38cc0ba058feb8367f432c28c1234852cea5ea40ea35e7b7d1"
