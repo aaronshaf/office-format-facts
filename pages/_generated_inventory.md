@@ -1,18 +1,18 @@
 # Generated inventory (do not edit)
 
-facts-digest: 5c3173a77c73
+facts-digest: 097aa497f147
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 127 |
-| Unique facts | 1727 |
+| Fact sets | 128 |
+| Unique facts | 1742 |
 | Mappings | 39 |
-| Pages | 128 |
-| Conformance suites | 55 |
-| Conformance cases | 646 |
-| Alloy models | 44 |
+| Pages | 129 |
+| Conformance suites | 56 |
+| Conformance cases | 654 |
+| Alloy models | 46 |
 | Corpus fixtures (paired) | 122 |
 | Corpus fixtures (Alloy) | 41 |
 | Word-pending facts | 48 |
@@ -139,6 +139,7 @@ facts-digest: 5c3173a77c73
 | wml-fonts-scripts | 18 | 15 | 0 | 3 | 1 |
 | wml-forms-controls | 12 | 11 | 0 | 1 | 1 |
 | wml-links-notes | 16 | 12 | 1 | 3 | 1 |
+| wml-modern-extensions-subparts | 15 | 14 | 0 | 1 | 0 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
 | wml-paragraph-layout | 25 | 20 | 2 | 3 | 4 |
 | wml-paragraph-run-basic | 14 | 8 | 6 | 0 | 2 |

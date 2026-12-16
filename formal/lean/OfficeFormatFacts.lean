@@ -54,4 +54,5 @@ import OfficeFormatFacts.PdfViewerEdgeCases
 import OfficeFormatFacts.PdfImageAndFunctions
 import OfficeFormatFacts.VmlMetafiles
 import OfficeFormatFacts.DmlGuidesEffects
+import OfficeFormatFacts.WmlModern
 import OfficeFormatFacts.FactsGenerated

@@ -54,6 +54,7 @@ import OfficeFormatFacts.PdfViewerEdgeCases
 import OfficeFormatFacts.PdfImageAndFunctions
 import OfficeFormatFacts.VmlMetafiles
 import OfficeFormatFacts.DmlGuidesEffects
+import OfficeFormatFacts.WmlModern
 
 open OfficeFormatFacts.Units
 open OfficeFormatFacts.OPC
@@ -111,6 +112,7 @@ open OfficeFormatFacts.PdfViewerEdgeCases
 open OfficeFormatFacts.PdfImageAndFunctions
 open OfficeFormatFacts.VmlMetafiles
 open OfficeFormatFacts.DmlGuidesEffects
+open OfficeFormatFacts.WmlModern
 
 def jsonEsc (s : String) : String :=
   s.foldl
@@ -1501,6 +1503,24 @@ def dmlGuidesEffectsCases : String :=
   "    {\"id\":\"smartart-node-semantic\",\"input\":{\"smartArtPtType\":\"node\"},\"expected\":{\"semantic\":" ++ jsonBool p11 ++ "}},\n" ++
   "    {\"id\":\"smartart-pres-not-semantic\",\"input\":{\"smartArtPtType\":\"pres\"},\"expected\":{\"semantic\":" ++ jsonBool p12 ++ "}}\n"
 
+def wmlModernCases : String :=
+  let trFinal := resolveTrackedFormatView "12pt" "10pt" false
+  let trOrig := resolveTrackedFormatView "12pt" "10pt" true
+  let doneOne := isCommentResolved (some "1")
+  let doneAbsent := isCommentResolved none
+  let idOk := isValidW14ParaId "1A2B3C4D"
+  let idZero := isValidW14ParaId "00000000"
+  let idHigh := isValidW14ParaId "80000000"
+  let guidMatch := storeItemGuidsMatch "{abcdef01-0000-4000-8000-00000000000a}" "ABCDEF01-0000-4000-8000-00000000000A"
+  "    {\"id\":\"tracked-format-final-parent\",\"input\":{\"parentVal\":\"12pt\",\"changeVal\":\"10pt\",\"showOriginal\":false},\"expected\":{\"value\":" ++ jsonStr trFinal ++ "}},\n" ++
+  "    {\"id\":\"tracked-format-original-change\",\"input\":{\"parentVal\":\"12pt\",\"changeVal\":\"10pt\",\"showOriginal\":true},\"expected\":{\"value\":" ++ jsonStr trOrig ++ "}},\n" ++
+  "    {\"id\":\"comment-done-one-resolved\",\"input\":{\"doneAttr\":\"1\"},\"expected\":{\"resolved\":" ++ jsonBool doneOne ++ "}},\n" ++
+  "    {\"id\":\"comment-done-absent-open\",\"input\":{\"doneAttr\":null},\"expected\":{\"resolved\":" ++ jsonBool doneAbsent ++ "}},\n" ++
+  "    {\"id\":\"w14-paraid-valid\",\"input\":{\"hex8\":\"1A2B3C4D\"},\"expected\":{\"valid\":" ++ jsonBool idOk ++ "}},\n" ++
+  "    {\"id\":\"w14-paraid-zero-invalid\",\"input\":{\"hex8\":\"00000000\"},\"expected\":{\"valid\":" ++ jsonBool idZero ++ "}},\n" ++
+  "    {\"id\":\"w14-paraid-high-bit-invalid\",\"input\":{\"hex8\":\"80000000\"},\"expected\":{\"valid\":" ++ jsonBool idHigh ++ "}},\n" ++
+  "    {\"id\":\"storeitem-guid-brace-case-match\",\"input\":{\"guidA\":\"{abcdef01-0000-4000-8000-00000000000a}\",\"guidB\":\"ABCDEF01-0000-4000-8000-00000000000A\"},\"expected\":{\"match\":" ++ jsonBool guidMatch ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1559,4 +1579,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "pdf-image-and-functions.json") (header "pdf-image-and-functions" ++ pdfImageAndFunctionsCases ++ footer)
   IO.FS.writeFile (root / "vml-metafiles.json") (header "vml-metafiles" ++ vmlMetafilesCases ++ footer)
   IO.FS.writeFile (root / "dml-guides-effects.json") (header "dml-guides-effects" ++ dmlGuidesEffectsCases ++ footer)
+  IO.FS.writeFile (root / "wml-modern.json") (header "wml-modern" ++ wmlModernCases ++ footer)
   IO.println "wrote conformance/*.json"
