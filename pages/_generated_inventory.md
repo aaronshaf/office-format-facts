@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 5309bad27f1f
+facts-digest: 2869638f249b
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 187 |
-| Unique facts | 2682 |
+| Fact sets | 188 |
+| Unique facts | 2697 |
 | Mappings | 49 |
-| Pages | 188 |
+| Pages | 189 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -40,6 +40,7 @@ facts-digest: 5309bad27f1f
 | dml-theme-colors | 12 | 11 | 0 | 1 | 2 |
 | formula-evaluator-semantics | 15 | 14 | 0 | 1 | 0 |
 | iwork-container-iwa-framing | 15 | 0 | 0 | 15 | 0 |
+| iwork-shared-tsd-tss-styles | 15 | 0 | 0 | 15 | 0 |
 | mce-compat | 14 | 13 | 0 | 1 | 1 |
 | metafile-wmf-emf | 15 | 14 | 0 | 1 | 0 |
 | ms-offcrypto-agile-standard | 18 | 17 | 0 | 1 | 0 |
@@ -217,8 +218,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 187 |
-| Unique facts | 2682 |
+| Fact sets (total) | 188 |
+| Unique facts | 2697 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -248,6 +249,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | dml-theme-colors | 12 | theme-colors (15) | theme_colors | 2 paired |
 | formula-evaluator-semantics | 15 | formula-semantics (22) | — | 2 paired |
 | iwork-container-iwa-framing | 15 | — | — | — |
+| iwork-shared-tsd-tss-styles | 15 | — | — | — |
 | mce-compat | 14 | markup-compat (14) | markup_compat | 1 paired, 1 alloy |
 | metafile-wmf-emf | 15 | vml-metafiles (10) | — | — |
 | ms-offcrypto-agile-standard | 18 | — | — | — |
