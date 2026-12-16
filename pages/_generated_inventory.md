@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 381df92338d9
+facts-digest: a6b6a13de4df
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 194 |
-| Unique facts | 2788 |
+| Fact sets | 196 |
+| Unique facts | 2822 |
 | Mappings | 52 |
-| Pages | 195 |
+| Pages | 197 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -46,6 +46,8 @@ facts-digest: 381df92338d9
 | iwork-pages-tswp-document | 15 | 0 | 0 | 15 | 0 |
 | iwork-shared-tsd-tss-styles | 15 | 0 | 0 | 15 | 0 |
 | mce-compat | 14 | 13 | 0 | 1 | 1 |
+| metafile-emfplus-gdiplus-rendering | 17 | 16 | 0 | 1 | 0 |
+| metafile-wmf-emf-drawing-state | 17 | 16 | 0 | 1 | 0 |
 | metafile-wmf-emf | 15 | 14 | 0 | 1 | 0 |
 | ms-offcrypto-agile-standard | 18 | 17 | 0 | 1 | 0 |
 | ms-offcrypto-dataspaces-irm-labels | 15 | 15 | 0 | 0 | 0 |
@@ -224,8 +226,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 194 |
-| Unique facts | 2788 |
+| Fact sets (total) | 196 |
+| Unique facts | 2822 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -261,7 +263,9 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | iwork-pages-tswp-document | 15 | iwork-iwa (10) | iwork_iwa | — |
 | iwork-shared-tsd-tss-styles | 15 | — | — | — |
 | mce-compat | 14 | markup-compat (14) | markup_compat | 1 paired, 1 alloy |
+| metafile-emfplus-gdiplus-rendering | 17 | — | — | — |
 | metafile-wmf-emf | 15 | vml-metafiles (10) | — | — |
+| metafile-wmf-emf-drawing-state | 17 | — | — | — |
 | ms-offcrypto-agile-standard | 18 | — | — | — |
 | ms-offcrypto-dataspaces-irm-labels | 15 | — | — | — |
 | odf-14-normative-delta | 14 | — | — | — |
