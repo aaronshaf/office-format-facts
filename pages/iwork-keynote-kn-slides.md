@@ -2,8 +2,8 @@
 id: "iwork/keynote-kn-slides"
 title: "iWork Keynote Slide Tree, Masters, Placeholders, Transitions, and Builds"
 format: "iwork"
-elements: ["KN.DocumentArchive","KN.ShowArchive","KN.SlideTreeArchive","KN.SlideNodeArchive","KN.SlideArchive","KN.AbstractSlideArchive","KN.MasterSlideArchive","KN.PlaceholderArchive","KN.SlideStyleArchive","KN.NoteArchive","KN.TransitionArchive","KN.TransitionAttributesArchive","KN.BuildArchive","KN.BuildChunkArchive","KN.Soundtrack","TSD.MovieArchive","TSWP.HyperlinkFieldArchive","TSWP.ShapeInfoArchive"]
-facts: ["iwork.keynote.documentAndShowArchive","iwork.keynote.slideTreeAndNodes","iwork.keynote.slideArchiveDrawables","iwork.keynote.masterAndLayoutSlides","iwork.keynote.placeholdersAndInheritance","iwork.keynote.presenterNotesArchive","iwork.keynote.slideTransitions","iwork.keynote.magicMoveMatching","iwork.keynote.buildAndBuildChunkAnimations","iwork.keynote.staticViewerVisibilityRule","iwork.keynote.slideBackgroundsAndOpacity","iwork.keynote.embeddedAudioVideoAndSoundtrack","iwork.keynote.hyperlinksAndSlideJumps","iwork.keynote.slideNumberAndHeaders","iwork.keynote.viewerChecklist"]
+elements: ["KN.DocumentArchive","KN.ShowArchive","KN.SlideTreeArchive","KN.SlideNodeArchive","KN.SlideArchive","KN.AbstractSlideArchive","KN.MasterSlideArchive","KN.PlaceholderArchive","KN.SlideStyleArchive","KN.NoteArchive","KN.TransitionArchive","KN.TransitionAttributesArchive","KN.BuildArchive","KN.BuildChunkArchive","KN.Soundtrack","TSD.MovieArchive","TSD.ShapeArchive","TSD.DrawableArchive","TSD.GeometryArchive","TSP.Point","TSP.Size","TSP.DataInfo","TSWP.HyperlinkFieldArchive","TSWP.ShapeInfoArchive"]
+facts: ["iwork.keynote.documentAndShowArchive","iwork.keynote.slideTreeAndNodes","iwork.keynote.slideArchiveDrawables","iwork.keynote.masterAndLayoutSlides","iwork.keynote.placeholdersAndInheritance","iwork.keynote.presenterNotesArchive","iwork.keynote.slideTransitions","iwork.keynote.magicMoveMatching","iwork.keynote.buildAndBuildChunkAnimations","iwork.keynote.staticViewerVisibilityRule","iwork.keynote.slideBackgroundsAndOpacity","iwork.keynote.embeddedAudioVideoAndSoundtrack","iwork.keynote.hyperlinksAndSlideJumps","iwork.keynote.slideNumberAndHeaders","iwork.keynote.placeholderSuperNestingAndGeometry","iwork.keynote.builtinThemeBackdropOmittedBytes","iwork.keynote.viewerChecklist"]
 tests: []
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -26,6 +26,8 @@ The Keynote package entry is `KN.DocumentArchive` at archive identifier `1` in `
 
 `KN.PlaceholderArchive` extends `TSWP.ShapeInfoArchive` and adds `kind` (`Title`, `Body`, `Object`, `SlideNumber`). Until a slide edits a slot, that slot inherits position, size, and `TSWP` text styling from the master placeholder of the same kind.
 
+In protobuf encoding, `KN.PlaceholderArchive` (archive type `7`) wraps a four-level `super` chain through field `1`: `TSWP.ShapeInfoArchive` (`f1`) -> `TSD.ShapeArchive` (`f1`) -> `TSD.DrawableArchive` (`f1`) -> `TSD.GeometryArchive` (`f1`). Because `TSD.GeometryArchive` carries a `fixed32` `angle` at field `4`, naive recursive scanning of `f1` for any `wireType=5` field falsely stops at `TSD.DrawableArchive`; reliable geometry matching verifies that both `f1` (`TSP.Point`) and `f2` (`TSP.Size`) contain only `wireType=5` fields `1` and `2`.
+
 Speaker notes are not canvas drawables. `KN.SlideArchive.note` points at a `KN.NoteArchive` whose `TSWP.StorageArchive` is shown in presenter view and printed notes only.
 
 ## Transitions, Magic Move, and builds
@@ -39,6 +41,8 @@ Object animations pair `KN.BuildArchive` (target `drawable`, `delivery` of all-a
 ## Backgrounds, media, links, and slide numbers
 
 `KN.SlideStyleArchive` backgrounds use the shared `TSD.FillArchive` model (solid color, linear or radial gradient, image fill). A fill in the slide-level `PropertyMap` replaces the master background; an omitted fill key leaves the master fill in place.
+
+In built-in Apple themes such as Gradient, a `KN.SlideStyleArchive` image fill can reference a `TSP.DataInfo` entry with `preferred_file_name` set (for example `gradient_10x7.jpeg`) while `file_name` is omitted and no image bytes exist under `Data/` in the `.key` archive, because macOS Keynote loads the preset texture from its application bundle. Viewers should detect unresolved dark-theme backdrop references (or white-only slide typography without a resolved background) and apply a dark fallback canvas so white theme text does not vanish against a default white canvas.
 
 On-slide audio and video are `TSD.MovieArchive` objects pointing at `Data/` media, with poster frame, start/end trim, and loop mode. Show-level background audio is `KN.Soundtrack` (`mode` off / play-once / loop, `volume`, `media` array).
 

@@ -2,8 +2,8 @@
 id: "iwork/pages-tswp-document"
 title: "iWork Pages Document Root, TSWP Text Storage, and Word-Processing Attribute Tables"
 format: "iwork"
-elements: ["TP.DocumentArchive","TP.FloatingDrawablesArchive","TP.SectionArchive","TP.PageMasterArchive","TSWP.StorageArchive","TSWP.ParagraphStyleArchive","TSWP.CharacterStyleArchive","TSWP.LayoutStyleArchive","TSWP.ColumnsArchive","TSWP.DrawableAttachmentArchive","TSWP.NumberAttachmentArchive","TSWP.FootnoteReferenceAttachmentArchive","TSWP.TOCAttachmentArchive","TSWP.HyperlinkFieldArchive","TSWP.BookmarkFieldArchive","TSWP.DateTimeSmartFieldArchive","TSWP.MergeSmartFieldArchive","TSWP.CitationSmartFieldArchive","TSWP.ChangeArchive","TSWP.ChangeSessionArchive","TSWP.HighlightArchive","TSWP.DropCapStyleArchive","TSWP.RubyFieldArchive","TSP.Reference"]
-facts: ["iwork.pages.documentArchiveRoot","iwork.pages.wordProcessingVsPageLayout","iwork.pages.tswpStorageStringAndOffsets","iwork.pages.tswpControlCharacters","iwork.pages.paragraphStyleTable","iwork.pages.characterStyleTable","iwork.pages.listStyleAndLevels","iwork.pages.sectionsAndPageMasters","iwork.pages.headersFootersAndPageMaster","iwork.pages.columnsAndTextLayout","iwork.pages.attachmentsAndFloatingAnchors","iwork.pages.smartFieldsAndHyperlinks","iwork.pages.changeTrackingAndComments","iwork.pages.dropCapsAndRuby","iwork.pages.viewerChecklist"]
+elements: ["TP.DocumentArchive","TP.FloatingDrawablesArchive","TP.SectionArchive","TP.PageMasterArchive","TSWP.StorageArchive","TSWP.ParagraphStyleArchive","TSWP.CharacterStyleArchive","TSWP.CharacterStylePropertiesArchive","TSWP.ListStyleArchive","TSS.StyleArchive","TSWP.LayoutStyleArchive","TSWP.ColumnsArchive","TSWP.DrawableAttachmentArchive","TSWP.NumberAttachmentArchive","TSWP.FootnoteReferenceAttachmentArchive","TSWP.TOCAttachmentArchive","TSWP.HyperlinkFieldArchive","TSWP.BookmarkFieldArchive","TSWP.DateTimeSmartFieldArchive","TSWP.MergeSmartFieldArchive","TSWP.CitationSmartFieldArchive","TSWP.ChangeArchive","TSWP.ChangeSessionArchive","TSWP.HighlightArchive","TSWP.DropCapStyleArchive","TSWP.RubyFieldArchive","TSP.Reference"]
+facts: ["iwork.pages.documentArchiveRoot","iwork.pages.wordProcessingVsPageLayout","iwork.pages.tswpStorageStringAndOffsets","iwork.pages.tswpControlCharacters","iwork.pages.paragraphStyleTable","iwork.pages.characterStyleTable","iwork.pages.listStyleAndLevels","iwork.pages.sectionsAndPageMasters","iwork.pages.headersFootersAndPageMaster","iwork.pages.columnsAndTextLayout","iwork.pages.attachmentsAndFloatingAnchors","iwork.pages.smartFieldsAndHyperlinks","iwork.pages.changeTrackingAndComments","iwork.pages.dropCapsAndRuby","iwork.pages.charStyleFieldNumbers","iwork.pages.listStyleNoLabelDefault","iwork.pages.viewerChecklist"]
 tests: []
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -39,6 +39,16 @@ Several code points inside `text` mark structure:
 `table_char_style` maps sparse run-start offsets to `TSWP.CharacterStyleArchive` (observed type ID `2025`). Each entry applies from its offset until the next entry. A null entry resets the run to the paragraph's base style. Character entries control font family and size, bold, italic, underline, strikethrough, foreground and background color, baseline shift, tracking, and capitalization.
 
 Lists use three tables. `table_list_style` defines each tier's marker format (decimal, alpha, roman, or bullet), prefix, suffix, and optional custom start index. `table_para_level` gives each list paragraph an indentation level from `0` through `8`, and `table_para_start` marks where numbering restarts or continues.
+
+### Character style field numbers and no-label list defaults
+
+Inside `TSWP.CharacterStylePropertiesArchive`, exact protobuf field numbers distinguish visually similar properties:
+
+- Field `10` is `superscript` (`0` = normal, `1` = superscript, `2` = subscript); field `16` is `ligatures` (commonly `1` on normal body styles, so treating field `16` as superscript turns body text into superscript).
+- Field `12` is `strikethru` (`0` = none, `1` = single, `2` = double); field `13` is `capitalization`, not strikethrough.
+- Field `26` is `text_background` (`TSP.Color` highlight fill, such as `#2b66c9` behind `#fff056` monospace spans), whereas field `46` mirrors the foreground color swatch (`#fff056` or `#000000`) and is not a highlight fill.
+
+Body paragraphs also routinely reference a default `TSWP.ListStyleArchive` whose `TSS.StyleArchive.style_identifier` ends with `-None` (localized display names such as `"Ohne"` in German) and whose repeated field `11` (`label_types`) contains all `0` (`kNoLabel`). Viewers must treat `label_types[level] === 0` or a `-None` style identifier as a plain non-list paragraph rather than emitting a bullet marker.
 
 ## Sections, page masters, headers, and footers
 

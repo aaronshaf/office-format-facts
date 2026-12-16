@@ -1,13 +1,13 @@
 # Generated inventory (do not edit)
 
-facts-digest: 27b79bb21434
+facts-digest: 12652bfb4fb0
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 192 |
-| Unique facts | 2756 |
+| Unique facts | 2760 |
 | Mappings | 52 |
 | Pages | 193 |
 | Conformance suites | 59 |
@@ -40,10 +40,10 @@ facts-digest: 27b79bb21434
 | dml-theme-colors | 12 | 11 | 0 | 1 | 2 |
 | formula-evaluator-semantics | 15 | 14 | 0 | 1 | 0 |
 | iwork-container-iwa-framing | 15 | 0 | 0 | 15 | 0 |
-| iwork-keynote-kn-slides | 15 | 0 | 0 | 15 | 0 |
+| iwork-keynote-kn-slides | 17 | 0 | 0 | 17 | 0 |
 | iwork-legacy-09-xml | 14 | 0 | 0 | 14 | 0 |
 | iwork-numbers-tst-tables | 15 | 0 | 0 | 15 | 0 |
-| iwork-pages-tswp-document | 15 | 0 | 0 | 15 | 0 |
+| iwork-pages-tswp-document | 17 | 0 | 0 | 17 | 0 |
 | iwork-shared-tsd-tss-styles | 15 | 0 | 0 | 15 | 0 |
 | mce-compat | 14 | 13 | 0 | 1 | 1 |
 | metafile-wmf-emf | 15 | 14 | 0 | 1 | 0 |
@@ -223,7 +223,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | Metric | Count |
 |---|---:|
 | Fact sets (total) | 192 |
-| Unique facts | 2756 |
+| Unique facts | 2760 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -253,10 +253,10 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | dml-theme-colors | 12 | theme-colors (15) | theme_colors | 2 paired |
 | formula-evaluator-semantics | 15 | formula-semantics (22) | — | 2 paired |
 | iwork-container-iwa-framing | 15 | iwork-iwa (10) | iwork_iwa | — |
-| iwork-keynote-kn-slides | 15 | — | — | — |
+| iwork-keynote-kn-slides | 17 | — | — | — |
 | iwork-legacy-09-xml | 14 | — | — | — |
 | iwork-numbers-tst-tables | 15 | iwork-iwa (10) | iwork_iwa | — |
-| iwork-pages-tswp-document | 15 | iwork-iwa (10) | iwork_iwa | — |
+| iwork-pages-tswp-document | 17 | iwork-iwa (10) | iwork_iwa | — |
 | iwork-shared-tsd-tss-styles | 15 | — | — | — |
 | mce-compat | 14 | markup-compat (14) | markup_compat | 1 paired, 1 alloy |
 | metafile-wmf-emf | 15 | vml-metafiles (10) | — | — |
