@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 3441051460ed
+facts-digest: c3f173b13751
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 135 |
-| Unique facts | 1834 |
+| Fact sets | 138 |
+| Unique facts | 1877 |
 | Mappings | 49 |
-| Pages | 136 |
+| Pages | 139 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -140,11 +140,14 @@ facts-digest: 3441051460ed
 | units-measures | 16 | 16 | 0 | 0 | 0 |
 | vml-shapes-drawings | 15 | 14 | 0 | 1 | 0 |
 | wml-columns-bidi-sdt | 13 | 12 | 0 | 1 | 0 |
+| wml-compat-flags | 15 | 14 | 0 | 1 | 0 |
 | wml-decorations-borders | 15 | 14 | 0 | 1 | 0 |
 | wml-drawings-images | 14 | 13 | 0 | 1 | 0 |
+| wml-east-asian-ruby | 14 | 12 | 0 | 2 | 0 |
 | wml-fields-basic | 13 | 11 | 0 | 2 | 0 |
 | wml-fonts-scripts | 18 | 15 | 0 | 3 | 1 |
 | wml-forms-controls | 12 | 11 | 0 | 1 | 1 |
+| wml-frames-dropcaps-textboxes | 14 | 11 | 1 | 2 | 0 |
 | wml-links-notes | 16 | 12 | 1 | 3 | 1 |
 | wml-modern-extensions-subparts | 15 | 14 | 0 | 1 | 0 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
@@ -165,13 +168,13 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 135 |
-| Unique facts | 1834 |
+| Fact sets (total) | 138 |
+| Unique facts | 1877 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
-| Fact sets with paired corpus fixture(s) | 126 |
+| Fact sets with paired corpus fixture(s) | 128 |
 | Fact sets with Alloy corpus fixture(s) | 32 |
-| Fact sets with any corpus fixture | 130 |
+| Fact sets with any corpus fixture | 132 |
 
 ### Per fact set
 
@@ -296,11 +299,14 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | units-measures | 16 | units (12) | — | 2 paired |
 | vml-shapes-drawings | 15 | vml-metafiles (10) | vml_drawings | 1 alloy |
 | wml-columns-bidi-sdt | 13 | columns-bidi-sdt (12) | — | 1 paired |
+| wml-compat-flags | 15 | — | — | 1 paired |
 | wml-decorations-borders | 15 | decorations-borders (12) | — | 1 paired |
 | wml-drawings-images | 14 | drawings (13) | drawings | 1 paired |
+| wml-east-asian-ruby | 14 | — | — | — |
 | wml-fields-basic | 13 | fields (10) | fields | 2 paired |
 | wml-fonts-scripts | 18 | fonts-scripts (22) | fonts | 1 paired, 1 alloy |
 | wml-forms-controls | 12 | form-controls (10) | sdt_controls | 1 paired, 1 alloy |
+| wml-frames-dropcaps-textboxes | 14 | — | — | 1 paired |
 | wml-links-notes | 16 | links-notes (12) | bookmarks, notes | 2 paired |
 | wml-modern-extensions-subparts | 15 | wml-modern (8) | wml_comments_ext, wml_customxml | 2 paired, 2 alloy |
 | wml-numbering-basic | 12 | numbering (10) | numbering | 2 paired |
