@@ -3,7 +3,7 @@ id: "style/resolution"
 title: "Style resolution and toggles"
 format: "OOXML + ODF"
 facts: ["style.ooxml.order","style.ooxml.toggle","style.ooxml.basedOn.cycle","style.odf.order","style.odf.percent","style.ooxml.docDefaults","style.ooxml.latentStyles","style.ooxml.linkedStyles","style.ooxml.uiAndNextMetadata","style.odf.defaultStyle","style.odf.autoVsCommon","style.odf.familyScoping","style.ooxml.tableStyleNormalException"]
-tests: ["corpus/docx/t05-toggle-styles.docx","corpus/odt/t05-toggle-styles.odt","corpus/docx/alloy-dangling-basedon.docx"]
+tests: ["corpus/docx/t05-toggle-styles.docx","corpus/odt/t05-toggle-styles.odt","corpus/docx/alloy-dangling-basedon.docx","corpus/odt/alloy-odf-cyclic-parent-style.odt"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

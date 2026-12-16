@@ -177,7 +177,7 @@ def isOdfMasterLayoutOnlyPlaceholder (presClass : String) : Bool :=
   ["title", "outline", "subtitle", "notes", "page", "handout"].contains presClass
 
 theorem odf_master_outline_is_layout_only :
-    isOdfMasterLayoutOnlyPlaceholder "outline" = true := by native_decide
+    isOdfMasterLayoutOnlyPlaceholder "outline" = true := by decide
 
 /-- ECMA-376 §17.3.1.33: `w:spacing/@w:before` is preserved on the first content page of a
     `w:sectPr` section (when not document Page 1 and not a soft wrap continuation). -/

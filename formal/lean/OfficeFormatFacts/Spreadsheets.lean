@@ -45,17 +45,17 @@ def isFake1900LeapSerial (date1904 : Bool) (serial : Nat) : Bool :=
 def resolveSharedString (sst : List String) (idx : Nat) : Option String :=
   sst[idx]?
 
-theorem col_A_is_1 : colNameToIndex "A" = some 1 := by native_decide
-theorem col_AA_is_27 : colNameToIndex "AA" = some 27 := by native_decide
-theorem col_XFD_is_16384 : colNameToIndex "XFD" = some 16384 := by native_decide
-theorem index_27_is_AA : indexToColName 27 = some "AA" := by native_decide
+theorem col_A_is_1 : colNameToIndex "A" = some 1 := by decide
+theorem col_AA_is_27 : colNameToIndex "AA" = some 27 := by decide
+theorem col_XFD_is_16384 : colNameToIndex "XFD" = some 16384 := by decide
+theorem index_27_is_AA : indexToColName 27 = some "AA" := by decide
 theorem fake_leap_serial_60 : isFake1900LeapSerial false 60 = true := rfl
 
 /-- All 7 ECMA-376 `ST_CellType` values on `c/@t`. -/
 def isValidCellType (t : String) : Bool :=
   ["b", "d", "e", "inlineStr", "n", "s", "str"].contains t
 
-theorem cellType_d_valid : isValidCellType "d" = true := by native_decide
+theorem cellType_d_valid : isValidCellType "d" = true := by decide
 
 /-- `sheet/@state` defaults to `"visible"` when omitted. -/
 def effectiveSheetState : Option String → String

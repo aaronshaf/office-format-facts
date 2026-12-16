@@ -49,7 +49,7 @@ def wmlDrawingAnchorToOdf : String → Option String
 def odfWrapAllowsSideText (wrap : String) : Bool :=
   ["parallel", "left", "right", "dynamic", "biggest"].contains wrap
 
-theorem biggest_allows_side_text : odfWrapAllowsSideText "biggest" = true := by native_decide
+theorem biggest_allows_side_text : odfWrapAllowsSideText "biggest" = true := by decide
 
 /-- `wp:anchor/@behindDoc` z-layer placement relative to document text. -/
 def wmlAnchorLayer (behindDoc : Bool) : String :=

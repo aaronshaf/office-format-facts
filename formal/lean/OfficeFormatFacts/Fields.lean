@@ -40,21 +40,21 @@ theorem simple_field_uses_result : simpleFieldDisplay "42" "PAGE" = "42" := rfl
 def flatComplexPieces : List ComplexPiece :=
   [.marker .begin, .hiddenInstr "instr", .marker .separate, .resultText "1", .marker .end]
 
-theorem complex_flat_display : complexDisplayText flatComplexPieces = "1" := by native_decide
+theorem complex_flat_display : complexDisplayText flatComplexPieces = "1" := by decide
 
 def nestedInInstrPieces : List ComplexPiece :=
   [.marker .begin, .hiddenInstr "outer",
    .marker .begin, .hiddenInstr "inner", .marker .separate, .resultText "inner",
    .marker .end, .marker .separate, .resultText "outer", .marker .end]
 
-theorem complex_nested_in_instr : complexDisplayText nestedInInstrPieces = "outer" := by native_decide
+theorem complex_nested_in_instr : complexDisplayText nestedInInstrPieces = "outer" := by decide
 
 def nestedInResultPieces : List ComplexPiece :=
   [.marker .begin, .hiddenInstr "x", .marker .separate, .resultText "A",
    .marker .begin, .hiddenInstr "y", .marker .separate, .resultText "B", .marker .end,
    .resultText "C", .marker .end]
 
-theorem complex_nested_in_result : complexDisplayText nestedInResultPieces = "ABC" := by native_decide
+theorem complex_nested_in_result : complexDisplayText nestedInResultPieces = "ABC" := by decide
 
 /-- Field refresh decision: locked fields never recalculate; otherwise dirty or `w:updateFields` triggers refresh. -/
 def fieldDirtyRefresh (dirty locked updateFields : Bool) : Bool :=
@@ -70,7 +70,7 @@ def odfFieldFixedRefresh (isFixed : Bool) : Bool := !isFixed
 def isSimpleFieldChildAllowed (tag : String) : Bool :=
   ["w:r", "w:hyperlink", "w:fldSimple"].contains tag
 
-theorem fldSimple_rejects_p : isSimpleFieldChildAllowed "w:p" = false := by native_decide
-theorem fldSimple_allows_hyperlink : isSimpleFieldChildAllowed "w:hyperlink" = true := by native_decide
+theorem fldSimple_rejects_p : isSimpleFieldChildAllowed "w:p" = false := by decide
+theorem fldSimple_allows_hyperlink : isSimpleFieldChildAllowed "w:hyperlink" = true := by decide
 
 end OfficeFormatFacts.Fields

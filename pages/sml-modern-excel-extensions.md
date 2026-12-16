@@ -4,7 +4,7 @@ title: "OOXML SpreadsheetML Modern Excel Extensions (MS-XLSX)"
 format: "OOXML SpreadsheetML (MS-XLSX)"
 elements: ["metadataTypes","XLDAPR","xlrd:dynamicArrayProperties","c/@cm","c/@vm","c/f[@t='array']","c[@t='e']","_xlfn.","_xlws.","_xlpm.","threadedComment","personList","x14:sparklineGroups","x14:dataBar","x14:iconSet","sle:slicer","slicerCache","timeline","timelineCache","calcChain","rdrichvalue","extLst/ext"]
 facts: ["sml.modern.dynamicArrayMetadata","sml.modern.dynamicArraySpillFormula","sml.modern.newErrorLiterals","sml.modern.xlfnPrefixes","sml.modern.threadedCommentsPart","sml.modern.threadedCommentsLegacyFallback","sml.modern.sparklineGroups","sml.modern.x14DataBars","sml.modern.x14IconSets","sml.modern.slicersAndCaches","sml.modern.timelines","sml.modern.calcChain","sml.modern.richDataTypes","sml.modern.sheetExtLstPreservation","sml.modern.viewerChecklist"]
-tests: ["corpus/xlsx/dynamic-array-and-xlfn.xlsx"]
+tests: ["corpus/xlsx/dynamic-array-and-xlfn.xlsx", "corpus/xlsx/alloy-bad-cell-metadata.xlsx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

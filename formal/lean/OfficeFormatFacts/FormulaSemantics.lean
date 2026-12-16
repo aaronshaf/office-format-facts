@@ -6,7 +6,11 @@
   Facts: facts/sml-formulas-errors-arrays.json, facts/odf-openformula-errors-arrays.json,
          facts/formula-evaluator-semantics.json, facts/sml-modern-excel-extensions.json
 -/
+import OfficeFormatFacts.KernelStrings
+
 namespace OfficeFormatFacts.FormulaSemantics
+
+open OfficeFormatFacts.KernelStrings
 
 def CANONICAL_ERROR_COUNT : Nat := 7
 
@@ -58,13 +62,13 @@ theorem epoch_1904_aligns_with_1900 (d : Nat) :
 /-- Strips a future-function prefix (`_xlfn._xlws.`, `_xlfn.`, or `_xlpm.`) from a stored
     function name. The longer `_xlfn._xlws.` prefix is tested first. -/
 def stripXlfnPrefix (fnName : String) : String :=
-  if fnName.startsWith "_xlfn._xlws." then fnName.drop 12
-  else if fnName.startsWith "_xlfn." then fnName.drop 6
-  else if fnName.startsWith "_xlpm." then fnName.drop 6
+  if startsWithK fnName "_xlfn._xlws." then fnName.drop 12
+  else if startsWithK fnName "_xlfn." then fnName.drop 6
+  else if startsWithK fnName "_xlpm." then fnName.drop 6
   else fnName
 
 theorem strip_xlfn_xlookup : stripXlfnPrefix "_xlfn.XLOOKUP" = "XLOOKUP" := by
-  native_decide
+  decide
 
 /-- Cell-metadata (`cm`) indices are 1-based; `0` means "no metadata" and is never a valid index. -/
 def isValidCellMetadataIndex (cmOneBased metadataCount : Nat) : Bool :=
@@ -104,7 +108,7 @@ def isValidStructuredRefSpecifier (spec : String) : Bool :=
   ["#All", "#Data", "#Headers", "#Totals", "#This Row"].contains spec
 
 theorem structRef_thisRow_valid : isValidStructuredRefSpecifier "#This Row" = true := by
-  native_decide
+  decide
 
 /-- Number of sheets covered by a 3D reference `Sheet1:SheetN`, given 0-based sheet indices.
     Out-of-range or reversed bounds yield `0`. -/
@@ -118,6 +122,6 @@ def isValidX14DataBarAxisPos (pos : String) : Bool :=
   ["automatic", "middle", "none"].contains pos
 
 theorem x14_middle_valid : isValidX14DataBarAxisPos "middle" = true := by
-  native_decide
+  decide
 
 end OfficeFormatFacts.FormulaSemantics

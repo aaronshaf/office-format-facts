@@ -71,7 +71,7 @@ theorem tu_beats_contents_and_t (tu : String) (p c t : Option String) :
 def isValidPageTabsOrder (tabs : String) : Bool :=
   ["R", "C", "S", "A", "W"].contains tabs
 
-theorem tabs_s_valid : isValidPageTabsOrder "S" = true := by native_decide
+theorem tabs_s_valid : isValidPageTabsOrder "S" = true := by decide
 
 /-- ISO 32000-1 §14.8.2.2 & §14.9.4: `/Artifact` marked-content runs are excluded from body prose
     (`none`), while `/ActualText` replaces constituent glyph text for extraction/accessibility. -/
@@ -90,7 +90,7 @@ theorem actualText_replaces_glyphs (a g : String) :
 def isValidTableHeaderScope (scope : String) : Bool :=
   ["Row", "Column", "Both"].contains scope
 
-theorem table_scope_column_valid : isValidTableHeaderScope "Column" = true := by native_decide
+theorem table_scope_column_valid : isValidTableHeaderScope "Column" = true := by decide
 
 /-- ISO 32000-1 §14.8.2.3.3 / §14.9.4 / §9.10.2 visual-to-logical RTL text extraction precedence:
     `/ActualText` overrides raw glyphs directly; otherwise `/ReversedChars` or visual-order RTL

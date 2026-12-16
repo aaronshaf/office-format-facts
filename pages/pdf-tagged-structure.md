@@ -4,7 +4,7 @@ title: "PDF tagged logical structure, marked content MCIDs, role maps, and PDF 2
 format: "PDF 1.7 / PDF 2.0 (ISO 32000)"
 elements: ["/MarkInfo","/StructTreeRoot","/StructElem","/ParentTree","/RoleMap","/Namespaces","/NS","BDC/BMC/EMC","/Artifact","/ActualText"]
 facts: ["pdf.tagged.markInfoAndCatalogSetup","pdf.tagged.markedContentOperators","pdf.tagged.structTreeRootAndElem","pdf.tagged.mcidAndParentTree","pdf.tagged.artifacts","pdf.tagged.standardTypesPdf17","pdf.tagged.roleMapCycleSafety","pdf.tagged.pdf20Namespaces","pdf.tagged.pdf20StructureTypesDelta","pdf.tagged.textExtractionAndAltPrecedence","pdf.tagged.tableAndListAttributes","pdf.tagged.refAndPronunciationPdf20","pdf.tagged.viewer"]
-tests: ["corpus/pdf/d10-tagged-structure.pdf"]
+tests: ["corpus/pdf/d10-tagged-structure.pdf", "corpus/pdf/alloy-pdf-dangling-parent-tree.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

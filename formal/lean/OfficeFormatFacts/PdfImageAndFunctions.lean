@@ -28,7 +28,7 @@ theorem stitching_empty_bounds_is_zero (x : Int) :
 def isValidBitsPerSample (bps : Nat) : Bool :=
   [1, 2, 4, 8, 12, 16, 24, 32].contains bps
 
-theorem bps_12_valid : isValidBitsPerSample 12 = true := by native_decide
+theorem bps_12_valid : isValidBitsPerSample 12 = true := by decide
 
 /-- ISO 32000-1 §8.7.4.3 shading `/Background` applies ONLY to `/PatternType 2` patterns,
     and is ignored by the direct `sh` operator. -/

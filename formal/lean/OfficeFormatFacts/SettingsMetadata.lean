@@ -50,7 +50,7 @@ theorem zoomPercent_bounds (z : Nat) :
 def isValidViewMode (v : String) : Bool :=
   ["none", "print", "outline", "masterPages", "normal", "web"].contains v
 
-theorem viewMode_print_valid : isValidViewMode "print" = true := by native_decide
+theorem viewMode_print_valid : isValidViewMode "print" = true := by decide
 
 /-- `w:trackRevisions` defaults to `false` when omitted in `word/settings.xml`. -/
 def effectiveTrackRevisions : Option Bool → Bool

@@ -2,7 +2,11 @@
   PDF font character Unicode resolution, font subtypes, /P permission bitmask, and cipher selection.
   Facts: ISO 32000-1 / 32000-2 §9.6–9.10 (Fonts, ToUnicode), §7.6.3 (Standard Security Handler).
 -/
+import OfficeFormatFacts.KernelStrings
+
 namespace OfficeFormatFacts.PdfFontsSecurity
+
+open OfficeFormatFacts.KernelStrings
 
 /-- Resolve a PDF character's Unicode mapping: `/ToUnicode` CMap takes precedence over `/Encoding`. -/
 def resolvePdfCharUnicode (toUnicode? encoding? : Option String) : Option String :=
@@ -37,9 +41,9 @@ theorem cipher_v5_r4_unsupported : selectPdfCipher 5 4 = "unsupported" := rfl
 def isValidPdfFontSubtype (s : String) : Bool :=
   ["Type0", "Type1", "MMType1", "Type3", "TrueType", "CIDFontType0", "CIDFontType2"].contains s
 
-theorem fontSubtype_type0_valid : isValidPdfFontSubtype "Type0" = true := by native_decide
-theorem fontSubtype_cid2_valid : isValidPdfFontSubtype "CIDFontType2" = true := by native_decide
-theorem fontSubtype_invalid : isValidPdfFontSubtype "OpenType" = false := by native_decide
+theorem fontSubtype_type0_valid : isValidPdfFontSubtype "Type0" = true := by decide
+theorem fontSubtype_cid2_valid : isValidPdfFontSubtype "CIDFontType2" = true := by decide
+theorem fontSubtype_invalid : isValidPdfFontSubtype "OpenType" = false := by decide
 
 /-- ISO 32000-1 §9.6.6.4: for a symbolic TrueType font (`isSymbolic = true`) with no `/Encoding`
     and an empty `/ToUnicode`, glyph selection MUST use the embedded `/FontFile2` `(1,0)`/`(3,0)`
@@ -70,10 +74,10 @@ theorem sfnt_macstyle_bit1_is_italic : sfntStyleIsItalic 2 0 = true := rfl
 /-- Adobe Glyph List §2 (referenced by ISO 32000-1 §9.10.2): strip any `.suffix`
     from the first `.` onward (e.g. `"t_h.1"` → `"t_h"`, `"i.noconnect"` → `"i"`). -/
 def stripAglSuffix (glyphName : String) : String :=
-  glyphName.takeWhile (fun c => c != '.')
+  takeWhileK glyphName (fun c => c != '.')
 
-theorem stripAglSuffix_ligature : stripAglSuffix "t_h.1" = "t_h" := by native_decide
-theorem stripAglSuffix_alt : stripAglSuffix "i.noconnect" = "i" := by native_decide
+theorem stripAglSuffix_ligature : stripAglSuffix "t_h.1" = "t_h" := by decide
+theorem stripAglSuffix_alt : stripAglSuffix "i.noconnect" = "i" := by decide
 
 /-- ISO 32000-1 §9.10.2: when `/ToUnicode` is absent, empty, or maps to `U+FFFD`,
     viewers fall back to `/Encoding /Differences` + Adobe Glyph List. -/
@@ -107,6 +111,6 @@ theorem fontMatrix_sheared_not_pure_scale : isPureScaleFontMatrix 1000 0 167 100
 def anisotropicTrmScaleApplies (sxMilli syMilli : Nat) : Bool :=
   syMilli > 0 && Int.natAbs ((sxMilli : Int) * 1000 - (syMilli : Int) * 1000) > syMilli * 5
 
-theorem trm_w9_096_anisotropic : anisotropicTrmScaleApplies 7680 8000 = true := by native_decide
+theorem trm_w9_096_anisotropic : anisotropicTrmScaleApplies 7680 8000 = true := by decide
 
 end OfficeFormatFacts.PdfFontsSecurity

@@ -66,7 +66,7 @@ def noteUsesCustomMark (customMark? : Option String) : Bool :=
 def isValidFootnotePos (pos : String) : Bool :=
   ["pageBottom", "beneathText", "sectEnd", "docEnd"].contains pos
 
-theorem ftnPos_beneathText_valid : isValidFootnotePos "beneathText" = true := by native_decide
+theorem ftnPos_beneathText_valid : isValidFootnotePos "beneathText" = true := by decide
 
 /-- ECMA-376 Part 1 §17.3.2.42 & §17.11.13: superscript `<w:footnoteRef/>` scales relative to
     the footnote run's resolved half-points (`noteRunHps`, 65% in milli-points: `hps * 500 * 65 / 100`). -/

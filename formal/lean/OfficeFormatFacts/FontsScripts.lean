@@ -2,7 +2,11 @@
   Per-character script slot routing and font theme/literal precedence.
   Facts: facts/wml-fonts-scripts.json, facts/odf-fonts-scripts.json
 -/
+import OfficeFormatFacts.KernelStrings
+
 namespace OfficeFormatFacts.FontsScripts
+
+open OfficeFormatFacts.KernelStrings
 
 inductive ScriptSlot | ascii | hAnsi | eastAsia | cs
 deriving DecidableEq, Repr
@@ -45,7 +49,7 @@ theorem missing_theme_uses_literal (lf : String) (fb : Option String) :
 def isValidFontPitch (p : String) : Bool :=
   ["fixed", "variable", "default"].contains p
 
-theorem pitch_fixed_valid : isValidFontPitch "fixed" = true := by native_decide
+theorem pitch_fixed_valid : isValidFontPitch "fixed" = true := by decide
 
 /-- `w:rFonts/@w:hint` disambiguates ambiguous/neutral characters (`eastAsia` or `cs`). -/
 def resolveHintScriptSlot (isAmbiguous : Bool) (hint fallback : String) : String :=
@@ -121,14 +125,14 @@ theorem eot_xor_is_xor50 : classifyEotFlags 0x10000000 = "xor50" := rfl
     reject `http:`, `https:`, `file:`, protocol-relative `//`, and `..` traversal. -/
 def isSafeLocalFontUri (uri : String) : Bool :=
   !uri.isEmpty &&
-  !uri.startsWith "http:" &&
-  !uri.startsWith "https:" &&
-  !uri.startsWith "file:" &&
-  !uri.startsWith "//" &&
-  !uri.startsWith "/" &&
-  !(uri.splitOn "/").contains ".."
+  !startsWithK uri "http:" &&
+  !startsWithK uri "https:" &&
+  !startsWithK uri "file:" &&
+  !startsWithK uri "//" &&
+  !startsWithK uri "/" &&
+  !(splitOnCharK '/' uri).contains ".."
 
-theorem odf_font_uri_local_safe : isSafeLocalFontUri "Fonts/Foo.ttf" = true := by native_decide
-theorem odf_font_uri_https_rejected : isSafeLocalFontUri "https://example.com/a.ttf" = false := by native_decide
+theorem odf_font_uri_local_safe : isSafeLocalFontUri "Fonts/Foo.ttf" = true := by decide
+theorem odf_font_uri_https_rejected : isSafeLocalFontUri "https://example.com/a.ttf" = false := by decide
 
 end OfficeFormatFacts.FontsScripts

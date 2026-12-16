@@ -86,7 +86,7 @@ theorem bar_tab_skipped : tabStopSkipsBar "bar" = true := rfl
 def isValidTabLeader (leader : String) : Bool :=
   ["none", "dot", "hyphen", "underscore", "heavy", "middleDot"].contains leader
 
-theorem leader_middleDot_valid : isValidTabLeader "middleDot" = true := by native_decide
+theorem leader_middleDot_valid : isValidTabLeader "middleDot" = true := by decide
 
 /-- `w:br/@w:clear` defaults to `"none"` when omitted. -/
 def wmlClearDefault (clear? : Option String) : String := clear?.getD "none"
@@ -100,6 +100,6 @@ def nextTabWithHanging (stops : List Nat) (defaultStep leftTwips hangingTwips cu
   nextTabStop allStops defaultStep curX
 
 theorem hanging_tab_hits_left_stop :
-    nextTabWithHanging [9072] 720 1134 425 709 = 1134 := by native_decide
+    nextTabWithHanging [9072] 720 1134 425 709 = 1134 := by decide
 
 end OfficeFormatFacts.TabsBreaks

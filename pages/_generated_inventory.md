@@ -12,9 +12,9 @@ facts-digest: 1539098e4a28
 | Pages | 133 |
 | Conformance suites | 57 |
 | Conformance cases | 668 |
-| Alloy models | 47 |
+| Alloy models | 50 |
 | Corpus fixtures (paired) | 128 |
-| Corpus fixtures (Alloy) | 41 |
+| Corpus fixtures (Alloy) | 50 |
 | Word-pending facts | 44 |
 
 ## Fact sets

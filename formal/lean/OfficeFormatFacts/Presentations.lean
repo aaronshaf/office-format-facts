@@ -55,6 +55,6 @@ def isValidPlaceholderType (ph : String) : Bool :=
   ["title", "body", "ctrTitle", "subTitle", "dt", "sldNum", "ftr", "hdr",
    "obj", "chart", "tbl", "clipArt", "dgm", "media", "sldImg", "pic"].contains ph
 
-theorem phType_hdr_valid : isValidPlaceholderType "hdr" = true := by native_decide
+theorem phType_hdr_valid : isValidPlaceholderType "hdr" = true := by decide
 
 end OfficeFormatFacts.Presentations
