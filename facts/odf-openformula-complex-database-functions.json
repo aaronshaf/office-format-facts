@@ -1,0 +1,275 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-openformula-complex-database-functions",
+  "facts": [
+    {
+      "id": "odf.of.complex.constructionSuffix",
+      "kind": "behavior",
+      "subject": ["COMPLEX"],
+      "value": {
+        "inputs": "real and imaginary coefficients as numbers, with an optional suffix text",
+        "suffix": "the suffix is optional and must be the lowercase letter i or the lowercase letter j; uppercase I or J is rejected",
+        "constraints": "none beyond the suffix rule"
+      },
+      "viewer_relevance": "Accept both i and j spellings when parsing complex text, but write back the suffix the user chose; reject uppercase forms when the suffix is passed explicitly.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.8.1 General, §6.8.2 COMPLEX" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.complex.realImagConjugate",
+      "kind": "behavior",
+      "subject": ["IMREAL", "IMAGINARY", "IMCONJUGATE"],
+      "value": {
+        "IMREAL": "real coefficient a of a + bi or a + bj",
+        "IMAGINARY": "imaginary coefficient b of a + bi or a + bj",
+        "IMCONJUGATE": "returns the complex value a - bi; the result is complex, not numeric",
+        "constraints": "none"
+      },
+      "viewer_relevance": "Keep IMREAL and IMAGINARY numeric-typed so they can feed SUM or charting directly; IMCONJUGATE stays a complex value and needs the suffix preserved.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.8.4 IMAGINARY, §6.8.6 IMCONJUGATE, §6.8.19 IMREAL" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.complex.magnitudeArgument",
+      "kind": "behavior",
+      "subject": ["IMABS", "IMARGUMENT"],
+      "value": {
+        "IMABS": "modulus, the square root of a squared plus b squared; in polar form r(cos φ + i sin φ) the result is r",
+        "IMARGUMENT": "angle φ in radians, with a or b nonzero and φ in the half-open range above minus π up to π",
+        "zero_input": "IMARGUMENT of zero is implementation-defined; an implementation may return 0 or an error",
+        "constraints": "none"
+      },
+      "viewer_relevance": "Document the zero-argument behaviour chosen for IMARGUMENT(0), since spreadsheets disagree on it and it feeds IMLN and IMSQRT.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.8.3 IMABS, §6.8.5 IMARGUMENT" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.complex.arithmetic",
+      "kind": "behavior",
+      "subject": ["IMSUM", "IMSUB", "IMPRODUCT", "IMDIV"],
+      "value": {
+        "IMSUM": "adds any number of complex arguments including whole ranges; text that cannot convert to complex is ignored; zero arguments is implementation-defined (error or the number 0)",
+        "IMSUB": "subtracts the second complex argument from the first",
+        "IMPRODUCT": "multiplies any number of complex arguments in order; the two-argument product is (ac - bd) + (ad + bc) i",
+        "IMDIV": "quotient of two complex values; dividing by zero returns an error",
+        "constraints": "none"
+      },
+      "viewer_relevance": "Let IMSUM skip non-complex text exactly as the spec says, and map IMDIV's divide-by-zero to the error token rather than an infinite value.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.8.12 IMDIV, §6.8.18 IMPRODUCT, §6.8.25 IMSUB, §6.8.26 IMSUM" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.complex.powerRoot",
+      "kind": "behavior",
+      "subject": ["IMPOWER", "IMSQRT"],
+      "value": {
+        "IMPOWER": "X raised to Y, defined as the exponential of Y times the complex logarithm of X; X must be nonzero; Y may be a real Number, and evaluators may also accept a complex Y",
+        "IMSQRT": "zero maps to zero; otherwise the principal root takes the square root of the modulus with half the argument for the real and imaginary parts",
+        "constraints": "IMPOWER requires X nonzero; IMSQRT has no stated constraint"
+      },
+      "viewer_relevance": "Implement IMPOWER through IMEXP and IMLN so the branch cut matches IMLN; use IMSQRT's half-argument form for the principal root.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.8.17 IMPOWER, §6.8.24 IMSQRT" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.complex.expLog",
+      "kind": "behavior",
+      "subject": ["IMEXP", "IMLN", "IMLOG10", "IMLOG2"],
+      "value": {
+        "IMEXP": "e raised to a + bi equals e to the a times (cos b + i sin b)",
+        "IMLN": "COMPLEX(LN(IMABS(X)), IMARGUMENT(X)); X must be nonzero",
+        "IMLOG10": "IMLN(X) divided by the complex form of ln(10) with zero imaginary part; X must be nonzero",
+        "IMLOG2": "IMLN(X) divided by the complex form of ln(2) with zero imaginary part; X must be nonzero",
+        "base_change": "base-10 and base-2 logs are both change-of-base quotients of IMLN, so they inherit IMLN's branch choice"
+      },
+      "viewer_relevance": "Compute IMLOG10 and IMLOG2 from IMLN rather than separate code paths, so the three logarithms stay consistent.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.8.13 IMEXP, §6.8.14 IMLN, §6.8.15 IMLOG10, §6.8.16 IMLOG2" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.complex.trigPrimary",
+      "kind": "behavior",
+      "subject": ["IMCOS", "IMSIN", "IMTAN"],
+      "value": {
+        "IMCOS": "for a + bi, the real part is cos(a) cosh(b) and the imaginary part is minus sin(a) sinh(b)",
+        "IMSIN": "for a + bi, the real part is sin(a) cosh(b) and the imaginary part is cos(a) sinh(b)",
+        "IMTAN": "IMDIV of IMSIN and IMCOS, with the argument evaluated once",
+        "constraints": "none"
+      },
+      "viewer_relevance": "Evaluate the argument once and reuse it when computing IMTAN, so the sine and cosine share a single operand.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.8.7 IMCOS, §6.8.20 IMSIN, §6.8.27 IMTAN" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.complex.trigReciprocal",
+      "kind": "behavior",
+      "subject": ["IMCOT", "IMCSC", "IMSEC"],
+      "value": {
+        "IMCOT": "IMDIV of IMCOS and IMSIN, with the argument evaluated once",
+        "IMCSC": "IMDIV of 1 and IMSIN",
+        "IMSEC": "IMDIV of 1 and IMCOS",
+        "constraints": "none; division by a zero sine or cosine returns the error from IMDIV"
+      },
+      "viewer_relevance": "Express the three reciprocal trig functions as IMDIV calls over the primary helpers, so one zero-division rule covers them all.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.8.9 IMCOT, §6.8.10 IMCSC, §6.8.22 IMSEC" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.complex.hyperbolicPrimary",
+      "kind": "behavior",
+      "subject": ["IMCOSH", "IMSINH"],
+      "value": {
+        "IMCOSH": "for a + bi, the real part is cosh(a) cos(b) and the imaginary part is sinh(a) sin(b)",
+        "IMSINH": "for a + bi, the real part is sinh(a) cos(b) and the imaginary part is cosh(a) sin(b)",
+        "constraints": "none"
+      },
+      "viewer_relevance": "Implement the hyperbolic pair as separate component formulas rather than deriving them from the circular pair, and test a purely real and a purely imaginary input for each.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.8.8 IMCOSH, §6.8.21 IMSINH" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.complex.hyperbolicReciprocal",
+      "kind": "behavior",
+      "subject": ["IMCSCH", "IMSECH"],
+      "value": {
+        "IMCSCH": "IMDIV of 1 and IMSINH",
+        "IMSECH": "IMDIV of 1 and IMCOSH",
+        "constraints": "none; division by a zero hyperbolic value returns the error from IMDIV"
+      },
+      "viewer_relevance": "Build IMCSCH and IMSECH from the hyperbolic helpers so their zero handling matches IMDIV.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.8.11 IMCSCH, §6.8.23 IMSECH" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.db.matchingModel",
+      "kind": "behavior",
+      "subject": ["Database", "Field", "Criteria"],
+      "value": {
+        "arguments": "every database function takes a Database range, a Field selector and a Criteria range; the database functions share this three-argument shape",
+        "record_selection": "only records that satisfy the Criteria range are passed to the aggregate",
+        "host_sensitivity": "results can change with the host switches for regular expressions, wildcards and whole-cell matching in criteria, so those switches belong in the file's metadata"
+      },
+      "viewer_relevance": "Implement one criteria matcher and share it across all twelve database functions; host switches must be read before any database result is cached.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.9.1 General" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.db.aggregates",
+      "kind": "behavior",
+      "subject": ["DAVERAGE", "DSUM", "DPRODUCT"],
+      "value": {
+        "DAVERAGE": "the average field value over matching records, as AVERAGE would compute it",
+        "DSUM": "the sum of the field over matching records, as SUM would compute it",
+        "DPRODUCT": "the product of the field over matching records only",
+        "constraints": "none"
+      },
+      "viewer_relevance": "Reuse the ordinary AVERAGE, SUM and product paths over the filtered record set so a database aggregate and its plain counterpart stay in agreement.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.9.2 DAVERAGE, §6.9.8 DPRODUCT, §6.9.11 DSUM" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.db.counts",
+      "kind": "behavior",
+      "subject": ["DCOUNT", "DCOUNTA"],
+      "value": {
+        "DCOUNT": "counts matching records whose field holds a numeric value, as COUNT does; when Field is omitted it counts every matching record",
+        "DCOUNTA": "counts matching records whose field holds any value, as COUNTA does; when Field is omitted it counts every matching record",
+        "distinction": "DCOUNT ignores text and empty cells in the field; DCOUNTA counts text as well"
+      },
+      "viewer_relevance": "Make the Field argument optional in both counters, and test DCOUNT against text values so it does not over-count.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.9.3 DCOUNT, §6.9.4 DCOUNTA" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.db.dget",
+      "kind": "behavior",
+      "subject": ["DGET"],
+      "value": {
+        "result": "returns the field value of the single record that matches the criteria",
+        "no_match": "zero matching records returns an error",
+        "multiple_matches": "more than one matching record returns an error"
+      },
+      "viewer_relevance": "Surface both error cases distinctly to the user; DGET is only a lookup when the criteria select exactly one row.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.9.5 DGET" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.db.extremes",
+      "kind": "behavior",
+      "subject": ["DMAX", "DMIN"],
+      "value": {
+        "DMAX": "the maximum field value among matching records, as MAX computes it",
+        "DMIN": "the minimum field value among matching records, as MIN computes it",
+        "constraints": "none"
+      },
+      "viewer_relevance": "Apply the criteria before taking the extreme; an extreme computed over the whole column is a common mistake.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.9.6 DMAX, §6.9.7 DMIN" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.db.deviationVariance",
+      "kind": "behavior",
+      "subject": ["DSTDEV", "DSTDEVP", "DVAR", "DVARP"],
+      "value": {
+        "DSTDEV": "sample standard deviation over matching records, as STDEV computes it",
+        "DSTDEVP": "population standard deviation over matching records, as STDEVP computes it",
+        "DVAR": "sample variance over matching records, as VAR computes it",
+        "DVARP": "population variance over matching records, as VARP computes it",
+        "constraints": "none"
+      },
+      "viewer_relevance": "Pick the sample or population variant by name, and make sure the filtered set is the input to the same statistics code the plain functions use.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.9.9 DSTDEV, §6.9.10 DSTDEVP, §6.9.12 DVAR, §6.9.13 DVARP" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.complexDb.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["complex number functions", "database functions"],
+      "value": [
+        "1. Parse complex text with i or j suffixes, and reject uppercase suffixes when passed explicitly.",
+        "2. Define IMARGUMENT(0) behaviour in the viewer's documentation, since the spec allows zero or an error.",
+        "3. Route IMDIV-based reciprocal functions through one divide-by-zero error path.",
+        "4. Implement IMLN first and derive IMLOG10, IMLOG2 and IMPOWER from it.",
+        "5. Apply one criteria matcher, with host regex and wildcard switches read before evaluation, across all database functions.",
+        "6. Return the error token for DGET when zero or several records match, instead of picking one."
+      ],
+      "viewer_relevance": "Ordered checklist for evaluating ODF complex-number and database functions without interoperability drift.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.8 Complex Number Functions (synthesized), §6.9 Database Functions (synthesized)" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}
