@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "conformance_overrides": {
+    "odf-pdf-deep.json": {
+      "fact_sets": [
+        "odf-enhanced-geometry-3d",
+        "odf-indexes-toc-bib",
+        "pdf-acroform-calc-js",
+        "pdf-pades-crypto-3d-richmedia"
+      ]
+    },
+    "pdf-fonts-security.json": {
+      "fact_sets": [
+        "pdf-embedded-font-programs",
+        "pdf-fonts-encoding",
+        "pdf-forms-security",
+        "pdf-text-operators",
+        "pdf-typography-metrics"
+      ]
+    },
+    "pdf-interactive-structure.json": {
+      "fact_sets": [
+        "pdf-actions-transitions-measure",
+        "pdf-annotation-subtypes",
+        "pdf-annotations-navigation",
+        "pdf-forms-security"
+      ]
+    },
+    "pdf-crypto-filters.json": {
+      "fact_sets": ["pdf-encryption-cryptography", "pdf-streams-filters-images"]
+    },
+    "pdf-doc-formatting.json": {
+      "fact_sets": ["pdf-document-formatting-bridge", "pdf-document-metadata-files"]
+    },
+    "pdf-shading-composition.json": {
+      "fact_sets": ["pdf-compositing-blending-math", "pdf-patterns-gradients-fills"]
+    },
+    "pdf-color-producers.json": {
+      "fact_sets": ["pdf-color-management-spaces", "pdf-producer-formatting-quirks"]
+    },
+    "pdf-archival-and-forms.json": {
+      "fact_sets": [
+        "pdf-archival-accessibility-profiles",
+        "pdf-forms-fdf-calc",
+        "pdf-multimedia-portfolios-profiles"
+      ]
+    },
+    "pdf-viewer-edge-cases.json": {
+      "fact_sets": ["pdf-parser-recovery-resilience", "pdf-viewer-rendering-edge-cases"]
+    },
+    "pdf-image-and-functions.json": {
+      "fact_sets": [
+        "pdf-functions-shadings-ocg-deep",
+        "pdf-image-masking-matte-decode",
+        "pdf-images-filters-deep"
+      ]
+    },
+    "presentation-visuals-media.json": {
+      "fact_sets": [
+        "dml-shapes-transforms",
+        "odf-presentation-media-tables-effects",
+        "pml-media-smartart-effects"
+      ]
+    },
+    "presentation-masters-anim.json": {
+      "fact_sets": ["odf-presentation-masters-anim-views", "pml-masters-view-ink"]
+    }
+  },
+  "alloy": {
+    "bookmarks.als": { "fact_sets": ["wml-links-notes"] },
+    "charts.als": { "fact_sets": ["dml-charts", "sml-workbook-cells"] },
+    "comments.als": { "fact_sets": ["wml-revisions-comments"] },
+    "drawings.als": { "fact_sets": ["wml-drawings-images"] },
+    "encryption.als": { "fact_sets": ["opc-security-encryption"] },
+    "fields.als": { "fact_sets": ["wml-fields-basic"] },
+    "fonts.als": { "fact_sets": ["wml-fonts-scripts"] },
+    "markup_compat.als": { "fact_sets": ["mce-compat"] },
+    "math_delims.als": { "fact_sets": ["omml-math"] },
+    "notes.als": { "fact_sets": ["wml-links-notes"] },
+    "numbering.als": { "fact_sets": ["wml-numbering-basic"] },
+    "odf_manifest.als": { "fact_sets": ["odf-security-encryption", "opc-packaging"] },
+    "odf_manifest_crypto.als": { "fact_sets": ["odf-security-encryption"] },
+    "odf_style_cycles.als": { "fact_sets": ["style-resolution"] },
+    "packaging.als": { "fact_sets": ["opc-packaging"] },
+    "pivot_caches.als": { "fact_sets": ["sml-pivottables"] },
+    "presentations.als": { "fact_sets": ["pml-slides-placeholders"] },
+    "sdt_controls.als": { "fact_sets": ["wml-forms-controls"] },
+    "sections.als": { "fact_sets": ["wml-sections-pages"] },
+    "sheet_breaks.als": { "fact_sets": ["sml-page-setup-breaks"] },
+    "sheet_comments.als": { "fact_sets": ["sml-comments-validation"] },
+    "sheet_merges.als": { "fact_sets": ["sml-workbook-cells"] },
+    "sheet_outlines.als": { "fact_sets": ["sml-views-outlines"] },
+    "sheet_styles.als": { "fact_sets": ["sml-formats-formulas"] },
+    "sheet_tables.als": { "fact_sets": ["sml-tables-filters-print"] },
+    "slide_comments.als": { "fact_sets": ["pml-comments-shows"] },
+    "slide_connectors.als": { "fact_sets": ["dml-connectors-lines"] },
+    "slide_links.als": { "fact_sets": ["pml-transitions-timing"] },
+    "slide_masters.als": { "fact_sets": ["pml-slides-placeholders"] },
+    "slide_tables.als": { "fact_sets": ["dml-shapes-transforms"] },
+    "smartart_diagrams.als": { "fact_sets": ["dml-smartart-diagrams"] },
+    "sml_dynamic_arrays.als": { "fact_sets": ["sml-modern-excel-extensions"] },
+    "spreadsheets.als": { "fact_sets": ["sml-workbook-cells"] },
+    "styles.als": { "fact_sets": ["style-resolution", "wml-paragraph-run-basic"] },
+    "theme_colors.als": { "fact_sets": ["dml-theme-colors"] },
+    "vml_drawings.als": { "fact_sets": ["vml-shapes-drawings"] },
+    "word_tables.als": { "fact_sets": ["wml-tables-basic"] },
+    "wml_comments_ext.als": { "fact_sets": ["wml-modern-extensions-subparts"] },
+    "wml_customxml.als": { "fact_sets": ["wml-modern-extensions-subparts"] },
+    "pdf_acroform.als": { "fact_sets": ["pdf-forms-security"] },
+    "pdf_annot_popup.als": { "fact_sets": ["pdf-annotations-navigation"] },
+    "pdf_encrypt.als": { "fact_sets": ["pdf-forms-security"] },
+    "pdf_form_ap.als": { "fact_sets": ["pdf-forms-appearance-rendering"] },
+    "pdf_ocg.als": { "fact_sets": ["pdf-patterns-shadings-ocg"] },
+    "pdf_pagetree.als": { "fact_sets": ["pdf-pages-boxes"] },
+    "pdf_resources.als": { "fact_sets": ["pdf-fonts-encoding"] },
+    "pdf_signature_byterange.als": { "fact_sets": ["pdf-pades-crypto-3d-richmedia"] },
+    "pdf_struct_parent_tree.als": { "fact_sets": ["pdf-tagged-structure"] },
+    "pdf_struct_tree.als": { "fact_sets": ["pdf-tagged-structure"] },
+    "pdf_xref.als": { "fact_sets": ["pdf-syntax-xref"] }
+  }
+}

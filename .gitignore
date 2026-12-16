@@ -60,4 +60,6 @@ harness/rust/Cargo.lock
 harness/typescript/dist/
 harness/typescript/node_modules/
 harness/typescript/package-lock.json
+__pycache__/
+*.py[cod]
 .DS_Store

@@ -153,3 +153,157 @@ facts-digest: 1539098e4a28
 | wml-tables-advanced | 13 | 12 | 0 | 1 | 0 |
 | wml-tables-basic | 14 | 13 | 0 | 1 | 0 |
 | wml-tabs-breaks | 14 | 13 | 0 | 1 | 1 |
+
+## Formal Verification & Corpus Coverage Matrix
+
+Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`), Alloy structural models (`formal/alloy/*.als`), and corpus fixtures linked from page `tests:` frontmatter.
+
+### Coverage summary
+
+| Metric | Count |
+|---|---:|
+| Fact sets (total) | 132 |
+| Unique facts | 1797 |
+| Fact sets with Lean conformance suite(s) | 114 |
+| Fact sets with Alloy structural model(s) | 43 |
+| Fact sets with paired corpus fixture(s) | 126 |
+| Fact sets with Alloy corpus fixture(s) | 32 |
+| Fact sets with any corpus fixture | 130 |
+
+### Per fact set
+
+| Fact Set | Facts | Lean Suites (Vectors) | Alloy Models | Corpus Fixtures |
+|---|---:|---|---|---|
+| dml-charts | 23 | charts (26) | charts | 1 paired, 1 alloy |
+| dml-connectors-lines | 13 | connectors-lines (10) | slide_connectors | 1 paired, 1 alloy |
+| dml-preset-guides-effects | 15 | dml-guides-effects (12) | — | 1 paired |
+| dml-shapes-transforms | 13 | drawing-transforms (11), presentation-visuals-media (7) | slide_tables | 1 paired |
+| dml-smartart-diagrams | 14 | dml-guides-effects (12) | smartart_diagrams | — |
+| dml-theme-colors | 12 | theme-colors (15) | theme_colors | 2 paired |
+| formula-evaluator-semantics | 15 | formula-semantics (22) | — | 1 paired |
+| mce-compat | 14 | markup-compat (14) | markup_compat | 1 paired, 1 alloy |
+| metafile-wmf-emf | 15 | vml-metafiles (10) | — | — |
+| odf-charts | 11 | charts (26) | — | 1 paired |
+| odf-colors-gradients | 13 | theme-colors (15) | — | 2 paired |
+| odf-columns-bidi-sections | 12 | columns-bidi-sdt (12) | — | 1 paired |
+| odf-datapilot | 13 | spreadsheet-pivottables (10) | — | 1 paired |
+| odf-decorations-borders | 12 | decorations-borders (12) | — | 1 paired |
+| odf-draw-connectors-lines | 12 | connectors-lines (10) | — | 1 paired |
+| odf-draw-shapes-tables | 11 | drawing-transforms (11) | — | 1 paired |
+| odf-enhanced-geometry-3d | 15 | dml-guides-effects (12), odf-pdf-deep (14) | — | 1 paired |
+| odf-fields-basic | 12 | fields (10) | — | 2 paired |
+| odf-fonts-scripts | 17 | fonts-scripts (22) | — | 1 paired |
+| odf-foreign-fallback | 13 | markup-compat (14) | — | 1 paired |
+| odf-forms-controls | 12 | form-controls (10) | — | 1 paired |
+| odf-frames-images | 14 | drawings (13) | — | 1 paired |
+| odf-indexes-toc-bib | 12 | dml-guides-effects (12), odf-pdf-deep (14) | — | 2 paired |
+| odf-links-notes | 12 | links-notes (12) | — | 2 paired |
+| odf-math | 11 | math-equations (11) | — | 1 paired |
+| odf-numbering-basic | 12 | numbering (10) | — | 2 paired |
+| odf-openformula-errors-arrays | 12 | formula-semantics (22) | — | 1 paired |
+| odf-page-layout | 15 | page-layout (23) | — | 2 paired |
+| odf-paragraph-layout | 19 | paragraph-layout (24) | — | 2 paired |
+| odf-presentation-comments-shows | 12 | presentation-comments-shows (10) | — | 1 paired |
+| odf-presentation-layout-text-hf | 14 | presentation-text-layout (10) | — | 1 paired |
+| odf-presentation-masters-anim-views | 16 | presentation-masters-anim (7) | — | 4 paired |
+| odf-presentation-media-tables-effects | 13 | presentation-visuals-media (7) | — | 6 paired |
+| odf-presentation-slides | 12 | presentation-slides (11) | — | 2 paired |
+| odf-presentation-transitions | 12 | presentation-transitions (10) | — | 1 paired |
+| odf-revisions-comments | 12 | revisions-comments (10) | — | 1 paired |
+| odf-security-encryption | 11 | security-packaging (16) | odf_manifest, odf_manifest_crypto | 2 alloy |
+| odf-settings-metadata | 13 | settings-metadata (12) | — | 1 paired |
+| odf-spreadsheet-annotations-validation | 12 | spreadsheet-validation (10) | — | 1 paired |
+| odf-spreadsheet-cells | 13 | spreadsheet-cells (11) | — | 2 paired |
+| odf-spreadsheet-formats | 12 | spreadsheet-formats (12) | — | 2 paired |
+| odf-spreadsheet-page-setup-breaks | 12 | spreadsheet-page-setup (10) | — | 1 paired |
+| odf-spreadsheet-tables-filters | 11 | spreadsheet-tables-filters (10) | — | 1 paired |
+| odf-spreadsheet-views-outlines | 12 | spreadsheet-views-outlines (10) | — | 1 paired |
+| odf-tables-advanced | 12 | tables-advanced (12) | — | 1 paired |
+| odf-tables-basic | 12 | tables (10) | — | 3 paired |
+| odf-tabs-breaks | 12 | tabs-breaks (12) | — | 1 paired |
+| odf-text-p-span-basic | 12 | — | — | 5 paired |
+| omml-math | 14 | math-equations (11) | math_delims | 1 paired |
+| opc-packaging | 15 | opc (12) | odf_manifest, packaging | 2 paired, 2 alloy |
+| opc-security-encryption | 12 | security-packaging (16) | encryption | 1 alloy |
+| pdf-acroform-calc-js | 14 | odf-pdf-deep (14), pdf-patterns-ocg-sig (7) | — | 2 paired |
+| pdf-actions-transitions-measure | 13 | pdf-interactive-structure (7) | — | 1 paired |
+| pdf-annotation-subtypes | 13 | pdf-interactive-structure (7) | — | 1 paired, 1 alloy |
+| pdf-annotations-navigation | 13 | pdf-interactive-structure (7) | pdf_annot_popup | 1 paired |
+| pdf-archival-accessibility-profiles | 13 | pdf-archival-and-forms (18) | — | 1 paired |
+| pdf-color-management-spaces | 13 | pdf-color-producers (7) | — | 1 paired |
+| pdf-colors-transparency | 14 | — | — | 1 paired |
+| pdf-complex-scripts-cjk | 13 | — | — | 2 paired |
+| pdf-compositing-blending-math | 13 | pdf-shading-composition (7) | — | 1 paired |
+| pdf-document-formatting-bridge | 14 | pdf-doc-formatting (12) | — | 2 paired |
+| pdf-document-metadata-files | 13 | pdf-doc-formatting (12) | — | 2 paired |
+| pdf-embedded-font-programs | 16 | pdf-fonts-security (17) | — | 1 paired |
+| pdf-encryption-cryptography | 13 | pdf-crypto-filters (7) | — | 1 alloy |
+| pdf-filespec-trees-incremental | 13 | — | — | 3 paired |
+| pdf-fonts-encoding | 14 | pdf-fonts-security (17) | pdf_resources | 1 paired, 1 alloy |
+| pdf-forms-appearance-rendering | 13 | — | pdf_form_ap | 1 paired |
+| pdf-forms-fdf-calc | 13 | pdf-archival-and-forms (18) | — | 1 paired, 1 alloy |
+| pdf-forms-security | 14 | pdf-fonts-security (17), pdf-interactive-structure (7) | pdf_acroform, pdf_encrypt | 1 paired, 1 alloy |
+| pdf-functions-shadings-ocg-deep | 13 | pdf-image-and-functions (9) | — | 3 paired |
+| pdf-graphics-ctm | 14 | pdf-graphics-ctm (7) | — | 1 paired |
+| pdf-image-masking-matte-decode | 14 | pdf-image-and-functions (9) | — | 2 paired |
+| pdf-images-filters-deep | 13 | pdf-image-and-functions (9) | — | 1 paired |
+| pdf-lexical-linearization | 13 | — | — | 1 paired |
+| pdf-multimedia-portfolios-profiles | 13 | pdf-archival-and-forms (18) | — | 1 paired |
+| pdf-pades-crypto-3d-richmedia | 14 | odf-pdf-deep (14), pdf-patterns-ocg-sig (7) | pdf_signature_byterange | 2 paired, 1 alloy |
+| pdf-page-geometry-viewport | 13 | — | — | 2 paired |
+| pdf-pages-boxes | 14 | pdf-pages-boxes (7) | pdf_pagetree | 1 paired, 1 alloy |
+| pdf-pagination-imposition | 13 | — | — | 2 paired |
+| pdf-parser-recovery-resilience | 13 | pdf-viewer-edge-cases (9) | — | 2 paired |
+| pdf-paths-extgstate | 13 | pdf-paths-extgstate (11) | — | 1 paired |
+| pdf-patterns-gradients-fills | 13 | pdf-shading-composition (7) | — | 1 paired |
+| pdf-patterns-shadings-ocg | 13 | — | pdf_ocg | 1 paired |
+| pdf-prepress-outputintents | 12 | — | — | 2 paired |
+| pdf-producer-formatting-quirks | 15 | pdf-color-producers (7) | — | 2 paired |
+| pdf-semantic-structure-reflow | 13 | — | — | 1 paired |
+| pdf-signatures-dss | 13 | — | — | 1 paired |
+| pdf-streams-filters-images | 13 | pdf-crypto-filters (7) | — | 1 paired |
+| pdf-syntax-xref | 13 | pdf-syntax-xref (7) | pdf_xref | 1 paired, 1 alloy |
+| pdf-tagged-attributes-layout | 13 | — | — | 1 paired, 1 alloy |
+| pdf-tagged-structure | 13 | — | pdf_struct_parent_tree, pdf_struct_tree | 1 paired, 1 alloy |
+| pdf-text-layout-bidi | 17 | — | — | 1 paired |
+| pdf-text-operators | 19 | pdf-fonts-security (17) | — | 1 paired |
+| pdf-type3-encodings-cmaps | 15 | — | — | 1 paired |
+| pdf-typography-metrics | 14 | pdf-fonts-security (17) | — | 1 paired |
+| pdf-vector-precision-layout | 15 | — | — | 2 paired |
+| pdf-viewer-rendering-edge-cases | 14 | pdf-viewer-edge-cases (9) | — | 5 paired |
+| pml-comments-shows | 12 | presentation-comments-shows (10) | slide_comments | 1 paired, 1 alloy |
+| pml-layout-text-hf | 18 | presentation-text-layout (10) | — | 1 paired, 1 alloy |
+| pml-masters-view-ink | 13 | presentation-masters-anim (7) | — | 4 paired |
+| pml-media-smartart-effects | 15 | presentation-visuals-media (7) | — | 5 paired, 1 alloy |
+| pml-slides-placeholders | 14 | presentation-slides (11) | presentations, slide_masters | 2 paired, 1 alloy |
+| pml-transitions-timing | 13 | presentation-transitions (10) | slide_links | 1 paired, 1 alloy |
+| sml-comments-validation | 12 | spreadsheet-validation (10) | sheet_comments | 1 paired, 1 alloy |
+| sml-formats-formulas | 15 | spreadsheet-formats (12) | sheet_styles | 2 paired |
+| sml-formulas-errors-arrays | 13 | formula-semantics (22) | — | 1 paired |
+| sml-modern-excel-extensions | 15 | formula-semantics (22) | sml_dynamic_arrays | 1 paired, 1 alloy |
+| sml-page-setup-breaks | 13 | spreadsheet-page-setup (10) | sheet_breaks | 1 paired, 1 alloy |
+| sml-pivottables | 13 | spreadsheet-pivottables (10) | pivot_caches | 1 paired, 1 alloy |
+| sml-tables-filters-print | 12 | spreadsheet-tables-filters (10) | sheet_tables | 1 paired |
+| sml-views-outlines | 14 | spreadsheet-views-outlines (10) | sheet_outlines | 1 paired, 1 alloy |
+| sml-workbook-cells | 12 | spreadsheet-cells (11) | charts, sheet_merges, spreadsheets | 2 paired, 1 alloy |
+| style-resolution | 13 | style-resolution (11) | odf_style_cycles, styles | 2 paired, 2 alloy |
+| units-measures | 16 | units (12) | — | 2 paired |
+| vml-shapes-drawings | 15 | vml-metafiles (10) | vml_drawings | 1 alloy |
+| wml-columns-bidi-sdt | 13 | columns-bidi-sdt (12) | — | 1 paired |
+| wml-decorations-borders | 15 | decorations-borders (12) | — | 1 paired |
+| wml-drawings-images | 14 | drawings (13) | drawings | 1 paired |
+| wml-fields-basic | 13 | fields (10) | fields | 2 paired |
+| wml-fonts-scripts | 18 | fonts-scripts (22) | fonts | 1 paired, 1 alloy |
+| wml-forms-controls | 12 | form-controls (10) | sdt_controls | 1 paired, 1 alloy |
+| wml-links-notes | 16 | links-notes (12) | bookmarks, notes | 2 paired |
+| wml-modern-extensions-subparts | 15 | wml-modern (8) | wml_comments_ext, wml_customxml | 1 paired, 2 alloy |
+| wml-numbering-basic | 12 | numbering (10) | numbering | 2 paired |
+| wml-paragraph-layout | 25 | paragraph-layout (24) | — | 2 paired |
+| wml-paragraph-run-basic | 14 | — | styles | 5 paired |
+| wml-revisions-comments | 13 | revisions-comments (10) | comments | 1 paired |
+| wml-sections-pages | 17 | page-layout (23) | sections | 2 paired |
+| wml-settings-metadata | 14 | settings-metadata (12) | — | 1 paired |
+| wml-tables-advanced | 13 | tables-advanced (12) | — | 1 paired |
+| wml-tables-basic | 14 | tables (10) | word_tables | 3 paired |
+| wml-tabs-breaks | 14 | tabs-breaks (12) | — | 1 paired |
+

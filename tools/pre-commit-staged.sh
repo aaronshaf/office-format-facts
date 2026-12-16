@@ -92,6 +92,12 @@ if match '^harness/rust/'; then
   ran=1
 fi
 
+if match '^harness/python/'; then
+  echo "→ Python harness"
+  python3 harness/python/run.py
+  ran=1
+fi
+
 if match '^formal/lean/'; then
   echo "NOTE: Lean lake build is deferred to post-merge / CI (make lean)."
   ran=1

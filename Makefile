@@ -1,4 +1,4 @@
-.PHONY: check-all check-fast tools-build generate fetch-specs validate-json lean alloy similarity conformance hooks help
+.PHONY: check-all check-fast tools-build generate fetch-specs validate-json lean alloy similarity conformance fuzz hooks help
 
 TSC := ./harness/typescript/node_modules/.bin/tsc
 
@@ -14,6 +14,7 @@ help:
 	@echo "  alloy          Run formal/alloy models"
 	@echo "  similarity     Similarity gate (needs fetch-specs)"
 	@echo "  conformance    Run Rust & TypeScript conformance harnesses"
+	@echo "  fuzz           Seeded property fuzzing + TS/Python/Rust differential (post-merge CI)"
 	@echo "  hooks          Enable .githooks/pre-commit (staged checks)"
 
 check-all:
@@ -54,6 +55,9 @@ similarity: fetch-specs
 
 conformance:
 	bash tools/run_harness_stubs.sh
+
+fuzz:
+	bash tools/run-fuzz.sh
 
 hooks:
 	chmod +x .githooks/pre-commit tools/pre-commit-staged.sh
