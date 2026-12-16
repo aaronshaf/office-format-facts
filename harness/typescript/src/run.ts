@@ -61,6 +61,7 @@ export const SUITE_FILES = [
   "pdf-image-and-functions.json",
   "vml-metafiles.json",
   "dml-guides-effects.json",
+  "wml-modern.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -2535,6 +2536,32 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       }
       if ("smartArtPtType" in input) {
         return { semantic: ["doc", "node", "asst"].includes(String(input.smartArtPtType)) };
+      }
+      break;
+    }
+    case "wml-modern": {
+      // Mirrors formal/lean WmlModern: tracked-format view, comment done flag,
+      // w14:paraId range check, and storeItemID GUID normalisation.
+      if ("parentVal" in input) {
+        const value = input.showOriginal === true ? String(input.changeVal) : String(input.parentVal);
+        return { value };
+      }
+      if ("doneAttr" in input) {
+        return { resolved: input.doneAttr === "1" };
+      }
+      if ("hex8" in input) {
+        const hex = String(input.hex8);
+        if (!/^[0-9A-Fa-f]{8}$/.test(hex)) return { valid: false };
+        const v = parseInt(hex, 16);
+        return { valid: v >= 1 && v <= 0x7fffffff };
+      }
+      if ("guidA" in input) {
+        const norm = (s: string): string => {
+          let t = s.startsWith("{") ? s.slice(1) : s;
+          if (t.endsWith("}")) t = t.slice(0, -1);
+          return t.replace(/[a-f]/g, (c) => c.toUpperCase());
+        };
+        return { match: norm(String(input.guidA)) === norm(String(input.guidB)) };
       }
       break;
     }

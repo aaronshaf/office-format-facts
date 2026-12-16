@@ -73,6 +73,7 @@ pub const SUITE_FILES: &[&str] = &[
     "pdf-image-and-functions.json",
     "vml-metafiles.json",
     "dml-guides-effects.json",
+    "wml-modern.json",
 ];
 
 pub trait ViewerOracle {
@@ -3622,6 +3623,41 @@ fn eval_dml_guides_effects(input: &Value) -> Value {
     panic!("dml-guides-effects input {:?}", input);
 }
 
+/// Lower-cases-to-upper for hex letters `a`..`f`, strips one leading `{` and one trailing `}`
+/// (formal/lean WmlModern.normalizeStoreItemGuid).
+fn normalize_store_item_guid(s: &str) -> String {
+    let t = s.strip_prefix('{').unwrap_or(s);
+    let t = t.strip_suffix('}').unwrap_or(t);
+    t.chars()
+        .map(|c| if ('a'..='f').contains(&c) { c.to_ascii_uppercase() } else { c })
+        .collect()
+}
+
+/// Tracked-format view, comment done flag, w14:paraId validity, and storeItemID matching
+/// (formal/lean WmlModern).
+fn eval_wml_modern(input: &Value) -> Value {
+    if let Some(parent) = input.get("parentVal").and_then(|v| v.as_str()) {
+        let change = input["changeVal"].as_str().unwrap_or("");
+        let show_original = input["showOriginal"].as_bool().unwrap_or(false);
+        let value = if show_original { change } else { parent };
+        return json!({ "value": value });
+    }
+    if input.get("doneAttr").is_some() {
+        return json!({ "resolved": input["doneAttr"].as_str() == Some("1") });
+    }
+    if let Some(hex) = input.get("hex8").and_then(|v| v.as_str()) {
+        let valid = hex.len() == 8
+            && hex.bytes().all(|b| b.is_ascii_hexdigit())
+            && matches!(u32::from_str_radix(hex, 16), Ok(v) if (1..=0x7FFF_FFFF).contains(&v));
+        return json!({ "valid": valid });
+    }
+    if let Some(a) = input.get("guidA").and_then(|v| v.as_str()) {
+        let b = input["guidB"].as_str().unwrap_or("");
+        return json!({ "match": normalize_store_item_guid(a) == normalize_store_item_guid(b) });
+    }
+    panic!("wml-modern input {:?}", input);
+}
+
 pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
     match suite {
         "units" => eval_units(input),
@@ -3679,6 +3715,7 @@ pub fn reference_evaluate(suite: &str, input: &Value) -> Value {
         "pdf-image-and-functions" => eval_pdf_image_and_functions(input),
         "vml-metafiles" => eval_vml_metafiles(input),
         "dml-guides-effects" => eval_dml_guides_effects(input),
+        "wml-modern" => eval_wml_modern(input),
         other => panic!("unknown suite {other}"),
     }
 }
