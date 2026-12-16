@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 021a7db8dab9
+facts-digest: fea9878be9c4
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 166 |
-| Unique facts | 2294 |
+| Fact sets | 168 |
+| Unique facts | 2329 |
 | Mappings | 49 |
-| Pages | 167 |
+| Pages | 169 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -147,9 +147,11 @@ facts-digest: 021a7db8dab9
 | pml-masters-handouts-modern-ext | 14 | 13 | 0 | 1 | 0 |
 | pml-masters-view-ink | 13 | 12 | 0 | 1 | 0 |
 | pml-media-smartart-effects | 15 | 14 | 0 | 1 | 0 |
+| pml-modern-comments-tasks-reactions | 17 | 17 | 0 | 0 | 0 |
 | pml-odp-animations-timing | 12 | 10 | 0 | 2 | 0 |
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |
 | pml-transitions-timing | 13 | 12 | 0 | 1 | 1 |
+| pml-zoom-tracks-revisions | 18 | 18 | 0 | 0 | 0 |
 | shared-bibliography | 18 | 18 | 0 | 0 | 0 |
 | shared-customxml-characteristics | 16 | 16 | 0 | 0 | 0 |
 | sml-comments-validation | 12 | 11 | 0 | 1 | 1 |
@@ -196,8 +198,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 166 |
-| Unique facts | 2294 |
+| Fact sets (total) | 168 |
+| Unique facts | 2329 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -334,9 +336,11 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pml-masters-handouts-modern-ext | 14 | — | — | — |
 | pml-masters-view-ink | 13 | presentation-masters-anim (7) | — | 4 paired |
 | pml-media-smartart-effects | 15 | presentation-visuals-media (7) | — | 5 paired, 1 alloy |
+| pml-modern-comments-tasks-reactions | 17 | — | — | — |
 | pml-odp-animations-timing | 12 | animations-timing (6), presentation-slides (11) | — | — |
 | pml-slides-placeholders | 14 | presentation-slides (11) | presentations, slide_masters | 2 paired, 1 alloy |
 | pml-transitions-timing | 13 | presentation-transitions (10) | slide_links | 1 paired, 1 alloy |
+| pml-zoom-tracks-revisions | 18 | — | — | — |
 | shared-bibliography | 18 | — | — | — |
 | shared-customxml-characteristics | 16 | — | — | — |
 | sml-comments-validation | 12 | spreadsheet-validation (10) | sheet_comments | 1 paired, 1 alloy |
