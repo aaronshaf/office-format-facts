@@ -28,6 +28,9 @@
             "MS-PPTX",
             "MS-ODRAWXML",
             "MS-OFFCRYPTO",
+            "MS-WMF",
+            "MS-EMF",
+            "MS-EMFPLUS",
             "MS-OODF",
             "MS-OODF2",
             "MS-OODF3",
@@ -38,6 +41,7 @@
             "LibreOffice-ODF-extensions",
             "ISO-32000-1",
             "ISO-32000-2",
+            "ISO-14496-22",
             "corpus",
             "observation"
           ]
