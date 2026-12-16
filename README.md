@@ -92,6 +92,10 @@ Normative PDFs/HTMLs are **never committed**; `tools/src/fetch-specs.ts` downloa
 - **PDF:** ISO 32000-1 (PDF 1.7) & ISO 32000-2 (PDF 2.0) + ISO 16684-1 (XMP) + PDF Association Arlington Model
 - **OpenXPS:** [ECMA-388 (1st ed.)](https://www.ecma-international.org/publications-and-standards/standards/ecma-388/) + MS-XPS-1.0
 
+## Contributing
+
+Contributions are welcome across all layers — add or verify format facts (`facts/`), cross-format mappings (`mappings/`), Lean 4 proofs & conformance vectors (`formal/lean/`, `harness/`), Alloy models (`formal/alloy/`), or empirical compatibility findings from real documents (without committing copyrighted spec prose or binary files). Fork the repo, run `make check-fast` on your branch, and open a pull request — see [CONTRIBUTING.md](CONTRIBUTING.md) for the clean-room rules and full workflow.
+
 ## License
 
 The entire repository (facts, pages, mappings, formal models, corpus fixtures, conformance vectors, and tooling) is licensed under the **Apache License, Version 2.0** (`Apache-2.0`) — see [LICENSE](LICENSE). Individual files intentionally omit per-file license headers or metadata fields.
