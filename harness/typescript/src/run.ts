@@ -59,6 +59,7 @@ export const SUITE_FILES = [
   "pdf-archival-and-forms.json",
   "pdf-viewer-edge-cases.json",
   "pdf-image-and-functions.json",
+  "vml-metafiles.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -2393,6 +2394,55 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       if ("smaskInData" in input) {
         const m = Number(input.smaskInData);
         return { mode: m === 1 ? "unpremultiplied" : m === 2 ? "premultiplied" : "ignore" };
+      }
+      break;
+    }
+    case "vml-metafiles": {
+      // Euclidean division (matches Lean `Int` `/`): floor for positive divisors.
+      const ediv = (n: number, d: number): number => {
+        const q = Math.trunc(n / d);
+        const r = n - q * d;
+        return r < 0 ? (d > 0 ? q - 1 : q + 1) : q;
+      };
+      if ("x" in input) {
+        const size = Number(input.coordSize);
+        const projected =
+          size === 0
+            ? 0
+            : ediv((Number(input.x) - Number(input.coordOrigin)) * Number(input.boxExtent), size);
+        return { projected };
+      }
+      if ("vmlFixed65536" in input) {
+        return { perMille: ediv(Number(input.vmlFixed65536) * 1000, 65536) };
+      }
+      if ("vmlFlip" in input) {
+        const flips: Record<string, [boolean, boolean]> = {
+          x: [true, false],
+          y: [false, true],
+          xy: [true, true],
+          yx: [true, true],
+        };
+        const [flipX, flipY] = flips[String(input.vmlFlip)] ?? [false, false];
+        return { flipX, flipY };
+      }
+      if ("emfSignature" in input) {
+        return { valid: Number(input.emfSignature) === 0x464d4520 };
+      }
+      if ("emfFrameLo" in input) {
+        const span = (Number(input.emfFrameHi) - Number(input.emfFrameLo)) * 1440;
+        return { twips: ediv(span, 2540) };
+      }
+      if ("emfIhObject" in input) {
+        return { isStock: Number(input.emfIhObject) >= 0x80000000 };
+      }
+      if ("emfPlusCommentId" in input) {
+        return { valid: Number(input.emfPlusCommentId) === 0x2b464d45 };
+      }
+      if ("emfPlusDualFlags" in input) {
+        return { isDual: (Number(input.emfPlusDualFlags) & 1) !== 0 };
+      }
+      if ("emfPlusContFlags" in input) {
+        return { isContinuation: (Number(input.emfPlusContFlags) & 0x8000) !== 0 };
       }
       break;
     }
