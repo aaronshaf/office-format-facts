@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: f0f23ae0b0c3
+facts-digest: 5c06e8f2f341
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 190 |
-| Unique facts | 2727 |
+| Fact sets | 191 |
+| Unique facts | 2742 |
 | Mappings | 49 |
-| Pages | 191 |
+| Pages | 192 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -40,6 +40,7 @@ facts-digest: f0f23ae0b0c3
 | dml-theme-colors | 12 | 11 | 0 | 1 | 2 |
 | formula-evaluator-semantics | 15 | 14 | 0 | 1 | 0 |
 | iwork-container-iwa-framing | 15 | 0 | 0 | 15 | 0 |
+| iwork-keynote-kn-slides | 15 | 0 | 0 | 15 | 0 |
 | iwork-numbers-tst-tables | 15 | 0 | 0 | 15 | 0 |
 | iwork-pages-tswp-document | 15 | 0 | 0 | 15 | 0 |
 | iwork-shared-tsd-tss-styles | 15 | 0 | 0 | 15 | 0 |
@@ -220,8 +221,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 190 |
-| Unique facts | 2727 |
+| Fact sets (total) | 191 |
+| Unique facts | 2742 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -251,6 +252,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | dml-theme-colors | 12 | theme-colors (15) | theme_colors | 2 paired |
 | formula-evaluator-semantics | 15 | formula-semantics (22) | — | 2 paired |
 | iwork-container-iwa-framing | 15 | — | — | — |
+| iwork-keynote-kn-slides | 15 | — | — | — |
 | iwork-numbers-tst-tables | 15 | — | — | — |
 | iwork-pages-tswp-document | 15 | — | — | — |
 | iwork-shared-tsd-tss-styles | 15 | — | — | — |
