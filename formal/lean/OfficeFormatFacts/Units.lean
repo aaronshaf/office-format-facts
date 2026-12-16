@@ -82,8 +82,8 @@ def halfPointsToDecimalStr (hp : Nat) : String :=
   let whole := hp / 2
   if hp % 2 == 0 then toString whole else toString whole ++ ".5"
 
-example : halfPointsToDecimalStr 21 = "10.5" := by native_decide
-example : halfPointsToDecimalStr 24 = "12" := by native_decide
+example : halfPointsToDecimalStr 21 = "10.5" := by decide
+example : halfPointsToDecimalStr 24 = "12" := by decide
 theorem halfPoints_decimal_21 : halfPointsToDecimalStr 21 = "10.5" := rfl
 theorem halfPoints_decimal_24 : halfPointsToDecimalStr 24 = "12" := rfl
 
@@ -99,9 +99,9 @@ def twipsToDecimalStr (t : Nat) : String :=
       else toString (hundredths / 10) ++ toString (hundredths % 10)
     toString whole ++ "." ++ frac
 
-example : twipsToDecimalStr 240 = "12" := by native_decide
-example : twipsToDecimalStr 30 = "1.5" := by native_decide
-example : twipsToDecimalStr 15 = "0.75" := by native_decide
+example : twipsToDecimalStr 240 = "12" := by decide
+example : twipsToDecimalStr 30 = "1.5" := by decide
+example : twipsToDecimalStr 15 = "0.75" := by decide
 theorem twips_decimal_240 : twipsToDecimalStr 240 = "12" := rfl
 theorem twips_decimal_30 : twipsToDecimalStr 30 = "1.5" := rfl
 

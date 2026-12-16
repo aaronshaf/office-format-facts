@@ -50,6 +50,9 @@ formal/alloy/smartart_diagrams/
 formal/alloy/sml_dynamic_arrays/
 formal/alloy/wml_comments_ext/
 formal/alloy/wml_customxml/
+formal/alloy/odf_manifest_crypto/
+formal/alloy/odf_style_cycles/
+formal/alloy/pdf_struct_parent_tree/
 tools/.cache/
 tools/dist/
 harness/rust/target/

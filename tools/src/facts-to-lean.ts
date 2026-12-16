@@ -117,6 +117,7 @@ import OfficeFormatFacts.PresentationTransitions
 import OfficeFormatFacts.SpreadsheetValidation
 import OfficeFormatFacts.PresentationTextLayout
 import OfficeFormatFacts.PivotTables
+import OfficeFormatFacts.SortedNodup
 import OfficeFormatFacts.FormControls
 import OfficeFormatFacts.SpreadsheetViewsOutlines
 import OfficeFormatFacts.PresentationCommentsShows
@@ -143,8 +144,10 @@ open OfficeFormatFacts.SpreadsheetViewsOutlines
 open OfficeFormatFacts.PresentationCommentsShows
 open OfficeFormatFacts.SpreadsheetPageSetup
 open OfficeFormatFacts.ConnectorsLines
+open OfficeFormatFacts.SortedNodup
 
-def factIds : List String := ${fmtList(factIds)}
+-- Sorted so uniqueness is an O(n) adjacent check (see SortedNodup.lean).
+def factIds : List String := ${fmtList([...factIds].sort())}
 
 def onOffTrueTokens : List String := ${fmtList(tokensTrue)}
 def onOffFalseTokens : List String := ${fmtList(tokensFalse)}
@@ -160,7 +163,11 @@ theorem onOff_true_tokens_valid :
 theorem onOff_false_tokens_valid :
     onOffFalseTokens.all (fun s => parseOnOff s == some false) = true := by decide
 
-theorem factIds_unique : factIds.length == factIds.eraseDups.length := by native_decide
+set_option maxRecDepth 100000 in
+theorem factIds_sorted : isStrictlySorted factIds = true := by decide
+
+theorem factIds_unique : factIds.Nodup :=
+  strictly_sorted_implies_nodup factIds factIds_sorted
 
 theorem fact_twips_per_point : TWIPS_PER_POINT = ${unitNums.twips_per_point} := by decide
 theorem fact_emu_per_inch : EMU_PER_INCH = ${unitNums.emu_per_inch} := by decide

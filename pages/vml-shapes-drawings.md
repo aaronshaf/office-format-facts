@@ -4,7 +4,7 @@ title: "VML shapes, paths, fills, and host drawings"
 format: "OOXML VML (ECMA-376 Part 4)"
 elements: ["v:shape","v:shapetype","v:group","v:path","v:fill","v:stroke","v:imagedata","v:textbox","w10:wrap","x:ClientData"]
 facts: ["vml.root.namespacesAndHosts","vml.shape.coordSpace","vml.shape.flipAndRotation","vml.shape.typeAndShapetypeRef","vml.path.commands","vml.formulas.adjustHandles","vml.fill.typesAndOpacity","vml.stroke.weightDashArrows","vml.shadow.andExtrusion","vml.imagedata.relAndCrop","vml.textpath.watermarks","vml.textbox.insetAndFit","vml.wrap.w10WrapAndAnchors","vml.excel.clientDataNotes","vml.viewer.checklist"]
-tests: []
+tests: ["corpus/docx/alloy-vml-dangling-img.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

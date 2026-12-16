@@ -149,7 +149,7 @@ theorem line_axis_narrow_span_nonzero : lineAxisAnchorsAtZero 95 100 = false := 
 def isValidChartExLayoutId (layoutId : String) : Bool :=
   ["boxWhisker", "waterfall", "funnel", "treemap", "sunburst", "histogram", "paretoLine", "regionMap"].contains layoutId
 
-theorem chartex_waterfall_valid : isValidChartExLayoutId "waterfall" = true := by native_decide
+theorem chartex_waterfall_valid : isValidChartExLayoutId "waterfall" = true := by decide
 
 /-- ECMA-376 Part 1 §21.2.2.106 / §21.2.2.208: `c:marker/c:symbol/@val="none"` suppresses
     both plotted point markers and legend marker glyphs. -/

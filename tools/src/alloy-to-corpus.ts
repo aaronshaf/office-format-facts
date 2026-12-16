@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPdf } from "./lib/pdf.js";
-import { writeDeterministicPkg } from "./lib/pkg.js";
+import { writeDeterministicPkg, writeOdfPkg } from "./lib/pkg.js";
 import { cmpAscii } from "./lib/schema.js";
 import { parseXml, type XmlElement } from "./lib/xml.js";
 import { writeZip, type ZipWriteEntry } from "./lib/zip.js";
@@ -55,11 +55,11 @@ function writeDocx(
   opts: {
     rootRels?: string;
     docRels?: string;
-    extraParts?: Record<string, string>;
+    extraParts?: Record<string, string | Uint8Array>;
     contentTypes?: string;
   } = {}
 ): string {
-  const parts: Record<string, string> = {
+  const parts: Record<string, string | Uint8Array> = {
     "[Content_Types].xml": opts.contentTypes ?? CONTENT_TYPES,
     "_rels/.rels": opts.rootRels ?? ROOT_RELS,
     "docProps/core.xml": CORE_PROPS,
@@ -2177,6 +2177,616 @@ function buildPdfBadWidgetApStateFromInstance(inst: Instance): string {
   return writeAlloyPdf("alloy-pdf-bad-widget-ap.pdf", buf);
 }
 
+const TINY_PNG_1X1 = Buffer.from(
+  "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082",
+  "hex"
+);
+
+function buildVmlDanglingImgFromInstance(inst: Instance): string {
+  const definedParts = Array.from(
+    new Set((inst.fields.get("definedParts") ?? []).filter((t) => t.length >= 2).map((t) => t[1]))
+  ).sort(cmpAscii);
+  const definedSet = new Set(definedParts);
+  const shapeImgRels = (inst.fields.get("imgRel") ?? [])
+    .filter((t) => t.length >= 2)
+    .map(([shape, part]) => ({ shape, part }))
+    .sort((a, b) => cmpAscii(a.shape, b.shape));
+  const dangling = shapeImgRels.find((r) => !definedSet.has(r.part));
+  if (definedParts.length === 0 || !dangling) {
+    throw new Error(
+      `expected dangling VML imagedata ref: defined=${JSON.stringify(definedParts)} imgRel=${JSON.stringify(shapeImgRels)}`
+    );
+  }
+  const partToRid = new Map<string, string>();
+  const relLines = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>',
+  ];
+  const extraParts: Record<string, string | Uint8Array> = {};
+  definedParts.forEach((part, idx) => {
+    const rid = `rId${idx + 2}`;
+    const fname = `media/vml${idx + 1}.png`;
+    partToRid.set(part, rid);
+    relLines.push(
+      `  <Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${fname}"/>`
+    );
+    extraParts[`word/${fname}`] = TINY_PNG_1X1;
+  });
+  relLines.push("</Relationships>");
+  const missingRid = `rId${definedParts.length + 90}`;
+  const shapesXml = shapeImgRels
+    .map((r, idx) => {
+      const rid = partToRid.get(r.part) ?? missingRid;
+      return (
+        `<w:pict><v:shape id="VmlShape${idx + 1}" type="#_x0000_t75" style="width:72pt;height:72pt">` +
+        `<v:imagedata r:id="${rid}"/></v:shape></w:pict>`
+      );
+    })
+    .join("");
+  const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Default Extension="png" ContentType="image/png"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+</Types>`;
+  const docXml =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+    'xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <w:body><w:p><w:r>' +
+    '<w:pict><v:shapetype id="_x0000_t75" coordsize="21600,21600" o:spt="75"/></w:pict>' +
+    `${shapesXml}<w:t>VML dangling imagedata</w:t></w:r></w:p><w:sectPr/></w:body>\n` +
+    "</w:document>";
+  return writeDocx(join(OUT_DIR, "alloy-vml-dangling-img.docx"), docXml, {
+    docRels: relLines.join("\n"),
+    extraParts,
+    contentTypes,
+  });
+}
+
+function buildDgmDanglingCxnFromInstance(inst: Instance): string {
+  const docPts = new Map<string, string[]>();
+  for (const [doc, pt] of (inst.fields.get("pts") ?? []).filter((t) => t.length >= 2)) {
+    if (!docPts.has(doc)) docPts.set(doc, []);
+    docPts.get(doc)!.push(pt);
+  }
+  const docCxns = new Map<string, string[]>();
+  for (const [doc, cxn] of (inst.fields.get("cxns") ?? []).filter((t) => t.length >= 2)) {
+    if (!docCxns.has(doc)) docCxns.set(doc, []);
+    docCxns.get(doc)!.push(cxn);
+  }
+  let chosenDoc: string | undefined;
+  let chosenPts: string[] = [];
+  let chosenCxns: Array<{ atom: string; src: string; dst: string }> = [];
+  for (const doc of Array.from(docCxns.keys()).sort(cmpAscii)) {
+    const pts = Array.from(new Set(docPts.get(doc) ?? [])).sort(cmpAscii);
+    const ptSet = new Set(pts);
+    const cxns = Array.from(new Set(docCxns.get(doc) ?? []))
+      .sort(cmpAscii)
+      .map((atom) => ({
+        atom,
+        src: inst.lookup("src", atom),
+        dst: inst.lookup("dst", atom),
+      }));
+    if (cxns.some((c) => !ptSet.has(c.src))) {
+      chosenDoc = doc;
+      chosenPts = pts;
+      chosenCxns = cxns;
+      break;
+    }
+  }
+  if (!chosenDoc) {
+    throw new Error("expected SmartArt DgmDoc with dangling DgmCxn.src");
+  }
+  const guidFor = (idx: number) => `{00000000-0000-0000-0000-${String(idx + 1).padStart(12, "0")}}`;
+  const allAtoms = Array.from(
+    new Set([...chosenPts, ...chosenCxns.flatMap((c) => [c.src, c.dst])])
+  ).sort(cmpAscii);
+  const ptGuid = new Map<string, string>(allAtoms.map((a, idx) => [a, guidFor(idx)]));
+  const ptsXml = chosenPts.map((p) => `    <dgm:pt modelId="${ptGuid.get(p)}" type="node"/>`).join("\n");
+  const cxnsXml = chosenCxns
+    .map(
+      (c, idx) =>
+        `    <dgm:cxn modelId="{11111111-0000-0000-0000-${String(idx + 1).padStart(12, "0")}}" ` +
+        `type="parOf" srcId="${ptGuid.get(c.src)}" destId="${ptGuid.get(c.dst)}" srcOrd="0" destOrd="0"/>`
+    )
+    .join("\n");
+  const pkg: Record<string, string> = {};
+  pkg["[Content_Types].xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    '  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>\n' +
+    '  <Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>\n' +
+    '  <Override PartName="/ppt/diagrams/data1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.diagramData+xml"/>\n' +
+    "</Types>";
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/_rels/presentation.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/presentation.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <p:sldIdLst><p:sldId id="256" r:id="rId1"/></p:sldIdLst><p:sldSz cx="9144000" cy="6858000"/>\n' +
+    "</p:presentation>";
+  pkg["ppt/slides/_rels/slide1.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/diagramData" Target="../diagrams/data1.xml"/>\n' +
+    "</Relationships>";
+  pkg["ppt/slides/slide1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" ' +
+    'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+    'xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram">\n' +
+    '  <p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n' +
+    '    <p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="2" name="Diagram"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>' +
+    '<p:xfrm><a:off x="0" y="0"/><a:ext cx="4572000" cy="3429000"/></p:xfrm>' +
+    '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/diagram"><dgm:relIds r:dm="rId1"/></a:graphicData></a:graphic>' +
+    '</p:graphicFrame>\n' +
+    "  </p:spTree></p:cSld>\n" +
+    "</p:sld>";
+  pkg["ppt/diagrams/data1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<dgm:dataModel xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram">\n' +
+    `  <dgm:ptLst>\n${ptsXml}\n  </dgm:ptLst>\n` +
+    `  <dgm:cxnLst>\n${cxnsXml}\n  </dgm:cxnLst>\n` +
+    "</dgm:dataModel>";
+  const outPath = join(PPTX_OUT_DIR, "alloy-dgm-dangling-cxn.pptx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
+function buildBadCellMetadataFromInstance(inst: Instance): string {
+  const wbMetas = new Map<string, Set<string>>();
+  for (const [wb, meta] of (inst.fields.get("metas") ?? []).filter((t) => t.length >= 2)) {
+    if (!wbMetas.has(wb)) wbMetas.set(wb, new Set());
+    wbMetas.get(wb)!.add(meta);
+  }
+  const wbCells = new Map<string, string[]>();
+  for (const [wb, cell] of (inst.fields.get("cells") ?? []).filter((t) => t.length >= 2)) {
+    if (!wbCells.has(wb)) wbCells.set(wb, []);
+    wbCells.get(wb)!.push(cell);
+  }
+  const cellCm = new Map<string, string>();
+  for (const [cell, meta] of (inst.fields.get("cm") ?? []).filter((t) => t.length >= 2)) {
+    cellCm.set(cell, meta);
+  }
+  let chosenMetas: string[] = [];
+  let badCellFound = false;
+  for (const wb of Array.from(wbCells.keys()).sort(cmpAscii)) {
+    const metas = wbMetas.get(wb) ?? new Set<string>();
+    const cells = wbCells.get(wb) ?? [];
+    if (cells.some((c) => cellCm.has(c) && !metas.has(cellCm.get(c)!))) {
+      chosenMetas = Array.from(metas).sort(cmpAscii);
+      badCellFound = true;
+      break;
+    }
+  }
+  if (!badCellFound) {
+    throw new Error("expected Workbook cell with cm referencing missing CellMeta");
+  }
+  const metaCount = chosenMetas.length;
+  const badCmIdx = metaCount + 1;
+  const bkXml = chosenMetas.map((_, idx) => `    <bk><rc t="1" v="${idx}"/></bk>`).join("\n");
+  const pkg: Record<string, string> = {};
+  pkg["[Content_Types].xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    '  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>\n' +
+    '  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>\n' +
+    '  <Override PartName="/xl/metadata.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheetMetadata+xml"/>\n' +
+    "</Types>";
+  pkg["_rels/.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/_rels/workbook.xml.rels"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>\n' +
+    '  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sheetMetadata" Target="metadata.xml"/>\n' +
+    "</Relationships>";
+  pkg["xl/workbook.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n' +
+    '  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>\n' +
+    "</workbook>";
+  pkg["xl/metadata.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<metadata xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+    'xmlns:xlrd="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata">\n' +
+    '  <metadataTypes count="1"><metadataType name="XLDAPR" minSupportedVersion="120000" copy="1" pasteAll="1" pasteValues="1" merge="1" splitFirst="1" rowColShift="1" clearFormats="1" clearComments="1" assign="1" coerce="1" cellMeta="1"/></metadataTypes>\n' +
+    `  <cellMetadata count="${metaCount}">\n${bkXml}\n  </cellMetadata>\n` +
+    "</metadata>";
+  pkg["xl/worksheets/sheet1.xml"] =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">\n' +
+    `  <sheetData><row r="1"><c r="A1" cm="${badCmIdx}"><f t="array" ref="A1:A1">_xlfn.UNIQUE(B1)</f><v>1</v></c></row></sheetData>\n` +
+    "</worksheet>";
+  const outPath = join(XLSX_OUT_DIR, "alloy-bad-cell-metadata.xlsx");
+  writeDeterministicPkg(outPath, pkg);
+  return outPath;
+}
+
+function buildDanglingParaIdFromInstance(inst: Instance): string {
+  const comments = [...(inst.atoms.get("Comment") ?? [])]
+    .sort(cmpAscii)
+    .map((atom, idx) => ({ atom, id: idx, paraAtom: inst.lookup("paraId", atom) }));
+  const commentParaSet = new Set(comments.map((c) => c.paraAtom));
+  const commentExs = [...(inst.atoms.get("CommentEx") ?? [])]
+    .sort(cmpAscii)
+    .map((atom) => ({ atom, paraAtom: inst.lookup("paraId", atom) }));
+  if (!commentExs.some((e) => !commentParaSet.has(e.paraAtom))) {
+    throw new Error("expected CommentEx with paraId absent from Comment atoms");
+  }
+  const doneSet = new Set((inst.fields.get("done") ?? []).filter((t) => t.length >= 2).map((t) => t[1]));
+  const parentMap = new Map<string, string>();
+  for (const [child, par] of (inst.fields.get("parent") ?? []).filter((t) => t.length >= 2)) {
+    parentMap.set(child, par);
+  }
+  const allParaAtoms = Array.from(
+    new Set([...comments.map((c) => c.paraAtom), ...commentExs.map((e) => e.paraAtom)])
+  ).sort(cmpAscii);
+  const hexOfPara = new Map<string, string>(
+    allParaAtoms.map((p, idx) => [p, (idx + 1).toString(16).toUpperCase().padStart(8, "0")])
+  );
+  const exParaByAtom = new Map<string, string>(commentExs.map((e) => [e.atom, hexOfPara.get(e.paraAtom)!]));
+  const commentsXml = comments
+    .map(
+      (c) =>
+        `  <w:comment w:id="${c.id}" w:author="Reviewer"><w:p w14:paraId="${hexOfPara.get(c.paraAtom)}"><w:r><w:t>Comment ${c.id}</w:t></w:r></w:p></w:comment>`
+    )
+    .join("\n");
+  const commentsExXml = commentExs
+    .map((e) => {
+      const pid = exParaByAtom.get(e.atom)!;
+      const parAtom = parentMap.get(e.atom);
+      const parAttr = parAtom && exParaByAtom.has(parAtom) ? ` w15:paraIdParent="${exParaByAtom.get(parAtom)}"` : "";
+      const doneAttr = doneSet.has(e.atom) ? "1" : "0";
+      return `  <w15:commentEx w15:paraId="${pid}"${parAttr} w15:done="${doneAttr}"/>`;
+    })
+    .join("\n");
+  const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/>
+  <Override PartName="/word/commentsExtended.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.commentsExtended+xml"/>
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+</Types>`;
+  const docRels =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>\n' +
+    '  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/>\n' +
+    '  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/office/2011/relationships/commentsExtended" Target="commentsExtended.xml"/>\n' +
+    "</Relationships>";
+  const commentRefs = comments
+    .map((c) => `<w:commentRangeStart w:id="${c.id}"/><w:commentRangeEnd w:id="${c.id}"/><w:r><w:commentReference w:id="${c.id}"/></w:r>`)
+    .join("");
+  const docXml =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">\n' +
+    `  <w:body><w:p><w:r><w:t>dangling commentEx paraId</w:t></w:r>${commentRefs}</w:p><w:sectPr/></w:body>\n` +
+    "</w:document>";
+  return writeDocx(join(OUT_DIR, "alloy-dangling-comment-paraid.docx"), docXml, {
+    docRels,
+    contentTypes,
+    extraParts: {
+      "word/comments.xml":
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<w:comments xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+        'xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml">\n' +
+        `${commentsXml}\n</w:comments>`,
+      "word/commentsExtended.xml":
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<w15:commentsEx xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml">\n' +
+        `${commentsExXml}\n</w15:commentsEx>`,
+    },
+  });
+}
+
+function buildDanglingBindingFromInstance(inst: Instance): string {
+  const spellingNorm = new Map<string, string>();
+  for (const [gs, itemId] of (inst.fields.get("norm") ?? []).filter((t) => t.length >= 2)) {
+    spellingNorm.set(gs, itemId);
+  }
+  const items = [...(inst.atoms.get("CustomXmlItem") ?? [])]
+    .sort(cmpAscii)
+    .map((atom) => {
+      const gs = inst.lookup("itemID", atom);
+      return { atom, normId: spellingNorm.get(gs) ?? gs };
+    });
+  const itemNormSet = new Set(items.map((i) => i.normId));
+  const bindings = (inst.fields.get("storeItemID") ?? [])
+    .filter((t) => t.length >= 2)
+    .map(([sdt, gs]) => ({ sdt, normId: spellingNorm.get(gs) ?? gs }))
+    .sort((a, b) => cmpAscii(a.sdt, b.sdt));
+  if (!bindings.some((b) => !itemNormSet.has(b.normId))) {
+    throw new Error("expected SdtBinding with dangling storeItemID");
+  }
+  const allNormIds = Array.from(new Set([...items.map((i) => i.normId), ...bindings.map((b) => b.normId)])).sort(cmpAscii);
+  const guidOf = new Map<string, string>(
+    allNormIds.map((nid, idx) => [nid, `{11111111-1111-1111-1111-${String(idx + 1).padStart(12, "0")}}`])
+  );
+  const extraParts: Record<string, string> = {};
+  const ctOverrides = [
+    '  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>',
+    '  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>',
+    '  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>',
+  ];
+  const docRels = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+    '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>',
+  ];
+  items.forEach((it, idx) => {
+    const n = idx + 1;
+    const gid = guidOf.get(it.normId)!;
+    extraParts[`customXml/item${n}.xml`] = '<?xml version="1.0" encoding="UTF-8"?><root><val>ok</val></root>';
+    extraParts[`customXml/itemProps${n}.xml`] =
+      '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n' +
+      `<ds:datastoreItem ds:itemID="${gid}" xmlns:ds="http://schemas.openxmlformats.org/officeDocument/2006/customXml"/>`;
+    extraParts[`customXml/_rels/item${n}.xml.rels`] =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+      `  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXmlProps" Target="itemProps${n}.xml"/>\n` +
+      "</Relationships>";
+    ctOverrides.push(
+      `  <Override PartName="/customXml/itemProps${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.customXmlProperties+xml"/>`
+    );
+    docRels.push(
+      `  <Relationship Id="rId${n + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml" Target="../customXml/item${n}.xml"/>`
+    );
+  });
+  docRels.push("</Relationships>");
+  const contentTypes =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+    '  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+    '  <Default Extension="xml" ContentType="application/xml"/>\n' +
+    `${ctOverrides.join("\n")}\n` +
+    "</Types>";
+  const sdtsXml = bindings
+    .map(
+      (b, idx) =>
+        `  <w:sdt><w:sdtPr><w:dataBinding w:xpath="/root/val" w:storeItemID="${guidOf.get(b.normId)}"/></w:sdtPr>` +
+        `<w:sdtContent><w:p><w:r><w:t>Bound ${idx + 1}</w:t></w:r></w:p></w:sdtContent></w:sdt>`
+    )
+    .join("\n");
+  const docXml =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">\n' +
+    `  <w:body>\n${sdtsXml}\n    <w:sectPr/>\n  </w:body>\n` +
+    "</w:document>";
+  return writeDocx(join(OUT_DIR, "alloy-dangling-customxml-binding.docx"), docXml, {
+    docRels: docRels.join("\n"),
+    extraParts,
+    contentTypes,
+  });
+}
+
+function isAlloyTrue(atom: string): boolean {
+  const b = base(atom);
+  return b === "True" || b.endsWith("/True");
+}
+
+function buildPdfTrailingBytesOutsideByteRangeFromInstance(inst: Instance): string {
+  const sigs = [...(inst.atoms.get("Signature") ?? [])].sort(cmpAscii);
+  const badSig = sigs.find((s) => isAlloyTrue(inst.lookup("hasTrailingUncoveredBytes", s)));
+  if (!badSig) {
+    throw new Error(`expected Signature with hasTrailingUncoveredBytes=True, got ${JSON.stringify(sigs)}`);
+  }
+  const buf = buildPdf({
+    version: "1.7",
+    rootId: 1,
+    objects: [
+      { id: 1, body: "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R] /SigFlags 3 >> >>" },
+      { id: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>" },
+      { id: 3, body: "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Annots [4 0 R] >>" },
+      { id: 4, body: "<< /Type /Annot /Subtype /Widget /FT /Sig /T (Sig1) /Rect [72 680 220 710] /V 5 0 R /P 3 0 R >>" },
+      {
+        id: 5,
+        body: "<< /Type /Sig /Filter /Adobe.PPKLite /SubFilter /ETSI.CAdES.detached /ByteRange [0 120 154 40] /Contents <00000000000000000000000000000000> >>",
+      },
+    ],
+  });
+  return writeAlloyPdf("alloy-pdf-trailing-byterange.pdf", buf);
+}
+
+function buildOdfEncryptedMimetypeFromInstance(inst: Instance): string {
+  const entryAtoms = (inst.fields.get("entries") ?? [])
+    .filter((t) => t.length >= 2)
+    .map((t) => t[1])
+    .sort(cmpAscii);
+  const encMap = new Map<string, string>();
+  for (const [fe, ed] of (inst.fields.get("encData") ?? []).filter((t) => t.length >= 2)) {
+    encMap.set(fe, ed);
+  }
+  const parsed = entryAtoms.map((fe) => ({
+    fe,
+    path: base(inst.lookup("path", fe)),
+    ed: encMap.get(fe),
+  }));
+  const bad = parsed.find((p) => p.path === "Mimetype" && p.ed);
+  if (!bad || !bad.ed) {
+    throw new Error(`expected encrypted Mimetype FileEntry: ${JSON.stringify(parsed)}`);
+  }
+  for (const req of ["hasChecksum", "hasAlgorithm", "hasKeyDerivation", "hasStartKeyGen"]) {
+    if (!isAlloyTrue(inst.lookup(req, bad.ed))) {
+      throw new Error(`expected ${req}=True on encrypted Mimetype EncryptionData`);
+    }
+  }
+  const mediaType = "application/vnd.oasis.opendocument.text";
+  const encBlock =
+    '    <manifest:encryption-data manifest:checksum-type="SHA1/1K" manifest:checksum="AAAAAAAAAAAAAAAAAAAAAAAAAAA=">\n' +
+    '      <manifest:algorithm manifest:algorithm-name="http://www.w3.org/2001/04/xmlenc#aes256-cbc" manifest:initialisation-vector="AAAAAAAAAAAAAAAAAAAAAA=="/>\n' +
+    '      <manifest:start-key-generation manifest:start-key-generation-name="http://www.w3.org/2000/09/xmldsig#sha256" manifest:key-size="32"/>\n' +
+    '      <manifest:key-derivation manifest:key-derivation-name="PBKDF2" manifest:salt="AAAAAAAAAAAAAAAAAAAAAA==" manifest:iteration-count="100000" manifest:key-size="32"/>\n' +
+    "    </manifest:encryption-data>";
+  const manifestLines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3">',
+    `  <manifest:file-entry manifest:full-path="/" manifest:version="1.3" manifest:media-type="${mediaType}"/>`,
+    `  <manifest:file-entry manifest:full-path="mimetype" manifest:media-type="${mediaType}">`,
+    encBlock,
+    "  </manifest:file-entry>",
+    '  <manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>',
+    "</manifest:manifest>",
+  ];
+  const contentXml =
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.3">\n' +
+    "  <office:body><office:text><text:p>Encrypted mimetype violation</text:p></office:text></office:body>\n" +
+    "</office:document-content>";
+  const entries: ZipWriteEntry[] = [
+    { name: "mimetype", data: Buffer.from(mediaType, "ascii"), store: true },
+    { name: "META-INF/manifest.xml", data: manifestLines.join("\n") },
+    { name: "content.xml", data: contentXml },
+  ];
+  const outPath = join(ODT_OUT_DIR, "alloy-odf-encrypted-mimetype.odt");
+  writeZip(outPath, entries, [1980, 1, 1, 0, 0, 0]);
+  return outPath;
+}
+
+const ODF_STYLE_FAMILIES: Record<string, string> = {
+  ParagraphFamily: "paragraph",
+  TextFamily: "text",
+  TableCellFamily: "table-cell",
+};
+
+function buildOdfCyclicParentStyleFromInstance(inst: Instance): string {
+  const styles = [...(inst.atoms.get("Style") ?? [])].sort(cmpAscii);
+  const parentOf = new Map<string, string>();
+  for (const [s, p] of (inst.fields.get("parent") ?? []).filter((t) => t.length >= 2)) {
+    parentOf.set(s, p);
+  }
+  let cyclicAtom: string | undefined;
+  for (const start of styles) {
+    const seen = new Set<string>();
+    let cur: string | undefined = start;
+    while (cur) {
+      if (seen.has(cur)) {
+        cyclicAtom = cur;
+        break;
+      }
+      seen.add(cur);
+      cur = parentOf.get(cur);
+    }
+    if (cyclicAtom) break;
+  }
+  if (!cyclicAtom) {
+    throw new Error("expected cyclic ODF Style parent-style-name chain");
+  }
+  const nameOf = new Map<string, string>(styles.map((s, idx) => [s, `AlloyStyle${idx + 1}`]));
+  const stylesXmlEntries = styles
+    .map((s) => {
+      const fam = ODF_STYLE_FAMILIES[base(inst.lookup("family", s))] ?? "paragraph";
+      const par = parentOf.get(s);
+      const parAttr = par && nameOf.has(par) ? ` style:parent-style-name="${nameOf.get(par)}"` : "";
+      return `    <style:style style:name="${nameOf.get(s)}" style:family="${fam}"${parAttr}/>`;
+    })
+    .join("\n");
+  const stylesXml =
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" ' +
+    'xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" office:version="1.3">\n' +
+    `  <office:styles>\n${stylesXmlEntries}\n  </office:styles>\n` +
+    "</office:document-styles>";
+  const contentXml =
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" ' +
+    'xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.3">\n' +
+    `  <office:body><office:text><text:p text:style-name="${nameOf.get(cyclicAtom)}">Cyclic ODF parent style</text:p></office:text></office:body>\n` +
+    "</office:document-content>";
+  writeOdfPkg(ODT_OUT_DIR, "alloy-odf-cyclic-parent-style.odt", "application/vnd.oasis.opendocument.text", {
+    "content.xml": { payload: contentXml, mime: "text/xml" },
+    "styles.xml": { payload: stylesXml, mime: "text/xml" },
+  });
+  return join(ODT_OUT_DIR, "alloy-odf-cyclic-parent-style.odt");
+}
+
+function buildPdfDanglingParentTreeFromInstance(inst: Instance): string {
+  const rootElems = new Set(
+    (inst.fields.get("elems") ?? []).filter((t) => t.length >= 2).map((t) => t[1])
+  );
+  const pages = [...(inst.atoms.get("Page") ?? [])]
+    .sort(cmpAscii)
+    .map((p) => Number.parseInt(inst.lookup("structParents", p), 10));
+  const entryAtoms = (inst.fields.get("entries") ?? [])
+    .filter((t) => t.length >= 2)
+    .map((t) => t[1])
+    .sort(cmpAscii);
+  const targetsByEntry = new Map<string, string[]>();
+  for (const [entry, se] of (inst.fields.get("targets") ?? []).filter((t) => t.length >= 2)) {
+    if (!targetsByEntry.has(entry)) targetsByEntry.set(entry, []);
+    targetsByEntry.get(entry)!.push(se);
+  }
+  const entries = entryAtoms.map((e) => ({
+    key: Number.parseInt(inst.lookup("key", e), 10),
+    targets: (targetsByEntry.get(e) ?? []).sort(cmpAscii),
+  }));
+  const hasDangling = entries.some((e) => e.targets.some((se) => !rootElems.has(se)));
+  if (pages.length === 0 || rootElems.size === 0 || !hasDangling) {
+    throw new Error("expected dangling StructElem reference in PDF /ParentTree");
+  }
+  const sortedElems = Array.from(rootElems).sort(cmpAscii);
+  let nextObjId = 3;
+  const pageIds = pages.map(() => nextObjId++);
+  const elemObjId = new Map<string, number>(sortedElems.map((se) => [se, nextObjId++]));
+  const structRootId = nextObjId++;
+  const danglingObjId = nextObjId + 50;
+
+  const objects: Array<{ id: number; body: string }> = [
+    { id: 1, body: `<< /Type /Catalog /Pages 2 0 R /MarkInfo << /Marked true >> /StructTreeRoot ${structRootId} 0 R >>` },
+    { id: 2, body: `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>` },
+  ];
+  pages.forEach((spKey, idx) => {
+    objects.push({
+      id: pageIds[idx],
+      body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /StructParents ${spKey} >>`,
+    });
+  });
+  for (const se of sortedElems) {
+    objects.push({
+      id: elemObjId.get(se)!,
+      body: `<< /Type /StructElem /S /P /P ${structRootId} 0 R >>`,
+    });
+  }
+  const numsStr = entries
+    .sort((a, b) => a.key - b.key)
+    .map((e) => {
+      const refs = e.targets.map((se) => `${elemObjId.get(se) ?? danglingObjId} 0 R`).join(" ");
+      return `${e.key} [${refs}]`;
+    })
+    .join(" ");
+  objects.push({
+    id: structRootId,
+    body: `<< /Type /StructTreeRoot /K [${sortedElems.map((se) => `${elemObjId.get(se)} 0 R`).join(" ")}] /ParentTree << /Nums [${numsStr}] >> >>`,
+  });
+  const buf = buildPdf({ version: "1.7", rootId: 1, objects });
+  return writeAlloyPdf("alloy-pdf-dangling-parent-tree.pdf", buf);
+}
+
 const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["packaging.als", "corpus_duplicateRelIds", buildDupRelidsFromInstance],
   ["bookmarks.als", "corpus_lonelyStart", buildLonelyBookmarkFromInstance],
@@ -2219,6 +2829,15 @@ const BUILDERS: Array<[string, string, (inst: Instance) => string]> = [
   ["pdf_acroform.als", "corpus_pdfOrphanWidget", buildPdfOrphanWidgetFromInstance],
   ["pdf_annot_popup.als", "corpus_pdfDanglingPopup", buildPdfDanglingPopupFromInstance],
   ["pdf_form_ap.als", "corpus_pdfBadWidgetApState", buildPdfBadWidgetApStateFromInstance],
+  ["vml_drawings.als", "corpus_vmlDanglingImg", buildVmlDanglingImgFromInstance],
+  ["smartart_diagrams.als", "corpus_dgmDanglingCxn", buildDgmDanglingCxnFromInstance],
+  ["sml_dynamic_arrays.als", "corpus_badCellMetadata", buildBadCellMetadataFromInstance],
+  ["wml_comments_ext.als", "corpus_danglingParaId", buildDanglingParaIdFromInstance],
+  ["wml_customxml.als", "corpus_danglingBinding", buildDanglingBindingFromInstance],
+  ["pdf_signature_byterange.als", "corpus_pdfTrailingBytesOutsideByteRange", buildPdfTrailingBytesOutsideByteRangeFromInstance],
+  ["odf_manifest_crypto.als", "corpus_odfEncryptedMimetype", buildOdfEncryptedMimetypeFromInstance],
+  ["odf_style_cycles.als", "corpus_odfCyclicParentStyle", buildOdfCyclicParentStyleFromInstance],
+  ["pdf_struct_parent_tree.als", "corpus_pdfDanglingParentTree", buildPdfDanglingParentTreeFromInstance],
 ];
 
 async function main(): Promise<number> {

@@ -4,7 +4,7 @@ title: "PowerPoint media, SmartArt fallbacks, 3D/WordArt, table styles, and text
 format: "OOXML PresentationML (PPTX)"
 elements: ["a:blipFill","a:srcRect","a:tile","p:nvPr","dgm:relIds","dsp:drawing","a:scene3d","a:sp3d","a:prstTxWarp","p14:sectionLst","p159:morph","a:tblPr","a:tr","a:tcPr","p:style","a:bodyPr","a:tabLst","p:oleObj"]
 facts: ["pml.media.blipFillCropAndTile","pml.media.audioVideoPosterFrame","pml.smartart.relIdsAndFallbackDrawing","pml.effects.scene3dAndSp3d","pml.text.wordArtWarpAndTextEffects","pml.sections.p14SectionLst","pml.transitions.morphAndExclamationNaming","pml.table.styleFlagsAndTableStylesXml","pml.table.rowHeightAndCellMargins","pml.table.cellBordersAndUnstyledFallback","pml.style.shapeStyleRefsAndPhClr","pml.bodyPr.verticalTextAnchorAndInsets","pml.pPr.tabsHangingIndentsAndRtl","pml.ole.embeddedObjectsAndFallbackPic","pml.mediaVisuals.viewer"]
-tests: ["corpus/pptx/p01-title-body-slide.pptx", "corpus/pptx/p03-shapes-group-table.pptx", "corpus/pptx/p04-theme-colors-gradients.pptx", "corpus/pptx/p06-hidden-hf-bullets.pptx", "corpus/pptx/p09-fmtscheme-sysclr-geom.pptx"]
+tests: ["corpus/pptx/p01-title-body-slide.pptx", "corpus/pptx/p03-shapes-group-table.pptx", "corpus/pptx/p04-theme-colors-gradients.pptx", "corpus/pptx/p06-hidden-hf-bullets.pptx", "corpus/pptx/p09-fmtscheme-sysclr-geom.pptx", "corpus/pptx/alloy-dgm-dangling-cxn.pptx"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

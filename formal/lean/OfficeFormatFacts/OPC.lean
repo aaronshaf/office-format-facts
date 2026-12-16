@@ -1,13 +1,17 @@
 /-
   OPC packaging checks for viewers. Facts: facts/opc-packaging.json
 -/
+import OfficeFormatFacts.KernelStrings
+
 namespace OfficeFormatFacts.OPC
+
+open OfficeFormatFacts.KernelStrings
 
 def isAbsolutePartName (name : String) : Bool :=
   name.length > 0 && name.front == '/'
 
 def segments (name : String) : List String :=
-  if name.startsWith "/" then (name.drop 1).splitOn "/" else name.splitOn "/"
+  if startsWithK name "/" then splitOnCharK '/' (name.drop 1) else splitOnCharK '/' name
 
 def isInvalidPartChar (c : Char) : Bool :=
   c == '\\' || c == '#' || c == '?' || c.isWhitespace || c.toNat < 32 || c.toNat == 127
@@ -55,7 +59,7 @@ def uniqueIds (rels : List Relationship) : Bool :=
   let ids := rels.map (·.id)
   ids.length == ids.eraseDups.length
 
-def canonicalPartName (name : String) : String := name.toLower
+def canonicalPartName (name : String) : String := toLowerK name
 
 def partNamesEquivalent (a b : String) : Bool :=
   canonicalPartName a == canonicalPartName b
@@ -96,16 +100,16 @@ theorem override_beats_default
     resolveContentType { defaults := defaults, overrides := (part, mime) :: rest } part = some mime := by
   simp [resolveContentType, lookupOverride, partNamesEquivalent_refl]
 
-example : partNamesEquivalent "/Word/Document.xml" "/word/document.xml" := by native_decide
+example : partNamesEquivalent "/Word/Document.xml" "/word/document.xml" := by decide
 theorem part_names_case_insensitive :
-    partNamesEquivalent "/Word/Document.xml" "/word/document.xml" = true := by native_decide
+    partNamesEquivalent "/Word/Document.xml" "/word/document.xml" = true := by decide
 
-example : isValidPartName "/word/document.xml" := by native_decide
-example : ¬ isValidPartName "/word//document.xml" := by native_decide
-example : ¬ isValidPartName "/word/" := by native_decide
-example : ¬ isValidPartName "/word/doc." := by native_decide
-example : ¬ isValidPartName "/word/a\\b.xml" := by native_decide
-example : ¬ isValidPartName "/word/a%2Fb.xml" := by native_decide
-example : ¬ isValidPartName "/word/a b.xml" := by native_decide
+example : isValidPartName "/word/document.xml" := by decide
+example : ¬ isValidPartName "/word//document.xml" := by decide
+example : ¬ isValidPartName "/word/" := by decide
+example : ¬ isValidPartName "/word/doc." := by decide
+example : ¬ isValidPartName "/word/a\\b.xml" := by decide
+example : ¬ isValidPartName "/word/a%2Fb.xml" := by decide
+example : ¬ isValidPartName "/word/a b.xml" := by decide
 
 end OfficeFormatFacts.OPC

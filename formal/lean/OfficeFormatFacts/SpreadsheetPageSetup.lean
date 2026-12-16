@@ -73,12 +73,12 @@ def parseSmlHeaderSections (raw : String) : String × String × String :=
 
 theorem header_sections_lcr :
     parseSmlHeaderSections "&LConfidential&C&A&RPage &P of &N" =
-      ("Confidential", "&A", "Page &P of &N") := by native_decide
+      ("Confidential", "&A", "Page &P of &N") := by decide
 
 theorem header_sections_amp_escape :
-    parseSmlHeaderSections "R&&D Summary" = ("", "R&D Summary", "") := by native_decide
+    parseSmlHeaderSections "R&&D Summary" = ("", "R&D Summary", "") := by decide
 
 theorem header_sections_bare_is_center :
-    parseSmlHeaderSections "Title Only" = ("", "Title Only", "") := by native_decide
+    parseSmlHeaderSections "Title Only" = ("", "Title Only", "") := by decide
 
 end OfficeFormatFacts.SpreadsheetPageSetup

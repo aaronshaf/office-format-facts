@@ -36,7 +36,7 @@ theorem no_supported_uses_fallback :
 def isValidOdfWritingMode (wm : String) : Bool :=
   ["lr-tb", "lr", "rl-tb", "rl", "tb-rl", "tb", "tb-lr", "sideways-rl", "sideways-lr", "page"].contains wm
 
-theorem sideways_lr_valid : isValidOdfWritingMode "sideways-lr" = true := by native_decide
+theorem sideways_lr_valid : isValidOdfWritingMode "sideways-lr" = true := by decide
 
 /-- ODF `text:section/@text:display` visibility evaluation. -/
 def sectionDisplayVisible (display : String) (condMet : Bool) : Bool :=

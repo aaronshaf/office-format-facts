@@ -76,7 +76,7 @@ def isSemanticSmartArtPoint (ptType : String) : Bool :=
   ["doc", "node", "asst"].contains ptType
 
 theorem smartArt_pres_not_semantic : isSemanticSmartArtPoint "pres" = false := by
-  native_decide
+  decide
 
 /-! ## Wave 5: ODF enhanced geometry and index rendering
     Facts: facts/odf-enhanced-geometry-3d.json (draw:equation, default viewBox),

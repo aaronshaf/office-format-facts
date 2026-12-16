@@ -66,7 +66,7 @@ theorem direct_beats_all_bands (fr lr fc lc b : Bool) :
 def isValidTblLayout (m : String) : Bool :=
   ["fixed", "autofit"].contains m
 
-theorem tblLayout_fixed_valid : isValidTblLayout "fixed" = true := by native_decide
+theorem tblLayout_fixed_valid : isValidTblLayout "fixed" = true := by decide
 
 /-- Cell margin cascade: `w:tcMar` overrides `w:tblCellMar`, else fallback default (e.g. 108 twips). -/
 def effectiveCellMarginTwips (cell? tbl? : Option Nat) (defaultTwips : Nat) : Nat :=

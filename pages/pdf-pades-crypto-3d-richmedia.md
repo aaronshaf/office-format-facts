@@ -4,7 +4,7 @@ title: "PDF PAdES signatures, shadow-attack defense, 3D artwork, and RichMedia"
 format: "pdf"
 elements: ["ByteRange","Contents","DocMDP","FieldMDP","Lock","DSS","VRI","DocTimeStamp","ETSI.RFC3161","ETSI.CAdES.detached","AP","3D","U3D","PRC","3DV","3DViews","C2W","3DA","RichMedia","Screen","Rendition"]
 facts: ["pdf.pades3d.byteRangeFullRevisionCoverage","pdf.pades3d.incrementalShadowAttackVectors","pdf.pades3d.docMdpPermissionLevels","pdf.pades3d.fieldMdpLockActions","pdf.pades3d.dssAndVriSha1Key","pdf.pades3d.docTimeStampSubFilter","pdf.pades3d.cadesDetachedSubFilter","pdf.pades3d.signatureAppearanceLayers","pdf.pades3d.threeDAnnotationAndStreams","pdf.pades3d.threeDViewsAndProjection","pdf.pades3d.threeDActivationLifecycle","pdf.pades3d.richMediaPdf20Annotation","pdf.pades3d.legacyScreenAndRenditions","pdf.pades3d.viewerChecklist"]
-tests: ["corpus/pdf/d09-forms-security.pdf", "corpus/pdf/d15-multimedia-portfolios-profiles.pdf"]
+tests: ["corpus/pdf/d09-forms-security.pdf", "corpus/pdf/d15-multimedia-portfolios-profiles.pdf", "corpus/pdf/alloy-pdf-trailing-byterange.pdf"]
 written_from: "facts only (no spec text in writer context)"
 ---
 

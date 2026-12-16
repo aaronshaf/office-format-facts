@@ -29,8 +29,8 @@ def normalizeOoxmlColor (val : String) : Option String :=
   else none
 
 theorem auto_color_none : normalizeOoxmlColor "auto" = none := by decide
-theorem valid_hex_normalized : normalizeOoxmlColor "a1b2c3" = some "#A1B2C3" := by native_decide
-theorem invalid_hex_none : normalizeOoxmlColor "12345" = none := by native_decide
+theorem valid_hex_normalized : normalizeOoxmlColor "a1b2c3" = some "#A1B2C3" := by decide
+theorem invalid_hex_none : normalizeOoxmlColor "12345" = none := by decide
 
 def highlightHex : String → Option String
   | "yellow"      => some "#FFFF00"
@@ -82,7 +82,7 @@ def isValidUnderlineStyle (u : String) : Bool :=
    "dashLong", "dashLongHeavy", "dotDash", "dashDotHeavy", "dotDotDash", "dashDotDotHeavy",
    "wave", "wavyHeavy", "wavyDouble", "none"].contains u
 
-theorem underline_wavyDouble_valid : isValidUnderlineStyle "wavyDouble" = true := by native_decide
+theorem underline_wavyDouble_valid : isValidUnderlineStyle "wavyDouble" = true := by decide
 
 /-- `w:shd` effective background color: `solid` uses `@w:color`, `clear` uses `@w:fill`, `nil` clears. -/
 def shdEffectiveFill (val : String) (fill? color? : Option String) : Option String :=

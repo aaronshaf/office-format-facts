@@ -49,8 +49,8 @@ def isValidBlendMode (m : String) : Bool :=
     "HardLight", "SoftLight", "Difference", "Exclusion",
     "Hue", "Saturation", "Color", "Luminosity" ].contains m
 
-theorem blendMode_normal_valid : isValidBlendMode "Normal" = true := by native_decide
-theorem blendMode_luminosity_valid : isValidBlendMode "Luminosity" = true := by native_decide
-theorem blendMode_invalid : isValidBlendMode "Compatible" = false := by native_decide
+theorem blendMode_normal_valid : isValidBlendMode "Normal" = true := by decide
+theorem blendMode_luminosity_valid : isValidBlendMode "Luminosity" = true := by decide
+theorem blendMode_invalid : isValidBlendMode "Compatible" = false := by decide
 
 end OfficeFormatFacts.PdfGraphicsCtm

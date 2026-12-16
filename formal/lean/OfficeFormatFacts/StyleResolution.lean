@@ -59,12 +59,12 @@ def cycleStyleTable : StyleTable :=
    ("B", { basedOn := some "A", props := { b := some true } })]
 
 theorem basedOn_two_cycle_bold_false : (resolveChain cycleStyleTable "A").b.getD false = false := by
-  native_decide
+  decide
 
 /-- A missing ancestor contributes nothing; the child's own properties still apply. -/
 theorem basedOn_missing_parent_keeps_child :
     (resolveChain [("A", { basedOn := some "Z", props := { b := some true } })] "A").b = some true := by
-  native_decide
+  decide
 
 theorem toggle_cancels : toggle (some true) (some true) = false := by
   simp [toggle]
@@ -81,8 +81,8 @@ def isToggleProperty (prop : String) : Bool :=
   ["w:b", "w:bCs", "w:caps", "w:emboss", "w:i", "w:iCs", "w:imprint",
    "w:outline", "w:shadow", "w:smallCaps", "w:strike", "w:vanish"].contains prop
 
-theorem dstrike_not_toggle : isToggleProperty "w:dstrike" = false := by native_decide
-theorem bCs_is_toggle : isToggleProperty "w:bCs" = true := by native_decide
+theorem dstrike_not_toggle : isToggleProperty "w:dstrike" = false := by decide
+theorem bCs_is_toggle : isToggleProperty "w:bCs" = true := by decide
 
 /-- ODF `fo:font-size` percentage resolved against parent style computed point size (rounded). -/
 def resolveOdfPercentFontSize (parentPt : Nat) (pct : Nat) : Nat :=
