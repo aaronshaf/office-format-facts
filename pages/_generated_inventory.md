@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 9f9efa0acd67
+facts-digest: cc2e5c76490d
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 174 |
-| Unique facts | 2435 |
+| Fact sets | 176 |
+| Unique facts | 2469 |
 | Mappings | 49 |
-| Pages | 175 |
+| Pages | 177 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -22,6 +22,7 @@ facts-digest: 9f9efa0acd67
 | fact_set | facts | spec-stated | observed | inferred | word-pending |
 |---|---:|---:|---:|---:|---:|
 | dml-chart-2012-extensions | 17 | 17 | 0 | 0 | 0 |
+| dml-chart-2014-2017-extensions | 16 | 15 | 0 | 1 | 0 |
 | dml-chart-drawings | 15 | 13 | 0 | 2 | 0 |
 | dml-chart-styles-colors | 17 | 17 | 0 | 0 | 0 |
 | dml-chartex-and-picture-3d-effects | 15 | 14 | 0 | 1 | 0 |
@@ -176,6 +177,7 @@ facts-digest: 9f9efa0acd67
 | wml-columns-bidi-sdt | 13 | 12 | 0 | 1 | 0 |
 | wml-compat-flags | 15 | 14 | 0 | 1 | 0 |
 | wml-decorations-borders | 15 | 14 | 0 | 1 | 0 |
+| wml-drawing-shapes-groups-canvas | 18 | 17 | 0 | 1 | 0 |
 | wml-drawings-images | 14 | 13 | 0 | 1 | 0 |
 | wml-east-asian-ruby | 14 | 12 | 0 | 2 | 0 |
 | wml-fields-basic | 13 | 11 | 0 | 2 | 0 |
@@ -204,8 +206,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 174 |
-| Unique facts | 2435 |
+| Fact sets (total) | 176 |
+| Unique facts | 2469 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -217,6 +219,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | Fact Set | Facts | Lean Suites (Vectors) | Alloy Models | Corpus Fixtures |
 |---|---:|---|---|---|
 | dml-chart-2012-extensions | 17 | — | — | — |
+| dml-chart-2014-2017-extensions | 16 | — | — | — |
 | dml-chart-drawings | 15 | — | — | — |
 | dml-chart-styles-colors | 17 | — | — | — |
 | dml-chartex-and-picture-3d-effects | 15 | — | — | — |
@@ -371,6 +374,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | wml-columns-bidi-sdt | 13 | columns-bidi-sdt (12) | — | 1 paired |
 | wml-compat-flags | 15 | — | — | 1 paired |
 | wml-decorations-borders | 15 | decorations-borders (12) | — | 1 paired |
+| wml-drawing-shapes-groups-canvas | 18 | — | — | — |
 | wml-drawings-images | 14 | drawings (13) | drawings | 1 paired |
 | wml-east-asian-ruby | 14 | — | — | — |
 | wml-fields-basic | 13 | fields (10) | fields | 2 paired |
