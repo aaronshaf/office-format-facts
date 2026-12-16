@@ -1,14 +1,418 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "2ddbaa604b5d19169e90c206fc23ff10dedf7e21f42547652697975ee556f6eb",
+  "sources_sha256": "8bef2bcd59d92aa3f6e49e5038defef194fa4264c3799ea0d193f3f29e525602",
   "counts": {
-    "fact_sets": 141,
-    "facts": 1918,
+    "fact_sets": 143,
+    "facts": 1947,
     "mappings": 49,
     "conformance_suites": 58,
     "conformance_cases": 674
   },
   "facts": {
+    "dml-chartex-and-picture-3d-effects": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "dml-chartex-and-picture-3d-effects",
+      "facts": [
+        {
+          "id": "dml.cx3d.chartSpaceAndFallback",
+          "kind": "packaging",
+          "subject": [
+            "cx:chartSpace",
+            "xl/charts/chartExN.xml",
+            "mc:AlternateContent"
+          ],
+          "value": {
+            "part": "xl/charts/chartExN.xml (also ppt/charts and word/charts hosts)",
+            "choice": "mc:AlternateContent/mc:Choice holds the live cx:chart tree",
+            "fallback": "mc:Fallback carries a static picture or a legacy c:chart/shape so readers without ChartEx still show a snapshot",
+            "prefix": "cx marks the Office 2014 ChartEx drawing vocabulary"
+          },
+          "viewer_relevance": "engines that understand ChartEx render the Choice branch; others paint the Fallback image and must not try to parse cx:series",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.24 cx:chartSpace, ChartEx packaging"
+            },
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1 chartEx part in xl/charts"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §10.1.2 mc:AlternateContent"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cx3d.seriesLayoutIds",
+          "kind": "value-space",
+          "subject": "cx:series/@layoutId",
+          "value": {
+            "waterfall": "running-total columns with connector segments",
+            "treemap": "nested area rectangles",
+            "sunburst": "nested rings",
+            "funnel": "tapered sequential stages",
+            "boxWhisker": "quartile boxes and whiskers",
+            "clusteredColumn": "side-by-side columns; histogram bins reuse this layout",
+            "paretoLine": "sorted bars plus a cumulative line",
+            "regionMap": "choropleth geography"
+          },
+          "viewer_relevance": "layoutId selects the ChartEx geometry engine; an unknown token should fall back to the AlternateContent snapshot",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.24.3.1 ST_SeriesLayout, cx:series/@layoutId"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cx3d.waterfall",
+          "kind": "content-model",
+          "subject": [
+            "cx:waterfall",
+            "cx:layoutPr",
+            "cx:subtotals"
+          ],
+          "value": {
+            "subtotals": "cx:layoutPr/cx:subtotals lists 0-based point indices that restart the running total (sum columns)",
+            "connectors": "lines join the end of one column to the start of the next unless a subtotal break resets the stack",
+            "signs": "negative points drop below the connector; positive points rise from it"
+          },
+          "viewer_relevance": "mis-indexing subtotals paints ordinary clustered columns instead of bridge totals",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.24.3.5 cx:waterfall, cx:subtotals"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cx3d.treemapAndSunburst",
+          "kind": "content-model",
+          "subject": [
+            "cx:treemap",
+            "cx:sunburst",
+            "cx:cat",
+            "cx:parentLabelLayout"
+          ],
+          "value": {
+            "hierarchy": "cx:cat holds stacked category levels (parent then child strings) that carve nested tiles or rings",
+            "parentLabelLayout": [
+              "none",
+              "banner",
+              "overlapping"
+            ],
+            "none": "parent titles omitted",
+            "banner": "parent title occupies a strip along the tile/ring",
+            "overlapping": "parent title draws on top of child geometry"
+          },
+          "viewer_relevance": "depth of cx:cat levels is the ring/tile nesting count; parentLabelLayout changes label collision, not data",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.24.3.7 cx:treemap, cx:sunburst, ST_ParentLabelLayout"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cx3d.boxWhisker",
+          "kind": "attributes",
+          "subject": "cx:boxWhisker",
+          "value": {
+            "quartileMethod": [
+              "inclusive",
+              "exclusive"
+            ],
+            "showMeanLine": "boolean; draws a line through the mean",
+            "showMeanMarker": "boolean; draws a marker at the mean",
+            "showOutliers": "boolean; plots points outside the whiskers",
+            "showInnerPoints": "boolean; plots points inside the box"
+          },
+          "viewer_relevance": "inclusive vs exclusive changes quartile hinges; hiding outliers still keeps whisker endpoints at the non-outlier extrema",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.24.3.6 cx:boxWhisker, ST_QuartileMethod"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cx3d.histogramAndPareto",
+          "kind": "content-model",
+          "subject": [
+            "cx:histogram",
+            "cx:paretoLine",
+            "cx:binning"
+          ],
+          "value": {
+            "intervalClosed": "which side of each bin is closed (left vs right edge)",
+            "underflow": "optional catch-all bin below the first edge",
+            "overflow": "optional catch-all bin above the last edge",
+            "binSize": "fixed numeric width per bucket",
+            "binCount": "fixed number of buckets across the data span",
+            "pareto": "paretoLine sorts bins descending and overlays a cumulative percentage series"
+          },
+          "viewer_relevance": "binSize and binCount are mutually exclusive; underflow/overflow bins must not steal counts from closed interior edges",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.24.3.8 cx:binning, cx:binSize, cx:binCount, paretoLine"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cx3d.regionMap",
+          "kind": "attributes",
+          "subject": [
+            "cx:regionMap",
+            "cx:geography"
+          ],
+          "value": {
+            "projectionType": [
+              "mercator",
+              "miller",
+              "robinson",
+              "albers"
+            ],
+            "viewedRegionType": "scope of the map (world down through country/region, state, and finer postal levels)",
+            "values": "numeric series colour regions; unmatched geo names stay unfilled"
+          },
+          "viewer_relevance": "projectionType warps land outlines; viewedRegionType crops the canvas to the requested political level",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.24.3.9 cx:geography, ST_GeoProjectionType, viewedRegionType"
+            },
+            {
+              "spec": "MS-XLSX",
+              "ref": "regionMap chartEx in workbooks"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cx3d.scene3dCamera",
+          "kind": "attributes",
+          "subject": [
+            "a:scene3d",
+            "a:camera"
+          ],
+          "value": {
+            "prst_count": 62,
+            "fov": "perspective field of view, 1/60000 deg",
+            "zoom": "camera scale as 1/1000th percent",
+            "rot": "a:rot @lat, @lon, @rev in 1/60000 deg"
+          },
+          "viewer_relevance": "orthographic presets ignore fov; perspective presets use fov plus lat/lon/rev to aim the scene",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.5.5 camera, §20.1.5.8 scene3d, §20.1.10.28 ST_PresetCameraType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cx3d.lightRig",
+          "kind": "attributes",
+          "subject": [
+            "a:lightRig",
+            "a:backdrop"
+          ],
+          "value": {
+            "rig_count": 27,
+            "dir": [
+              "tl",
+              "t",
+              "tr",
+              "l",
+              "r",
+              "bl",
+              "b",
+              "br"
+            ],
+            "backdrop": "a:backdrop is an optional infinite plane behind the shape used for 3-D shadow catch"
+          },
+          "viewer_relevance": "dir rotates the chosen rig around the shape; 2-D viewers may skip lighting and still honor extrusion colour",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.5.9 lightRig, §20.1.5.2 backdrop, §20.1.10.40 ST_LightRigType, §20.1.10.9 ST_LightRigDirection"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cx3d.sp3d",
+          "kind": "attributes",
+          "subject": "a:sp3d",
+          "value": {
+            "z": "shape depth offset in EMU",
+            "extrusionH": "extrusion thickness in EMU",
+            "contourW": "contour band width in EMU",
+            "prstMaterial": [
+              "legacyMatte",
+              "legacyPlastic",
+              "legacyMetal",
+              "legacyWireframe",
+              "matte",
+              "plastic",
+              "metal",
+              "warmMatte",
+              "translucentPowder",
+              "powder",
+              "dkEdge",
+              "softEdge",
+              "clear",
+              "flat",
+              "softmetal"
+            ],
+            "bevel_presets": 12,
+            "bevel_attrs": "a:bevelT / a:bevelB take @prst plus @w/@h in EMU",
+            "colours": "a:extrusionClr paints extruded sides; a:contourClr paints the contour band"
+          },
+          "viewer_relevance": "without a 3-D shader, flatten to 2-D but still apply contour colour as an outline when contourW is non-zero",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.5.12 sp3d, §20.1.5.4 bevel, §20.1.10.56 ST_PresetMaterialType, §20.1.10.8 ST_BevelPresetType"
+            },
+            {
+              "spec": "MS-DOCX",
+              "ref": "w14:scene3d / w14:props3d host the same camera and sp3d model on Word text"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cx3d.blipColorEffects",
+          "kind": "content-model",
+          "subject": [
+            "a:blip",
+            "a:duotone",
+            "a:biLevel",
+            "a:grayscl",
+            "a:clrChange"
+          ],
+          "value": {
+            "duotone": "two child colours map dark pixels toward the first and highlights toward the second",
+            "biLevel": "a:biLevel/@thresh snaps luminance to black or white (1/1000th percent)",
+            "grayscl": "drops chroma, keeps luminance",
+            "clrChange": "pixels matching a:clrFrom are replaced by a:clrTo (chroma-key / recolor)"
+          },
+          "viewer_relevance": "filters run on decoded blip samples before stretch/tile into the shape",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.13 blip, §20.1.8.22 duotone, §20.1.8.19 biLevel, §20.1.8.34 grayscl, §20.1.8.16 clrChange"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cx3d.lumBrightContrast",
+          "kind": "attributes",
+          "subject": "a:lum",
+          "value": {
+            "bright": "signed brightness in 1/1000th percent (0 = unchanged)",
+            "contrast": "signed contrast in 1/1000th percent (0 = unchanged)",
+            "order": "apply after grayscale/duotone when several blip filters share one a:blip"
+          },
+          "viewer_relevance": "100000 equals a 100 percent shift; negative bright darkens",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.39 lum"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cx3d.tintAndHsl",
+          "kind": "attributes",
+          "subject": [
+            "a:tint",
+            "a:hsl"
+          ],
+          "value": {
+            "tint": "a:tint/@amt shifts the blip toward white (positive) or black (negative) in 1/1000th percent",
+            "hsl": "a:hsl @hue (1/60000 deg), @sat and @lum (1/1000th percent) rotate and scale hue/saturation/luminance"
+          },
+          "viewer_relevance": "tint is a cheap wash; hsl is a full hue rotate used by recolor presets",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.57 tint, §20.1.8.37 hsl"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cx3d.alphaModAndThresholds",
+          "kind": "content-model",
+          "subject": [
+            "a:alphaModFix",
+            "a:alphaBiLevel",
+            "a:alphaCeiling",
+            "a:alphaFloor",
+            "a:alphaInv"
+          ],
+          "value": {
+            "alphaModFix": "a:alphaModFix/@amt multiplies source opacity (100000 = leave unchanged)",
+            "alphaBiLevel": "threshold alpha to 0 or 100 percent",
+            "alphaCeiling": "any non-zero alpha becomes fully opaque",
+            "alphaFloor": "any alpha below fully opaque becomes fully transparent",
+            "alphaInv": "inverts the alpha channel"
+          },
+          "viewer_relevance": "opacity filters compose with colour filters on the same a:blip; missing amt defaults to unchanged opacity",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.8.1 alphaModFix, §20.1.8.2 alphaBiLevel, §20.1.8.3 alphaCeiling, §20.1.8.4 alphaFloor, §20.1.8.6 alphaInv"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cx3d.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "prefer cx:chart in mc:Choice and use the Fallback picture when layoutId is unknown",
+            "honor waterfall subtotal indices, treemap/sunburst parentLabelLayout, and boxWhisker quartileMethod",
+            "bin histogram/pareto with exactly one of binSize or binCount, plus optional underflow/overflow",
+            "aim a:scene3d with 62 camera presets and 1/60000 deg lat/lon/rev; light with 27 rigs and 8+2 dir tokens",
+            "apply a:sp3d bevel/extrusion and a:blip colour/alpha filters before compositing the picture"
+          ],
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.24 ChartEx"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.1.5 scene3d/sp3d, §20.1.8 blip effects"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "dml-charts": {
       "$schema": "./facts.schema.json",
       "fact_set": "dml-charts",
@@ -32615,6 +33019,389 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §19.3, §21.1.2"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "pml-masters-handouts-modern-ext": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pml-masters-handouts-modern-ext",
+      "facts": [
+        {
+          "id": "pml.modext.notesMaster",
+          "kind": "packaging",
+          "subject": [
+            "p:notesMaster",
+            "ppt/notesMasters/notesMaster1.xml",
+            "p:notesStyle",
+            "p:clrMap"
+          ],
+          "value": {
+            "part": "ppt/notesMasters/notesMaster1.xml",
+            "placeholders": [
+              "sldImg",
+              "body",
+              "hdr",
+              "ftr",
+              "dt",
+              "sldNum"
+            ],
+            "notesStyle": "p:notesStyle carries nine stacked paragraph levels (a:lvl1pPr through a:lvl9pPr) that seed speaker-note body text",
+            "clrMap": "p:clrMap remaps the twelve theme color roles for notes pages independently of the slide master"
+          },
+          "viewer_relevance": "notes print and notes-view paint the slide thumbnail into sldImg and flow speaker text through the body placeholder using notesStyle, not sldMaster txStyles",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §13.3.4 Notes Master Part, §19.3.1.27 notesMaster, §19.3.1.28 notesStyle"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.modext.handoutMaster",
+          "kind": "packaging",
+          "subject": [
+            "p:handoutMaster",
+            "ppt/handoutMasters/handoutMaster1.xml"
+          ],
+          "value": {
+            "part": "ppt/handoutMasters/handoutMaster1.xml",
+            "placeholders": [
+              "hdr",
+              "ftr",
+              "dt",
+              "sldNum"
+            ],
+            "grid": "printed sheets place 1, 2, 3, 4, 6, or 9 slide thumbnails; there is no 5-/7-/8-up option",
+            "chrome": "header, footer, date, and page-number placeholders live on the handout master and stay independent of slide-master chrome"
+          },
+          "viewer_relevance": "handout export tiles slides onto the handout master page using the selected n-up count and draws hdr/ftr/dt/sldNum from this part",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §13.3.3 Handout Master Part, §19.3.1.24 handoutMaster"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.modext.photoAlbum",
+          "kind": "attributes",
+          "subject": "p:presentation/p:photoAlbum",
+          "value": {
+            "bw": "boolean; true forces album pictures to grayscale",
+            "showCaptions": "boolean; true surfaces caption text under each picture",
+            "layout": [
+              "fitToSlide",
+              "1pic",
+              "2pic",
+              "4pic",
+              "1picTitle",
+              "2picTitle",
+              "4picTitle"
+            ],
+            "frame": [
+              "frameStyle1",
+              "frameStyle2",
+              "frameStyle3",
+              "frameStyle4",
+              "frameStyle5",
+              "frameStyle6",
+              "frameStyle7"
+            ]
+          },
+          "viewer_relevance": "album-generated decks honor layout density and frame chrome when re-opening the photo-album designer, while static viewers just render the resulting slides",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.2.1.24 photoAlbum, §19.7.8 ST_PhotoAlbumLayout, §19.7.7 ST_PhotoAlbumFrameShape"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.modext.presentationPr",
+          "kind": "content-model",
+          "subject": [
+            "ppt/presProps.xml",
+            "p:presentationPr",
+            "p:htmlPubPr",
+            "p:webPr",
+            "p:prnPr"
+          ],
+          "value": {
+            "htmlPubPr": "HTML publish options (framed pages, speaker-note inclusion, navigation chrome) for save-as-web output",
+            "webPr": "browser-show flags such as looping, animation playback, and kiosk advancement",
+            "prnWhat": [
+              "slides",
+              "handouts1",
+              "handouts2",
+              "handouts3",
+              "handouts4",
+              "handouts6",
+              "handouts9",
+              "notes",
+              "outline"
+            ],
+            "clrMode": [
+              "clr",
+              "gray",
+              "pureBw"
+            ],
+            "frameSlides": "boolean; true draws a border around each printed thumbnail"
+          },
+          "viewer_relevance": "print dialogs and grayscale previews read p:prnPr; htmlPubPr/webPr only matter for HTML or browser-show exporters",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §13.3.6 Presentation Properties, §19.2.2 presentationPr, §19.2.1.28 prnPr, §19.2.2.11 htmlPubPr, §19.2.2.20 webPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.modext.sectionLst",
+          "kind": "content-model",
+          "subject": [
+            "p14:sectionLst",
+            "p14:section",
+            "p14:sldIdLst"
+          ],
+          "value": {
+            "host": "p:extLst on presentation.xml; each p14:section has a display @name and a GUID @id",
+            "membership": "p14:sldIdLst lists p14:sldId/@id values so slides belong to one collapsible sorter group",
+            "ui": "section headers appear in the slide sorter; collapsing a section hides its members from the navigator without deleting them"
+          },
+          "viewer_relevance": "outline and sorter panes should group slides by section and keep collapsed groups out of sequential navigation until expanded",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.8 CT_SectionList, p14:sectionLst, p14:section, p14:sldIdLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.modext.p14Media",
+          "kind": "content-model",
+          "subject": [
+            "p14:media",
+            "p14:trim",
+            "p14:fade",
+            "p14:bmkLst"
+          ],
+          "value": {
+            "refs": "audio and video parts under ppt/media/* via r:embed (package-internal) or r:link (external target)",
+            "trim": "p14:trim @st and @end mark the play window in milliseconds",
+            "fade": "p14:fade sets inbound and outbound audio/video fade durations",
+            "bookmarks": "p14:bmkLst named time markers that later show events can seek to"
+          },
+          "viewer_relevance": "static slides show the poster p:pic; players honor trim/fade and jump to bookmark names when a show event fires",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.13 p14:media, CT_Media, p14:trim, p14:fade, p14:bmkLst"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.3.1.33 nvPr media hooks"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.modext.showEvtLst",
+          "kind": "content-model",
+          "subject": [
+            "p14:showEvtLst",
+            "p14:laserClr",
+            "p14:bmkTgt"
+          ],
+          "value": {
+            "events": "p14:showEvtLst records live-show actions (laser, ink, bookmark seeks) that replay during slideshow",
+            "laserClr": "p14:laserClr stores the presenter laser-pointer colour applied on playback",
+            "bmkTgt": "p14:bmkTgt names a p14:bmkLst marker so a show event can seek media to that instant"
+          },
+          "viewer_relevance": "slideshow players restage laser colour and bookmark seeks; static/print views ignore the event list",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.20 p14:showEvtLst, p14:laserClr, p14:bmkTgt"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.modext.p15Guides",
+          "kind": "attributes",
+          "subject": [
+            "p15:notesGuideLst",
+            "p15:sldGuideLst"
+          ],
+          "value": {
+            "lists": "p15:notesGuideLst lines notes pages; p15:sldGuideLst lines ordinary slides",
+            "orient": [
+              "horz",
+              "vert"
+            ],
+            "pos": "offset along the unused axis, in 1/8 pt",
+            "color": "optional a:srgbClr child tints that guide independently of the older p:guideLst / p14:sldGuideLst colours"
+          },
+          "viewer_relevance": "editors restore alignment guides; rasterizers and print pipelines skip them",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.1.4 p15:sldGuideLst, §2.3.1.5 p15:notesGuideLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.modext.presenceAndThreading",
+          "kind": "content-model",
+          "subject": [
+            "p15:presenceInfo",
+            "p15:threadingInfo"
+          ],
+          "value": {
+            "presenceInfo": "ties a comment author to a provider/user pair so co-author identities survive beyond display names",
+            "threadingInfo": "links a reply to its parent comment so PowerPoint 2013+ conversation trees reconstruct in order",
+            "scope": "modern comment parts; classic p:cmLst comments remain the visual fallback"
+          },
+          "viewer_relevance": "comment panes should nest replies via threadingInfo and label authors from presenceInfo when both are present",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.1.10 p15:presenceInfo, §2.3.1.11 p15:threadingInfo"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.modext.creationAndTableIds",
+          "kind": "attribute",
+          "subject": [
+            "p16:creationId",
+            "p16:rowId",
+            "p16:colId"
+          ],
+          "value": {
+            "creationId": "stable GUID stamped on a slide (and related master/layout objects) so co-authoring and morph pairing keep identity after edits",
+            "rowId": "stable GUID on a table row",
+            "colId": "stable GUID on a table column",
+            "rule": "identity tokens must round-trip even when visual properties change"
+          },
+          "viewer_relevance": "diff, merge, and morph engines key off these GUIDs rather than document order",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.4.1.1 p16:creationId, p16:rowId, p16:colId"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.modext.morphTransition",
+          "kind": "behavior",
+          "subject": [
+            "p159:morph",
+            "p:cNvPr/@name"
+          ],
+          "value": {
+            "option": [
+              "byObject",
+              "byWord",
+              "byChar"
+            ],
+            "pairing": "byObject interpolates whole shapes; byWord and byChar split text runs before interpolating",
+            "bang_bang": "a p:cNvPr/@name that begins with '!!' pins an explicit mate: the remainder of the name must match on the next slide"
+          },
+          "viewer_relevance": "animated presenters lerp matched geometry; static viewers draw each slide's authored positions and ignore the morph option",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "p159:morph CT_Morph, @option byObject/byWord/byChar"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.modext.extLstDispatch",
+          "kind": "behavior",
+          "subject": [
+            "p:extLst",
+            "p:ext/@uri"
+          ],
+          "value": {
+            "dispatch": "each p:ext is selected by its @uri GUID token; known tokens unpack nested p14/p15/p16/p159 payloads",
+            "unknown": "unrecognized p:ext blocks must be kept byte-for-byte on save so later editors still see their extensions",
+            "ignorable": "markup-compatibility ignorable prefixes let older readers skip the inner markup without dropping the wrapper"
+          },
+          "viewer_relevance": "round-trip writers that strip unknown p:ext children silently drop sections, media trim, morph, and creation IDs",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.2.1.11 extLst, §19.3.1.21 ext"
+            },
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.1.3 extension list URI dispatch"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.modext.tagLst",
+          "kind": "packaging",
+          "subject": [
+            "p:tagLst",
+            "ppt/tags/tagN.xml",
+            "p:tag"
+          ],
+          "value": {
+            "part": "ppt/tags/tagN.xml",
+            "rows": "p:tagLst/p:tag pairs @name with @val as opaque Unicode strings",
+            "hooks": "presentation, slide, and shape p:tags/@r:id relationships point at those parts"
+          },
+          "viewer_relevance": "tags never paint; add-ins and generators stash semantic keys here without changing layout",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §13.3.15 Tag Part, §19.3.2.5 tagLst, §19.3.1.48 tags"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.modext.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "size notes pages from p:notesSz and fill sldImg/body/hdr/ftr/dt/sldNum from the notes master",
+            "tile handouts to 1/2/3/4/6/9 thumbs using p:prnPr/@prnWhat and handout-master chrome",
+            "group sorter navigation by p14:sectionLst and keep unknown p:ext wrappers on save",
+            "play p14:media inside @st/@end, seek p14:bmkTgt, and restage p14:laserClr only during slideshow",
+            "pair morph mates by identical names, honoring a leading '!!' as an explicit pin"
+          ],
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §19.2–§19.3 notes/handout/presProps"
+            },
+            {
+              "spec": "MS-PPTX",
+              "ref": "p14/p15/p16/p159 modern presentation extensions"
             }
           ],
           "confidence": "inferred"
