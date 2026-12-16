@@ -1,0 +1,224 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-external-links-names-connections",
+  "facts": [
+    {
+      "id": "sml.extlink.externalReferencesIndex",
+      "kind": "mapping",
+      "subject": ["workbook/externalReferences", "externalReference/@r:id", "[n]Sheet!A1"],
+      "value": {
+        "index_base": "1-based ordinal position in workbook/externalReferences/externalReference maps directly to [1], [2], ... in formula external workbook prefixes",
+        "syntax": "unquoted [1]Sheet1!A1 or quoted '[1]Sheet Name'!A1, plus workbook-level external defined name [1]!MyName",
+        "resolution": "each externalReference/@r:id resolves via xl/_rels/workbook.xml.rels to an /xl/externalLinks/externalLinkN.xml part"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.8 externalReference, §18.2.9 externalReferences, §18.17.2.3" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.extlink.externalBookCache",
+      "kind": "content-model",
+      "subject": ["xl/externalLinks/externalLinkN.xml", "externalBook", "sheetNames", "definedNames", "sheetDataSet"],
+      "value": {
+        "root": "externalLink/@r:id? wraps one of externalBook, ddeLink, or oleLink",
+        "externalBook_children": ["sheetNames/sheetName/@val", "definedNames/definedName", "sheetDataSet/sheetData"],
+        "offline_cache": "sheetData[@sheetId] indexes 0-based into sheetNames and holds row/cell[@r,@t]/v cached external values for offline rendering without opening the target workbook"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.9 External Workbook References, §18.14.7 externalBook, §18.14.8 externalLink, §18.14.13–§18.14.15" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.extlink.ddeAndOleLinks",
+      "kind": "content-model",
+      "subject": ["externalLink/ddeLink", "externalLink/oleLink"],
+      "value": {
+        "ddeLink": "carries @ddeService and @ddeTopic plus ddeItems/ddeItem[@name, @ole, @advise, @preferPic]/values cached matrix results",
+        "oleLink": "carries @r:id, @progId, and @update ('always' or 'onCall') plus oleItems/oleItem[@name, @icon, @advise, @preferPic]",
+        "viewer_fallback": "static viewers never open live DDE conversations or activate OLE servers; display cached values or formula cached <v> instead"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.14.4 ddeItem, §18.14.5 ddeLink, §18.14.10 oleItem, §18.14.11 oleLink, §18.18.51 ST_OleUpdate" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.extlink.definedNamesScope",
+      "kind": "behavior",
+      "subject": ["workbook/definedNames/definedName", "@localSheetId"],
+      "value": {
+        "global_scope": "definedName omitting @localSheetId applies across the entire workbook",
+        "local_scope": "definedName/@localSheetId holds a 0-based index into workbook/sheets/sheet scoping the name to one worksheet",
+        "shadowing": "when both a local and a global definedName share the same case-insensitive identifier, formula evaluation on that sheet resolves the sheet-local definition first"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.5 definedName, §18.2.6 definedNames" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.extlink.builtinXlnmNames",
+      "kind": "value-space",
+      "subject": ["definedName/@name", "_xlnm.* built-in names"],
+      "value": {
+        "reserved_names": [
+          "_xlnm.Print_Area",
+          "_xlnm.Print_Titles",
+          "_xlnm.Criteria",
+          "_xlnm.Database",
+          "_xlnm.Extract",
+          "_xlnm._FilterDatabase",
+          "_xlnm.Sheet_Title",
+          "_xlnm.Consolidate_Area"
+        ],
+        "semantics": "_xlnm.Print_Area and _xlnm.Print_Titles drive sheet pagination; _xlnm._FilterDatabase marks active autoFilter or advanced filter ranges; _xlnm.Criteria/_xlnm.Database/_xlnm.Extract back database queries; _xlnm.Sheet_Title names sheet-level title cells"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.5 definedName (Built-in Defined Names)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.extlink.definedNameFlags",
+      "kind": "attributes",
+      "subject": ["definedName/@hidden", "@function", "@vbProcedure", "@publishToServer"],
+      "value": {
+        "flags": {
+          "hidden": "boolean (default false) hiding the entry from Name Manager UI lists (commonly true for _xlnm._FilterDatabase)",
+          "function": "boolean indicating an XLM macro/custom function definition",
+          "vbProcedure": "boolean indicating the name calls a VBA procedure rather than returning a value/range",
+          "publishToServer": "boolean marking the range/name eligible for spreadsheet server web publishing"
+        },
+        "metadata_attrs": ["comment", "customMenu", "description", "help", "statusBar", "functionGroupId", "xlm", "shortcutKey"]
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.5 definedName" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.extlink.connectionsPart",
+      "kind": "packaging",
+      "subject": ["xl/connections.xml", "connections/connection", "@id", "@type", "@keepAlive", "@refreshOnLoad"],
+      "value": {
+        "part": "/xl/connections.xml linked from workbook.xml.rels",
+        "types": {
+          "1": "ODBC",
+          "2": "DAO",
+          "3": "File",
+          "4": "HTML (web query)",
+          "5": "OLEDB",
+          "6": "Text",
+          "7": "ADO",
+          "8": "DSP (Data Source Provider)"
+        },
+        "lifecycle_flags": "@id provides a unique positive integer key referenced by queryTables/PivotCaches; @keepAlive (default false), @refreshOnLoad (default false), @saveData (default true), and @credentials control connection retention and automatic reload behavior"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.4 Connections Part, §18.13.1 connection, §18.13.2 connections" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.extlink.connectionSubElements",
+      "kind": "content-model",
+      "subject": ["connection/dbPr", "connection/olapPr", "connection/webPr", "connection/textPr"],
+      "value": {
+        "dbPr": "SQL/OLEDB/ODBC settings carrying @connection string, @command query text, and @commandType (1 cube, 2 SQL, 3 table, 4 default, 5 list)",
+        "olapPr": "OLAP cube flags @local, @localConnection, @localRefresh, @sendLocale, and @rowDrillCount",
+        "webPr": "HTML scrape configuration carrying @url, @post, @htmlTables, @parsePre, @consecutive, @firstRow, @xl97, @xl2000, @textDates, @htmlFormat, and optional <tables>",
+        "textPr": "delimited/fixed-width import rules carrying @fileType, @codePage, @firstRow, @sourceFile, @delimited, @decimal, @thousands, delimiter flags (@tab/@space/@comma/@semicolon/@consecutive), @qualifier, and <textFields>"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.13.3 dbPr, §18.13.5 olapPr, §18.13.12 textPr, §18.13.13 webPr" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.extlink.queryTablesPart",
+      "kind": "packaging",
+      "subject": ["xl/queryTables/queryTableN.xml", "queryTable/@connectionId", "queryTableRefresh"],
+      "value": {
+        "part": "/xl/queryTables/queryTableN.xml linked from each hosting worksheet's .rels",
+        "binding": "queryTable/@connectionId links to xl/connections.xml connection/@id; the target cell rectangle on the worksheet is tracked via a matching hidden/named workbook definedName (matching queryTable/@name)",
+        "layout_flags": ["@autoFormatId", "@preserveFormatting", "@adjustColumnWidth", "@fillFormulas", "@rowNumbers", "@disableRefresh", "@growShrinkType"]
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.14 Query Table Part, §18.12.1–§18.12.2 queryTable" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.extlink.webPublishing",
+      "kind": "content-model",
+      "subject": ["workbook/webPublishing", "workbook/webPublishItems", "webPublishItem"],
+      "value": {
+        "webPublishing": "workbook export defaults: @css, @thicket, @longFileNames, @vml, @allowPng, @targetScreenSize, @dpi, and @codePage",
+        "webPublishItems": "lists webPublishItem entries with @id, @divId, @sourceType ('sheet', 'printArea', 'autoFilter', 'range', 'chart', 'pivotTable', 'query', 'label'), @sourceRef, @sourceObject, @destinationFile, @title, and @autoRepublish"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.23 webPublishing, §18.2.24 webPublishItem, §18.2.25 webPublishItems, §18.18.90 ST_WebSourceType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.extlink.externalRelTargetMode",
+      "kind": "packaging",
+      "subject": ["externalLinkN.xml.rels", "Relationship/@TargetMode", "externalBook/@r:id"],
+      "value": {
+        "rel_location": "xl/externalLinks/_rels/externalLinkN.xml.rels stores the Relationship referenced by externalBook/@r:id or oleLink/@r:id",
+        "target_mode": "Relationship/@TargetMode MUST be 'External', pointing via relative file path, UNC share, or remote URI rather than an internal ZIP part"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.9 External Workbook References, Part 2 §9.3 Relationships" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.extlink.securityNoAutoFetch",
+      "kind": "invariant",
+      "subject": ["externalBook", "connections/connection", "TargetMode='External'"],
+      "value": {
+        "network_isolation": "viewers MUST NOT automatically fetch remote URIs, UNC shares, or external workbooks on document open",
+        "connection_isolation": "ignore connection/@refreshOnLoad and webPr/@url/dbPr/@connection credentials during static viewing; render cached worksheet <v> and externalBook/sheetDataSet values instead"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.13, §18.14" },
+        { "spec": "MS-XLSX", "ref": "§2.1 external links and connections trust model" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.extlink.updateLinksPolicy",
+      "kind": "attributes",
+      "subject": ["workbook/workbookPr/@updateLinks", "ST_UpdateLinks"],
+      "value": {
+        "values": ["userSet", "never", "always"],
+        "default": "userSet",
+        "behavior": "'never' suppresses external link refresh prompts; 'always' requests automatic update in interactive spreadsheet apps; 'userSet' defers to user/host security preferences"
+      },
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2.28 workbookPr, §18.18.87 ST_UpdateLinks" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.extlink.viewerChecklist",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "map formula [n] prefixes 1-based to workbook/externalReferences/externalReference/@r:id and read cached sheetDataSet values offline",
+        "never auto-fetch TargetMode='External' paths, UNC targets, DDE/OLE servers, or refreshOnLoad data connections on open",
+        "resolve definedName by case-insensitive name with @localSheetId (0-based) shadowing workbook-global definitions",
+        "handle built-in _xlnm.* names (Print_Area, Print_Titles, _FilterDatabase, Criteria, Database, Extract, Sheet_Title) and respect @hidden",
+        "preserve xl/connections.xml, xl/queryTables/queryTableN.xml, webPublishing, and workbookPr/@updateLinks on round-trip"
+      ],
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.2, §18.12, §18.13, §18.14" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}
