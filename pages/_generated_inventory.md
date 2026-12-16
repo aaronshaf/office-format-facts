@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: be0112bc554a
+facts-digest: 552faa39c608
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 170 |
-| Unique facts | 2365 |
+| Fact sets | 172 |
+| Unique facts | 2401 |
 | Mappings | 49 |
-| Pages | 171 |
+| Pages | 173 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -162,7 +162,9 @@ facts-digest: be0112bc554a
 | sml-modern-excel-extensions | 15 | 14 | 0 | 1 | 0 |
 | sml-page-setup-breaks | 13 | 12 | 0 | 1 | 1 |
 | sml-pivottables | 13 | 12 | 0 | 1 | 1 |
+| sml-rich-data-and-feature-bags | 18 | 18 | 0 | 0 | 0 |
 | sml-shared-revisions-macros | 13 | 11 | 0 | 2 | 0 |
+| sml-slicers-timelines-sheetviews | 18 | 18 | 0 | 0 | 0 |
 | sml-tables-filters-print | 12 | 11 | 0 | 1 | 1 |
 | sml-views-outlines | 14 | 13 | 0 | 1 | 1 |
 | sml-workbook-cells | 12 | 10 | 0 | 2 | 1 |
@@ -200,8 +202,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 170 |
-| Unique facts | 2365 |
+| Fact sets (total) | 172 |
+| Unique facts | 2401 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -353,7 +355,9 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-modern-excel-extensions | 15 | formula-semantics (22) | sml_dynamic_arrays | 2 paired, 1 alloy |
 | sml-page-setup-breaks | 13 | spreadsheet-page-setup (10) | sheet_breaks | 1 paired, 1 alloy |
 | sml-pivottables | 13 | spreadsheet-pivottables (10) | pivot_caches | 1 paired, 1 alloy |
+| sml-rich-data-and-feature-bags | 18 | — | — | — |
 | sml-shared-revisions-macros | 13 | — | — | — |
+| sml-slicers-timelines-sheetviews | 18 | — | — | — |
 | sml-tables-filters-print | 12 | spreadsheet-tables-filters (10) | sheet_tables | 1 paired |
 | sml-views-outlines | 14 | spreadsheet-views-outlines (10) | sheet_outlines | 1 paired, 1 alloy |
 | sml-workbook-cells | 12 | spreadsheet-cells (11) | charts, sheet_merges, spreadsheets | 2 paired, 1 alloy |

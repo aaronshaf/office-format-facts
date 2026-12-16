@@ -1,0 +1,417 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-slicers-timelines-sheetviews",
+  "facts": [
+    {
+      "id": "sml.xlsxExt.controlPropertiesPart",
+      "kind": "packaging",
+      "subject": ["Control Properties part", "formControlPr", "CT_FormControlPr"],
+      "value": {
+        "content_type": "application/vnd.ms-excel.controlproperties+xml",
+        "rel_host": "schemas.openxmlformats.org",
+        "rel_path": "officeDocument/2006/relationships/ctrlProp",
+        "incoming": "explicit from a SpreadsheetML control",
+        "mutex": "the same control must not also point at an embedded control persistence part",
+        "root": "formControlPr (CT_FormControlPr)",
+        "vocab_ns": {
+          "namespace_host": "schemas.microsoft.com",
+          "namespace_path": "office/spreadsheetml/2009/9/main"
+        },
+        "notable_attrs": ["objectType", "checked", "dropStyle", "seltype", "editVal", "fmlaLink", "fmlaRange", "fmlaTxbx", "textHAlign", "textVAlign"]
+      },
+      "viewer_relevance": "Read formControlPr for native form-control state. If this rel is present, do not look for an ActiveX persistence part on that control.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.1 Control Properties, §2.4.34 formControlPr, §2.6.65 CT_FormControlPr" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.formControlEnumerations",
+      "kind": "value-space",
+      "subject": ["ST_ObjectType", "ST_Checked", "ST_DropStyle", "ST_SelType", "ST_EditValidation", "ST_TextHAlign", "ST_TextVAlign"],
+      "value": {
+        "ST_ObjectType": ["Button", "CheckBox", "Drop", "GBox", "Label", "List", "Radio", "Scroll", "Spin", "EditBox", "Dialog"],
+        "ST_Checked": ["Unchecked", "Checked", "Mixed"],
+        "ST_DropStyle": ["combo", "comboedit", "simple"],
+        "ST_SelType": { "single": "one item", "multi": "toggle membership on click", "extended": "multi-select while CTRL is held" },
+        "ST_EditValidation": { "tokens": ["text", "integer", "number", "reference", "formula"], "absent": "text" },
+        "ST_TextHAlign": ["left", "center", "right", "justify", "distributed"],
+        "ST_TextVAlign": ["top", "center", "bottom", "justify", "distributed"]
+      },
+      "viewer_relevance": "Dispatch drawing and hit-testing from objectType, then apply checked/drop/sel/editVal and the two alignment tokens.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.7.14 ST_ObjectType, §2.7.15 ST_Checked, §2.7.16 ST_DropStyle, §2.7.17 ST_SelType, §2.7.18 ST_EditValidation, §2.7.22 ST_TextHAlign, §2.7.23 ST_TextVAlign" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.customDataParts",
+      "kind": "packaging",
+      "subject": ["Custom Data part", "Custom Data Properties part", "datastoreItem", "CT_DatastoreItem"],
+      "value": {
+        "blob": {
+          "content_type": "application/binary",
+          "rel_path": "officeDocument/2006/relationships/customData",
+          "incoming": "implicit from the matching properties part",
+          "payload": "opaque add-in bytes; no XML schema",
+          "outbound": "none"
+        },
+        "props": {
+          "content_type": "application/vnd.openxmlformats-officedocument.customDataProperties+xml",
+          "rel_path": "officeDocument/2006/relationships/customDataProps",
+          "incoming": "implicit from the workbook part",
+          "root": "datastoreItem (CT_DatastoreItem)",
+          "id": "required ST_Xstring unique per workbook, length below 65536"
+        },
+        "cardinality": "at most one blob per properties part"
+      },
+      "viewer_relevance": "Preserve each datastoreItem/@id with its binary sibling. Do not attempt to parse the blob.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.2 Custom Data, §2.1.3 Custom Data Properties, §2.4.35 datastoreItem, §2.6.66 CT_DatastoreItem" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.slicerCachePart",
+      "kind": "packaging",
+      "subject": ["Slicer Cache part", "slicerCacheDefinition", "CT_SlicerCacheDefinition"],
+      "value": {
+        "content_type": "application/vnd.ms-excel.slicerCache+xml",
+        "rel_host": "schemas.microsoft.com",
+        "rel_path": "office/2007/relationships/slicerCache",
+        "incoming": "explicit from the workbook; one part per CT_SlicerCache in workbook markup",
+        "outbound": "none to other MS-XLSX parts",
+        "root": "slicerCacheDefinition (CT_SlicerCacheDefinition)",
+        "role": "cached distinct values plus filter state shared by one or more views"
+      },
+      "viewer_relevance": "Treat the cache as the source of selected items. Multiple on-sheet widgets may share one cache.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.4 Slicer Cache, §2.3.2.1 Slicer Cache, §2.4.38 slicerCacheDefinition, §2.6.70 CT_SlicerCacheDefinition" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.slicersPartAndView",
+      "kind": "packaging",
+      "subject": ["Slicers part", "slicers", "CT_Slicer", "drawing slicer"],
+      "value": {
+        "part": {
+          "content_type": "application/vnd.ms-excel.slicer+xml",
+          "rel_path": "office/2007/relationships/slicer",
+          "incoming": "explicit from the worksheet; presence means at least one view on that sheet",
+          "outbound": "none to other MS-XLSX parts",
+          "root": "slicers (CT_Slicers)"
+        },
+        "view": "each CT_Slicer is one on-sheet list widget",
+        "cache_bind": "CT_Slicer/@cache equals CT_SlicerCacheDefinition/@name",
+        "olap_level": "on an OLAP cache, CT_Slicer/@level picks which hierarchy level the widget shows",
+        "drawing": "a drawing CT_Slicer shares @name with the view"
+      },
+      "viewer_relevance": "Draw each slicer from the matching drawing shape. Drive checked items from the named cache, not from the view.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.5 Slicers, §2.3.2 Slicers, §2.3.2.2 Slicer View, §2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.4.36 slicers, §2.4.37 slicer, §2.6.67 CT_Slicers, §2.6.69 CT_Slicer" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.slicerSourceBindings",
+      "kind": "behavior",
+      "subject": ["CT_OlapSlicerCache", "CT_TabularSlicerCache", "CT_TableSlicerCache", "sourceName"],
+      "value": {
+        "olap": "CT_SlicerCacheData/CT_OlapSlicerCache; @pivotCacheId names an OLAP PivotCache whose slicerData flag is true; @sourceName is the hierarchy MDX unique name",
+        "tabular": "CT_SlicerCacheData/CT_TabularSlicerCache; @pivotCacheId names a non-OLAP PivotCache whose slicerData flag is false; @sourceName is the cache field",
+        "table": "extLst/CT_TableSlicerCache; @tableId plus @column name a Table column",
+        "pivot_views": "CT_SlicerCacheDefinition pivotTables lists views (and Non-Worksheet Pivot charts) that consume the filter",
+        "olap_uniqueness": "at most one OLAP cache per hierarchy on a given view; a cache that filters a Non-Worksheet Pivot chart must be OLAP"
+      },
+      "viewer_relevance": "Apply selected items as OLAP or tabular manual filters on every listed Pivot view, or as a Table column filter.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.1 Slicer Source Data, §2.3.2.1.2 Slicer Cache Relationship to PivotCache, §2.3.2.1.3 Slicer Cache Relationship to Table, §2.3.2.1.4 Slicer Cache Relationship to PivotTable View, §2.3.2.1.5 Slicer Cache Relationship to Table column" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.slicerItemsCrossFilter",
+      "kind": "content-model",
+      "subject": [
+        "CT_TabularSlicerCacheItem",
+        "CT_OlapSlicerCacheItem",
+        "ST_OlapSlicerCacheSortOrder",
+        "ST_TabularSlicerCacheSortOrder",
+        "ST_SlicerCacheCrossFilter"
+      ],
+      "value": {
+        "tabular_items": "ordered CT_TabularSlicerCacheItem rows; @x is a cache-item index on the named cache field; two rows must not share @x",
+        "olap_items": "CT_OlapSlicerCacheRanges of CT_OlapSlicerCacheRange; @startItem is the 0-based first member in that window; selected members live under CT_OlapSlicerCacheSelections",
+        "has_data": "@nd on each item is false when the current cross-filter still has rows for that item",
+        "ST_OlapSlicerCacheSortOrder": ["natural", "ascending", "descending"],
+        "ST_TabularSlicerCacheSortOrder": ["ascending", "descending"],
+        "ST_SlicerCacheCrossFilter": {
+          "none": "empty items keep their place and skip the no-data style",
+          "showItemsWithDataAtTop": "empty items take the no-data style and sort to the bottom",
+          "showItemsWithNoData": "empty items take the no-data style and keep their place"
+        }
+      },
+      "viewer_relevance": "Paint selection from the item list. Dim or restack empty items according to crossFilter and @nd.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.6 Slicer Items, §2.3.2.1.6.1 Non-OLAP Slicer Items, §2.3.2.1.6.2 OLAP Slicer Items, §2.3.2.1.7 Slicer Cross Filtering, §2.7.19 ST_OlapSlicerCacheSortOrder, §2.7.20 ST_TabularSlicerCacheSortOrder, §2.7.21 ST_SlicerCacheCrossFilter" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.slicerStyleTypes",
+      "kind": "value-space",
+      "subject": "ST_SlicerStyleType",
+      "value": [
+        "unselectedItemWithData",
+        "selectedItemWithData",
+        "unselectedItemWithNoData",
+        "selectedItemWithNoData",
+        "hoveredUnselectedItemWithData",
+        "hoveredSelectedItemWithData",
+        "hoveredUnselectedItemWithNoData",
+        "hoveredSelectedItemWithNoData"
+      ],
+      "viewer_relevance": "Pick the table-style slot from selected × has-data × hover.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.4 Slicer Styles, §2.7.13 ST_SlicerStyleType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.dataModelAnnotations",
+      "kind": "packaging",
+      "subject": ["Data Model part", "Command Annotations", "DimensionAttribute Annotations"],
+      "value": {
+        "content_type": "application/vnd.openxmlformats-officedocument.model+data",
+        "body": "MS-XLDM model; Annotations extensions are XML unless noted otherwise",
+        "command": {
+          "Type": "Implicit (created from the field list) or Explicit (author-defined)",
+          "Implicit_requires": ["Name", "Table", "Column", "Application"],
+          "Aggregation": "present only when Type is Implicit; form AGGREGATION(TABLENAME.COLUMNNAME) with TABLENAME/COLUMNNAME matching Table/Column",
+          "Aggregation_tokens": ["SUM", "MAX", "COUNTA", "AVERAGE", "STDEV.S", "STDEV.P", "VAR.S", "DISTINCTCOUNT"]
+        },
+        "dimension_attribute": { "ShortColumnId": "token used for this column in push-to-model command text" }
+      },
+      "viewer_relevance": "If the model part is present, keep Annotations on measures and columns. Implicit measures need Name/Table/Column plus a matching Aggregation formula.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.6 Data Model, §2.1.6.1 Command Annotations, §2.1.6.2 DimensionAttribute Annotations" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.timelineCacheAndViews",
+      "kind": "packaging",
+      "subject": ["Timeline Cache part", "Timelines part", "timelineCacheDefinition", "timelines", "CT_Timeline"],
+      "value": {
+        "cache": {
+          "content_type": "application/vnd.ms-excel.TimelineCache+xml",
+          "rel_path": "office/2010/relationships/TimelineCache",
+          "incoming": "explicit from the workbook; one part per CT_TimelineCacheRef",
+          "outbound": "none to other MS-XLSX parts",
+          "root": "timelineCacheDefinition (CT_TimelineCacheDefinition)"
+        },
+        "views": {
+          "content_type": "application/vnd.ms-excel.Timeline+xml",
+          "rel_path": "office/2010/relationships/Timeline",
+          "incoming": "explicit from the worksheet; presence means at least one view on that sheet",
+          "root": "timelines (CT_Timeline)"
+        },
+        "bind": "CT_Timeline/@cache equals CT_TimelineCacheDefinition/@name",
+        "source": "OLAP: @sourceName is a key attribute of a hierarchy. Native: @sourceName is a table column. PivotCache link is CT_TimelineState/@pivotCacheId with timelineData true on that cache.",
+        "uniqueness": "one OLAP cache per hierarchy (or one native cache per column) on a given view; a cache that filters a Non-Worksheet Pivot chart must be OLAP"
+      },
+      "viewer_relevance": "Drive the date window from the cache. Several widgets may share one cache so the same range appears in more than one place.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.7 Timeline Cache, §2.1.8 Timelines, §2.3.5 Timelines, §2.3.5.1 Timeline Cache, §2.3.5.1.2 Timeline Cache Relationship to PivotCache, §2.3.5.1.3 Timeline Cache Relationship to PivotTable View, §2.3.5.2 Timeline View, §2.3.5.2.1 Timeline View Relationship to Timeline Cache, §2.4.57 timelines, §2.4.58 timelineCacheDefinition" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.timelineStateStylesCube",
+      "kind": "content-model",
+      "subject": ["CT_TimelineState", "CT_TimelineRange", "ST_TimelineStyleType"],
+      "value": {
+        "selection": "CT_TimelineRange start/end used as the Pivot date filter and as a cube-function argument",
+        "bounds": "CT_TimelineRange min/max the widget may display",
+        "cube_name": "cache @name is a defined name whose value must be #N/A; OLAP cube functions may pass that name to read the selection",
+        "ST_TimelineStyleType": ["selectionLabel", "timeLevel", "periodLabel1", "periodLabel2", "selectedTimeBlock", "unselectedTimeBlock", "selectedTimeBlockSpace"]
+      },
+      "viewer_relevance": "Clamp the scroller to bounds and highlight selection. Built-in or user Timeline styles paint the seven named slots.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.5.1.4 Timeline State, §2.3.5.3 Timelines and Cube Functions, §2.3.5.4 Timeline Styles, §2.7.24 ST_TimelineStyleType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.surveyPart",
+      "kind": "packaging",
+      "subject": ["Survey part", "survey", "CT_SurveyQuestion", "ST_QuestionType", "ST_QuestionFormat", "ST_SurveyPosition"],
+      "value": {
+        "content_type": "application/vnd.ms-excel.Survey+xml",
+        "rel_path": "office/2010/relationships/Survey",
+        "root": "survey (CT_Survey) bound to a Table",
+        "ST_QuestionType": ["checkBox", "choice", "date", "time", "multipleLinesOfText", "number", "singleLineOfText"],
+        "ST_QuestionFormat": ["generalDate", "longDate", "shortDate", "longTime", "shortTime", "generalNumber", "standard", "fixed", "percent", "currency"],
+        "ST_SurveyPosition": ["absolute", "fixed", "relative", "static", "inherit"]
+      },
+      "viewer_relevance": "If a survey part exists, treat it as form metadata on a Table. Input widgets follow type/format; layout follows position.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.9 Survey, §2.4.69 survey, §2.7.27 ST_QuestionType, §2.7.28 ST_QuestionFormat, §2.7.29 ST_SurveyPosition" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.namedSheetViews",
+      "kind": "behavior",
+      "subject": ["Named Sheet Views part", "namedSheetViews", "CT_NsvFilter"],
+      "value": {
+        "part": {
+          "content_type": "application/vnd.ms-excel.namedsheetviews+xml",
+          "rel_path": "office/2019/04/relationships/namedSheetView",
+          "incoming": "implicit from the worksheet; presence means at least one stored view",
+          "outbound": "none to other MS-XLSX parts",
+          "root": "namedSheetViews (CT_NamedSheetViews)"
+        },
+        "scope": "only AutoFilter sort/filter state; other sheet content is out of band",
+        "filter_owner": "a CT_AutoFilter under CT_Table is table-owned; under CT_Worksheet it is sheet-owned",
+        "match_filter": [
+          "CT_NsvFilter/@filterId equals AutoFilter uid",
+          "else @tableId != 0 and equals CT_Table/@id",
+          "else @tableId == 0 and a sheet-owned AutoFilter exists"
+        ],
+        "match_column": [
+          "table-owned: CT_ColumnFilter/@id equals tableColumn uid",
+          "else @colId falls inside AutoFilter/@ref"
+        ],
+        "unmatched": "drop the nsvfilter, columnFilter, or sortRule that cannot bind"
+      },
+      "viewer_relevance": "After all parts load, bind each stored view to AutoFilters in priority order. Skip entries that no longer match a filter or column.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.19 Named Sheet Views, §2.3.8 Named Sheet Views, §2.3.8.1 Table Filters and Worksheet Filters, §2.3.8.2 Reconciliation, §2.4.88 namedSheetViews, §2.6.212 CT_NsvFilter" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.pivotWhatIf",
+      "kind": "behavior",
+      "subject": ["CT_PivotEdits", "CT_PivotChanges", "enableEdit", "ST_PivotEditValueType", "ST_AllocationMethod"],
+      "value": {
+        "gate": "enableEdit on CT_PivotTableDefinition must be true and the source must be OLAP; otherwise edits and changes must be absent",
+        "edits": "CT_PivotEdit holds CT_PivotUserEdit (literal or formula), a PivotArea locating the view cell, and CT_TupleItems locating the cube tuple",
+        "changes": "CT_PivotChange rows, in order, carry CT_PivotEditValue plus @allocationMethod and CT_TupleItems; on refresh they are sent to the provider",
+        "ST_PivotEditValueType": ["number", "dateTime", "string", "boolean", "error"],
+        "ST_AllocationMethod": ["equalAllocation", "equalIncrement", "weightedAllocation", "weightedIncrement"]
+      },
+      "viewer_relevance": "If enableEdit is off, ignore stored what-if markup. If on, overlay edited values and, after refresh, prefer allocated provider results over original cube numbers.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis, §2.6.32 CT_PivotTableDefinition, §2.6.37 CT_PivotEdits, §2.6.39 CT_PivotChanges, §2.7.11 ST_PivotEditValueType, §2.7.12 ST_AllocationMethod" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.nonWorksheetPivotValues",
+      "kind": "content-model",
+      "subject": ["Non-Worksheet PivotTable", "pivotTableReference", "pivotTableData", "ST_SXVCellType"],
+      "value": {
+        "nwp": "a Pivot used only to feed a chart; referenced from the workbook, never from a worksheet",
+        "values_nwp": "two-dimensional PivotValueCells live under pivotTableData",
+        "values_sheet": "worksheet cells under the Pivot location element",
+        "cell": "each PivotValueCell has a typed value plus optional server formatting",
+        "ST_SXVCellType": {
+          "b": "boolean true/false",
+          "n": "number",
+          "e": ["#N/A", "#GETTING_DATA", "#NUM!", "#DIV/0!", "#VALUE!"],
+          "str": "string, length at most 65535",
+          "d": "dateTime",
+          "bl": "blank; child v must be empty"
+        }
+      },
+      "viewer_relevance": "For a chart-only Pivot, read pivotTableData rather than a sheet range. Decode v using ST_SXVCellType.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.3 Non-Worksheet PivotTable, §2.3.4 PivotValues, §2.3.4.1 PivotValueCell, §2.4.1 pivotTableReference, §2.4.63 pivotTableData, §2.7.26 ST_SXVCellType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.refSqrefIconTypes",
+      "kind": "value-space",
+      "subject": ["ST_Ref", "ST_Sqref", "ST_IconSetType"],
+      "value": {
+        "ST_Ref": "string matching (A1-cell [':' A1-cell]) or ref-constant from the MS-XLSX formula grammar; otherwise identical to ISO ST_Ref",
+        "ST_Sqref": {
+          "shape": "space-separated ST_Ref list",
+          "ref_error": "if any member is #REF! it must be the only member",
+          "count_cap": 2147483646
+        },
+        "ST_IconSetType": [
+          "3Arrows", "3ArrowsGray", "3Flags", "3TrafficLights1", "3TrafficLights2", "3Signs", "3Symbols", "3Symbols2",
+          "4Arrows", "4ArrowsGray", "4RedToBlack", "4Rating", "4TrafficLights",
+          "5Arrows", "5ArrowsGray", "5Rating", "5Quarters",
+          "3Stars", "3Triangles", "5Boxes", "NoIcons"
+        ]
+      },
+      "viewer_relevance": "Parse MS-XLSX refs with the extra ref-constant form. Reject a mixed #REF! list. NoIcons means hide the glyph set.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.7.1 ST_Ref, §2.7.2 ST_Sqref, §2.7.10 ST_IconSetType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.modelTimeAndCalcMem",
+      "kind": "value-space",
+      "subject": ["ST_ModelTimeGroupingContentType", "ST_CalcMemNumberFormat", "ST_Xrevid"],
+      "value": {
+        "ST_ModelTimeGroupingContentType": ["years", "quarters", "monthsindex", "months", "daysindex", "days", "hours", "minutes", "seconds"],
+        "ST_CalcMemNumberFormat": {
+          "default": "keep the current number format",
+          "number": "thousands separators",
+          "percent": "percentage with two fraction digits"
+        },
+        "ST_Xrevid": "unsignedLong on CT_RevisionPtr; runtime-only, other consumers skip and must not persist it"
+      },
+      "viewer_relevance": "Use the time-grouping tokens when expanding model calculated columns. Format calculated members with ST_CalcMemNumberFormat. Ignore revisionPtr / ST_Xrevid.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.7.25 ST_CalcMemNumberFormat, §2.7.30 ST_ModelTimeGroupingContentType, §2.7.31 ST_Xrevid, §2.4.72 revisionPtr" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExt.slicerTimelineNamespaces",
+      "kind": "namespace",
+      "subject": [
+        "office/spreadsheetml/2009/9/main",
+        "office/drawing/2010/slicer",
+        "office/spreadsheetml/2010/11/main",
+        "office/spreadsheetml/2019/namedsheetviews"
+      ],
+      "value": {
+        "x14": {
+          "namespace_host": "schemas.microsoft.com",
+          "namespace_path": "office/spreadsheetml/2009/9/main",
+          "holds": ["formControlPr", "datastoreItem", "slicers", "slicerCacheDefinition"]
+        },
+        "sle": {
+          "namespace_host": "schemas.microsoft.com",
+          "namespace_path": "office/drawing/2010/slicer",
+          "holds": "drawing slicer shape"
+        },
+        "x15": {
+          "namespace_host": "schemas.microsoft.com",
+          "namespace_path": "office/spreadsheetml/2010/11/main",
+          "holds": ["timelines", "timelineCacheDefinition", "survey", "pivotCaches"]
+        },
+        "nsv": {
+          "namespace_host": "schemas.microsoft.com",
+          "namespace_path": "office/spreadsheetml/2019/namedsheetviews",
+          "holds": "namedSheetViews"
+        }
+      },
+      "viewer_relevance": "Dispatch these roots from their namespace, not from the ISO 2006 SpreadsheetML namespace.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2 Extensions, §2.4.34–§2.4.38, §2.4.57–§2.4.58, §2.4.69, §2.4.88" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
