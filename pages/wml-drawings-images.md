@@ -3,7 +3,7 @@ id: "wml/drawings-images"
 title: "Word drawings and embedded images"
 format: "OOXML WordprocessingML"
 elements: ["w:drawing","wp:inline","wp:anchor","wp:extent","a:blip"]
-facts: ["wml.drawing.root","wml.drawing.inline","wml.drawing.anchor","wml.drawing.extent","wml.drawing.blip","wml.drawing.wrap","wml.drawing.srcRect","wml.drawing.docPr","wml.media.part","wml.drawing.positionHV","wml.drawing.pic","wml.drawing.inlineExtentOverflow","wml.metafile.wmfAldusPlaceableAndMapMode","wml.drawing.viewer"]
+facts: ["wml.drawing.root","wml.drawing.inline","wml.drawing.anchor","wml.drawing.extent","wml.drawing.blip","wml.drawing.wrap","wml.drawing.srcRect","wml.drawing.docPr","wml.media.part","wml.drawing.positionHV","wml.drawing.pic","wml.drawing.anchorWrapNoneColumn","wml.drawing.inlineExtentOverflow","wml.metafile.wmfAldusPlaceableAndMapMode","wml.drawing.viewer"]
 tests: ["corpus/docx/t19-inline-image-drawing.docx"]
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -17,7 +17,7 @@ written_from: "facts only (no spec text in writer context)"
 Inside `w:r`, `w:drawing` uses the WordprocessingML Drawing namespace (`http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing`) and holds either `wp:inline` or `wp:anchor`.
 
 - `wp:inline` flows the graphic as an inline glyph on the paragraph line, with unsigned EMU wrap padding (`distT`, `distB`, `distL`, `distR`) and children `wp:extent`, `wp:effectExtent`, `wp:docPr`, `wp:cNvGraphicFramePr`, and `a:graphic`.
-- `wp:anchor` floats a graphic relative to page, margin, column, or character coordinates. It carries wrap padding plus placement flags (`simplePos`, `relativeHeight`, `behindDoc`, `locked`, `layoutInCell`, `hidden`, `allowOverlap`) and wraps `wp:simplePos`, `wp:positionH`, `wp:positionV`, `wp:extent`, `wp:effectExtent`, a wrap child (`wp:wrapNone`, `wp:wrapSquare`, `wp:wrapTight`, `wp:wrapThrough`, or `wp:wrapTopAndBottom`), `wp:docPr`, `wp:cNvGraphicFramePr`, and `a:graphic`.
+- `wp:anchor` floats a graphic relative to page, margin, column, or character coordinates. It carries wrap padding plus placement flags (`simplePos`, `relativeHeight`, `behindDoc`, `locked`, `layoutInCell`, `hidden`, `allowOverlap`) and wraps `wp:simplePos`, `wp:positionH`, `wp:positionV`, `wp:extent`, `wp:effectExtent`, a wrap child (`wp:wrapNone`, `wp:wrapSquare`, `wp:wrapTight`, `wp:wrapThrough`, or `wp:wrapTopAndBottom`), `wp:docPr`, `wp:cNvGraphicFramePr`, and `a:graphic`. With `wp:wrapNone`, the drawing stays out-of-flow (no text wrap); `wp:positionH`/`wp:positionV` `@relativeFrom="column"` resolves against the column margin box, and `behindDoc="1"` still paints behind body text rather than inlining as a glyph.
 
 `wp:positionH` anchors horizontally via `@relativeFrom` (`margin`, `page`, `column`, `character`, `leftMargin`, `rightMargin`, `insideMargin`, `outsideMargin`) and positions using either `wp:align` (`left`, `right`, `center`, `inside`, `outside`) or a mutually exclusive signed EMU `wp:posOffset`. `wp:positionV` mirrors this vertically with `@relativeFrom` (`margin`, `page`, `paragraph`, `line`, `topMargin`, `bottomMargin`, `insideMargin`, `outsideMargin`) and `wp:align` (`top`, `bottom`, `center`, `inside`, `outside`) or signed EMU `wp:posOffset`.
 
