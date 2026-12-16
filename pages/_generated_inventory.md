@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: a8ea19beadbc
+facts-digest: e35ec6358984
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 141 |
-| Unique facts | 1918 |
+| Fact sets | 143 |
+| Unique facts | 1947 |
 | Mappings | 49 |
-| Pages | 142 |
+| Pages | 144 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -21,6 +21,7 @@ facts-digest: a8ea19beadbc
 
 | fact_set | facts | spec-stated | observed | inferred | word-pending |
 |---|---:|---:|---:|---:|---:|
+| dml-chartex-and-picture-3d-effects | 15 | 14 | 0 | 1 | 0 |
 | dml-charts | 23 | 20 | 0 | 3 | 1 |
 | dml-connectors-lines | 13 | 12 | 0 | 1 | 1 |
 | dml-preset-guides-effects | 15 | 14 | 0 | 1 | 0 |
@@ -122,6 +123,7 @@ facts-digest: a8ea19beadbc
 | pdf-viewer-rendering-edge-cases | 14 | 6 | 0 | 8 | 0 |
 | pml-comments-shows | 12 | 11 | 0 | 1 | 1 |
 | pml-layout-text-hf | 18 | 17 | 0 | 1 | 1 |
+| pml-masters-handouts-modern-ext | 14 | 13 | 0 | 1 | 0 |
 | pml-masters-view-ink | 13 | 12 | 0 | 1 | 0 |
 | pml-media-smartart-effects | 15 | 14 | 0 | 1 | 0 |
 | pml-odp-animations-timing | 12 | 10 | 0 | 2 | 0 |
@@ -171,8 +173,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 141 |
-| Unique facts | 1918 |
+| Fact sets (total) | 143 |
+| Unique facts | 1947 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 128 |
@@ -183,6 +185,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Fact Set | Facts | Lean Suites (Vectors) | Alloy Models | Corpus Fixtures |
 |---|---:|---|---|---|
+| dml-chartex-and-picture-3d-effects | 15 | — | — | — |
 | dml-charts | 23 | charts (26) | charts | 1 paired, 1 alloy |
 | dml-connectors-lines | 13 | connectors-lines (10) | slide_connectors | 1 paired, 1 alloy |
 | dml-preset-guides-effects | 15 | dml-guides-effects (12) | — | 2 paired |
@@ -284,6 +287,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pdf-viewer-rendering-edge-cases | 14 | pdf-viewer-edge-cases (9) | — | 5 paired |
 | pml-comments-shows | 12 | presentation-comments-shows (10) | slide_comments | 1 paired, 1 alloy |
 | pml-layout-text-hf | 18 | presentation-text-layout (10) | — | 1 paired, 1 alloy |
+| pml-masters-handouts-modern-ext | 14 | — | — | — |
 | pml-masters-view-ink | 13 | presentation-masters-anim (7) | — | 4 paired |
 | pml-media-smartart-effects | 15 | presentation-visuals-media (7) | — | 5 paired, 1 alloy |
 | pml-odp-animations-timing | 12 | animations-timing (6), presentation-slides (11) | — | — |
