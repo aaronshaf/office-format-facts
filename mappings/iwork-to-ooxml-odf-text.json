@@ -1,0 +1,70 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "iwork-to-ooxml-odf-text",
+  "direction": "iwork-to-ooxml-odf",
+  "rows": [
+    {
+      "iwork": "TSWP.StorageArchive UTF-16 offset runs + legacy sf:text-storage sf:p / sf:span character stream",
+      "ooxml": "w:body/w:p/w:r/w:t with w:br; character positions implied by sequential w:r runs",
+      "odf": "office:text-body/text:p/text:span with text:line-break children",
+      "rule": "expand legacy span sequences and modern UTF-16 offset tables into ordered Unicode runs; emit one OOXML/ODF run per style boundary",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "TSWP offset tables interleave fields and attachments; pure text export may drop inline object slots unless mapped to w:object or draw:frame"
+    },
+    {
+      "iwork": "TSS paragraph and character styles (sf:stylesheet sf:styles, sf:parent-ref, sf:property-map)",
+      "ooxml": "w:styles/w:style @w:type paragraph|character; w:pPr and w:rPr children",
+      "odf": "office:styles/style:style @style:family paragraph|text; style:paragraph-properties and style:text-properties",
+      "rule": "flatten parent-ref chains into named OOXML/ODF styles; map font, size, color, bold, italic keys from property-map merges",
+      "fidelity": "partial",
+      "viewer_impact": "text",
+      "loss_detail": "iWork-specific spacing, hyphenation, and list hint keys lack 1:1 Word or ODF equivalents"
+    },
+    {
+      "iwork": "TSD floating vs inline drawables (sf:drawables wrap mode, wp anchor semantics in modern IWA)",
+      "ooxml": "w:drawing/wp:anchor or wp:inline with wp:extent and positional offsets",
+      "odf": "draw:frame with svg:width/height and draw:z-index on text:p or draw:text-box",
+      "rule": "translate wrap mode and offset rectangles into anchor versus inline packaging; convert points to EMU for OOXML",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "Pages text-wrapping contour shapes and non-rectangular wrap paths simplify to rectangular frames"
+    },
+    {
+      "iwork": "sf:section + sl:section-prototypes + sf:headers / sf:footers",
+      "ooxml": "w:sectPr with w:headerReference / w:footerReference; w:pgSz, w:pgMar",
+      "odf": "style:master-page with style:header / style:footer; style:page-layout-properties",
+      "rule": "map each section prototype to a Word section break or ODF master page; bind header/footer drawable subtrees to reference parts",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "Facing pages, alternate odd/even header sets, and column flow nuances may require simplification"
+    },
+    {
+      "iwork": "Pages footnote/endnote streams (sf:footnote / annotation archives in IWA)",
+      "ooxml": "w:footnoteReference, w:endnoteReference, word/footnotes.xml entries",
+      "odf": "text:note @text:note-class footnote|endnote with text:note-body",
+      "rule": "relabel note markers in body text and relocate note bodies to footnotes.xml or ODF note elements",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "Numbering restart rules and separator line styling differ between iWork and Word/LibreOffice defaults"
+    },
+    {
+      "iwork": "Tracked changes and comments (annotation author storage, sf:change markers)",
+      "ooxml": "w:ins, w:del, w:commentRangeStart/End, comments.xml",
+      "odf": "text:tracked-changes, office:annotation",
+      "rule": "map insertion/deletion spans to OOXML revision markup or ODF change-tracking attributes with author and timestamp metadata when present",
+      "fidelity": "structural-loss",
+      "viewer_impact": "metadata",
+      "loss_detail": "iWork change grammar and threaded comment anchors do not round-trip cleanly; exports often flatten to plain text"
+    },
+    {
+      "iwork": "Page layout mode versus word-processing flow (sf:layoutstyle page size vs continuous body)",
+      "ooxml": "w:document @w:view; w:sectPr w:type nextPage/continuous; w:cols",
+      "odf": "office:body layout-grid and style:columns on page-layout",
+      "rule": "when layoutstyle enforces fixed pages, emit explicit section breaks; continuous mode maps to a single sectPr with default margins",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "Template margin guides and master page overlays outside body flow may be omitted in word-processing targets"
+    }
+  ]
+}

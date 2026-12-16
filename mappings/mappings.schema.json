@@ -8,7 +8,7 @@
     "$schema": { "type": "string" },
     "mapping": { "type": "string" },
     "direction": {
-      "enum": ["both", "ooxml-to-odf", "odf-to-ooxml", "ooxml-odf-to-pdf", "ooxml-odf-to-html"]
+      "enum": ["both", "ooxml-to-odf", "odf-to-ooxml", "ooxml-odf-to-pdf", "ooxml-odf-to-html", "iwork-to-ooxml-odf"]
     },
     "rows": {
       "type": "array",
@@ -22,6 +22,7 @@
       "type": "object",
       "required": ["ooxml", "odf", "rule", "fidelity"],
       "properties": {
+        "iwork": { "type": "string" },
         "ooxml": { "type": "string" },
         "odf": { "type": "string" },
         "pdf": { "type": "string" },

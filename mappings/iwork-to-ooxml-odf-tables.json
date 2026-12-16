@@ -1,0 +1,70 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "iwork-to-ooxml-odf-tables",
+  "direction": "iwork-to-ooxml-odf",
+  "rows": [
+    {
+      "iwork": "TN.SheetArchive canvas + multiple TST.TableInfoArchive / legacy ls:workspace with several sf:tabular-info tables",
+      "ooxml": "one worksheet part per logical table or grouped sheetData regions inside a workbook",
+      "odf": "table:table elements on spreadsheet document body, optionally one sheet per draw:page-style",
+      "rule": "split multi-table canvases into separate worksheets or adjacent ODF tables; preserve on-sheet visual order as tab order",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "Free-form canvas positioning of tables on one Numbers sheet does not map to Excel grid-only layout without absolute draw anchors"
+    },
+    {
+      "iwork": "256-row tiled cell storage (TST grid tiles) + sf:grid row-major matrices",
+      "ooxml": "sheetData/w:row@r + w:c@r sparse population",
+      "odf": "table:table-row/table:table-cell with repeated rows via table:number-rows-repeated",
+      "rule": "materialize implicit empty cells only inside used bounding box; expand tiles into contiguous row indices",
+      "fidelity": "lossless",
+      "viewer_impact": "structure",
+      "loss_detail": "Sparse tile boundaries invisible in targets; extremely large implicit ranges may need truncation for interchange"
+    },
+    {
+      "iwork": "Header and footer rows/columns (TST header flags, sf:tabular-info metadata)",
+      "ooxml": "sheet views freeze panes; print titles rows/columns in worksheet settings",
+      "odf": "table:table-header-rows and table:table-header-columns",
+      "rule": "mark repeating header bands as frozen rows/columns in OOXML views and ODF header row/column elements",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "Print-title repetition and filter dropdown chrome are not fully represented in ODF header rows alone"
+    },
+    {
+      "iwork": "Rich cell types (duration, star rating, slider/stepper, currency) beyond sf:n/sf:t/sf:b/sf:d",
+      "ooxml": "c@t with custom number formats; limited controls as legacy VML or omitted",
+      "odf": "office:value-type date|currency|float; form:control only when host supports controls",
+      "rule": "normalize durations and currency to serial numbers with explicit format codes; downgrade interactive controls to display values",
+      "fidelity": "display-only",
+      "viewer_impact": "text",
+      "loss_detail": "Star ratings and stepper UI semantics collapse to numeric or text literals"
+    },
+    {
+      "iwork": "Formula ASTs and cross-table references (sf:formula, TST expression trees, sheet-qualified refs)",
+      "ooxml": "f element with A1-style references; external links via workbook definedNames",
+      "odf": "table:formula of:= expressions with cross-table sheet references",
+      "rule": "translate iWork function names and ref syntax to closest Excel/Calc equivalents; rewrite table-qualified refs to sheet!cell form",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "iWork-only functions, structured table formulas, and implicit intersection rules may error on recalc"
+    },
+    {
+      "iwork": "Conditional highlights (cell rules tied to TST conditional style records)",
+      "ooxml": "conditionalFormatting/cfRule with formula or cell-is operators",
+      "odf": "calcext:conditional-formats or style:map-based equivalents",
+      "rule": "map predicate expressions and applied fills/fonts to nearest cfRule or ODF conditional format entries",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "Gradient conditional formats and icon sets in iWork may reduce to solid fill rules"
+    },
+    {
+      "iwork": "Merged cell regions (sf:merge map, TST cell merge metadata)",
+      "ooxml": "mergeCells/mergeCell @ref spanning ranges",
+      "odf": "table:table-cell table:number-columns-spanned and table:number-rows-spanned",
+      "rule": "emit top-left anchor cell with span attributes; clear covered cells in OOXML/ODF per format rules",
+      "fidelity": "lossless",
+      "viewer_impact": "layout",
+      "loss_detail": "Partial overlaps and merge intersections not allowed in Excel must be split or rejected on export"
+    }
+  ]
+}

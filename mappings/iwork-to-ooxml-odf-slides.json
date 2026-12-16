@@ -1,0 +1,70 @@
+{
+  "$schema": "./mappings.schema.json",
+  "mapping": "iwork-to-ooxml-odf-slides",
+  "direction": "iwork-to-ooxml-odf",
+  "rows": [
+    {
+      "iwork": "KN.ShowArchive slide hierarchy indentation + key:slide-list ordering",
+      "ooxml": "presentation/sldIdLst sequence referencing p:sld parts",
+      "odf": "draw:page elements in presentation order under office:presentation",
+      "rule": "preserve slide-list order as sldIdLst or draw:page sequence; map internal slide ids to part filenames",
+      "fidelity": "lossless",
+      "viewer_impact": "structure",
+      "loss_detail": "Hidden slides and skipped indices must carry visibility flags separately; bare order alone loses hidden state"
+    },
+    {
+      "iwork": "key:theme-list master slides + key:title-placeholder / key:body-placeholder inheritance",
+      "ooxml": "p:sldMaster with p:ph type title/body; p:sldLayout variants",
+      "odf": "draw:master-page and presentation placeholders on draw:layer-set",
+      "rule": "instantiate masters first, then bind slide placeholders to master shapes; unmatched placeholders become generic text boxes",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "Keynote master object animation order and object-dual placeholders may not map to PowerPoint layout placeholders"
+    },
+    {
+      "iwork": "Slide transitions including Magic Move and standard dissolve/push families",
+      "ooxml": "p:transition @spd, @type; p14:morph for morph-like transitions when approximating Magic Move",
+      "odf": "anim:transitionType and smil:transitionFamily on draw:page",
+      "rule": "map identical transition families directly; approximate Magic Move with morph or fade plus motion presets when no exact OOXML/ODF opcode exists",
+      "fidelity": "display-only",
+      "viewer_impact": "layout",
+      "loss_detail": "Magic Move object matching heuristics and 3D cube transitions are preview-only approximations"
+    },
+    {
+      "iwork": "Build-in, action, and build-out animation timelines (KN build archives)",
+      "ooxml": "p:timing/p:tnLst with p:par/p:seq children and p:set visibility",
+      "odf": "anim:par, anim:seq, anim:set under presentation page animations",
+      "rule": "linearize build groups into click sequences; convert on-click triggers to OOXML p:cond or ODF begin event attributes",
+      "fidelity": "partial",
+      "viewer_impact": "layout",
+      "loss_detail": "Simultaneous builds with grouped emphasis effects lose timing fidelity"
+    },
+    {
+      "iwork": "key:notes presenter text per slide",
+      "ooxml": "notesSlide part linked from p:sld notesMaster relationship",
+      "odf": "presentation:notes on draw:page-notes elements",
+      "rule": "copy notes subtree text into notesSlide shapes or ODF notes section; keep 1:1 slide index alignment",
+      "fidelity": "lossless",
+      "viewer_impact": "text",
+      "loss_detail": "Rich notes with inline images require separate media relationship mapping"
+    },
+    {
+      "iwork": "Embedded media and soundtracks on slides (sf:path media, KN audio archives)",
+      "ooxml": "p:pic with videoFile/audioFile relationships; p:sld background audio via p:snd",
+      "odf": "draw:frame with office:binary-data or draw:object with xlink to packaged media",
+      "rule": "package bytes into ppt/media or ODF object folders; set relationship ids on picture or audio shapes",
+      "fidelity": "partial",
+      "viewer_impact": "structure",
+      "loss_detail": "Soundtrack volume envelopes and ducking timelines are often dropped"
+    },
+    {
+      "iwork": "72-DPI point canvas coordinates for slide drawables",
+      "ooxml": "a:xfrm a:off and a:ext in EMU (914400 per inch) with 96-DPI conversion where needed",
+      "odf": "draw:x, draw:y, svg:width, svg:height in centimeters",
+      "rule": "convert points at 72 dpi to EMU for OOXML and to centimeters for ODF drawing attributes",
+      "fidelity": "lossless",
+      "viewer_impact": "layout",
+      "loss_detail": "Sub-point rounding differences accumulate on wide slides; EMU rounding may shift borders by one device unit"
+    }
+  ]
+}
