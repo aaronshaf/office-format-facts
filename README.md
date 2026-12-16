@@ -28,11 +28,12 @@ Only non-copyrightable material is committed: element names, attribute names, en
 
 Priorities: **packaging → units → style resolution →** text/run basics.
 
-## Local checks (no GitHub Actions)
+## Local checks
 
 ```bash
 npm --prefix harness/typescript install
 curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y
+make check-fast         # selective checks for working-tree changes (pre-commit equivalent)
 make check-all          # full suite
 make lean               # proofs only
 make similarity         # needs specs in spec-cache/ (via fetch-specs)
@@ -41,7 +42,9 @@ make hooks              # enable .githooks/pre-commit (staged checks)
 
 Requires **Node 22+**, **Java 17+** (Alloy), **elan/Lean 4.20** (see `formal/lean/lean-toolchain`). **Rust** optional/recommended for the Rust harness (`harness/rust/`).
 
-**Pre-commit** (optional, fast): `make hooks` sets `core.hooksPath` to `.githooks/`. On commit, checks run based on **staged** paths only. If `spec-cache/` is missing, the hook prints `make fetch-specs` and skips the similarity step with a warning.
+**Pre-commit** (optional, fast): `make hooks` sets `core.hooksPath` to `.githooks/`. On commit, only fast checks keyed off **staged** paths run (`make check-fast` uses the working tree). Lean, Alloy, LibreOffice, and corpus rebuilds are deferred to `make check-all` / post-merge CI. If `spec-cache/` is missing, the hook prints `make fetch-specs` and skips the similarity step with a warning.
+
+Pull requests run [`.github/workflows/pr-fast.yml`](.github/workflows/pr-fast.yml). Heavy Lean / Alloy / LibreOffice / similarity jobs run on `main` via [`.github/workflows/post-merge-heavy.yml`](.github/workflows/post-merge-heavy.yml).
 
 ## Upstream specifications
 

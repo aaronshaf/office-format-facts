@@ -1,0 +1,72 @@
+{
+  "files": {
+    "ecma-376-part1-5th.txt": {
+      "url": "https://ecma-international.org/wp-content/uploads/ECMA-376-1_5th_edition_december_2016.zip",
+      "sha256": "3e365bf9ed8e7cfc9d805ccd146dd7737c046924718faba9418bda32c0348025"
+    },
+    "ecma-376-part2-5th.txt": {
+      "url": "https://ecma-international.org/wp-content/uploads/ECMA-376-2_5th_edition_december_2021.zip",
+      "sha256": "0b3c2aee8db7b3a7444266f9c403baf0f3a0c23e24b90466a15a40d40e690a7e"
+    },
+    "ecma-376-part3-5th.txt": {
+      "url": "https://ecma-international.org/wp-content/uploads/ECMA-376-3_5th_edition_december_2015.zip",
+      "sha256": "4642d8578e537da581d756c7d61c9faf69b912402079ff0f6354f85c4b65e56d"
+    },
+    "libreoffice-release-7.0.txt": {
+      "url": "https://wiki.documentfoundation.org/ReleaseNotes/7.0",
+      "sha256": "0c27ea1afa8dae38cc0ba058feb8367f432c28c1234852cea5ea40ea35e7b7d1"
+    },
+    "ms-docx.txt": {
+      "url": "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-DOCX/%5bMS-DOCX%5d.pdf",
+      "sha256": "d0bad2803a5803e98cf2f617ac970cc709f55e8c51563c4cf1791428ed9500b8"
+    },
+    "ms-odrawxml.txt": {
+      "url": "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-ODRAWXML/%5bMS-ODRAWXML%5d.pdf",
+      "sha256": "37f1ec8654d64e9c8f2777c4e463e24a615cf437dc378aefc7e524c013d32458"
+    },
+    "ms-oe376.txt": {
+      "url": "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-OE376/%5bMS-OE376%5d.pdf",
+      "sha256": "577dc371a2a21edccae79d48038936c2b8ef923dceb52a6c1e35f2dbcb2ccd0e"
+    },
+    "ms-offcrypto.txt": {
+      "url": "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-OFFCRYPTO/%5bMS-OFFCRYPTO%5d.pdf",
+      "sha256": "f19d9d55e2aac92d04c7569fb5fc1c97e973df43cbfdd0f38b756c7c7ca17ee5"
+    },
+    "ms-oi29500.txt": {
+      "url": "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-OI29500/%5bMS-OI29500%5d.pdf",
+      "sha256": "b46a77a486ce4bfb5492860500358658fd9d21b52be6850fd61cc92c4a1783c9"
+    },
+    "ms-pptx.txt": {
+      "url": "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-PPTX/%5bMS-PPTX%5d.pdf",
+      "sha256": "984981cd54b912d573e3a827f34ae788ab6180ba177dd2ac91a30784e396b33e"
+    },
+    "ms-xlsx.txt": {
+      "url": "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-XLSX/%5bMS-XLSX%5d.pdf",
+      "sha256": "e808a5c1038ff717f753ad3d7ac87f963057988ec76a2d7274355b9633750fed"
+    },
+    "odf13-part2-packages.txt": {
+      "url": "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part2-packages/OpenDocument-v1.3-os-part2-packages.html",
+      "sha256": "697ae238d1a0cbc8405073fc93f7f648cfa7c2a500d7096197b25b4ac3392cfd"
+    },
+    "odf13-part3-schema.txt": {
+      "url": "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part3-schema/OpenDocument-v1.3-os-part3-schema.html",
+      "sha256": "2bc3d72d4249cde78461876fb3f47be7578bb46241296442c205f06354438749"
+    },
+    "odf13-part4-formula.txt": {
+      "url": "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part4-formula/OpenDocument-v1.3-os-part4-formula.html",
+      "sha256": "e7f80b38fadb2b9a939ff28ec178c65288570329cfcdec86e40beafb1d036e1e"
+    },
+    "odf14-part2-packages.txt": {
+      "url": "https://docs.oasis-open.org/office/OpenDocument/v1.4/os/part2-packages/OpenDocument-v1.4-os-part2-packages.html",
+      "sha256": "b4bb09634888c80907f5fe6d6cc5c882b8d408b58aa4b132c212d0ec967d9d79"
+    },
+    "odf14-part3-schema.txt": {
+      "url": "https://docs.oasis-open.org/office/OpenDocument/v1.4/os/part3-schema/OpenDocument-v1.4-os-part3-schema.html",
+      "sha256": "ef2928a08a36eeb0bb3c20b3e82011cfefc5e0feb0fdca963db01e3e687cce9b"
+    },
+    "odf14-part4-formula.txt": {
+      "url": "https://docs.oasis-open.org/office/OpenDocument/v1.4/os/part4-formula/OpenDocument-v1.4-os-part4-formula.html",
+      "sha256": "b637e85a32f50b292372d6d05f440d0196e0af8ee28947e2d5e185b22737bb72"
+    }
+  }
+}

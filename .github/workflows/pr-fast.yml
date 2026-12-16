@@ -1,0 +1,45 @@
+name: PR fast checks
+
+on:
+  pull_request:
+    branches: [main]
+
+# Intentionally omits LibreOffice, Alloy, full Lean `lake build`, and fuzzing.
+# Those run on push to main via post-merge-heavy.yml.
+
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install TypeScript toolchain
+        run: npm --prefix harness/typescript install
+
+      - name: Build tools
+        run: make tools-build
+
+      - name: Tools unit tests
+        run: node --test tools/dist/tools.test.js
+
+      - name: Validate facts / mappings / pages
+        run: node tools/dist/validate-facts.js
+
+      - name: Validate corpus packages
+        run: node tools/dist/validate-corpus-packages.js
+
+      - name: TypeScript conformance harness
+        run: |
+          npm --prefix harness/typescript run build
+          node harness/typescript/dist/run.js
+          node --test harness/typescript/dist/run.test.js
+
+      - name: Rust conformance harness
+        run: cargo test --manifest-path harness/rust/Cargo.toml

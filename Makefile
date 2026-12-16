@@ -1,10 +1,11 @@
-.PHONY: check-all tools-build generate fetch-specs validate-json lean alloy similarity conformance hooks help
+.PHONY: check-all check-fast tools-build generate fetch-specs validate-json lean alloy similarity conformance hooks help
 
 TSC := ./harness/typescript/node_modules/.bin/tsc
 
 help:
 	@echo "Targets:"
 	@echo "  check-all      Run full local verification (same as tools/check-all)"
+	@echo "  check-fast     Selective fast checks for working-tree changes (pre-commit)"
 	@echo "  tools-build    Compile tools/src/*.ts into tools/dist/"
 	@echo "  generate       Regenerate FactsGenerated, inventory, conformance JSON, corpus"
 	@echo "  fetch-specs    Download upstream specs into spec-cache/gate-text"
@@ -17,6 +18,9 @@ help:
 
 check-all:
 	bash tools/check-all
+
+check-fast:
+	bash tools/pre-commit-staged.sh --working-tree
 
 tools-build:
 	@if [ ! -x "$(TSC)" ]; then npm --prefix harness/typescript install --silent; fi
