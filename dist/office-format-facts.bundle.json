@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "6350ab1ca18482247487192d8cd9dbd87a54e6803452e99af39120f842c80da2",
+  "sources_sha256": "844394db1b9590cdef4ff78ceef3383347dd1145f45f76b962834bdc51294ff2",
   "counts": {
-    "fact_sets": 182,
-    "facts": 2583,
+    "fact_sets": 184,
+    "facts": 2618,
     "mappings": 49,
     "conformance_suites": 58,
     "conformance_cases": 674
@@ -17563,6 +17563,877 @@
               "spec": "OASIS-ODF-1.4",
               "edition": "1.4",
               "ref": "Part 4 §6.13 Information Functions, §6.20 Text Functions (synthesized)"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-openformula-lookup-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-openformula-lookup-functions",
+      "facts": [
+        {
+          "id": "odf.of.lookup.address",
+          "kind": "behavior",
+          "subject": [
+            "ADDRESS"
+          ],
+          "value": {
+            "output": "cell address as text without surrounding brackets",
+            "rows_columns": "row and column are at least 1; column letters are uppercase",
+            "abs_modes": {
+              "1": "fully absolute ($A$1 or R1C1)",
+              "2": "row absolute, column relative (A$1 or R1C[1])",
+              "3": "row relative, column absolute ($A1 or R[1]C1)",
+              "4": "fully relative (A1 or R[1]C[1])"
+            },
+            "a1_style": "when A1Style is TRUE (default) output uses A1 notation with a dot before the cell part when a sheet name is present; when FALSE uses R1C1 with exclamation before the cell part",
+            "sheet_parameter": "optional Sheet name is echoed in the returned text with the separator dictated by A1Style"
+          },
+          "viewer_relevance": "Build dynamic reference strings that INDIRECT can parse; pick abs mode 1–4 and A1 versus R1C1 to match the workbook's reference style.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.2 ADDRESS, Table 21 ADDRESS"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.choose",
+          "kind": "behavior",
+          "subject": [
+            "CHOOSE"
+          ],
+          "value": {
+            "indexing": "Index is 1-based; Index less than 1 or beyond the value list yields an error",
+            "evaluation": "only the selected value argument is evaluated; other branches are skipped for side effects",
+            "return_type": "may return a reference when the chosen argument is a reference"
+          },
+          "viewer_relevance": "Implement short-circuit evaluation for CHOOSE so unevaluated branches cannot mutate state or throw avoidable errors.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.3 CHOOSE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.getpivotdata",
+          "kind": "behavior",
+          "subject": [
+            "GETPIVOTDATA"
+          ],
+          "value": {
+            "preferred_syntax": "DataField text first, Table reference second, then zero or more FieldName and Member pairs; grand total when no pairs are given",
+            "alternative_syntax": "Table reference first, Constraints text second; Constraints is space-separated with optional single-quoted entries, bracketed members, and optional function suffix after a semicolon inside brackets",
+            "table_selection": "Table points at a cell or range inside a data pilot; when several pilots overlap, the last data-pilot-table element in document order wins",
+            "matching": "field and member names are case-insensitive; hidden source rows excluded; ambiguous or missing aggregates return an error; page-field constraints must agree with the pivot's current page selection"
+          },
+          "viewer_relevance": "Resolve GETPIVOTDATA against the live data-pilot model, including which subtotals count as auto unless a function name is constrained explicitly.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.4 GETPIVOTDATA, §6.14.4.2 Preferred Syntax, §6.14.4.3 Alternative Syntax"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.hlookup",
+          "kind": "behavior",
+          "subject": [
+            "HLOOKUP"
+          ],
+          "value": {
+            "search_axis": "searches the first row of DataSource; returns the value from row Row (1-based from the top of DataSource)",
+            "range_lookup_true": "assumes the first row is sorted ascending; finds largest key less than or equal to Lookup, breaking ties on duplicate keys by taking the last equal entry; unsorted data yields implementation-dependent results",
+            "range_lookup_false": "scans left to right for an exact match without requiring sorted keys",
+            "constraints": "Row at least 1; logical values must not appear in the searched row (evaluators may relax this constraint)"
+          },
+          "viewer_relevance": "Pick RangeLookup deliberately: approximate mode needs a sorted header row and can return #N/A when no qualifying key exists.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.5 HLOOKUP"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.vlookup",
+          "kind": "behavior",
+          "subject": [
+            "VLOOKUP"
+          ],
+          "value": {
+            "search_axis": "searches the first column of DataSource; returns the value from column Column (1-based from the left edge of DataSource)",
+            "range_lookup_true": "assumes the first column is sorted ascending; uses the largest key less than or equal to Lookup with last-tie wins; unsorted columns produce implementation-dependent matches",
+            "range_lookup_false": "walks top to bottom for an exact match and returns #N/A when none exists",
+            "constraints": "Column at least 1; logical values must not appear in the searched column (evaluators may relax this constraint)"
+          },
+          "viewer_relevance": "Mirror HLOOKUP rules on the vertical axis; exact mode is safer for unsorted keys and always surfaces #N/A on failure.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.12 VLOOKUP"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.index",
+          "kind": "behavior",
+          "subject": [
+            "INDEX"
+          ],
+          "value": {
+            "forms": "array or reference DataSource with optional Row, Column, and AreaNumber (defaults to area 1)",
+            "positioning": "Row and Column start at 1 relative to the chosen area; indices beyond the area dimensions error",
+            "zero_or_omit_slicing": "Row 0 or omitted or empty parameter returns an entire column; Column 0 or omitted or empty returns an entire row; both omitted or zero returns the whole area",
+            "reference_list": "when DataSource is a reference list, AreaNumber selects which rectangle participates"
+          },
+          "viewer_relevance": "Support INDEX both as a scalar picker and as a row/column slice producer, including multi-area references.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.6 INDEX"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.indirect",
+          "kind": "behavior",
+          "subject": [
+            "INDIRECT"
+          ],
+          "value": {
+            "conversion": "parses Ref text into a reference; A1 FALSE selects R1C1 parsing",
+            "sheet_separators": "with A1 TRUE the dot separator is required to be understood; with A1 FALSE implementations that emit exclamation from ADDRESS must accept exclamation; both dot and exclamation should be accepted for interoperability when a sheet name is present",
+            "volatility": "classified as a volatile function that forces recalculation when the dependency graph is rebuilt",
+            "invalid_text": "text that does not denote a valid reference yields #REF!"
+          },
+          "viewer_relevance": "Treat INDIRECT as volatile and validate parsed references; align sheet separators with ADDRESS output style.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.7 INDIRECT, §3.5 When recalculation occurs"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.lookup",
+          "kind": "behavior",
+          "subject": [
+            "LOOKUP"
+          ],
+          "value": {
+            "sorted_requirement": "searched vector must be ascending; numbers sort before text when types mix; logical values must not appear in the searched portion",
+            "match_rule": "largest value less than or equal to Find wins; identical candidates tie toward the last equal entry; text Find against a numeric match yields #N/A",
+            "two_parameter_array": "when Results is omitted, orientation decides axis: taller-or-square tables search the first column and return the last column; wider tables search the first row and return the last row",
+            "three_parameter_vector": "Results must be a row or column vector aligned by index with Searched; short result vectors error unless a single cell can expand along the result orientation"
+          },
+          "viewer_relevance": "Prefer HLOOKUP or VLOOKUP for portable files; LOOKUP needs presorted keys and careful vector sizing.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.8 LOOKUP"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.match",
+          "kind": "behavior",
+          "subject": [
+            "MATCH"
+          ],
+          "value": {
+            "search_region": "must be a single row or column vector",
+            "match_type_1": "default; ascending sorted region; largest value less than or equal to Search; text Search against numeric hit yields #N/A; last duplicate wins",
+            "match_type_0": "exact match in any order; #N/A if absent",
+            "match_type_minus_1": "descending sorted region; smallest value greater than or equal to Search; number Search against text hit yields #N/A",
+            "text_compare": "text comparisons are case-insensitive",
+            "position": "returns a 1-based index within the search vector"
+          },
+          "viewer_relevance": "Expose MatchType explicitly in viewers; combining MATCH with INDEX replaces many HLOOKUP and VLOOKUP patterns.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.9 MATCH"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.multipleOperations",
+          "kind": "behavior",
+          "subject": [
+            "MULTIPLE.OPERATIONS"
+          ],
+          "value": {
+            "parameters": "FormulaCell points at the expression to evaluate; RowCell and ColumnCell are references replaced respectively by RowReplacement and ColumnReplacement",
+            "substitution": "while evaluating FormulaCell and everything it depends on, every reference equal to RowCell is rewritten to RowReplacement and every ColumnCell reference to ColumnReplacement",
+            "nested_calls": "when MULTIPLE.OPERATIONS appears in dependencies, replacements queue in call order, each step seeing prior substitutions",
+            "purpose": "builds two-input what-if tables by sweeping row and column driver references"
+          },
+          "viewer_relevance": "Implement reference substitution across the full dependency closure, not only the nominal formula cell, when filling data tables.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.10 MULTIPLE.OPERATIONS, Table 22 MULTIPLE.OPERATIONS"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.offset",
+          "kind": "behavior",
+          "subject": [
+            "OFFSET"
+          ],
+          "value": {
+            "shift": "moves base reference by RowOffset rows and ColumnOffset columns",
+            "resize": "optional NewHeight and NewWidth set extent; omitted dimensions keep the original height or width; empty parameter slots (double semicolon) may precede a width-only resize",
+            "bounds": "resulting reference must lie within sheet limits starting at row and column 1; NewHeight and NewWidth must be positive",
+            "volatility": "volatile like INDIRECT; out-of-range targets yield #REF! or #VALUE! depending on the failure mode"
+          },
+          "viewer_relevance": "Recalculate OFFSET whenever the sheet grid changes; validate resized rectangles before dereferencing.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.11 OFFSET, §3.5 When recalculation occurs"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.ascendingApproximateMatch",
+          "kind": "behavior",
+          "subject": [
+            "HLOOKUP",
+            "VLOOKUP",
+            "LOOKUP",
+            "MATCH"
+          ],
+          "value": {
+            "sort_order": "ascending with numbers before text before logical when types mix; FALSE sorts before TRUE",
+            "tie_break": "when several keys qualify, the last equal entry in scan order is chosen",
+            "type_mismatch_na": "text lookup value paired with a numeric matched key returns #N/A for HLOOKUP, VLOOKUP, LOOKUP, and MATCH with type 1",
+            "unsorted_data": "approximate HLOOKUP and VLOOKUP on unsorted keys are explicitly implementation-dependent"
+          },
+          "viewer_relevance": "Warn when RangeLookup defaults to TRUE or MATCH defaults to type 1 on data that is not known-sorted.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.5 HLOOKUP, §6.14.8 LOOKUP, §6.14.9 MATCH, §6.14.12 VLOOKUP"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.exactAndDescendingMatch",
+          "kind": "behavior",
+          "subject": [
+            "HLOOKUP",
+            "VLOOKUP",
+            "MATCH"
+          ],
+          "value": {
+            "exact_table_lookup": "RangeLookup FALSE or numeric 0 scans linearly for equality; VLOOKUP returns #N/A when no column value matches",
+            "match_exact": "MatchType 0 requires no sort order and returns the first equal position or #N/A",
+            "match_descending": "MatchType -1 needs a descending sorted vector and picks the smallest value still not below Search"
+          },
+          "viewer_relevance": "Use exact modes for identifier columns; descending MATCH suits monotonic decreasing benchmarks.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.5 HLOOKUP, §6.14.9 MATCH, §6.14.12 VLOOKUP"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.hostSearchCriteria",
+          "kind": "behavior",
+          "subject": [
+            "HLOOKUP",
+            "VLOOKUP",
+            "LOOKUP",
+            "MATCH"
+          ],
+          "value": {
+            "evaluator_toggles": "whether a lookup key matches can depend on three host-level switches governing regex parsing, wildcard acceptance, and whole-cell-only criteria matching",
+            "portability": "the same HLOOKUP, VLOOKUP, LOOKUP, or MATCH call can therefore disagree between viewers unless those switches are documented"
+          },
+          "viewer_relevance": "Document host search flags beside lookup results so wildcard and regex semantics are predictable.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.5 HLOOKUP, §6.14.8 LOOKUP, §6.14.9 MATCH, §6.14.12 VLOOKUP, §3.4 Host-Defined Behaviors"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.volatileLookupRefs",
+          "kind": "behavior",
+          "subject": [
+            "INDIRECT",
+            "OFFSET"
+          ],
+          "value": {
+            "recalculation": "listed among functions commonly treated as volatile so they re-evaluate on each full recalc",
+            "dependency_graph": "dynamic targets prevent static reference folding; OFFSET additionally depends on grid geometry"
+          },
+          "viewer_relevance": "Mark cells containing INDIRECT or OFFSET as always dirty for incremental recalculation engines.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §3.5 When recalculation occurs, §6.14.7 INDIRECT, §6.14.11 OFFSET"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.lookupErrorOutcomes",
+          "kind": "value-space",
+          "subject": [
+            "lookup errors",
+            "#N/A",
+            "#REF!",
+            "#VALUE!"
+          ],
+          "value": {
+            "not_found": "#N/A for failed approximate or exact lookups and for illegal type pairings during sorted search",
+            "invalid_reference": "#REF! when INDIRECT text does not parse to a valid reference or OFFSET lands outside the sheet",
+            "value_errors": "#VALUE! when OFFSET sizing arguments violate positivity or dimensional constraints"
+          },
+          "viewer_relevance": "Surface lookup failures with the specific OpenFormula error token so downstream ISNA and ISERR traps behave correctly.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14.7 INDIRECT, §6.14.8 LOOKUP, §6.14.9 MATCH, §6.14.11 OFFSET, §6.14.12 VLOOKUP"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.lookup.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "lookup functions"
+          ],
+          "value": [
+            "1. Confirm sort order and RangeLookup or MatchType before any approximate lookup.",
+            "2. Parse ADDRESS and INDIRECT with matching A1 flag and sheet separator rules.",
+            "3. Treat INDIRECT and OFFSET as volatile; reject or guard dynamic references that leave the sheet.",
+            "4. Apply host wildcard and regex flags consistently across HLOOKUP, VLOOKUP, LOOKUP, and MATCH.",
+            "5. Short-circuit CHOOSE branches and expand MULTIPLE.OPERATIONS substitutions through dependent formulas."
+          ],
+          "viewer_relevance": "Ordered checklist for evaluating ODF lookup functions without silent interoperability drift.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.14 Lookup Functions (synthesized)"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-openformula-statistical-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-openformula-statistical-functions",
+      "facts": [
+        {
+          "id": "odf.of.stat.centralTendency",
+          "kind": "behavior",
+          "subject": [
+            "AVERAGE",
+            "AVERAGEA",
+            "GEOMEAN",
+            "HARMEAN",
+            "MEDIAN",
+            "MODE",
+            "TRIMMEAN"
+          ],
+          "value": {
+            "AVERAGE": "arithmetic mean of numbers only; errors when no numeric arguments remain",
+            "AVERAGEA": "like AVERAGE but counts text as 0 and logical TRUE as 1 and FALSE as 0; skips empty cells",
+            "GEOMEAN": "nth root of the product of positive numbers using COUNT for n",
+            "HARMEAN": "reciprocal-mean style harmonic average over positive numbers",
+            "MEDIAN": "middle order statistic, or mean of the two central values when the count is even",
+            "MODE": "most frequent value; ties return the smallest tied value; needs at least two equal observations or errors",
+            "TRIMMEAN": "mean after discarding equal counts from both ends where discard count is INT(n * CutOffFraction / 2)"
+          },
+          "viewer_relevance": "Pick AVERAGE for pure numeric samples and AVERAGEA when text or logical placeholders must influence the mean.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.3 AVERAGE, §6.18.4 AVERAGEA, §6.18.34 GEOMEAN, §6.18.36 HARMEAN, §6.18.47 MEDIAN, §6.18.50 MODE, §6.18.80 TRIMMEAN"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.conditionalAverages",
+          "kind": "behavior",
+          "subject": [
+            "AVERAGEIF",
+            "AVERAGEIFS"
+          ],
+          "value": {
+            "AVERAGEIF": "averages cells in R matching criterion C; optional A supplies values from a same-shaped range anchored at A's top-left",
+            "AVERAGEIFS": "averages A where every Ri meets matching Ci; all Ri must share dimensions; criteria combine with logical AND",
+            "errors": "no matching cells or no numbers among matches yields an error",
+            "criteria_host": "wildcard and regex behavior follows the same host properties as other criteria functions"
+          },
+          "viewer_relevance": "Align criteria evaluation with COUNTIF and SUMIF so conditional averages see the same matching rows.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.5 AVERAGEIF, §6.18.6 AVERAGEIFS, §4.11.8 Criteria"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.deviationSums",
+          "kind": "behavior",
+          "subject": [
+            "AVEDEV",
+            "DEVSQ"
+          ],
+          "value": {
+            "AVEDEV": "mean absolute deviation from the sample mean",
+            "DEVSQ": "sum of squared deviations of each number from AVERAGE of the same list"
+          },
+          "viewer_relevance": "AVEDEV and DEVSQ share the same mean center; reuse the averaged subset logic for empty skips.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.2 AVEDEV, §6.18.20 DEVSQ"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.stdevVarFamily",
+          "kind": "behavior",
+          "subject": [
+            "STDEV",
+            "STDEVA",
+            "STDEVP",
+            "STDEVPA",
+            "VAR",
+            "VARA",
+            "VARP",
+            "VARPA"
+          ],
+          "value": {
+            "sample_pair": "STDEV and VAR divide by n-1 and need at least two numbers",
+            "population_pair": "STDEVP and VARP divide by n over the full population",
+            "text_logical_variants": "A-suffixed functions include text as 0 and logical values as 0/1 like AVERAGEA",
+            "relationship": "variance functions return the square of the matching standard deviation"
+          },
+          "viewer_relevance": "Never mix sample and population denominators in the same workbook region without labeling which function was used.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.72 STDEV, §6.18.73 STDEVA, §6.18.74 STDEVP, §6.18.75 STDEVPA, §6.18.82 VAR, §6.18.83 VARA, §6.18.84 VARP, §6.18.85 VARPA"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.skewKurtosis",
+          "kind": "behavior",
+          "subject": [
+            "SKEW",
+            "SKEWP",
+            "KURT"
+          ],
+          "value": {
+            "SKEW": "sample skewness; needs at least three numbers and nonzero sample spread",
+            "SKEWP": "population skewness variant",
+            "KURT": "excess kurtosis relative to a normal benchmark; needs at least four values and nonzero STDEV"
+          },
+          "viewer_relevance": "Guard division when STDEV collapses to zero before exposing skew or kurtosis diagnostics.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.67 SKEW, §6.18.68 SKEWP, §6.18.39 KURT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.extremesAndOrder",
+          "kind": "behavior",
+          "subject": [
+            "MAX",
+            "MAXA",
+            "MIN",
+            "MINA",
+            "LARGE",
+            "SMALL"
+          ],
+          "value": {
+            "MAX_MIN": "largest and smallest numeric entries; non-numbers ignored; distinct logical type excluded when logical is its own type",
+            "MAXA_MINA": "extrema over values treating text as 0 and logical TRUE as 1 FALSE as 0; empty cells skipped",
+            "LARGE_SMALL": "kth largest or kth smallest by sorting the numeric list; k is 1-based"
+          },
+          "viewer_relevance": "Use LARGE and SMALL for order statistics without reshaping data; k beyond the population errors.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.40 LARGE, §6.18.45 MAX, §6.18.46 MAXA, §6.18.48 MIN, §6.18.49 MINA, §6.18.70 SMALL"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.percentilesAndBins",
+          "kind": "behavior",
+          "subject": [
+            "PERCENTILE",
+            "PERCENTRANK",
+            "QUARTILE",
+            "RANK",
+            "FREQUENCY"
+          ],
+          "value": {
+            "PERCENTILE": "value at a given percentile of a numeric sample",
+            "PERCENTRANK": "relative standing of a value within the sample as a percent",
+            "QUARTILE": "quartile points driven by the same order-statistic machinery as PERCENTILE",
+            "RANK": "1-based rank of a number among peers with tie policy as defined in the function",
+            "FREQUENCY": "column array of interval counts; Bins are ascending upper bounds; result has one extra bucket for values above the last bin"
+          },
+          "viewer_relevance": "FREQUENCY must return a vertical array aligned with bin order; unsorted bins are reordered internally then counts are mapped back.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.29 FREQUENCY, §6.18.57 PERCENTILE, §6.18.58 PERCENTRANK, §6.18.64 QUARTILE, §6.18.65 RANK"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.correlationCovariance",
+          "kind": "behavior",
+          "subject": [
+            "CORREL",
+            "PEARSON",
+            "RSQ",
+            "COVAR"
+          ],
+          "value": {
+            "alignment": "paired arrays must share identical row and column geometry",
+            "pair_skips": "when either side of a position is non-numeric or empty, that pair is dropped from COVAR and CORREL",
+            "CORREL_PEARSON": "CORREL and PEARSON yield the same normalized correlation",
+            "COVAR": "sample covariance using population means of the paired numbers",
+            "RSQ": "coefficient of determination from linear regression"
+          },
+          "viewer_relevance": "Validate equal-shaped X and Y regions before correlation; RSQ matches r squared from the same cleaned pairs.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.17 CORREL, §6.18.18 COVAR, §6.18.56 PEARSON, §6.18.66 RSQ"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.simpleLinearRegression",
+          "kind": "behavior",
+          "subject": [
+            "SLOPE",
+            "INTERCEPT",
+            "STEYX",
+            "FORECAST"
+          ],
+          "value": {
+            "pair_filter": "non-numeric or empty entries drop the paired X and Y together",
+            "SLOPE": "least-squares slope of Y on X",
+            "INTERCEPT": "y-intercept consistent with LINEST on the same data with const TRUE",
+            "STEYX": "standard error of the predicted y values",
+            "FORECAST": "predicts Y at a given X on the fitted line"
+          },
+          "viewer_relevance": "Single-value regression helpers must share the same data cleaning as LINEST for the same ranges.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.28 FORECAST, §6.18.38 INTERCEPT, §6.18.69 SLOPE, §6.18.76 STEYX"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.arrayRegressionTrend",
+          "kind": "behavior",
+          "subject": [
+            "LINEST",
+            "LOGEST",
+            "TREND",
+            "GROWTH"
+          ],
+          "value": {
+            "LINEST": "returns an array of regression statistics for a linear model, optionally through the origin",
+            "LOGEST": "exponential regression counterpart producing coefficient arrays",
+            "TREND": "applies known linear coefficients to new X values to project Y",
+            "GROWTH": "applies exponential regression coefficients to predict future Y from X inputs"
+          },
+          "viewer_relevance": "Array-spilling regression functions need matrix layout rules identical to the spec tables for LINEST and LOGEST.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.41 LINEST, §6.18.42 LOGEST, §6.18.79 TREND, §6.18.35 GROWTH"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.permutations",
+          "kind": "behavior",
+          "subject": [
+            "PERMUT",
+            "PERMUTATIONA"
+          ],
+          "value": {
+            "PERMUT": "ordered selections without repetition: n!/(n-k)! for n objects taken k at a time",
+            "PERMUTATIONA": "ordered selections allowing repetition: n^k"
+          },
+          "viewer_relevance": "Distinguish permutation with and without replacement before mapping to PERMUT versus PERMUTATIONA.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.59 PERMUT, §6.18.60 PERMUTATIONA"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.transformsAndNormals",
+          "kind": "behavior",
+          "subject": [
+            "GAMMALN",
+            "PHI",
+            "GAUSS",
+            "STANDARDIZE",
+            "CONFIDENCE",
+            "FISHER",
+            "FISHERINV",
+            "PROB"
+          ],
+          "value": {
+            "GAMMALN": "natural log of the gamma function for positive arguments (mathematical helper paired with distribution functions)",
+            "PHI": "standard normal density at x",
+            "GAUSS": "standard normal cumulative probability minus one half",
+            "STANDARDIZE": "z-score (x-mean)/sigma",
+            "CONFIDENCE": "half-width of a symmetric normal confidence interval using NORMINV on the standard normal",
+            "FISHER": "Fisher z transform of a correlation in (-1,1)",
+            "FISHERINV": "inverse Fisher transform (equivalent to hyperbolic tangent)",
+            "PROB": "probability that values in a range fall between given bounds"
+          },
+          "viewer_relevance": "Chain STANDARDIZE and NORMDIST for bespoke tests; CONFIDENCE assumes known sample sigma and size.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.35 GAMMALN, §6.18.16 CONFIDENCE, §6.18.26 FISHER, §6.18.27 FISHERINV, §6.18.61 PHI, §6.18.33 GAUSS, §6.18.63 PROB, §6.18.71 STANDARDIZE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.normalDistribution",
+          "kind": "behavior",
+          "subject": [
+            "NORMDIST",
+            "NORMINV",
+            "NORMSDIST",
+            "NORMSINV"
+          ],
+          "value": {
+            "NORMDIST": "normal density or cumulative with explicit mean and standard deviation; sigma must be positive",
+            "NORMINV": "inverse cumulative for a given probability, mean, and sigma",
+            "NORMSDIST": "standard normal cumulative distribution",
+            "NORMSINV": "inverse of the standard normal cumulative function"
+          },
+          "viewer_relevance": "Map legacy standard-normal names to the same kernels as NORMDIST with mean 0 and sigma 1.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.52 NORMDIST, §6.18.53 NORMINV, §6.18.54 LEGACY.NORMSDIST, §6.18.55 LEGACY.NORMSINV"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.tFChiSqDistributions",
+          "kind": "behavior",
+          "subject": [
+            "TDIST",
+            "TINV",
+            "FDIST",
+            "FINV",
+            "CHIDIST",
+            "CHIINV",
+            "CHISQDIST",
+            "CHISQINV"
+          ],
+          "value": {
+            "TDIST_TINV": "Student t density or survival and inverse for given degrees of freedom",
+            "FDIST_FINV": "F distribution cumulative or density and inverse with numerator and denominator degrees of freedom",
+            "CHISQDIST_CHISQINV": "modern chi-square right-tail survival and inverse by degrees of freedom",
+            "legacy_chi": "older CHIDIST and CHIINV names alias the legacy chi-square survival and inverse forms"
+          },
+          "viewer_relevance": "Prefer CHISQDIST and CHISQINV for new sheets; keep legacy aliases for migrated workbooks.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.11 LEGACY.CHIDIST, §6.18.12 CHISQDIST, §6.18.13 LEGACY.CHIINV, §6.18.14 CHISQINV, §6.18.22 FDIST, §6.18.24 FINV, §6.18.77 LEGACY.TDIST, §6.18.78 TINV"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.continuousDistributions",
+          "kind": "behavior",
+          "subject": [
+            "GAMMADIST",
+            "GAMMAINV",
+            "BETADIST",
+            "BETAINV",
+            "EXPONDIST",
+            "LOGNORMDIST",
+            "LOGINV",
+            "WEIBULL"
+          ],
+          "value": {
+            "gamma_beta": "GAMMADIST and GAMMAINV cover shape-scale gamma; BETADIST and BETAINV cover bounded beta with optional scaling interval",
+            "exponential_weibull": "EXPONDIST models waiting times with rate lambda; WEIBULL generalizes with shape and scale",
+            "lognormal": "LOGNORMDIST and LOGINV operate on log-normal parameters meanlog and sdlog",
+            "cumulative_flag": "each continuous function chooses density versus cumulative via a trailing logical Cumulative parameter defaulting to TRUE"
+          },
+          "viewer_relevance": "Reject non-positive shape or scale arguments before calling inverse distribution functions.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.7 BETADIST, §6.18.8 BETAINV, §6.18.21 EXPONDIST, §6.18.31 GAMMADIST, §6.18.32 GAMMAINV, §6.18.43 LOGINV, §6.18.44 LOGNORMDIST, §6.18.86 WEIBULL"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.discreteDistributions",
+          "kind": "behavior",
+          "subject": [
+            "BINOMDIST",
+            "BINOM.DIST.RANGE",
+            "CRITBINOM",
+            "HYPGEOMDIST",
+            "NEGBINOMDIST",
+            "POISSON"
+          ],
+          "value": {
+            "BINOMDIST": "binomial probability for successes in fixed trials with success probability",
+            "BINOM_DIST_RANGE": "probability that the success count lies in an inclusive integer range",
+            "CRITBINOM": "smallest trial count where cumulative binomial probability reaches a threshold alpha",
+            "HYPGEOMDIST": "hypergeometric sampling without replacement from a finite population",
+            "NEGBINOMDIST": "probability of a given failure count before the r-th success",
+            "POISSON": "Poisson counts for a given mean rate"
+          },
+          "viewer_relevance": "Validate integer domains (trials, successes, population sizes) before discrete PMF evaluation.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.9 BINOM.DIST.RANGE, §6.18.10 BINOMDIST, §6.18.19 CRITBINOM, §6.18.37 HYPGEOMDIST, §6.18.51 NEGBINOMDIST, §6.18.62 POISSON"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.hypothesisTests",
+          "kind": "behavior",
+          "subject": [
+            "CHITEST",
+            "FTEST",
+            "TTEST",
+            "ZTEST"
+          ],
+          "value": {
+            "CHITEST": "goodness-of-fit chi-square comparing observed and expected matrices; exposed under the LEGACY.CHITEST name in ODF 1.4",
+            "FTEST": "two-sided p-value for equality of variances from two numeric samples with at least two values and nonzero spread each",
+            "TTEST": "two-sample t-test p-value controlled by tails (one or two) and type (paired, equal variance, Welch)",
+            "ZTEST": "one-sided normal tail probability for a sample mean against a hypothesized mean with known or estimated sigma"
+          },
+          "viewer_relevance": "Register legacy chi-square entry points while exposing CHITEST for user formulas; honor TTEST tail and type integers exactly.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18.15 LEGACY.CHITEST, §6.18.30 FTEST, §6.18.81 TTEST, §6.18.87 ZTEST"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.stat.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "statistical functions"
+          ],
+          "value": [
+            "1. Strip or coerce non-numeric pairs consistently before CORREL, COVAR, and regression helpers.",
+            "2. Keep sample (n-1) versus population (n) denominators aligned across STDEV, VAR, and their A variants.",
+            "3. Sort FREQUENCY bins and confirm ascending lookup ranges before approximate MATCH or table lookups in hybrid sheets.",
+            "4. Pass valid degrees-of-freedom and probability bounds into inverse distribution functions.",
+            "5. Map legacy distribution and test names to their modern CHISQ and NORMS aliases when reading older files."
+          ],
+          "viewer_relevance": "Ordered checklist for statistically faithful ODF evaluation across hosts.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.18 Statistical Functions (synthesized)"
             }
           ],
           "confidence": "inferred"

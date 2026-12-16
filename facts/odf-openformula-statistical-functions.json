@@ -1,0 +1,301 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-openformula-statistical-functions",
+  "facts": [
+    {
+      "id": "odf.of.stat.centralTendency",
+      "kind": "behavior",
+      "subject": ["AVERAGE", "AVERAGEA", "GEOMEAN", "HARMEAN", "MEDIAN", "MODE", "TRIMMEAN"],
+      "value": {
+        "AVERAGE": "arithmetic mean of numbers only; errors when no numeric arguments remain",
+        "AVERAGEA": "like AVERAGE but counts text as 0 and logical TRUE as 1 and FALSE as 0; skips empty cells",
+        "GEOMEAN": "nth root of the product of positive numbers using COUNT for n",
+        "HARMEAN": "reciprocal-mean style harmonic average over positive numbers",
+        "MEDIAN": "middle order statistic, or mean of the two central values when the count is even",
+        "MODE": "most frequent value; ties return the smallest tied value; needs at least two equal observations or errors",
+        "TRIMMEAN": "mean after discarding equal counts from both ends where discard count is INT(n * CutOffFraction / 2)"
+      },
+      "viewer_relevance": "Pick AVERAGE for pure numeric samples and AVERAGEA when text or logical placeholders must influence the mean.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.3 AVERAGE, §6.18.4 AVERAGEA, §6.18.34 GEOMEAN, §6.18.36 HARMEAN, §6.18.47 MEDIAN, §6.18.50 MODE, §6.18.80 TRIMMEAN" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.conditionalAverages",
+      "kind": "behavior",
+      "subject": ["AVERAGEIF", "AVERAGEIFS"],
+      "value": {
+        "AVERAGEIF": "averages cells in R matching criterion C; optional A supplies values from a same-shaped range anchored at A's top-left",
+        "AVERAGEIFS": "averages A where every Ri meets matching Ci; all Ri must share dimensions; criteria combine with logical AND",
+        "errors": "no matching cells or no numbers among matches yields an error",
+        "criteria_host": "wildcard and regex behavior follows the same host properties as other criteria functions"
+      },
+      "viewer_relevance": "Align criteria evaluation with COUNTIF and SUMIF so conditional averages see the same matching rows.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.5 AVERAGEIF, §6.18.6 AVERAGEIFS, §4.11.8 Criteria" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.deviationSums",
+      "kind": "behavior",
+      "subject": ["AVEDEV", "DEVSQ"],
+      "value": {
+        "AVEDEV": "mean absolute deviation from the sample mean",
+        "DEVSQ": "sum of squared deviations of each number from AVERAGE of the same list"
+      },
+      "viewer_relevance": "AVEDEV and DEVSQ share the same mean center; reuse the averaged subset logic for empty skips.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.2 AVEDEV, §6.18.20 DEVSQ" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.stdevVarFamily",
+      "kind": "behavior",
+      "subject": ["STDEV", "STDEVA", "STDEVP", "STDEVPA", "VAR", "VARA", "VARP", "VARPA"],
+      "value": {
+        "sample_pair": "STDEV and VAR divide by n-1 and need at least two numbers",
+        "population_pair": "STDEVP and VARP divide by n over the full population",
+        "text_logical_variants": "A-suffixed functions include text as 0 and logical values as 0/1 like AVERAGEA",
+        "relationship": "variance functions return the square of the matching standard deviation"
+      },
+      "viewer_relevance": "Never mix sample and population denominators in the same workbook region without labeling which function was used.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.72 STDEV, §6.18.73 STDEVA, §6.18.74 STDEVP, §6.18.75 STDEVPA, §6.18.82 VAR, §6.18.83 VARA, §6.18.84 VARP, §6.18.85 VARPA" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.skewKurtosis",
+      "kind": "behavior",
+      "subject": ["SKEW", "SKEWP", "KURT"],
+      "value": {
+        "SKEW": "sample skewness; needs at least three numbers and nonzero sample spread",
+        "SKEWP": "population skewness variant",
+        "KURT": "excess kurtosis relative to a normal benchmark; needs at least four values and nonzero STDEV"
+      },
+      "viewer_relevance": "Guard division when STDEV collapses to zero before exposing skew or kurtosis diagnostics.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.67 SKEW, §6.18.68 SKEWP, §6.18.39 KURT" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.extremesAndOrder",
+      "kind": "behavior",
+      "subject": ["MAX", "MAXA", "MIN", "MINA", "LARGE", "SMALL"],
+      "value": {
+        "MAX_MIN": "largest and smallest numeric entries; non-numbers ignored; distinct logical type excluded when logical is its own type",
+        "MAXA_MINA": "extrema over values treating text as 0 and logical TRUE as 1 FALSE as 0; empty cells skipped",
+        "LARGE_SMALL": "kth largest or kth smallest by sorting the numeric list; k is 1-based"
+      },
+      "viewer_relevance": "Use LARGE and SMALL for order statistics without reshaping data; k beyond the population errors.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.40 LARGE, §6.18.45 MAX, §6.18.46 MAXA, §6.18.48 MIN, §6.18.49 MINA, §6.18.70 SMALL" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.percentilesAndBins",
+      "kind": "behavior",
+      "subject": ["PERCENTILE", "PERCENTRANK", "QUARTILE", "RANK", "FREQUENCY"],
+      "value": {
+        "PERCENTILE": "value at a given percentile of a numeric sample",
+        "PERCENTRANK": "relative standing of a value within the sample as a percent",
+        "QUARTILE": "quartile points driven by the same order-statistic machinery as PERCENTILE",
+        "RANK": "1-based rank of a number among peers with tie policy as defined in the function",
+        "FREQUENCY": "column array of interval counts; Bins are ascending upper bounds; result has one extra bucket for values above the last bin"
+      },
+      "viewer_relevance": "FREQUENCY must return a vertical array aligned with bin order; unsorted bins are reordered internally then counts are mapped back.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.29 FREQUENCY, §6.18.57 PERCENTILE, §6.18.58 PERCENTRANK, §6.18.64 QUARTILE, §6.18.65 RANK" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.correlationCovariance",
+      "kind": "behavior",
+      "subject": ["CORREL", "PEARSON", "RSQ", "COVAR"],
+      "value": {
+        "alignment": "paired arrays must share identical row and column geometry",
+        "pair_skips": "when either side of a position is non-numeric or empty, that pair is dropped from COVAR and CORREL",
+        "CORREL_PEARSON": "CORREL and PEARSON yield the same normalized correlation",
+        "COVAR": "sample covariance using population means of the paired numbers",
+        "RSQ": "coefficient of determination from linear regression"
+      },
+      "viewer_relevance": "Validate equal-shaped X and Y regions before correlation; RSQ matches r squared from the same cleaned pairs.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.17 CORREL, §6.18.18 COVAR, §6.18.56 PEARSON, §6.18.66 RSQ" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.simpleLinearRegression",
+      "kind": "behavior",
+      "subject": ["SLOPE", "INTERCEPT", "STEYX", "FORECAST"],
+      "value": {
+        "pair_filter": "non-numeric or empty entries drop the paired X and Y together",
+        "SLOPE": "least-squares slope of Y on X",
+        "INTERCEPT": "y-intercept consistent with LINEST on the same data with const TRUE",
+        "STEYX": "standard error of the predicted y values",
+        "FORECAST": "predicts Y at a given X on the fitted line"
+      },
+      "viewer_relevance": "Single-value regression helpers must share the same data cleaning as LINEST for the same ranges.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.28 FORECAST, §6.18.38 INTERCEPT, §6.18.69 SLOPE, §6.18.76 STEYX" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.arrayRegressionTrend",
+      "kind": "behavior",
+      "subject": ["LINEST", "LOGEST", "TREND", "GROWTH"],
+      "value": {
+        "LINEST": "returns an array of regression statistics for a linear model, optionally through the origin",
+        "LOGEST": "exponential regression counterpart producing coefficient arrays",
+        "TREND": "applies known linear coefficients to new X values to project Y",
+        "GROWTH": "applies exponential regression coefficients to predict future Y from X inputs"
+      },
+      "viewer_relevance": "Array-spilling regression functions need matrix layout rules identical to the spec tables for LINEST and LOGEST.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.41 LINEST, §6.18.42 LOGEST, §6.18.79 TREND, §6.18.35 GROWTH" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.permutations",
+      "kind": "behavior",
+      "subject": ["PERMUT", "PERMUTATIONA"],
+      "value": {
+        "PERMUT": "ordered selections without repetition: n!/(n-k)! for n objects taken k at a time",
+        "PERMUTATIONA": "ordered selections allowing repetition: n^k"
+      },
+      "viewer_relevance": "Distinguish permutation with and without replacement before mapping to PERMUT versus PERMUTATIONA.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.59 PERMUT, §6.18.60 PERMUTATIONA" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.transformsAndNormals",
+      "kind": "behavior",
+      "subject": ["GAMMALN", "PHI", "GAUSS", "STANDARDIZE", "CONFIDENCE", "FISHER", "FISHERINV", "PROB"],
+      "value": {
+        "GAMMALN": "natural log of the gamma function for positive arguments (mathematical helper paired with distribution functions)",
+        "PHI": "standard normal density at x",
+        "GAUSS": "standard normal cumulative probability minus one half",
+        "STANDARDIZE": "z-score (x-mean)/sigma",
+        "CONFIDENCE": "half-width of a symmetric normal confidence interval using NORMINV on the standard normal",
+        "FISHER": "Fisher z transform of a correlation in (-1,1)",
+        "FISHERINV": "inverse Fisher transform (equivalent to hyperbolic tangent)",
+        "PROB": "probability that values in a range fall between given bounds"
+      },
+      "viewer_relevance": "Chain STANDARDIZE and NORMDIST for bespoke tests; CONFIDENCE assumes known sample sigma and size.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.16.35 GAMMALN, §6.18.16 CONFIDENCE, §6.18.26 FISHER, §6.18.27 FISHERINV, §6.18.61 PHI, §6.18.33 GAUSS, §6.18.63 PROB, §6.18.71 STANDARDIZE" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.normalDistribution",
+      "kind": "behavior",
+      "subject": ["NORMDIST", "NORMINV", "NORMSDIST", "NORMSINV"],
+      "value": {
+        "NORMDIST": "normal density or cumulative with explicit mean and standard deviation; sigma must be positive",
+        "NORMINV": "inverse cumulative for a given probability, mean, and sigma",
+        "NORMSDIST": "standard normal cumulative distribution",
+        "NORMSINV": "inverse of the standard normal cumulative function"
+      },
+      "viewer_relevance": "Map legacy standard-normal names to the same kernels as NORMDIST with mean 0 and sigma 1.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.52 NORMDIST, §6.18.53 NORMINV, §6.18.54 LEGACY.NORMSDIST, §6.18.55 LEGACY.NORMSINV" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.tFChiSqDistributions",
+      "kind": "behavior",
+      "subject": ["TDIST", "TINV", "FDIST", "FINV", "CHIDIST", "CHIINV", "CHISQDIST", "CHISQINV"],
+      "value": {
+        "TDIST_TINV": "Student t density or survival and inverse for given degrees of freedom",
+        "FDIST_FINV": "F distribution cumulative or density and inverse with numerator and denominator degrees of freedom",
+        "CHISQDIST_CHISQINV": "modern chi-square right-tail survival and inverse by degrees of freedom",
+        "legacy_chi": "older CHIDIST and CHIINV names alias the legacy chi-square survival and inverse forms"
+      },
+      "viewer_relevance": "Prefer CHISQDIST and CHISQINV for new sheets; keep legacy aliases for migrated workbooks.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.11 LEGACY.CHIDIST, §6.18.12 CHISQDIST, §6.18.13 LEGACY.CHIINV, §6.18.14 CHISQINV, §6.18.22 FDIST, §6.18.24 FINV, §6.18.77 LEGACY.TDIST, §6.18.78 TINV" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.continuousDistributions",
+      "kind": "behavior",
+      "subject": ["GAMMADIST", "GAMMAINV", "BETADIST", "BETAINV", "EXPONDIST", "LOGNORMDIST", "LOGINV", "WEIBULL"],
+      "value": {
+        "gamma_beta": "GAMMADIST and GAMMAINV cover shape-scale gamma; BETADIST and BETAINV cover bounded beta with optional scaling interval",
+        "exponential_weibull": "EXPONDIST models waiting times with rate lambda; WEIBULL generalizes with shape and scale",
+        "lognormal": "LOGNORMDIST and LOGINV operate on log-normal parameters meanlog and sdlog",
+        "cumulative_flag": "each continuous function chooses density versus cumulative via a trailing logical Cumulative parameter defaulting to TRUE"
+      },
+      "viewer_relevance": "Reject non-positive shape or scale arguments before calling inverse distribution functions.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.7 BETADIST, §6.18.8 BETAINV, §6.18.21 EXPONDIST, §6.18.31 GAMMADIST, §6.18.32 GAMMAINV, §6.18.43 LOGINV, §6.18.44 LOGNORMDIST, §6.18.86 WEIBULL" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.discreteDistributions",
+      "kind": "behavior",
+      "subject": ["BINOMDIST", "BINOM.DIST.RANGE", "CRITBINOM", "HYPGEOMDIST", "NEGBINOMDIST", "POISSON"],
+      "value": {
+        "BINOMDIST": "binomial probability for successes in fixed trials with success probability",
+        "BINOM_DIST_RANGE": "probability that the success count lies in an inclusive integer range",
+        "CRITBINOM": "smallest trial count where cumulative binomial probability reaches a threshold alpha",
+        "HYPGEOMDIST": "hypergeometric sampling without replacement from a finite population",
+        "NEGBINOMDIST": "probability of a given failure count before the r-th success",
+        "POISSON": "Poisson counts for a given mean rate"
+      },
+      "viewer_relevance": "Validate integer domains (trials, successes, population sizes) before discrete PMF evaluation.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.9 BINOM.DIST.RANGE, §6.18.10 BINOMDIST, §6.18.19 CRITBINOM, §6.18.37 HYPGEOMDIST, §6.18.51 NEGBINOMDIST, §6.18.62 POISSON" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.hypothesisTests",
+      "kind": "behavior",
+      "subject": ["CHITEST", "FTEST", "TTEST", "ZTEST"],
+      "value": {
+        "CHITEST": "goodness-of-fit chi-square comparing observed and expected matrices; exposed under the LEGACY.CHITEST name in ODF 1.4",
+        "FTEST": "two-sided p-value for equality of variances from two numeric samples with at least two values and nonzero spread each",
+        "TTEST": "two-sample t-test p-value controlled by tails (one or two) and type (paired, equal variance, Welch)",
+        "ZTEST": "one-sided normal tail probability for a sample mean against a hypothesized mean with known or estimated sigma"
+      },
+      "viewer_relevance": "Register legacy chi-square entry points while exposing CHITEST for user formulas; honor TTEST tail and type integers exactly.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18.15 LEGACY.CHITEST, §6.18.30 FTEST, §6.18.81 TTEST, §6.18.87 ZTEST" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.stat.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["statistical functions"],
+      "value": [
+        "1. Strip or coerce non-numeric pairs consistently before CORREL, COVAR, and regression helpers.",
+        "2. Keep sample (n-1) versus population (n) denominators aligned across STDEV, VAR, and their A variants.",
+        "3. Sort FREQUENCY bins and confirm ascending lookup ranges before approximate MATCH or table lookups in hybrid sheets.",
+        "4. Pass valid degrees-of-freedom and probability bounds into inverse distribution functions.",
+        "5. Map legacy distribution and test names to their modern CHISQ and NORMS aliases when reading older files."
+      ],
+      "viewer_relevance": "Ordered checklist for statistically faithful ODF evaluation across hosts.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.18 Statistical Functions (synthesized)" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}
