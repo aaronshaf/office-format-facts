@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: b7dd872fd72b
+facts-digest: 75ae1d56ccfe
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 152 |
-| Unique facts | 2067 |
+| Fact sets | 154 |
+| Unique facts | 2097 |
 | Mappings | 49 |
-| Pages | 153 |
+| Pages | 155 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -79,12 +79,14 @@ facts-digest: b7dd872fd72b
 | omml-math | 14 | 13 | 0 | 1 | 0 |
 | opc-packaging | 15 | 15 | 0 | 0 | 0 |
 | opc-security-encryption | 12 | 11 | 0 | 1 | 1 |
+| opentype-sfnt-shaping-metrics | 15 | 14 | 0 | 1 | 0 |
 | pdf-a4-ua2-x-profiles | 12 | 11 | 0 | 1 | 0 |
 | pdf-acroform-calc-js | 14 | 14 | 0 | 0 | 0 |
 | pdf-actions-transitions-measure | 13 | 13 | 0 | 0 | 0 |
 | pdf-annotation-subtypes | 13 | 13 | 0 | 0 | 0 |
 | pdf-annotations-navigation | 13 | 12 | 0 | 1 | 0 |
 | pdf-archival-accessibility-profiles | 13 | 12 | 0 | 1 | 0 |
+| pdf-arlington-version-predicates | 15 | 14 | 0 | 1 | 0 |
 | pdf-collections-threads-webcapture | 13 | 12 | 0 | 1 | 0 |
 | pdf-color-management-spaces | 13 | 13 | 0 | 0 | 0 |
 | pdf-colors-transparency | 14 | 13 | 0 | 1 | 0 |
@@ -182,8 +184,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 152 |
-| Unique facts | 2067 |
+| Fact sets (total) | 154 |
+| Unique facts | 2097 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -252,12 +254,14 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | omml-math | 14 | math-equations (11) | math_delims | 1 paired |
 | opc-packaging | 15 | opc (12) | odf_manifest, packaging | 2 paired, 2 alloy |
 | opc-security-encryption | 12 | security-packaging (16) | encryption | 1 alloy |
+| opentype-sfnt-shaping-metrics | 15 | — | — | — |
 | pdf-a4-ua2-x-profiles | 12 | — | — | — |
 | pdf-acroform-calc-js | 14 | odf-pdf-deep (14), pdf-patterns-ocg-sig (7) | — | 2 paired |
 | pdf-actions-transitions-measure | 13 | pdf-interactive-structure (7) | — | 1 paired |
 | pdf-annotation-subtypes | 13 | pdf-interactive-structure (7) | — | 1 paired, 1 alloy |
 | pdf-annotations-navigation | 13 | pdf-interactive-structure (7) | pdf_annot_popup | 1 paired |
 | pdf-archival-accessibility-profiles | 13 | pdf-archival-and-forms (18) | — | 1 paired |
+| pdf-arlington-version-predicates | 15 | — | — | — |
 | pdf-collections-threads-webcapture | 13 | — | — | — |
 | pdf-color-management-spaces | 13 | pdf-color-producers (7) | — | 1 paired |
 | pdf-colors-transparency | 14 | — | — | 1 paired |
