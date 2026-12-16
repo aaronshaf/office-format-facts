@@ -1,0 +1,305 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-volatile-deps-and-xml-mappings",
+  "facts": [
+    {
+      "id": "sml.volxml.volatileDepsPart",
+      "kind": "packaging",
+      "subject": ["volatileDependencies.xml", "volTypes", "Workbook part"],
+      "value": {
+        "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.volatileDependencies+xml",
+        "rel_host": "purl.oclc.org",
+        "rel_path": "ooxml/officeDocument/relationships/volatileDependencies",
+        "cardinality": "exactly one per package, implicit relationship from the Workbook part",
+        "root_element": "volTypes (CT_VolTypes)",
+        "isolation": "no implicit or explicit relationships to other ECMA-376 parts"
+      },
+      "viewer_relevance": "Open volatileDependencies.xml when the workbook references RTD or CUBE formulas; the part is standalone cache metadata with no outgoing package links.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.22 Volatile Dependencies Part, §18.15.6 volTypes" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.volTypesTree",
+      "kind": "content-model",
+      "subject": ["volTypes", "volType", "main", "tp", "v", "stp", "tr"],
+      "value": {
+        "volTypes_children": ["one or more volType (CT_VolType)", "optional extLst"],
+        "volType_children": ["one or more main (CT_VolMain) with required @type"],
+        "main_children": ["one or more tp (CT_VolTopic) with required @first"],
+        "tp_sequence": ["required v (cached value string)", "zero or more stp (extra topic argument strings)", "one or more tr (cell reference entries)"]
+      },
+      "viewer_relevance": "Walk volTypes → volType[@type] → main[@first] → tp to recover last-known external values and the cells that consume them.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.15.1 main, §18.15.2 stp, §18.15.3 tp, §18.15.4 tr, §18.15.5 volType, §18.15.6 volTypes" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.stVolDepType",
+      "kind": "value-space",
+      "subject": ["ST_VolDepType", "volType/@type"],
+      "value": {
+        "enumerations": {
+          "realTimeData": "external real-time data (RTD) server dependencies",
+          "olapFunctions": "OLAP cube formula dependencies"
+        },
+        "placement": "required attribute on each volType grouping one server or connection family"
+      },
+      "viewer_relevance": "Branch interpretation of main@first and topic metadata by volType/@type before binding cached values to worksheet cells.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.15.5 volType, §18.18.90 ST_VolDepType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.mainFirstKey",
+      "kind": "behavior",
+      "subject": ["main/@first", "RTD", "CUBE"],
+      "value": {
+        "shared_rule": "main@first holds the first string argument shared by every tp child under that main block",
+        "realTimeData": "first string is the RTD server programmatic identifier (ProgId)",
+        "olapFunctions": "first string names the workbook OLAP connection used by cube functions"
+      },
+      "viewer_relevance": "Index cached topics by (volType, main@first) so multiple cells sharing one server or connection reuse the same main subtree.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.15.1 main, §18.15 Volatile Dependencies overview" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.stVolValueType",
+      "kind": "value-space",
+      "subject": ["ST_VolValueType", "tp/@t"],
+      "value": {
+        "enumerations": {
+          "b": "boolean cached value",
+          "n": "real number cached value",
+          "e": "error cached value",
+          "s": "string cached value"
+        },
+        "default_when_absent": "n",
+        "maps_to": "tp/v text decoded according to @t when rehydrating worksheet cells"
+      },
+      "viewer_relevance": "Parse tp/v using @t; treat a missing @t as numeric (n) per the schema default.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.15.3 tp, §18.18.91 ST_VolValueType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.stpSubtopics",
+      "kind": "behavior",
+      "subject": ["stp", "topic arguments"],
+      "value": {
+        "role": "each stp element stores one additional topic argument beyond main@first",
+        "ordering": "stp sequence mirrors remaining RTD or cube function parameters after the first argument",
+        "olap_refresh_marker": "for cube topics, stp value \"1\" means related cube-function cells have been refreshed; tp/@t may be ignored when stp is \"1\""
+      },
+      "viewer_relevance": "Reconstruct the full external topic key by concatenating main@first with each stp in document order; honor the cube refresh sentinel before applying tp/@t.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.15.2 stp, §18.15.3 tp" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.trCellTracking",
+      "kind": "attributes",
+      "subject": ["tr", "CT_VolTopicRef", "r", "s"],
+      "value": {
+        "r": "ST_CellRef address of a worksheet cell that depends on the parent topic",
+        "s": "unsignedInt sheet index scoping r to one worksheet",
+        "cardinality": "each tp carries one or more tr entries listing every consuming cell"
+      },
+      "viewer_relevance": "When applying cached tp/v offline, update only cells matching both tr/@r and tr/@s; cube functions may list many tr siblings under one refreshed topic.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.15.4 tr" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.offlineCacheRole",
+      "kind": "behavior",
+      "subject": ["volatileDependencies part", "RTD", "CUBE", "recalculation"],
+      "value": {
+        "purpose": "persists cached external values, topic parameters, and server or connection identifiers so workbooks can recalculate when RTD servers or OLAP sources are unreachable",
+        "shared_cache": "RTD and cube dependencies share one volTypes document but interpret main@first and stp differently per volType/@type"
+      },
+      "viewer_relevance": "Prefer live server results when connectivity exists; fall back to tp/v strings from volatileDependencies.xml instead of surfacing #N/A for every volatile formula.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.22, §18.15 Volatile Dependencies" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.xmlMapsPart",
+      "kind": "packaging",
+      "subject": ["xmlMaps.xml", "MapInfo", "Workbook part"],
+      "value": {
+        "content_type": "application/xml",
+        "rel_host": "purl.oclc.org",
+        "rel_path": "ooxml/officeDocument/relationships/xmlMaps",
+        "cardinality": "at most one per package, implicit relationship from the Workbook part",
+        "root_element": "MapInfo (CT_MapInfo)",
+        "zip_item": "xmlMaps.xml",
+        "isolation": "no implicit or explicit relationships to other ECMA-376 parts; mapped worksheets link out via Table Definition and Single Cell Table Definition parts"
+      },
+      "viewer_relevance": "Load xmlMaps.xml before resolving xmlColumnPr or xmlPr mapId/xpath bindings on worksheets.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.6 Custom XML Mappings Part, §18.16.3 MapInfo" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.mapInfoModel",
+      "kind": "content-model",
+      "subject": ["MapInfo", "Schema", "Map", "SelectionNamespaces"],
+      "value": {
+        "required_attribute": "SelectionNamespaces (string prefix declarations for XPath evaluation)",
+        "required_children": [
+          "one or more Schema (CT_Schema) describing attached XSD or other schema trees",
+          "one or more Map (CT_Map) tying a schema to workbook binding behavior"
+        ]
+      },
+      "viewer_relevance": "Parse every Schema block first to build ID and namespace indexes, then apply Map entries that reference SchemaID.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.16.3 MapInfo, §18.16.4 Schema, §18.16.2 Map" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.schemaAttachment",
+      "kind": "element-type",
+      "subject": ["Schema", "CT_Schema", "ID", "Namespace", "SchemaRef", "SchemaLanguage"],
+      "value": {
+        "content": "mixed complex type wrapping arbitrary schema markup (xsd:any sequence)",
+        "attributes": {
+          "ID": "required unique schema name referenced by Map/@SchemaID",
+          "SchemaRef": "optional relative path to an on-disk root schema when definitions span files",
+          "Namespace": "optional root namespace URI for the attached schema",
+          "SchemaLanguage": "optional token naming the schema media type (for example RELAX NG compact syntax)"
+        },
+        "storage": "workbook retains a copy even when the canonical schema lives outside the package"
+      },
+      "viewer_relevance": "Validate imported XML against embedded Schema content; use SchemaRef only to explain external includes, not as a live fetch target.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.16.4 Schema, §18.16 Custom XML Mappings overview" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.mapIdentityAndRefresh",
+      "kind": "attributes",
+      "subject": ["Map", "ID", "Name", "RootElement", "SchemaID", "Append", "AutoFit", "PreserveFormat", "PreserveSortAFLayout", "ShowImportExportValidationErrors"],
+      "value": {
+        "identity": {
+          "ID": "required unsignedInt map identifier referenced by xmlColumnPr/@mapId and xmlPr/@mapId",
+          "Name": "required human-readable map name",
+          "RootElement": "required root element name for instance documents",
+          "SchemaID": "required string pointing at Schema/@ID"
+        },
+        "refresh_behavior": {
+          "Append": "boolean — append imported rows versus overwrite existing mapped range",
+          "AutoFit": "boolean — resize columns after refresh",
+          "PreserveFormat": "boolean — keep worksheet number formats instead of schema-driven formats",
+          "PreserveSortAFLayout": "boolean — retain table or range AutoFilter state during refresh",
+          "ShowImportExportValidationErrors": "boolean — surface schema validation failures on import or export"
+        },
+        "optional_child": "at most one DataBinding (CT_DataBinding)"
+      },
+      "viewer_relevance": "Honor all six boolean refresh flags when simulating import/export; resolve mapId on worksheet metadata through Map/@ID.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.16.2 Map" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.dataBinding",
+      "kind": "element-type",
+      "subject": ["DataBinding", "CT_DataBinding", "ConnectionID", "FileBinding"],
+      "value": {
+        "required_attribute": "DataBindingLoadMode (unsignedInt loading behavior; see load-mode fact)",
+        "optional_attributes": {
+          "DataBindingName": "unique binding label",
+          "FileBinding": "boolean — load instances directly from an external XML file path recorded on the matching connections entry",
+          "ConnectionID": "unsignedInt reference into connections.xml; required when FileBinding is true",
+          "FileBindingName": "unique file-binding label"
+        },
+        "content": "may include extension elements via xsd:any sequence"
+      },
+      "viewer_relevance": "Pair FileBinding maps with connections/@id=ConnectionID to locate the XML file; do not import without the referenced connection when FileBinding is true.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.16.1 DataBinding" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.dataBindingLoadModes",
+      "kind": "value-space",
+      "subject": ["DataBindingLoadMode", "DataBinding/@DataBindingLoadMode"],
+      "value": {
+        "modes": {
+          "0": "None",
+          "1": "Normal",
+          "2": "Delay Load",
+          "3": "Asynchronous",
+          "4": "Object Model"
+        },
+        "usage": "controls when mapped XML instances hydrate relative to workbook open and refresh"
+      },
+      "viewer_relevance": "Defer instance fetch for modes 2–4; load eagerly for mode 1; treat mode 0 as mapping metadata only.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.16.1 DataBinding" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.selectionNamespaces",
+      "kind": "behavior",
+      "subject": ["MapInfo/@SelectionNamespaces", "XPath"],
+      "value": {
+        "format": "space-separated namespace declaration attributes in XML style",
+        "purpose": "supplies prefix bindings used when evaluating XPath expressions against mapped instance trees at runtime",
+        "interaction": "complements Schema/@Namespace for elements that appear under multiple prefixes in live XML"
+      },
+      "viewer_relevance": "Register SelectionNamespaces on the MapInfo element before resolving worksheet xpath attributes on xmlColumnPr or xmlPr.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.16.3 MapInfo" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.worksheetMapLinkage",
+      "kind": "mapping",
+      "subject": ["xmlColumnPr", "xmlPr", "tableColumn", "singleXmlCells", "mapId", "xpath"],
+      "value": {
+        "table_maps": "SpreadsheetML tables with tableType=xml store xmlColumnPr under tableColumn with mapId and xpath pointing into Map/@ID",
+        "single_cell_maps": "Single Cell Table Definition parts store xmlPr under xmlCellPr with the same mapId and xpath pattern",
+        "data_typing": "xmlDataType on xmlColumnPr or xmlPr records the SpreadsheetML cell type used for the bound node"
+      },
+      "viewer_relevance": "Join worksheet map metadata to xmlMaps.xml through mapId, then apply xpath relative to Map/@RootElement and SelectionNamespaces.",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.16 Custom XML Mappings examples, §18.16.2 Map" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.volxml.viewerChecklist",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "follow the workbook implicit relationship to volatileDependencies.xml and read volTypes/volType/main/tp before evaluating RTD or CUBE formulas offline",
+        "decode tp/v with ST_VolValueType (@t defaults to n) and list consuming cells via tr/@r plus tr/@s",
+        "treat main@first as RTD ProgId when volType/@type is realTimeData and as an OLAP connection name when type is olapFunctions",
+        "load xmlMaps.xml MapInfo, index Schema/@ID and Map/@ID, and register SelectionNamespaces for XPath",
+        "honor Map refresh booleans and DataBindingLoadMode when simulating XML import or export",
+        "resolve worksheet xmlColumnPr and xmlPr entries through mapId into the corresponding Map and Schema records"
+      ],
+      "confidence": "inferred",
+      "provenance": [
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.6, §12.3.22, §18.15, §18.16" }
+      ]
+    }
+  ]
+}

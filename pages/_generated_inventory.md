@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: a8e2707725e7
+facts-digest: 9aa8dd21022b
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 178 |
-| Unique facts | 2505 |
+| Fact sets | 180 |
+| Unique facts | 2539 |
 | Mappings | 49 |
-| Pages | 179 |
+| Pages | 181 |
 | Conformance suites | 58 |
 | Conformance cases | 674 |
 | Alloy models | 50 |
@@ -30,6 +30,7 @@ facts-digest: a8e2707725e7
 | dml-charts | 23 | 20 | 0 | 3 | 1 |
 | dml-connectors-lines | 13 | 12 | 0 | 1 | 1 |
 | dml-ink-extensions-and-actions | 16 | 15 | 0 | 1 | 0 |
+| dml-locked-canvases-and-contentparts | 17 | 16 | 0 | 1 | 0 |
 | dml-model3d-svg-sketchy-extensions | 18 | 17 | 0 | 1 | 0 |
 | dml-preset-guides-effects | 15 | 14 | 0 | 1 | 0 |
 | dml-shapes-transforms | 13 | 12 | 0 | 1 | 1 |
@@ -172,6 +173,7 @@ facts-digest: a8e2707725e7
 | sml-slicers-timelines-sheetviews | 18 | 18 | 0 | 0 | 0 |
 | sml-tables-filters-print | 12 | 11 | 0 | 1 | 1 |
 | sml-views-outlines | 14 | 13 | 0 | 1 | 1 |
+| sml-volatile-deps-and-xml-mappings | 17 | 16 | 0 | 1 | 0 |
 | sml-workbook-cells | 12 | 10 | 0 | 2 | 1 |
 | style-resolution | 13 | 12 | 1 | 0 | 0 |
 | units-measures | 16 | 16 | 0 | 0 | 0 |
@@ -208,8 +210,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 178 |
-| Unique facts | 2505 |
+| Fact sets (total) | 180 |
+| Unique facts | 2539 |
 | Fact sets with Lean conformance suite(s) | 115 |
 | Fact sets with Alloy structural model(s) | 43 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -229,6 +231,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | dml-charts | 23 | charts (26) | charts | 1 paired, 1 alloy |
 | dml-connectors-lines | 13 | connectors-lines (10) | slide_connectors | 1 paired, 1 alloy |
 | dml-ink-extensions-and-actions | 16 | — | — | — |
+| dml-locked-canvases-and-contentparts | 17 | — | — | — |
 | dml-model3d-svg-sketchy-extensions | 18 | — | — | — |
 | dml-preset-guides-effects | 15 | dml-guides-effects (12) | — | 2 paired |
 | dml-shapes-transforms | 13 | drawing-transforms (11), presentation-visuals-media (7) | slide_tables | 1 paired |
@@ -371,6 +374,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-slicers-timelines-sheetviews | 18 | — | — | — |
 | sml-tables-filters-print | 12 | spreadsheet-tables-filters (10) | sheet_tables | 1 paired |
 | sml-views-outlines | 14 | spreadsheet-views-outlines (10) | sheet_outlines | 1 paired, 1 alloy |
+| sml-volatile-deps-and-xml-mappings | 17 | — | — | — |
 | sml-workbook-cells | 12 | spreadsheet-cells (11) | charts, sheet_merges, spreadsheets | 2 paired, 1 alloy |
 | style-resolution | 13 | style-resolution (11) | odf_style_cycles, styles | 2 paired, 2 alloy |
 | units-measures | 16 | units (12) | — | 2 paired |

@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "e8b396115a7ed4e93e648455bff1354a3d2ace43fcd66d794715b36e0dccb726",
+  "sources_sha256": "08bf1e6a7cf452d998247492a66e7503dcd22222368da5c722719c5f64cbdbd7",
   "counts": {
-    "fact_sets": 178,
-    "facts": 2505,
+    "fact_sets": 180,
+    "facts": 2539,
     "mappings": 49,
     "conformance_suites": 58,
     "conformance_cases": 674
@@ -4388,6 +4388,450 @@
             }
           ],
           "confidence": "inferred"
+        }
+      ]
+    },
+    "dml-locked-canvases-and-contentparts": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "dml-locked-canvases-and-contentparts",
+      "facts": [
+        {
+          "id": "dml.lckcnv.namespaces",
+          "kind": "namespace",
+          "subject": [
+            "lockedCanvas",
+            "drawingml/lockedCanvas",
+            "word/2010/wordml"
+          ],
+          "value": {
+            "namespaces": {
+              "dlckcnv": {
+                "namespace_host": "purl.oclc.org",
+                "namespace_path": "ooxml/drawingml/lockedCanvas",
+                "schema_prefix": "dlckcnv (DrawingML locked canvas container)"
+              },
+              "w14": {
+                "namespace_host": "schemas.microsoft.com",
+                "namespace_path": "office/word/2010/wordml",
+                "schema_prefix": "w14 (Word 2010 DrawingML contentPart extensions)"
+              }
+            },
+            "core_prefix": "child geometry inside lockedCanvas reuses DrawingML main namespace types via a: imports"
+          },
+          "viewer_relevance": "Dispatch lockedCanvas roots under the locked-canvas namespace and w14:contentPart under word/2010/wordml while parsing gvml children with core a: readers.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.3 DrawingML - Locked Canvas"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.15"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.lockedCanvasElement",
+          "kind": "element-type",
+          "subject": [
+            "lockedCanvas",
+            "CT_GvmlGroupShape"
+          ],
+          "value": {
+            "element": "lockedCanvas",
+            "namespace_prefix": "dlckcnv",
+            "type": "CT_GvmlGroupShape (imported from core DrawingML main schema)",
+            "role": "top-level container for advanced drawing trees that the host may display but not author through normal UI editing"
+          },
+          "viewer_relevance": "Treat lockedCanvas as a gvml group root: parse nvGrpSpPr and grpSpPr, then walk gvml children without expecting interactive reshape handles.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.3.2.1 lockedCanvas"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.gvmlGroupShapeModel",
+          "kind": "content-model",
+          "subject": [
+            "CT_GvmlGroupShape",
+            "nvGrpSpPr",
+            "grpSpPr",
+            "extLst"
+          ],
+          "value": {
+            "ordered_head": [
+              "nvGrpSpPr (CT_GvmlGroupShapeNonVisual, required)",
+              "grpSpPr (CT_GroupShapeProperties, required)"
+            ],
+            "child_choice": "zero or more of txSp, sp, cxnSp, pic, graphicFrame, or nested grpSp in any order",
+            "tail": "optional extLst (CT_OfficeArtExtensionList)"
+          },
+          "viewer_relevance": "Apply grpSpPr group transforms before rendering gvml children; recurse into nested grpSp nodes with the same content model.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.3.2.1 lockedCanvas, Annex A.4.1 CT_GvmlGroupShape"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.nvGrpSpPr",
+          "kind": "content-model",
+          "subject": [
+            "CT_GvmlGroupShapeNonVisual",
+            "cNvPr",
+            "cNvGrpSpPr"
+          ],
+          "value": {
+            "ordered_children": [
+              "cNvPr (CT_NonVisualDrawingProps, required)",
+              "cNvGrpSpPr (CT_NonVisualGroupDrawingShapeProps, required)"
+            ],
+            "scope": "carries ids, names, and group-level non-visual flags without affecting geometry"
+          },
+          "viewer_relevance": "Read cNvPr for accessibility and selection metadata on locked canvases; cNvGrpSpPr supplies group non-visual locks separate from grpSpPr transforms.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 Annex A.4.1 CT_GvmlGroupShapeNonVisual"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.gvmlChildKinds",
+          "kind": "mapping",
+          "subject": [
+            "txSp",
+            "sp",
+            "cxnSp",
+            "pic",
+            "graphicFrame",
+            "grpSp",
+            "CT_GvmlTextShape",
+            "CT_GvmlShape"
+          ],
+          "value": {
+            "txSp": "CT_GvmlTextShape — shape with text body",
+            "sp": "CT_GvmlShape — standard gvml shape",
+            "cxnSp": "CT_GvmlConnector — connector geometry between anchors",
+            "pic": "CT_GvmlPicture — picture fill shape",
+            "graphicFrame": "CT_GvmlGraphicalObjectFrame — hosts nested a:graphic payloads (charts, diagrams, etc.)",
+            "grpSp": "nested CT_GvmlGroupShape subtree"
+          },
+          "viewer_relevance": "Route each locked-canvas child through the matching gvml reader; nested graphicFrame nodes may pull additional package parts via relationships on the hosting Drawings part.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 Annex A.4.1 CT_GvmlGroupShape choice"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.graphicDataEmbed",
+          "kind": "packaging",
+          "subject": [
+            "a:graphicData",
+            "lockedCanvas",
+            "uri"
+          ],
+          "value": {
+            "uri_host": "purl.oclc.org",
+            "uri_path": "ooxml/drawingml/lockedCanvas",
+            "payload": "single lockedCanvas element as the graphicData child",
+            "hosts": "appears inside a:graphic within WordprocessingML, SpreadsheetML, or PresentationML drawing anchors"
+          },
+          "viewer_relevance": "When graphicData/@uri names the locked-canvas namespace, instantiate the locked-canvas parser instead of picture, chart, or diagram handlers.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.3, §20.4, §20.5 DrawingML object lists"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.lockedSemantics",
+          "kind": "behavior",
+          "subject": [
+            "locked canvas",
+            "UI editing"
+          ],
+          "value": {
+            "authoring": "generating applications that cannot construct lockedCanvas are also unable to apply ordinary UI edits to the object",
+            "viewing": "hosts should still render nested DrawingML geometry for display",
+            "intent": "preserve unsupported drawing features as read-only grouped artwork rather than discarding them"
+          },
+          "viewer_relevance": "Disable drag-resize and shape-edit tooling on lockedCanvas subtrees while keeping layout and styling faithful to stored gvml properties.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.3.2.1 lockedCanvas"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.vsEditableGroup",
+          "kind": "invariant",
+          "subject": [
+            "lockedCanvas",
+            "a:grpSp",
+            "CT_GroupShape"
+          ],
+          "value": {
+            "similarity": "lockedCanvas shares the gvml group content model (nvGrpSpPr, grpSpPr, gvml children)",
+            "difference": "lockedCanvas lives in the locked-canvas namespace and signals non-authorable advanced content; ordinary a:grpSp groups remain editable in supporting hosts",
+            "namespace_gate": "dispatch by element namespace and graphicData uri, not only by structural shape"
+          },
+          "viewer_relevance": "Do not downgrade lockedCanvas to a generic editable group solely because the child sequence matches CT_GvmlGroupShape.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.3 DrawingML - Locked Canvas"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.w14ContentPartElement",
+          "kind": "element-type",
+          "subject": [
+            "w14:contentPart",
+            "CT_WordContentPart"
+          ],
+          "value": {
+            "element": "contentPart",
+            "namespace_prefix": "w14",
+            "type": "CT_WordContentPart",
+            "purpose": "references arbitrary XML stored in a separate package part, parallel to core WordprocessingML contentPart but hosted under DrawingML graphicData and Wordprocessing group or canvas trees"
+          },
+          "viewer_relevance": "Recognize w14:contentPart wherever core ISO contentPart appears under graphicData, wpg:wgp, or wpc:wpc.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.15.1.1 contentPart, §2.15.3.1 CT_WordContentPart"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.ctWordContentPart",
+          "kind": "content-model",
+          "subject": [
+            "CT_WordContentPart",
+            "nvContentPartPr",
+            "xfrm",
+            "extLst",
+            "r:id",
+            "bwMode"
+          ],
+          "value": {
+            "ordered_children": [
+              "nvContentPartPr (CT_WordContentPartNonVisual, optional)",
+              "xfrm (a:CT_Transform2D, optional)",
+              "extLst (a:CT_OfficeArtExtensionList, optional)"
+            ],
+            "required_attributes": {
+              "r:id": "relationship id targeting the content part with the foreign XML payload"
+            },
+            "optional_attributes": {
+              "bwMode": "a:ST_BlackWhiteMode controlling color versus grayscale rendering without changing persisted color data"
+            }
+          },
+          "viewer_relevance": "Resolve r:id through the hosting part relationships before decoding payload XML; apply xfrm for placement and bwMode only for display.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.15.3.1 CT_WordContentPart"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.nvContentPartPr",
+          "kind": "content-model",
+          "subject": [
+            "CT_WordContentPartNonVisual",
+            "cNvPr",
+            "cNvContentPartPr"
+          ],
+          "value": {
+            "ordered_children": [
+              "cNvPr (a:CT_NonVisualDrawingProps, optional)",
+              "cNvContentPartPr (a14:CT_NonVisualInkContentPartProperties, optional)"
+            ],
+            "role": "stores non-visual identifiers and ink-specific metadata that do not alter rendered geometry"
+          },
+          "viewer_relevance": "Read cNvPr for naming and accessibility; interpret cNvContentPartPr only when rendering ink payloads referenced by the content part.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.15.3.2 CT_WordContentPartNonVisual"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.graphicDataW14Embed",
+          "kind": "packaging",
+          "subject": [
+            "graphicData",
+            "w14:contentPart",
+            "AlternateContent"
+          ],
+          "value": {
+            "uri_host": "schemas.microsoft.com",
+            "uri_path": "office/word/2010/wordml",
+            "payload": "w14:contentPart as the sole graphicData child for foreign XML parts (for example ink)",
+            "integration": "reachable from w:drawing → wp:anchor or wp:inline → a:graphic → a:graphicData per MS-ODRAWXML DrawingML content-part integration table"
+          },
+          "viewer_relevance": "When graphicData/@uri names the w14 wordml namespace, follow contentPart/@r:id instead of expecting pic, chart, or wpc payloads.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.2.7.6, §2.15.1.1"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.wgpHost",
+          "kind": "content-model",
+          "subject": [
+            "CT_WordprocessingGroup",
+            "wpg:wgp",
+            "w14:contentPart"
+          ],
+          "value": {
+            "group_head": [
+              "optional cNvPr",
+              "required cNvGrpSpPr",
+              "required grpSpPr"
+            ],
+            "child_choice_includes": "wps:wsp, nested grpSp, graphicFrame, pic:pic, and w14:contentPart among others",
+            "content_part_role": "optional sibling embed whose payload is resolved through CT_WordContentPart/@r:id"
+          },
+          "viewer_relevance": "Within wpg:wgp, lay out w14:contentPart using its xfrm relative to grpSpPr like any other group child.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.16.3.2 CT_WordprocessingGroup, §2.15"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.wpcHost",
+          "kind": "content-model",
+          "subject": [
+            "CT_WordprocessingCanvas",
+            "wpc:wpc",
+            "w14:contentPart"
+          ],
+          "value": {
+            "optional_background": [
+              "bg (a:CT_BackgroundFormatting)",
+              "whole (a:CT_WholeE2oFormatting)"
+            ],
+            "child_choice_includes": "wps:wsp, pic:pic, w14:contentPart, wpg:wgp, and graphicFrame",
+            "content_part_role": "embeds arbitrary XML parts as graphical objects on the canvas surface"
+          },
+          "viewer_relevance": "Paint canvas background elements first, then render w14:contentPart children with their transforms before groups and frames.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.17.3.1 CT_WordprocessingCanvas, §2.15"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.contentPartTransforms",
+          "kind": "behavior",
+          "subject": [
+            "CT_WordContentPart",
+            "xfrm",
+            "bwMode",
+            "rendering"
+          ],
+          "value": {
+            "xfrm": "optional 2-D transform positioning the foreign XML viewport within its parent group or canvas",
+            "bwMode": "optional black-and-white mode selector affecting display only",
+            "payload_resolution": "actual XML semantics come from the related part reached by r:id; w14 wrapper supplies placement and non-visual metadata only"
+          },
+          "viewer_relevance": "Separate presentation (xfrm, bwMode) from payload decoding (target part); ink and other extensions may require format-specific renderers after relationship resolution.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.15.3.1 CT_WordContentPart, §2.1.4 ink overview"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.lockedCanvasHosts",
+          "kind": "mapping",
+          "subject": [
+            "WordprocessingML",
+            "SpreadsheetML",
+            "PresentationML",
+            "locked canvas"
+          ],
+          "value": {
+            "word": "listed among embeddable DrawingML object kinds alongside pictures, diagrams, and charts",
+            "spreadsheet": "anchored through SpreadsheetML Drawing parts with the same locked-canvas graphicData contract",
+            "presentation": "may appear inside slide drawing trees where the host supports locked canvases",
+            "common_rule": "always enter through a:graphic/a:graphicData whose uri names the locked-canvas namespace"
+          },
+          "viewer_relevance": "Share one locked-canvas renderer across Word, Excel, and PowerPoint hosts once the graphicData uri gate matches.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.3, §20.4, §20.5 object introduction lists"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.lckcnv.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "register purl.oclc.org/ooxml/drawingml/lockedCanvas and schemas.microsoft.com/office/word/2010/wordml",
+            "parse lockedCanvas with CT_GvmlGroupShape rules and treat the subtree as read-only artwork",
+            "route gvml children (sp, txSp, cxnSp, pic, graphicFrame, grpSp) through core DrawingML gvml readers",
+            "resolve w14:contentPart/@r:id to foreign XML parts and apply xfrm plus optional bwMode for display",
+            "accept w14:contentPart under graphicData, wpg:wgp, and wpc:wpc using the wordml graphicData uri gate",
+            "keep lockedCanvas distinct from editable a:grpSp even when the child sequences match"
+          ],
+          "confidence": "inferred",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §20.3"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.15, §2.16.3.2, §2.17.3.1"
+            }
+          ]
         }
       ]
     },
@@ -54431,6 +54875,470 @@
             }
           ],
           "confidence": "inferred"
+        }
+      ]
+    },
+    "sml-volatile-deps-and-xml-mappings": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-volatile-deps-and-xml-mappings",
+      "facts": [
+        {
+          "id": "sml.volxml.volatileDepsPart",
+          "kind": "packaging",
+          "subject": [
+            "volatileDependencies.xml",
+            "volTypes",
+            "Workbook part"
+          ],
+          "value": {
+            "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.volatileDependencies+xml",
+            "rel_host": "purl.oclc.org",
+            "rel_path": "ooxml/officeDocument/relationships/volatileDependencies",
+            "cardinality": "exactly one per package, implicit relationship from the Workbook part",
+            "root_element": "volTypes (CT_VolTypes)",
+            "isolation": "no implicit or explicit relationships to other ECMA-376 parts"
+          },
+          "viewer_relevance": "Open volatileDependencies.xml when the workbook references RTD or CUBE formulas; the part is standalone cache metadata with no outgoing package links.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.22 Volatile Dependencies Part, §18.15.6 volTypes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.volTypesTree",
+          "kind": "content-model",
+          "subject": [
+            "volTypes",
+            "volType",
+            "main",
+            "tp",
+            "v",
+            "stp",
+            "tr"
+          ],
+          "value": {
+            "volTypes_children": [
+              "one or more volType (CT_VolType)",
+              "optional extLst"
+            ],
+            "volType_children": [
+              "one or more main (CT_VolMain) with required @type"
+            ],
+            "main_children": [
+              "one or more tp (CT_VolTopic) with required @first"
+            ],
+            "tp_sequence": [
+              "required v (cached value string)",
+              "zero or more stp (extra topic argument strings)",
+              "one or more tr (cell reference entries)"
+            ]
+          },
+          "viewer_relevance": "Walk volTypes → volType[@type] → main[@first] → tp to recover last-known external values and the cells that consume them.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.15.1 main, §18.15.2 stp, §18.15.3 tp, §18.15.4 tr, §18.15.5 volType, §18.15.6 volTypes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.stVolDepType",
+          "kind": "value-space",
+          "subject": [
+            "ST_VolDepType",
+            "volType/@type"
+          ],
+          "value": {
+            "enumerations": {
+              "realTimeData": "external real-time data (RTD) server dependencies",
+              "olapFunctions": "OLAP cube formula dependencies"
+            },
+            "placement": "required attribute on each volType grouping one server or connection family"
+          },
+          "viewer_relevance": "Branch interpretation of main@first and topic metadata by volType/@type before binding cached values to worksheet cells.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.15.5 volType, §18.18.90 ST_VolDepType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.mainFirstKey",
+          "kind": "behavior",
+          "subject": [
+            "main/@first",
+            "RTD",
+            "CUBE"
+          ],
+          "value": {
+            "shared_rule": "main@first holds the first string argument shared by every tp child under that main block",
+            "realTimeData": "first string is the RTD server programmatic identifier (ProgId)",
+            "olapFunctions": "first string names the workbook OLAP connection used by cube functions"
+          },
+          "viewer_relevance": "Index cached topics by (volType, main@first) so multiple cells sharing one server or connection reuse the same main subtree.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.15.1 main, §18.15 Volatile Dependencies overview"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.stVolValueType",
+          "kind": "value-space",
+          "subject": [
+            "ST_VolValueType",
+            "tp/@t"
+          ],
+          "value": {
+            "enumerations": {
+              "b": "boolean cached value",
+              "n": "real number cached value",
+              "e": "error cached value",
+              "s": "string cached value"
+            },
+            "default_when_absent": "n",
+            "maps_to": "tp/v text decoded according to @t when rehydrating worksheet cells"
+          },
+          "viewer_relevance": "Parse tp/v using @t; treat a missing @t as numeric (n) per the schema default.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.15.3 tp, §18.18.91 ST_VolValueType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.stpSubtopics",
+          "kind": "behavior",
+          "subject": [
+            "stp",
+            "topic arguments"
+          ],
+          "value": {
+            "role": "each stp element stores one additional topic argument beyond main@first",
+            "ordering": "stp sequence mirrors remaining RTD or cube function parameters after the first argument",
+            "olap_refresh_marker": "for cube topics, stp value \"1\" means related cube-function cells have been refreshed; tp/@t may be ignored when stp is \"1\""
+          },
+          "viewer_relevance": "Reconstruct the full external topic key by concatenating main@first with each stp in document order; honor the cube refresh sentinel before applying tp/@t.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.15.2 stp, §18.15.3 tp"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.trCellTracking",
+          "kind": "attributes",
+          "subject": [
+            "tr",
+            "CT_VolTopicRef",
+            "r",
+            "s"
+          ],
+          "value": {
+            "r": "ST_CellRef address of a worksheet cell that depends on the parent topic",
+            "s": "unsignedInt sheet index scoping r to one worksheet",
+            "cardinality": "each tp carries one or more tr entries listing every consuming cell"
+          },
+          "viewer_relevance": "When applying cached tp/v offline, update only cells matching both tr/@r and tr/@s; cube functions may list many tr siblings under one refreshed topic.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.15.4 tr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.offlineCacheRole",
+          "kind": "behavior",
+          "subject": [
+            "volatileDependencies part",
+            "RTD",
+            "CUBE",
+            "recalculation"
+          ],
+          "value": {
+            "purpose": "persists cached external values, topic parameters, and server or connection identifiers so workbooks can recalculate when RTD servers or OLAP sources are unreachable",
+            "shared_cache": "RTD and cube dependencies share one volTypes document but interpret main@first and stp differently per volType/@type"
+          },
+          "viewer_relevance": "Prefer live server results when connectivity exists; fall back to tp/v strings from volatileDependencies.xml instead of surfacing #N/A for every volatile formula.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.22, §18.15 Volatile Dependencies"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.xmlMapsPart",
+          "kind": "packaging",
+          "subject": [
+            "xmlMaps.xml",
+            "MapInfo",
+            "Workbook part"
+          ],
+          "value": {
+            "content_type": "application/xml",
+            "rel_host": "purl.oclc.org",
+            "rel_path": "ooxml/officeDocument/relationships/xmlMaps",
+            "cardinality": "at most one per package, implicit relationship from the Workbook part",
+            "root_element": "MapInfo (CT_MapInfo)",
+            "zip_item": "xmlMaps.xml",
+            "isolation": "no implicit or explicit relationships to other ECMA-376 parts; mapped worksheets link out via Table Definition and Single Cell Table Definition parts"
+          },
+          "viewer_relevance": "Load xmlMaps.xml before resolving xmlColumnPr or xmlPr mapId/xpath bindings on worksheets.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.6 Custom XML Mappings Part, §18.16.3 MapInfo"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.mapInfoModel",
+          "kind": "content-model",
+          "subject": [
+            "MapInfo",
+            "Schema",
+            "Map",
+            "SelectionNamespaces"
+          ],
+          "value": {
+            "required_attribute": "SelectionNamespaces (string prefix declarations for XPath evaluation)",
+            "required_children": [
+              "one or more Schema (CT_Schema) describing attached XSD or other schema trees",
+              "one or more Map (CT_Map) tying a schema to workbook binding behavior"
+            ]
+          },
+          "viewer_relevance": "Parse every Schema block first to build ID and namespace indexes, then apply Map entries that reference SchemaID.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.16.3 MapInfo, §18.16.4 Schema, §18.16.2 Map"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.schemaAttachment",
+          "kind": "element-type",
+          "subject": [
+            "Schema",
+            "CT_Schema",
+            "ID",
+            "Namespace",
+            "SchemaRef",
+            "SchemaLanguage"
+          ],
+          "value": {
+            "content": "mixed complex type wrapping arbitrary schema markup (xsd:any sequence)",
+            "attributes": {
+              "ID": "required unique schema name referenced by Map/@SchemaID",
+              "SchemaRef": "optional relative path to an on-disk root schema when definitions span files",
+              "Namespace": "optional root namespace URI for the attached schema",
+              "SchemaLanguage": "optional token naming the schema media type (for example RELAX NG compact syntax)"
+            },
+            "storage": "workbook retains a copy even when the canonical schema lives outside the package"
+          },
+          "viewer_relevance": "Validate imported XML against embedded Schema content; use SchemaRef only to explain external includes, not as a live fetch target.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.16.4 Schema, §18.16 Custom XML Mappings overview"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.mapIdentityAndRefresh",
+          "kind": "attributes",
+          "subject": [
+            "Map",
+            "ID",
+            "Name",
+            "RootElement",
+            "SchemaID",
+            "Append",
+            "AutoFit",
+            "PreserveFormat",
+            "PreserveSortAFLayout",
+            "ShowImportExportValidationErrors"
+          ],
+          "value": {
+            "identity": {
+              "ID": "required unsignedInt map identifier referenced by xmlColumnPr/@mapId and xmlPr/@mapId",
+              "Name": "required human-readable map name",
+              "RootElement": "required root element name for instance documents",
+              "SchemaID": "required string pointing at Schema/@ID"
+            },
+            "refresh_behavior": {
+              "Append": "boolean — append imported rows versus overwrite existing mapped range",
+              "AutoFit": "boolean — resize columns after refresh",
+              "PreserveFormat": "boolean — keep worksheet number formats instead of schema-driven formats",
+              "PreserveSortAFLayout": "boolean — retain table or range AutoFilter state during refresh",
+              "ShowImportExportValidationErrors": "boolean — surface schema validation failures on import or export"
+            },
+            "optional_child": "at most one DataBinding (CT_DataBinding)"
+          },
+          "viewer_relevance": "Honor all six boolean refresh flags when simulating import/export; resolve mapId on worksheet metadata through Map/@ID.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.16.2 Map"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.dataBinding",
+          "kind": "element-type",
+          "subject": [
+            "DataBinding",
+            "CT_DataBinding",
+            "ConnectionID",
+            "FileBinding"
+          ],
+          "value": {
+            "required_attribute": "DataBindingLoadMode (unsignedInt loading behavior; see load-mode fact)",
+            "optional_attributes": {
+              "DataBindingName": "unique binding label",
+              "FileBinding": "boolean — load instances directly from an external XML file path recorded on the matching connections entry",
+              "ConnectionID": "unsignedInt reference into connections.xml; required when FileBinding is true",
+              "FileBindingName": "unique file-binding label"
+            },
+            "content": "may include extension elements via xsd:any sequence"
+          },
+          "viewer_relevance": "Pair FileBinding maps with connections/@id=ConnectionID to locate the XML file; do not import without the referenced connection when FileBinding is true.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.16.1 DataBinding"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.dataBindingLoadModes",
+          "kind": "value-space",
+          "subject": [
+            "DataBindingLoadMode",
+            "DataBinding/@DataBindingLoadMode"
+          ],
+          "value": {
+            "modes": {
+              "0": "None",
+              "1": "Normal",
+              "2": "Delay Load",
+              "3": "Asynchronous",
+              "4": "Object Model"
+            },
+            "usage": "controls when mapped XML instances hydrate relative to workbook open and refresh"
+          },
+          "viewer_relevance": "Defer instance fetch for modes 2–4; load eagerly for mode 1; treat mode 0 as mapping metadata only.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.16.1 DataBinding"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.selectionNamespaces",
+          "kind": "behavior",
+          "subject": [
+            "MapInfo/@SelectionNamespaces",
+            "XPath"
+          ],
+          "value": {
+            "format": "space-separated namespace declaration attributes in XML style",
+            "purpose": "supplies prefix bindings used when evaluating XPath expressions against mapped instance trees at runtime",
+            "interaction": "complements Schema/@Namespace for elements that appear under multiple prefixes in live XML"
+          },
+          "viewer_relevance": "Register SelectionNamespaces on the MapInfo element before resolving worksheet xpath attributes on xmlColumnPr or xmlPr.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.16.3 MapInfo"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.worksheetMapLinkage",
+          "kind": "mapping",
+          "subject": [
+            "xmlColumnPr",
+            "xmlPr",
+            "tableColumn",
+            "singleXmlCells",
+            "mapId",
+            "xpath"
+          ],
+          "value": {
+            "table_maps": "SpreadsheetML tables with tableType=xml store xmlColumnPr under tableColumn with mapId and xpath pointing into Map/@ID",
+            "single_cell_maps": "Single Cell Table Definition parts store xmlPr under xmlCellPr with the same mapId and xpath pattern",
+            "data_typing": "xmlDataType on xmlColumnPr or xmlPr records the SpreadsheetML cell type used for the bound node"
+          },
+          "viewer_relevance": "Join worksheet map metadata to xmlMaps.xml through mapId, then apply xpath relative to Map/@RootElement and SelectionNamespaces.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §18.16 Custom XML Mappings examples, §18.16.2 Map"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.volxml.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "follow the workbook implicit relationship to volatileDependencies.xml and read volTypes/volType/main/tp before evaluating RTD or CUBE formulas offline",
+            "decode tp/v with ST_VolValueType (@t defaults to n) and list consuming cells via tr/@r plus tr/@s",
+            "treat main@first as RTD ProgId when volType/@type is realTimeData and as an OLAP connection name when type is olapFunctions",
+            "load xmlMaps.xml MapInfo, index Schema/@ID and Map/@ID, and register SelectionNamespaces for XPath",
+            "honor Map refresh booleans and DataBindingLoadMode when simulating XML import or export",
+            "resolve worksheet xmlColumnPr and xmlPr entries through mapId into the corresponding Map and Schema records"
+          ],
+          "confidence": "inferred",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §12.3.6, §12.3.22, §18.15, §18.16"
+            }
+          ]
         }
       ]
     },
