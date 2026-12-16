@@ -62,6 +62,7 @@ export const SUITE_FILES = [
   "vml-metafiles.json",
   "dml-guides-effects.json",
   "wml-modern.json",
+  "odf-pdf-deep.json",
 ] as const;
 
 export interface ViewerOracle {
@@ -2536,6 +2537,62 @@ function referenceEvaluate(suite: string, input: Record<string, unknown>): unkno
       }
       if ("smartArtPtType" in input) {
         return { semantic: ["doc", "node", "asst"].includes(String(input.smartArtPtType)) };
+      }
+      break;
+    }
+    case "odf-pdf-deep": {
+      // Mirrors formal/lean DmlGuidesEffects (ODF geometry `if`, viewBox default, index source)
+      // and PdfPatternsOcgSig (AFSimple_Calculate, PAdES ByteRange, FieldMDP lock, XFA mode).
+      switch (String(input.fn)) {
+        case "odfGeomIf":
+          return { value: Number(input.cond) > 0 ? Number(input.a) : Number(input.b) };
+        case "odfViewBox": {
+          const s = input.explicitSpan;
+          return { span: typeof s === "number" && s > 0 ? s : 21600 };
+        }
+        case "odfIndexSource":
+          return { source: input.hasIndexBody === true ? "index-body" : "empty" };
+        case "afSimpleCalc": {
+          const vals = (input.vals as number[]).map(Number);
+          const n = vals.length;
+          const sum = vals.reduce((a, b) => a + b, 0);
+          let value = 0;
+          if (n > 0) {
+            switch (String(input.op)) {
+              case "SUM": value = sum; break;
+              case "PRD": value = vals.reduce((a, b) => a * b, 1); break;
+              case "MIN": value = Math.min(...vals); break;
+              case "MAX": value = Math.max(...vals); break;
+              case "AVG": value = Math.floor(sum / n); break; // Euclidean == floor for n > 0
+              default: value = 0;
+            }
+          }
+          return { value };
+        }
+        case "fullRevisionByteRange": {
+          const off0 = Number(input.off0), len0 = Number(input.len0);
+          const off1 = Number(input.off1), len1 = Number(input.len1);
+          const revEnd = Number(input.revEnd);
+          return { valid: off0 === 0 && len0 > 0 && off0 + len0 < off1 && off1 + len1 === revEnd };
+        }
+        case "fieldMdpLocks": {
+          const fields = input.fields as string[];
+          const target = String(input.target);
+          const action = String(input.action);
+          const locked =
+            action === "All" ? true
+            : action === "Include" ? fields.includes(target)
+            : action === "Exclude" ? !fields.includes(target)
+            : false;
+          return { locked };
+        }
+        case "xfaMode": {
+          const hasXfa = input.hasXfa === true;
+          const hasAcro = input.hasAcroPages === true;
+          return { mode: !hasXfa ? "acroform" : hasAcro ? "static-xfa" : "dynamic-xfa" };
+        }
+        default:
+          break;
       }
       break;
     }

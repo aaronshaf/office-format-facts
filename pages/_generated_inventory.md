@@ -1,18 +1,18 @@
 # Generated inventory (do not edit)
 
-facts-digest: 097aa497f147
+facts-digest: 32d7d8423f49
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 128 |
-| Unique facts | 1742 |
-| Mappings | 39 |
-| Pages | 129 |
-| Conformance suites | 56 |
-| Conformance cases | 654 |
-| Alloy models | 46 |
+| Fact sets | 132 |
+| Unique facts | 1797 |
+| Mappings | 40 |
+| Pages | 133 |
+| Conformance suites | 57 |
+| Conformance cases | 668 |
+| Alloy models | 47 |
 | Corpus fixtures (paired) | 122 |
 | Corpus fixtures (Alloy) | 41 |
 | Word-pending facts | 48 |
@@ -37,11 +37,13 @@ facts-digest: 097aa497f147
 | odf-decorations-borders | 12 | 10 | 1 | 1 | 0 |
 | odf-draw-connectors-lines | 12 | 11 | 0 | 1 | 0 |
 | odf-draw-shapes-tables | 11 | 10 | 0 | 1 | 1 |
+| odf-enhanced-geometry-3d | 15 | 14 | 0 | 1 | 0 |
 | odf-fields-basic | 12 | 10 | 0 | 2 | 0 |
 | odf-fonts-scripts | 17 | 15 | 1 | 1 | 0 |
 | odf-foreign-fallback | 13 | 10 | 2 | 1 | 0 |
 | odf-forms-controls | 12 | 11 | 0 | 1 | 0 |
 | odf-frames-images | 14 | 13 | 0 | 1 | 0 |
+| odf-indexes-toc-bib | 12 | 11 | 0 | 1 | 0 |
 | odf-links-notes | 12 | 11 | 0 | 1 | 0 |
 | odf-math | 11 | 8 | 2 | 1 | 1 |
 | odf-numbering-basic | 12 | 10 | 1 | 1 | 0 |
@@ -70,6 +72,7 @@ facts-digest: 097aa497f147
 | omml-math | 14 | 13 | 0 | 1 | 0 |
 | opc-packaging | 15 | 15 | 0 | 0 | 0 |
 | opc-security-encryption | 12 | 11 | 0 | 1 | 1 |
+| pdf-acroform-calc-js | 14 | 14 | 0 | 0 | 0 |
 | pdf-actions-transitions-measure | 13 | 13 | 0 | 0 | 0 |
 | pdf-annotation-subtypes | 13 | 13 | 0 | 0 | 0 |
 | pdf-annotations-navigation | 13 | 12 | 0 | 1 | 0 |
@@ -93,6 +96,7 @@ facts-digest: 097aa497f147
 | pdf-images-filters-deep | 13 | 13 | 0 | 0 | 0 |
 | pdf-lexical-linearization | 13 | 13 | 0 | 0 | 0 |
 | pdf-multimedia-portfolios-profiles | 13 | 13 | 0 | 0 | 0 |
+| pdf-pades-crypto-3d-richmedia | 14 | 14 | 0 | 0 | 0 |
 | pdf-page-geometry-viewport | 13 | 12 | 0 | 1 | 0 |
 | pdf-pages-boxes | 14 | 13 | 0 | 1 | 1 |
 | pdf-pagination-imposition | 13 | 13 | 0 | 0 | 0 |

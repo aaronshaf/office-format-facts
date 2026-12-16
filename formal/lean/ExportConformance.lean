@@ -1521,6 +1521,36 @@ def wmlModernCases : String :=
   "    {\"id\":\"w14-paraid-high-bit-invalid\",\"input\":{\"hex8\":\"80000000\"},\"expected\":{\"valid\":" ++ jsonBool idHigh ++ "}},\n" ++
   "    {\"id\":\"storeitem-guid-brace-case-match\",\"input\":{\"guidA\":\"{abcdef01-0000-4000-8000-00000000000a}\",\"guidB\":\"ABCDEF01-0000-4000-8000-00000000000A\"},\"expected\":{\"match\":" ++ jsonBool guidMatch ++ "}}\n"
 
+def odfPdfDeepCases : String :=
+  let g1 := evalOdfGeomIf 3 10 20
+  let g2 := evalOdfGeomIf 0 10 20
+  let v3 := resolveOdfViewBox (some 43200)
+  let v4 := resolveOdfViewBox none
+  let v5 := resolveOdfViewBox (some 0)
+  let i6 := odfIndexRenderSource true
+  let i7 := odfIndexRenderSource false
+  let a8 := evalAfSimpleCalc "SUM" [1, 2, 3, 4]
+  let a9 := evalAfSimpleCalc "AVG" [1, 2, 2]
+  let a10 := evalAfSimpleCalc "MIN" [5, -2, 9]
+  let r11 := isFullRevisionByteRange 0 100 150 50 200
+  let r12 := isFullRevisionByteRange 1 100 150 50 200
+  let m13 := fieldMdpLocksField "Include" ["Name", "Total"] "Email"
+  let x14 := classifyXfaMode true false
+  "    {\"id\":\"odf-geom-if-pos\",\"input\":{\"fn\":\"odfGeomIf\",\"cond\":3,\"a\":10,\"b\":20},\"expected\":{\"value\":" ++ toString g1 ++ "}},\n" ++
+  "    {\"id\":\"odf-geom-if-zero-false\",\"input\":{\"fn\":\"odfGeomIf\",\"cond\":0,\"a\":10,\"b\":20},\"expected\":{\"value\":" ++ toString g2 ++ "}},\n" ++
+  "    {\"id\":\"odf-viewbox-explicit\",\"input\":{\"fn\":\"odfViewBox\",\"explicitSpan\":43200},\"expected\":{\"span\":" ++ toString v3 ++ "}},\n" ++
+  "    {\"id\":\"odf-viewbox-absent-default\",\"input\":{\"fn\":\"odfViewBox\",\"explicitSpan\":null},\"expected\":{\"span\":" ++ toString v4 ++ "}},\n" ++
+  "    {\"id\":\"odf-viewbox-nonpositive-default\",\"input\":{\"fn\":\"odfViewBox\",\"explicitSpan\":0},\"expected\":{\"span\":" ++ toString v5 ++ "}},\n" ++
+  "    {\"id\":\"odf-index-body-rendered\",\"input\":{\"fn\":\"odfIndexSource\",\"hasIndexBody\":true},\"expected\":{\"source\":" ++ jsonStr i6 ++ "}},\n" ++
+  "    {\"id\":\"odf-index-empty-no-regenerate\",\"input\":{\"fn\":\"odfIndexSource\",\"hasIndexBody\":false},\"expected\":{\"source\":" ++ jsonStr i7 ++ "}},\n" ++
+  "    {\"id\":\"af-simple-sum\",\"input\":{\"fn\":\"afSimpleCalc\",\"op\":\"SUM\",\"vals\":[1,2,3,4]},\"expected\":{\"value\":" ++ toString a8 ++ "}},\n" ++
+  "    {\"id\":\"af-simple-avg-floor\",\"input\":{\"fn\":\"afSimpleCalc\",\"op\":\"AVG\",\"vals\":[1,2,2]},\"expected\":{\"value\":" ++ toString a9 ++ "}},\n" ++
+  "    {\"id\":\"af-simple-min-negative\",\"input\":{\"fn\":\"afSimpleCalc\",\"op\":\"MIN\",\"vals\":[5,-2,9]},\"expected\":{\"value\":" ++ toString a10 ++ "}},\n" ++
+  "    {\"id\":\"pades-byterange-full-revision\",\"input\":{\"fn\":\"fullRevisionByteRange\",\"off0\":0,\"len0\":100,\"off1\":150,\"len1\":50,\"revEnd\":200},\"expected\":{\"valid\":" ++ jsonBool r11 ++ "}},\n" ++
+  "    {\"id\":\"pades-byterange-nonzero-start\",\"input\":{\"fn\":\"fullRevisionByteRange\",\"off0\":1,\"len0\":100,\"off1\":150,\"len1\":50,\"revEnd\":200},\"expected\":{\"valid\":" ++ jsonBool r12 ++ "}},\n" ++
+  "    {\"id\":\"fieldmdp-include-miss\",\"input\":{\"fn\":\"fieldMdpLocks\",\"action\":\"Include\",\"fields\":[\"Name\",\"Total\"],\"target\":\"Email\"},\"expected\":{\"locked\":" ++ jsonBool m13 ++ "}},\n" ++
+  "    {\"id\":\"xfa-dynamic-stub\",\"input\":{\"fn\":\"xfaMode\",\"hasXfa\":true,\"hasAcroPages\":false},\"expected\":{\"mode\":" ++ jsonStr x14 ++ "}}\n"
+
 def main : IO Unit := do
   let root := System.FilePath.mk "../../conformance"
   IO.FS.createDirAll root
@@ -1580,4 +1610,5 @@ def main : IO Unit := do
   IO.FS.writeFile (root / "vml-metafiles.json") (header "vml-metafiles" ++ vmlMetafilesCases ++ footer)
   IO.FS.writeFile (root / "dml-guides-effects.json") (header "dml-guides-effects" ++ dmlGuidesEffectsCases ++ footer)
   IO.FS.writeFile (root / "wml-modern.json") (header "wml-modern" ++ wmlModernCases ++ footer)
+  IO.FS.writeFile (root / "odf-pdf-deep.json") (header "odf-pdf-deep" ++ odfPdfDeepCases ++ footer)
   IO.println "wrote conformance/*.json"
