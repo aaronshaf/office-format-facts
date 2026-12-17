@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: c0b32feee2b9
+facts-digest: fbb9b610d359
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 212 |
-| Unique facts | 3132 |
+| Fact sets | 214 |
+| Unique facts | 3171 |
 | Mappings | 52 |
-| Pages | 213 |
+| Pages | 215 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -112,6 +112,8 @@ facts-digest: c0b32feee2b9
 | ooxml-oe376-customxml-signatures-math | 20 | 20 | 0 | 0 | 0 |
 | opc-abstract-package-vocabulary | 18 | 18 | 0 | 0 | 0 |
 | opc-digital-signature-markup | 18 | 18 | 0 | 0 | 0 |
+| opc-pack-iri-resolution | 20 | 20 | 0 | 0 | 0 |
+| opc-pack-iri-scheme | 19 | 19 | 0 | 0 | 0 |
 | opc-packaging | 15 | 15 | 0 | 0 | 0 |
 | opc-physical-package-vocabulary | 20 | 20 | 0 | 0 | 0 |
 | opc-relationships-transform-validation | 16 | 15 | 0 | 1 | 0 |
@@ -242,13 +244,13 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 212 |
-| Unique facts | 3132 |
+| Fact sets (total) | 214 |
+| Unique facts | 3171 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
-| Fact sets with paired corpus fixture(s) | 132 |
+| Fact sets with paired corpus fixture(s) | 134 |
 | Fact sets with Alloy corpus fixture(s) | 32 |
-| Fact sets with any corpus fixture | 136 |
+| Fact sets with any corpus fixture | 138 |
 
 ### Per fact set
 
@@ -345,6 +347,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | ooxml-oe376-customxml-signatures-math | 20 | — | — | — |
 | opc-abstract-package-vocabulary | 18 | — | — | 1 paired |
 | opc-digital-signature-markup | 18 | — | — | — |
+| opc-pack-iri-resolution | 20 | — | — | 1 paired |
+| opc-pack-iri-scheme | 19 | — | — | 1 paired |
 | opc-packaging | 15 | opc (12) | odf_manifest, packaging | 2 paired, 2 alloy |
 | opc-physical-package-vocabulary | 20 | — | — | 1 paired |
 | opc-relationships-transform-validation | 16 | — | — | — |
