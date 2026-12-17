@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "e10143b60e452dc73b0edafb80059e7b1717623b54e56e943be147107bbfbabc",
+  "sources_sha256": "ee4fabde8cf37c7612c2b6f1c43868647585084b90f0f699d72bfe17e633d950",
   "counts": {
-    "fact_sets": 206,
-    "facts": 3016,
+    "fact_sets": 208,
+    "facts": 3056,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -3471,6 +3471,713 @@
         }
       ]
     },
+    "dml-command-monikers-changes": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "dml-command-monikers-changes",
+      "facts": [
+        {
+          "id": "dml.cmd.namespaceOverview",
+          "kind": "namespace",
+          "subject": [
+            "Office 2013 DrawingML command namespace"
+          ],
+          "value": {
+            "purpose": "vocabulary that identifies drawing objects across revisions and records which of them were edited",
+            "top_level_elements": 8,
+            "complex_types": 23,
+            "simple_types": 12,
+            "namespace_level_attributes": "none declared"
+          },
+          "viewer_relevance": "Everything in this namespace describes edits and identities. Content that a renderer needs lives in the ordinary drawing vocabulary, so a viewer can ignore this namespace when drawing a slide or sheet.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29 Office 2013 DrawingML command namespace"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.2 Attributes"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.rootMonikerElements",
+          "kind": "mapping",
+          "subject": [
+            "cxnSpMkLst",
+            "deMkLst",
+            "graphicFrameMkLst",
+            "grpSpMkLst",
+            "inkMkLst",
+            "picMkLst",
+            "spMkLst",
+            "txMkLst"
+          ],
+          "value": {
+            "cxnSpMkLst": "CT_ConnectorMonikerList",
+            "deMkLst": "CT_DrawingElementMonikerList",
+            "graphicFrameMkLst": "CT_GraphicFrameMonikerList",
+            "grpSpMkLst": "CT_GroupShapeMonikerList",
+            "inkMkLst": "CT_InkMonikerList",
+            "picMkLst": "CT_PictureMonikerList",
+            "spMkLst": "CT_ShapeMonikerList",
+            "txMkLst": "CT_TextCharRangeMonikerList"
+          },
+          "viewer_relevance": "Each element is a moniker list for one kind of object. Match the element name to the object family it names, because the family determines which leaf moniker type follows.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.1.1 to §2.29.1.8 Moniker list elements"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.changesDataCommon",
+          "kind": "content-model",
+          "subject": [
+            "CT_ChangesData",
+            "chgData",
+            "extLst"
+          ],
+          "value": {
+            "referenced_by": [
+              "CT_ShapeChanges",
+              "CT_GroupShapeChanges",
+              "CT_ConnectorChanges",
+              "CT_PictureChanges",
+              "CT_InkChanges",
+              "CT_GraphicFrameChanges"
+            ],
+            "children": {
+              "extLst": "zero or one extension list"
+            },
+            "identity_attributes": [
+              "name",
+              "userId",
+              "providerId",
+              "clId",
+              "email"
+            ],
+            "version_attributes": [
+              "dt (date-time)",
+              "v (unsigned integer)",
+              "id (GUID)"
+            ],
+            "action_attribute": "actId, an optional signed integer naming the user action",
+            "required_attributes": "none; every attribute is optional"
+          },
+          "viewer_relevance": "The name and email attributes are personal data about whoever edited the object. Do not show or export them unless the user asked for change details. The v counter only orders changes made on one device, so compare dt rather than v when placing edits from different devices.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.1 CT_ChangesData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.connectorChanges",
+          "kind": "content-model",
+          "subject": [
+            "CT_ConnectorChanges",
+            "chg",
+            "cxnSpMkLst"
+          ],
+          "value": {
+            "children_in_order": {
+              "chgData": "zero or one",
+              "cxnSpMkLst": "exactly one connector moniker list",
+              "extLst": "zero or one"
+            },
+            "attributes": {
+              "chg": "required; a whitespace-separated list of connector change tokens"
+            }
+          },
+          "viewer_relevance": "A connector change record always names the connector through its moniker list, so a reader can find the affected connector without relying on the change bits alone.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.2 CT_ConnectorChanges"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.groupShapeChanges",
+          "kind": "content-model",
+          "subject": [
+            "CT_GroupShapeChanges",
+            "chg",
+            "grpSpMkLst"
+          ],
+          "value": {
+            "children_in_order": {
+              "chgData": "zero or one",
+              "grpSpMkLst": "exactly one group shape moniker list",
+              "extLst": "zero or one"
+            },
+            "attributes": {
+              "chg": "required; a whitespace-separated list of group shape change tokens"
+            }
+          },
+          "viewer_relevance": "The record identifies a group by its moniker list. The record names the group only. A reader that needs the group's members has to resolve them from the document itself.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.7 CT_GroupShapeChanges"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.inkChanges",
+          "kind": "content-model",
+          "subject": [
+            "CT_InkChanges",
+            "chg",
+            "inkMkLst"
+          ],
+          "value": {
+            "children_in_order": {
+              "chgData": "zero or one",
+              "inkMkLst": "exactly one ink moniker list",
+              "extLst": "zero or one"
+            },
+            "attributes": {
+              "chg": "required; a whitespace-separated list of ink change tokens"
+            }
+          },
+          "viewer_relevance": "Ink records carry the richest token set of any family, including tokens for recognition output and stroke edits. Check for those tokens before deciding that an ink object's strokes are unchanged.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.10 CT_InkChanges"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.pictureChanges",
+          "kind": "content-model",
+          "subject": [
+            "CT_PictureChanges",
+            "chg",
+            "picMkLst"
+          ],
+          "value": {
+            "children_in_order": {
+              "chgData": "zero or one",
+              "picMkLst": "exactly one picture moniker list",
+              "extLst": "zero or one"
+            },
+            "attributes": {
+              "chg": "required; a whitespace-separated list of picture change tokens"
+            }
+          },
+          "viewer_relevance": "Picture records use the picture moniker list rather than the shape list, so a picture edit will not match a shape moniker even when the two share an identifier.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.13 CT_PictureChanges"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.shapeChanges",
+          "kind": "content-model",
+          "subject": [
+            "CT_ShapeChanges",
+            "chg",
+            "spMkLst"
+          ],
+          "value": {
+            "children_in_order": {
+              "chgData": "zero or one",
+              "spMkLst": "exactly one shape moniker list",
+              "extLst": "zero or one"
+            },
+            "attributes": {
+              "chg": "required; a whitespace-separated list of shape change tokens"
+            }
+          },
+          "viewer_relevance": "The shape moniker list is also reused as the leading part of text character range monikers, so a text edit can be traced back to the shape that holds the text.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.16 CT_ShapeChanges"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.graphicFrameChanges",
+          "kind": "content-model",
+          "subject": [
+            "CT_GraphicFrameChanges",
+            "chg",
+            "graphicFrameMkLst"
+          ],
+          "value": {
+            "children_in_order": {
+              "chgData": "zero or one",
+              "graphicFrameMkLst": "exactly one graphic frame moniker list",
+              "extLst": "zero or one"
+            },
+            "attributes": {
+              "chg": "required; a whitespace-separated list of graphic frame change tokens"
+            }
+          },
+          "viewer_relevance": "A graphic frame hosts content such as a chart, table or diagram. The modGraphic token signals that the hosted content changed, which is separate from the frame's own position or size.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.19 CT_GraphicFrameChanges"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.connectorMonikers",
+          "kind": "content-model",
+          "subject": [
+            "CT_ConnectorMonikerList",
+            "CT_ConnectorMoniker",
+            "cxnSpMkLst"
+          ],
+          "value": {
+            "list_grammar": "zero or more leading entries forming the shared drawing moniker list, followed by exactly one connector moniker as the last entry",
+            "leading_entries_source": "slide base moniker list defined by the PresentationML companion specification",
+            "leaf_attributes": {
+              "id": "required; the drawing element identifier of the connector",
+              "creationId": "optional; a GUID recording the shape's creation"
+            }
+          },
+          "viewer_relevance": "Resolve a connector by its full list rather than by the leaf alone, since the leading entries are what place it in its container.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.3 CT_ConnectorMoniker"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.4 CT_ConnectorMonikerList"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.graphicFrameMonikers",
+          "kind": "content-model",
+          "subject": [
+            "CT_GraphicFrameMonikerList",
+            "CT_GraphicFrameMoniker",
+            "graphicFrameMkLst"
+          ],
+          "value": {
+            "list_grammar": "zero or more leading entries forming the shared drawing moniker list, followed by exactly one graphic frame moniker as the last entry",
+            "leading_entries_source": "slide base moniker list defined by the PresentationML companion specification",
+            "leaf_attributes": {
+              "id": "required; the drawing element identifier of the graphic frame",
+              "creationId": "optional; a GUID recording the shape's creation"
+            }
+          },
+          "viewer_relevance": "When creationId is present it can help match a frame across edits that changed its numeric id. Without it, rely on the full list.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.5 CT_GraphicFrameMoniker"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.6 CT_GraphicFrameMonikerList"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.groupShapeMonikers",
+          "kind": "content-model",
+          "subject": [
+            "CT_GroupShapeMonikerList",
+            "CT_GroupShapeMoniker",
+            "grpSpMkLst"
+          ],
+          "value": {
+            "list_grammar": "zero or more leading entries forming the shared drawing moniker list, followed by exactly one group shape moniker as the last entry",
+            "leading_entries_source": "slide base moniker list defined by the PresentationML companion specification",
+            "leaf_attributes": {
+              "id": "required; the drawing element identifier of the group shape",
+              "creationId": "optional; a GUID recording the shape's creation"
+            }
+          },
+          "viewer_relevance": "A group's leading entries locate the group inside its parent container. Keep the leading entries when a group is nested, because the leaf id can repeat across containers.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.8 CT_GroupShapeMoniker"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.9 CT_GroupShapeMonikerList"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.inkMonikers",
+          "kind": "content-model",
+          "subject": [
+            "CT_InkMonikerList",
+            "CT_InkMoniker",
+            "inkMkLst"
+          ],
+          "value": {
+            "list_grammar": "zero or more leading entries forming the shared drawing moniker list, followed by exactly one ink moniker as the last entry",
+            "leading_entries_source": "slide base moniker list defined by the PresentationML companion specification",
+            "leaf_attributes": {
+              "id": "required; the drawing element identifier of the ink object",
+              "creationId": "optional; a GUID recording the shape's creation"
+            }
+          },
+          "viewer_relevance": "Ink produced by recognition is flagged with its own change token. Compare the creationId when checking whether an ink object is the same one a reader saw earlier.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.11 CT_InkMoniker"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.12 CT_InkMonikerList"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.pictureMonikers",
+          "kind": "content-model",
+          "subject": [
+            "CT_PictureMonikerList",
+            "CT_PictureMoniker",
+            "picMkLst"
+          ],
+          "value": {
+            "list_grammar": "zero or more leading entries forming the shared drawing moniker list, followed by exactly one picture moniker as the last entry",
+            "leading_entries_source": "slide base moniker list defined by the PresentationML companion specification",
+            "leaf_attributes": {
+              "id": "required; the drawing element identifier of the picture",
+              "creationId": "optional; a GUID recording the shape's creation"
+            }
+          },
+          "viewer_relevance": "The moniker holds only an identifier and an optional creation GUID, so it says nothing about which image part the picture references.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.14 CT_PictureMoniker"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.15 CT_PictureMonikerList"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.shapeMonikers",
+          "kind": "content-model",
+          "subject": [
+            "CT_ShapeMonikerList",
+            "CT_ShapeMoniker",
+            "spMkLst"
+          ],
+          "value": {
+            "list_grammar": "zero or more leading entries forming the shared drawing moniker list, followed by exactly one shape moniker as the last entry",
+            "leading_entries_source": "slide base moniker list defined by the PresentationML companion specification",
+            "leaf_attributes": {
+              "id": "required; the drawing element identifier of the shape",
+              "creationId": "optional; a GUID recording the shape's creation"
+            }
+          },
+          "viewer_relevance": "Shape monikers double as the leaf option inside text character range monikers, so one shape identifier can anchor both a shape change and a text change.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.17 CT_ShapeMoniker"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.18 CT_ShapeMonikerList"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.drawingElementMonikers",
+          "kind": "content-model",
+          "subject": [
+            "CT_DrawingElementMonikerList",
+            "deMkLst"
+          ],
+          "value": {
+            "list_grammar": "zero or more leading drawing moniker entries, followed by exactly one leaf",
+            "leaf_alternatives": [
+              "shape moniker",
+              "group shape moniker",
+              "graphic frame moniker",
+              "connector moniker",
+              "picture moniker",
+              "ink moniker"
+            ],
+            "leading_entries_source": "slide base moniker list defined by the PresentationML companion specification"
+          },
+          "viewer_relevance": "This generic list accepts any of the six drawing families as its leaf. Read the leaf element name to learn the family before choosing a handler.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.20 CT_DrawingElementMonikerList"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.textCharRangeMonikers",
+          "kind": "content-model",
+          "subject": [
+            "CT_TextCharRangeMonikerList",
+            "txMkLst"
+          ],
+          "value": {
+            "list_grammar": "zero or more leading drawing moniker entries, followed by exactly one leaf",
+            "leaf_alternatives": [
+              "shape moniker",
+              "text character range moniker"
+            ],
+            "leading_entries_source": "slide base moniker list defined by the PresentationML companion specification"
+          },
+          "viewer_relevance": "A text range moniker points at characters inside a shape. The leading entries identify the shape, and the leaf narrows the edit to a span of text within it.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.21 CT_TextCharRangeMonikerList"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.textCharRangeMoniker",
+          "kind": "content-model",
+          "subject": [
+            "CT_TextCharRangeMoniker",
+            "cp",
+            "len",
+            "context"
+          ],
+          "value": {
+            "children": {
+              "context": "zero or one text character range context"
+            },
+            "attributes": {
+              "cp": "required; signed integer, the position of the first character in the range",
+              "len": "optional signed integer, default 0, the number of characters in the range"
+            },
+            "counting_rule": "characters include spaces, tabs, vertical tabs and carriage returns"
+          },
+          "viewer_relevance": "Character positions are counted over the whole text body including whitespace and control breaks. A reader that strips those characters before counting will address the wrong span.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.23 CT_TextCharRangeMoniker"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.textCharRangeContext",
+          "kind": "value-space",
+          "subject": [
+            "CT_TextCharRangeContext",
+            "len",
+            "hash"
+          ],
+          "value": {
+            "attributes": {
+              "len": "optional unsigned integer, default 0, the length of the containing text body's plain text",
+              "hash": "required unsigned integer, a fixed-size digest of the containing text body's plain text"
+            },
+            "hashed_text": "plain text of the containing text body including whitespace, tabs, vertical tabs and carriage returns",
+            "hash_formula": "defined by a separate formula section of this specification and not repeated here"
+          },
+          "viewer_relevance": "Use the hash to check that the text body still matches the one the moniker was taken from. A mismatch indicates the text changed, so the character range may no longer point at the intended characters.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.3.22 CT_TextCharRangeContext"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.changeBitSharedValues",
+          "kind": "value-space",
+          "subject": [
+            "ST_ConnectorChangeBit",
+            "ST_GroupShapeChangeBit",
+            "ST_InkChangeBit",
+            "ST_PictureChangeBit",
+            "ST_ShapeChangeBit",
+            "ST_GraphicFrameChangeBit"
+          ],
+          "value": {
+            "shared_tokens": {
+              "add": "the object was created",
+              "del": "the object was removed",
+              "mod": "the object's content or properties were altered",
+              "ord": "the object's z-order position changed",
+              "topLvl": "the object became a top-level item on the canvas, usually after an enclosing group was dissolved",
+              "modVis": "the object's visibility was changed",
+              "replST": "the object's tag string was replaced",
+              "delST": "the object's tag string was removed",
+              "replId": "the object's identifier was reassigned"
+            },
+            "families_with_all_shared_tokens": [
+              "connector",
+              "group shape",
+              "ink",
+              "picture",
+              "shape",
+              "graphic frame"
+            ]
+          },
+          "viewer_relevance": "These nine tokens mean the same thing in every family, so one handler can cover them all. The shape family words topLvl slightly differently, but the token itself is the same.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.1 ST_ConnectorChangeBit"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.3 ST_GroupShapeChangeBit"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.5 ST_InkChangeBit"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.7 ST_PictureChangeBit"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.9 ST_ShapeChangeBit"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.11 ST_GraphicFrameChangeBit"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.changeBitFamilyExtensions",
+          "kind": "value-space",
+          "subject": [
+            "ST_InkChangeBit",
+            "ST_PictureChangeBit",
+            "ST_ShapeChangeBit",
+            "ST_GraphicFrameChangeBit"
+          ],
+          "value": {
+            "connector": "no tokens beyond the shared set",
+            "group shape": "no tokens beyond the shared set",
+            "ink": {
+              "reco": "new ink was produced by ink analysis",
+              "modStrokes": "strokes inside the object were changed"
+            },
+            "picture": {
+              "modCrop": "the crop settings were changed"
+            },
+            "shape": {
+              "modCrop": "the crop settings of a picture fill on the shape were changed"
+            },
+            "graphic frame": {
+              "modGraphic": "the hosted content of the frame was changed"
+            }
+          },
+          "viewer_relevance": "Only ink, picture, shape and graphic frame records can carry extra tokens. Treat any other extra token in a connector or group record as an unknown value.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.5 ST_InkChangeBit"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.7 ST_PictureChangeBit"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.9 ST_ShapeChangeBit"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.11 ST_GraphicFrameChangeBit"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.cmd.changeBitListTypes",
+          "kind": "value-space",
+          "subject": [
+            "ST_ConnectorChangesBits",
+            "ST_GroupShapeChangesBits",
+            "ST_InkChangesBits",
+            "ST_PictureChangesBits",
+            "ST_ShapeChangesBits",
+            "ST_GraphicFrameChangesBits"
+          ],
+          "value": {
+            "ST_ConnectorChangesBits": "list of ST_ConnectorChangeBit",
+            "ST_GroupShapeChangesBits": "list of ST_GroupShapeChangeBit",
+            "ST_InkChangesBits": "list of ST_InkChangeBit",
+            "ST_PictureChangesBits": "list of ST_PictureChangeBit",
+            "ST_ShapeChangesBits": "list of ST_ShapeChangeBit",
+            "ST_GraphicFrameChangesBits": "list of ST_GraphicFrameChangeBit",
+            "list_syntax": "tokens separated by whitespace, each drawn from the matching single-value enumeration",
+            "cardinality": "one or more tokens per record"
+          },
+          "viewer_relevance": "Split the chg attribute on whitespace and validate each token against its own family's enumeration. A token that is valid for ink but not for connectors belongs to the wrong family and should be rejected for that record.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.2 ST_ConnectorChangesBits"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.4 ST_GroupShapeChangesBits"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.6 ST_InkChangesBits"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.8 ST_PictureChangesBits"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.10 ST_ShapeChangesBits"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§2.29.4.12 ST_GraphicFrameChangesBits"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "dml-connectors-lines": {
       "$schema": "./facts.schema.json",
       "fact_set": "dml-connectors-lines",
@@ -5366,6 +6073,536 @@
             }
           ],
           "confidence": "inferred"
+        }
+      ]
+    },
+    "dml-odrawxml-part-structures-security": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "dml-odrawxml-part-structures-security",
+      "facts": [
+        {
+          "id": "dml.odrawxml.chartStyleWrapper",
+          "kind": "content-model",
+          "subject": [
+            "AlternateContent",
+            "Choice",
+            "Fallback",
+            "chart 2007 extension style element",
+            "standard chart style element"
+          ],
+          "value": {
+            "wrapper": "markup-compatibility alternate content block",
+            "choice_branch": {
+              "requires": "the prefix bound to the 2007 chart extension namespace",
+              "content": "extended style element"
+            },
+            "fallback_branch": {
+              "content": "standard chart style element"
+            }
+          },
+          "viewer_relevance": "A reader that recognizes the chart extension reads the extended style. Any other reader falls through to the standard element, so both branches must be inspected rather than assuming one.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.1.1 Chart Style"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.chartStyleValueOffset",
+          "kind": "mapping",
+          "subject": [
+            "extended chart style value",
+            "standard chart style value"
+          ],
+          "value": {
+            "rule": "extended value equals the standard value plus 100",
+            "worked_example": {
+              "standard": 2,
+              "extended": 102
+            }
+          },
+          "viewer_relevance": "To recover the base style from an extended value, subtract 100. Do not treat the two numbers as independent style identifiers.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.1.1 Chart Style"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.inkContentPartTree",
+          "kind": "content-model",
+          "subject": [
+            "inkml:ink",
+            "inkml:definitions",
+            "inkml:context",
+            "inkml:inkSource",
+            "inkml:traceFormat",
+            "inkml:brush",
+            "inkml:traceGroup",
+            "inkml:trace"
+          ],
+          "value": {
+            "definitions": {
+              "context": "holds an ink source with three channels (X, Y, F), per-channel resolution properties, and a timestamp",
+              "brush": "holds width, height, color and a curve-fitting flag"
+            },
+            "trace_hierarchy": [
+              "writingRegion",
+              "paragraph",
+              "line",
+              "inkWord"
+            ],
+            "annotation": "each trace group carries an annotation with a context type and bounding box",
+            "trace_payload": "trace elements reference a context and a brush by fragment identifier and hold their sample points as text"
+          },
+          "viewer_relevance": "Render strokes from the trace text using the referenced context units and brush. The trace group hierarchy is for organizing recognition output and can be skipped for drawing.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.2 Content Parts and Ink"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.inkRecognitionAlternatives",
+          "kind": "content-model",
+          "subject": [
+            "emma:one-of",
+            "emma:interpretation",
+            "emma:literal",
+            "emma:confidence"
+          ],
+          "value": {
+            "container": "the inkWord group annotation",
+            "candidate_list": "one-of group whose disjunction type is recognition",
+            "candidate_fields": [
+              "interpretation id",
+              "language tag",
+              "confidence",
+              "literal text"
+            ],
+            "worked_example": {
+              "candidates": 5,
+              "confidences": [
+                1,
+                0.5,
+                0.5,
+                0.5,
+                0.5
+              ]
+            }
+          },
+          "viewer_relevance": "Recognized text is a set of ranked guesses produced at runtime. Show the highest-confidence candidate when presenting text, and keep the ink traces as the authoritative content.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.2 Content Parts and Ink"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.presentationContentPartReference",
+          "kind": "packaging",
+          "subject": [
+            "p:contentPart",
+            "p14:nvContentPartPr",
+            "p14:xfrm",
+            "p:pic",
+            "a:blip"
+          ],
+          "value": {
+            "wrapper": "markup-compatibility alternate content block on a slide",
+            "choice_branch": {
+              "requires": "the prefix bound to the 2010 presentation extension namespace",
+              "content": "content part element with a relationship identifier to the ink part, plus non-visual properties and a transform"
+            },
+            "fallback_branch": {
+              "content": "standard picture element whose blip relates to a rendered image part",
+              "shape_identity": "the shape id and name match the choice branch"
+            }
+          },
+          "viewer_relevance": "A reader without content part support displays the rendered picture from the fallback. The example keeps the shape id identical across both branches.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.2 Content Parts and Ink"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.alternateContentRequiresPrefix",
+          "kind": "invariant",
+          "subject": [
+            "AlternateContent",
+            "Choice",
+            "Requires"
+          ],
+          "value": {
+            "rule": "an extension branch names in its requires attribute the prefix it depends on, and that prefix must be declared on the choice element",
+            "examples_in_section": {
+              "chart style": "requires the chart extension prefix",
+              "content part": "requires the presentation extension prefix",
+              "math equation": "requires the drawing extension prefix"
+            },
+            "fallback": "each example pairs the extension branch with a standard-markup fallback"
+          },
+          "viewer_relevance": "Decide which branch to read by checking whether the required prefix is understood. Read the choice before the fallback, and do not merge the two into one object.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.1.1 Chart Style"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.2 Content Parts and Ink"
+            },
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.5 Math"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.pictureImageLayerStructure",
+          "kind": "content-model",
+          "subject": [
+            "a:blip",
+            "a:extLst",
+            "a:ext",
+            "a14:imgProps",
+            "a14:imgLayer"
+          ],
+          "value": {
+            "blip_embed": "the displayed bitmap, relating to an embedded image part",
+            "extension_entry": "an extension keyed by a GUID URI holds an image properties element",
+            "layer": "the image layer's embed attribute relates to the original source image, stored in the JPEG XR format",
+            "exclusions": {
+              "linked_blips": "no embedded layer is defined",
+              "metafile_blips": "no JPEG XR layer is defined"
+            }
+          },
+          "viewer_relevance": "Render the displayed bitmap from the blip. Use the layer's source image only when re-applying or editing the effects, since the displayed bitmap is already processed.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.3 Pictures"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.pictureArtisticEffectVocabulary",
+          "kind": "content-model",
+          "subject": [
+            "a14:imgEffect",
+            "a14:artisticLineDrawing",
+            "a14:sharpenSoften",
+            "a14:colorTemperature",
+            "a14:saturation",
+            "a14:brightnessContrast"
+          ],
+          "value": {
+            "container": "image layer holds a sequence of image effect wrappers",
+            "effects": {
+              "artisticLineDrawing": [
+                "trans",
+                "pencilSize"
+              ],
+              "sharpenSoften": [
+                "amount"
+              ],
+              "colorTemperature": [
+                "colorTemp"
+              ],
+              "saturation": [
+                "sat"
+              ],
+              "brightnessContrast": [
+                "bright",
+                "contrast"
+              ]
+            },
+            "worked_example_values": {
+              "trans": 75000,
+              "pencilSize": 15,
+              "amount": 25000,
+              "colorTemp": 7200,
+              "sat": 200000,
+              "bright": 20000,
+              "contrast": -20000
+            }
+          },
+          "viewer_relevance": "Each effect sits in its own wrapper, and the example lists them in a fixed sequence. Keep that sequence intact when rewriting the layer.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.3 Pictures"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.diagramDrawingSpTree",
+          "kind": "content-model",
+          "subject": [
+            "dsp:drawing",
+            "dsp:spTree",
+            "dsp:nvGrpSpPr",
+            "dsp:grpSpPr",
+            "dsp:sp",
+            "modelId"
+          ],
+          "value": {
+            "root": "drawing element in the 2008 diagram drawing namespace",
+            "tree": "spTree holds a non-visual group properties element, a group properties element, then one shape element per rendered piece",
+            "shape_identity": "each shape element carries a GUID modelId"
+          },
+          "viewer_relevance": "Draw the diagram from this tree when it is present. The modelId is the identifier recorded for each shape.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.4.1 Diagram Layout"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.diagramRecolorFlag",
+          "kind": "behavior",
+          "subject": [
+            "dgm:dataModel",
+            "dgm:extLst",
+            "dsp:dataModelExt",
+            "dgm14:recolorImg"
+          ],
+          "value": {
+            "data_model_extension": {
+              "relationship_key": "relId names a relationship of the owning part to the drawing part",
+              "minimum_version": "a namespace label for the base diagram namespace"
+            },
+            "recolor_extension": {
+              "element": "recolorImg",
+              "namespace": "2010 diagram namespace",
+              "val_1": "images in the diagram are recolored using the active color scheme and theme"
+            }
+          },
+          "viewer_relevance": "Check the recolor flag before drawing diagram images. When it is set, apply the theme colors to the pictures rather than the colors they were stored with.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.4.2 Image Recoloring"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.mathAlternateEquation",
+          "kind": "content-model",
+          "subject": [
+            "mc:AlternateContent",
+            "a14:m",
+            "m:oMathPara",
+            "m:oMath",
+            "m:r",
+            "a:latin"
+          ],
+          "value": {
+            "choice_branch": {
+              "requires": "the prefix bound to the 2010 drawing extension namespace",
+              "content": "shape text paragraph holding an extension math element that wraps a display math paragraph, which holds the math object and a run whose typeface is the math font"
+            },
+            "fallback_branch": {
+              "content": "shape whose fill is a blip referencing a picture of the equation"
+            }
+          },
+          "viewer_relevance": "A reader without equation support uses the fallback picture. A reader that supports equations uses the math object from the choice branch.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.5 Math"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.spreadsheetCameraTool",
+          "kind": "content-model",
+          "subject": [
+            "xdr:pic",
+            "xdr:cNvPicPr",
+            "a14:cameraTool",
+            "cellRange",
+            "spid"
+          ],
+          "value": {
+            "host": "ordinary picture element in a spreadsheet drawing",
+            "extension": "cameraTool element inside the non-visual picture properties extension list",
+            "attributes": {
+              "cellRange": "an A1-style cell range such as the corner-to-corner span shown in the example; R1C1 style is not used",
+              "spid": "identifier of the legacy shape the picture is tied to"
+            }
+          },
+          "viewer_relevance": "Treat the picture as a view of the cells named in cellRange, and parse that range in A1 notation.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.6.1 Camera Tool"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.spreadsheetLegacyObjectWrapper",
+          "kind": "content-model",
+          "subject": [
+            "xdr:sp",
+            "xdr:cNvPr",
+            "a14:compatExt",
+            "spid"
+          ],
+          "value": {
+            "host": "ordinary shape element in a spreadsheet drawing",
+            "non_visual_properties": "cNvPr is marked hidden in the example and carries an extension list",
+            "extension": "compatExt element with a spid attribute naming the legacy VML drawing object",
+            "shape_attributes": "macro and textlink attributes are present but empty in the example"
+          },
+          "viewer_relevance": "Use the spid to find the linked legacy object. The wrapper itself is an ordinary shape element.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.6.2 Legacy Object Wrapper"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.wordGroupedGraphicalObjects",
+          "kind": "content-model",
+          "subject": [
+            "a:graphicData",
+            "wpg:wgp",
+            "wpg:graphicFrame",
+            "dgm:relIds",
+            "pic:pic"
+          ],
+          "value": {
+            "outer_graphic_data": "identified by the group graphic data URI",
+            "group_members": [
+              "picture element",
+              "graphic frame element"
+            ],
+            "frame_content": "graphic data for the diagram URI with a relIds element",
+            "relIds_attributes": {
+              "dm": "relationship to the data model part",
+              "lo": "relationship to the layout part",
+              "qs": "relationship to the quick style part",
+              "cs": "relationship to the color part"
+            }
+          },
+          "viewer_relevance": "Find the four diagram parts by their relationship identifiers in relIds, not by filename. Render the picture and the diagram frame inside the group's coordinate space.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.7.1 Grouped Graphical Objects"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.wordCanvasContainer",
+          "kind": "content-model",
+          "subject": [
+            "a:graphicData",
+            "wpc:wpc",
+            "wpc:bg",
+            "wpc:whole"
+          ],
+          "value": {
+            "outer_graphic_data": "identified by the drawing canvas graphic data URI",
+            "canvas_children": [
+              "optional background element",
+              "whole element",
+              "shape elements",
+              "group elements"
+            ],
+            "nesting": "shapes and groups sit inside the canvas and can be nested in groups"
+          },
+          "viewer_relevance": "The canvas is one container. Lay out its children relative to it, and treat the background and whole elements as the canvas's own properties rather than as drawable children.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.7.2 Group and Linked Shapes within a Canvas"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.wordLinkedTextStory",
+          "kind": "content-model",
+          "subject": [
+            "wps:txbx",
+            "w:txbxContent",
+            "wps:linkedTxbx",
+            "id",
+            "seq"
+          ],
+          "value": {
+            "source_box": "holds a text box element with an identifier and a text content story",
+            "linked_box": "holds a linked text box element that references the source identifier and an ordinal sequence number",
+            "sharing": "the linked box shows the same story as the source box"
+          },
+          "viewer_relevance": "Build the text story once from the source box and place it into each linked box in sequence order.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§3.7.2 Group and Linked Shapes within a Canvas"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.securityConsiderations",
+          "kind": "invariant",
+          "subject": [
+            "Security considerations for implementers"
+          ],
+          "value": {
+            "stated_considerations": "none"
+          },
+          "viewer_relevance": "This specification gives no security-specific requirements for the structures above. Handle embedded images, ink, and diagram parts with the same caution as any other untrusted markup and media.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§4.1 Security Considerations for Implementers"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.odrawxml.securityFields",
+          "kind": "invariant",
+          "subject": [
+            "Index of security fields"
+          ],
+          "value": {
+            "security_fields": "none"
+          },
+          "viewer_relevance": "The index lists no security fields, so no field in this specification is marked as security-sensitive.",
+          "provenance": [
+            {
+              "spec": "MS-ODRAWXML",
+              "ref": "§4.2 Index of Security Fields"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
