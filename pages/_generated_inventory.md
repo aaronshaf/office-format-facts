@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 187e11b1588a
+facts-digest: aa3d07494063
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 226 |
-| Unique facts | 3436 |
+| Fact sets | 227 |
+| Unique facts | 3456 |
 | Mappings | 52 |
-| Pages | 227 |
+| Pages | 228 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -43,6 +43,7 @@ facts-digest: 187e11b1588a
 | ecma-conformance-application-descriptions | 24 | 24 | 0 | 0 | 0 |
 | ecma-conformance-document-strict | 20 | 19 | 0 | 1 | 0 |
 | ecma-customxml-schema-library | 20 | 19 | 0 | 1 | 0 |
+| ecma-pml-slide-synchronization | 20 | 19 | 0 | 1 | 0 |
 | ecma-supporting-ml-drawing | 20 | 20 | 0 | 0 | 0 |
 | ecma-supporting-ml-shared-services | 20 | 20 | 0 | 0 | 0 |
 | ecma-wml-document-background | 20 | 19 | 0 | 1 | 0 |
@@ -256,8 +257,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 226 |
-| Unique facts | 3436 |
+| Fact sets (total) | 227 |
+| Unique facts | 3456 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -290,6 +291,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | ecma-conformance-application-descriptions | 24 | — | — | — |
 | ecma-conformance-document-strict | 20 | — | — | — |
 | ecma-customxml-schema-library | 20 | — | — | — |
+| ecma-pml-slide-synchronization | 20 | — | — | — |
 | ecma-supporting-ml-drawing | 20 | — | — | 1 paired |
 | ecma-supporting-ml-shared-services | 20 | — | — | 1 paired |
 | ecma-wml-document-background | 20 | — | — | — |
