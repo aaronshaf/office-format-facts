@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 86b9554df650
+facts-digest: c15d1af1b8c3
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 223 |
-| Unique facts | 3375 |
+| Fact sets | 224 |
+| Unique facts | 3395 |
 | Mappings | 52 |
-| Pages | 224 |
+| Pages | 225 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -224,6 +224,7 @@ facts-digest: 86b9554df650
 | wml-columns-bidi-sdt | 13 | 12 | 0 | 1 | 0 |
 | wml-compat-flags | 15 | 14 | 0 | 1 | 0 |
 | wml-decorations-borders | 15 | 14 | 0 | 1 | 0 |
+| wml-docx-glow-stylistic-structure-examples | 20 | 17 | 0 | 3 | 0 |
 | wml-drawing-shapes-groups-canvas | 18 | 17 | 0 | 1 | 0 |
 | wml-drawings-images | 15 | 13 | 1 | 1 | 0 |
 | wml-east-asian-ruby | 14 | 12 | 0 | 2 | 0 |
@@ -253,8 +254,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 223 |
-| Unique facts | 3375 |
+| Fact sets (total) | 224 |
+| Unique facts | 3395 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -468,6 +469,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | wml-columns-bidi-sdt | 13 | columns-bidi-sdt (12) | — | 1 paired |
 | wml-compat-flags | 15 | — | — | 1 paired |
 | wml-decorations-borders | 15 | decorations-borders (12) | — | 1 paired |
+| wml-docx-glow-stylistic-structure-examples | 20 | — | — | — |
 | wml-drawing-shapes-groups-canvas | 18 | — | — | — |
 | wml-drawings-images | 15 | drawings (13) | drawings | 1 paired |
 | wml-east-asian-ruby | 14 | — | — | — |
