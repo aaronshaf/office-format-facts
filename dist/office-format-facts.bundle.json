@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "88df9672d9decee1d466f30fa2413c59117a71826347fe16d3d2e4b8733fe63b",
+  "sources_sha256": "d04b4e421de252243e3e5a9eb930a699b879911189d8a2376e20edeb36c0ddc9",
   "counts": {
-    "fact_sets": 216,
-    "facts": 3211,
+    "fact_sets": 218,
+    "facts": 3255,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -8968,6 +8968,759 @@
         }
       ]
     },
+    "ecma-conformance-application-descriptions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "ecma-conformance-application-descriptions",
+      "facts": [
+        {
+          "id": "ecma.conformance.app.syntaxAndSemantics",
+          "kind": "content-model",
+          "subject": [
+            "application conformance"
+          ],
+          "value": "Application conformance combines syntactic acceptance of packages with semantic processing that matches the definitions in ECMA-376 for whichever features the application implements.",
+          "viewer_relevance": "A viewer that renders only a subset of elements must still interpret those elements with standard semantics.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.2 Application Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.consumerNonRejection",
+          "kind": "content-model",
+          "subject": [
+            "conforming consumer"
+          ],
+          "value": "A conforming consumer must accept every conforming document of at least one document conformance class without rejecting it solely for being conforming.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.2 Application Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.producerCapability",
+          "kind": "content-model",
+          "subject": [
+            "conforming producer"
+          ],
+          "value": "A conforming producer must be able to emit conforming documents for at least one document conformance class on demand.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.2 Application Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.partialProcessingAllowed",
+          "kind": "content-model",
+          "subject": [
+            "conforming application"
+          ],
+          "value": "An application need not process every piece of information in a package, but any feature it does process must follow ECMA-376 semantic definitions.",
+          "viewer_relevance": "Specialized tools such as extractors or batch transformers remain conforming when they ignore unneeded parts yet respect semantics for handled markup.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.2 Application Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.viewerSemantics",
+          "kind": "content-model",
+          "subject": [
+            "viewer"
+          ],
+          "value": "When a conforming viewer implements a feature, its on-screen rendering must respect the normative semantics of that feature.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.2 Application Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.editorSemantics",
+          "kind": "content-model",
+          "subject": [
+            "editor"
+          ],
+          "value": "When a conforming editor exposes user interface for a feature, manipulations offered through that interface must preserve the feature semantics defined in the standard.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.2 Application Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.backendSemantics",
+          "kind": "content-model",
+          "subject": [
+            "back-end processor"
+          ],
+          "value": "When a conforming back-end processor transforms or assembles markup for a supported feature, the transformation must remain consistent with that feature semantics.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.2 Application Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.classWmlStrict",
+          "kind": "content-model",
+          "subject": [
+            "WML Strict application"
+          ],
+          "value": "The WML Strict application conformance class applies to applications that consume or produce documents in the WML Strict document class.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.2 Application Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.classSmlStrict",
+          "kind": "content-model",
+          "subject": [
+            "SML Strict application"
+          ],
+          "value": "The SML Strict application conformance class applies to applications that consume or produce documents in the SML Strict document class.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.2 Application Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.classPmlStrict",
+          "kind": "content-model",
+          "subject": [
+            "PML Strict application"
+          ],
+          "value": "The PML Strict application conformance class applies to applications that consume or produce documents in the PML Strict document class.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.2 Application Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.descriptionOrthogonal",
+          "kind": "content-model",
+          "subject": [
+            "application description"
+          ],
+          "value": "Application descriptions label capability levels for software; they do not redefine whether individual saved packages meet document conformance requirements.",
+          "viewer_relevance": "A minimally described tool can still write fully conforming documents, and a richly described viewer might open packages outside its marketed feature set if policy allows.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.3 Application Descriptions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.descriptionZeroOrMore",
+          "kind": "content-model",
+          "subject": [
+            "application description"
+          ],
+          "value": "An application may claim conformance to zero or more application descriptions within a given conformance class.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.3 Application Descriptions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.builtinBase",
+          "kind": "content-model",
+          "subject": [
+            "Base application description"
+          ],
+          "value": "ECMA-376 defines a Base application description identified by the registered Base description URI in the ooxml descriptions namespace.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.3.1 Base Application Description"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.builtinFull",
+          "kind": "content-model",
+          "subject": [
+            "Full application description"
+          ],
+          "value": "ECMA-376 defines a Full application description identified by the registered Full description URI in the ooxml descriptions namespace.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.3.2 Full Application Description"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.baseSemanticFloor",
+          "kind": "content-model",
+          "subject": [
+            "Base application description"
+          ],
+          "value": "Base-labelled software must prove it correctly interprets the meaning of one or more standard features that belong to its host conformance class, not merely parse their XML shapes.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.3.1 Base Application Description"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.fullSemanticCeiling",
+          "kind": "content-model",
+          "subject": [
+            "Full application description"
+          ],
+          "value": "Full-labelled software must handle the complete feature surface of its host class with normative semantics—no unsupported elements within that class may remain opaque once the label is claimed.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.3.2 Full Application Description"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.descriptionInnovation",
+          "kind": "content-model",
+          "subject": [
+            "application description"
+          ],
+          "value": "Base and Full descriptions are interoperability labels; they are not meant to cap what innovative applications may implement beyond the labelled feature set.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.3 Application Descriptions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.semanticUnderstandingDef",
+          "kind": "content-model",
+          "subject": [
+            "semantic understanding"
+          ],
+          "value": "Semantic understanding means an application handles Office Open XML information in a way that matches the normative semantic definitions in ECMA-376 for the features it supports.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.3 Application Descriptions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.additionalDescriptions",
+          "kind": "content-model",
+          "subject": [
+            "additional application descriptions"
+          ],
+          "value": "Future maintenance revisions and third parties may publish extra application descriptions, each identified by its own URI and accompanied by an enumerated feature list.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.3.3 Additional Application Descriptions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.descriptionsNotSubsets",
+          "kind": "content-model",
+          "subject": [
+            "application description"
+          ],
+          "value": "Application descriptions are not required to nest as strict subsets; one application may simultaneously claim multiple descriptions.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.3.3 Additional Application Descriptions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.customDescriptionSchema",
+          "kind": "content-model",
+          "subject": [
+            "custom application description"
+          ],
+          "value": "New descriptions should enumerate required features and ideally ship a machine-processable schema, such as one expressed with ISO/IEC 19757 rule languages.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.3.3 Additional Application Descriptions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.noInDocumentMechanism",
+          "kind": "packaging",
+          "subject": [
+            "application description metadata"
+          ],
+          "value": "There is no normative XML element for embedding an application description inside a document; descriptions classify applications, not packages.",
+          "viewer_relevance": "Read application capability claims from product documentation or external metadata, not from a mandatory in-package marker.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.3.4 Representation of Application Descriptions within Documents"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.metadataRecommendation",
+          "kind": "packaging",
+          "subject": [
+            "Office Open XML metadata"
+          ],
+          "value": "When implementers choose to record an application description inside a package anyway, the standard recommends using the ordinary Office Open XML metadata facilities rather than inventing a private part.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.3.4 Representation of Application Descriptions within Documents"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.app.accessibilityNote",
+          "kind": "content-model",
+          "subject": [
+            "Base application description",
+            "accessibility"
+          ],
+          "value": "Applications with a user interface that claim the Base description are strongly encouraged to implement accessibility features appropriate to that interface.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.3.1 Base Application Description"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "ecma-conformance-document-strict": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "ecma-conformance-document-strict",
+      "facts": [
+        {
+          "id": "ecma.conformance.strict.documentRole",
+          "kind": "packaging",
+          "subject": [
+            "Office Open XML Strict",
+            "document conformance"
+          ],
+          "value": "A document in the Office Open XML Strict conformance class is an OPC package that satisfies all normative constraints in ECMA-376 Part 1 for its document category.",
+          "viewer_relevance": "Treat strict packages as OPC containers whose main parts must survive MCE processing and validate against the strict schemas in Appendix A.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.opcPrerequisite",
+          "kind": "packaging",
+          "subject": [
+            "Office Open XML Strict",
+            "OPC"
+          ],
+          "value": "Strict document conformance presupposes that the underlying package already meets the OPC conformance rules defined in ECMA-376 Part 2.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.categoryTriad",
+          "kind": "packaging",
+          "subject": [
+            "document category"
+          ],
+          "value": "Every strict document is classified as Wordprocessing, Spreadsheet, or Presentation according to the category rules in Part 1 clause 4.",
+          "viewer_relevance": "Select validation rules and markup vocabulary based on whether the package is a document, workbook, or presentation deck.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.partTypeScopes",
+          "kind": "packaging",
+          "subject": [
+            "OPC parts",
+            "strict validation"
+          ],
+          "value": "Strict conformance checks apply to each OPC part whose content type is enumerated in the Part 1 tables for Wordprocessing (clause 11.3), Spreadsheet (12.3), Presentation (13.3), shared DrawingML-related parts (14.2), and shared properties or math parts (15.2).",
+          "viewer_relevance": "Only parts listed in those clause tables participate in the strict schema pass; other package streams may follow different rules.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.mceAllowed",
+          "kind": "packaging",
+          "subject": [
+            "Markup Compatibility",
+            "MCE"
+          ],
+          "value": "Eligible main parts may include elements in the Markup Compatibility namespace exactly as ECMA-376 Part 3 defines for forward-compatible markup.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 3 Markup Compatibility"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.mceStripThenValidate",
+          "kind": "packaging",
+          "subject": [
+            "MCE",
+            "strict W3C XML Schema"
+          ],
+          "value": "After an MCE processor removes extension markup per Part 3, each checked part must be valid against the strict W3C XML Schemas in Part 1 Appendix A.",
+          "viewer_relevance": "Pipelines should run MCE stripping before XSD validation when claiming strict conformance.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.aliasWml",
+          "kind": "packaging",
+          "subject": [
+            "WML Strict"
+          ],
+          "value": "Part 1 refers to a strict Wordprocessing package as WML Strict when its category is Wordprocessing.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.aliasSml",
+          "kind": "packaging",
+          "subject": [
+            "SML Strict"
+          ],
+          "value": "Part 1 refers to a strict Spreadsheet package as SML Strict when its category is Spreadsheet.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.aliasPml",
+          "kind": "packaging",
+          "subject": [
+            "PML Strict"
+          ],
+          "value": "Part 1 refers to a strict Presentation package as PML Strict when its category is Presentation.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.part1Constraints",
+          "kind": "packaging",
+          "subject": [
+            "Part 1 constraints"
+          ],
+          "value": "Beyond packaging and schema validity, a strict document must obey every other constraint stated in ECMA-376 Part 1 that applies to its parts and relationships.",
+          "viewer_relevance": "Validators need semantic checks from the normative chapters, not XSD alone.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.sharedMlParts",
+          "kind": "packaging",
+          "subject": [
+            "clause 14.2 parts",
+            "clause 15.2 parts"
+          ],
+          "value": "Charts, drawings, diagrams, metadata, math, and other shared markup parts referenced from the host document fall under the same strict validation loop when their types appear in clauses 14.2 or 15.2.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.hostPartTables",
+          "kind": "packaging",
+          "subject": [
+            "WordprocessingML",
+            "SpreadsheetML",
+            "PresentationML"
+          ],
+          "value": "The main document, workbook, or presentation part plus related host-specific parts listed in clauses 11.3, 12.3, or 13.3 are the primary targets of the strict conformance scan for their category.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.appendixASchemas",
+          "kind": "packaging",
+          "subject": [
+            "Appendix A",
+            "strict schema"
+          ],
+          "value": "Appendix A supplies the strict W3C XML Schema definitions used to decide whether stripped part markup is schema-valid.",
+          "viewer_relevance": "Point schema validators at the Appendix A strict definitions, not the transitional schemas from Part 4.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.mceProcessorRole",
+          "kind": "packaging",
+          "subject": [
+            "MCE processor"
+          ],
+          "value": "Conformance testing assumes an MCE processor that removes ignorable extension elements and attributes according to Part 3 before schema validation runs.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.transitionalDistinction",
+          "kind": "packaging",
+          "subject": [
+            "Office Open XML Transitional"
+          ],
+          "value": "Part 1 chapter 2 introduces strict document rules here; transitional document classes and migration markup are addressed elsewhere in the standard family, while host roots can still advertise strict or transitional intent through the shared conformance class enumeration.",
+          "viewer_relevance": "Read the conformance attribute on workbook, document, or presentation roots together with Part 1 strict rules when classifying a package.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §22.9.2.2 ST_ConformanceClass"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.stConformanceStrictLiteral",
+          "kind": "value-space",
+          "subject": [
+            "conformance attribute",
+            "strict literal"
+          ],
+          "value": "The shared simple type for document conformance class includes the enumeration value strict, meaning the package targets Office Open XML Strict semantics.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §22.9.2.2 ST_ConformanceClass"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.stConformanceTransitionalLiteral",
+          "kind": "value-space",
+          "subject": [
+            "conformance attribute",
+            "transitional literal"
+          ],
+          "value": "The same simple type includes transitional, signalling membership in the transitional document conformance class rather than strict.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §22.9.2.2 ST_ConformanceClass"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.workbookExampleSignal",
+          "kind": "packaging",
+          "subject": [
+            "SpreadsheetML",
+            "conformance attribute"
+          ],
+          "value": "A workbook root can carry a conformance attribute set to transitional to advertise SML Transitional class membership, or to strict for SML Strict.",
+          "viewer_relevance": "Honor the declared class when choosing schema sets and feature expectations for spreadsheet hosts.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §22.9.2.2 ST_ConformanceClass"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.opcRelationshipIntegrity",
+          "kind": "packaging",
+          "subject": [
+            "OPC",
+            "relationships"
+          ],
+          "value": "Because strict documents are OPC packages, all relationship and content-type rules from Part 2 remain in force alongside Part 1 markup constraints.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.conformance.strict.validatorPipeline",
+          "kind": "packaging",
+          "subject": [
+            "validation pipeline"
+          ],
+          "value": "A practical strict validator orders checks as OPC package audit, per-part MCE preprocessing, Appendix A schema validation, and finally Part 1 semantic constraints referenced by each part type.",
+          "viewer_relevance": "Skipping MCE preprocessing yields false negatives when packages contain Ignorable compatibility wrappers.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "ecma-supporting-ml-drawing": {
       "$schema": "./facts.schema.json",
       "fact_set": "ecma-supporting-ml-drawing",
@@ -9072,7 +9825,7 @@
             "table",
             "DrawingML"
           ],
-          "value": "A DrawingML table is a two-dimensional grid of cells arranged in rows and columns; cells and the whole grid may carry formatting, and a cell may contain text.",
+          "value": "DrawingML tabular markup models row-and-column cell matrices inside the drawing layer; both individual cells and the enclosing grid can carry style, and textual content may live inside a cell.",
           "viewer_relevance": "Do not confuse DrawingML tables anchored in shapes with native word-processor table markup in the host body.",
           "provenance": [
             {
@@ -9089,7 +9842,7 @@
           "subject": [
             "DrawingML root element"
           ],
-          "value": "The root element of a DrawingML XML fragment declares that a drawing exists at the embedding location in the host markup.",
+          "value": "The outermost tag of a DrawingML payload is the consumer signal that visual object markup begins at the host insertion site rather than ordinary paragraph or sheet content.",
           "provenance": [
             {
               "spec": "ECMA-376",
