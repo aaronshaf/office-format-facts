@@ -1,0 +1,211 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-threaded-comments-persons-mentions",
+  "facts": [
+    {
+      "id": "sml.xlsxTc.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.7", "threaded comments"],
+      "value": "Collaborative threaded annotations replace or augment legacy VML-backed comments; thread bodies live in dedicated parts instead of inline worksheet cell markup.",
+      "viewer_relevance": "Load threaded comment parts after workbook relationships resolve; do not expect thread text inside sheetData cells.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7 Threaded Comments" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.threadShape",
+      "kind": "content-model",
+      "subject": ["comment thread", "top-level", "replies"],
+      "value": "Each cell-bound thread has one top-level threaded comment plus zero or more reply comments; replies reference the root through parent identifiers.",
+      "viewer_relevance": "Render one anchor per cell ref with nested reply ordering derived from parent links.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7 Threaded Comments" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.packaging",
+      "kind": "packaging",
+      "subject": ["/xl/threadedComments/threadedComment*.xml", "/xl/persons/person.xml"],
+      "value": {
+        "threaded_comments_part": "worksheet-scoped ThreadedComments root with threadedComment children",
+        "persons_part": "workbook-scoped personList under persons/person.xml linked from workbook relationships",
+        "namespace_host": "schemas.microsoft.com",
+        "namespace_path": "office/spreadsheetml/2018/threadedcomments"
+      },
+      "viewer_relevance": "Resolve persons once per workbook; pair each worksheet threaded comments part through worksheet relationships.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.17 Threaded Comments, §2.1.18 Persons, §2.4.85 personList, §2.4.86 ThreadedComments" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.24 Worksheet Part" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.threadedCommentAttrs",
+      "kind": "attributes",
+      "subject": "CT_ThreadedComment",
+      "value": {
+        "required_semantics": {
+          "id": "stable thread or reply identifier",
+          "personId": "author person id in workbook person list",
+          "ref": "A1-style cell anchor for the thread",
+          "dT": "creation timestamp",
+          "parentId": "present on replies; absent or ignored for top-level entries",
+          "done": "marks resolved threads when set"
+        },
+        "text_child": "plain text payload; optional structured mention children annotate ranges inside the text"
+      },
+      "viewer_relevance": "Treat missing parentId on a reply as a structural error; honor done when hiding resolved discussions.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7 Threaded Comments, §2.6.205 CT_ThreadedComment" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.personsLazyAuthor",
+      "kind": "behavior",
+      "subject": ["CT_Person", "first threaded comment"],
+      "value": "When a user authors their first threaded comment in a workbook, a person row is added to personList if one did not already exist for that identity.",
+      "viewer_relevance": "Backfill missing person rows only when ingesting foreign files; normal saves should already list every referenced personId.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.1 Persons" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.personIdBinding",
+      "kind": "mapping",
+      "subject": ["person/@id", "threadedComment/@personId"],
+      "value": "The person element id MUST equal the threadedComment personId attribute for authorship binding.",
+      "viewer_relevance": "Reject or quarantine comments whose personId lacks a matching person row.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.1 Persons, §2.6.203 CT_Person" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.personDisplayFields",
+      "kind": "attributes",
+      "subject": "CT_Person",
+      "value": {
+        "attrs": ["id", "displayName", "userId", "providerId"],
+        "displayName": "human-readable label shown in UI",
+        "userId": "directory or account token when known",
+        "providerId": "identity source discriminator; mention-created rows use the literal token PeoplePicker"
+      },
+      "viewer_relevance": "Prefer displayName for rendering; use providerId to distinguish mention-only stubs from full directory users.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.1 Persons, §2.6.203 CT_Person" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.mentionLazyPerson",
+      "kind": "behavior",
+      "subject": ["CT_Mention", "person creation"],
+      "value": "First mention of a person inside a workbook creates a person element if that identity was not already present.",
+      "viewer_relevance": "After parsing mentions, ensure personList contains every mention personId target.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.1 Persons" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.mentionPersonBinding",
+      "kind": "mapping",
+      "subject": ["mention/@personId", "person/@id"],
+      "value": "Each mention personId MUST match the id of the person row describing the mentioned identity.",
+      "viewer_relevance": "Highlight mention spans only when the person row resolves; otherwise surface an authoring error.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.1 Persons, §2.6.202 CT_Mention" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.mentionProviderId",
+      "kind": "value-space",
+      "subject": "person/@providerId for mentions",
+      "value": "Mention-generated person rows set providerId to PeoplePicker to mark directory-picker provenance.",
+      "viewer_relevance": "Do not treat PeoplePicker persons as sign-in identities unless a separate userId is present.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.1 Persons" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.mentionRange",
+      "kind": "attributes",
+      "subject": "CT_Mention",
+      "value": {
+        "startIndex": "zero-based code-unit offset into threadedComment text",
+        "length": "span length in the same units as startIndex",
+        "personId": "person row referenced by the highlighted substring"
+      },
+      "viewer_relevance": "Apply mention styling to text[startIndex : startIndex+length) after normalizing newline counts consistently with the producer.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.2 Mentions, §2.6.202 CT_Mention" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.replyParentLink",
+      "kind": "behavior",
+      "subject": ["threadedComment/@parentId", "thread root"],
+      "value": "Reply comments set parentId to the top-level threaded comment id; the root comment omits parentId or leaves it unused.",
+      "viewer_relevance": "Group replies under the root id; do not attach replies to other replies unless parentId explicitly chains that way in the file.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7 Threaded Comments, §2.6.205 CT_ThreadedComment" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.doneFlag",
+      "kind": "behavior",
+      "subject": "threadedComment/@done",
+      "value": "done marks a thread resolved; viewers may collapse or dim done threads while retaining history.",
+      "viewer_relevance": "Default missing done to active discussion unless product-specific UI treats omission as unresolved.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7 Threaded Comments, §2.6.205 CT_ThreadedComment" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.legacyCoexistence",
+      "kind": "behavior",
+      "subject": ["legacy comments", "threaded comments"],
+      "value": "Threaded comments operate alongside ISO SpreadsheetML comment parts; modern hosts prefer threaded parts when both exist.",
+      "viewer_relevance": "Prefer threaded text for display in capable viewers; still parse legacy commentList for anchors and migration placeholders.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.7 Threaded Comments" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.7 Comments" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.dTTimestamp",
+      "kind": "value-space",
+      "subject": "threadedComment/@dT",
+      "value": "ISO 8601 date-time string recording authorship instant for ordering and audit display.",
+      "viewer_relevance": "Sort replies by dT when parentId ties do not impose a stricter order.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.205 CT_ThreadedComment" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.cellRefAnchor",
+      "kind": "behavior",
+      "subject": "threadedComment/@ref",
+      "value": "ref uses the same A1 cell reference convention as worksheet comments, binding the thread to a single anchor cell.",
+      "viewer_relevance": "Position callouts from ref even when legacy VML anchors disagree until reconciliation runs.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.7 Threaded Comments" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.18.7 ST_CellRef" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.worksheetRel",
+      "kind": "packaging",
+      "subject": ["worksheet relationships", "threaded comments"],
+      "value": "Each worksheet links its threaded comments part through a spreadsheetML relationship distinct from the legacy comments relationship.",
+      "viewer_relevance": "Load both comment and threadedComment relationships when present; missing threaded rel implies legacy-only annotations.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.17 Threaded Comments, §2.4.86 ThreadedComments" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §12.3.24 Worksheet Part" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTc.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["threaded comment UI"],
+      "value": [
+        "Load workbook personList before rendering any threadedComment",
+        "Verify every personId and mention personId resolves",
+        "Group replies by parentId under each top-level id",
+        "Style mention ranges using startIndex and length on plain text",
+        "Honor done when collapsing resolved threads",
+        "Fall back to legacy comments only when threaded parts are absent"
+      ],
+      "viewer_relevance": "Minimal load order for MS-XLSX threaded comment hosts.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7 Threaded Comments, §2.3.7.1 Persons, §2.3.7.2 Mentions" }],
+      "confidence": "inferred"
+    }
+  ]
+}

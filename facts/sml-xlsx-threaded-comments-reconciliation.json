@@ -1,0 +1,182 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-threaded-comments-reconciliation",
+  "facts": [
+    {
+      "id": "sml.xlsxTcRec.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.7.3", "legacy placeholders"],
+      "value": "Each top-level threaded comment may pair with a synthesized legacy comment placeholder so older hosts that read only SpreadsheetML comments can locate the note; capable hosts hide placeholders when threaded parts load.",
+      "viewer_relevance": "Parse placeholders for anchor and identity cross-checks even when threaded XML supplies authoritative text.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3 Legacy Comment Placeholders" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.placeholderVisibility",
+      "kind": "behavior",
+      "subject": ["legacy placeholder", "display"],
+      "value": "Legacy placeholder comments SHOULD NOT display when the host supports threaded comments; they exist primarily for backward compatibility.",
+      "viewer_relevance": "Suppress placeholder callouts in threaded-capable UI while still reading them for reconciliation.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3 Legacy Comment Placeholders" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.uidCorrespondence",
+      "kind": "mapping",
+      "subject": ["comment/@guid", "threadedComment/@id"],
+      "value": "Legacy comment uid SHOULD equal the associated threaded comment id attribute, linking placeholder rows to thread identifiers.",
+      "viewer_relevance": "Index placeholders by guid when matching threads during reconciliation.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.7.3 Legacy Comment Placeholders" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.7.3 comment/@guid" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.authorTcMarker",
+      "kind": "behavior",
+      "subject": ["comments/authors", "placeholder author string"],
+      "value": "Placeholder author entries MUST embed the threaded id using the pattern tc={uid} where {uid} is the threaded comment id, enabling legacy parsers to correlate rows.",
+      "viewer_relevance": "Parse tc= tokens when guid matching alone is ambiguous across sheets.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3 Legacy Comment Placeholders" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.refAgreement",
+      "kind": "behavior",
+      "subject": ["comment/@ref", "threadedComment/@ref"],
+      "value": "Placeholder ref SHOULD match threaded ref; when they differ, reconciliation moves the thread to the placeholder location for display.",
+      "viewer_relevance": "After reconciliation, render threads at the reconciled ref even if threaded XML still carries the pre-move anchor.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3 Legacy Comment Placeholders" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.loadOrder",
+      "kind": "behavior",
+      "subject": "reconciliation timing",
+      "value": "Reconciliation runs after all workbook parts load, spanning every worksheet comment thread before placeholders are finalized.",
+      "viewer_relevance": "Defer threaded UI placement until legacy comments and threaded parts for the workbook are both available.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3.1 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.stepOneScope",
+      "kind": "behavior",
+      "subject": "reconciliation step 1",
+      "value": "Step one enumerates every top-level threaded comment in the workbook to adjust location or delete entire threads when placeholders are missing or moved.",
+      "viewer_relevance": "Apply step-one mutations before processing orphan placeholders in step two.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3.1 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.moveCase",
+      "kind": "behavior",
+      "subject": ["Move", "placeholder relocation"],
+      "value": "When a corresponding placeholder sits at a different cell than the threaded ref, change every threaded comment ref in that thread to the placeholder location.",
+      "viewer_relevance": "Treat user moves performed in legacy-only hosts as authoritative anchor updates.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3.1 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.deleteCase",
+      "kind": "behavior",
+      "subject": ["Delete", "missing placeholder"],
+      "value": "When no placeholder matches a top-level thread, delete the entire comment thread including replies.",
+      "viewer_relevance": "Remove UI for threads whose legacy shadow was deleted in an older Excel build.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3.1 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.stepTwoScope",
+      "kind": "behavior",
+      "subject": "reconciliation step 2",
+      "value": "Step two enumerates legacy placeholders to duplicate threads for extra anchors or drop placeholders that lack threaded partners.",
+      "viewer_relevance": "Run only after step-one moves and deletions finish.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3.1 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.copyCase",
+      "kind": "behavior",
+      "subject": ["Copy", "multiple placeholders"],
+      "value": "When more than one placeholder references the same thread, copy the entire thread once per extra placeholder and assign fresh unique ids to every copied threaded comment including replies.",
+      "viewer_relevance": "Fan out threads across duplicated legacy notes without id collisions.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3.1 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.orphanCase",
+      "kind": "behavior",
+      "subject": ["Orphan", "placeholder without thread"],
+      "value": "When a placeholder has no corresponding threaded thread after step one, remove the placeholder comment.",
+      "viewer_relevance": "Garbage-collect legacy-only stubs left after threaded data was removed.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3.1 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.situationTable",
+      "kind": "mapping",
+      "subject": ["Move", "Delete", "Copy", "Orphan"],
+      "value": {
+        "Move": "placeholder ref differs → rewrite threaded refs to placeholder ref",
+        "Delete": "placeholder missing → drop threaded thread",
+        "Copy": "multiple placeholders → clone thread per extra placeholder with new ids",
+        "Orphan": "placeholder without thread → delete placeholder"
+      },
+      "viewer_relevance": "Map Excel cross-version edit operations to deterministic viewer-side normalization.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3.1 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.topLevelOnlyStepOne",
+      "kind": "behavior",
+      "subject": "step 1 enumeration",
+      "value": "Step one considers only top-level threaded comments when matching placeholders; replies inherit moves, deletions, or copies through their root thread.",
+      "viewer_relevance": "Anchor reconciliation decisions on root ids; propagate ref or id changes to dependent replies.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3.1 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.firstPlaceholderWins",
+      "kind": "behavior",
+      "subject": "multiple placeholders same thread",
+      "value": "When several placeholders correspond to one thread, the first matching placeholder sets the canonical location before additional placeholders trigger copy operations.",
+      "viewer_relevance": "Stabilize move vs copy ordering by processing placeholders in document order.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3.1 Reconciliation" }],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxTcRec.compatWarningText",
+      "kind": "behavior",
+      "subject": ["placeholder text", "compatibility"],
+      "value": "Placeholder bodies MAY include compatibility warning text aimed at legacy readers; threaded hosts should ignore placeholder text when threadedComment text is present.",
+      "viewer_relevance": "Never surface placeholder warning strings as the primary comment body in threaded UI.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3 Legacy Comment Placeholders" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxTcRec.crossSheetThreads",
+      "kind": "behavior",
+      "subject": "workbook-wide enumeration",
+      "value": "Reconciliation inspects threads across the entire workbook, so placeholders on one sheet can relocate threads anchored on another sheet when users move notes between sheets in legacy mode.",
+      "viewer_relevance": "Match placeholders to threads by uid and tc= markers globally, not per worksheet part in isolation.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3.1 Reconciliation" }],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxTcRec.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["reconciliation pipeline"],
+      "value": [
+        "Index legacy comments by guid and tc= author token",
+        "Step 1: for each top-level threaded comment, move refs or delete thread",
+        "Step 2: copy threads for extra placeholders, drop orphan placeholders",
+        "Hide placeholders in threaded-capable UI after reconciliation",
+        "Render authoritative text from threadedComment, not placeholder warnings"
+      ],
+      "viewer_relevance": "End-to-end MS-XLSX threaded comment reconciliation order.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.7.3 Legacy Comment Placeholders, §2.3.7.3.1 Reconciliation" }],
+      "confidence": "inferred"
+    }
+  ]
+}
