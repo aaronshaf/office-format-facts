@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: f5c6aa500455
+facts-digest: c0b32feee2b9
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 210 |
-| Unique facts | 3094 |
+| Fact sets | 212 |
+| Unique facts | 3132 |
 | Mappings | 52 |
-| Pages | 211 |
+| Pages | 213 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -110,8 +110,10 @@ facts-digest: f5c6aa500455
 | omml-math | 14 | 13 | 0 | 1 | 0 |
 | ooxml-oe376-app-parts-formulas | 20 | 20 | 0 | 0 | 0 |
 | ooxml-oe376-customxml-signatures-math | 20 | 20 | 0 | 0 | 0 |
+| opc-abstract-package-vocabulary | 18 | 18 | 0 | 0 | 0 |
 | opc-digital-signature-markup | 18 | 18 | 0 | 0 | 0 |
 | opc-packaging | 15 | 15 | 0 | 0 | 0 |
+| opc-physical-package-vocabulary | 20 | 20 | 0 | 0 | 0 |
 | opc-relationships-transform-validation | 16 | 15 | 0 | 1 | 0 |
 | opc-security-encryption | 12 | 11 | 0 | 1 | 1 |
 | opentype-math-base-layout | 16 | 15 | 0 | 1 | 0 |
@@ -240,13 +242,13 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 210 |
-| Unique facts | 3094 |
+| Fact sets (total) | 212 |
+| Unique facts | 3132 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
-| Fact sets with paired corpus fixture(s) | 130 |
+| Fact sets with paired corpus fixture(s) | 132 |
 | Fact sets with Alloy corpus fixture(s) | 32 |
-| Fact sets with any corpus fixture | 134 |
+| Fact sets with any corpus fixture | 136 |
 
 ### Per fact set
 
@@ -341,8 +343,10 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | omml-math | 14 | math-equations (11) | math_delims | 1 paired |
 | ooxml-oe376-app-parts-formulas | 20 | — | — | — |
 | ooxml-oe376-customxml-signatures-math | 20 | — | — | — |
+| opc-abstract-package-vocabulary | 18 | — | — | 1 paired |
 | opc-digital-signature-markup | 18 | — | — | — |
 | opc-packaging | 15 | opc (12) | odf_manifest, packaging | 2 paired, 2 alloy |
+| opc-physical-package-vocabulary | 20 | — | — | 1 paired |
 | opc-relationships-transform-validation | 16 | — | — | — |
 | opc-security-encryption | 12 | security-packaging (16) | encryption | 1 alloy |
 | opentype-math-base-layout | 16 | — | — | — |
