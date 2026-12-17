@@ -1,6 +1,6 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "127b5146033e31f37ada2a8d86f276e0953ee86cc768a8334f070a7a01d01a81",
+  "sources_sha256": "06b54f271eafa8a20a6f0bfa53b8a1341d1c60f62f0fefab058525de6ef544c2",
   "counts": {
     "fact_sets": 212,
     "facts": 3132,
@@ -35753,8 +35753,8 @@
             "part"
           ],
           "value": {
-            "structure": "a named stream together with a MIME media type and associated common properties",
-            "role": "the atomic content unit inside an abstract package"
+            "composition": "one labeled byte stream, one media type, and shared metadata fields",
+            "granularity": "smallest individually addressable payload inside a package"
           },
           "viewer_relevance": "Every addressable document fragment in OPC is a part; look up its media type before choosing a parser.",
           "provenance": [
