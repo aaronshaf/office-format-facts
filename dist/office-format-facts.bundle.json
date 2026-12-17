@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "1c4dd4c1118764958af8c8963415a5c0e7f5543ac7ca30e60485a07ad27d022b",
+  "sources_sha256": "36ab0c03cc041c756a8bd46bf04b42e7a5b04e80f0c3386666d85ac29177f937",
   "counts": {
-    "fact_sets": 196,
-    "facts": 2822,
+    "fact_sets": 198,
+    "facts": 2857,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -13457,6 +13457,1142 @@
             }
           ],
           "confidence": "spec-stated"
+        }
+      ]
+    },
+    "ms-oi29500-office-metadata-signatures": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "ms-oi29500-office-metadata-signatures",
+      "facts": [
+        {
+          "id": "oi29500.oms.coverPageProperties",
+          "kind": "packaging",
+          "subject": [
+            "CoverPageProperties",
+            "PublishDate",
+            "Abstract",
+            "ST_PublishDate"
+          ],
+          "value": {
+            "storage": "a Custom XML Data Storage part plus its properties part",
+            "schema_label": "office/2006/coverPageProps",
+            "root": "CoverPageProperties",
+            "children_in_order": [
+              "PublishDate",
+              "Abstract",
+              "CompanyAddress",
+              "CompanyPhone",
+              "CompanyFax",
+              "CompanyEmail"
+            ],
+            "publish_date": "union of xsd:date, xsd:dateTime, and plain string"
+          },
+          "viewer_relevance": "Surface these strings on a cover-page layout; do not treat them as core Dublin Core properties.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5 Office Well Defined Custom XML Parts, §3.5.1 Cover Page Properties, §3.5.1.1.1.6 CoverPageProperties, §3.5.1.1.2.1 ST_PublishDate"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.contentTypeSchemas",
+          "kind": "content-model",
+          "subject": [
+            "contentTypeSchema",
+            "documentManagement",
+            "ma:contentTypeID"
+          ],
+          "value": {
+            "storage": "Custom XML Data Storage whose schemaRef is office/2006/metadata/contentType",
+            "root": "contentTypeSchema wrapping one or more xsd:schema children",
+            "root_schema": "exactly one child schema has ma:root true, targetNamespace office/2006/metadata/properties, a ma:fieldsID, and a properties/documentManagement wrapper",
+            "filtered_fields": "SharePoint Field children become documentManagement elements except Computed, Calculated, WorkflowStatus, and a denylist of system names (Modified By, Created, Title, Subject, _Author, Keywords, ContentType, and siblings)",
+            "per_source": "one extra xsd:schema per distinct Field SourceID, each declaring elements named after StaticName with ma:index equal to the field's ordinal",
+            "identity_attrs": {
+              "contentTypeID": "ST_ContentTypeId of the associated SharePoint type",
+              "contentTypeName": "copied from the CAML Name",
+              "contentTypeVersion": "non-negative int copied from Version",
+              "versionID": "MD5 of the ContentType XML returned by GetListContentType"
+            }
+          },
+          "viewer_relevance": "Drive the document-information panel from this schema; skip fields marked Computed or on the denylist.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5.2 Content Type Schemas, §3.5.2.1.1.1 contentTypeSchema, §3.5.2.2.2.1 ST_ContentTypeId"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.contentTypeMetadataAttrs",
+          "kind": "attributes",
+          "subject": [
+            "ma:displayName",
+            "ma:hidden",
+            "ma:index",
+            "ma:default",
+            "ma:format",
+            "ma:anchorId"
+          ],
+          "value": {
+            "displayName": "caption and tooltip stem on the editing surface",
+            "description": "tooltip is the first 512 characters of name, colon-space, then this text",
+            "hidden": "true hides the property from the editor",
+            "index": "orders two groups (short fields first, then notes/multi-choice); missing index means the field is not shown",
+            "default": "initial value; [today] on a DateTime field means now; Boolean treats 1 as true",
+            "format": "DateTime vs date-only for DateTime types",
+            "decimals": "0-9 or auto for Currency and Number",
+            "taxonomy": "anchorId, fieldId, termSetId required when taxonomy is true; all-zero anchorId means the whole term set is legal",
+            "ids": "ST_UniqueIdentifier is a braced GUID; ST_UniqueIdentifierWithoutBraces is the same groups without braces"
+          },
+          "viewer_relevance": "Honor hidden and index when building a property form; ignore taxonomy attributes on non-taxonomy fields.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5.2.2 Metadata Attributes, §3.5.2.2.1 Shared Attributes, §3.5.2.2.2.4 ST_UniqueIdentifier, §3.5.2.2.2.5 ST_UniqueIdentifierWithoutBraces"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.customDip",
+          "kind": "content-model",
+          "subject": [
+            "customPropertyEditors",
+            "customPropertyEditor",
+            "showOnOpen",
+            "XSNLocation"
+          ],
+          "value": {
+            "storage": "Custom XML Data Storage whose schemaRef is office/2006/customDocumentInformationPanel",
+            "root": "customPropertyEditors",
+            "children": [
+              "showOnOpen (xsd:boolean)",
+              "defaultPropertyEditorNamespace (anyURI)",
+              "one or more customPropertyEditor"
+            ],
+            "editor_pair": "XMLNamespace names which custom-XML parts the InfoPath XSN may edit; XSNLocation is the template path",
+            "showOnOpen": "true opens an editor at load; any other value, or an omitted element, does not",
+            "default_ns": "picks which XSN is shown first; a mismatch with every XMLNamespace lets the app fall back to core properties",
+            "unlike_content_type": "this panel need not be bound to a SharePoint content type"
+          },
+          "viewer_relevance": "A read-only viewer can ignore the XSN; do not fail the document if the template path is unreachable.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5.3 Custom Document Information Panel, §3.5.3.1.1.1 customPropertyEditor, §3.5.3.1.1.2 customPropertyEditors, §3.5.3.1.1.4 showOnOpen"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.customXsn",
+          "kind": "content-model",
+          "subject": [
+            "customXsn",
+            "xsnLocation",
+            "cached",
+            "openByDefault",
+            "xsnScope"
+          ],
+          "value": {
+            "storage": "Custom XML Data Storage whose schemaRef is office/2006/metadata/customXsn",
+            "root": "customXsn with four string children in order: xsnLocation, cached, openByDefault, xsnScope",
+            "cached_true": "do not use the XSN at xsnLocation for property editing",
+            "openByDefault_true": "present a property surface immediately after open; any other value, or absence, does not",
+            "xsnScope": "base path for relative references inside the XSN",
+            "paired_with": "Content Type Schema together define the SharePoint document-information panel"
+          },
+          "viewer_relevance": "If cached is true, skip downloading the XSN even when xsnLocation is present.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5.4 Custom XSN, §3.5.4.1.1.1 cached, §3.5.4.1.1.2 customXsn, §3.5.4.1.1.3 openByDefault, §3.5.4.1.1.4 xsnLocation, §3.5.4.1.1.5 xsnScope"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.longProperties",
+          "kind": "behavior",
+          "subject": [
+            "LongProperties",
+            "LongProp"
+          ],
+          "value": {
+            "storage": "Custom XML Data Storage whose schemaRef is office/2006/metadata/longProperties",
+            "purpose": "keeps the full text of server properties that exceed 255 characters across a binary round-trip that would otherwise truncate them",
+            "name_attr": "matches the custom property's name",
+            "freshness": "if the first 255 characters of LongProp still match the custom property, LongProp is the full value; if they differ, the (possibly truncated) custom property is treated as newer"
+          },
+          "viewer_relevance": "When showing a long server property, prefer LongProp only after the 255-character prefix still matches.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5.5 Long Properties, §3.5.5.1.1.1 LongProp, §3.5.5.1.1.2 LongProperties"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.highValueContentSolution",
+          "kind": "content-model",
+          "subject": [
+            "Agreements",
+            "SyntexCAMode",
+            "SyntexAgreementStates",
+            "SyntexFieldAnswers"
+          ],
+          "value": {
+            "storage": "Custom XML Data Storage whose schemaRef is sharepoint/2024/highvaluecontentsolution",
+            "root": "Agreements",
+            "mode": "SyntexCAMode is Template, Snippet, or Documents",
+            "lifecycle": "SyntexAgreementStates enumerates Draft through Published, plus InApproval/Approved, Executed, Amended, and the closing pair Terminated/Expired",
+            "other_children": [
+              "SourceTemplateUrl",
+              "CAAEPlaceholderMetaDataCustomPropertyName",
+              "SyntexCustomWorkflowsConfigured",
+              "SyntexDocMandatoryApprovalReq",
+              "SyntexFieldAnswers",
+              "SyntexSnippetMetadata",
+              "SyntexDocumentApprovalConfig",
+              "SyntexSnippetApprovalConfig",
+              "SyntexTemplateApprovalConfig"
+            ]
+          },
+          "viewer_relevance": "These properties describe contract-assembly workflow; they do not change page layout.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5.6 SharePoint Premium High Value Content Solution, §3.5.6.1.1.1 Agreements, §3.5.6.1.1.2 SyntexCAMode, §3.5.6.1.1.5 SyntexAgreementStates"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.activexOcxPersistence",
+          "kind": "content-model",
+          "subject": [
+            "ax:ocx",
+            "ST_Persistence"
+          ],
+          "value": {
+            "host": "Embedded Control Persistence part for ActiveX in Word (and the same markup family elsewhere)",
+            "required": [
+              "classid (control CLSID string)",
+              "persistence"
+            ],
+            "optional": [
+              "IClassFactory2 authorization string",
+              "r:id to the binary persistence part"
+            ],
+            "ST_Persistence": {
+              "persistPropertyBag": "child ocxPr elements hold the bag",
+              "persistStorage": "r:id targets the binary part",
+              "persistStream": "r:id targets the binary part",
+              "persistStreamInit": "r:id targets the binary part"
+            },
+            "mutex": "r:id and ocxPr children are not used together"
+          },
+          "viewer_relevance": "Without a hosted control, treat ocx as an opaque object frame; do not parse persistStorage bytes as XML.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.6 Office ActiveX Supplemental Information, §3.6.1.2 ocx, §3.6.2.1 ST_Persistence"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.activexFontPictureBag",
+          "kind": "content-model",
+          "subject": [
+            "ax:ocxPr",
+            "ax:font",
+            "ax:picture",
+            "StdFont",
+            "StdPicture"
+          ],
+          "value": {
+            "ocxPr": "one named bag entry; name is unique in the parent; value is a VT_BSTR produced by VariantChangeType",
+            "value_forbidden": "value is omitted when the child is a nested font or picture",
+            "font": "StdFont / IFont; persistence may be persistPropertyBag with nested ocxPr for Name, Size, Charset, Weight, Underline, Italic, Strikethrough, or an r:id to binary IPersist* bytes",
+            "picture": "StdPicture; r:id of type activeXControlBinary points at IPersist picture bytes",
+            "binary_rel": "office/2006 activeXControlBinary suffix"
+          },
+          "viewer_relevance": "Resolve nested font and picture properties before painting an ActiveX placeholder, or skip them if the control is not hosted.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.6.1.1 font, §3.6.1.3 ocxPr, §3.6.1.4 picture, §3.6.2.2 ST_String"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.signatureInfoV1",
+          "kind": "content-model",
+          "subject": [
+            "idOfficeObject",
+            "SignatureInfoV1",
+            "SignatureProperty"
+          ],
+          "value": {
+            "object_id": "Office reserves the XML-DSig Object id idOfficeObject",
+            "child": "the SignatureProperty inside that object carries SignatureInfoV1",
+            "required_then_optional": "EG_RequiredChildren followed by optional EG_OptionalChildren",
+            "identity": [
+              "SetupID (braced GUID matching a signature-line shape)",
+              "SignatureProviderId (braced GUID)",
+              "SignatureType"
+            ],
+            "appearance": [
+              "SignatureText (max 100 chars)",
+              "SignatureImage",
+              "SignatureComments (max 255 chars)"
+            ],
+            "environment": [
+              "ApplicationVersion",
+              "OfficeVersion",
+              "WindowsVersion (each ST_Version, max 64 chars, X.Y form)",
+              "ColorDepth",
+              "HorizontalResolution",
+              "VerticalResolution",
+              "Monitors (all ST_PositiveInteger, exclusive min 0)"
+            ],
+            "delegation": [
+              "DelegateSuggestedSigner",
+              "DelegateSuggestedSigner2 (title)",
+              "DelegateSuggestedSignerEmail"
+            ]
+          },
+          "viewer_relevance": "Find Office signature extras by Object id idOfficeObject; layout ignores this markup except when drawing a signature line.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.7 Office Digital Signature, §3.7.1 Elements, §3.7.1.10 SetupID, §3.7.1.12 SignatureImage, §3.7.1.13 SignatureInfoV1, §3.7.1.17 SignatureText"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.signatureLineAndProvider",
+          "kind": "value-space",
+          "subject": [
+            "SignatureType",
+            "SignatureProviderId",
+            "SignatureProviderDetails",
+            "ManifestHashAlgorithm"
+          ],
+          "value": {
+            "SignatureType": {
+              "1": "invisible; no on-canvas representation",
+              "2": "signature line; SetupID must equal the line's GUID; the signature must also carry objects idValidSigLnImg and idInvalidSigLnImg"
+            },
+            "SignatureProviderId": {
+              "office_default": "{00000000-0000-0000-0000-000000000000}",
+              "east_asian": "{000CD6A4-0000-0000-C000-000000000046}"
+            },
+            "SignatureProviderDetails_bits": {
+              "0x0": "no usage restriction",
+              "0x1": "UI only",
+              "0x2": "invisible signatures only",
+              "0x4": "visible signatures only",
+              "0x8": "use Office UI",
+              "0x10": "use Office stamp UI"
+            },
+            "ManifestHashAlgorithm": "algorithm identifier; the Office provider uses the W3C XML-DSig SHA-1 name",
+            "SignatureProviderUrl": "optional, max 2083 characters"
+          },
+          "viewer_relevance": "Type 2 needs both valid and invalid line images; type 1 must not paint a signature line.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.7.1.7 ManifestHashAlgorithm, §3.7.1.14 SignatureProviderDetails, §3.7.1.15 SignatureProviderId, §3.7.1.16 SignatureProviderUrl, §3.7.1.18 SignatureType, §3.7.2.5 ST_SignatureType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.signatureSimpleTypes",
+          "kind": "value-space",
+          "subject": [
+            "ST_PositiveInteger",
+            "ST_SignatureComments",
+            "ST_SignatureText",
+            "ST_SignatureType",
+            "ST_UniqueIdentifierWithBraces",
+            "ST_Version"
+          ],
+          "value": {
+            "namespace": "office/2006/digsig",
+            "ST_PositiveInteger": "xsd:int exclusive minimum 0",
+            "ST_SignatureComments": "string max 255",
+            "ST_SignatureText": "string max 100",
+            "ST_SignatureType": "int enumeration 1 or 2",
+            "ST_UniqueIdentifierWithBraces": "optional empty, or a GUID in braces with 8-4-4-4-12 hex groups",
+            "ST_Version": "string max 64, documented as major.minor"
+          },
+          "viewer_relevance": "Reject SignatureType values other than 1 or 2; treat an empty SetupID as unmatched to any line.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.7.2 Simple Types, §3.7.2.1 ST_PositiveInteger, §3.7.2.2 ST_SignatureComments, §3.7.2.4 ST_SignatureText, §3.7.2.5 ST_SignatureType, §3.7.2.6 ST_UniqueIdentifierWithBraces, §3.7.2.7 ST_Version"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.sharedFractionMacro",
+          "kind": "value-space",
+          "subject": [
+            "ST_Fraction",
+            "ST_Macro"
+          ],
+          "value": {
+            "ST_Fraction_forms": {
+              "decimal": "xsd:decimal in [-32768, 32767]",
+              "fixed_16_16": "integer in [-2147483648, 2147418112] with a trailing f, where 65536f equals 1.0",
+              "angle": "same 16.16 encoding with trailing fd instead of f"
+            },
+            "ST_Macro": "custom function name using the SpreadsheetML name-reference grammar; length 0 to 256"
+          },
+          "viewer_relevance": "Parse a trailing f as 16.16 fixed-point, not as a hexadecimal suffix.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.9 Simple Types, §3.9.1 ST_Fraction, §3.9.2 ST_Macro"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.sharedObjIdAndShapeId",
+          "kind": "value-space",
+          "subject": [
+            "ST_ObjID",
+            "ST_ObjIDRef",
+            "ST_SpId"
+          ],
+          "value": {
+            "ST_ObjID": {
+              "either": "an object name or a numeric ST_SpId",
+              "name_rules": "not a number; unique among shapes on the same Excel sheet, PowerPoint slide, Word body, or Word header; not an embedded object in Excel/Word; max 255 token characters",
+              "ncr_escape": "numeric character references become _xHHHH_; a literal underscore-x already in that form is itself escaped"
+            },
+            "ST_ObjIDRef": "optional leading hash then an ST_ObjID name or number",
+            "ST_SpId": {
+              "pattern": "_x0000_ plus t or m for shapetype, s for a shape, or s or i for Word inline shapes, then a number",
+              "range": "numbers start at 1025, cluster in groups of 1024 (first cluster 1025-2048), and stay in 1..268435456",
+              "cluster_scope": "one cluster lives in one sheet, slide, Word body, or Word header",
+              "stability": "Office 2007 may rewrite the id on save",
+              "ncr": "must not contain numeric character references"
+            }
+          },
+          "viewer_relevance": "Match object references after stripping a leading hash, and never assume a loaded ST_SpId survives a round-trip.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.9.3 ST_ObjID, §3.9.4 ST_ObjIDRef, §3.9.6 ST_SpId"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.sharedShapeType",
+          "kind": "value-space",
+          "subject": "ST_ShapeType",
+          "value": {
+            "type": "xsd:int inclusive 0 through 202",
+            "zero": "user-defined",
+            "basics": "1 rectangle through 23 donut cover the classic auto-shapes (ellipse, arrow, cube, line, …)",
+            "connectors": "32 straight; 33-36 bent; 37-40 curved",
+            "callouts": "41-52 callout families; 61-64 wedges; 178-181 90-degree callouts",
+            "flowchart": "109-135 plus 176-177",
+            "action_buttons": "189-200",
+            "host_and_textbox": "201 Host Control, 202 Text Box"
+          },
+          "viewer_relevance": "Use the integer as a VML auto-shape kind; 0 means a custom path rather than a preset.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.9.5 ST_ShapeType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.embeddedPackageActivation",
+          "kind": "behavior",
+          "subject": [
+            "embedded package",
+            "Part 1 L.7.2 Embeddings",
+            "[Content_Types].xml"
+          ],
+          "value": {
+            "activate": [
+              "read the embedded package's content type from the host [Content_Types].xml",
+              "map that type to a file extension through the host OS MIME database; missing mapping aborts",
+              "map the extension to a PROG_ID then to a CLSID",
+              "three listed CLSIDs are refused",
+              "if MainPartContentType is registered for that CLSID, the package must have exactly one officeDocument relationship from the package root whose target's content type matches",
+              "then OLE-activate with that CLSID"
+            ],
+            "save": [
+              "IPersistStorageType registry value 2 means the object must expose a Package stream or save fails",
+              "DefaultExtension (truncated at the first comma, leading character forced to a dot) names the part suffix",
+              "the extension's Content Type registry value becomes the part's media type",
+              "the Package stream is copied into that part"
+            ]
+          },
+          "viewer_relevance": "A viewer that does not OLE-activate can still render the fallback image of the embedding and should not invent a file extension.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.10 Activating embedded packages in Office (Part 1 Section L.7.2 Embeddings)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.reservedCustomFileProperties",
+          "kind": "packaging",
+          "subject": [
+            "Custom File Properties part",
+            "Sensitivity",
+            "ClassificationContentMarkingHeaderText"
+          ],
+          "value": {
+            "rule": "ISO/IEC 29500 defines no reserved custom-property names; Office nevertheless reserves a set that must only be used for their stated purpose, and all of them are optional",
+            "shared_with_binary": "the MS-OSHARED reserved-property list is also reserved in OOXML packages",
+            "sensitivity": "when a MIP label is applied, a property named Sensitivity holds the label GUID; other MIP SDK fields may be copied alongside",
+            "word_marking": "header, footer, and watermark each get FontProps (#RRGGBB, point size, face), ShapeIds (comma-separated hex without 0x, overflowing into -1, -2, … suffixes), and Text",
+            "pptx_marking": "header, footer, and watermark Text plus Locations as design-name colon shape-id, multiple masters joined by backslash, with colon and backslash escaped"
+          },
+          "viewer_relevance": "Do not overwrite Sensitivity or Classification* custom properties; they are label metadata, not user fields.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.11 Reserved Custom File Properties, §3.11.1 Shared Reserved Properties, §3.11.2 Sensitivity Label Properties"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist for MS-OI29500 well-defined custom XML, ActiveX bags, signatures, and shared types",
+          "value": [
+            "locate well-defined custom XML by schemaRef short name (coverPageProps, contentType, customDocumentInformationPanel, customXsn, longProperties, highvaluecontentsolution)",
+            "prefer LongProp only when its first 255 characters still equal the custom property of the same name",
+            "parse ax:ocx persistence: property-bag children versus a binary r:id, and nested StdFont / StdPicture",
+            "read Office signature extras from Object idOfficeObject / SignatureInfoV1, and paint a line only for SignatureType 2",
+            "decode ST_Fraction trailing f as 16.16 fixed-point and fd as the angular variant",
+            "resolve ST_ObjIDRef after an optional hash, using name uniqueness scoped to sheet, slide, body, or header",
+            "do not OLE-activate an embedding whose content type cannot be mapped, or whose CLSID is on the refusal list",
+            "leave Sensitivity and Classification* custom properties untouched"
+          ],
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5 Office Well Defined Custom XML Parts"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.6 Office ActiveX Supplemental Information"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.7 Office Digital Signature"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.9 Simple Types"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.10 Activating embedded packages in Office (Part 1 Section L.7.2 Embeddings)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.11 Reserved Custom File Properties"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "ms-oi29500-word-excel-extensions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "ms-oi29500-word-excel-extensions",
+      "facts": [
+        {
+          "id": "oi29500.wx.wordAdditionalParts",
+          "kind": "packaging",
+          "subject": [
+            "Word Attached Toolbars part",
+            "Customizations part",
+            "Mail Merge Recipient Data part"
+          ],
+          "value": {
+            "attached_toolbars": {
+              "media": "application/vnd.ms-word.attachedToolbars",
+              "payload": "binary CTBWRAPPER stream from the Word 97-2003 document format, typically stored as attachedToolbars.bin",
+              "cardinality": "zero or one; always Internal; no outbound ISO/IEC 29500 part links",
+              "incoming": "implicit link from the Customizations part via the office/2006 attachedToolbars relationship suffix"
+            },
+            "customizations": {
+              "media": "application/vnd.ms-word.keyMapCustomizations+xml",
+              "root": "tcg in the WordprocessingML 2006 main namespace",
+              "cardinality": "at most two: one implicit from the Main Document, one implicit from the Glossary Document",
+              "outgoing": "may point at the Attached Toolbars part and at nothing else defined by ISO/IEC 29500"
+            },
+            "mail_merge_recipients": {
+              "media_either": [
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.mailMergeRecipientData+xml",
+                "application/vnd.ms-word.mailMergeRecipientData+xml"
+              ],
+              "root": "recipients, either in WordprocessingML 2006 main or in the office/word/2006/wordml namespace",
+              "cardinality": "zero or one; explicit Internal link from Document Settings; no outbound ISO/IEC 29500 part links"
+            }
+          },
+          "viewer_relevance": "Discover toolbars from customizations.xml, and recipient exclusion lists from settings relationships; ignore these parts when laying out body text.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.1 Additional Parts, §3.1.1.1 Word Attached Toolbars Part, §3.1.1.2 Customizations Part, §3.1.1.3 Mail Merge Recipient Data Part"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.wordKeymapToolbarSchema",
+          "kind": "content-model",
+          "subject": [
+            "wne:tcg",
+            "wne:keymap",
+            "wne:fci",
+            "wne:acd",
+            "wne:wch",
+            "wne:wll",
+            "wne:toolbarData"
+          ],
+          "value": {
+            "tcg_children": [
+              "optional keymaps",
+              "optional keymapsBad for layouts that do not match",
+              "optional toolbars",
+              "optional acds"
+            ],
+            "keymap": {
+              "modifiers": "first byte of KCM/CHM values is a bitfield: Shift, Control, Alt, then Command, least bit first; bits combine",
+              "sequence": "primary alone fires immediately; primary plus secondary waits for both chords in order",
+              "action_choice": "exactly one child: fci, acd, macro, wch, or wll"
+            },
+            "fci": "names a built-in command by fciName, or by fciIndex when the name is unknown; fciName wins if both appear; optional swArg is a two-octet hex argument",
+            "acd": "a built-in command that takes a Base64 argument; the allowed bases are FileOpenFile, Columns, Symbol, FontSize, Color, Shading, Borders, plus the pair Condensed/Expanded and the pair Raised/Lowered; decoded payload is truncated after 510 bytes; Word rewrites names as acd0, acd1, … on save",
+            "acdManifest": "maps those friendly names onto numeric slots used inside the binary toolbar blob, by child order",
+            "wch": "inserts a Unicode scalar given as an eight-hex-digit ST_LongHexNumber",
+            "wll": "runs a named macro from a legacy Word DLL add-in",
+            "toolbarData": "required r:id pointing at the binary Attached Toolbars part"
+          },
+          "viewer_relevance": "Key maps and toolbar blobs do not change page geometry; skip them unless the viewer implements command customization.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.2.1 Keyboard and Toolbar Customizations, §3.1.2.1.1 Elements, §3.1.2.1.1.1 acd, §3.1.2.1.1.7 fci, §3.1.2.1.1.8 keymap, §3.1.2.1.1.12 tcg, §3.1.2.1.1.13 toolbarData, §3.1.2.1.2 Fixed Commands"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.mailMergeRecipientData",
+          "kind": "behavior",
+          "subject": [
+            "w:recipients",
+            "w:recipientData",
+            "w:hash",
+            "w:active"
+          ],
+          "value": {
+            "root": "recipients holds one or more recipientData children",
+            "hash": "required signed 32-bit integer identifying a data-source row independently of row order",
+            "hash_algorithm": "walk every column of the row as Unicode text, fold each string with 131 * acc + codepoint modulo 4294967291, then fold those non-zero column hashes the same way",
+            "active": "ST_OnOff; omitted means include the row; 0/false/off means skip it on merge",
+            "column_uniqueTag": "the OOXML-namespace variant may store a Base64 uniqueTag plus a column index instead of hash",
+            "why_hash": "rows can be inserted or removed in the external source, so ordinal position is not a stable key"
+          },
+          "viewer_relevance": "When previewing a merge, skip any recipient whose active flag is off after matching the stored hash to the current data source.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.2.2 Mail Merge, §3.1.2.2.1.1 hash, §3.1.2.2.1.2 recipientData, §3.1.2.2.1.3 recipients, §3.1.2.1.1.6 active"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.wordCustomizationSimpleTypes",
+          "kind": "value-space",
+          "subject": [
+            "ST_DecimalNumber",
+            "ST_LongHexNumber",
+            "ST_OnOff",
+            "ST_ShortHexNumber",
+            "ST_String"
+          ],
+          "value": {
+            "namespace": "office/word/2006/wordml",
+            "ST_DecimalNumber": "xsd:int; meaning depends on the parent (mail-merge hash uses it)",
+            "ST_LongHexNumber": "exactly four hex octets (xsd:hexBinary length 4); used by wch@val",
+            "ST_OnOff": [
+              "true",
+              "false",
+              "on",
+              "off",
+              "0",
+              "1"
+            ],
+            "ST_ShortHexNumber": "exactly two hex octets; used by keymap KCM/CHM fields, fciIndex, swArg, and acd fciIndexBasedOn",
+            "ST_String": "unrestricted xsd:string interpreted by the parent"
+          },
+          "viewer_relevance": "Parse hex keymap codes as two-octet binary and treat on/true/1 as the same boolean true.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.2.3 Simple Types, §3.1.2.3.1 ST_DecimalNumber, §3.1.2.3.2 ST_LongHexNumber, §3.1.2.3.3 ST_OnOff, §3.1.2.3.4 ST_ShortHexNumber, §3.1.2.3.5 ST_String"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.wordRubyInlineElements",
+          "kind": "content-model",
+          "subject": [
+            "customXml",
+            "fldSimple",
+            "hyperlink",
+            "sdt",
+            "sdtContent",
+            "moveFrom",
+            "moveTo"
+          ],
+          "value": {
+            "hosts": "these extra WordprocessingML constructs may wrap inline content inside ruby base and ruby text, not only in ordinary paragraphs",
+            "customXml": "inline custom-XML wrapper; element name plus optional URI; Word refuses the file when the URI is not listed in attachedSchema",
+            "fldSimple": "instr holds the field code; dirty means the cached result is stale; fldLock freezes the result even on a full recalculation",
+            "hyperlink": "target is a relationship id; tooltip is capped at 260 characters; other string attrs at 255",
+            "sdt": "inline structured-document tag plus its sdtContent child, both legal inside ruby",
+            "moveFrom_moveTo": "move-revision wrappers around math control characters, carrying author, date, and a markup id"
+          },
+          "viewer_relevance": "When walking ruby, keep custom XML, simple fields, hyperlinks, SDTs, and move marks instead of flattening them away.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.3 Additional WordprocessingML Schema, §3.1.3.1 Additional Elements, §3.1.3.1.1 customXml, §3.1.3.1.2 fldSimple, §3.1.3.1.3 hyperlink, §3.1.3.1.4 moveFrom, §3.1.3.1.5 moveTo, §3.1.3.1.6 sdt, §3.1.3.1.7 sdtContent"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.wordAdditionalFields",
+          "kind": "behavior",
+          "subject": [
+            "DDE",
+            "DDEAUTO",
+            "GLOSSARY",
+            "IMPORT",
+            "INCLUDE",
+            "SHAPE",
+            "DISPLAYBARCODE",
+            "MERGEBARCODE"
+          ],
+          "value": {
+            "dde_family": "DDE and DDEAUTO pull a named range from another application; switches request bitmap, picture, RTF, HTML, text, or Unicode; Word does not honor the size-reducing switch",
+            "glossary": "inserts a named AutoText/glossary item; the result can be arbitrarily nested markup",
+            "import": "loads a picture from a path; optional filter name; optional omit-embedded-bytes switch",
+            "include": "inserts another document, or the bookmark-named slice of a WordprocessingML file; bang-switch delays update until the source is itself current",
+            "shape": "legacy character insertion by decimal (three digits) or hex (up to four digits with 0x); code point 13 is rejected; QUOTE is the preferred replacement",
+            "displaybarcode": "not used by Word 2010; first argument is payload text, second is type (UPCA, EAN13, QR, CODE128, JPPOST, and siblings); switches set height in twips, scale 10-1000 percent, QR correction L/M/Q/H, rotation 0-3, RGB colors, and whether to print the payload under the bars",
+            "mergebarcode": "like MERGEFIELD but emits a DISPLAYBARCODE from a merge column; extra \\a concatenates mapped address fields into a Japanese postal customer code and ignores the other arguments"
+          },
+          "viewer_relevance": "Treat barcode fields as generated images; do not attempt DDE activation in a read-only viewer.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.3.2 Additional Fields, §3.1.3.2.1 DDE, §3.1.3.2.2 DDEAUTO, §3.1.3.2.3 GLOSSARY, §3.1.3.2.4 IMPORT, §3.1.3.2.5 INCLUDE, §3.1.3.2.6 SHAPE, §3.1.3.2.7 DISPLAYBARCODE, §3.1.3.2.8 MERGEBARCODE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.wordAdditionalSimpleTypes",
+          "kind": "value-space",
+          "subject": [
+            "ST_CustomXmlURI",
+            "ST_DateTime",
+            "ST_MarkupId",
+            "ST_String255",
+            "ST_String260",
+            "ST_OnOff"
+          ],
+          "value": {
+            "namespace": "WordprocessingML 2006 main",
+            "ST_CustomXmlURI": "string URI of an inline customXml wrapper; Word will not open the file unless that URI appears in an attachedSchema",
+            "ST_DateTime": "xsd:dateTime, used by moveFrom/moveTo @date",
+            "ST_MarkupId": "union of a non-negative decimal and a signed decimal whose maximum is -2; identifies a move annotation",
+            "ST_String255": "string max 255; hyperlink anchor, docLocation, tgtFrame, and move author",
+            "ST_String260": "string max 260; hyperlink tooltip only",
+            "ST_OnOff": "same six-token boolean as the customization namespace (true/false/on/off/0/1), used by fldSimple dirty and fldLock"
+          },
+          "viewer_relevance": "Cap tooltip display at 260 characters, and refuse or warn when a customXml URI is not among attachedSchema entries.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.3.3 Simple Types, §3.1.3.3.1 ST_CustomXmlURI, §3.1.3.3.2 ST_DateTime, §3.1.3.3.3 ST_MarkupId, §3.1.3.3.6 ST_OnOff, §3.1.3.3.9 ST_String255, §3.1.3.3.10 ST_String260"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.drawingmlPersistenceParts",
+          "kind": "packaging",
+          "subject": [
+            "gfxdata",
+            "Graphic Frame Doc part",
+            "Downrev Storage part",
+            "e2oholder",
+            "downRevStg"
+          ],
+          "value": {
+            "carrier": "when Word down-revs an OfficeArt object to a VML shape it stores a Base64 OPC package in the shape's gfxdata attribute; editing that VML shape discards the package",
+            "graphic_frame_doc": {
+              "media": "application/vnd.ms-office.DrsE2oDoc+xml",
+              "root": "e2oholder in the wordprocessingDrawing namespace",
+              "cardinality": "exactly one inside the persistence package",
+              "may_relate": [
+                "Chart",
+                "Diagram Colors/Data/Layout/Styles",
+                "Images"
+              ]
+            },
+            "downrev_storage": {
+              "media": "application/vnd.ms-office.DrsDownRev+xml",
+              "root": "downRevStg in the DrawingML main namespace",
+              "cardinality": "exactly one; no outbound ISO/IEC 29500 links"
+            }
+          },
+          "viewer_relevance": "Prefer reconstructing the original DrawingML from gfxdata when the VML shape is unmodified; otherwise draw the VML fallback.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.4 DrawingML Persistence Part, §3.1.4.1 DrawingML Persistence Parts, §3.1.4.1.1 Graphic Frame Doc, §3.1.4.1.2 Downrev Storage"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.drawingmlPersistenceMarkup",
+          "kind": "content-model",
+          "subject": [
+            "bounds",
+            "downRevStg",
+            "e2oholder",
+            "effectOffset",
+            "ST_CoordinateUnqualified"
+          ],
+          "value": {
+            "bounds": "l/t/r/b of the OfficeArt object; inline wrapping is relative to the object origin, floating wrapping is relative to the page origin; Word treats the numbers as twips even though the schema type is a coordinate",
+            "downRevStg_attrs": {
+              "shapeCheckSum": "required Base64 MD4 of shape properties; an empty value tells Office to ignore the VML; third parties need not mint a checksum",
+              "textCheckSum": "Office always writes empty and ignores on load",
+              "ver": "unsigned; Office expects 0 for a beta snapshot and 1 for RTM and later"
+            },
+            "e2oholder": "required effectOffset then a DrawingML graphic",
+            "effectOffset": "l/t/r/b delta between the object box and the visual-effects box",
+            "ST_CoordinateUnqualified": "EMUs; Excel 2007 uses a tighter min/max than Word/PowerPoint 2007, which accept the full signed 32-bit range"
+          },
+          "viewer_relevance": "If shapeCheckSum is empty, do not trust gfxdata; otherwise apply effectOffset when computing the ink bounds.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.4.2 Additional DrawingML - Main Schema, §3.1.4.2.1.1 bounds, §3.1.4.2.1.2 downRevStg, §3.1.4.2.2.1 ST_CoordinateUnqualified, §3.1.4.3.1.1 e2oholder, §3.1.4.3.1.2 effectOffset"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.excelAdditionalParts",
+          "kind": "packaging",
+          "subject": [
+            "Excel Attached Toolbars part",
+            "Worksheet Sort Map part"
+          ],
+          "value": {
+            "attached_toolbars": {
+              "media": "application/vnd.ms-excel.attachedToolbars",
+              "payload": "XCB binary from the Excel 97-2003 workbook format",
+              "cardinality": "zero or one; implicit Internal link from the Workbook; no outbound ISO/IEC 29500 part links"
+            },
+            "ws_sort_map": {
+              "media": "application/vnd.ms-excel.wsSortMap+xml",
+              "root": "worksheetSortMap in the office/excel/2006/main namespace",
+              "cardinality": "zero or one per worksheet; implicit Internal link from that Worksheet; no outbound ISO/IEC 29500 part links",
+              "presence": "written only by Excel SP1 and later, and only for shared workbooks"
+            }
+          },
+          "viewer_relevance": "Sort-map parts exist to replay shared-workbook revisions, not to change the stored cell grid a viewer already read.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.2.1 Additional Parts, §3.2.1.1 Excel Attached Toolbars Part, §3.2.1.2 Worksheet Sort Map Part, §3.2.2 Microsoft Office Excel Sortmap"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.worksheetSortMap",
+          "kind": "content-model",
+          "subject": [
+            "worksheetSortMap",
+            "rowSortMap",
+            "colSortMap",
+            "row",
+            "col",
+            "ST_SortMapCount"
+          ],
+          "value": {
+            "purpose": "records how a shared-workbook sort permutes rows or columns so later revision logs can retarget formulas",
+            "row_map": "created by a top-to-bottom or bottom-to-top sort; each row child maps oldVal (pre-sort zero-based index) to newVal (post-sort); row indices stay below 1048576",
+            "col_map": "created by a left-to-right or right-to-left sort; column indices stay below 16384",
+            "ref": "ST_Ref bounding the sorted range",
+            "count": "optional; must equal the number of row or col children; ST_SortMapCount is unsigned with a 536870910 ceiling; schema default 20",
+            "root_model": "worksheetSortMap may hold one rowSortMap, one colSortMap, both, or (in degenerate files) neither"
+          },
+          "viewer_relevance": "When applying shared revisions, permute dependent cells according to oldVal/newVal instead of assuming the on-disk order is the sorted order.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.2.2.1 Sortmap Elements, §3.2.2.1.1 col, §3.2.2.1.2 colSortMap, §3.2.2.1.3 row, §3.2.2.1.4 rowSortMap, §3.2.2.1.5 worksheetSortMap, §3.2.2.2.1 ST_SortMapCount"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.excelFormulaDialects",
+          "kind": "behavior",
+          "subject": [
+            "structure-reference",
+            "CF-formula",
+            "DV-formula",
+            "name-formula",
+            "chart-formula",
+            "R1C1-formula",
+            "pivot-formula",
+            "OLE Link formula"
+          ],
+          "value": {
+            "structure_refs": "table-name plus bracketed keywords #All, #Data, #Headers, #Totals, #This Row, or column names; omitted table-name means the formula cell's own table; #This Row must not mix with the other keywords",
+            "conditional_formatting": "no array constants, no structure refs, no union/intersection operators, no 3-D refs",
+            "data_validation": "no array constants, no structure refs, no union/intersection operators",
+            "defined_names": "if the name aliases a formula, that formula may use only 3-D refs",
+            "external_names": "restricted to cells in the same external book, otherwise #REF!",
+            "charts": "must be a 3-D reference or a constant",
+            "r1c1": "same expression grammar as A1 except every cell address is R1C1-style",
+            "pivot": "no user names, array constants, cell refs, structure refs, UDFs, or a banned list that includes GETPIVOTDATA, INDEX, OFFSET, INDIRECT, TODAY, RAND, and the database aggregate family; calculated fields name only pivot fields; calculated items may index by name or by currently displayed position",
+            "ole_link": "name-reference whose oleItem name is four apostrophes"
+          },
+          "viewer_relevance": "Reject or ignore formula dialects that use constructs the host context forbids, rather than evaluating them as ordinary cell formulas.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.2.3 Additional SpreadsheetML Schema, §3.2.3.1 Formulas, §3.2.3.1.1 Structure References, §3.2.3.1.2 Conditional Formatting Formulas, §3.2.3.1.3 Data Validation Formulas, §3.2.3.1.4 Name Formulas, §3.2.3.1.5 External Name Formulas, §3.2.3.1.6 Chart formulas, §3.2.3.1.7 R1C1 formulas, §3.2.3.1.8 Pivot Formulas, §3.2.3.1.9 OLE Link Formulas"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.powerpointAdditionalParts",
+          "kind": "packaging",
+          "subject": [
+            "Legacy Diagram Text part",
+            "Legacy Diagram Text Info part",
+            "SmartTags part"
+          ],
+          "value": {
+            "legacy_diagram_text": {
+              "media": "application/vnd.ms-office.legacyDiagramText",
+              "payload": "OfficeArtClientTextbox binary from the PowerPoint 97-2003 format",
+              "cardinality": "one Internal part per text fragment of a legacy diagram; explicit link from the matching VML Drawing part; no outbound ISO/IEC 29500 links"
+            },
+            "legacy_diagram_text_info": {
+              "media": "application/vnd.ms-office.legacyDocTextInfo",
+              "payload": "DocumentTextInfoContainer binary from the PowerPoint 97-2003 format",
+              "cardinality": "zero or one; implicit Internal link from the Presentation part; no outbound ISO/IEC 29500 links"
+            },
+            "smart_tags": {
+              "media": "application/vnd.ms-powerpoint.smartTags",
+              "payload": "SmartTagStore11Container binary from the PowerPoint 97-2003 format",
+              "cardinality": "zero or one; explicit Internal link from the Presentation part; no outbound ISO/IEC 29500 links"
+            }
+          },
+          "viewer_relevance": "Legacy diagram text lives beside VML, not in modern diagram parts; a viewer that only reads DrawingML will miss it.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.3 PowerPoint, §3.3.1 Additional Parts, §3.3.1.1 Legacy Diagram Text part, §3.3.1.2 Legacy Diagram Text Info part, §3.3.1.3 SmartTags part"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.sharedOfficeAdditionalParts",
+          "kind": "packaging",
+          "subject": [
+            "Embedded Control Persistence Binary Data part",
+            "Quick Access Toolbar Customizations part",
+            "CustomUI part",
+            "CustomUI2 part",
+            "Sensitivity Label Information part"
+          ],
+          "value": {
+            "activex_binary": {
+              "rel": "office/2006 activeXControlBinary suffix",
+              "hosts": "linked from an Embedded Control Persistence part (Word), a Worksheet (Excel), or a slide/master/notes/handout (PowerPoint)",
+              "payload": "whatever the control wrote through persistStorage, persistStream, or persistStreamInit"
+            },
+            "qat": {
+              "media": "application/xml",
+              "root": "customUI in the office/2006/01/customui namespace",
+              "cardinality": "zero or one package-level Internal part; no outbound ISO/IEC 29500 links"
+            },
+            "custom_ui": {
+              "rel": "office/2006 ui/extensibility",
+              "root_ns": "office/2006/01/customui",
+              "may_relate": "Image parts"
+            },
+            "custom_ui2": {
+              "rel": "office/2007 ui/extensibility",
+              "root_ns": "office/2007/10/customui",
+              "covers": "Ribbon plus Backstage",
+              "precedence": "when both CustomUI and CustomUI2 exist, only CustomUI2 is applied"
+            },
+            "sensitivity_labels": {
+              "rel": "office/2020/02 classificationlabels",
+              "root": "labelList as defined by MS-OFFCRYPTO",
+              "path_example": "docMetadata/LabelInfo.xml",
+              "precedence": "an encrypted package's LabelInfo stream wins over this part; the part is used when the file is not IRM-encrypted"
+            }
+          },
+          "viewer_relevance": "Ribbon, QAT, and label XML never affect layout; ActiveX binary parts are opaque unless the control class is hosted.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.4 Shared, §3.4.1 Additional Parts, §3.4.1.1 Embedded Control Persistence Binary Data Part, §3.4.1.2 Quick Access Toolbar Customizations Part, §3.4.1.3 CustomUI Part, §3.4.1.4 CustomUI2 Part, §3.4.1.5 Sensitivity Label Information Part"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.equationXmlFallback",
+          "kind": "behavior",
+          "subject": [
+            "o:equationXml",
+            "VML shape",
+            "Compatibility Mode"
+          ],
+          "value": {
+            "why": "Word Compatibility Mode turns Office Open XML Math into a picture so older Word builds can show it; the original math is stuffed into the VML shape's equationXml attribute",
+            "leaving_compat": "leaving Compatibility Mode replaces the picture with that stored math",
+            "payload": "an entire Word 2003 XML document, attribute-escaped, holding Office Open XML Math",
+            "document_limits": [
+              "no comments, headers, footers, notes, or text boxes",
+              "exactly one paragraph",
+              "that paragraph holds one oMathPara holding one oMath"
+            ],
+            "namespace_split": "oMathPara may contain Math-namespace markup plus selected Word 2003 XML, but not other Office Open XML namespaces"
+          },
+          "viewer_relevance": "In a Compatibility-Mode file, recover math from equationXml rather than OCR-ing the fallback image.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.8 Equation XML, §3.8.1 Introduction, §3.8.2 Basic Format"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.equationXmlNestingLimits",
+          "kind": "invariant",
+          "subject": [
+            "equationXml",
+            "oMathPara",
+            "ctrlPr",
+            "math r",
+            "pict"
+          ],
+          "value": {
+            "read_modes": "a consumer may keep only the Math elements, or keep Word 2003 run properties, bookmarks, and hyperlinks as well",
+            "word2003_may_hold_math": "the Word 2003 hlink element and AML content may wrap Math runs and Math objects (acc, bar, f, nary, rad, and the rest of the object list)",
+            "ctrlPr": "may hold one AML annotation or one Word 2003 rPr",
+            "oMath_and_args": "oMath plus deg, den, e, fName, lim, num, sub, and sup may hold AML annotations, Word 2003 hyperlinks, and permStart/permEnd, after argPr and before ctrlPr",
+            "math_run": "at most one Word 2003 rPr (Math rPr comes first if both exist), then optional fldChar, hyphen, page-number, pict, symbol, and tab children",
+            "word_limits": [
+              "character styles via rStyle are dropped on recovery",
+              "a pict child makes the attribute unrecoverable",
+              "bookmarks inside a QUOTE field's equationXml are lost"
+            ]
+          },
+          "viewer_relevance": "If equationXml contains a pict, keep the image; otherwise rebuild OMML and reapply Word 2003 rPr color and italics.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.8.3 Reading the equationXml attribute, §3.8.4 Word 2003 XML elements which can contain Office Open XML Math elements, §3.8.5 Office Open XML Math elements which can contain Word 2003 XML elements, §3.8.6 Limitations in Word"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist for MS-OI29500 Word, Excel, PowerPoint, and shared extension parts",
+          "value": [
+            "resolve Word customizations from the Main Document and Glossary, and load at most one attachedToolbars.bin CTBWRAPPER",
+            "match mail-merge recipients by hash, honoring an omitted active flag as include",
+            "walk ruby with customXml, fldSimple, hyperlink, sdt, and move marks still attached",
+            "prefer gfxdata DrawingML when the VML shapeCheckSum is non-empty; otherwise draw the VML",
+            "apply worksheet sort maps only when replaying shared-workbook revisions",
+            "evaluate structure references, CF, DV, names, charts, R1C1, pivot, and OLE-link formulas under their own bans",
+            "read PowerPoint legacy diagram text from VML relationships, not from modern diagram parts",
+            "apply CustomUI2 instead of CustomUI when both exist, and prefer an IRM LabelInfo stream over the classificationlabels part",
+            "recover Compatibility-Mode math from equationXml unless a pict child is present"
+          ],
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1 Word"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.2 Excel"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.3 PowerPoint"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.4 Shared"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.8 Equation XML"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
