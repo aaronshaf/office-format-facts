@@ -1,0 +1,130 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-openformula-logical-functions",
+  "facts": [
+    {
+      "id": "odf.of.logic.familyRole",
+      "kind": "content-model",
+      "subject": ["logical functions"],
+      "value": "The logical function family supplies constants TRUE and FALSE, converters AND/OR/NOT/XOR, conditional IF variants, and error-guard IFERROR/IFNA distinct from bitwise bit-operation functions.",
+      "viewer_relevance": "Route spreadsheet AND(12;10) through logical coercion, not integer bitwise AND.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.15.1 General" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.logic.constants",
+      "kind": "behavior",
+      "subject": ["TRUE", "FALSE"],
+      "value": {
+        "TRUE": "nullary TRUE() returns logical true; in numeric context automatic conversion yields 1 when ISNUMBER(TRUE()) is true",
+        "FALSE": "nullary FALSE() returns logical false with analogous numeric conversion rules"
+      },
+      "viewer_relevance": "Do not assume TRUE compares equal to the number 1 unless the host numeric model defines that identity.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.15.3 FALSE, §6.15.9 TRUE" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.logic.andOr",
+      "kind": "behavior",
+      "subject": ["AND", "OR"],
+      "value": {
+        "AND": "requires at least one argument; returns TRUE only if every argument is TRUE; a single argument acts as conversion to Logical",
+        "OR": "requires at least one argument; returns FALSE only if every argument is FALSE; any TRUE forces TRUE",
+        "zero_args": "zero-argument AND or OR may yield Logical or Error per evaluator",
+        "array_context": "in array mode AND/OR fold all scalar arguments like SUM rather than mapping per matrix cell; per-element logic uses arithmetic operators in array context"
+      },
+      "viewer_relevance": "Error operands can propagate so AND/OR results may be Error instead of a boolean.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.15.2 AND, §6.15.8 OR" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.logic.notXor",
+      "kind": "behavior",
+      "subject": ["NOT", "XOR"],
+      "value": {
+        "NOT": "single Logical operand flips TRUE to FALSE and FALSE to TRUE",
+        "XOR": "odd count of TRUE arguments yields TRUE; even count yields FALSE; one argument converts to Logical"
+      },
+      "viewer_relevance": "XOR is parity-based, not a pairwise exclusive-or chain shortcut.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.15.7 NOT, §6.15.10 XOR" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.logic.ifShortCircuit",
+      "kind": "behavior",
+      "subject": ["IF"],
+      "value": "IF evaluates Condition first and executes short-circuit selection: evaluates only IfTrue when Condition is TRUE and only IfFalse when FALSE, never both branches in one call.",
+      "viewer_relevance": "Side-effecting or expensive formulas may safely sit in the unevaluated IF branch.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.15.4 IF" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.logic.ifArityCases",
+      "kind": "behavior",
+      "subject": ["IF"],
+      "value": {
+        "one_param": "IF(Condition) maps to TRUE when Condition is TRUE and FALSE when FALSE",
+        "two_param": "IF(Condition;IfTrue) uses FALSE as IfFalse; IF(Condition;) treats missing IfTrue as 0",
+        "three_param": "empty IfTrue between double semicolons is 0; empty IfFalse after trailing semicolon is 0"
+      },
+      "viewer_relevance": "Parser must distinguish omitted versus empty parameters when semicolons appear without values.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.15.4 IF" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.logic.iferrorIfna",
+      "kind": "behavior",
+      "subject": ["IFERROR", "IFNA"],
+      "value": {
+        "IFERROR": "evaluate X once; when ISERROR(X) return Alternative else return X",
+        "IFNA": "evaluate X once; when ISNA(X) return Alternative else return X",
+        "equivalence": "matches IF(ISERROR(X);Alternative;X) or IF(ISNA(X);Alternative;X) but avoids double evaluation of X"
+      },
+      "viewer_relevance": "Use IFERROR/IFNA when X is expensive or impure; plain IF duplicates evaluation.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.15.5 IFERROR, §6.15.6 IFNA" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.logic.errorOutcomes",
+      "kind": "behavior",
+      "subject": ["logical functions", "Error"],
+      "value": "Because operands may be Errors, logical functions that accept parameters can return TRUE, FALSE, or an Error rather than a strict boolean.",
+      "viewer_relevance": "Propagate #DIV/0! and similar through AND/OR unless a guard like IFERROR intercepts them.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.15.1 General" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.logic.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["logical functions"],
+      "value": [
+        "1. Short-circuit IF branches and single-evaluate IFERROR/IFNA.",
+        "2. Implement all IF semicolon placeholder combinations.",
+        "3. Keep logical AND/OR separate from BITAND-style bitwise ops.",
+        "4. Fold AND/OR across scalars in array context unless array operators are used.",
+        "5. Allow logical functions to surface Error results from operands."
+      ],
+      "viewer_relevance": "Checklist for ODF logical evaluation parity in ODS hosts.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.15 Logical Functions (synthesized)" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}
