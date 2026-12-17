@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: fbb9b610d359
+facts-digest: 104823aab65d
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 214 |
-| Unique facts | 3171 |
+| Fact sets | 216 |
+| Unique facts | 3211 |
 | Mappings | 52 |
-| Pages | 215 |
+| Pages | 217 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -40,6 +40,8 @@ facts-digest: fbb9b610d359
 | dml-smartart-diagrams | 14 | 12 | 0 | 2 | 0 |
 | dml-spreadsheet-drawings | 17 | 15 | 0 | 2 | 0 |
 | dml-theme-colors | 12 | 11 | 0 | 1 | 2 |
+| ecma-supporting-ml-drawing | 20 | 20 | 0 | 0 | 0 |
+| ecma-supporting-ml-shared-services | 20 | 20 | 0 | 0 | 0 |
 | formula-evaluator-semantics | 15 | 14 | 0 | 1 | 0 |
 | iwork-container-iwa-framing | 15 | 0 | 0 | 15 | 0 |
 | iwork-keynote-kn-slides | 17 | 0 | 0 | 17 | 0 |
@@ -244,13 +246,13 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 214 |
-| Unique facts | 3171 |
+| Fact sets (total) | 216 |
+| Unique facts | 3211 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
-| Fact sets with paired corpus fixture(s) | 134 |
+| Fact sets with paired corpus fixture(s) | 136 |
 | Fact sets with Alloy corpus fixture(s) | 32 |
-| Fact sets with any corpus fixture | 138 |
+| Fact sets with any corpus fixture | 140 |
 
 ### Per fact set
 
@@ -275,6 +277,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | dml-smartart-diagrams | 14 | dml-guides-effects (12) | smartart_diagrams | — |
 | dml-spreadsheet-drawings | 17 | — | — | — |
 | dml-theme-colors | 12 | theme-colors (15) | theme_colors | 2 paired |
+| ecma-supporting-ml-drawing | 20 | — | — | 1 paired |
+| ecma-supporting-ml-shared-services | 20 | — | — | 1 paired |
 | formula-evaluator-semantics | 15 | formula-semantics (22) | — | 2 paired |
 | iwork-container-iwa-framing | 15 | iwork-iwa (10) | iwork_iwa | — |
 | iwork-keynote-kn-slides | 17 | — | — | — |
