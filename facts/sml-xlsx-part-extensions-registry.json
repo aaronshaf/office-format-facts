@@ -1,0 +1,445 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-part-extensions-registry",
+  "facts": [
+    {
+      "id": "sml.xlsxExtReg.carriageRules",
+      "kind": "packaging",
+      "subject": ["ext", "extLst", "Ignorable", "AlternateContent"],
+      "value": {
+        "identity": "each ext child is identified by its uri attribute, a braced GUID",
+        "carriage": "an extension must be reached through the extLst child, the Ignorable attribute, or an AlternateContent choice so that other implementations can skip it",
+        "fallback": "where a choice is defined, a fallback element carries the older representation"
+      },
+      "viewer_relevance": "Match extensions by the uri GUID in each part's registry and keep the rest of the element when the GUID is unknown.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4 Extensions by Part (introduction)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.connections",
+      "kind": "mapping",
+      "subject": ["connections extLst", "connection"],
+      "value": {
+        "parent": "connection element extLst",
+        "uris": {
+          "D79990A0-CA42-45E3-83F4-45C500A0EAA5": "connection",
+          "DE250136-89BD-433C-8126-D09CA5730AF9": "connection"
+        }
+      },
+      "viewer_relevance": "Two different GUIDs both wrap a connection child. Read the child by its element name regardless of which GUID matched.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.1 Connections" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.drawingSlicerChoice",
+      "kind": "packaging",
+      "subject": ["oneCellAnchor", "twoCellAnchor", "grpSp", "absoluteAnchor", "slicer", "sp"],
+      "value": {
+        "host_elements": ["oneCellAnchor", "twoCellAnchor", "grpSp", "absoluteAnchor"],
+        "added_child": "AlternateContent",
+        "choice": {
+          "namespace": "2010 slicer drawing namespace",
+          "child": "slicer"
+        },
+        "fallback": "sp, a plain drawing shape"
+      },
+      "viewer_relevance": "Render the slicer shape when the choice namespace is understood and fall back to the sp shape otherwise. Slicer frames can sit inside any of the four anchor kinds and inside grouped shapes.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.2 Drawing" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.externalOleItems",
+      "kind": "packaging",
+      "subject": ["oleItems", "oleItem"],
+      "value": {
+        "host": "oleItems element",
+        "added_child": "AlternateContent",
+        "choice": {
+          "namespace": "2009 spreadsheetML main namespace, version 9 variant",
+          "child": "oleItem"
+        },
+        "fallback": "oleItem as defined in the base spreadsheetML schema"
+      },
+      "viewer_relevance": "Read the OLE item list from the choice branch when it is understood and from the base oleItem otherwise. Both branches describe the same external objects.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.3 External Workbook References" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.metadataTypes",
+      "kind": "mapping",
+      "subject": ["futureMetadata extLst", "metadataType"],
+      "value": {
+        "parent": "extLst of a futureMetadata element",
+        "linkage": "each futureMetadata element is tied to a metadataType by its name attribute",
+        "uris": {
+          "3E2802C4-A4D2-4D8B-9148-E3BE6C30E623": "XLRICHVALUE",
+          "BDBB8CDC-FA1E-496E-A857-3C3F30C029C3": "XLDAPR"
+        }
+      },
+      "viewer_relevance": "XLRICHVALUE binds rich value indices to cells, and XLDAPR binds dynamic array metadata. Look up the metadataType named by the matching futureMetadata name.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.4 Metadata" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.pivotTableExt",
+      "kind": "mapping",
+      "subject": ["pivotTableDefinition extLst", "pivotField", "dataField", "filter"],
+      "value": {
+        "table_level": {
+          "parent": "extLst of pivotTableDefinition",
+          "uris": {
+            "962EF5D1-5CA2-4C93-8EF4-DBF5C05439D2": "pivotTableDefinition",
+            "44433962-1CF7-4059-B4EE-95C3D5FFCF73": "pivotTableData",
+            "C510F80B-63DE-4267-81D5-13C33094786E": "pivotTableServerFormats",
+            "E67621CE-5B39-4880-91FE-76760E9C1902": "pivotTableUISettings",
+            "747A6164-185A-40DC-8AA5-F01512510D54": "pivotTableDefinition16"
+          }
+        },
+        "field_level": {
+          "parent": "extLst of pivotField",
+          "uris": { "2946ED86-A175-432A-8AC1-64E0C546D7DE": "pivotField" }
+        },
+        "data_field_level": {
+          "parent": "extLst of dataField",
+          "uris": { "E15A36E0-9728-4E99-A89B-3F7291B0FE68": "dataField" }
+        },
+        "filter_level": {
+          "parent": "extLst of a filter element",
+          "uris": { "0605FD5F-26C8-4AEB-8148-2DB25E43C511": "pivotFilter" }
+        }
+      },
+      "viewer_relevance": "Read pivot-table extensions at four nesting levels. The same GUID family can appear on a field, a data field, or a filter, so apply the child name together with the parent.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.5 Pivot Table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.pivotCacheExt",
+      "kind": "mapping",
+      "subject": ["pivotCacheDefinition extLst", "cacheField", "cacheHierarchy", "calculatedMember", "cacheSource extLst"],
+      "value": {
+        "definition_level": {
+          "parent": "extLst of pivotCacheDefinition",
+          "uris": {
+            "725AE2AE-9491-48BE-B2B4-4EB974FC3084": "pivotCacheDefinition",
+            "5DA0FC9A-693D-419C-AD59-312A39285967": "timelinePivotCacheDefinition",
+            "ABF5C744-AB39-4B91-8756-CFA1BBC848D5": "pivotCacheIdVersion"
+          }
+        },
+        "field_and_hierarchy": {
+          "uris": {
+            "63CAB8AC-B538-458D-9797-405883B0398D": "cacheField",
+            "4F2E5C28-24EA-4EB8-9CBF-B6C8F9C3D259": "cachedUniqueNames",
+            "8CF416AD-EC4C-4ABA-99F5-12A058AE0983": "cacheHierarchy",
+            "B97F6D7D-B522-45F9-BDA1-12C45D357490": "cacheHierarchy"
+          }
+        },
+        "calculated_and_source": {
+          "uris": {
+            "0C70D0D5-359C-4A49-802D-23BBF952B5CE": "calculatedMember",
+            "57DEB092-E4DC-418E-9C9A-C0C97F8552CB": "calculatedMember",
+            "F057638F-6D5F-4E77-A914-E7F072B9BCA8": "sourceConnection"
+          }
+        }
+      },
+      "viewer_relevance": "Two GUIDs map to cacheHierarchy and two map to calculatedMember, so the child name, not the GUID, selects the reader. The cacheSource extension links the cache to a connection.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.6 Pivot Table Cache Definition" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.queryAndSlicerCacheExt",
+      "kind": "mapping",
+      "subject": ["queryTable extLst", "slicerCacheDefinition extLst"],
+      "value": {
+        "query_table": {
+          "uris": { "883FBD77-0823-4A55-B5E3-86C4891E6966": "queryTable" }
+        },
+        "slicer_cache": {
+          "uris": {
+            "03082B11-2C62-411C-B77F-237D8FCFBE4C": "slicerCachePivotTables",
+            "2F2917AC-EB37-4324-AD4E-5DD8C200BD13": "tableSlicerCache",
+            "470722E0-AACD-4C17-9CDC-17EF765DBC7E": "slicerCacheHideItemsWithNoData"
+          }
+        }
+      },
+      "viewer_relevance": "A slicer cache can bind to pivot tables or to a table. Choose the branch by the child name, and keep hide-items-with-no-data as an independent flag.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.7 Query Table, §2.2.4.8 SlicerCache" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.stylesExt",
+      "kind": "mapping",
+      "subject": ["styleSheet extLst", "font", "xf", "dxf"],
+      "value": {
+        "style_sheet": {
+          "uris": {
+            "EB79DEF2-80B8-43E5-95BD-54CBDDF9020C": "slicerStyles",
+            "46F421CA-312F-682F-3DD2-61675219B42D": "dxfs",
+            "9260A510-F301-46A8-8635-F512D64BE5F5": "timelineStyles",
+            "A0A4C193-F2C1-4FCB-8827-314CF55A85BB": "dxfs"
+          }
+        },
+        "cell_xf": {
+          "parent": "extLst of an xf in cellXfs",
+          "uris": { "C7286773-470A-42A8-94C5-96B5CB345126": "xfComplementExt" }
+        },
+        "dxf": {
+          "parent": "extLst of a dxf in dxfs",
+          "uris": { "0417FA29-78FA-4A13-93AC-8FF0FAFDF519": "DXFComplementExt" }
+        }
+      },
+      "viewer_relevance": "Two GUIDs both carry a dxfs child, one at the style sheet level for slicers and one for timelines. Keep those two style lists separate, and link xfComplementExt and DXFComplementExt to the feature property bag.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.9 Styles" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.tableExt",
+      "kind": "mapping",
+      "subject": ["table extLst"],
+      "value": {
+        "parent": "extLst of a table definition",
+        "uris": { "504A1906-F514-4F6F-8877-14C23A59335A": "table" }
+      },
+      "viewer_relevance": "The single table extension wraps a table child, so a reader that ignores it still loads the base table definition.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.10 Table Definition" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.workbookCoreExt",
+      "kind": "mapping",
+      "subject": ["workbook extLst", "pivotCaches", "slicerCaches", "workbookPr", "dataModel", "calcFeatures", "externalLinkPr"],
+      "value": {
+        "parent": "extLst of the workbook element",
+        "uris": {
+          "876F7934-8845-4945-9796-88D515C7AA90": "pivotCaches",
+          "BBE1A952-AA13-448E-AADC-164F8A28A991": "slicerCaches",
+          "79F54976-1DA5-4618-B147-4CDE4B953A38": "workbookPr",
+          "841E416B-1EF1-43B6-AB56-02D37102CBD5": "pivotCaches",
+          "983426D0-5260-488C-9760-48F4B6AC55F4": "pivotTableReferences",
+          "A2CB5862-8E78-49C6-8D9D-AF26E26ADB89": "timelineCachePivotCaches",
+          "D0CA8CA8-9F24-4464-BF8E-62219DCF47F9": "timelineCacheRefs",
+          "140A7094-0E35-4892-8432-C4D2E57EDEB5": "workbookPr",
+          "FCE2AD5D-F65C-4FA6-A056-5C36A1767C68": "dataModel",
+          "B58B0392-4F1F-4190-BB64-5DF3571DCE5F": "calcFeatures",
+          "FCE6A71B-6B00-49CD-AB44-F6B1AE7CDE65": "externalLinkPr"
+        }
+      },
+      "viewer_relevance": "Several GUIDs share a child name (pivotCaches, workbookPr), so resolve by child element and not by GUID alone. Data model and calc feature flags live here, not on the sheet.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.11 Workbook" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.workbookModernExt",
+      "kind": "mapping",
+      "subject": ["workbook extLst", "externalCodeService", "version", "externalCodeServiceImageAsInput", "ModelTimeGroupings"],
+      "value": {
+        "parent": "extLst of the workbook element (2023 to 2025 additions)",
+        "uris": {
+          "FA53438D-04C0-449E-B49E-183307DE486D": "externalCodeService",
+          "D14903EA-33C4-47F7-8F05-3474C54BE107": "version",
+          "197E6ECD-B69A-414C-8033-1280256DF6DC": "externalCodeServiceImageAsInput",
+          "9835A34E-60A6-4A7C-AAB8-D5F71C897F49": "ModelTimeGroupings"
+        }
+      },
+      "viewer_relevance": "These are the newest workbook-level extensions. Keep them in the workbook extLst and ignore them safely when the reader does not implement the code service or compatibility version.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.11 Workbook" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.worksheetExt",
+      "kind": "mapping",
+      "subject": ["worksheet extLst", "conditionalFormattings", "dataValidations", "sparklineGroups", "slicerList", "filterColumn"],
+      "value": {
+        "parent": "extLst of the worksheet element",
+        "uris": {
+          "78C0D931-6437-407D-A8EE-F0AAD7539E65": "conditionalFormattings",
+          "CCE6A557-97BC-4B89-ADB6-D9C93CAAB3DF": "dataValidations",
+          "05C60535-1F16-4FD2-B633-F4F36F0B64E0": "sparklineGroups",
+          "A8765BA9-456A-4DAB-B4F3-ACF838C121DE": "slicerList",
+          "FC87AEE6-9EDD-4A0A-B7FB-166176984837": "protectedRanges",
+          "01252117-D84E-4E92-8308-4BE1C098FCBB": "ignoredErrors",
+          "F7C9EE02-42E1-4005-9D12-6889AFFD525C": "webExtensions",
+          "7E03D99C-DC04-49D9-9315-930204A7B6E9": "timelineRefs",
+          "B025F937-C7B1-47D3-B67F-A62EFF666E3E": "id",
+          "0FC57C36-975A-43D2-8416-536B9B585D1B": "richSortCondition",
+          "68452572-C921-441B-96FD-77FB3E787301": "filterColumn"
+        }
+      },
+      "viewer_relevance": "The worksheet extLst carries most x14 features. Each child is independent, so an unknown child can be skipped while the others still apply.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.12 Worksheet" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.externalCodeServiceModel",
+      "kind": "attributes",
+      "subject": ["externalCodeService", "externalCodeServiceImageAsInput"],
+      "value": {
+        "externalCodeService": {
+          "namespace": "2023 externalCodeService namespace",
+          "attributes": {
+            "autoShow": "unsigned integer; selects the automatic display mode for the service in the user interface",
+            "timeout": "unsigned integer, the maximum time in seconds for a formula that depends on the service"
+          }
+        },
+        "externalCodeServiceImageAsInput": {
+          "namespace": "2025 externalCodeService2 namespace",
+          "attributes": {
+            "maxWidth": "unsigned integer, maximum image width in pixels",
+            "maxHeight": "unsigned integer, maximum image height in pixels"
+          }
+        }
+      },
+      "viewer_relevance": "Store the timeout and image bounds as received. Do not run the external service; a viewer only needs to keep these values intact.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.4.101 externalCodeService, §2.4.110 externalCodeServiceImageAsInput, §2.6.247 to §2.6.248, §2.6.264 to §2.6.265" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.pythonAndDxfComplementLinks",
+      "kind": "packaging",
+      "subject": ["python", "DXFComplement", "pythonScripts", "environmentDefinition"],
+      "value": {
+        "python": {
+          "namespace": "2023 python namespace",
+          "children": ["environmentDefinition", "pythonScripts", "extLst"]
+        },
+        "DXFComplement": {
+          "namespace": "2022 featurepropertybag namespace",
+          "requirement": "a feature property bag part must be present in the package whenever this element exists",
+          "index": "zero-based index into the mapped feature property bags array"
+        }
+      },
+      "viewer_relevance": "The python element is the same element covered by the rich data set, so use that page for script encoding. A DXFComplement without its bag part is invalid package content.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.4.102 python, §2.4.103 DXFComplement, §2.6.249 to §2.6.255" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.pivotCalculationExt",
+      "kind": "content-model",
+      "subject": ["aggregationInfo", "featureSupportInfo", "pivotAreaReferenceSubtotals", "pivotFieldSubtotals", "pivotFieldSubtotalLineItems"],
+      "value": {
+        "aggregationInfo": {
+          "attributes": {
+            "aggregationType": "an ST_AggregationType value used when the classic subtotal attribute does not cover the case",
+            "sourceField": "zero-based index into the pivot field list that this data item summarizes"
+          },
+          "precedence": "when present, the subtotal attribute on the data field item is ignored"
+        },
+        "featureSupportInfo": {
+          "attributes": { "featureName": "string naming a versioned pivot feature" },
+          "effect": "a reader that supports the named feature may skip the field"
+        },
+        "pivotAreaReferenceSubtotals": "a list of subtotal-type children for a pivot area reference",
+        "pivotFieldSubtotals": "custom subtotal set on a pivot field",
+        "pivotFieldSubtotalLineItems": "one subtotal type per pivot line"
+      },
+      "viewer_relevance": "Read aggregationInfo before the classic subtotal attribute so the newer aggregation wins. Treat featureSupportInfo as an optional hint and keep the field if the feature name is unknown.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.4.104, §2.4.105, §2.4.111, §2.4.113, §2.4.114; §2.6.256, §2.6.257, §2.6.266 to §2.6.271" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.compatibilityVersionAndDataIcons",
+      "kind": "attributes",
+      "subject": ["version", "showDataTypeIcons", "showDataTypeIconsCustomSheetView"],
+      "value": {
+        "version": {
+          "namespace": "2024 workbookCompatibilityVersion namespace",
+          "attributes": {
+            "warnBelowVersion": "unsigned integer, the lowest compatibility version that still supports the workbook contents",
+            "setVersion": "unsigned integer, the compatibility version of the workbook; never less than warnBelowVersion"
+          }
+        },
+        "showDataTypeIcons": {
+          "namespace": "2023 showDataTypeIcons namespace",
+          "attribute": "visible, a boolean",
+          "placements": ["sheet view extLst", "custom sheet view extLst (showDataTypeIconsCustomSheetView)"]
+        }
+      },
+      "viewer_relevance": "Warn the user when the workbook was saved at a compatibility version above the viewer's level, using warnBelowVersion. Icon visibility is set per sheet view and separately per custom view.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.4.107 to §2.4.109; §2.6.259 to §2.6.263" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.pivotRefreshAndDataSource",
+      "kind": "content-model",
+      "subject": ["autoRefresh", "pivotCacheDataSource", "richInfo", "dataSourceClean"],
+      "value": {
+        "autoRefresh": {
+          "namespace": "2024 pivotAutoRefresh namespace",
+          "type": "boolean, true when the cache refreshes when source data changes"
+        },
+        "pivotCacheDataSource": {
+          "namespace": "2025 pivotDataSource namespace",
+          "forms": ["an xm:f formula, with no ref attribute", "a ref attribute naming one cell that holds a dynamic array, with no f"]
+        },
+        "richInfo": {
+          "namespace": "2022 pivotRichData namespace",
+          "attributes": {
+            "pivotCacheGuid": "must equal the pivotCacheId of the preceding cache definition",
+            "pivotIgnoreInvalidCache": "boolean; the ignore flag on the cache definition should be skipped when rich pivot records are used",
+            "r:id": "relationship to the rich pivot records part"
+          }
+        },
+        "dataSourceClean": {
+          "namespace": "2026 pivotDataSourceClean namespace",
+          "type": "boolean, default false; if present it must be true, meaning the cache matched the source at save time"
+        }
+      },
+      "viewer_relevance": "A dynamic-array pivot source is either a formula or a single-cell ref, never both. Trust the cache as current only when dataSourceClean is present and true.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.4.106, §2.4.112, §2.4.115, §2.4.116; §2.6.258, §2.6.267" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxExtReg.viewerChecklist",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "match every ext child by its uri GUID inside the part it appears in, since GUIDs can repeat across parts with different meanings",
+        "keep the Workbook, Worksheet, and Styles extension lists intact even when a child is not rendered",
+        "use the child element name, not the GUID alone, to choose a reader when two GUIDs map to the same child",
+        "preserve compatibility, externalCodeService, and aggregation values verbatim on round trip",
+        "treat dataSourceClean as trusted only when it is present and true",
+        "defer rich-data and python semantics to the rich data page and treat DXFComplement as requiring its feature property bag part"
+      ],
+      "viewer_relevance": "Run this checklist before interpreting any ext block, so that a GUID-only match is never taken as sufficient.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4 Extensions by Part (synthesized from §2.2.4.1 to §2.2.4.12 and §2.4 / §2.6 modern elements)" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}

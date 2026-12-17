@@ -1,0 +1,320 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-formula-grammar-functions",
+  "facts": [
+    {
+      "id": "sml.xlsxFormula.extensibilityRefAdjust",
+      "kind": "behavior",
+      "subject": ["f", "ref", "sqref"],
+      "value": {
+        "scope": "global f, ref, and sqref elements nested inside an ext block",
+        "rule": "cell references held in those elements may be shifted when worksheet layout changes, even if the surrounding ext is not recognized",
+        "implication": "unknown ext payloads still take part in reference adjustment"
+      },
+      "viewer_relevance": "Keep unrecognized ext content that carries these elements, and apply row and column insert or delete shifts to the references inside it.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.1 SpreadsheetML Extensibility Elements" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.grammarEntry",
+      "kind": "content-model",
+      "subject": ["formula", "solo-function", "argument-list", "function-call"],
+      "value": {
+        "top_level": "a formula is either an expression or the solo worksheet-only PY call",
+        "solo_call": "_xlfn._xlws.PY followed by py parameters, with nothing else in the formula",
+        "whitespace": "space and CR LF tokens may surround expressions and arguments",
+        "reference_branch": "a parallel reference-only branch exists so that range, union, and intersection forms are restricted to reference-valued operands",
+        "argument_count": "an argument list holds one to 254 arguments; empty argument slots are legal",
+        "function_names": "predefined names, _xlfn. future names, _xlfn._xlws. worksheet-only names, and user-defined names are all accepted by the function-name rule"
+      },
+      "viewer_relevance": "Parse with a grammar that keeps a reference-only branch. A PY formula is a complete formula on its own and cannot be mixed with other operators.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formulas, §2.2.3 Functions" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.constantsArraysErrors",
+      "kind": "value-space",
+      "subject": ["logical-constant", "numerical-constant", "string-constant", "error-constant", "array-constant"],
+      "value": {
+        "logical": ["TRUE", "FALSE"],
+        "number": "optional leading minus, a digit run with optional fractional part, and an optional E exponent with optional sign",
+        "string": "double-quoted text in which an embedded double quote is written as two double quotes",
+        "error_literals": ["#REF!", "#DIV/0!", "#N/A", "#NAME?", "#NULL!", "#NUM!", "#VALUE!", "#GETTING_DATA"],
+        "array_delimiters": "braces wrap the array, commas separate columns, semicolons separate rows",
+        "array_elements": "constants only; references, operators, and nested arrays are excluded",
+        "array_shape": "every row must contain the same number of columns"
+      },
+      "viewer_relevance": "Accept #GETTING_DATA as a literal next to the classic error set. Build array constants as a rectangular grid of scalar constants.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formulas (constant, error-constant, array-constant productions)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.operatorSet",
+      "kind": "content-model",
+      "subject": ["infix-operator", "prefix-operator", "postfix-operator", "reference operators"],
+      "value": {
+        "value_infix": ["^", "*", "/", "+", "-", "&", "=", "<>", "<", "<=", ">", ">="],
+        "prefix": ["+", "-"],
+        "postfix": ["%"],
+        "reference_infix": {
+          "range": ":",
+          "union": "comma",
+          "intersection": "space"
+        },
+        "argument_context": "inside an argument list only range and intersection are allowed as reference operators, because the comma is the argument separator",
+        "precedence": "the ABNF productions are unordered and carry no precedence table"
+      },
+      "viewer_relevance": "Do not infer operator precedence from the grammar alone. Take it from a separate source and treat comma and space as reference operators only outside argument lists.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formulas (operator, infix-operator, ref-infix-operator productions)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.cellReferenceForms",
+      "kind": "content-model",
+      "subject": ["A1-reference", "A1-cell", "A1-area", "R1C1-cell-reference"],
+      "value": {
+        "column_letters": "one or two letters, or three letters that stop at XFD",
+        "row_numbers": "from 1 to 1048576",
+        "absolute_marker": "a dollar sign may prefix the column or the row independently",
+        "forms": ["single cell", "cell:cell rectangular area", "column:column span", "row:row span"],
+        "r1c1": "R<row> and C<column> productions are defined with the same bounds, columns to 16384 and rows to 1048576"
+      },
+      "viewer_relevance": "Validate column letters against the XFD ceiling and row numbers against 1048576 before resolving a reference. R1C1 text is a valid cell reference production, but it is excluded from name forms.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formulas (A1-reference, R1C1-cell-reference productions)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.sheetPrefixesAndSpans",
+      "kind": "content-model",
+      "subject": ["workbook-index", "single-sheet-reference", "sheet-range-reference", "bang-reference", "external-cell-reference"],
+      "value": {
+        "workbook_index": "a bracketed whole number, for example an external book slot",
+        "sheet_name": "non-empty; may not contain operators, apostrophes, brackets, backslash, or question mark; quoted with apostrophes when special, where a doubled apostrophe escapes one apostrophe",
+        "single_sheet": "sheet!A1 or sheet!#REF!",
+        "three_dimensional_range": "first-sheet:last-sheet!A1, a span over consecutive sheets",
+        "bang_reference": "a leading exclamation mark followed by a reference, with no sheet name",
+        "external_cell": "an optional workbook index before a sheet name or a sheet span"
+      },
+      "viewer_relevance": "Split the sheet prefix from the reference before resolving. A three-dimensional span needs a sheet order to expand. Bang references are excluded from cell formulas (see sml.xlsxFormula.cellContext).",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formulas (book-prefix, single-sheet, sheet-range, external-cell-reference productions)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.structuredReferences",
+      "kind": "content-model",
+      "subject": ["structure-reference", "table-identifier", "intra-table-reference"],
+      "value": {
+        "table_name": "may be omitted; then the table that encloses the formula supplies the name. A written name is matched against the table display names",
+        "keywords": ["[#All]", "[#Data]", "[#Headers]", "[#Totals]", "[#This Row]"],
+        "keyword_lists": ["[#Headers],[#Data]", "[#Data],[#Totals]"],
+        "column_range": "[first]:[last] between two bracketed column names",
+        "single_column": "a bracketed simple column name",
+        "empty_selector": "[] addresses the whole table body as a reference"
+      },
+      "viewer_relevance": "Resolve the table by displayName first, then apply the keyword or column selector to that table's ranges. Unknown table names are invalid, not defined names.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formulas (structure-reference, table-identifier, intra-table-reference productions)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.nameRules",
+      "kind": "invariant",
+      "subject": ["name", "name-start-character", "name-characters"],
+      "value": {
+        "start": "underscore, backslash, a letter, or a non-ASCII base character",
+        "continuation": "the start set plus digits, period, and question mark",
+        "forbidden_forms": ["TRUE or FALSE", "a cell reference", "a function name from the function lists", "a command name", "a future function name", "an R1C1 cell reference", "a worksheet-only function name"]
+      },
+      "viewer_relevance": "Reject defined names that match a boolean, a cell address, or a function name, even when the grammar would otherwise accept the characters.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formulas (name productions and the list of forbidden name forms)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.letLambdaParameters",
+      "kind": "content-model",
+      "subject": ["LET", "LAMBDA", "parameter-name", "lambda-parameter-name"],
+      "value": {
+        "LET": "one to 126 name and value pairs, then one final expression",
+        "LAMBDA": "up to 252 parameter names, then one body argument",
+        "parameter_prefix": "parameter names carry the _xlpm. prefix in the grammar; LAMBDA parameter names may also use the xlop. prefix",
+        "prefix_meaning": "_xlpm. marks a binding name, not a function, so it is not a future-function prefix"
+      },
+      "viewer_relevance": "Bind these names to the call instead of looking them up as workbook defined names. Each LET name carries a value argument directly after it.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formulas (parameter-name, lambda-parameter-name, let-params, lambda-params productions)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.futurePrefixesAndAbsentOperators",
+      "kind": "mapping",
+      "subject": ["_xlfn.", "_xlfn._xlws.", "_xlpm.", "xlop.", "_xludf.", "_xleta."],
+      "value": {
+        "_xlfn.": "marks a function introduced after the base function set; the function-name rule accepts it through future-function-list",
+        "_xlfn._xlws.": "marks worksheet-only functions, listed as FILTER, PY, and SORT",
+        "_xlpm.": "marks LET and LAMBDA binding names",
+        "xlop.": "accepted as an alternate LAMBDA parameter prefix",
+        "absent": "_xludf. and _xleta. do not appear anywhere in this release's grammar or function list. The spill operator, implicit intersection operator, and rich-value dot access are also not defined by the formula grammar here"
+      },
+      "viewer_relevance": "Preserve _xlfn., _xlws., and _xlpm. prefixes verbatim when round-tripping. Do not synthesize _xludf. or _xleta. handling from this spec; find those forms in the modern extensions page instead.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formulas, §2.2.3 Functions (prefix productions)" }
+      ],
+      "note": "Absence of _xludf., _xleta., spill, implicit intersection, and dot access is an observation about this grammar revision, not a statement that Excel lacks them.",
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.futureFunctionCatalog",
+      "kind": "mapping",
+      "subject": ["future-function-list", "worksheet-only-function-list"],
+      "value": {
+        "prefixed_names": 149,
+        "worksheet_only_names": ["_xlfn._xlws.FILTER", "_xlfn._xlws.PY", "_xlfn._xlws.SORT"],
+        "unprefixed_table_rows": ["WORKDAY.INTL", "NETWORKDAYS.INTL", "ECMA.CEILING", "ISO.CEILING"],
+        "examples": ["_xlfn.LAMBDA", "_xlfn.LET", "_xlfn.MAP", "_xlfn.BYROW", "_xlfn.ISOMITTED", "_xlfn.SEQUENCE", "_xlfn.XLOOKUP"],
+        "ordering": "listed roughly alphabetically, with no grouping by release year"
+      },
+      "viewer_relevance": "Treat the list as a membership test for future-function names. Do not assign Excel release years from this table; keep a separate release mapping if one is needed. The four unprefixed rows need their stored form checked against sample files before use.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.3 Functions (future function table and function-name extension)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.cellContext",
+      "kind": "invariant",
+      "subject": ["f", "calculatedColumnFormula", "totalsRowFormula"],
+      "value": {
+        "scope": ["f element of each cell", "calculatedColumnFormula of a table column", "totalsRowFormula of a table column"],
+        "forbidden": ["bang-reference", "bang-name"],
+        "otherwise": "the full formula grammar applies"
+      },
+      "viewer_relevance": "Cell formulas never carry a bare bang prefix. If one appears, the reference was written by a non-conforming producer.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2.1 Cell Formulas" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.conditionalFormatContext",
+      "kind": "invariant",
+      "subject": ["val attribute of cfvo", "formula of cfRule"],
+      "value": {
+        "scope": ["val attribute of each cfvo", "formula element of each cfRule"],
+        "forbidden": ["union operator", "intersection operator", "range operator", "bang-reference", "bang-name", "array-constant", "external-cell-reference", "py-params", "lambda-params", "structure-reference"]
+      },
+      "viewer_relevance": "A conditional formatting threshold reads one value through a single-area or scalar expression. Reject multi-area unions and structured references in this context.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2.2 Conditional Formatting Formulas" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.dataValidationContext",
+      "kind": "invariant",
+      "subject": ["formula1", "formula2"],
+      "value": {
+        "scope": ["formula1 of each dataValidation", "formula2 of each dataValidation"],
+        "forbidden": ["union operator", "intersection operator", "range operator", "bang-reference", "bang-name", "array-constant", "sheet-range-reference", "py-params", "lambda-params", "structure-reference"]
+      },
+      "viewer_relevance": "Data validation bounds accept a single scalar or one plain reference. Do not evaluate union, intersection, 3D span, or structured references here.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2.3 Data Validation Formulas" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.externalAndDefinedNameContexts",
+      "kind": "invariant",
+      "subject": ["refersTo", "definedName", "formula", "oldFormula"],
+      "value": {
+        "external_name": {
+          "scope": "refersTo of an external defined name",
+          "grammar": ["ref-constant", "sheet-range-reference", "single-sheet-reference"],
+          "requirement": "the workbook index must be written explicitly, never omitted"
+        },
+        "defined_name": {
+          "scope": ["formula and oldFormula of revision defined names", "definedName of defined name lists"],
+          "extension": "the function-call rule adds macro calls and command calls",
+          "forbidden": ["py-params", "local-cell-reference"]
+        }
+      },
+      "viewer_relevance": "For external names, always resolve the book index first. For defined names, accept macro and command calls as a special case, and reject any local cell reference written without a sheet.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2.4 External Name Formulas, §2.2.2.5 Name Formulas" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.pivotFieldAndItemContexts",
+      "kind": "invariant",
+      "subject": ["formula of cacheField", "formula of calculatedItem", "pivot-field-name", "pivot-items"],
+      "value": {
+        "field_formula": {
+          "scope": "formula attribute of a pivot cache field",
+          "extra_token": "a pivot-field-name, either a bare name or an apostrophe-quoted string where a doubled apostrophe escapes one apostrophe"
+        },
+        "item_formula": {
+          "scope": "formula of a pivot calculated item",
+          "extra_token": "pivot-items, a space-separated run of pivot-item tokens, each either a field name or a field name with a bracketed item value"
+        },
+        "forbidden_in_both": ["ref-infix operators", "array-constant", "GETPIVOTDATA", "the eleven database aggregate functions in the D-prefixed family, which excludes DGET", "INDEX", "RAND", "NOW", "AREAS", "ROWS", "COLUMNS", "OFFSET", "CELL", "INFO", "TODAY", "PY", "LAMBDA", "RANDBETWEEN"],
+        "reserved_names": "the words All and Blank may not be used as names here"
+      },
+      "viewer_relevance": "Parse pivot tokens before generic names, and reject the volatile and reference-building functions listed above when evaluating a pivot calculated field or item.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2.6 Pivot Field Formulas, §2.2.2.7 Pivot Item Formulas" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.sparklineContext",
+      "kind": "invariant",
+      "subject": ["xm:f of sparklineGroup", "xm:f of sparkline", "xm:sqref of sparkline"],
+      "value": {
+        "grammar": "single-sheet-area, or an optional sheet or workbook prefix followed by a defined name",
+        "area_rule": "a single-sheet area must cover one row or one column",
+        "group_date_range": "the sparklineGroup xm:f names the date range for the whole group",
+        "sparkline_location": "each sparkline's xm:sqref must hold exactly one reference naming exactly one cell"
+      },
+      "viewer_relevance": "Read the data range for each sparkline from its own xm:f, and place it on the cell named by its xm:sqref. A one-cell location is mandatory.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.4 sparklineGroup and sparkline element sections (xm:f, xm:sqref)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFormula.viewerChecklist",
+      "kind": "invariant",
+      "subject": "viewer checklist",
+      "value": [
+        "tokenize formulas with the constant, array, reference, and prefix rules before evaluating anything",
+        "keep the reference-only branch separate so that union and intersection are not applied in argument lists",
+        "preserve _xlfn., _xlfn._xlws., and _xlpm. prefixes when round-tripping",
+        "check the context of each formula (cell, conditional format, validation, name, external name, pivot, sparkline) before accepting its tokens",
+        "resolve structured references by table displayName and reject unknown table names",
+        "do not invent spill, implicit intersection, or dot-access semantics from this grammar revision; use the modern extensions page for those"
+      ],
+      "viewer_relevance": "Run this list before accepting any formula text from the file, so that context-specific rejection runs before evaluation.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2 Formulas and Functions (synthesized from §2.2.1 through §2.2.3)" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}
