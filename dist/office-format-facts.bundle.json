@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "883f59012840dc1cb418521a8e8bf0699bea3d957eb597cd7f25ab2076167f32",
+  "sources_sha256": "52906141ef70d8d5b7e5eb6cf552ec857c722b4ae7af5c2f0413a0aab0986129",
   "counts": {
-    "fact_sets": 232,
-    "facts": 3542,
+    "fact_sets": 234,
+    "facts": 3573,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -27346,6 +27346,524 @@
         }
       ]
     },
+    "odf-openformula-datetime-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-openformula-datetime-functions",
+      "facts": [
+        {
+          "id": "odf.of.dt.serialEpoch",
+          "kind": "value-space",
+          "subject": [
+            "Date",
+            "DateTime",
+            "serial number"
+          ],
+          "value": {
+            "representation": "a Date is an integer count of days elapsed from an epoch start date; Date is a subtype of Number",
+            "required_range": "every evaluator shall allow arithmetic on Gregorian serials at least from the first day of 1904 through the last day of 9999",
+            "recommended_range": "implementers should also honor serials anchored one day before 1900-01-01 and may extend beyond the mandatory window",
+            "negative_serials": "positive serials are required; negative serials for dates before the epoch are optional",
+            "leap_year_1900": "whether 1900 counts as a leap year is implementation-defined; an evaluator that treats 1900 as a non-leap year can anchor on 1899-12-30 to match serials produced under the 1899-12-31 convention",
+            "interchange": "serial values depend on the chosen epoch, so formulas that assume a particular epoch can cause interoperability problems; DATE, TIME, and ISO 8601 text avoid that dependency"
+          },
+          "viewer_relevance": "Read stored serial dates as day counts from the document's epoch setting; do not hard-code a 1900 or 1904 offset without reading that setting.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §4.3.3 Date"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §2.4 Variances, Note 2"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.dateFunction",
+          "kind": "behavior",
+          "subject": [
+            "DATE"
+          ],
+          "value": {
+            "arguments": "Year, Month, and Day are integers; fractional inputs are truncated",
+            "year_constraint": "the stated constraint covers years 1904 through 9956; evaluators may still compute results outside that range",
+            "rollover": "a Month above 12 or a Day above the length of the month rolls over by adding the excess months and days, so DATE(2026;14;1) lands on the first day of February 2027",
+            "epoch": "the returned serial depends on the active epoch"
+          },
+          "viewer_relevance": "Build interchange dates with DATE instead of raw serial literals so the result stays correct under any epoch.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.2 DATE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.timeFunction",
+          "kind": "behavior",
+          "subject": [
+            "TIME"
+          ],
+          "value": {
+            "formula": "returns (Hours * 3600 + Minutes * 60 + Seconds) / 86400, the fraction of one day consumed by the time",
+            "time_scale": "a Time is a subtype of Number in which 1 equals 24 hours, so 0.5 represents noon",
+            "unbounded_inputs": "Hours, Minutes, and Seconds are not limited to 0-24, 0-59, or 0-60; overflow simply adds to the fraction",
+            "integer_option": "evaluators may apply INT to the hour, minute, and second arguments before computing"
+          },
+          "viewer_relevance": "TIME(0;90;0) equals TIME(1;30;0); do not reject out-of-range components, and be aware that a host may truncate them with INT first.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.18 TIME"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.dateValueFn",
+          "kind": "behavior",
+          "subject": [
+            "DATEVALUE"
+          ],
+          "value": {
+            "return": "integer serial of the date described by the text, interpreted with the current locale",
+            "iso_format": "must accept the ISO 8601 YYYY-MM-DD form regardless of locale",
+            "equivalence": "for text in a recognised date format, the result matches VALUE applied to that text",
+            "datetime_text": "text with a combined date and time form yields the integer date part only",
+            "non_date_text": "text with neither a date nor a time format may return an Error"
+          },
+          "viewer_relevance": "Parse ISO YYYY-MM-DD strings first so import works in every locale; strip the time portion from datetime text by taking the integer part.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.4 DATEVALUE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.timeValueFn",
+          "kind": "behavior",
+          "subject": [
+            "TIMEVALUE"
+          ],
+          "value": {
+            "return": "fractional-day serial of the time described by the text, interpreted with the current locale",
+            "iso_format": "must accept the ISO 8601 HH:MM:SS form regardless of locale",
+            "datetime_text": "text with a combined date and time form yields the fractional part, which is the time of day",
+            "non_time_text": "implementation-dependent: an evaluator may attempt conversion through VALUE or may return an Error"
+          },
+          "viewer_relevance": "TIMEVALUE and DATEVALUE split a datetime string cleanly: the integer part is the date and the fractional part is the time.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.19 TIMEVALUE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.dayMonthYear",
+          "kind": "behavior",
+          "subject": [
+            "DAY",
+            "MONTH",
+            "YEAR"
+          ],
+          "value": {
+            "DAY": "returns the day-of-month portion of a DateParam",
+            "MONTH": "returns the month portion of a Date",
+            "YEAR": "returns the year portion; parses date-formatted text using the evaluator's current locale format before extracting the year",
+            "constraints": "none are stated for DAY or MONTH"
+          },
+          "viewer_relevance": "DAY and MONTH work on numeric serials directly; YEAR on text depends on locale, so parse text once into a serial before extracting components.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.5 DAY, §6.10.14 MONTH, §6.10.24 YEAR"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.yearParsing",
+          "kind": "behavior",
+          "subject": [
+            "YEAR",
+            "two-digit years"
+          ],
+          "value": {
+            "two_digit_years": "a two-digit year in text resolves to either the 1900s or the 2000s according to a break point; in ODF documents that break point comes from the HOST-NULL-YEAR setting",
+            "minimum_support": "evaluators must extract years from dates beginning in 1900",
+            "three_digit_years": "three-digit years, which predate the Gregorian calendar, may return an Error or the literal year number",
+            "pre_1582": "four-digit years before 1582 may return an Error or the literal year number",
+            "post_1582": "four-digit years after 1582 should return the literal year number"
+          },
+          "viewer_relevance": "Resolve two-digit years with the document's HOST-NULL-YEAR break point rather than a fixed century cut-off, or imported short dates will drift.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.24 YEAR"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.daysDifference",
+          "kind": "behavior",
+          "subject": [
+            "DAYS"
+          ],
+          "value": {
+            "signature": "DAYS(EndDate; StartDate) returns a Number",
+            "numeric_arguments": "the result is EndDate minus StartDate",
+            "text_arguments": "when both arguments are text, the result is DATEVALUE of the end text minus DATEVALUE of the start text",
+            "argument_order": "the end date comes first, the reverse of the start-then-end order used by DAYS360"
+          },
+          "viewer_relevance": "Swapping DAYS arguments flips the sign of the result; when porting formulas between DAYS and DAYS360 check the argument order.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.6 DAYS"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.datedif",
+          "kind": "behavior",
+          "subject": [
+            "DATEDIF"
+          ],
+          "value": {
+            "signature": "DATEDIF(StartDate; EndDate; Format) returns a Number; no constraints are stated",
+            "format_codes": {
+              "y": "complete years between the dates",
+              "m": "complete months between the dates; 0 when no full month has elapsed",
+              "d": "elapsed days",
+              "md": "days ignoring months and years",
+              "ym": "months ignoring years",
+              "yd": "days ignoring years"
+            }
+          },
+          "viewer_relevance": "Implement all six format codes; md, ym, and yd are calendar-component differences, not total elapsed units, so they can differ sharply from y, m, and d.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.3 DATEDIF, Table 5"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.days360",
+          "kind": "behavior",
+          "subject": [
+            "DAYS360"
+          ],
+          "value": {
+            "signature": "DAYS360(StartDate; EndDate; Method = FALSE) returns a Number",
+            "method_false": "the default US (NASD) 30/360 method: dates are truncated and never swapped; a start day of 31 becomes 30; a start on the last day of February becomes 30; an end day of 31 becomes 30 only when the start day is now 30",
+            "method_true": "the European 30E/360 method: dates are truncated; when the start is after the end the dates are swapped and the sign becomes negative; day 31 becomes 30 for both dates; February days are left unchanged",
+            "result": "the day count is sign times the difference of (year * 360 + month * 30 + day) for the end date and the start date, using the adjusted day values"
+          },
+          "viewer_relevance": "Expose Method so users can select US or European bond conventions; the two methods disagree for end-of-month and February start dates.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.7 DAYS360"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.easterSunday",
+          "kind": "behavior",
+          "subject": [
+            "EASTERSUNDAY"
+          ],
+          "value": {
+            "result": "Date of Gregorian Easter Sunday for Year",
+            "year_constraint": "Year must fall within 1583 through 9956",
+            "year_omitted": "with no Year, the result is the smaller of this year's and next year's Easter Sunday that is not earlier than TODAY()",
+            "algorithm": "computed with a fixed integer-only calendar algorithm, then passed through DATE"
+          },
+          "viewer_relevance": "Omitting Year makes the result depend on the current date, so cache it per recalculation rather than per document load.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.8 EASTERSUNDAY"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.edate",
+          "kind": "behavior",
+          "subject": [
+            "EDATE"
+          ],
+          "value": {
+            "signature": "EDATE(StartDate; MonthAdd) returns a Number",
+            "truncation": "StartDate and MonthAdd are truncated before use",
+            "rule": "adds MonthAdd calendar months; MonthAdd may be positive, negative, or zero",
+            "clamp": "when the target month is shorter than the start day, the result clamps to the last day of the target month",
+            "zero_months": "a MonthAdd of zero returns the serial of StartDate in the current epoch"
+          },
+          "viewer_relevance": "EDATE(31-Jan; 1) yields the last day of February, not an overflow into March; implement the clamp rather than letting day overflow.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.9 EDATE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.eomonth",
+          "kind": "behavior",
+          "subject": [
+            "EOMONTH"
+          ],
+          "value": {
+            "signature": "EOMONTH(StartDate; MonthAdd) returns a Number",
+            "truncation": "StartDate and MonthAdd are truncated before use",
+            "rule": "adds MonthAdd months and returns the serial of the last day of the resulting month",
+            "day_irrelevant": "the day-of-month of StartDate has no effect on the result",
+            "month_add": "MonthAdd may be negative, zero, or positive"
+          },
+          "viewer_relevance": "EOMONTH is the right primitive for month-end accruals; do not derive it from EDATE by hand, since EDATE keeps the start day when it exists in the target month.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.10 EOMONTH"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.hourMinuteSecond",
+          "kind": "behavior",
+          "subject": [
+            "HOUR",
+            "MINUTE",
+            "SECOND"
+          ],
+          "value": {
+            "HOUR": "integer 0 through 23 on a 24-hour clock, computed as the integer part of the day fraction times 24",
+            "MINUTE": "integer 0 through 59 derived from the time after the hour is removed",
+            "SECOND": "integer 0 through 59; the time is first rounded to the nearest whole second rather than truncated, so the rounding can carry into the minute",
+            "carry_example": "a time 59.6 seconds past a full minute yields SECOND 0 and advances MINUTE by one, as the defined formulas produce",
+            "leap_seconds": "leap seconds are presumed not to exist"
+          },
+          "viewer_relevance": "Do not truncate fractional seconds when computing SECOND; round them, and let the carry propagate so MINUTE and HOUR stay consistent with it.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.11 HOUR, §6.10.13 MINUTE, §6.10.17 SECOND"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.weekdayTypes",
+          "kind": "behavior",
+          "subject": [
+            "WEEKDAY"
+          ],
+          "value": {
+            "signature": "WEEKDAY(DateParam D; Integer Type = 1) returns a Number from 0 through 7",
+            "type_1": "Sunday is 1 through Saturday is 7",
+            "type_2": "Monday is 1 through Sunday is 7",
+            "type_3": "Monday is 0 through Sunday is 6",
+            "types_11_to_17": "the first day of the week is set by the type: 11 starts on Monday, 12 on Tuesday, 13 on Wednesday, 14 on Thursday, 15 on Friday, 16 on Saturday, and 17 on Sunday; the first day is 1 and the day before it is 7"
+          },
+          "viewer_relevance": "Map the seven weekday type codes onto one lookup table; type 3 is the only one that is zero-based, so it needs its own branch.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.21 WEEKDAY, Table 6"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.weeknum",
+          "kind": "behavior",
+          "subject": [
+            "WEEKNUM"
+          ],
+          "value": {
+            "signature": "WEEKNUM(DateParam D; Number Mode = 1) returns a Number",
+            "allowed_modes": "Mode must be 1, 2, 11 through 17, 21, or 150; other values fall outside the constraints",
+            "partial_week_modes": "for Modes 1, 2, and 11 through 17 the week containing January 1 is week 1; the week starts on Sunday for Mode 1, Monday for Mode 2 and Mode 11, and then on Tuesday through Sunday for Modes 12 through 17",
+            "iso_modes": "Modes 21 and 150 follow ISO 8601: weeks start on Monday and the week containing the year's first Thursday is week 1"
+          },
+          "viewer_relevance": "Default WEEKNUM is Sunday-start with week 1 containing January 1, which disagrees with ISO numbering near year boundaries; pick the Mode explicitly when exporting.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.22 WEEKNUM"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.isoWeekNum",
+          "kind": "behavior",
+          "subject": [
+            "ISOWEEKNUM"
+          ],
+          "value": {
+            "signature": "ISOWEEKNUM(DateParam D) returns a Number; no Mode argument",
+            "result": "ordinal of the ISO 8601 calendar week containing D",
+            "week_definition": "a calendar week is seven days starting on Monday, and week 1 of a year is the week containing that year's first Thursday"
+          },
+          "viewer_relevance": "ISOWEEKNUM and WEEKNUM Mode 21 both describe the ISO week and should return the same number for the same date.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.12 ISOWEEKNUM"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.networkdays",
+          "kind": "behavior",
+          "subject": [
+            "NETWORKDAYS"
+          ],
+          "value": {
+            "signature": "NETWORKDAYS(Date1; Date2 [; Holidays [; Workdays]]) returns the whole number of workdays between the two dates",
+            "default_calendar": "Saturday and Sunday are non-working days and there are no holidays",
+            "holidays": "an optional DateSequence; an empty slot written as two adjacent semicolons lets Workdays be supplied without Holidays",
+            "workdays": "optional seven-slot week mask, Sunday through Saturday: zero means working, nonzero means off; stock settings keep Monday–Friday on and weekend days off, while a Friday–Saturday weekend uses zeros only on Sunday through Thursday"
+          },
+          "viewer_relevance": "Accept the seven-flag workweek pattern so regional weekends (for example Friday-Saturday) survive round trips; pass an empty holiday slot when only the weekend changes.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.15 NETWORKDAYS"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.workday",
+          "kind": "behavior",
+          "subject": [
+            "WORKDAY"
+          ],
+          "value": {
+            "signature": "WORKDAY(Date; Offset [; Holidays [; Workdays]]) returns the serial of the date Offset workdays away from Date",
+            "direction": "a negative Offset moves earlier than Date, a positive Offset moves later, and zero returns Date unchanged",
+            "calendar_arguments": "Holidays and Workdays use the same encoding as NETWORKDAYS",
+            "no_workdays_error": "when all seven Workdays flags are non-zero and Offset is non-zero, the result is an Error because no working day exists",
+            "declared_return": "the declared return type is DateTime even though the result is a whole-day serial"
+          },
+          "viewer_relevance": "Guard against a fully non-working workweek before calling WORKDAY, and treat its DateTime return type as a whole-day value with no time component.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.23 WORKDAY"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.nowToday",
+          "kind": "behavior",
+          "subject": [
+            "NOW",
+            "TODAY"
+          ],
+          "value": {
+            "NOW": "returns the serial of the current date and time in the current locale; declared return type DateTime",
+            "TODAY": "returns the serial of the current day only, with no time-of-day fraction; declared return type Date",
+            "choice": "use TODAY for day-level comparisons and NOW only when the time of day matters"
+          },
+          "viewer_relevance": "Storing TODAY() in a cell makes the stored value change on every recalc; write the static value if a document must record a fixed date.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10.16 NOW, §6.10.20 TODAY"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.dateTimeVolatility",
+          "kind": "behavior",
+          "subject": [
+            "NOW",
+            "TODAY",
+            "volatile recalculation"
+          ],
+          "value": {
+            "dependency_problem": "functions that return today's date or time have dependencies that are hard to track, so they should be recalculated more often than ordinary formulas",
+            "implementation_practice": "many implementations recalculate such formulas on every recalculation; those functions are termed volatile",
+            "named_examples": "NOW and TODAY are among the functions the section names as often volatile"
+          },
+          "viewer_relevance": "A read-only viewer that shows cached values should display the stored results of NOW and TODAY rather than re-evaluating them on every paint.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §3.5 When recalculation occurs"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.dt.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "date and time functions"
+          ],
+          "value": [
+            "1. Treat serial dates as day counts from the document epoch; read the epoch setting rather than assuming 1900 or 1904.",
+            "2. Construct interchange dates with DATE or ISO 8601 text rather than raw numeric literals.",
+            "3. Keep DAYS (end first) and DAYS360 (start first) argument orders distinct when converting formulas.",
+            "4. Implement all six DATEDIF codes and both DAYS360 methods.",
+            "5. Resolve two-digit years with the document's null-year break point.",
+            "6. Keep NOW and TODAY volatile and let NETWORKDAYS, WORKDAY, and WEEKNUM share one workweek and numbering model."
+          ],
+          "viewer_relevance": "Ordered checklist for consistent §6.10 date and time evaluation across ODS hosts.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.10 Date and Time Functions (synthesized)"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "odf-openformula-errors-arrays": {
       "$schema": "./facts.schema.json",
       "fact_set": "odf-openformula-errors-arrays",
@@ -28630,6 +29148,195 @@
               "spec": "OASIS-ODF-1.4",
               "edition": "1.4",
               "ref": "Part 4 §6.13 Information Functions, §6.20 Text Functions (synthesized)"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-openformula-logical-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-openformula-logical-functions",
+      "facts": [
+        {
+          "id": "odf.of.logic.familyRole",
+          "kind": "content-model",
+          "subject": [
+            "logical functions"
+          ],
+          "value": "The logical function family supplies constants TRUE and FALSE, converters AND/OR/NOT/XOR, conditional IF variants, and error-guard IFERROR/IFNA distinct from bitwise bit-operation functions.",
+          "viewer_relevance": "Route spreadsheet AND(12;10) through logical coercion, not integer bitwise AND.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.15.1 General"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.logic.constants",
+          "kind": "behavior",
+          "subject": [
+            "TRUE",
+            "FALSE"
+          ],
+          "value": {
+            "TRUE": "nullary TRUE() returns logical true; in numeric context automatic conversion yields 1 when ISNUMBER(TRUE()) is true",
+            "FALSE": "nullary FALSE() returns logical false with analogous numeric conversion rules"
+          },
+          "viewer_relevance": "Do not assume TRUE compares equal to the number 1 unless the host numeric model defines that identity.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.15.3 FALSE, §6.15.9 TRUE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.logic.andOr",
+          "kind": "behavior",
+          "subject": [
+            "AND",
+            "OR"
+          ],
+          "value": {
+            "AND": "requires at least one argument; returns TRUE only if every argument is TRUE; a single argument acts as conversion to Logical",
+            "OR": "requires at least one argument; returns FALSE only if every argument is FALSE; any TRUE forces TRUE",
+            "zero_args": "zero-argument AND or OR may yield Logical or Error per evaluator",
+            "array_context": "in array mode AND/OR fold all scalar arguments like SUM rather than mapping per matrix cell; per-element logic uses arithmetic operators in array context"
+          },
+          "viewer_relevance": "Error operands can propagate so AND/OR results may be Error instead of a boolean.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.15.2 AND, §6.15.8 OR"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.logic.notXor",
+          "kind": "behavior",
+          "subject": [
+            "NOT",
+            "XOR"
+          ],
+          "value": {
+            "NOT": "single Logical operand flips TRUE to FALSE and FALSE to TRUE",
+            "XOR": "odd count of TRUE arguments yields TRUE; even count yields FALSE; one argument converts to Logical"
+          },
+          "viewer_relevance": "XOR is parity-based, not a pairwise exclusive-or chain shortcut.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.15.7 NOT, §6.15.10 XOR"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.logic.ifShortCircuit",
+          "kind": "behavior",
+          "subject": [
+            "IF"
+          ],
+          "value": "IF evaluates Condition first and executes short-circuit selection: evaluates only IfTrue when Condition is TRUE and only IfFalse when FALSE, never both branches in one call.",
+          "viewer_relevance": "Side-effecting or expensive formulas may safely sit in the unevaluated IF branch.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.15.4 IF"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.logic.ifArityCases",
+          "kind": "behavior",
+          "subject": [
+            "IF"
+          ],
+          "value": {
+            "one_param": "IF(Condition) maps to TRUE when Condition is TRUE and FALSE when FALSE",
+            "two_param": "IF(Condition;IfTrue) uses FALSE as IfFalse; IF(Condition;) treats missing IfTrue as 0",
+            "three_param": "empty IfTrue between double semicolons is 0; empty IfFalse after trailing semicolon is 0"
+          },
+          "viewer_relevance": "Parser must distinguish omitted versus empty parameters when semicolons appear without values.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.15.4 IF"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.logic.iferrorIfna",
+          "kind": "behavior",
+          "subject": [
+            "IFERROR",
+            "IFNA"
+          ],
+          "value": {
+            "IFERROR": "evaluate X once; when ISERROR(X) return Alternative else return X",
+            "IFNA": "evaluate X once; when ISNA(X) return Alternative else return X",
+            "equivalence": "matches IF(ISERROR(X);Alternative;X) or IF(ISNA(X);Alternative;X) but avoids double evaluation of X"
+          },
+          "viewer_relevance": "Use IFERROR/IFNA when X is expensive or impure; plain IF duplicates evaluation.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.15.5 IFERROR, §6.15.6 IFNA"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.logic.errorOutcomes",
+          "kind": "behavior",
+          "subject": [
+            "logical functions",
+            "Error"
+          ],
+          "value": "Because operands may be Errors, logical functions that accept parameters can return TRUE, FALSE, or an Error rather than a strict boolean.",
+          "viewer_relevance": "Propagate #DIV/0! and similar through AND/OR unless a guard like IFERROR intercepts them.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.15.1 General"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.logic.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "logical functions"
+          ],
+          "value": [
+            "1. Short-circuit IF branches and single-evaluate IFERROR/IFNA.",
+            "2. Implement all IF semicolon placeholder combinations.",
+            "3. Keep logical AND/OR separate from BITAND-style bitwise ops.",
+            "4. Fold AND/OR across scalars in array context unless array operators are used.",
+            "5. Allow logical functions to surface Error results from operands."
+          ],
+          "viewer_relevance": "Checklist for ODF logical evaluation parity in ODS hosts.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.15 Logical Functions (synthesized)"
             }
           ],
           "confidence": "inferred"

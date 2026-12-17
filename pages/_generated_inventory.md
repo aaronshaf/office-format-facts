@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 1851267aed35
+facts-digest: 8dcf1c3d2d87
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 232 |
-| Unique facts | 3542 |
+| Fact sets | 234 |
+| Unique facts | 3573 |
 | Mappings | 52 |
-| Pages | 233 |
+| Pages | 235 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -86,9 +86,11 @@ facts-digest: 1851267aed35
 | odf-numbering-basic | 12 | 10 | 1 | 1 | 0 |
 | odf-openformula-calc-settings | 14 | 3 | 0 | 11 | 0 |
 | odf-openformula-complex-database-functions | 17 | 16 | 0 | 1 | 0 |
+| odf-openformula-datetime-functions | 22 | 21 | 0 | 1 | 0 |
 | odf-openformula-errors-arrays | 12 | 11 | 0 | 1 | 0 |
 | odf-openformula-financial-functions | 20 | 19 | 0 | 1 | 0 |
 | odf-openformula-info-text-functions | 19 | 18 | 0 | 1 | 0 |
+| odf-openformula-logical-functions | 9 | 8 | 0 | 1 | 0 |
 | odf-openformula-lookup-functions | 17 | 16 | 0 | 1 | 0 |
 | odf-openformula-mathematical-functions | 17 | 16 | 0 | 1 | 0 |
 | odf-openformula-rounding-functions | 9 | 8 | 0 | 1 | 0 |
@@ -262,8 +264,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 232 |
-| Unique facts | 3542 |
+| Fact sets (total) | 234 |
+| Unique facts | 3573 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -339,9 +341,11 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-numbering-basic | 12 | numbering (10) | — | 2 paired |
 | odf-openformula-calc-settings | 14 | — | — | — |
 | odf-openformula-complex-database-functions | 17 | — | — | — |
+| odf-openformula-datetime-functions | 22 | — | — | — |
 | odf-openformula-errors-arrays | 12 | formula-semantics (22) | — | 1 paired |
 | odf-openformula-financial-functions | 20 | — | — | — |
 | odf-openformula-info-text-functions | 19 | — | — | — |
+| odf-openformula-logical-functions | 9 | — | — | — |
 | odf-openformula-lookup-functions | 17 | — | — | — |
 | odf-openformula-mathematical-functions | 17 | — | — | — |
 | odf-openformula-rounding-functions | 9 | — | — | — |
