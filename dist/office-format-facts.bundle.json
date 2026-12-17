@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "b60701386ab1f98fce786040db70eb8dcc14af961d55f6d0dc75989fa84aa97d",
+  "sources_sha256": "14183b8901f3b754fd8ede6b7c7f4bdee56a9f79d1c8bbf70d1eda84e396db4f",
   "counts": {
-    "fact_sets": 192,
-    "facts": 2760,
+    "fact_sets": 198,
+    "facts": 2861,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -11066,6 +11066,1147 @@
         }
       ]
     },
+    "metafile-emfplus-gdiplus-rendering": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "metafile-emfplus-gdiplus-rendering",
+      "facts": [
+        {
+          "id": "metafile.emfplusGdiplus.recordHeader",
+          "kind": "content-model",
+          "subject": [
+            "EMF+ Record",
+            "EmfPlusHeader",
+            "EmfPlusEndOfFile"
+          ],
+          "value": {
+            "header_bytes": 12,
+            "fields": {
+              "Type": "uint16 record type; EMF+ types sit at a 0x4000 base, so EmfPlusHeader is 0x4001 and EmfPlusEndOfFile is 0x4002",
+              "Flags": "uint16 flags; the meaning of the low and high bytes depends on the record type",
+              "Size": "uint32 total record length in bytes, including this 12-byte header and any padding",
+              "DataSize": "uint32 payload length in bytes, excluding header and padding"
+            },
+            "alignment": "record boundaries fall on 4-byte multiples, so a reader advances by Size and never by DataSize"
+          },
+          "viewer_relevance": "advance by Size to find the next record, and bound payload reads by DataSize so a malformed payload cannot run into the following record",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.3 Record Descriptions, §2.2 Objects, EmfPlusHeader"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.headerVersionAndDpi",
+          "kind": "mapping",
+          "subject": [
+            "EmfPlusHeader",
+            "EmfPlusFlags",
+            "GraphicsVersion"
+          ],
+          "value": {
+            "version": "GraphicsVersion value identifying the GDI+ 1.0 or 1.1 record set; records added in 1.1 must not be interpreted when the header reports 1.0",
+            "emf_plus_flags": {
+              "bit_0_set": "display device context; logical DPI values describe a screen",
+              "bit_0_clear": "printer or non-display device context"
+            },
+            "logical_dpi": "LogicalDpiX and LogicalDpiY give the reference resolution used when converting pixel and inch units",
+            "stream_modes": "an EMF+ Dual stream interleaves GDI fallback records with EMF+ records, while an EMF+ Only stream carries no fallback and must be rendered from EMF+ records alone"
+          },
+          "viewer_relevance": "gate version-specific records on the header version, and use LogicalDpi when converting pixel-based units into device units",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.2.1.1 EmfPlusHeader, §2.3.7.1 EMF+ Comment Embedding"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.objectTableAndContinuation",
+          "kind": "behavior",
+          "subject": [
+            "EmfPlusObject",
+            "ObjectType",
+            "TotalObjectSize"
+          ],
+          "value": {
+            "slots": "a 64-entry object table indexed 0 to 63, taken from the low 8 bits of EmfPlusObject Flags",
+            "object_type": "ObjectType occupies bits 8 to 14 of Flags and identifies the object as Brush, Pen, Path, Region, Image, Font, StringFormat, ImageAttributes or CustomLineCap",
+            "continuation": "Flags bit 15 (0x8000) marks an object split across records; the first record begins with a uint32 TotalObjectSize, and later records append payload until the total is reached",
+            "reuse": "a later EmfPlusObject naming an occupied slot replaces the earlier object in that slot"
+          },
+          "viewer_relevance": "assemble split objects completely before storing them, and look up objects by slot rather than by record order",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.3.5.1 EmfPlusObject"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.brushTypes",
+          "kind": "value-space",
+          "subject": [
+            "EmfPlusBrush",
+            "BrushTypeSolidColor",
+            "BrushTypeHatchFill",
+            "BrushTypeTextureFill",
+            "BrushTypeLinearGradient",
+            "BrushTypePathGradient"
+          ],
+          "value": {
+            "solid": "SolidColor brush carrying one EmfPlusARGB value",
+            "hatch": "HatchFill brush carrying a HatchStyle plus foreground and background ARGB values",
+            "texture": "TextureFill brush carrying a WrapMode, an embedded EmfPlusImage, and an optional transform matrix",
+            "linear_gradient": "LinearGradient brush carrying a bounding rectangle, start and end ARGB colors, a WrapMode, and optional transform, blend factors, preset colors and gamma correction",
+            "path_gradient": "PathGradient brush carrying a center point and color, surround colors, a boundary path or point list, and focus scales"
+          },
+          "viewer_relevance": "for gradients, derive the interpolation from the stored endpoints and optional blend or preset data before applying the transform",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.2 Objects, EmfPlusBrush, EmfPlusLinearGradientBrushData, EmfPlusPathGradientBrushData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.penDataFlags",
+          "kind": "value-space",
+          "subject": [
+            "EmfPlusPen",
+            "PenDataFlags",
+            "PenUnit"
+          ],
+          "value": {
+            "flag_bits": {
+              "PenDataTransform": "0x00000001, a transform matrix follows",
+              "PenDataStartCap": "0x00000002, start cap data follows",
+              "PenDataEndCap": "0x00000004, end cap data follows",
+              "PenDataJoin": "0x00000008, line join follows",
+              "PenDataMiterLimit": "0x00000010, miter limit follows",
+              "PenDataLineStyle": "0x00000020, line style follows",
+              "PenDataDashedLineCap": "0x00000040, dash cap follows",
+              "PenDataDashedLineOffset": "0x00000080, dash offset follows",
+              "PenDataDashedLine": "0x00000100, dash array follows",
+              "PenDataNonCenter": "0x00000200, pen alignment follows",
+              "PenDataCompoundLine": "0x00000400, compound line array follows",
+              "PenDataCustomStartCap": "0x00000800, custom start cap follows",
+              "PenDataCustomEndCap": "0x00001000, custom end cap follows"
+            },
+            "unit": "PenUnit is a UnitType that scales the pen width and dash values"
+          },
+          "viewer_relevance": "read optional pen fields only when their PenDataFlags bit is set, in bit order, so later fields are not misaligned",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.2 Objects, EmfPlusPen, PenDataFlags, §2.1.1.33 UnitType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.pathPointTypesAndCompression",
+          "kind": "value-space",
+          "subject": [
+            "EmfPlusPath",
+            "EmfPlusPathPointType",
+            "EmfPlusPoint"
+          ],
+          "value": {
+            "type_low_nibble": {
+              "0": "Start",
+              "1": "Line",
+              "3": "Bezier"
+            },
+            "type_high_nibble_flags": {
+              "0x10": "DashMode, the segment is dashed",
+              "0x20": "PathMarker, the point is a marker",
+              "0x80": "CloseSubpath, the subpath closes at this point"
+            },
+            "point_encoding": {
+              "P": "points are relative to the previous point rather than absolute",
+              "C": "compressed coordinates use int16 values; otherwise coordinates are float32"
+            },
+            "fill_mode": "the path carries an Alternate or Winding fill mode, which chooses the even-odd or non-zero rule for filling"
+          },
+          "viewer_relevance": "decode each point with its own type byte, and reconstruct relative points before applying the close-subpath flag",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.2 Objects, EmfPlusPath, EmfPlusPathPointType, EmfPlusPoint"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.regionNodeTree",
+          "kind": "content-model",
+          "subject": [
+            "EmfPlusRegion",
+            "RegionNode",
+            "RegionNodeDataType"
+          ],
+          "value": {
+            "tree": "a binary tree stored in prefix order: each interior node names a boolean operation and is followed by its left subtree and then its right subtree",
+            "operations": [
+              "RegionNodeDataTypeAnd",
+              "RegionNodeDataTypeOr",
+              "RegionNodeDataTypeXor",
+              "RegionNodeDataTypeExclude",
+              "RegionNodeDataTypeComplement"
+            ],
+            "leaves": [
+              "Rect",
+              "Path",
+              "Empty",
+              "Infinite"
+            ]
+          },
+          "viewer_relevance": "rebuild the region by recursing in prefix order, and evaluate the boolean combination only after the full tree is known",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.2 Objects, EmfPlusRegion, RegionNode"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.imageAndBitmapData",
+          "kind": "content-model",
+          "subject": [
+            "EmfPlusImage",
+            "ImageDataType",
+            "EmfPlusBitmap",
+            "BitmapDataType"
+          ],
+          "value": {
+            "image_data_type": {
+              "Bitmap": "raster image described by an EmfPlusBitmap",
+              "Metafile": "embedded vector image described by a nested metafile payload"
+            },
+            "bitmap_data_type": {
+              "Pixel": "uncompressed pixels with a Stride and a PixelFormat value, such as 32bppARGB",
+              "Compressed": "encoded bytes in PNG, JPEG, GIF, TIFF or BMP form that a decoder must read"
+            },
+            "pixel_stride": "Stride gives the byte distance between rows, which may exceed the row width times the bytes per pixel"
+          },
+          "viewer_relevance": "decode compressed bitmaps through their encoded format and use Stride, not width, when reading uncompressed rows",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.2 Objects, EmfPlusImage, EmfPlusBitmap"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.imageAttributes",
+          "kind": "behavior",
+          "subject": [
+            "EmfPlusImageAttributes",
+            "WrapMode",
+            "ClampColor",
+            "ObjectClamp",
+            "EmfPlusDrawImage",
+            "EmfPlusDrawImagePoints"
+          ],
+          "value": {
+            "wrap_mode": {
+              "0": "Tile",
+              "1": "TileFlipX",
+              "2": "TileFlipY",
+              "3": "TileFlipXY",
+              "4": "Clamp"
+            },
+            "clamp_color": "ClampColor is an ARGB value used for pixels outside the source when the wrap mode is Clamp",
+            "object_clamp": "ObjectClamp limits sampling to the object bounds rather than the full source image",
+            "optional_hooks": [
+              "color remap table",
+              "5x5 color matrix",
+              "gamma adjustment",
+              "chroma key range"
+            ],
+            "consumers": "EmfPlusDrawImage and EmfPlusDrawImagePoints reference the image attributes object by slot"
+          },
+          "viewer_relevance": "apply color hooks in the documented order before compositing, and clamp sampling before the wrap mode is applied",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.2 Objects, EmfPlusImageAttributes, §2.3.4 Drawing Records, EmfPlusDrawImage, EmfPlusDrawImagePoints"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.fontAndStringFormat",
+          "kind": "value-space",
+          "subject": [
+            "EmfPlusFont",
+            "EmfPlusStringFormat",
+            "FontStyleFlags",
+            "StringFormatFlags",
+            "StringTrimming"
+          ],
+          "value": {
+            "font": {
+              "EmSize": "float32 em size in SizeUnit",
+              "SizeUnit": "UnitType for EmSize",
+              "FontStyleFlags": {
+                "Bold": 1,
+                "Italic": 2,
+                "Underline": 4,
+                "Strikeout": 8
+              },
+              "family_name": "UTF-16LE family name stored after the fixed fields"
+            },
+            "string_format": {
+              "StringFormatFlags": {
+                "DirectionRightToLeft": "0x0001",
+                "DirectionVertical": "0x0002",
+                "NoWrap": "0x1000",
+                "NoClip": "0x4000",
+                "LineLimit": "0x2000"
+              },
+              "StringAlignment": {
+                "0": "Near",
+                "1": "Center",
+                "2": "Far"
+              },
+              "LineAlign": "vertical alignment of the line block using the same near, center and far values",
+              "HotkeyPrefix": {
+                "0": "None",
+                "1": "Show",
+                "2": "Hide"
+              },
+              "StringTrimming": {
+                "0": "None",
+                "1": "Character",
+                "2": "Word",
+                "3": "EllipsisCharacter",
+                "4": "EllipsisWord",
+                "5": "EllipsisPath"
+              },
+              "tab_stops": "a tab-stop count followed by float32 positions measured from the layout origin"
+            }
+          },
+          "viewer_relevance": "apply right-to-left and vertical flags before alignment, and trim or clip overflow only when the trimming and no-clip flags allow it",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.2 Objects, EmfPlusFont, EmfPlusStringFormat"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.drawStringAndDriverString",
+          "kind": "behavior",
+          "subject": [
+            "EmfPlusDrawString",
+            "EmfPlusDrawDriverString",
+            "CmapLookup"
+          ],
+          "value": {
+            "draw_string": {
+              "layout_rect": "a RectF layout box in the record's coordinate space",
+              "brush_selection": "Flags low byte names the Font object slot; when Flags bit 15 (S) is set the payload BrushId is an inline ARGB color, otherwise BrushId names a Brush object slot",
+              "string_format": "the payload names a StringFormat object slot whose settings govern wrapping and alignment",
+              "text": "the string is UTF-16LE with a character count"
+            },
+            "draw_driver_string": {
+              "options": "the CmapLookup option, when set, means the code units are Unicode codepoints mapped through the font's character map; when clear, they are glyph indices",
+              "positions": "each glyph carries an (x, y) float32 position",
+              "matrix": "an optional 2x3 transform applies to all glyph positions"
+            }
+          },
+          "viewer_relevance": "resolve glyphs through the cmap only when CmapLookup is set, and place each glyph at its explicit position rather than advancing a pen",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.3.4 Drawing Records, EmfPlusDrawString, EmfPlusDrawDriverString"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.drawingPrimitivesAndCompression",
+          "kind": "behavior",
+          "subject": [
+            "EmfPlusDrawLines",
+            "EmfPlusFillPolygon",
+            "EmfPlusDrawRects",
+            "EmfPlusFillRects",
+            "EmfPlusDrawEllipse",
+            "EmfPlusFillEllipse",
+            "EmfPlusDrawArc",
+            "EmfPlusDrawPie",
+            "EmfPlusFillPie",
+            "EmfPlusDrawBeziers",
+            "EmfPlusDrawClosedCurve",
+            "EmfPlusFillClosedCurve",
+            "EmfPlusDrawPath",
+            "EmfPlusFillPath"
+          ],
+          "value": {
+            "flag_bit_14": "C set means coordinates are int16 values; clear means float32",
+            "flag_bit_15": "on fill records, S set means the payload BrushId is an inline ARGB value and clear means BrushId names a Brush object slot; stroke records name a Pen object slot in the low byte of Flags",
+            "families": {
+              "polyline_and_polygon": "DrawLines, FillPolygon",
+              "rectangle": "DrawRects, FillRects",
+              "ellipse_arc_pie": "DrawEllipse, FillEllipse, DrawArc, DrawPie, FillPie",
+              "curve": "DrawBeziers, DrawClosedCurve, FillClosedCurve",
+              "path": "DrawPath, FillPath"
+            }
+          },
+          "viewer_relevance": "decode coordinates with the C bit before reading the point count, and choose stroke or fill from the record name, not from the color source",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.3.4 Drawing Records, EmfPlusDrawLines, EmfPlusFillPolygon, EmfPlusDrawBeziers, EmfPlusDrawPath, EmfPlusFillPath"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.graphicsStateStackAndContainers",
+          "kind": "behavior",
+          "subject": [
+            "EmfPlusSave",
+            "EmfPlusRestore",
+            "EmfPlusBeginContainer",
+            "EmfPlusBeginContainerNoParams",
+            "EmfPlusEndContainer",
+            "EmfPlusResetWorldTransform"
+          ],
+          "value": {
+            "save_restore": "EmfPlusSave pushes the graphics state under a StackID, and EmfPlusRestore pops back to that stack entry",
+            "container_begin": "EmfPlusBeginContainer carries a DestRect, a SrcRect and a PageUnit; the source rectangle maps onto the destination, and PageUnit isolates units inside the container",
+            "container_no_params": "EmfPlusBeginContainerNoParams opens a container that inherits the current mapping and units",
+            "container_end": "EmfPlusEndContainer closes the container identified by its StackID, restoring the state it saved",
+            "reset": "EmfPlusResetWorldTransform sets the world transform back to identity without changing the clip or the page transform"
+          },
+          "viewer_relevance": "match each EndContainer or Restore to its StackID so nested transforms and clips unwind in the correct order",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.3 Record Descriptions, EmfPlusSave, EmfPlusRestore, EmfPlusBeginContainer, EmfPlusEndContainer"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.transformStackAndPageUnits",
+          "kind": "mapping",
+          "subject": [
+            "EmfPlusSetWorldTransform",
+            "EmfPlusMultiplyWorldTransform",
+            "EmfPlusTranslateWorldTransform",
+            "EmfPlusScaleWorldTransform",
+            "EmfPlusRotateWorldTransform",
+            "EmfPlusSetPageTransform",
+            "UnitType"
+          ],
+          "value": {
+            "set_world": "EmfPlusSetWorldTransform replaces the world matrix with the supplied 2x3 matrix",
+            "multiply": "EmfPlusMultiplyWorldTransform combines the supplied matrix with the current one; when Flags bit 13 (A) is set the supplied matrix is applied after the current one, otherwise before it",
+            "translate_scale_rotate": "EmfPlusTranslateWorldTransform, EmfPlusScaleWorldTransform and EmfPlusRotateWorldTransform each compose one elementary transform onto the world matrix",
+            "page_transform": "EmfPlusSetPageTransform sets PageScale and a PageUnit: Display 1, Pixel 2, Point 3, Inch 4, Document 5, Millimeter 6",
+            "unit_scale": "PageScale multiplies page-unit coordinates before they reach device space"
+          },
+          "viewer_relevance": "compose world transforms in the order named by the A bit, apply the world matrix first, and then convert page units to device units via PageUnit and PageScale",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.3 Record Descriptions, §2.1.1.33 UnitType, EmfPlusSetWorldTransform, EmfPlusMultiplyWorldTransform, EmfPlusSetPageTransform"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.clippingRecordsAndCombine",
+          "kind": "behavior",
+          "subject": [
+            "EmfPlusSetClipRect",
+            "EmfPlusSetClipPath",
+            "EmfPlusSetClipRegion",
+            "EmfPlusOffsetClip",
+            "EmfPlusResetClip",
+            "CombineMode"
+          ],
+          "value": {
+            "combine_mode": {
+              "0": "Replace",
+              "1": "Intersect",
+              "2": "Union",
+              "3": "Xor",
+              "4": "Exclude",
+              "5": "Complement"
+            },
+            "combine_field": "the CombineMode value is stored in Flags bits 8 to 11",
+            "clip_sources": "EmfPlusSetClipRect uses a rectangle, EmfPlusSetClipPath uses a Path object, and EmfPlusSetClipRegion uses a Region object",
+            "offset": "EmfPlusOffsetClip translates the current clip by a point without changing its shape",
+            "reset": "EmfPlusResetClip removes the clip so drawing is unbounded again"
+          },
+          "viewer_relevance": "apply each clip with its combine mode to the existing clip, and use Replace only when the record clears prior clipping",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.1 Data types, CombineMode, §2.3 Record Descriptions, EmfPlusSetClipRect, EmfPlusSetClipPath, EmfPlusSetClipRegion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.renderingQualityAndCompositing",
+          "kind": "value-space",
+          "subject": [
+            "EmfPlusSetAntiAliasMode",
+            "EmfPlusSetTextRenderingHint",
+            "EmfPlusSetTextContrast",
+            "EmfPlusSetInterpolationMode",
+            "EmfPlusSetPixelOffsetMode",
+            "EmfPlusSetCompositingMode",
+            "EmfPlusSetCompositingQuality",
+            "EmfPlusSetRenderingOrigin"
+          ],
+          "value": {
+            "text_rendering_hint": {
+              "0": "SystemDefault",
+              "1": "SingleBitPerPixelGridFit",
+              "2": "SingleBitPerPixel",
+              "3": "AntiAliasGridFit",
+              "4": "AntiAlias",
+              "5": "ClearTypeGridFit"
+            },
+            "interpolation": {
+              "0": "Default",
+              "1": "LowQuality",
+              "2": "HighQuality",
+              "3": "Bilinear",
+              "4": "Bicubic",
+              "5": "NearestNeighbor",
+              "6": "HighQualityBilinear",
+              "7": "HighQualityBicubic"
+            },
+            "pixel_offset": {
+              "0": "Default",
+              "1": "HighSpeed",
+              "2": "HighQuality",
+              "3": "None",
+              "4": "Half"
+            },
+            "compositing_mode": {
+              "0": "SourceOver (blend source over destination)",
+              "1": "SourceCopy (replace destination)"
+            },
+            "compositing_quality": {
+              "0": "Default",
+              "1": "HighSpeed",
+              "2": "HighQuality",
+              "3": "GammaCorrected",
+              "4": "AssumeLinear"
+            },
+            "text_contrast": "an integer gamma-style contrast value used when text is rendered with anti-aliasing",
+            "anti_alias": "the anti-alias mode toggles edge smoothing for paths and primitives",
+            "rendering_origin": "SetRenderingOrigin gives an x and y origin used to align dither and hatch patterns"
+          },
+          "viewer_relevance": "these settings only change edge quality and blending, so a viewer may approximate them, but SourceCopy must still replace destination pixels rather than blend",
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.1 Data types, SmoothingMode, InterpolationMode, CompositingMode, §2.3 Record Descriptions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.emfplusGdiplus.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist for EMF+ GDI+ rendering",
+          "value": [
+            "read each EMF+ record header as 12 bytes, advance by Size, and bound payload reads by DataSize",
+            "gate version-specific records on the EmfPlusHeader version, and use the header's logical DPI when converting pixel-based units",
+            "assemble continued objects in full before storing them in one of the 64 object slots, and resolve brush, pen, path, region and font references by slot",
+            "decode points with the C bit and path point types with their type nibble, and close subpaths only where the CloseSubpath flag is set",
+            "apply transforms, page units, containers and clips in record order, and combine clips using their CombineMode",
+            "apply brush or pen color from the inline S-bit value or from the referenced object, and draw drivers strings at their explicit glyph positions"
+          ],
+          "provenance": [
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.2 Objects"
+            },
+            {
+              "spec": "MS-EMFPLUS",
+              "ref": "§2.3 Record Descriptions"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "metafile-wmf-emf-drawing-state": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "metafile-wmf-emf-drawing-state",
+      "facts": [
+        {
+          "id": "metafile.wmfEmfDrawingState.wmfPolyAndShapePrimitives",
+          "kind": "behavior",
+          "subject": [
+            "META_POLYLINE",
+            "META_POLYGON",
+            "META_POLYPOLYGON",
+            "META_RECTANGLE",
+            "META_ROUNDRECT",
+            "META_ELLIPSE",
+            "META_ARC",
+            "META_CHORD",
+            "META_PIE"
+          ],
+          "value": {
+            "point_order": "each Point16 is stored as x then y in logical units",
+            "polyline_and_polygon": "META_POLYLINE and META_POLYGON carry a uint16 point Count followed by the points; META_POLYGON closes the outline implicitly",
+            "polypolygon": "META_POLYPOLYGON carries NumberOfPolygons, then one uint16 point count per polygon, then all points; each polygon is closed implicitly",
+            "rectangle_and_ellipse_params": "META_RECTANGLE and META_ELLIPSE store the bounding box as Bottom, Right, Top, Left (int16 each); the right and bottom edges are exclusive",
+            "roundrect_params": "META_ROUNDRECT stores corner Height and Width ahead of the same Bottom, Right, Top, Left box",
+            "arc_chord_pie_params": "META_ARC, META_CHORD and META_PIE store YEnd, XEnd, YStart, XStart, then the bounding box; the start and end points define rays from the ellipse center, and the arc sweeps counterclockwise from start to end",
+            "current_position": "these explicit-coordinate primitives neither read nor update the current position, which belongs to META_MOVETO and META_LINETO"
+          },
+          "viewer_relevance": "map each coordinate pair through the active window/viewport before filling or stroking, and treat right and bottom box edges as exclusive so single-pixel rectangles are not overdrawn",
+          "provenance": [
+            {
+              "spec": "MS-WMF",
+              "ref": "§2.3 Record Descriptions, META_POLYLINE, META_POLYGON, META_POLYPOLYGON, META_RECTANGLE, META_ROUNDRECT, META_ELLIPSE, META_ARC, META_CHORD, META_PIE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.wmfGdiObjectCreation",
+          "kind": "value-space",
+          "subject": [
+            "META_CREATEPENINDIRECT",
+            "META_CREATEBRUSHINDIRECT",
+            "META_CREATEFONTINDIRECT"
+          ],
+          "value": {
+            "pen": {
+              "fields": "LogPen: Style uint16, Width (PointL, x used, y ignored), ColorRef",
+              "pen_styles": {
+                "0": "PS_SOLID",
+                "1": "PS_DASH",
+                "2": "PS_DOT",
+                "3": "PS_DASHDOT",
+                "4": "PS_DASHDOTDOT",
+                "5": "PS_NULL",
+                "6": "PS_INSIDEFRAME"
+              },
+              "cosmetic_width": "a width of 0 or 1 draws a one-device-pixel line regardless of the mapping mode; larger widths are scaled in logical units"
+            },
+            "brush": {
+              "fields": "LogBrush: Style uint16, ColorRef, Hatch uint16",
+              "brush_styles": {
+                "0": "BS_SOLID",
+                "1": "BS_NULL (hollow)",
+                "2": "BS_HATCHED"
+              },
+              "hatch_styles": {
+                "0": "HS_HORIZONTAL",
+                "1": "HS_VERTICAL",
+                "2": "HS_FDIAGONAL",
+                "3": "HS_BDIAGONAL",
+                "4": "HS_CROSS",
+                "5": "HS_DIAGCROSS"
+              }
+            },
+            "font": {
+              "height_sign": "positive Height selects the cell height (ascent plus descent) for matching; negative Height selects character height (em height without internal leading)",
+              "escapement_and_orientation": "Escapement and Orientation are in tenths of a degree, measured counterclockwise",
+              "weight": "uint16 on a 0 to 1000 scale; 400 is normal and 700 is bold",
+              "charset": "uint8 CharSet selects the glyph set used to interpret FaceName and text bytes"
+            }
+          },
+          "provenance": [
+            {
+              "spec": "MS-WMF",
+              "ref": "§2.3.4 Object Records, META_CREATEPENINDIRECT, META_CREATEBRUSHINDIRECT, META_CREATEFONTINDIRECT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.wmfStateModes",
+          "kind": "value-space",
+          "subject": [
+            "META_SETBKMODE",
+            "META_SETBKCOLOR",
+            "META_SETTEXTCOLOR",
+            "META_SETPOLYFILLMODE",
+            "META_SETROP2",
+            "META_SETSTRETCHBLTMODE"
+          ],
+          "value": {
+            "background_mode": {
+              "1": "TRANSPARENT (background left untouched by text and hatch fills)",
+              "2": "OPAQUE (background filled with BkColor)"
+            },
+            "colors": "META_SETBKCOLOR and META_SETTEXTCOLOR each carry one ColorRef",
+            "polyfill_mode": {
+              "1": "ALTERNATE (even-odd)",
+              "2": "WINDING (non-zero)"
+            },
+            "binary_raster_op": {
+              "R2_BLACK": 1,
+              "R2_NOT": 6,
+              "R2_XORPEN": 7,
+              "R2_COPYPEN": 13,
+              "R2_WHITE": 16,
+              "note": "R2 codes combine the destination with the current pen; R2_COPYPEN is the default, R2_XORPEN toggles, R2_NOT inverts the destination"
+            },
+            "stretch_blt_mode": {
+              "1": "BLACKONWHITE (AND-combine scanlines)",
+              "2": "WHITEONBLACK (OR-combine scanlines)",
+              "3": "COLORONCOLOR (drop scanlines, no combining)",
+              "4": "HALFTONE (averaged color when shrinking)"
+            }
+          },
+          "viewer_relevance": "the background mode decides whether text and hatch brushes overwrite pixels behind them, and the R2 code decides how pen color combines with what is already drawn",
+          "provenance": [
+            {
+              "spec": "MS-WMF",
+              "ref": "§2.3.5 State Records, META_SETBKMODE, META_SETBKCOLOR, META_SETTEXTCOLOR, META_SETPOLYFILLMODE, META_SETROP2, META_SETSTRETCHBLTMODE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.wmfClipAndPaletteRecords",
+          "kind": "behavior",
+          "subject": [
+            "META_SELECTCLIPREGION",
+            "META_EXCLUDECLIPRECT",
+            "META_INTERSECTCLIPRECT",
+            "META_CREATEPALETTE",
+            "META_SELECTPALETTE",
+            "META_REALIZEPALETTE"
+          ],
+          "value": {
+            "select_clip_region": "META_SELECTCLIPREGION takes the object-table index of a region and replaces the current clip with it",
+            "rect_clip_updates": "META_INTERSECTCLIPRECT keeps only the overlap with the given Bottom, Right, Top, Left rectangle; META_EXCLUDECLIPRECT removes that rectangle from the clip",
+            "rect_coordinates": "rectangle corners are in logical coordinates and go through the current mapping before they clip",
+            "create_palette": "META_CREATEPALETTE carries a LogPalette with Version, NumberOfEntries and per-entry flags plus RGB values",
+            "select_palette": "META_SELECTPALETTE names a palette slot in the object table",
+            "realize_palette": "META_REALIZEPALETTE takes no parameters and maps the selected palette onto the device palette"
+          },
+          "viewer_relevance": "apply each clip change in record order, because later intersects and excludes depend on the clip left by earlier records",
+          "provenance": [
+            {
+              "spec": "MS-WMF",
+              "ref": "§2.3.2 Clipping, §2.3.4 Object Records, META_CREATEPALETTE, META_SELECTPALETTE, META_REALIZEPALETTE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.wmfTextRecords",
+          "kind": "behavior",
+          "subject": [
+            "META_TEXTOUT",
+            "META_EXTTEXTOUT",
+            "META_SETTEXTALIGN",
+            "META_SETTEXTJUSTIFICATION",
+            "META_SETTEXTCHAREXTRA"
+          ],
+          "value": {
+            "textout_layout": "META_TEXTOUT carries StringLength, the string bytes padded to a word boundary, then YStart and XStart",
+            "exttextout_layout": "META_EXTTEXTOUT carries Y, X, StringLength, fwOpt, an optional clip-or-opaque Rectangle, the string, and an optional Dx array",
+            "fwopt_flags": {
+              "ETO_OPAQUE": "0x0002, fill the rectangle with the background color before drawing",
+              "ETO_CLIPPED": "0x0004, clip glyph output to the rectangle"
+            },
+            "dx_array": "Dx gives the advance for each character in logical units, which overrides the font's own advances",
+            "text_align": "META_SETTEXTALIGN combines vertical (TA_TOP, TA_BOTTOM, TA_BASELINE), horizontal (TA_LEFT, TA_RIGHT, TA_CENTER) and update-position (TA_UPDATECP) bits",
+            "justification": "META_SETTEXTJUSTIFICATION sets a break-extra amount and break count; the extra space is spread over the break characters",
+            "char_extra": "META_SETTEXTCHAREXTRA adds a fixed extra advance after every character"
+          },
+          "viewer_relevance": "compute the drawing origin from TA alignment before placing glyphs, and apply Dx, justification and char extra in that order",
+          "provenance": [
+            {
+              "spec": "MS-WMF",
+              "ref": "§2.3 Record Descriptions, META_TEXTOUT, META_EXTTEXTOUT, META_SETTEXTALIGN, META_SETTEXTJUSTIFICATION, META_SETTEXTCHAREXTRA"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.wmfRasterOpsAndEscape",
+          "kind": "behavior",
+          "subject": [
+            "META_BITBLT",
+            "META_PATBLT",
+            "META_ESCAPE"
+          ],
+          "value": {
+            "ternary_raster_op": "a 32-bit ternary raster-operation code combines pattern, source and destination pixels; common codes include SRCCOPY (0x00CC0020), PATCOPY (0x00F00021), BLACKNESS (0x00000042) and WHITENESS (0x00FF0062)",
+            "bitblt": "META_BITBLT copies a rectangle from a source bitmap; the source may be an inline DIB or a bitmap that is not in the record",
+            "patblt": "META_PATBLT fills a rectangle using only the selected brush as the pattern, with no source bitmap",
+            "escape_codes": {
+              "15": "MFCOMMENT, embedded comment payload",
+              "20": "GETTECHNOLOGY, query device technology",
+              "37": "POSTSCRIPT_DATA, passthrough PostScript data"
+            },
+            "escape_layout": "META_ESCAPE carries an EscapeFunction uint16, a byte count and the function-specific data"
+          },
+          "viewer_relevance": "skip escape functions a renderer does not implement, but still honor the byte count so the record stream stays aligned",
+          "provenance": [
+            {
+              "spec": "MS-WMF",
+              "ref": "§2.3 Record Descriptions, META_BITBLT, META_PATBLT, META_ESCAPE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.emfPolyRecordWidths",
+          "kind": "content-model",
+          "subject": [
+            "EMR_POLYLINE",
+            "EMR_POLYLINE16",
+            "EMR_POLYGON",
+            "EMR_POLYGON16",
+            "EMR_POLYBEZIER",
+            "EMR_POLYBEZIER16",
+            "EMR_POLYBEZIERTO",
+            "EMR_POLYBEZIERTO16",
+            "EMR_POLYPOLYLINE",
+            "EMR_POLYPOLYGON"
+          ],
+          "value": {
+            "bounds": "every poly record begins with a RectL Bounds in inclusive device-unit coordinates",
+            "wide_variants": "the unsuffixed records carry 32-bit PointL values with a uint32 Count",
+            "16bit_variants": "the *16 records carry 16-bit POINTS values; they have the same Bounds and Count layout but occupy about half the point payload",
+            "bezier_count": "a poly-bezier point count must be 3n+1 for n cubic segments, because the first point is the start of the curve",
+            "poly_polygon_layout": "EMR_POLYPOLYLINE and EMR_POLYPOLYGON carry NumberOfPolylines, then per-polyline counts, then the point array"
+          },
+          "viewer_relevance": "read the 16-bit or 32-bit point width from the record type, then validate the bezier count before indexing control points",
+          "provenance": [
+            {
+              "spec": "MS-EMF",
+              "ref": "§2.3 Record Descriptions, EMR_POLYLINE, EMR_POLYGON, EMR_POLYBEZIER, EMR_POLYBEZIERTO, EMR_POLYPOLYLINE, EMR_POLYPOLYGON"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.emfPathBracketAndRendering",
+          "kind": "behavior",
+          "subject": [
+            "EMR_BEGINPATH",
+            "EMR_ENDPATH",
+            "EMR_CLOSEFIGURE",
+            "EMR_ABORTPATH",
+            "EMR_FLATTENPATH",
+            "EMR_WIDENPATH",
+            "EMR_STROKEPATH",
+            "EMR_FILLPATH",
+            "EMR_STROKEANDFILLPATH",
+            "EMR_SELECTCLIPPATH"
+          ],
+          "value": {
+            "bracket": "EMR_BEGINPATH opens a path bracket and EMR_ENDPATH closes it; drawing records between them accumulate into the path instead of painting",
+            "figure_close": "EMR_CLOSEFIGURE closes the current subpath by joining its last point to its first",
+            "abort": "EMR_ABORTPATH discards the open bracket without painting it",
+            "transform_in_place": "EMR_FLATTENPATH replaces Bezier segments with line segments; EMR_WIDENPATH converts the path into the outline that the current pen would draw",
+            "render": "EMR_STROKEPATH strokes the path with the current pen, EMR_FILLPATH fills it with the current brush using the polyfill mode, and EMR_STROKEANDFILLPATH does both",
+            "clip": "EMR_SELECTCLIPPATH converts the path into a clip region and combines it using a RegionMode value"
+          },
+          "viewer_relevance": "keep path records separate from paint records during a bracket, and apply the polyfill mode when filling a path that has overlapping subpaths",
+          "provenance": [
+            {
+              "spec": "MS-EMF",
+              "ref": "§2.3.10 Path Bracket, EMR_BEGINPATH, EMR_ENDPATH, EMR_CLOSEFIGURE, EMR_ABORTPATH, EMR_FLATTENPATH, EMR_WIDENPATH, EMR_STROKEPATH, EMR_FILLPATH, EMR_STROKEANDFILLPATH, EMR_SELECTCLIPPATH"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.emfExtendedPensAndBrushes",
+          "kind": "value-space",
+          "subject": [
+            "EMR_EXTCREATEPEN",
+            "EMR_SETMITERLIMIT",
+            "EMR_CREATEBRUSHINDIRECT",
+            "EMR_CREATEMONOBRUSH",
+            "EMR_CREATEDIBPATTERNBRUSHPT"
+          ],
+          "value": {
+            "pen_type": {
+              "PS_GEOMETRIC": "0x00010000, width in world units and scaled by the world transform",
+              "PS_COSMETIC": "0x00000000, width is one device pixel and is not scaled"
+            },
+            "end_caps": {
+              "PS_ENDCAP_ROUND": "0x0000",
+              "PS_ENDCAP_SQUARE": "0x0100",
+              "PS_ENDCAP_FLAT": "0x0200"
+            },
+            "line_joins": {
+              "PS_JOIN_ROUND": "0x0000",
+              "PS_JOIN_BEVEL": "0x1000",
+              "PS_JOIN_MITER": "0x2000"
+            },
+            "miter_limit": "EMR_SETMITERLIMIT sets a floating-point limit on the miter length relative to the pen width; a miter join is replaced by a bevel when it would exceed the limit",
+            "custom_dash": "PS_USERSTYLE pens carry a StyleEntry array of dash and gap lengths in world units",
+            "brushes": "EMR_CREATEBRUSHINDIRECT uses LogBrush32; EMR_CREATEMONOBRUSH supplies a 1-bit bitmap where set bits take the text color and clear bits take the background color; EMR_CREATEDIBPATTERNBRUSHPT supplies a DIB tile with a usage value"
+          },
+          "viewer_relevance": "scale geometric pens with the world transform but keep cosmetic pens one device pixel wide, and apply the miter limit before drawing miter joins",
+          "provenance": [
+            {
+              "spec": "MS-EMF",
+              "ref": "§2.3 Record Descriptions, EMR_EXTCREATEPEN, EMR_SETMITERLIMIT, EMR_CREATEBRUSHINDIRECT, EMR_CREATEMONOBRUSH, EMR_CREATEDIBPATTERNBRUSHPT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.emfArcsChordsPiesAndDirection",
+          "kind": "behavior",
+          "subject": [
+            "EMR_ARC",
+            "EMR_ARCTO",
+            "EMR_CHORD",
+            "EMR_PIE",
+            "EMR_ANGLEARC",
+            "EMR_SETARCDIRECTION"
+          ],
+          "value": {
+            "bounding_box": "EMR_ARC, EMR_CHORD and EMR_PIE carry the bounding rectangle of the full ellipse plus start and end points that are projected as rays from the center",
+            "default_direction": "AD_COUNTERCLOCKWISE (1) is the default sweep direction for arcs, chords and pies",
+            "clockwise": "AD_CLOCKWISE (2) reverses the sweep set by EMR_SETARCDIRECTION",
+            "arc_to": "EMR_ARCTO draws from the current position to the start point with a line, then the arc, and leaves the current position at the arc end",
+            "angle_arc": "EMR_ANGLEARC draws an arc around a center from a start angle in degrees over a sweep angle in degrees, starting from the current position"
+          },
+          "viewer_relevance": "project start and end points onto the ellipse as rays before computing the sweep, and reverse the direction only when the arc direction is clockwise",
+          "provenance": [
+            {
+              "spec": "MS-EMF",
+              "ref": "§2.3 Record Descriptions, EMR_ARC, EMR_ARCTO, EMR_CHORD, EMR_PIE, EMR_ANGLEARC, EMR_SETARCDIRECTION"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.emfRegionCombineAndScanlines",
+          "kind": "value-space",
+          "subject": [
+            "EMR_EXTSELECTCLIPRGN",
+            "EMR_INTERSECTCLIPRECT",
+            "EMR_EXCLUDECLIPRECT",
+            "EMR_OFFSETCLIPRGN",
+            "EMR_FILLRGN",
+            "EMR_FRAMERGN",
+            "EMR_INVERTRGN",
+            "EMR_PAINTRGN",
+            "RGNDATAHEADER",
+            "RECTL"
+          ],
+          "value": {
+            "region_mode": {
+              "RGN_AND": 1,
+              "RGN_OR": 2,
+              "RGN_XOR": 3,
+              "RGN_DIFF": 4,
+              "RGN_COPY": 5
+            },
+            "clip_records": "EMR_EXTSELECTCLIPRGN combines a serialized region with the current clip using a RegionMode; EMR_OFFSETCLIPRGN translates the clip by a point",
+            "paint_records": "EMR_FILLRGN fills a region with a brush, EMR_FRAMERGN draws its outline with a brush and frame width and height, EMR_INVERTRGN inverts the device pixels, and EMR_PAINTRGN paints the region with the current brush",
+            "rgn_data_header": "RGNDATAHEADER contains Size, Type (RDH_RECTANGLES for scanline rectangles), Count, RgnSize and a Bounds RectL",
+            "scanlines": "the region body is an array of RECTL scanline rectangles with exclusive right and bottom edges"
+          },
+          "viewer_relevance": "rebuild the region from its scanline RECTL array and apply RegionMode to the current clip rather than replacing it",
+          "provenance": [
+            {
+              "spec": "MS-EMF",
+              "ref": "§2.3 Record Descriptions, EMR_EXTSELECTCLIPRGN, EMR_OFFSETCLIPRGN, EMR_FILLRGN, EMR_FRAMERGN, EMR_INVERTRGN, EMR_PAINTRGN, RGNDATAHEADER"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.emfGraphicsModeAndAdvancedText",
+          "kind": "mapping",
+          "subject": [
+            "EMR_SETMAPMODE",
+            "EMR_EXTCREATEFONTINDIRECTW",
+            "EMR_EXTTEXTOUTW",
+            "EMR_EXTTEXTOUTA",
+            "EMR_SETGRAPHICSMODE"
+          ],
+          "value": {
+            "map_mode": "EMR_SETMAPMODE uses the same MM_* values as the WMF mapping modes",
+            "graphics_mode": {
+              "GM_COMPATIBLE": 1,
+              "GM_ADVANCED": 2
+            },
+            "compatible_mode": "GM_COMPATIBLE ignores the world transform records; the only text rotation is the font escapement",
+            "advanced_mode": "GM_ADVANCED applies the world transform to geometry and text, so glyphs rotate and shear with it",
+            "ext_create_font": "EMR_EXTCREATEFONTINDIRECTW carries an ELW payload of either LogFontExDv or LogFontPanose; face names are UTF-16LE within a fixed 32-code-unit field",
+            "ext_text_out": "EMR_EXTTEXTOUTW stores UTF-16LE characters, while EMR_EXTTEXTOUTA stores bytes interpreted through the font's charset"
+          },
+          "viewer_relevance": "only compose the world transform onto text when the graphics mode is advanced, and choose the W or A text record by its encoding rather than by the font",
+          "provenance": [
+            {
+              "spec": "MS-EMF",
+              "ref": "§2.3 Record Descriptions, EMR_SETMAPMODE, EMR_SETGRAPHICSMODE, EMR_EXTCREATEFONTINDIRECTW, EMR_EXTTEXTOUTW, EMR_EXTTEXTOUTA"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.emfGradientTransparentAndMaskBlits",
+          "kind": "behavior",
+          "subject": [
+            "EMR_GRADIENTFILL",
+            "EMR_TRANSPARENTBLT",
+            "EMR_MASKBLT",
+            "EMR_PLGBLT",
+            "TRIVERTEX"
+          ],
+          "value": {
+            "gradient_modes": {
+              "GRADIENT_FILL_RECT_H": 0,
+              "GRADIENT_FILL_RECT_V": 1,
+              "GRADIENT_FILL_TRIANGLE": 2
+            },
+            "trivertex": "each vertex carries x and y coordinates plus Red, Green, Blue and Alpha as 16-bit channels, where full intensity is 0xFF00",
+            "triangle_mode": "GRADIENT_FILL_TRIANGLE interpolates across the triangles named by GRADIENT_TRIANGLE index triples",
+            "transparent_blt": "EMR_TRANSPARENTBLT blits a bitmap and skips source pixels that equal the crTransparent ColorRef, which acts as a color key",
+            "mask_blt": "EMR_MASKBLT combines source and brush through a 1-bit mask; each mask bit selects one of the two halves of the ROP4 code",
+            "plg_blt": "EMR_PLGBLT maps a source rectangle onto a parallelogram given by three destination points: upper-left, upper-right and lower-left"
+          },
+          "viewer_relevance": "interpolate gradient channels in 16-bit space before reducing to 8-bit, and treat the transparent color key as exact-match only",
+          "provenance": [
+            {
+              "spec": "MS-EMF",
+              "ref": "§2.3 Record Descriptions, EMR_GRADIENTFILL, EMR_TRANSPARENTBLT, EMR_MASKBLT, EMR_PLGBLT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.emfColorSpaceAndIcm",
+          "kind": "behavior",
+          "subject": [
+            "EMR_CREATECOLORSPACE",
+            "EMR_CREATECOLORSPACEW",
+            "EMR_SETCOLORSPACE",
+            "EMR_SETICMMODE",
+            "EMR_SETICMPROFILEA",
+            "EMR_SETICMPROFILEW"
+          ],
+          "value": {
+            "create": "EMR_CREATECOLORSPACE carries an ANSI LogColorSpace, and EMR_CREATECOLORSPACEW carries the same data with a UTF-16LE profile file name",
+            "select": "EMR_SETCOLORSPACE selects a previously created color space object by handle",
+            "icm_mode": {
+              "ICM_OFF": 1,
+              "ICM_ON": 2,
+              "ICM_QUERY": 3
+            },
+            "profile_records": "EMR_SETICMPROFILEA and EMR_SETICMPROFILEW name an ICC profile file with a flag word, using ANSI or UTF-16LE strings"
+          },
+          "viewer_relevance": "when ICM is off, colors pass through unchanged; apply profile transforms only after the mode is ON and a profile is selected",
+          "provenance": [
+            {
+              "spec": "MS-EMF",
+              "ref": "§2.3 Record Descriptions, EMR_CREATECOLORSPACE, EMR_CREATECOLORSPACEW, EMR_SETCOLORSPACE, EMR_SETICMMODE, EMR_SETICMPROFILEA, EMR_SETICMPROFILEW"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.emfCommentsAndPrivateData",
+          "kind": "packaging",
+          "subject": [
+            "EMR_COMMENT",
+            "EMR_COMMENT_EMFPLUS",
+            "EMR_COMMENT_PUBLIC",
+            "EMR_COMMENT_GDIC",
+            "EMR_COMMENT_BEGINGROUP",
+            "EMR_COMMENT_ENDGROUP",
+            "EMR_COMMENT_MULTIFORMATS"
+          ],
+          "value": {
+            "identifier_field": "EMR_COMMENT carries a DataSize and a 4-byte CommentIdentifier that selects how the payload is read",
+            "emfplus": "CommentIdentifier 0x2B464D45 (\"EMF+\") marks an embedded EMF+ record stream",
+            "gdic_public": "CommentIdentifier 0x43494447 (\"GDIC\") marks an EMR_COMMENT_PUBLIC record whose payload begins with a 4-byte PublicCommentIdentifier",
+            "public_groups": "PublicCommentIdentifier 0x00000002 (EMR_COMMENT_BEGINGROUP) opens a group and 0x00000003 (EMR_COMMENT_ENDGROUP) closes it; groups are structural markers and draw nothing",
+            "multiformats": "PublicCommentIdentifier 0x40000004 (EMR_COMMENT_MULTIFORMATS) carries alternate renditions such as embedded EPS or PDF with format descriptors, so a viewer may pick a format it can draw and otherwise falls back to GDI records"
+          },
+          "viewer_relevance": "unknown comment identifiers must be skipped by DataSize without affecting drawing state",
+          "provenance": [
+            {
+              "spec": "MS-EMF",
+              "ref": "§2.3 Record Descriptions, EMR_COMMENT, EMR_COMMENT_EMFPLUS, EMR_COMMENT_PUBLIC, EMR_COMMENT_BEGINGROUP, EMR_COMMENT_ENDGROUP, EMR_COMMENT_MULTIFORMATS"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.emfPaletteAndDibColors",
+          "kind": "value-space",
+          "subject": [
+            "EMR_CREATEPALETTE",
+            "EMR_RESIZEPALETTE",
+            "EMR_SETPALETTEENTRIES",
+            "DIBColors"
+          ],
+          "value": {
+            "palette_records": "EMR_CREATEPALETTE stores a LogPalette in an object slot, EMR_RESIZEPALETTE changes its entry count, and EMR_SETPALETTEENTRIES overwrites a run of entries starting at iStart",
+            "dib_colors": {
+              "DIB_RGB_COLORS": "the color table holds explicit RGBQUAD values",
+              "DIB_PAL_COLORS": "the color table is a list of 16-bit indices into the selected logical palette",
+              "DIB_PAL_INDICES": "the pixel values themselves are indices into the selected logical palette, with no separate color table"
+            }
+          },
+          "viewer_relevance": "resolve palette-based DIB colors against the palette in force when the bitmap is drawn, not when it was recorded",
+          "provenance": [
+            {
+              "spec": "MS-EMF",
+              "ref": "§2.3 Record Descriptions, EMR_CREATEPALETTE, EMR_RESIZEPALETTE, EMR_SETPALETTEENTRIES, DIBColors"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "metafile.wmfEmfDrawingState.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist for WMF and EMF drawing state",
+          "value": [
+            "apply every WMF and EMF state change in record order, and keep the background mode, poly-fill mode, R2 code and stretch-blt mode with the device context they belong to",
+            "scale geometric pens with the world transform only in GM_ADVANCED, and keep cosmetic pens at one device pixel",
+            "treat WMF rectangle and ellipse right and bottom edges, and EMF RECTL edges, as exclusive when computing painted pixels",
+            "accumulate path brackets separately from paint records and apply the poly-fill mode only when a path is filled",
+            "rebuild clip regions from scanline RECTL arrays and combine them with RegionMode instead of replacing the clip",
+            "skip unknown comment identifiers and escape functions by their byte count so the record stream stays aligned"
+          ],
+          "provenance": [
+            {
+              "spec": "MS-WMF",
+              "ref": "§2.3 Record Descriptions"
+            },
+            {
+              "spec": "MS-EMF",
+              "ref": "§2.3 Record Descriptions"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "metafile-wmf-emf": {
       "$schema": "./facts.schema.json",
       "fact_set": "metafile-wmf-emf",
@@ -12422,6 +13563,1142 @@
             }
           ],
           "confidence": "spec-stated"
+        }
+      ]
+    },
+    "ms-oi29500-office-metadata-signatures": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "ms-oi29500-office-metadata-signatures",
+      "facts": [
+        {
+          "id": "oi29500.oms.coverPageProperties",
+          "kind": "packaging",
+          "subject": [
+            "CoverPageProperties",
+            "PublishDate",
+            "Abstract",
+            "ST_PublishDate"
+          ],
+          "value": {
+            "storage": "a Custom XML Data Storage part plus its properties part",
+            "schema_label": "office/2006/coverPageProps",
+            "root": "CoverPageProperties",
+            "children_in_order": [
+              "PublishDate",
+              "Abstract",
+              "CompanyAddress",
+              "CompanyPhone",
+              "CompanyFax",
+              "CompanyEmail"
+            ],
+            "publish_date": "union of xsd:date, xsd:dateTime, and plain string"
+          },
+          "viewer_relevance": "Surface these strings on a cover-page layout; do not treat them as core Dublin Core properties.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5 Office Well Defined Custom XML Parts, §3.5.1 Cover Page Properties, §3.5.1.1.1.6 CoverPageProperties, §3.5.1.1.2.1 ST_PublishDate"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.contentTypeSchemas",
+          "kind": "content-model",
+          "subject": [
+            "contentTypeSchema",
+            "documentManagement",
+            "ma:contentTypeID"
+          ],
+          "value": {
+            "storage": "Custom XML Data Storage whose schemaRef is office/2006/metadata/contentType",
+            "root": "contentTypeSchema wrapping one or more xsd:schema children",
+            "root_schema": "exactly one child schema has ma:root true, targetNamespace office/2006/metadata/properties, a ma:fieldsID, and a properties/documentManagement wrapper",
+            "filtered_fields": "SharePoint Field children become documentManagement elements except Computed, Calculated, WorkflowStatus, and a denylist of system names (Modified By, Created, Title, Subject, _Author, Keywords, ContentType, and siblings)",
+            "per_source": "one extra xsd:schema per distinct Field SourceID, each declaring elements named after StaticName with ma:index equal to the field's ordinal",
+            "identity_attrs": {
+              "contentTypeID": "ST_ContentTypeId of the associated SharePoint type",
+              "contentTypeName": "copied from the CAML Name",
+              "contentTypeVersion": "non-negative int copied from Version",
+              "versionID": "MD5 of the ContentType XML returned by GetListContentType"
+            }
+          },
+          "viewer_relevance": "Drive the document-information panel from this schema; skip fields marked Computed or on the denylist.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5.2 Content Type Schemas, §3.5.2.1.1.1 contentTypeSchema, §3.5.2.2.2.1 ST_ContentTypeId"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.contentTypeMetadataAttrs",
+          "kind": "attributes",
+          "subject": [
+            "ma:displayName",
+            "ma:hidden",
+            "ma:index",
+            "ma:default",
+            "ma:format",
+            "ma:anchorId"
+          ],
+          "value": {
+            "displayName": "caption and tooltip stem on the editing surface",
+            "description": "tooltip is the first 512 characters of name, colon-space, then this text",
+            "hidden": "true hides the property from the editor",
+            "index": "orders two groups (short fields first, then notes/multi-choice); missing index means the field is not shown",
+            "default": "initial value; [today] on a DateTime field means now; Boolean treats 1 as true",
+            "format": "DateTime vs date-only for DateTime types",
+            "decimals": "0-9 or auto for Currency and Number",
+            "taxonomy": "anchorId, fieldId, termSetId required when taxonomy is true; all-zero anchorId means the whole term set is legal",
+            "ids": "ST_UniqueIdentifier is a braced GUID; ST_UniqueIdentifierWithoutBraces is the same groups without braces"
+          },
+          "viewer_relevance": "Honor hidden and index when building a property form; ignore taxonomy attributes on non-taxonomy fields.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5.2.2 Metadata Attributes, §3.5.2.2.1 Shared Attributes, §3.5.2.2.2.4 ST_UniqueIdentifier, §3.5.2.2.2.5 ST_UniqueIdentifierWithoutBraces"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.customDip",
+          "kind": "content-model",
+          "subject": [
+            "customPropertyEditors",
+            "customPropertyEditor",
+            "showOnOpen",
+            "XSNLocation"
+          ],
+          "value": {
+            "storage": "Custom XML Data Storage whose schemaRef is office/2006/customDocumentInformationPanel",
+            "root": "customPropertyEditors",
+            "children": [
+              "showOnOpen (xsd:boolean)",
+              "defaultPropertyEditorNamespace (anyURI)",
+              "one or more customPropertyEditor"
+            ],
+            "editor_pair": "XMLNamespace names which custom-XML parts the InfoPath XSN may edit; XSNLocation is the template path",
+            "showOnOpen": "true opens an editor at load; any other value, or an omitted element, does not",
+            "default_ns": "picks which XSN is shown first; a mismatch with every XMLNamespace lets the app fall back to core properties",
+            "unlike_content_type": "this panel need not be bound to a SharePoint content type"
+          },
+          "viewer_relevance": "A read-only viewer can ignore the XSN; do not fail the document if the template path is unreachable.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5.3 Custom Document Information Panel, §3.5.3.1.1.1 customPropertyEditor, §3.5.3.1.1.2 customPropertyEditors, §3.5.3.1.1.4 showOnOpen"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.customXsn",
+          "kind": "content-model",
+          "subject": [
+            "customXsn",
+            "xsnLocation",
+            "cached",
+            "openByDefault",
+            "xsnScope"
+          ],
+          "value": {
+            "storage": "Custom XML Data Storage whose schemaRef is office/2006/metadata/customXsn",
+            "root": "customXsn with four string children in order: xsnLocation, cached, openByDefault, xsnScope",
+            "cached_true": "do not use the XSN at xsnLocation for property editing",
+            "openByDefault_true": "present a property surface immediately after open; any other value, or absence, does not",
+            "xsnScope": "base path for relative references inside the XSN",
+            "paired_with": "Content Type Schema together define the SharePoint document-information panel"
+          },
+          "viewer_relevance": "If cached is true, skip downloading the XSN even when xsnLocation is present.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5.4 Custom XSN, §3.5.4.1.1.1 cached, §3.5.4.1.1.2 customXsn, §3.5.4.1.1.3 openByDefault, §3.5.4.1.1.4 xsnLocation, §3.5.4.1.1.5 xsnScope"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.longProperties",
+          "kind": "behavior",
+          "subject": [
+            "LongProperties",
+            "LongProp"
+          ],
+          "value": {
+            "storage": "Custom XML Data Storage whose schemaRef is office/2006/metadata/longProperties",
+            "purpose": "keeps the full text of server properties that exceed 255 characters across a binary round-trip that would otherwise truncate them",
+            "name_attr": "matches the custom property's name",
+            "freshness": "if the first 255 characters of LongProp still match the custom property, LongProp is the full value; if they differ, the (possibly truncated) custom property is treated as newer"
+          },
+          "viewer_relevance": "When showing a long server property, prefer LongProp only after the 255-character prefix still matches.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5.5 Long Properties, §3.5.5.1.1.1 LongProp, §3.5.5.1.1.2 LongProperties"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.highValueContentSolution",
+          "kind": "content-model",
+          "subject": [
+            "Agreements",
+            "SyntexCAMode",
+            "SyntexAgreementStates",
+            "SyntexFieldAnswers"
+          ],
+          "value": {
+            "storage": "Custom XML Data Storage whose schemaRef is sharepoint/2024/highvaluecontentsolution",
+            "root": "Agreements",
+            "mode": "SyntexCAMode is Template, Snippet, or Documents",
+            "lifecycle": "SyntexAgreementStates enumerates Draft through Published, plus InApproval/Approved, Executed, Amended, and the closing pair Terminated/Expired",
+            "other_children": [
+              "SourceTemplateUrl",
+              "CAAEPlaceholderMetaDataCustomPropertyName",
+              "SyntexCustomWorkflowsConfigured",
+              "SyntexDocMandatoryApprovalReq",
+              "SyntexFieldAnswers",
+              "SyntexSnippetMetadata",
+              "SyntexDocumentApprovalConfig",
+              "SyntexSnippetApprovalConfig",
+              "SyntexTemplateApprovalConfig"
+            ]
+          },
+          "viewer_relevance": "These properties describe contract-assembly workflow; they do not change page layout.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5.6 SharePoint Premium High Value Content Solution, §3.5.6.1.1.1 Agreements, §3.5.6.1.1.2 SyntexCAMode, §3.5.6.1.1.5 SyntexAgreementStates"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.activexOcxPersistence",
+          "kind": "content-model",
+          "subject": [
+            "ax:ocx",
+            "ST_Persistence"
+          ],
+          "value": {
+            "host": "Embedded Control Persistence part for ActiveX in Word (and the same markup family elsewhere)",
+            "required": [
+              "classid (control CLSID string)",
+              "persistence"
+            ],
+            "optional": [
+              "IClassFactory2 authorization string",
+              "r:id to the binary persistence part"
+            ],
+            "ST_Persistence": {
+              "persistPropertyBag": "child ocxPr elements hold the bag",
+              "persistStorage": "r:id targets the binary part",
+              "persistStream": "r:id targets the binary part",
+              "persistStreamInit": "r:id targets the binary part"
+            },
+            "mutex": "r:id and ocxPr children are not used together"
+          },
+          "viewer_relevance": "Without a hosted control, treat ocx as an opaque object frame; do not parse persistStorage bytes as XML.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.6 Office ActiveX Supplemental Information, §3.6.1.2 ocx, §3.6.2.1 ST_Persistence"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.activexFontPictureBag",
+          "kind": "content-model",
+          "subject": [
+            "ax:ocxPr",
+            "ax:font",
+            "ax:picture",
+            "StdFont",
+            "StdPicture"
+          ],
+          "value": {
+            "ocxPr": "one named bag entry; name is unique in the parent; value is a VT_BSTR produced by VariantChangeType",
+            "value_forbidden": "value is omitted when the child is a nested font or picture",
+            "font": "StdFont / IFont; persistence may be persistPropertyBag with nested ocxPr for Name, Size, Charset, Weight, Underline, Italic, Strikethrough, or an r:id to binary IPersist* bytes",
+            "picture": "StdPicture; r:id of type activeXControlBinary points at IPersist picture bytes",
+            "binary_rel": "office/2006 activeXControlBinary suffix"
+          },
+          "viewer_relevance": "Resolve nested font and picture properties before painting an ActiveX placeholder, or skip them if the control is not hosted.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.6.1.1 font, §3.6.1.3 ocxPr, §3.6.1.4 picture, §3.6.2.2 ST_String"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.signatureInfoV1",
+          "kind": "content-model",
+          "subject": [
+            "idOfficeObject",
+            "SignatureInfoV1",
+            "SignatureProperty"
+          ],
+          "value": {
+            "object_id": "Office reserves the XML-DSig Object id idOfficeObject",
+            "child": "the SignatureProperty inside that object carries SignatureInfoV1",
+            "required_then_optional": "EG_RequiredChildren followed by optional EG_OptionalChildren",
+            "identity": [
+              "SetupID (braced GUID matching a signature-line shape)",
+              "SignatureProviderId (braced GUID)",
+              "SignatureType"
+            ],
+            "appearance": [
+              "SignatureText (max 100 chars)",
+              "SignatureImage",
+              "SignatureComments (max 255 chars)"
+            ],
+            "environment": [
+              "ApplicationVersion",
+              "OfficeVersion",
+              "WindowsVersion (each ST_Version, max 64 chars, X.Y form)",
+              "ColorDepth",
+              "HorizontalResolution",
+              "VerticalResolution",
+              "Monitors (all ST_PositiveInteger, exclusive min 0)"
+            ],
+            "delegation": [
+              "DelegateSuggestedSigner",
+              "DelegateSuggestedSigner2 (title)",
+              "DelegateSuggestedSignerEmail"
+            ]
+          },
+          "viewer_relevance": "Find Office signature extras by Object id idOfficeObject; layout ignores this markup except when drawing a signature line.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.7 Office Digital Signature, §3.7.1 Elements, §3.7.1.10 SetupID, §3.7.1.12 SignatureImage, §3.7.1.13 SignatureInfoV1, §3.7.1.17 SignatureText"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.signatureLineAndProvider",
+          "kind": "value-space",
+          "subject": [
+            "SignatureType",
+            "SignatureProviderId",
+            "SignatureProviderDetails",
+            "ManifestHashAlgorithm"
+          ],
+          "value": {
+            "SignatureType": {
+              "1": "invisible; no on-canvas representation",
+              "2": "signature line; SetupID must equal the line's GUID; the signature must also carry objects idValidSigLnImg and idInvalidSigLnImg"
+            },
+            "SignatureProviderId": {
+              "office_default": "{00000000-0000-0000-0000-000000000000}",
+              "east_asian": "{000CD6A4-0000-0000-C000-000000000046}"
+            },
+            "SignatureProviderDetails_bits": {
+              "0x0": "no usage restriction",
+              "0x1": "UI only",
+              "0x2": "invisible signatures only",
+              "0x4": "visible signatures only",
+              "0x8": "use Office UI",
+              "0x10": "use Office stamp UI"
+            },
+            "ManifestHashAlgorithm": "algorithm identifier; the Office provider uses the W3C XML-DSig SHA-1 name",
+            "SignatureProviderUrl": "optional, max 2083 characters"
+          },
+          "viewer_relevance": "Type 2 needs both valid and invalid line images; type 1 must not paint a signature line.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.7.1.7 ManifestHashAlgorithm, §3.7.1.14 SignatureProviderDetails, §3.7.1.15 SignatureProviderId, §3.7.1.16 SignatureProviderUrl, §3.7.1.18 SignatureType, §3.7.2.5 ST_SignatureType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.signatureSimpleTypes",
+          "kind": "value-space",
+          "subject": [
+            "ST_PositiveInteger",
+            "ST_SignatureComments",
+            "ST_SignatureText",
+            "ST_SignatureType",
+            "ST_UniqueIdentifierWithBraces",
+            "ST_Version"
+          ],
+          "value": {
+            "namespace": "office/2006/digsig",
+            "ST_PositiveInteger": "xsd:int exclusive minimum 0",
+            "ST_SignatureComments": "string max 255",
+            "ST_SignatureText": "string max 100",
+            "ST_SignatureType": "int enumeration 1 or 2",
+            "ST_UniqueIdentifierWithBraces": "optional empty, or a GUID in braces with 8-4-4-4-12 hex groups",
+            "ST_Version": "string max 64, documented as major.minor"
+          },
+          "viewer_relevance": "Reject SignatureType values other than 1 or 2; treat an empty SetupID as unmatched to any line.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.7.2 Simple Types, §3.7.2.1 ST_PositiveInteger, §3.7.2.2 ST_SignatureComments, §3.7.2.4 ST_SignatureText, §3.7.2.5 ST_SignatureType, §3.7.2.6 ST_UniqueIdentifierWithBraces, §3.7.2.7 ST_Version"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.sharedFractionMacro",
+          "kind": "value-space",
+          "subject": [
+            "ST_Fraction",
+            "ST_Macro"
+          ],
+          "value": {
+            "ST_Fraction_forms": {
+              "decimal": "xsd:decimal in [-32768, 32767]",
+              "fixed_16_16": "integer in [-2147483648, 2147418112] with a trailing f, where 65536f equals 1.0",
+              "angle": "same 16.16 encoding with trailing fd instead of f"
+            },
+            "ST_Macro": "custom function name using the SpreadsheetML name-reference grammar; length 0 to 256"
+          },
+          "viewer_relevance": "Parse a trailing f as 16.16 fixed-point, not as a hexadecimal suffix.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.9 Simple Types, §3.9.1 ST_Fraction, §3.9.2 ST_Macro"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.sharedObjIdAndShapeId",
+          "kind": "value-space",
+          "subject": [
+            "ST_ObjID",
+            "ST_ObjIDRef",
+            "ST_SpId"
+          ],
+          "value": {
+            "ST_ObjID": {
+              "either": "an object name or a numeric ST_SpId",
+              "name_rules": "not a number; unique among shapes on the same Excel sheet, PowerPoint slide, Word body, or Word header; not an embedded object in Excel/Word; max 255 token characters",
+              "ncr_escape": "numeric character references become _xHHHH_; a literal underscore-x already in that form is itself escaped"
+            },
+            "ST_ObjIDRef": "optional leading hash then an ST_ObjID name or number",
+            "ST_SpId": {
+              "pattern": "_x0000_ plus t or m for shapetype, s for a shape, or s or i for Word inline shapes, then a number",
+              "range": "numbers start at 1025, cluster in groups of 1024 (first cluster 1025-2048), and stay in 1..268435456",
+              "cluster_scope": "one cluster lives in one sheet, slide, Word body, or Word header",
+              "stability": "Office 2007 may rewrite the id on save",
+              "ncr": "must not contain numeric character references"
+            }
+          },
+          "viewer_relevance": "Match object references after stripping a leading hash, and never assume a loaded ST_SpId survives a round-trip.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.9.3 ST_ObjID, §3.9.4 ST_ObjIDRef, §3.9.6 ST_SpId"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.sharedShapeType",
+          "kind": "value-space",
+          "subject": "ST_ShapeType",
+          "value": {
+            "type": "xsd:int inclusive 0 through 202",
+            "zero": "user-defined",
+            "basics": "1 rectangle through 23 donut cover the classic auto-shapes (ellipse, arrow, cube, line, …)",
+            "connectors": "32 straight; 33-36 bent; 37-40 curved",
+            "callouts": "41-52 callout families; 61-64 wedges; 178-181 90-degree callouts",
+            "flowchart": "109-135 plus 176-177",
+            "action_buttons": "189-200",
+            "host_and_textbox": "201 Host Control, 202 Text Box"
+          },
+          "viewer_relevance": "Use the integer as a VML auto-shape kind; 0 means a custom path rather than a preset.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.9.5 ST_ShapeType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.embeddedPackageActivation",
+          "kind": "behavior",
+          "subject": [
+            "embedded package",
+            "Part 1 L.7.2 Embeddings",
+            "[Content_Types].xml"
+          ],
+          "value": {
+            "activate": [
+              "read the embedded package's content type from the host [Content_Types].xml",
+              "map that type to a file extension through the host OS MIME database; missing mapping aborts",
+              "map the extension to a PROG_ID then to a CLSID",
+              "three listed CLSIDs are refused",
+              "if MainPartContentType is registered for that CLSID, the package must have exactly one officeDocument relationship from the package root whose target's content type matches",
+              "then OLE-activate with that CLSID"
+            ],
+            "save": [
+              "IPersistStorageType registry value 2 means the object must expose a Package stream or save fails",
+              "DefaultExtension (truncated at the first comma, leading character forced to a dot) names the part suffix",
+              "the extension's Content Type registry value becomes the part's media type",
+              "the Package stream is copied into that part"
+            ]
+          },
+          "viewer_relevance": "A viewer that does not OLE-activate can still render the fallback image of the embedding and should not invent a file extension.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.10 Activating embedded packages in Office (Part 1 Section L.7.2 Embeddings)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.reservedCustomFileProperties",
+          "kind": "packaging",
+          "subject": [
+            "Custom File Properties part",
+            "Sensitivity",
+            "ClassificationContentMarkingHeaderText"
+          ],
+          "value": {
+            "rule": "ISO/IEC 29500 defines no reserved custom-property names; Office nevertheless reserves a set that must only be used for their stated purpose, and all of them are optional",
+            "shared_with_binary": "the MS-OSHARED reserved-property list is also reserved in OOXML packages",
+            "sensitivity": "when a MIP label is applied, a property named Sensitivity holds the label GUID; other MIP SDK fields may be copied alongside",
+            "word_marking": "header, footer, and watermark each get FontProps (#RRGGBB, point size, face), ShapeIds (comma-separated hex without 0x, overflowing into -1, -2, … suffixes), and Text",
+            "pptx_marking": "header, footer, and watermark Text plus Locations as design-name colon shape-id, multiple masters joined by backslash, with colon and backslash escaped"
+          },
+          "viewer_relevance": "Do not overwrite Sensitivity or Classification* custom properties; they are label metadata, not user fields.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.11 Reserved Custom File Properties, §3.11.1 Shared Reserved Properties, §3.11.2 Sensitivity Label Properties"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.oms.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist for MS-OI29500 well-defined custom XML, ActiveX bags, signatures, and shared types",
+          "value": [
+            "locate well-defined custom XML by schemaRef short name (coverPageProps, contentType, customDocumentInformationPanel, customXsn, longProperties, highvaluecontentsolution)",
+            "prefer LongProp only when its first 255 characters still equal the custom property of the same name",
+            "parse ax:ocx persistence: property-bag children versus a binary r:id, and nested StdFont / StdPicture",
+            "read Office signature extras from Object idOfficeObject / SignatureInfoV1, and paint a line only for SignatureType 2",
+            "decode ST_Fraction trailing f as 16.16 fixed-point and fd as the angular variant",
+            "resolve ST_ObjIDRef after an optional hash, using name uniqueness scoped to sheet, slide, body, or header",
+            "do not OLE-activate an embedding whose content type cannot be mapped, or whose CLSID is on the refusal list",
+            "leave Sensitivity and Classification* custom properties untouched"
+          ],
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.5 Office Well Defined Custom XML Parts"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.6 Office ActiveX Supplemental Information"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.7 Office Digital Signature"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.9 Simple Types"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.10 Activating embedded packages in Office (Part 1 Section L.7.2 Embeddings)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.11 Reserved Custom File Properties"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "ms-oi29500-word-excel-extensions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "ms-oi29500-word-excel-extensions",
+      "facts": [
+        {
+          "id": "oi29500.wx.wordAdditionalParts",
+          "kind": "packaging",
+          "subject": [
+            "Word Attached Toolbars part",
+            "Customizations part",
+            "Mail Merge Recipient Data part"
+          ],
+          "value": {
+            "attached_toolbars": {
+              "media": "application/vnd.ms-word.attachedToolbars",
+              "payload": "binary CTBWRAPPER stream from the Word 97-2003 document format, typically stored as attachedToolbars.bin",
+              "cardinality": "zero or one; always Internal; no outbound ISO/IEC 29500 part links",
+              "incoming": "implicit link from the Customizations part via the office/2006 attachedToolbars relationship suffix"
+            },
+            "customizations": {
+              "media": "application/vnd.ms-word.keyMapCustomizations+xml",
+              "root": "tcg in the WordprocessingML 2006 main namespace",
+              "cardinality": "at most two: one implicit from the Main Document, one implicit from the Glossary Document",
+              "outgoing": "may point at the Attached Toolbars part and at nothing else defined by ISO/IEC 29500"
+            },
+            "mail_merge_recipients": {
+              "media_either": [
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.mailMergeRecipientData+xml",
+                "application/vnd.ms-word.mailMergeRecipientData+xml"
+              ],
+              "root": "recipients, either in WordprocessingML 2006 main or in the office/word/2006/wordml namespace",
+              "cardinality": "zero or one; explicit Internal link from Document Settings; no outbound ISO/IEC 29500 part links"
+            }
+          },
+          "viewer_relevance": "Discover toolbars from customizations.xml, and recipient exclusion lists from settings relationships; ignore these parts when laying out body text.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.1 Additional Parts, §3.1.1.1 Word Attached Toolbars Part, §3.1.1.2 Customizations Part, §3.1.1.3 Mail Merge Recipient Data Part"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.wordKeymapToolbarSchema",
+          "kind": "content-model",
+          "subject": [
+            "wne:tcg",
+            "wne:keymap",
+            "wne:fci",
+            "wne:acd",
+            "wne:wch",
+            "wne:wll",
+            "wne:toolbarData"
+          ],
+          "value": {
+            "tcg_children": [
+              "optional keymaps",
+              "optional keymapsBad for layouts that do not match",
+              "optional toolbars",
+              "optional acds"
+            ],
+            "keymap": {
+              "modifiers": "first byte of KCM/CHM values is a bitfield: Shift, Control, Alt, then Command, least bit first; bits combine",
+              "sequence": "primary alone fires immediately; primary plus secondary waits for both chords in order",
+              "action_choice": "exactly one child: fci, acd, macro, wch, or wll"
+            },
+            "fci": "names a built-in command by fciName, or by fciIndex when the name is unknown; fciName wins if both appear; optional swArg is a two-octet hex argument",
+            "acd": "a built-in command that takes a Base64 argument; the allowed bases are FileOpenFile, Columns, Symbol, FontSize, Color, Shading, Borders, plus the pair Condensed/Expanded and the pair Raised/Lowered; decoded payload is truncated after 510 bytes; Word rewrites names as acd0, acd1, … on save",
+            "acdManifest": "maps those friendly names onto numeric slots used inside the binary toolbar blob, by child order",
+            "wch": "inserts a Unicode scalar given as an eight-hex-digit ST_LongHexNumber",
+            "wll": "runs a named macro from a legacy Word DLL add-in",
+            "toolbarData": "required r:id pointing at the binary Attached Toolbars part"
+          },
+          "viewer_relevance": "Key maps and toolbar blobs do not change page geometry; skip them unless the viewer implements command customization.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.2.1 Keyboard and Toolbar Customizations, §3.1.2.1.1 Elements, §3.1.2.1.1.1 acd, §3.1.2.1.1.7 fci, §3.1.2.1.1.8 keymap, §3.1.2.1.1.12 tcg, §3.1.2.1.1.13 toolbarData, §3.1.2.1.2 Fixed Commands"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.mailMergeRecipientData",
+          "kind": "behavior",
+          "subject": [
+            "w:recipients",
+            "w:recipientData",
+            "w:hash",
+            "w:active"
+          ],
+          "value": {
+            "root": "recipients holds one or more recipientData children",
+            "hash": "required signed 32-bit integer identifying a data-source row independently of row order",
+            "hash_algorithm": "walk every column of the row as Unicode text, fold each string with 131 * acc + codepoint modulo 4294967291, then fold those non-zero column hashes the same way",
+            "active": "ST_OnOff; omitted means include the row; 0/false/off means skip it on merge",
+            "column_uniqueTag": "the OOXML-namespace variant may store a Base64 uniqueTag plus a column index instead of hash",
+            "why_hash": "rows can be inserted or removed in the external source, so ordinal position is not a stable key"
+          },
+          "viewer_relevance": "When previewing a merge, skip any recipient whose active flag is off after matching the stored hash to the current data source.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.2.2 Mail Merge, §3.1.2.2.1.1 hash, §3.1.2.2.1.2 recipientData, §3.1.2.2.1.3 recipients, §3.1.2.1.1.6 active"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.wordCustomizationSimpleTypes",
+          "kind": "value-space",
+          "subject": [
+            "ST_DecimalNumber",
+            "ST_LongHexNumber",
+            "ST_OnOff",
+            "ST_ShortHexNumber",
+            "ST_String"
+          ],
+          "value": {
+            "namespace": "office/word/2006/wordml",
+            "ST_DecimalNumber": "xsd:int; meaning depends on the parent (mail-merge hash uses it)",
+            "ST_LongHexNumber": "exactly four hex octets (xsd:hexBinary length 4); used by wch@val",
+            "ST_OnOff": [
+              "true",
+              "false",
+              "on",
+              "off",
+              "0",
+              "1"
+            ],
+            "ST_ShortHexNumber": "exactly two hex octets; used by keymap KCM/CHM fields, fciIndex, swArg, and acd fciIndexBasedOn",
+            "ST_String": "unrestricted xsd:string interpreted by the parent"
+          },
+          "viewer_relevance": "Parse hex keymap codes as two-octet binary and treat on/true/1 as the same boolean true.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.2.3 Simple Types, §3.1.2.3.1 ST_DecimalNumber, §3.1.2.3.2 ST_LongHexNumber, §3.1.2.3.3 ST_OnOff, §3.1.2.3.4 ST_ShortHexNumber, §3.1.2.3.5 ST_String"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.wordRubyInlineElements",
+          "kind": "content-model",
+          "subject": [
+            "customXml",
+            "fldSimple",
+            "hyperlink",
+            "sdt",
+            "sdtContent",
+            "moveFrom",
+            "moveTo"
+          ],
+          "value": {
+            "hosts": "these extra WordprocessingML constructs may wrap inline content inside ruby base and ruby text, not only in ordinary paragraphs",
+            "customXml": "inline custom-XML wrapper; element name plus optional URI; Word refuses the file when the URI is not listed in attachedSchema",
+            "fldSimple": "instr holds the field code; dirty means the cached result is stale; fldLock freezes the result even on a full recalculation",
+            "hyperlink": "target is a relationship id; tooltip is capped at 260 characters; other string attrs at 255",
+            "sdt": "inline structured-document tag plus its sdtContent child, both legal inside ruby",
+            "moveFrom_moveTo": "move-revision wrappers around math control characters, carrying author, date, and a markup id"
+          },
+          "viewer_relevance": "When walking ruby, keep custom XML, simple fields, hyperlinks, SDTs, and move marks instead of flattening them away.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.3 Additional WordprocessingML Schema, §3.1.3.1 Additional Elements, §3.1.3.1.1 customXml, §3.1.3.1.2 fldSimple, §3.1.3.1.3 hyperlink, §3.1.3.1.4 moveFrom, §3.1.3.1.5 moveTo, §3.1.3.1.6 sdt, §3.1.3.1.7 sdtContent"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.wordAdditionalFields",
+          "kind": "behavior",
+          "subject": [
+            "DDE",
+            "DDEAUTO",
+            "GLOSSARY",
+            "IMPORT",
+            "INCLUDE",
+            "SHAPE",
+            "DISPLAYBARCODE",
+            "MERGEBARCODE"
+          ],
+          "value": {
+            "dde_family": "DDE and DDEAUTO pull a named range from another application; switches request bitmap, picture, RTF, HTML, text, or Unicode; Word does not honor the size-reducing switch",
+            "glossary": "inserts a named AutoText/glossary item; the result can be arbitrarily nested markup",
+            "import": "loads a picture from a path; optional filter name; optional omit-embedded-bytes switch",
+            "include": "inserts another document, or the bookmark-named slice of a WordprocessingML file; bang-switch delays update until the source is itself current",
+            "shape": "legacy character insertion by decimal (three digits) or hex (up to four digits with 0x); code point 13 is rejected; QUOTE is the preferred replacement",
+            "displaybarcode": "not used by Word 2010; first argument is payload text, second is type (UPCA, EAN13, QR, CODE128, JPPOST, and siblings); switches set height in twips, scale 10-1000 percent, QR correction L/M/Q/H, rotation 0-3, RGB colors, and whether to print the payload under the bars",
+            "mergebarcode": "like MERGEFIELD but emits a DISPLAYBARCODE from a merge column; extra \\a concatenates mapped address fields into a Japanese postal customer code and ignores the other arguments"
+          },
+          "viewer_relevance": "Treat barcode fields as generated images; do not attempt DDE activation in a read-only viewer.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.3.2 Additional Fields, §3.1.3.2.1 DDE, §3.1.3.2.2 DDEAUTO, §3.1.3.2.3 GLOSSARY, §3.1.3.2.4 IMPORT, §3.1.3.2.5 INCLUDE, §3.1.3.2.6 SHAPE, §3.1.3.2.7 DISPLAYBARCODE, §3.1.3.2.8 MERGEBARCODE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.wordAdditionalSimpleTypes",
+          "kind": "value-space",
+          "subject": [
+            "ST_CustomXmlURI",
+            "ST_DateTime",
+            "ST_MarkupId",
+            "ST_String255",
+            "ST_String260",
+            "ST_OnOff"
+          ],
+          "value": {
+            "namespace": "WordprocessingML 2006 main",
+            "ST_CustomXmlURI": "string URI of an inline customXml wrapper; Word will not open the file unless that URI appears in an attachedSchema",
+            "ST_DateTime": "xsd:dateTime, used by moveFrom/moveTo @date",
+            "ST_MarkupId": "union of a non-negative decimal and a signed decimal whose maximum is -2; identifies a move annotation",
+            "ST_String255": "string max 255; hyperlink anchor, docLocation, tgtFrame, and move author",
+            "ST_String260": "string max 260; hyperlink tooltip only",
+            "ST_OnOff": "same six-token boolean as the customization namespace (true/false/on/off/0/1), used by fldSimple dirty and fldLock"
+          },
+          "viewer_relevance": "Cap tooltip display at 260 characters, and refuse or warn when a customXml URI is not among attachedSchema entries.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.3.3 Simple Types, §3.1.3.3.1 ST_CustomXmlURI, §3.1.3.3.2 ST_DateTime, §3.1.3.3.3 ST_MarkupId, §3.1.3.3.6 ST_OnOff, §3.1.3.3.9 ST_String255, §3.1.3.3.10 ST_String260"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.drawingmlPersistenceParts",
+          "kind": "packaging",
+          "subject": [
+            "gfxdata",
+            "Graphic Frame Doc part",
+            "Downrev Storage part",
+            "e2oholder",
+            "downRevStg"
+          ],
+          "value": {
+            "carrier": "when Word down-revs an OfficeArt object to a VML shape it stores a Base64 OPC package in the shape's gfxdata attribute; editing that VML shape discards the package",
+            "graphic_frame_doc": {
+              "media": "application/vnd.ms-office.DrsE2oDoc+xml",
+              "root": "e2oholder in the wordprocessingDrawing namespace",
+              "cardinality": "exactly one inside the persistence package",
+              "may_relate": [
+                "Chart",
+                "Diagram Colors/Data/Layout/Styles",
+                "Images"
+              ]
+            },
+            "downrev_storage": {
+              "media": "application/vnd.ms-office.DrsDownRev+xml",
+              "root": "downRevStg in the DrawingML main namespace",
+              "cardinality": "exactly one; no outbound ISO/IEC 29500 links"
+            }
+          },
+          "viewer_relevance": "Prefer reconstructing the original DrawingML from gfxdata when the VML shape is unmodified; otherwise draw the VML fallback.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.4 DrawingML Persistence Part, §3.1.4.1 DrawingML Persistence Parts, §3.1.4.1.1 Graphic Frame Doc, §3.1.4.1.2 Downrev Storage"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.drawingmlPersistenceMarkup",
+          "kind": "content-model",
+          "subject": [
+            "bounds",
+            "downRevStg",
+            "e2oholder",
+            "effectOffset",
+            "ST_CoordinateUnqualified"
+          ],
+          "value": {
+            "bounds": "l/t/r/b of the OfficeArt object; inline wrapping is relative to the object origin, floating wrapping is relative to the page origin; Word treats the numbers as twips even though the schema type is a coordinate",
+            "downRevStg_attrs": {
+              "shapeCheckSum": "required Base64 MD4 of shape properties; an empty value tells Office to ignore the VML; third parties need not mint a checksum",
+              "textCheckSum": "Office always writes empty and ignores on load",
+              "ver": "unsigned; Office expects 0 for a beta snapshot and 1 for RTM and later"
+            },
+            "e2oholder": "required effectOffset then a DrawingML graphic",
+            "effectOffset": "l/t/r/b delta between the object box and the visual-effects box",
+            "ST_CoordinateUnqualified": "EMUs; Excel 2007 uses a tighter min/max than Word/PowerPoint 2007, which accept the full signed 32-bit range"
+          },
+          "viewer_relevance": "If shapeCheckSum is empty, do not trust gfxdata; otherwise apply effectOffset when computing the ink bounds.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1.4.2 Additional DrawingML - Main Schema, §3.1.4.2.1.1 bounds, §3.1.4.2.1.2 downRevStg, §3.1.4.2.2.1 ST_CoordinateUnqualified, §3.1.4.3.1.1 e2oholder, §3.1.4.3.1.2 effectOffset"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.excelAdditionalParts",
+          "kind": "packaging",
+          "subject": [
+            "Excel Attached Toolbars part",
+            "Worksheet Sort Map part"
+          ],
+          "value": {
+            "attached_toolbars": {
+              "media": "application/vnd.ms-excel.attachedToolbars",
+              "payload": "XCB binary from the Excel 97-2003 workbook format",
+              "cardinality": "zero or one; implicit Internal link from the Workbook; no outbound ISO/IEC 29500 part links"
+            },
+            "ws_sort_map": {
+              "media": "application/vnd.ms-excel.wsSortMap+xml",
+              "root": "worksheetSortMap in the office/excel/2006/main namespace",
+              "cardinality": "zero or one per worksheet; implicit Internal link from that Worksheet; no outbound ISO/IEC 29500 part links",
+              "presence": "written only by Excel SP1 and later, and only for shared workbooks"
+            }
+          },
+          "viewer_relevance": "Sort-map parts exist to replay shared-workbook revisions, not to change the stored cell grid a viewer already read.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.2.1 Additional Parts, §3.2.1.1 Excel Attached Toolbars Part, §3.2.1.2 Worksheet Sort Map Part, §3.2.2 Microsoft Office Excel Sortmap"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.worksheetSortMap",
+          "kind": "content-model",
+          "subject": [
+            "worksheetSortMap",
+            "rowSortMap",
+            "colSortMap",
+            "row",
+            "col",
+            "ST_SortMapCount"
+          ],
+          "value": {
+            "purpose": "records how a shared-workbook sort permutes rows or columns so later revision logs can retarget formulas",
+            "row_map": "created by a top-to-bottom or bottom-to-top sort; each row child maps oldVal (pre-sort zero-based index) to newVal (post-sort); row indices stay below 1048576",
+            "col_map": "created by a left-to-right or right-to-left sort; column indices stay below 16384",
+            "ref": "ST_Ref bounding the sorted range",
+            "count": "optional; must equal the number of row or col children; ST_SortMapCount is unsigned with a 536870910 ceiling; schema default 20",
+            "root_model": "worksheetSortMap may hold one rowSortMap, one colSortMap, both, or (in degenerate files) neither"
+          },
+          "viewer_relevance": "When applying shared revisions, permute dependent cells according to oldVal/newVal instead of assuming the on-disk order is the sorted order.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.2.2.1 Sortmap Elements, §3.2.2.1.1 col, §3.2.2.1.2 colSortMap, §3.2.2.1.3 row, §3.2.2.1.4 rowSortMap, §3.2.2.1.5 worksheetSortMap, §3.2.2.2.1 ST_SortMapCount"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.excelFormulaDialects",
+          "kind": "behavior",
+          "subject": [
+            "structure-reference",
+            "CF-formula",
+            "DV-formula",
+            "name-formula",
+            "chart-formula",
+            "R1C1-formula",
+            "pivot-formula",
+            "OLE Link formula"
+          ],
+          "value": {
+            "structure_refs": "table-name plus bracketed keywords #All, #Data, #Headers, #Totals, #This Row, or column names; omitted table-name means the formula cell's own table; #This Row must not mix with the other keywords",
+            "conditional_formatting": "no array constants, no structure refs, no union/intersection operators, no 3-D refs",
+            "data_validation": "no array constants, no structure refs, no union/intersection operators",
+            "defined_names": "if the name aliases a formula, that formula may use only 3-D refs",
+            "external_names": "restricted to cells in the same external book, otherwise #REF!",
+            "charts": "must be a 3-D reference or a constant",
+            "r1c1": "same expression grammar as A1 except every cell address is R1C1-style",
+            "pivot": "no user names, array constants, cell refs, structure refs, UDFs, or a banned list that includes GETPIVOTDATA, INDEX, OFFSET, INDIRECT, TODAY, RAND, and the database aggregate family; calculated fields name only pivot fields; calculated items may index by name or by currently displayed position",
+            "ole_link": "name-reference whose oleItem name is four apostrophes"
+          },
+          "viewer_relevance": "Reject or ignore formula dialects that use constructs the host context forbids, rather than evaluating them as ordinary cell formulas.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.2.3 Additional SpreadsheetML Schema, §3.2.3.1 Formulas, §3.2.3.1.1 Structure References, §3.2.3.1.2 Conditional Formatting Formulas, §3.2.3.1.3 Data Validation Formulas, §3.2.3.1.4 Name Formulas, §3.2.3.1.5 External Name Formulas, §3.2.3.1.6 Chart formulas, §3.2.3.1.7 R1C1 formulas, §3.2.3.1.8 Pivot Formulas, §3.2.3.1.9 OLE Link Formulas"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.powerpointAdditionalParts",
+          "kind": "packaging",
+          "subject": [
+            "Legacy Diagram Text part",
+            "Legacy Diagram Text Info part",
+            "SmartTags part"
+          ],
+          "value": {
+            "legacy_diagram_text": {
+              "media": "application/vnd.ms-office.legacyDiagramText",
+              "payload": "OfficeArtClientTextbox binary from the PowerPoint 97-2003 format",
+              "cardinality": "one Internal part per text fragment of a legacy diagram; explicit link from the matching VML Drawing part; no outbound ISO/IEC 29500 links"
+            },
+            "legacy_diagram_text_info": {
+              "media": "application/vnd.ms-office.legacyDocTextInfo",
+              "payload": "DocumentTextInfoContainer binary from the PowerPoint 97-2003 format",
+              "cardinality": "zero or one; implicit Internal link from the Presentation part; no outbound ISO/IEC 29500 links"
+            },
+            "smart_tags": {
+              "media": "application/vnd.ms-powerpoint.smartTags",
+              "payload": "SmartTagStore11Container binary from the PowerPoint 97-2003 format",
+              "cardinality": "zero or one; explicit Internal link from the Presentation part; no outbound ISO/IEC 29500 links"
+            }
+          },
+          "viewer_relevance": "Legacy diagram text lives beside VML, not in modern diagram parts; a viewer that only reads DrawingML will miss it.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.3 PowerPoint, §3.3.1 Additional Parts, §3.3.1.1 Legacy Diagram Text part, §3.3.1.2 Legacy Diagram Text Info part, §3.3.1.3 SmartTags part"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.sharedOfficeAdditionalParts",
+          "kind": "packaging",
+          "subject": [
+            "Embedded Control Persistence Binary Data part",
+            "Quick Access Toolbar Customizations part",
+            "CustomUI part",
+            "CustomUI2 part",
+            "Sensitivity Label Information part"
+          ],
+          "value": {
+            "activex_binary": {
+              "rel": "office/2006 activeXControlBinary suffix",
+              "hosts": "linked from an Embedded Control Persistence part (Word), a Worksheet (Excel), or a slide/master/notes/handout (PowerPoint)",
+              "payload": "whatever the control wrote through persistStorage, persistStream, or persistStreamInit"
+            },
+            "qat": {
+              "media": "application/xml",
+              "root": "customUI in the office/2006/01/customui namespace",
+              "cardinality": "zero or one package-level Internal part; no outbound ISO/IEC 29500 links"
+            },
+            "custom_ui": {
+              "rel": "office/2006 ui/extensibility",
+              "root_ns": "office/2006/01/customui",
+              "may_relate": "Image parts"
+            },
+            "custom_ui2": {
+              "rel": "office/2007 ui/extensibility",
+              "root_ns": "office/2007/10/customui",
+              "covers": "Ribbon plus Backstage",
+              "precedence": "when both CustomUI and CustomUI2 exist, only CustomUI2 is applied"
+            },
+            "sensitivity_labels": {
+              "rel": "office/2020/02 classificationlabels",
+              "root": "labelList as defined by MS-OFFCRYPTO",
+              "path_example": "docMetadata/LabelInfo.xml",
+              "precedence": "an encrypted package's LabelInfo stream wins over this part; the part is used when the file is not IRM-encrypted"
+            }
+          },
+          "viewer_relevance": "Ribbon, QAT, and label XML never affect layout; ActiveX binary parts are opaque unless the control class is hosted.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.4 Shared, §3.4.1 Additional Parts, §3.4.1.1 Embedded Control Persistence Binary Data Part, §3.4.1.2 Quick Access Toolbar Customizations Part, §3.4.1.3 CustomUI Part, §3.4.1.4 CustomUI2 Part, §3.4.1.5 Sensitivity Label Information Part"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.equationXmlFallback",
+          "kind": "behavior",
+          "subject": [
+            "o:equationXml",
+            "VML shape",
+            "Compatibility Mode"
+          ],
+          "value": {
+            "why": "Word Compatibility Mode turns Office Open XML Math into a picture so older Word builds can show it; the original math is stuffed into the VML shape's equationXml attribute",
+            "leaving_compat": "leaving Compatibility Mode replaces the picture with that stored math",
+            "payload": "an entire Word 2003 XML document, attribute-escaped, holding Office Open XML Math",
+            "document_limits": [
+              "no comments, headers, footers, notes, or text boxes",
+              "exactly one paragraph",
+              "that paragraph holds one oMathPara holding one oMath"
+            ],
+            "namespace_split": "oMathPara may contain Math-namespace markup plus selected Word 2003 XML, but not other Office Open XML namespaces"
+          },
+          "viewer_relevance": "In a Compatibility-Mode file, recover math from equationXml rather than OCR-ing the fallback image.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.8 Equation XML, §3.8.1 Introduction, §3.8.2 Basic Format"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.equationXmlNestingLimits",
+          "kind": "invariant",
+          "subject": [
+            "equationXml",
+            "oMathPara",
+            "ctrlPr",
+            "math r",
+            "pict"
+          ],
+          "value": {
+            "read_modes": "a consumer may keep only the Math elements, or keep Word 2003 run properties, bookmarks, and hyperlinks as well",
+            "word2003_may_hold_math": "the Word 2003 hlink element and AML content may wrap Math runs and Math objects (acc, bar, f, nary, rad, and the rest of the object list)",
+            "ctrlPr": "may hold one AML annotation or one Word 2003 rPr",
+            "oMath_and_args": "oMath plus deg, den, e, fName, lim, num, sub, and sup may hold AML annotations, Word 2003 hyperlinks, and permStart/permEnd, after argPr and before ctrlPr",
+            "math_run": "at most one Word 2003 rPr (Math rPr comes first if both exist), then optional fldChar, hyphen, page-number, pict, symbol, and tab children",
+            "word_limits": [
+              "character styles via rStyle are dropped on recovery",
+              "a pict child makes the attribute unrecoverable",
+              "bookmarks inside a QUOTE field's equationXml are lost"
+            ]
+          },
+          "viewer_relevance": "If equationXml contains a pict, keep the image; otherwise rebuild OMML and reapply Word 2003 rPr color and italics.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.8.3 Reading the equationXml attribute, §3.8.4 Word 2003 XML elements which can contain Office Open XML Math elements, §3.8.5 Office Open XML Math elements which can contain Word 2003 XML elements, §3.8.6 Limitations in Word"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "oi29500.wx.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist for MS-OI29500 Word, Excel, PowerPoint, and shared extension parts",
+          "value": [
+            "resolve Word customizations from the Main Document and Glossary, and load at most one attachedToolbars.bin CTBWRAPPER",
+            "match mail-merge recipients by hash, honoring an omitted active flag as include",
+            "walk ruby with customXml, fldSimple, hyperlink, sdt, and move marks still attached",
+            "prefer gfxdata DrawingML when the VML shapeCheckSum is non-empty; otherwise draw the VML",
+            "apply worksheet sort maps only when replaying shared-workbook revisions",
+            "evaluate structure references, CF, DV, names, charts, R1C1, pivot, and OLE-link formulas under their own bans",
+            "read PowerPoint legacy diagram text from VML relationships, not from modern diagram parts",
+            "apply CustomUI2 instead of CustomUI when both exist, and prefer an IRM LabelInfo stream over the classificationlabels part",
+            "recover Compatibility-Mode math from equationXml unless a pict child is present"
+          ],
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.1 Word"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.2 Excel"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.3 PowerPoint"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.4 Shared"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§3.8 Equation XML"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
@@ -31710,6 +33987,453 @@
         }
       ]
     },
+    "opentype-math-base-layout": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "opentype-math-base-layout",
+      "facts": [
+        {
+          "id": "opentype.math.tableHeaderAndConstants",
+          "kind": "content-model",
+          "subject": [
+            "MATH",
+            "MathConstants",
+            "version",
+            "MathValueRecord"
+          ],
+          "value": {
+            "header": "the MATH table opens with a version field and three offsets: MathConstants, MathGlyphInfo, and MathVariants; a zero offset means that sub-table is absent",
+            "MathValueRecord": "each constant that carries a size is stored as a value plus an offset to an optional device table that adjusts the value per ppem",
+            "scale_constants": "scriptPercentScaleDown and scriptScriptPercentScaleDown are percentages applied to the parent font size for first-level and second-level scripts"
+          },
+          "viewer_relevance": "a viewer that ignores the MathConstants offset falls back to ad hoc spacing, so superscripts and fraction bars drift away from the metrics the designer intended",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "MATH table header; MathConstants table"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.math.scriptShiftAndGapConstants",
+          "kind": "value-space",
+          "subject": [
+            "subscriptShiftDown",
+            "subscriptTopMax",
+            "subscriptBaselineDropMin",
+            "superscriptShiftUp",
+            "superscriptShiftUpCramped",
+            "superscriptBottomMin",
+            "superscriptBaselineDropMax",
+            "subSuperscriptGapMin",
+            "superscriptBottomMaxWithSubscript",
+            "spaceAfterScript",
+            "upperLimitGapMin",
+            "upperLimitBaselineRiseMin",
+            "lowerLimitGapMin",
+            "lowerLimitBaselineDropMin",
+            "stackGapMin",
+            "stackDisplayStyleGapMin"
+          ],
+          "value": {
+            "subscript": "subscriptShiftDown moves a subscript below the baseline; subscriptTopMax caps its top edge; subscriptBaselineDropMin sets the minimum drop of the script baseline from the base baseline",
+            "superscript": "superscriptShiftUp raises a superscript, with a separate value for cramped styles; superscriptBottomMin keeps its bottom above a floor; superscriptBaselineDropMax limits how far the script baseline may sink",
+            "combined_scripts": "subSuperscriptGapMin is the minimum clearance between a stacked subscript and superscript, and superscriptBottomMaxWithSubscript caps the superscript bottom when both are present",
+            "limits": "upperLimitGapMin and lowerLimitGapMin set minimum clearance to the base for over- and under-limits; the baseline-rise and baseline-drop minima bound how far limits may move",
+            "stacks": "stackGapMin and stackDisplayStyleGapMin give clearance between stacked elements in text and display styles, and spaceAfterScript adds trailing space after a script"
+          },
+          "viewer_relevance": "reading these values as zero or as the script-scale percentages collapses sub/superscript stacks onto the base glyph and misplaces limits on sums and integrals",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "MATH MathConstants: script shift, gap, limit, and stack constants"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.math.fractionRadicalAccentConstants",
+          "kind": "value-space",
+          "subject": [
+            "axisHeight",
+            "accentBaseHeight",
+            "flattenedAccentBaseHeight",
+            "fractionRuleThickness",
+            "fractionNumeratorShiftUp",
+            "fractionNumeratorDisplayStyleShiftUp",
+            "fractionDenominatorShiftDown",
+            "fractionDenominatorDisplayStyleShiftDown",
+            "fractionNumeratorGapMin",
+            "fractionDenominatorGapMin",
+            "radicalVerticalGap",
+            "radicalDisplayStyleVerticalGap",
+            "radicalRuleThickness",
+            "radicalExtraAscender",
+            "radicalDegreeBottomRaisePercent",
+            "delimiterSubFormulaMinHeight"
+          ],
+          "value": {
+            "axisHeight": "height of the math axis above the baseline, the line that fraction bars and operators center on",
+            "fraction": "fractionRuleThickness is the bar weight; fractionNumeratorShiftUp and fractionDenominatorShiftDown place the two halves, each with a display-style variant; GapMin values are the minimum clearance between each half and the bar",
+            "radical": "radicalVerticalGap separates the radicand from the overbar in text style, radicalDisplayStyleVerticalGap does so in display style; radicalRuleThickness is the bar weight; radicalExtraAscender extends the bar above the radicand; radicalDegreeBottomRaisePercent raises the degree as a percentage of the radical height",
+            "accent": "accentBaseHeight is the default height of a base glyph that receives an accent; flattenedAccentBaseHeight applies when the base is a flattened letter and the accent sits higher",
+            "delimiter": "delimiterSubFormulaMinHeight is the smallest height a delimiter must reach around a sub-formula"
+          },
+          "viewer_relevance": "fractions whose bar ignores axisHeight sit off the operator midline, and a radical whose gap uses the display value in text style overlaps the radicand",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "MATH MathConstants: axis, fraction, radical, accent, and delimiter constants"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.math.glyphInfoItalicAccentCoverage",
+          "kind": "content-model",
+          "subject": [
+            "MathGlyphInfo",
+            "MathItalicsCorrectionInfo",
+            "MathTopAccentAttachment",
+            "ExtendedShapeCoverage"
+          ],
+          "value": {
+            "MathItalicsCorrectionInfo": "per-glyph italic correction values, keyed by glyph coverage, used to pad a slanted glyph's trailing edge before a superscript or limit",
+            "MathTopAccentAttachment": "per-glyph horizontal anchor for an accent placed above it, keyed by glyph coverage; glyphs absent from coverage use their advance midpoint",
+            "ExtendedShapeCoverage": "a coverage set naming glyphs that are extended shapes (stretchy delimiters, radicals, and similar) whose size and kerning rules differ from ordinary glyphs"
+          },
+          "viewer_relevance": "omitting the italic correction shoves superscripts into italic letters such as f and integral signs; omitting top accent attachment centers accents on the advance box and misaligns hats on slanted letters",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "MATH MathGlyphInfo: italics correction, top accent attachment, extended shape coverage"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.math.kernInfoFourCorners",
+          "kind": "content-model",
+          "subject": [
+            "MathKernInfo",
+            "MathKern",
+            "correctionHeight",
+            "kernValue"
+          ],
+          "value": {
+            "corners": "each glyph may carry four MathKern tables: top-right, top-left, bottom-right, and bottom-left",
+            "staircase": "a MathKern holds a sorted correctionHeight array of heights and a kernValue array with one more entry than heights; the kern used is the entry for the band the query height falls in",
+            "interpretation": "the kern value is a horizontal offset applied at that corner, so a superscript at a given height is tucked in or pushed out according to the staircase"
+          },
+          "viewer_relevance": "applying a single kern per glyph instead of a staircase by corner leaves superscripts on italic and script letters colliding with the glyph's shoulder",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "MATH MathGlyphInfo: MathKernInfo and MathKern correction-height arrays"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.math.variantConstructions",
+          "kind": "content-model",
+          "subject": [
+            "MathVariants",
+            "minConnectorOverlap",
+            "MathGlyphConstruction",
+            "MathGlyphVariantRecord"
+          ],
+          "value": {
+            "minConnectorOverlap": "the minimum overlap two adjacent parts of a built delimiter must share so the connectors meet without a visible seam",
+            "coverage": "vertical and horizontal coverage tables select the base glyphs that have growing constructions in that direction",
+            "variants": "each MathGlyphConstruction lists MathGlyphVariantRecord entries, each a glyph ID with an advance measurement; the list is ordered from smallest to largest and a viewer picks the first variant at least as large as the request",
+            "assembly_fallback": "a construction may also carry a GlyphAssembly, used when no single variant is large enough"
+          },
+          "viewer_relevance": "choosing a variant by index rather than by advance measurement gives undersized parentheses on tall matrices and oversized glyphs on inline expressions",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "MATH MathVariants: minConnectorOverlap, glyph coverage, MathGlyphConstruction, MathGlyphVariantRecord"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.math.glyphAssemblyParts",
+          "kind": "content-model",
+          "subject": [
+            "GlyphAssembly",
+            "GlyphPartRecord",
+            "EXTENDER_FLAG",
+            "startConnectorLength",
+            "endConnectorLength",
+            "fullAdvance"
+          ],
+          "value": {
+            "italicsCorrection": "the assembly carries its own italic correction value applied to the built glyph",
+            "parts": "each GlyphPartRecord gives a glyph ID plus startConnectorLength, endConnectorLength, and fullAdvance measured along the growth axis",
+            "EXTENDER_FLAG": "bit 0x0001 in the part flags marks a part as an extender; extender parts may be repeated any number of times to reach the requested length, while non-extender parts appear once",
+            "assembly_order": "parts are listed bottom to top for vertical growth or left to right for horizontal growth, and adjacent parts overlap by the smaller of their connector lengths, never less than minConnectorOverlap"
+          },
+          "viewer_relevance": "treating extender parts as single-use makes stretched braces and radicals end short, and ignoring connector overlap leaves hairline gaps between stacked pieces",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "MATH GlyphAssembly and GlyphPartRecord; part flags"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.base.baselineTablesAndTags",
+          "kind": "content-model",
+          "subject": [
+            "BASE",
+            "HorizAxis",
+            "VertAxis",
+            "BaseTagList",
+            "BaseScriptList",
+            "BaseCoord"
+          ],
+          "value": {
+            "axes": "BASE holds a horizontal axis table (HorizAxis) for line-direction baselines and a vertical axis table (VertAxis) for columns in vertical writing; each axis has its own tag list and script list",
+            "standard_tags": {
+              "romn": "Roman alphabetic baseline",
+              "ideo": "ideographic em-box bottom edge baseline",
+              "idtp": "ideographic em-box top edge baseline",
+              "icfb": "ideographic character-face bottom baseline",
+              "icft": "ideographic character-face top baseline",
+              "hang": "hanging baseline",
+              "math": "mathematical centered baseline"
+            },
+            "coordinates": "each BaseValues entry stores one coordinate per listed baseline, in font units relative to the default baseline of the script"
+          },
+          "viewer_relevance": "placing CJK text on romn instead of ideo or icfb shifts ruby and mixed-script runs off the expected centerline",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "BASE table: HorizAxis and VertAxis; baseline tags"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.base.defaultBaselineAndMinMax",
+          "kind": "behavior",
+          "subject": [
+            "BASE",
+            "BaseValues",
+            "defaultBaselineIndex",
+            "MinMax",
+            "FeatMinMaxRecord",
+            "featureTableTag"
+          ],
+          "value": {
+            "defaultBaselineIndex": "each script record names which entry of the baseline tag list is its default, so a viewer aligns that script's glyphs on that baseline before applying offsets",
+            "MinMax": "each language system may carry a MinMax record with a default minimum and maximum extent for line bounding",
+            "FeatMinMaxRecord": "per-feature overrides in the MinMax record name a feature tag and give its own minimum and maximum extent, applied when that feature is active"
+          },
+          "viewer_relevance": "ignoring defaultBaselineIndex aligns Han text on the Roman baseline, and ignoring feature-specific MinMax values keeps line extents from growing for features such as small caps or superscript forms",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "BASE BaseValues defaultBaselineIndex; MinMax and FeatMinMaxRecord"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.jstf.extendersAndPriority",
+          "kind": "behavior",
+          "subject": [
+            "JSTF",
+            "JstfScriptRecord",
+            "JstfLangSysRecord",
+            "JstfPriority",
+            "extender glyphs"
+          ],
+          "value": {
+            "script_level": "JSTF stores justification data per script and language system, separately from GSUB and GPOS feature lists",
+            "extenders": "a language system lists extender glyphs, such as the Arabic kashida, that a justifier may repeat or stretch to fill extra width",
+            "JstfPriority": "each priority entry gives ordered lists of GSUB and GPOS lookup indices to enable or disable at each justification stage: a shrinkage group (ShrinkageEnableGSUB, ShrinkageDisableGSUB, ShrinkageEnableGPOS, ShrinkageDisableGPOS, ShrinkageJstfMax) and an extension group (ExtensionEnableGSUB, ExtensionDisableGSUB, ExtensionEnableGPOS, ExtensionDisableGPOS, ExtensionJstfMax)",
+            "staging": "a justifier applies priorities in ascending order, enabling the listed lookups at each step until the line fits"
+          },
+          "viewer_relevance": "without JSTF an Arabic line justifies only by spacing, which looks uneven; honoring extenders and priority order produces the connected kashida look",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "JSTF table: script and language system records; extender glyphs; JstfPriority shrinkage and extension lookup lists"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.layout.lookupFlagBits",
+          "kind": "value-space",
+          "subject": [
+            "LookupFlag",
+            "RIGHT_TO_LEFT",
+            "IGNORE_BASE_GLYPHS",
+            "IGNORE_LIGATURES",
+            "IGNORE_MARKS",
+            "USE_MARK_FILTERING_SET",
+            "MARK_ATTACHMENT_TYPE_MASK"
+          ],
+          "value": {
+            "RIGHT_TO_LEFT_0x0001": "for cursive and contextual lookups, scan the sequence from right to left",
+            "IGNORE_BASE_GLYPHS_0x0002": "skip base glyphs when matching the lookup's input",
+            "IGNORE_LIGATURES_0x0004": "skip ligature glyphs when matching",
+            "IGNORE_MARKS_0x0008": "skip all mark glyphs when matching",
+            "USE_MARK_FILTERING_SET_0x0010": "skip marks that are not members of the mark glyph set named by the lookup's mark filtering set index",
+            "MARK_ATTACHMENT_TYPE_MASK_0xFF00": "high byte selects a mark attachment class; only marks in that class are visited, and zero means no class filter"
+          },
+          "viewer_relevance": "dropping the mark-attachment mask lets a lookup attach a dot-below to a base that expects only a top accent, and skipping the filtering-set bit mis-stacks Indic vowel signs",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "GSUB and GPOS Lookup table: LookupFlag bit assignments"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.gdef.markSetsAndCaretList",
+          "kind": "content-model",
+          "subject": [
+            "GDEF",
+            "MarkGlyphSetsTable",
+            "CaretList",
+            "CaretValue"
+          ],
+          "value": {
+            "MarkGlyphSetsTable": "a list of coverage tables, each a set of mark glyphs; a lookup's mark filtering set index selects one of them, and only marks inside that set participate",
+            "CaretList": "for each ligature glyph, CaretValue records give the x position of each caret (insertion point) between the ligature's components",
+            "CaretValue_formats": {
+              "1": "a design-unit coordinate",
+              "2": "a contour point index whose position locates the caret",
+              "3": "a coordinate plus an offset to a device table adjusting it per ppem"
+            }
+          },
+          "viewer_relevance": "without caret positions a cursor in an fi ligature lands at the ligature's midpoint, and selection highlights span the whole ligature instead of its components",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "GDEF MarkGlyphSetsTable; GDEF LigatureCaretList and CaretValue formats"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.gpos.valueRecordAndAnchorFormats",
+          "kind": "content-model",
+          "subject": [
+            "GPOS",
+            "ValueRecord",
+            "valueFormat",
+            "Anchor"
+          ],
+          "value": {
+            "valueFormat_bits": {
+              "0x0001": "XPlacement",
+              "0x0002": "YPlacement",
+              "0x0004": "XAdvance",
+              "0x0008": "YAdvance",
+              "0x0010": "XPlacement device offset",
+              "0x0020": "YPlacement device offset",
+              "0x0040": "XAdvance device offset",
+              "0x0080": "YAdvance device offset"
+            },
+            "record_size": "only the fields whose bits are set are present, in ascending bit order, so the bitmask determines the record width",
+            "Anchor_formats": {
+              "1": "x and y coordinates only",
+              "2": "x and y plus an anchor point index used to snap to a contour point",
+              "3": "x and y plus offsets to device tables for ppem-specific adjustment"
+            }
+          },
+          "viewer_relevance": "reading a ValueRecord with the wrong bitmask shifts every later field in the subtable, and ignoring anchor point indices leaves marks off the intended outline point",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "GPOS ValueRecord valueFormat bits; Anchor table formats 1-3"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.gpos.cursiveAndMarkLigatureAnchors",
+          "kind": "content-model",
+          "subject": [
+            "GPOS",
+            "CursivePos",
+            "EntryExitRecord",
+            "entryAnchor",
+            "exitAnchor",
+            "MarkLigPos",
+            "LigatureArray",
+            "ComponentRecord"
+          ],
+          "value": {
+            "cursive": "each glyph in a cursive lookup may carry an entry anchor and an exit anchor; a glyph's entry is aligned to the exit of the preceding glyph so the joined glyphs run along one baseline line, and an absent anchor means that side does not connect",
+            "mark_to_ligature": "a ligature has a LigatureArray with one ComponentRecord per component; each component stores an anchor per mark class, so a mark attaches to the component it sits on",
+            "selection": "the component index chosen for a mark is the one the input sequence covers, so marks on the second component of a two-part ligature use that component's anchors"
+          },
+          "viewer_relevance": "attaching every mark to the first ligature component displaces Arabic and Indic marks from the joined form they are designed to sit under",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "GPOS CursivePos entry and exit anchors; MarkLigPos LigatureArray and ComponentRecord"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.gsub.scriptLangFeatureResolution",
+          "kind": "behavior",
+          "subject": [
+            "GSUB",
+            "ScriptList",
+            "LangSys",
+            "FeatureList",
+            "DFLT",
+            "requiredFeatureIndex"
+          ],
+          "value": {
+            "script_selection": "a shaper looks up the requested script tag in ScriptList; when no record matches, it falls back to the DFLT script record",
+            "language_selection": "within a script, the requested language system is used when present, otherwise the script's default LangSys applies",
+            "requiredFeatureIndex": "a LangSys may name one required feature index; that feature is always applied for the language, and the value 0xFFFF means none is required",
+            "feature_resolution": "the LangSys featureIndices array selects entries in FeatureList, whose lookup indices are then applied in lookup order"
+          },
+          "viewer_relevance": "skipping the DFLT fallback drops required joining or ligature features for unlisted scripts, and ignoring requiredFeatureIndex omits forms a script depends on, such as required Arabic joins",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "GSUB ScriptList, Script, LangSys, FeatureList; DFLT default script"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.mathBaseLayout.viewerChecklist",
+          "kind": "invariant",
+          "subject": "OpenType math, baseline, justification, and advanced layout viewer checklist",
+          "value": [
+            "read MATH offsets first; a zero offset means the sub-table is absent, and every MathValueRecord may need its device-table adjustment at the rendering ppem",
+            "place sub/superscripts, limits, and fraction halves using the shift, gap, and drop minima before falling back to script-scale percentages",
+            "build delimiters and radicals from MathGlyphConstruction variants chosen by advance, then from GlyphAssembly parts that repeat EXTENDER_FLAG parts to the requested length",
+            "align scripts on the BASE defaultBaselineIndex and apply MinMax extents per feature; use JSTF extender glyphs and priority lists when justifying Arabic-style lines",
+            "honor LookupFlag mask bits, mark filtering sets, and mark attachment classes when matching GSUB/GPOS lookups; use CaretList for ligature selection geometry",
+            "resolve ScriptList with DFLT fallback and apply requiredFeatureIndex first; anchor cursive and mark-to-ligature attachments by component and mark class"
+          ],
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "MATH, BASE, JSTF, GDEF, GSUB, and GPOS table sections"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "opentype-sfnt-shaping-metrics": {
       "$schema": "./facts.schema.json",
       "fact_set": "opentype-sfnt-shaping-metrics",
@@ -32125,6 +34849,485 @@
             {
               "spec": "ISO-14496-22",
               "ref": "Offset Table, head, cmap, OS/2, hmtx/vmtx, GSUB/GPOS/GDEF, fvar, COLR, ttcf"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "opentype-variations-color-tables": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "opentype-variations-color-tables",
+      "facts": [
+        {
+          "id": "opentype.variation.fvarAxesAndInstances",
+          "kind": "content-model",
+          "subject": [
+            "fvar",
+            "VariationAxisRecord",
+            "InstanceRecord",
+            "axisTag",
+            "HIDDEN_AXIS"
+          ],
+          "value": {
+            "registered_axes": {
+              "wght": "weight",
+              "wdth": "width",
+              "ital": "italic toggle",
+              "slnt": "slant angle",
+              "opsz": "optical size"
+            },
+            "axis_range": "each VariationAxisRecord stores minValue, defaultValue, and maxValue as Fixed 16.16 values in user space, plus a name identifier for UI labels",
+            "HIDDEN_AXIS_0x0001": "an axis flagged hidden is still interpolated but should not be exposed as a user control",
+            "named_instances": "each InstanceRecord gives a coordinate per axis, a subfamilyNameID for its menu label, and an optional postScriptNameID present only when the record size includes the extra field"
+          },
+          "viewer_relevance": "ignoring the default coordinate on a non-zero default axis misplaces the master, and exposing a hidden axis as a slider clutters the UI with internal controls",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "fvar table: axes array; VariationAxisRecord flags; InstanceRecord"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.avarSegmentMaps",
+          "kind": "behavior",
+          "subject": [
+            "avar",
+            "axisSegmentMap",
+            "AxisValueMap",
+            "fromCoordinate",
+            "toCoordinate"
+          ],
+          "value": {
+            "mapping": "each axis may carry a piecewise-linear map from default-normalized coordinates in [-1.0, 1.0] to modified normalized coordinates, stored as AxisValueMap pairs of F2Dot14 numbers",
+            "mandatory_anchors": "every map must include the points -1.0 to -1.0, 0.0 to 0.0, and 1.0 to 1.0 so the default and extremes keep their normalized positions",
+            "monotonicity": "fromCoordinate values must be strictly increasing and toCoordinate values must not decrease; the map is linear between adjacent pairs"
+          },
+          "viewer_relevance": "omitting the mandatory anchors or applying a non-monotonic map inverts the interpolation direction, so a heavier request can produce a lighter outline",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "avar table: axisSegmentMaps and AxisValueMap records"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.ivsRegionTents",
+          "kind": "value-space",
+          "subject": [
+            "ItemVariationStore",
+            "VariationRegionList",
+            "VariationRegion",
+            "startCoord",
+            "peakCoord",
+            "endCoord"
+          ],
+          "value": {
+            "region_shape": "each VariationRegion stores, per axis, a startCoord, a peakCoord, and an endCoord in F2Dot14, forming a tent function over the normalized axis",
+            "scalar": "for a given normalized location, each axis contributes 1 at the peak and falls linearly to 0 at the start and end; an axis whose peak is 0 contributes 1, and a location outside start-to-end contributes 0",
+            "combination": "a region's scalar is the product of its per-axis contributions, so a region applies only where every axis it names is active"
+          },
+          "viewer_relevance": "evaluating regions with a box function instead of a tent makes deltas jump at region edges, which shows as visible kinks while animating weight",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "Item Variation Store: VariationRegionList and region scalar computation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.ivsDeltaSetsAndIndexMap",
+          "kind": "content-model",
+          "subject": [
+            "ItemVariationData",
+            "DeltaSetIndexMap",
+            "deltaSet",
+            "outer index",
+            "inner index"
+          ],
+          "value": {
+            "item_variation_data": "each ItemVariationData lists the region indices it uses, then one delta set per item; each delta set holds one delta per region in that list",
+            "word_deltas": "the high bit of wordDeltaCount selects 32-bit (long) delta words versus 16-bit words, and the low bits give how many of the leading columns use that width; remaining columns are 8-bit; all deltas are signed",
+            "DeltaSetIndexMap": "maps an item index to an outer index (ItemVariationData selector) and an inner index (delta set position); entry format bits set the width of each entry and the number of bytes per field",
+            "absent_map": "when the map is absent, the item index is used directly as the delta set index"
+          },
+          "viewer_relevance": "looking up deltas by raw glyph ID when a DeltaSetIndexMap exists reads the wrong delta set for every glyph after the first remapped one",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "Item Variation Store: ItemVariationData; DeltaSetIndexMap"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.hvarVvarMetricDeltas",
+          "kind": "mapping",
+          "subject": [
+            "HVAR",
+            "VVAR",
+            "advanceWidthMapping",
+            "lsbMapping",
+            "rsbMapping",
+            "advanceHeightMapping",
+            "tsbMapping",
+            "bsbMapping",
+            "vOrgMapping"
+          ],
+          "value": {
+            "HVAR": "stores an ItemVariationStore plus optional DeltaSetIndexMaps for advance width, left side bearing, and right side bearing deltas",
+            "VVAR": "stores the same pattern for vertical advance height, top side bearing, bottom side bearing, and vertical origin deltas",
+            "fallback": "when a mapping is absent for a metric, the glyph ID is used as the delta set index for that metric"
+          },
+          "viewer_relevance": "leaving advances unvaried while the outlines move gives text that drifts out of its layout box as the weight changes",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "HVAR and VVAR tables: ItemVariationStore and per-metric mapping offsets"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.mvarGlobalMetricTags",
+          "kind": "mapping",
+          "subject": [
+            "MVAR",
+            "valueTag",
+            "deltaSetOuterIndex",
+            "deltaSetInnerIndex"
+          ],
+          "value": {
+            "record_layout": "MVAR holds an ItemVariationStore and a list of value records, each giving a four-character tag plus the outer and inner delta set index that supply its delta",
+            "horizontal_tags": [
+              "hasc",
+              "hdsc",
+              "hlgp"
+            ],
+            "vertical_tags": [
+              "vasc",
+              "vdsc",
+              "vlgp"
+            ],
+            "text_decoration_tags": [
+              "undo",
+              "unds",
+              "stro",
+              "strs"
+            ],
+            "style_metric_tags": [
+              "xhgt",
+              "cpht",
+              "sbxs",
+              "sbys",
+              "sbxo",
+              "sbyo",
+              "spxs",
+              "spys",
+              "spxo",
+              "spyo"
+            ],
+            "meaning": "hasc/hdsc/hlgp are horizontal ascender, descender, and line gap; vasc/vdsc/vlgp are the vertical counterparts; undo/unds are underline offset and size; stro/strs are strikeout offset and size; xhgt and cpht are x-height and cap height; sb and sp tags are subscript and superscript sizes and offsets"
+          },
+          "viewer_relevance": "keeping static OS/2 and hhea values after a weight change makes line spacing and underline position disagree with the instance being rendered",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "MVAR table: value tags and delta set indices"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.gvarTupleVariations",
+          "kind": "content-model",
+          "subject": [
+            "gvar",
+            "sharedTuples",
+            "tupleVariationHeader",
+            "phantomPoints",
+            "IUP"
+          ],
+          "value": {
+            "header": "gvar opens with axis and glyph counts, a shared tuple array, and per-glyph offsets into glyph variation data; a flag selects long or short offsets",
+            "tuple_header": "each tuple variation header gives a data size and an index into the shared tuples, unless it embeds its own peak tuple; flags mark an embedded peak, an intermediate region with start and end tuples, and private point numbers",
+            "shared_vs_private_points": "point numbers may be shared across tuples or given privately per tuple; deltas for the points not named are inferred",
+            "phantom_points": "four phantom points are appended to every glyph: left and right for horizontal metrics, and top and bottom for vertical metrics, so advance deltas flow through the same mechanism as outline points",
+            "IUP": "untouched contour points are interpolated from neighboring touched points on the same contour, using the coordinate order of the nearest touched points on each side"
+          },
+          "viewer_relevance": "skipping IUP leaves untouched contour points at their default positions, which bends glyph curves and breaks the contour shape on heavy instances",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "gvar table: header, tuple variation headers, phantom points, interpolation of untouched points"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.statDesignAxesAndValues",
+          "kind": "content-model",
+          "subject": [
+            "STAT",
+            "DesignAxisRecord",
+            "AxisValue",
+            "elidedFallbackNameID",
+            "OLDER_SIBLING_FONT_ATTRIBUTE",
+            "ELIDABLE_AXIS_VALUE_NAME"
+          ],
+          "value": {
+            "design_axes": "STAT lists design axes with tags, name identifiers, and ordering, which tells a menu how to sort and group the axes",
+            "axis_value_formats": {
+              "1": "one axis at a single value with a name",
+              "2": "one axis with a nominal value and a min-max range that the name covers",
+              "3": "one axis at a value with a linked value that is the value for a related style",
+              "4": "several axes at once, each with a value, naming a combined location"
+            },
+            "flags": {
+              "OLDER_SIBLING_FONT_ATTRIBUTE_0x0001": "the name refers to an attribute that an older sibling face in the family already carries",
+              "ELIDABLE_AXIS_VALUE_NAME_0x0002": "the name may be omitted from a composed label when it is the default"
+            },
+            "elidedFallbackNameID": "a name identifier used when every axis value in a style is elidable, so a viewer still has a label to show"
+          },
+          "viewer_relevance": "building style menus from fvar alone yields raw axis names, and ignoring elidable flags repeats words like Regular in every composed name",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "STAT table: design axes; axis value formats 1-4; flags; elidedFallbackNameID"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.cpalPaletteRecords",
+          "kind": "content-model",
+          "subject": [
+            "CPAL",
+            "ColorRecord",
+            "paletteTypes",
+            "paletteLabels",
+            "paletteEntryLabels"
+          ],
+          "value": {
+            "layout": "CPAL holds a count of palette entries, a count of palettes, and a flat array of color records; each palette is a contiguous slice of entries",
+            "ColorRecord": "each color is stored as four bytes in blue, green, red, alpha order, with alpha 255 meaning opaque",
+            "version_1_extras": "version 1 adds paletteTypes, a per-palette flag word where USABLE_WITH_LIGHT_BACKGROUND (0x0001) and USABLE_WITH_DARK_BACKGROUND (0x0002) mark suitability; it also adds name identifiers for palette labels and for individual entry labels",
+            "foreground_sentinel": "the palette entry index 0xFFFF means the current text foreground color, not a stored color"
+          },
+          "viewer_relevance": "reading color bytes as RGBA swaps red and blue, and treating 0xFFFF as a real index drops or mis-colors glyph layers that should follow the text color",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "CPAL table: palette and color record layout; version 1 palette types and labels"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.colrVersion0Layers",
+          "kind": "content-model",
+          "subject": [
+            "COLR",
+            "version 0",
+            "BaseGlyphRecord",
+            "LayerRecord",
+            "firstLayerIndex",
+            "numLayers",
+            "paletteIndex"
+          ],
+          "value": {
+            "BaseGlyphRecord": "each base glyph maps to a first layer index and a layer count into the layer array",
+            "LayerRecord": "each layer names a glyph ID to draw and a palette index for its fill; a palette index of 0xFFFF selects the foreground color",
+            "painter_order": "layers are painted in array order from first to last, each one a flat outline filled with a single palette color, so later layers sit on top"
+          },
+          "viewer_relevance": "reversing the layer order or ignoring palette indices produces inverted emoji shading, and failing to fall back to the monochrome base glyph when a base has no record leaves a blank cell",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "COLR version 0: BaseGlyphRecord and LayerRecord arrays"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.colrVersion1PaintGraph",
+          "kind": "invariant",
+          "subject": [
+            "COLR",
+            "version 1",
+            "BaseGlyphList",
+            "LayerList",
+            "ClipList",
+            "Paint",
+            "PaintColrLayers",
+            "PaintSolid",
+            "PaintLinearGradient",
+            "PaintRadialGradient",
+            "PaintSweepGradient",
+            "PaintGlyph",
+            "PaintColrGlyph",
+            "PaintTransform",
+            "PaintComposite"
+          ],
+          "value": {
+            "structure": "version 1 replaces flat layers with a directed graph of Paint tables that a base glyph's BaseGlyphList entry points at; a ClipList optionally bounds a base glyph's paints with clip boxes",
+            "paint_kinds": {
+              "PaintColrLayers": "paints a run of layers from the LayerList in order",
+              "PaintSolid": "fills the current outline with a palette color, optionally with a variable alpha",
+              "PaintLinearGradient": "fills with a color line between two points",
+              "PaintRadialGradient": "fills with a color line radiating from a center with a radius pair",
+              "PaintSweepGradient": "fills with a color line swept by angle around a center",
+              "PaintGlyph": "uses a glyph outline as the clip path for a child paint",
+              "PaintColrGlyph": "reuses the full paint graph of another base glyph",
+              "PaintTransform": "applies an affine transform, or a Translate, Scale, Rotate, or Skew variant, to a child paint",
+              "PaintComposite": "composites a source paint onto a backdrop paint with a Porter-Duff or blend mode"
+            },
+            "acyclicity": "the paint graph must be acyclic; a viewer tracks visited paints or base glyphs while walking the graph and stops when a reference would recurse, so a cyclic reference cannot loop forever"
+          },
+          "viewer_relevance": "walking PaintColrGlyph references without cycle detection hangs the renderer on malformed fonts, and skipping the clip list lets gradients spill outside a glyph's intended shape",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "COLR version 1: BaseGlyphList, LayerList, ClipList, Paint table formats"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.svgDocumentGlyphRanges",
+          "kind": "content-model",
+          "subject": [
+            "SVG ",
+            "SVGDocumentList",
+            "startGlyphID",
+            "endGlyphID",
+            "svgDocOffset",
+            "svgDocLength"
+          ],
+          "value": {
+            "document_list": "the SVG table holds a SVGDocumentList; each entry covers a range of glyph IDs and points at one SVG document in the table",
+            "encoding": "a document is either plain UTF-8 XML or gzip-compressed XML, and a viewer decompresses it before parsing",
+            "coordinate_system": "the drawing uses a y-down system whose unit is unitsPerEm, with the baseline at y equals 0 and glyph origin at x equals 0",
+            "color_binding": "fill and stroke may use currentColor, which takes the text color, or a var(--colorN) reference, where N is a CPAL palette index",
+            "isolation": "documents should not load external resources or run scripts, and a viewer should render them as static vector art"
+          },
+          "viewer_relevance": "treating SVG y as up flips icons upside down relative to the baseline, and ignoring var(--colorN) bindings renders palette-driven icons in a fixed fallback color",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "SVG table: SVGDocumentList, glyph ranges, document encoding and coordinate conventions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.bitmapStrikesCbdtSbix",
+          "kind": "content-model",
+          "subject": [
+            "CBLC",
+            "CBDT",
+            "sbix",
+            "strike",
+            "ppem",
+            "graphicType",
+            "dupe"
+          ],
+          "value": {
+            "cbdt_strikes": "CBLC holds bitmap size records, one strike per ppem, each with an index subtable mapping glyph IDs to offsets in CBDT; CBDT holds the bitmap data in PNG or raw-pixel formats",
+            "sbix_strikes": "sbix holds one strike per ppem; each strike lists glyph data records whose graphicType is a four-character tag: png, jpg, tiff, or mask",
+            "indirection": "an sbix record with the dupe graphic type holds a glyph ID instead of pixels and points at another glyph's bitmap in the same strike",
+            "strike_selection": "a viewer picks the strike whose ppem is closest to the requested size, preferring the next larger strike when scaling down",
+            "outline_fallback": "when no strike covers a glyph, or no strike exists at the requested size, the viewer draws the glyph from its outline or color layers"
+          },
+          "viewer_relevance": "scaling a single small strike up instead of choosing the nearest larger one blurs emoji, and a missing strike with no outline fallback leaves an empty cell",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "CBLC/CBDT bitmap size and index tables; sbix strikes and graphic types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.nameFamilyPrecedence",
+          "kind": "behavior",
+          "subject": [
+            "name",
+            "nameID 1",
+            "nameID 2",
+            "nameID 16",
+            "nameID 17",
+            "nameID 21",
+            "nameID 22",
+            "nameID 6",
+            "platformID",
+            "encodingID",
+            "languageID"
+          ],
+          "value": {
+            "legacy_family": "nameID 1 (family) and nameID 2 (subfamily) form the legacy four-member family, limited to Regular, Bold, Italic, and Bold Italic",
+            "typographic_family": "nameID 16 and nameID 17 hold the typographic family and subfamily, used when the family has more than four styles",
+            "wws_family": "nameID 21 and nameID 22 hold the weight, width, and slope family and subfamily, used by menus that group by WWS naming",
+            "postscript_name": "nameID 6 is the PostScript name, restricted to printable ASCII without spaces",
+            "precedence": "for display, prefer the WWS names when present, then typographic names, then legacy names; for matching a font request, prefer the legacy four-member names for the RIBBI styles",
+            "platform_resolution": "choose the Windows platform (3) with English US language 0x0409 first, then Macintosh (1) with language 0, then Unicode (0); decode Windows records as UTF-16 big-endian and Macintosh records by their encoding ID"
+          },
+          "viewer_relevance": "reading only nameID 1 for a family with four or more weights lists the same family name for every style, and reading the wrong platform decodes names as garbled text",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "name table: nameID meanings 1, 2, 6, 16, 17, 21, 22; platform and language selection"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.postVersionTwoGlyphNames",
+          "kind": "content-model",
+          "subject": [
+            "post",
+            "version 2.0",
+            "glyphNameIndex",
+            "italicAngle",
+            "underlinePosition",
+            "underlineThickness",
+            "isFixedPitch"
+          ],
+          "value": {
+            "glyph_names": "in version 2.0, each glyph has a uint16 index: indices 0 to 257 select one of the 258 standard Macintosh glyph names, and higher indices select a Pascal string from the trailing list, offset by 258",
+            "italicAngle": "a Fixed 16.16 value giving the slant in degrees, counterclockwise positive",
+            "underline": "underlinePosition and underlineThickness are FWord values in font units, giving the default underline placement and weight",
+            "isFixedPitch": "a uint32 that is non-zero when every glyph has the same advance"
+          },
+          "viewer_relevance": "reading the Pascal string list at the wrong offset mislabels glyphs for name-based lookup, and an unchecked italicAngle sign slants a synthetic oblique the wrong way",
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "post table version 2.0: glyph name index, Pascal string list, italicAngle, underline and pitch fields"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "opentype.variation.viewerChecklist",
+          "kind": "invariant",
+          "subject": "OpenType variations, color, and name/post viewer checklist",
+          "value": [
+            "read fvar axes and named instances, honor HIDDEN_AXIS, and apply avar maps with their mandatory -1, 0, and 1 anchors before evaluating IVS regions as tents",
+            "fetch IVS deltas through DeltaSetIndexMaps when present; apply HVAR/VVAR and MVAR deltas so advances and metrics follow the instance, and gvar with IUP and phantom points for outlines",
+            "use STAT to order axes and compose style names, skipping ELIDABLE_AXIS_VALUE_NAME entries and using elidedFallbackNameID when all values are elidable",
+            "decode CPAL as BGRA, treat 0xFFFF as the text foreground color, and pick palettes by USABLE_WITH_LIGHT or DARK_BACKGROUND flags when present",
+            "render COLR v0 layers in array order and COLR v1 paint graphs with cycle detection, clip boxes, and transforms; select bitmap strikes by nearest ppem and fall back to outlines when a strike is missing",
+            "choose name strings by WWS, then typographic, then legacy nameID precedence and platform order, and read post version 2.0 names with the 258-name standard set plus Pascal strings"
+          ],
+          "provenance": [
+            {
+              "spec": "ISO-14496-22",
+              "ref": "fvar, avar, ItemVariationStore, HVAR, VVAR, MVAR, gvar, STAT, CPAL, COLR, SVG, CBDT/CBLC, sbix, name, post"
             }
           ],
           "confidence": "inferred"

@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 12652bfb4fb0
+facts-digest: 8d825ee98e88
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 192 |
-| Unique facts | 2760 |
+| Fact sets | 198 |
+| Unique facts | 2861 |
 | Mappings | 52 |
-| Pages | 193 |
+| Pages | 199 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -46,9 +46,13 @@ facts-digest: 12652bfb4fb0
 | iwork-pages-tswp-document | 17 | 0 | 0 | 17 | 0 |
 | iwork-shared-tsd-tss-styles | 15 | 0 | 0 | 15 | 0 |
 | mce-compat | 14 | 13 | 0 | 1 | 1 |
+| metafile-emfplus-gdiplus-rendering | 17 | 16 | 0 | 1 | 0 |
+| metafile-wmf-emf-drawing-state | 17 | 16 | 0 | 1 | 0 |
 | metafile-wmf-emf | 15 | 14 | 0 | 1 | 0 |
 | ms-offcrypto-agile-standard | 18 | 17 | 0 | 1 | 0 |
 | ms-offcrypto-dataspaces-irm-labels | 15 | 15 | 0 | 0 | 0 |
+| ms-oi29500-office-metadata-signatures | 18 | 17 | 0 | 1 | 0 |
+| ms-oi29500-word-excel-extensions | 17 | 16 | 0 | 1 | 0 |
 | odf-14-normative-delta | 14 | 0 | 0 | 14 | 0 |
 | odf-charts | 11 | 10 | 0 | 1 | 0 |
 | odf-colors-gradients | 13 | 10 | 2 | 1 | 0 |
@@ -105,7 +109,9 @@ facts-digest: 12652bfb4fb0
 | opc-packaging | 15 | 15 | 0 | 0 | 0 |
 | opc-relationships-transform-validation | 16 | 15 | 0 | 1 | 0 |
 | opc-security-encryption | 12 | 11 | 0 | 1 | 1 |
+| opentype-math-base-layout | 16 | 15 | 0 | 1 | 0 |
 | opentype-sfnt-shaping-metrics | 15 | 14 | 0 | 1 | 0 |
+| opentype-variations-color-tables | 16 | 15 | 0 | 1 | 0 |
 | oxps-graphics-glyphs-brushes | 15 | 14 | 0 | 1 | 0 |
 | oxps-packaging-document-tree | 15 | 14 | 0 | 1 | 0 |
 | pdf-a4-ua2-x-profiles | 12 | 11 | 0 | 1 | 0 |
@@ -222,8 +228,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 192 |
-| Unique facts | 2760 |
+| Fact sets (total) | 198 |
+| Unique facts | 2861 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -259,9 +265,13 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | iwork-pages-tswp-document | 17 | iwork-iwa (10) | iwork_iwa | — |
 | iwork-shared-tsd-tss-styles | 15 | — | — | — |
 | mce-compat | 14 | markup-compat (14) | markup_compat | 1 paired, 1 alloy |
+| metafile-emfplus-gdiplus-rendering | 17 | — | — | — |
 | metafile-wmf-emf | 15 | vml-metafiles (10) | — | — |
+| metafile-wmf-emf-drawing-state | 17 | — | — | — |
 | ms-offcrypto-agile-standard | 18 | — | — | — |
 | ms-offcrypto-dataspaces-irm-labels | 15 | — | — | — |
+| ms-oi29500-office-metadata-signatures | 18 | — | — | — |
+| ms-oi29500-word-excel-extensions | 17 | — | — | — |
 | odf-14-normative-delta | 14 | — | — | — |
 | odf-charts | 11 | charts (26) | — | 1 paired |
 | odf-colors-gradients | 13 | theme-colors (15) | — | 2 paired |
@@ -318,7 +328,9 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | opc-packaging | 15 | opc (12) | odf_manifest, packaging | 2 paired, 2 alloy |
 | opc-relationships-transform-validation | 16 | — | — | — |
 | opc-security-encryption | 12 | security-packaging (16) | encryption | 1 alloy |
+| opentype-math-base-layout | 16 | — | — | — |
 | opentype-sfnt-shaping-metrics | 15 | — | — | — |
+| opentype-variations-color-tables | 16 | — | — | — |
 | oxps-graphics-glyphs-brushes | 15 | — | — | — |
 | oxps-packaging-document-tree | 15 | — | — | — |
 | pdf-a4-ua2-x-profiles | 12 | — | — | — |
