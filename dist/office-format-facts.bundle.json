@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "9b846e63d3ede75a98100dbda18962cc3ecd2d754f09b004bff0619d15d9991a",
+  "sources_sha256": "883f59012840dc1cb418521a8e8bf0699bea3d957eb597cd7f25ab2076167f32",
   "counts": {
-    "fact_sets": 230,
-    "facts": 3516,
+    "fact_sets": 232,
+    "facts": 3542,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -29024,6 +29024,590 @@
               "spec": "OASIS-ODF-1.4",
               "edition": "1.4",
               "ref": "Part 4 §6.14 Lookup Functions (synthesized)"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-openformula-mathematical-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-openformula-mathematical-functions",
+      "facts": [
+        {
+          "id": "odf.of.math.numericModel",
+          "kind": "behavior",
+          "subject": [
+            "§6.16 Mathematical Functions"
+          ],
+          "value": "Mathematical functions treat Number operands as real scalars without an imaginary component; angle arguments are radians unless a function explicitly converts from degrees.",
+          "viewer_relevance": "Convert degree-based user input with DEGREES or RADIANS before feeding trig kernels; do not silently assume degrees for SIN and COS.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.1 General"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.absSign",
+          "kind": "behavior",
+          "subject": [
+            "ABS",
+            "SIGN"
+          ],
+          "value": {
+            "ABS": "returns the nonnegative magnitude of N, equivalent to negating N when N is negative",
+            "SIGN": "returns -1 for negative N, 0 for zero, and +1 for positive N"
+          },
+          "viewer_relevance": "SIGN never returns fractional magnitudes; pair ABS with directional SIGN for piecewise formulas.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.2 ABS, §6.16.54 SIGN"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.coreTrig",
+          "kind": "behavior",
+          "subject": [
+            "SIN",
+            "COS",
+            "TAN"
+          ],
+          "value": "SIN, COS, and TAN evaluate circular trigonometry on radian angles; domain errors follow each inverse counterpart's constraint rules when solving for missing angles.",
+          "viewer_relevance": "Share one radian-based math library across SIN, COS, and TAN; avoid mixing degree tables in only one of the trio.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.55 SIN, §6.16.19 COS, §6.16.69 TAN"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.inverseTrig",
+          "kind": "behavior",
+          "subject": [
+            "ASIN",
+            "ACOS",
+            "ATAN",
+            "ATAN2"
+          ],
+          "value": {
+            "ASIN": "principal arc sine in radians, domain -1 through 1, range -π/2 through π/2",
+            "ACOS": "principal arc cosine in radians, domain -1 through 1, range 0 through π",
+            "ATAN": "principal arc tangent in radians with range -π/2 through π/2",
+            "ATAN2": "two-argument arc tangent using signs of x and y to recover a full-quadrant angle in radians"
+          },
+          "viewer_relevance": "Use ATAN2(y,x) instead of ATAN(y/x) when either coordinate can be zero or signs must disambiguate the quadrant.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.7 ASIN, §6.16.3 ACOS, §6.16.9 ATAN, §6.16.10 ATAN2"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.reciprocalTrig",
+          "kind": "behavior",
+          "subject": [
+            "COT",
+            "CSC",
+            "SEC",
+            "ACOT",
+            "ACOTH",
+            "CSCH",
+            "SECH"
+          ],
+          "value": {
+            "reciprocals": "COT, CSC, and SEC are reciprocal counterparts of TAN, SIN, and COS with the usual singularity when the underlying sine or cosine is zero",
+            "inverses": "ACOT returns a principal cotangent angle between 0 and π; hyperbolic inverses ACOTH and CSCH require |N|>1 or nonzero inputs per their constraints"
+          },
+          "viewer_relevance": "Guard divide-by-zero on reciprocal trig the same way as TAN singularities; surface domain errors instead of quiet NaNs when inputs leave the stated intervals.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.5 ACOT, §6.16.21 COT, §6.16.6 ACOTH, §6.16.22 COTH, §6.16.23 CSC, §6.16.24 CSCH, §6.16.57 SEC, §6.16.58 SECH"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.hyperbolic",
+          "kind": "behavior",
+          "subject": [
+            "SINH",
+            "COSH",
+            "TANH",
+            "ASINH",
+            "ACOSH",
+            "ATANH"
+          ],
+          "value": {
+            "direct": "SINH, COSH, and TANH use the standard exponential definitions for hyperbolic sine, cosine, and tangent",
+            "inverse": "ASINH is defined for all reals; ACOSH requires N≥1; ATANH requires |N|<1"
+          },
+          "viewer_relevance": "Hyperbolic inverses return principal real branches; map ACOSH inputs below 1 to errors rather than complex values.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.8 ASINH, §6.16.4 ACOSH, §6.16.11 ATANH, §6.16.56 SINH, §6.16.20 COSH, §6.16.68 TANH"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.angleConversion",
+          "kind": "behavior",
+          "subject": [
+            "DEGREES",
+            "RADIANS"
+          ],
+          "value": {
+            "DEGREES": "multiplies a radian angle by 180/π to express degrees",
+            "RADIANS": "multiplies a degree angle by π/180 to express radians"
+          },
+          "viewer_relevance": "Apply RADIANS at formula boundaries when users type degrees but the evaluator kernel expects radians.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.25 DEGREES, §6.16.49 RADIANS"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.logExp",
+          "kind": "behavior",
+          "subject": [
+            "LN",
+            "LOG10",
+            "EXP"
+          ],
+          "value": {
+            "LN": "natural logarithm; requires positive argument",
+            "LOG10": "base-10 logarithm; requires positive argument",
+            "EXP": "raises e to the given power"
+          },
+          "viewer_relevance": "Propagate logarithm domain violations as formula errors; EXP may overflow per host numeric limits in §3.7.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.39 LN, §6.16.40 LOG10, §6.16.31 EXP"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.powSqrtMod",
+          "kind": "behavior",
+          "subject": [
+            "SQRT",
+            "SQRTPI",
+            "POWER",
+            "MOD",
+            "QUOTIENT"
+          ],
+          "value": {
+            "SQRT": "nonnegative square root; negative radicands error",
+            "SQRTPI": "scaled root of π times the argument",
+            "POWER": "raises base to exponent using the specification numeric model",
+            "MOD": "remainder after division with sign of the divisor",
+            "QUOTIENT": "integer portion of division toward zero after discarding fractional part"
+          },
+          "viewer_relevance": "Keep MOD sign semantics distinct from QUOTIENT truncation; align POWER edge cases with the infix exponent operator.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.58 SQRT, §6.16.59 SQRTPI, §6.16.46 POWER, §6.16.42 MOD, §6.16.48 QUOTIENT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.combinatorics",
+          "kind": "behavior",
+          "subject": [
+            "FACT",
+            "FACTDOUBLE",
+            "COMBIN",
+            "COMBINA"
+          ],
+          "value": {
+            "FACT": "factorial of a nonnegative integer n",
+            "FACTDOUBLE": "double factorial stepping by two",
+            "COMBIN": "unordered selections without repetition",
+            "COMBINA": "unordered selections allowing repetition (multiset combinations)"
+          },
+          "viewer_relevance": "Reject non-integer or negative factorial inputs with errors; COMBIN and COMBINA use different counting models—do not alias them.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.32 FACT, §6.16.33 FACTDOUBLE, §6.16.16 COMBIN, §6.16.17 COMBINA"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.gcdLcmDelta",
+          "kind": "behavior",
+          "subject": [
+            "GCD",
+            "LCM",
+            "DELTA"
+          ],
+          "value": {
+            "GCD": "greatest common divisor of integer arguments",
+            "LCM": "least common multiple of integer arguments",
+            "DELTA": "returns 1 when two numbers compare equal within a host test, otherwise 0"
+          },
+          "viewer_relevance": "Coerce inputs to integers for GCD and LCM; treat DELTA as an equality probe, not a tolerance-based approximate compare unless the host defines one.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.36 GCD, §6.16.38 LCM, §6.16.26 DELTA"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.bessel",
+          "kind": "behavior",
+          "subject": [
+            "BESSELI",
+            "BESSELJ",
+            "BESSELK",
+            "BESSELY"
+          ],
+          "value": {
+            "family": "Bessel functions of integer order N for modified and unmodified cylindrical forms",
+            "domains": "BESSELK requires positive x when order is non-integer patterns demand it; J and I accept general real x per each clause"
+          },
+          "viewer_relevance": "Use series-stable implementations for small x and asymptotic forms for large x; surface domain violations as errors consistent with other math functions.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.12 BESSELI, §6.16.13 BESSELJ, §6.16.14 BESSELK, §6.16.15 BESSELY"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.unitConvert",
+          "kind": "behavior",
+          "subject": [
+            "CONVERT"
+          ],
+          "value": "CONVERT multiplies a numeric magnitude by the ratio between two built-in unit strings drawn from the OpenFormula unit tables; incompatible unit pairs error.",
+          "viewer_relevance": "Normalize unit strings case-sensitively per the tables; reject unknown prefixes instead of guessing.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.18 CONVERT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.randomVolatile",
+          "kind": "behavior",
+          "subject": [
+            "RAND",
+            "RANDBETWEEN"
+          ],
+          "value": {
+            "RAND": "draws from the half-open unit interval [0,1); treated as volatile so dependent cells refresh on every full recalculation pass",
+            "RANDBETWEEN": "integer inclusive between lower and upper bounds; also volatile"
+          },
+          "viewer_relevance": "Mark RAND and RANDBETWEEN volatile like NOW so dependent cells refresh on full recalculation; seed behavior remains implementation-defined.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.50 RAND, §6.16.51 RANDBETWEEN, §3.5 When recalculation occurs"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.aggregates",
+          "kind": "behavior",
+          "subject": [
+            "SUM",
+            "SUMIF",
+            "SUMIFS",
+            "SUMSQ",
+            "PRODUCT"
+          ],
+          "value": {
+            "SUM": "adds numeric operands skipping non-numbers in variadic lists",
+            "SUMIF": "sums a range where a criteria range matches a criterion; optional sum range defaults to criteria range",
+            "SUMIFS": "sums where every criteria range matches its paired criterion with logical AND",
+            "SUMSQ": "sum of squares of numbers",
+            "PRODUCT": "multiplies numeric operands similar to SUM's skipping rules"
+          },
+          "viewer_relevance": "Align SUMIF and SUMIFS criteria handling with COUNTIF and AVERAGEIF; empty matches should error where the clauses require numeric results.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.61 SUM, §6.16.62 SUMIF, §6.16.63 SUMIFS, §6.16.65 SUMSQ, §6.16.47 PRODUCT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.piHelpers",
+          "kind": "behavior",
+          "subject": [
+            "PI",
+            "SQRTPI",
+            "GAMMA"
+          ],
+          "value": {
+            "PI": "returns the constant π",
+            "GAMMA": "extends factorial to real arguments excluding nonpositive integers where the gamma pole occurs"
+          },
+          "viewer_relevance": "Expose PI as a non-volatile constant; GAMMA should follow the same pole errors as FACT for nonnegative integers.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.45 PI, §6.16.34 GAMMA"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.math.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "mathematical functions"
+          ],
+          "value": [
+            "1. Keep trig kernels in radians end-to-end; convert only at UI boundaries.",
+            "2. Honor principal-value intervals on inverse trig and hyperbolic inverses.",
+            "3. Treat RAND as volatile and avoid caching across full recalculations.",
+            "4. Match SUMIF and SUMIFS criteria semantics with other conditional aggregates.",
+            "5. Surface domain errors for logs, roots, and factorials instead of silent NaNs."
+          ],
+          "viewer_relevance": "Ordered checklist for numerically faithful §6.16 evaluation in ODS hosts.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16 Mathematical Functions (synthesized)"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-openformula-rounding-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-openformula-rounding-functions",
+      "facts": [
+        {
+          "id": "odf.of.round.ceilingSemantics",
+          "kind": "behavior",
+          "subject": [
+            "CEILING"
+          ],
+          "value": {
+            "default": "without Mode, rounds N up toward positive infinity to the nearest multiple of Significance; omitted Significance becomes +1 or -1 matching the sign of N",
+            "mode_nonzero": "when Mode is nonzero, round the absolute value away from zero to a multiple of |Significance| then reapply the sign of N",
+            "zero_inputs": "when either operand is exactly zero, CEILING short-circuits to zero without applying increment logic",
+            "legacy_note": "many spreadsheet UIs ship a two-parameter CEILING that behaves like nonzero Mode and diverges from this definition"
+          },
+          "viewer_relevance": "Expose OpenFormula three-parameter CEILING to match ODF; optionally map legacy two-parameter calls through an compatibility layer.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.17.1 CEILING"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.round.floorSemantics",
+          "kind": "behavior",
+          "subject": [
+            "FLOOR"
+          ],
+          "value": {
+            "default": "without Mode, rounds N down toward negative infinity to the nearest multiple of Significance; omitted Significance defaults to ±1 like CEILING",
+            "mode_nonzero": "when Mode is nonzero, round the absolute value toward zero to a multiple of |Significance| then reapply the sign of N",
+            "constraints": "N and Significance must share sign when nonzero; zero parameters yield zero",
+            "legacy_note": "two-parameter spreadsheet FLOOR variants often match nonzero Mode, not this mathematical floor"
+          },
+          "viewer_relevance": "Pair FLOOR Mode handling with CEILING so bidirectional bucket sizing stays symmetric.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.17.3 FLOOR"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.round.intTrunc",
+          "kind": "behavior",
+          "subject": [
+            "INT",
+            "TRUNC"
+          ],
+          "value": {
+            "INT": "largest integer less than or equal to N, rounding toward negative infinity",
+            "TRUNC": "drops fractional digits toward zero; optional digit count truncates decimal places or left-of-decimal positions when negative"
+          },
+          "viewer_relevance": "INT(-2.3) is -3 while TRUNC(-2.3) is -2; do not alias the two for negative operands.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.17.2 INT, §6.17.8 TRUNC"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.round.roundHalfAway",
+          "kind": "behavior",
+          "subject": [
+            "ROUND"
+          ],
+          "value": {
+            "precision": "rounds X to the nearest multiple of 10^(-Digits); nonnegative Digits affect decimal places, negative Digits round left of the decimal",
+            "ties": "when X is exactly halfway between two representable values, round away from zero",
+            "integers": "nonpositive Digits always yield an integer-valued Number"
+          },
+          "viewer_relevance": "Use away-from-zero tie breaking for ROUND; this differs from banker's rounding used in some host display formatters.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.17.5 ROUND"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.round.roundDirected",
+          "kind": "behavior",
+          "subject": [
+            "ROUNDDOWN",
+            "ROUNDUP"
+          ],
+          "value": {
+            "ROUNDDOWN": "moves toward zero at the precision given by Digits, using multiples of 10^(-Digits)",
+            "ROUNDUP": "moves away from zero at the same digit precision"
+          },
+          "viewer_relevance": "ROUNDDOWN and ROUNDUP are directional cousins of TRUNC for Digits=0 but differ for nonzero decimal precision.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.17.6 ROUNDDOWN, §6.17.7 ROUNDUP"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.round.mround",
+          "kind": "behavior",
+          "subject": [
+            "MROUND"
+          ],
+          "value": "returns the multiple of B nearest to A; when two multiples tie, choose the larger multiple; equivalently pick X divisible by B minimizing |X-A| with the greater X on ties",
+          "viewer_relevance": "Use MROUND for packaging quantities; expect ties to round up to the larger bucket.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.17.4 MROUND"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.round.parity",
+          "kind": "behavior",
+          "subject": [
+            "ODD",
+            "EVEN"
+          ],
+          "value": {
+            "ODD": "rounds away from zero to the nearest odd integer",
+            "EVEN": "rounds away from zero to the nearest even integer"
+          },
+          "viewer_relevance": "Parity helpers live in §6.16 but behave like rounding operators; apply away-from-zero parity nudging consistently for negatives.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.16.44 ODD, §6.16.30 EVEN"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.round.significancePairs",
+          "kind": "behavior",
+          "subject": [
+            "CEILING",
+            "FLOOR",
+            "MROUND"
+          ],
+          "value": "Significance parameters must be numeric with the same sign as N for CEILING and FLOOR when nonzero; MROUND divides A by B using INT on the quotient to enforce divisibility",
+          "viewer_relevance": "Validate sign agreement before CEILING and FLOOR; for MROUND reject B=0 with a divide error.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.17.1 CEILING, §6.17.3 FLOOR, §6.17.4 MROUND"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.of.round.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "rounding functions"
+          ],
+          "value": [
+            "1. Default CEILING and FLOOR toward ±infinity unless Mode requests toward-zero magnitude rounding.",
+            "2. Keep ROUND halfway cases away from zero.",
+            "3. Do not equate INT and TRUNC on negative numbers.",
+            "4. Document compatibility shims when importing two-parameter CEILING or FLOOR from other spreadsheets.",
+            "5. Apply ODD and EVEN parity rounding with away-from-zero direction."
+          ],
+          "viewer_relevance": "Checklist to keep ODF rounding comparable across evaluators.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "edition": "1.4",
+              "ref": "Part 4 §6.17 Rounding Functions (synthesized)"
             }
           ],
           "confidence": "inferred"

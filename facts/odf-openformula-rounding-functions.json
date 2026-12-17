@@ -1,0 +1,134 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-openformula-rounding-functions",
+  "facts": [
+    {
+      "id": "odf.of.round.ceilingSemantics",
+      "kind": "behavior",
+      "subject": ["CEILING"],
+      "value": {
+        "default": "without Mode, rounds N up toward positive infinity to the nearest multiple of Significance; omitted Significance becomes +1 or -1 matching the sign of N",
+        "mode_nonzero": "when Mode is nonzero, round the absolute value away from zero to a multiple of |Significance| then reapply the sign of N",
+        "zero_inputs": "when either operand is exactly zero, CEILING short-circuits to zero without applying increment logic",
+        "legacy_note": "many spreadsheet UIs ship a two-parameter CEILING that behaves like nonzero Mode and diverges from this definition"
+      },
+      "viewer_relevance": "Expose OpenFormula three-parameter CEILING to match ODF; optionally map legacy two-parameter calls through an compatibility layer.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.17.1 CEILING" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.round.floorSemantics",
+      "kind": "behavior",
+      "subject": ["FLOOR"],
+      "value": {
+        "default": "without Mode, rounds N down toward negative infinity to the nearest multiple of Significance; omitted Significance defaults to ±1 like CEILING",
+        "mode_nonzero": "when Mode is nonzero, round the absolute value toward zero to a multiple of |Significance| then reapply the sign of N",
+        "constraints": "N and Significance must share sign when nonzero; zero parameters yield zero",
+        "legacy_note": "two-parameter spreadsheet FLOOR variants often match nonzero Mode, not this mathematical floor"
+      },
+      "viewer_relevance": "Pair FLOOR Mode handling with CEILING so bidirectional bucket sizing stays symmetric.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.17.3 FLOOR" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.round.intTrunc",
+      "kind": "behavior",
+      "subject": ["INT", "TRUNC"],
+      "value": {
+        "INT": "largest integer less than or equal to N, rounding toward negative infinity",
+        "TRUNC": "drops fractional digits toward zero; optional digit count truncates decimal places or left-of-decimal positions when negative"
+      },
+      "viewer_relevance": "INT(-2.3) is -3 while TRUNC(-2.3) is -2; do not alias the two for negative operands.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.17.2 INT, §6.17.8 TRUNC" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.round.roundHalfAway",
+      "kind": "behavior",
+      "subject": ["ROUND"],
+      "value": {
+        "precision": "rounds X to the nearest multiple of 10^(-Digits); nonnegative Digits affect decimal places, negative Digits round left of the decimal",
+        "ties": "when X is exactly halfway between two representable values, round away from zero",
+        "integers": "nonpositive Digits always yield an integer-valued Number"
+      },
+      "viewer_relevance": "Use away-from-zero tie breaking for ROUND; this differs from banker's rounding used in some host display formatters.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.17.5 ROUND" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.round.roundDirected",
+      "kind": "behavior",
+      "subject": ["ROUNDDOWN", "ROUNDUP"],
+      "value": {
+        "ROUNDDOWN": "moves toward zero at the precision given by Digits, using multiples of 10^(-Digits)",
+        "ROUNDUP": "moves away from zero at the same digit precision"
+      },
+      "viewer_relevance": "ROUNDDOWN and ROUNDUP are directional cousins of TRUNC for Digits=0 but differ for nonzero decimal precision.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.17.6 ROUNDDOWN, §6.17.7 ROUNDUP" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.round.mround",
+      "kind": "behavior",
+      "subject": ["MROUND"],
+      "value": "returns the multiple of B nearest to A; when two multiples tie, choose the larger multiple; equivalently pick X divisible by B minimizing |X-A| with the greater X on ties",
+      "viewer_relevance": "Use MROUND for packaging quantities; expect ties to round up to the larger bucket.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.17.4 MROUND" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.round.parity",
+      "kind": "behavior",
+      "subject": ["ODD", "EVEN"],
+      "value": {
+        "ODD": "rounds away from zero to the nearest odd integer",
+        "EVEN": "rounds away from zero to the nearest even integer"
+      },
+      "viewer_relevance": "Parity helpers live in §6.16 but behave like rounding operators; apply away-from-zero parity nudging consistently for negatives.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.16.44 ODD, §6.16.30 EVEN" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.round.significancePairs",
+      "kind": "behavior",
+      "subject": ["CEILING", "FLOOR", "MROUND"],
+      "value": "Significance parameters must be numeric with the same sign as N for CEILING and FLOOR when nonzero; MROUND divides A by B using INT on the quotient to enforce divisibility",
+      "viewer_relevance": "Validate sign agreement before CEILING and FLOOR; for MROUND reject B=0 with a divide error.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.17.1 CEILING, §6.17.3 FLOOR, §6.17.4 MROUND" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.round.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["rounding functions"],
+      "value": [
+        "1. Default CEILING and FLOOR toward ±infinity unless Mode requests toward-zero magnitude rounding.",
+        "2. Keep ROUND halfway cases away from zero.",
+        "3. Do not equate INT and TRUNC on negative numbers.",
+        "4. Document compatibility shims when importing two-parameter CEILING or FLOOR from other spreadsheets.",
+        "5. Apply ODD and EVEN parity rounding with away-from-zero direction."
+      ],
+      "viewer_relevance": "Checklist to keep ODF rounding comparable across evaluators.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.17 Rounding Functions (synthesized)" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}
