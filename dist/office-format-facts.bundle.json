@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "297ba94d40c7a0055a1378cbdae70d23045dae2e3475928efd9a9d92cf262954",
+  "sources_sha256": "9b846e63d3ede75a98100dbda18962cc3ecd2d754f09b004bff0619d15d9991a",
   "counts": {
-    "fact_sets": 228,
-    "facts": 3476,
+    "fact_sets": 230,
+    "facts": 3516,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -65973,6 +65973,362 @@
         }
       ]
     },
+    "pml-pptx-sections-structure-example": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pml-pptx-sections-structure-example",
+      "facts": [
+        {
+          "id": "pml.pptxSectEx.chapterRole",
+          "kind": "content-model",
+          "subject": [
+            "MS-PPTX §3.3",
+            "structure examples"
+          ],
+          "value": "Clause 3.3 walks through presentation-level section metadata: a 2010 section list extension hung on the presentation root extLst that groups slide ids into named sections for navigation and authoring.",
+          "viewer_relevance": "Use the worked presentation markup to validate section grouping before reading the full sectionLst complex type in clause 2.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.presentationHost",
+          "kind": "packaging",
+          "subject": [
+            "presentation",
+            "sldIdLst",
+            "extLst"
+          ],
+          "value": "The sample roots on a presentation element with a canonical slide id list and places the section extension alongside that list inside presentation extLst, not inside individual slide parts.",
+          "viewer_relevance": "Read section metadata once per deck from the presentation part; slides reference membership only by numeric slide id.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.elidedSections",
+          "kind": "behavior",
+          "subject": [
+            "structure examples"
+          ],
+          "value": "Chapter 3 examples omit unrelated presentation children and mark gaps with an ellipsis placeholder so readers focus on sldIdLst and sectionLst only.",
+          "viewer_relevance": "Do not treat ellipsis placeholders as required nodes when building a validating parser for real packages.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3 Structure Examples"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.canonicalSlideIds",
+          "kind": "content-model",
+          "subject": [
+            "p:sldIdLst",
+            "p:sldId"
+          ],
+          "value": {
+            "entries": "four slides with ids 256–259",
+            "relationship": "each sldId pairs a stable numeric id with an r:id relationship target to a slide part",
+            "order": "259 appears before 258 in the list, showing deck order can differ from numeric id sort"
+          },
+          "viewer_relevance": "Section membership references the numeric id attribute, not the relationship id or list position alone.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.extShell",
+          "kind": "content-model",
+          "subject": [
+            "extLst",
+            "ext"
+          ],
+          "value": {
+            "host": "presentation extLst ext child",
+            "ext_uri": "{521415D9-36F7-43E2-AB2F-B90AF26B5E84}",
+            "payload": "2010 sectionLst with one or more section elements"
+          },
+          "viewer_relevance": "Dispatch unknown ext URIs by token; only parse p14 section children when the well-known sections extension URI is present.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections, §2.3.1.25 sectionLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.sectionLstRoot",
+          "kind": "content-model",
+          "subject": [
+            "p14:sectionLst",
+            "p14:section"
+          ],
+          "value": "sectionLst wraps an ordered sequence of section elements; the sample defines three sections named Introduction, Content, and Conclusion.",
+          "viewer_relevance": "Preserve section order for UI navigation; each section is a sibling under sectionLst, not nested.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections, §2.3.1.25 sectionLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.sectionName",
+          "kind": "attributes",
+          "subject": [
+            "p14:section",
+            "name"
+          ],
+          "value": "Each section carries a name attribute with a human-readable label shown in authoring UI and section navigator surfaces.",
+          "viewer_relevance": "Display name strings to users; do not infer membership from name text alone.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.sectionStableId",
+          "kind": "attributes",
+          "subject": [
+            "p14:section",
+            "id"
+          ],
+          "value": "Each section also carries an id attribute formatted as a GUID string so renames do not break cross-part references to the same section object.",
+          "viewer_relevance": "Key internal maps on section id, not display name, when synchronizing collaborative edits.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections, §2.3.1.25 sectionLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.sectionSlideList",
+          "kind": "content-model",
+          "subject": [
+            "p14:sldIdLst",
+            "p14:sldId"
+          ],
+          "value": "Every section nests a sldIdLst containing one or more sldId children whose id attribute matches a slide id from the presentation sldIdLst.",
+          "viewer_relevance": "Cross-check each p14:sldId id against the canonical presentation list before building section ranges.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.introductionMembership",
+          "kind": "behavior",
+          "subject": [
+            "Introduction section"
+          ],
+          "value": "The first section includes only slide id 256, mapping the opening slide of the deck into the Introduction group.",
+          "viewer_relevance": "Single-slide sections are valid; do not collapse them into the next section automatically.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.contentMembership",
+          "kind": "behavior",
+          "subject": [
+            "Content section"
+          ],
+          "value": "The second section lists slide ids 257 and 259 together, demonstrating that section membership can be non-contiguous in presentation sldIdLst order.",
+          "viewer_relevance": "Render section navigator from membership ids, not from contiguous runs in the slide list.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.conclusionMembership",
+          "kind": "behavior",
+          "subject": [
+            "Conclusion section"
+          ],
+          "value": "The third section assigns slide id 258 alone, showing a closing section that may appear before another slide in list order but still belongs to a distinct group.",
+          "viewer_relevance": "Walk show order using sldIdLst sequence; apply section labels using p14 membership without reordering slides.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.clauseTwoAnchor",
+          "kind": "content-model",
+          "subject": [
+            "§2.3.1.25 sectionLst"
+          ],
+          "value": "The normative sectionLst complex type in clause 2 defines the section and nested sldIdLst semantics; clause 3.3 shows how that subtree appears on the presentation extLst extension point.",
+          "viewer_relevance": "Validate inline ext payloads against the same rules as the clause 2 type table when building exhaustive validators.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections, §2.3.1.25 sectionLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.saveSubsetFonts",
+          "kind": "attributes",
+          "subject": [
+            "presentation",
+            "saveSubsetFonts"
+          ],
+          "value": "The sample presentation root sets saveSubsetFonts to 1, illustrating a common presentation flag coexisting with section extensions but unrelated to section grouping logic.",
+          "viewer_relevance": "Do not couple font subsetting decisions to section parsing; treat as independent presentation settings.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.prefixBindings",
+          "kind": "packaging",
+          "subject": [
+            "namespaces",
+            "qualified names"
+          ],
+          "value": {
+            "p": "presentation main for sldIdLst and extLst",
+            "p14": "2010 PowerPoint main for sectionLst, section, and nested sldId elements",
+            "a": "drawing main prefix declared on the presentation root in the sample",
+            "r": "relationships attributes on presentation sldId entries"
+          },
+          "viewer_relevance": "Resolve prefixes from presentation xmlns declarations before interpreting p14 section children.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.idVsRel",
+          "kind": "behavior",
+          "subject": [
+            "slide identification"
+          ],
+          "value": "Section sldId children carry only the numeric slide id; they omit relationship ids, so viewers must join through the presentation sldIdLst to resolve part targets.",
+          "viewer_relevance": "Build a map from slide id to part path first, then attach section labels from p14 sldIdLst membership.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxSectEx.distinctFromZoom",
+          "kind": "behavior",
+          "subject": [
+            "structure examples"
+          ],
+          "value": "Clause 3.3 covers linear deck sections for navigation; summary zoom and slide-zoom extensions documented elsewhere group slides for zoom transitions rather than named section lists on the presentation root.",
+          "viewer_relevance": "Do not confuse sectionLst membership with zoom summary slide objects when rendering modern zoom features.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections, §3 Structure Examples"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pml.pptxSectEx.emptySectionList",
+          "kind": "content-model",
+          "subject": [
+            "sectionLst"
+          ],
+          "value": "A presentation may omit the sections extension entirely; when present, sectionLst may contain any positive number of section siblings including just one.",
+          "viewer_relevance": "Treat missing section metadata as a single implicit section spanning all slides for read-only viewers.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.1.25 sectionLst"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pml.pptxSectEx.authoringInvariant",
+          "kind": "behavior",
+          "subject": [
+            "section membership"
+          ],
+          "value": "Each slide id should appear in at most one section sldIdLst in well-authored decks; the example partitions ids 256–259 without overlap.",
+          "viewer_relevance": "When duplicates appear in the wild, prefer first section in document order or surface a validation warning rather than silently duplicating slides.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "pml.pptxSectEx.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "section navigation"
+          ],
+          "value": [
+            "Parse presentation sldIdLst and index slides by numeric id",
+            "Locate sections ext URI on presentation extLst",
+            "Read each section name, stable id, and nested sldIdLst",
+            "Join membership to slide parts without reordering canonical list",
+            "Expose section boundaries in navigator while honoring non-contiguous membership"
+          ],
+          "viewer_relevance": "Minimal integration order for reproducing the §3.3 three-section deck scenario.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.3 Sections"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "pml-pptx-slide-transition-structure-example": {
       "$schema": "./facts.schema.json",
       "fact_set": "pml-pptx-slide-transition-structure-example",
@@ -66329,6 +66685,385 @@
             {
               "spec": "MS-PPTX",
               "ref": "§3.1 Slide Transitions"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "pml-pptx-slideshow-structure-example": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pml-pptx-slideshow-structure-example",
+      "facts": [
+        {
+          "id": "pml.pptxShowEx.chapterRole",
+          "kind": "content-model",
+          "subject": [
+            "MS-PPTX §3.4",
+            "structure examples"
+          ],
+          "value": "Clause 3.4 walks through slide-level slideshow playback annotations: laser pointer traces and a timed show-event list stored in 2010 extensions on the slide root extLst alongside shape content that supplies objId targets.",
+          "viewer_relevance": "Use the worked slide markup to correlate timed scripts with shape ids before reading laserTraceLst and showEvtLst tables in clause 2.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.slideHost",
+          "kind": "packaging",
+          "subject": [
+            "sld",
+            "cSld",
+            "extLst"
+          ],
+          "value": "The sample roots on a slide element with a content slide subtree containing shapes and hangs both laser and show-event extensions on slide-level extLst after cSld.",
+          "viewer_relevance": "Read slideshow telemetry from the slide part that is currently presenting, not from layout or master extLst unless copied by inheritance rules.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.elidedSections",
+          "kind": "behavior",
+          "subject": [
+            "structure examples"
+          ],
+          "value": "Chapter 3 examples omit unrelated slide and shape children and mark gaps with an ellipsis placeholder so readers focus on media, laser traces, and show events.",
+          "viewer_relevance": "Do not treat ellipsis placeholders as required nodes when building a validating parser for real packages.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3 Structure Examples"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.mediaPictureAnchor",
+          "kind": "packaging",
+          "subject": [
+            "pic",
+            "videoFile",
+            "p14:media"
+          ],
+          "value": "The slide reuses the §3.2-style video picture with cNvPr id 4 and name video1.wmv, linking ISO video bytes and a media extension with an empty bookmark list before show events reference objId 4.",
+          "viewer_relevance": "Resolve media playback targets on the picture before applying play, pause, seek, resume, and stop scripts keyed to the same shape id.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show, §3.2 Media"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.rectangleTrigger",
+          "kind": "content-model",
+          "subject": [
+            "sp",
+            "cNvPr"
+          ],
+          "value": "A rectangle shape with cNvPr id 6 and name Rectangle 5 supplies the clickable target for the first show event in the sample.",
+          "viewer_relevance": "Map triggerEvt objId attributes to cNvPr id on ordinary shapes as well as picture hosts.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.laserExtShell",
+          "kind": "content-model",
+          "subject": [
+            "extLst",
+            "ext",
+            "p14:laserTraceLst"
+          ],
+          "value": {
+            "ext_uri": "{3A86A75C-4F4B-4683-9AE1-C65F6400EC91}",
+            "payload": "laserTraceLst grouping one or more tracePtLst segments"
+          },
+          "viewer_relevance": "Only interpret laser children when the laser extension URI matches; ignore unknown ext payloads on the same extLst.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show, §2.3.1.17 laserTraceLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.showEvtExtShell",
+          "kind": "content-model",
+          "subject": [
+            "extLst",
+            "ext",
+            "p14:showEvtLst"
+          ],
+          "value": {
+            "ext_uri": "{E180D4A7-C9FB-4DFB-919C-405C955672EB}",
+            "payload": "showEvtLst containing ordered playback and input events"
+          },
+          "viewer_relevance": "Dispatch show scripts from the show-events extension URI separately from laser traces even when both share slide extLst.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show, §2.3.1.26 showEvtLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.traceSegments",
+          "kind": "content-model",
+          "subject": [
+            "p14:tracePtLst"
+          ],
+          "value": "laserTraceLst contains two tracePtLst siblings, each representing one continuous laser stroke that ends when the pointer moves to the hide sentinel.",
+          "viewer_relevance": "Replay strokes independently; do not merge distinct tracePtLst elements into one polyline.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show, §2.3.1.17 laserTraceLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.tracePointFields",
+          "kind": "attributes",
+          "subject": [
+            "p14:tracePt",
+            "t",
+            "x",
+            "y"
+          ],
+          "value": {
+            "t": "show clock offset in milliseconds when the pointer reaches the coordinate",
+            "x": "horizontal EMU position on the slide canvas",
+            "y": "vertical EMU position on the slide canvas"
+          },
+          "viewer_relevance": "Interpolate pointer motion between trace points using t ordering within each tracePtLst.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.laserHideSentinel",
+          "kind": "behavior",
+          "subject": [
+            "tracePt",
+            "origin hide"
+          ],
+          "value": "A trace point with x and y both zero marks disappearance of the laser pointer at time t, ending the current tracePtLst segment.",
+          "viewer_relevance": "Stop drawing after a hide sentinel even if another tracePtLst begins later on the slideshow timeline.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.firstTraceTimeline",
+          "kind": "behavior",
+          "subject": [
+            "first laser trace"
+          ],
+          "value": "The first trace shows the pointer at roughly 48.796 seconds, moves after about one second, then hides roughly half a second later using the zero coordinate sentinel.",
+          "viewer_relevance": "Validate EMU scaling and millisecond clock against slide show recording playback.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.secondTraceTimeline",
+          "kind": "behavior",
+          "subject": [
+            "second laser trace"
+          ],
+          "value": "The second trace reappears about 1.7 seconds after the first ends, holds a new coordinate, then hides three seconds later via another zero sentinel.",
+          "viewer_relevance": "Support multiple disjoint laser strokes per slide without implying continuity between segments.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.showEvtOrdering",
+          "kind": "content-model",
+          "subject": [
+            "p14:showEvtLst"
+          ],
+          "value": "showEvtLst serializes six sibling events in chronological order: trigger, play, pause, seek, resume, and stop.",
+          "viewer_relevance": "Replay events sorted by time attribute when reconstructing recorded slideshows; preserve original order for round-trip fidelity.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show, §2.3.1.26 showEvtLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.triggerEvt",
+          "kind": "attributes",
+          "subject": [
+            "p14:triggerEvt",
+            "type",
+            "time",
+            "objId"
+          ],
+          "value": {
+            "type": "onClick for pointer-driven activation",
+            "time": "6950 milliseconds on the show clock when the click occurred",
+            "objId": "6 referencing the rectangle shape cNvPr id"
+          },
+          "viewer_relevance": "Surface click hit targets using objId during interactive rehearsal playback.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.playEvt",
+          "kind": "attributes",
+          "subject": [
+            "p14:playEvt",
+            "time",
+            "objId"
+          ],
+          "value": "playEvt at time 12722 with objId 4 starts video playback on the hosting picture identified in §3.2.",
+          "viewer_relevance": "Begin media playback on the shape whose cNvPr id matches objId.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.pauseEvt",
+          "kind": "attributes",
+          "subject": [
+            "p14:pauseEvt",
+            "time",
+            "objId"
+          ],
+          "value": "pauseEvt at time 38839 with objId 4 freezes the same video at the recorded show timestamp.",
+          "viewer_relevance": "Hold decoded frames and audio state when pausing scripted media during replay.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.seekEvt",
+          "kind": "attributes",
+          "subject": [
+            "p14:seekEvt",
+            "time",
+            "objId",
+            "seek"
+          ],
+          "value": {
+            "time": "38839 milliseconds aligning with the pause event in the sample",
+            "objId": "4 on the video picture",
+            "seek": "10379 milliseconds offset from the start of the media stream"
+          },
+          "viewer_relevance": "Apply seek relative to media timeline, not slideshow slide index, when objId targets embedded video.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.resumeAndStop",
+          "kind": "attributes",
+          "subject": [
+            "p14:resumeEvt",
+            "p14:stopEvt"
+          ],
+          "value": {
+            "resumeEvt": "time 38859 objId 4 continues playback twenty milliseconds after the seek",
+            "stopEvt": "time 49628 objId 4 ends playback on the same media shape"
+          },
+          "viewer_relevance": "Chain pause, seek, resume, and stop to reproduce authored kiosk or rehearsal timing without user input.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.clauseTwoAnchors",
+          "kind": "content-model",
+          "subject": [
+            "§2.3.1.17",
+            "§2.3.1.26"
+          ],
+          "value": "Normative laserTraceLst and showEvtLst complex types in clause 2 define event and trace children; clause 3.4 shows both extensions coexisting on one slide with shared shape ids.",
+          "viewer_relevance": "Validate ext payloads against clause 2 tables while testing integration using the §3.4 shape tree.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show, §2.3.1.17 laserTraceLst, §2.3.1.26 showEvtLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxShowEx.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "slideshow replay"
+          ],
+          "value": [
+            "Index shapes on the slide by cNvPr id for objId dispatch",
+            "Parse laser extension and replay tracePtLst segments with hide sentinels",
+            "Parse show-events extension and schedule trigger and media events by time",
+            "Correlate media events with §3.2 trim and bookmark metadata when present",
+            "Keep laser overlay separate from media clock except at shared show timestamps"
+          ],
+          "viewer_relevance": "Minimal integration order for reproducing the §3.4 recorded slideshow scenario.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§3.4 Slide Show"
             }
           ],
           "confidence": "inferred"

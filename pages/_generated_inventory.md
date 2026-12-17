@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 9dae52b716f6
+facts-digest: 6d38df735937
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 228 |
-| Unique facts | 3476 |
+| Fact sets | 230 |
+| Unique facts | 3516 |
 | Mappings | 52 |
-| Pages | 229 |
+| Pages | 231 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -195,7 +195,9 @@ facts-digest: 9dae52b716f6
 | pml-odp-animations-timing | 12 | 10 | 0 | 2 | 0 |
 | pml-pptx-media-structure-example | 20 | 18 | 0 | 2 | 0 |
 | pml-pptx-part-extensions-registry | 18 | 18 | 0 | 0 | 0 |
+| pml-pptx-sections-structure-example | 20 | 16 | 0 | 4 | 0 |
 | pml-pptx-slide-transition-structure-example | 20 | 18 | 0 | 2 | 0 |
+| pml-pptx-slideshow-structure-example | 20 | 19 | 0 | 1 | 0 |
 | pml-pptx-transitions-media-extensions | 19 | 19 | 0 | 0 | 0 |
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |
 | pml-transitions-timing | 13 | 12 | 0 | 1 | 1 |
@@ -258,8 +260,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 228 |
-| Unique facts | 3476 |
+| Fact sets (total) | 230 |
+| Unique facts | 3516 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -444,7 +446,9 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pml-odp-animations-timing | 12 | animations-timing (6), presentation-slides (11) | — | — |
 | pml-pptx-media-structure-example | 20 | — | — | — |
 | pml-pptx-part-extensions-registry | 18 | — | — | — |
+| pml-pptx-sections-structure-example | 20 | — | — | — |
 | pml-pptx-slide-transition-structure-example | 20 | — | — | — |
+| pml-pptx-slideshow-structure-example | 20 | — | — | — |
 | pml-pptx-transitions-media-extensions | 19 | — | — | — |
 | pml-slides-placeholders | 14 | presentation-slides (11) | presentations, slide_masters | 2 paired, 1 alloy |
 | pml-transitions-timing | 13 | presentation-transitions (10) | slide_links | 1 paired, 1 alloy |
