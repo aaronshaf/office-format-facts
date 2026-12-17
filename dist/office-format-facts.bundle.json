@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "d04b4e421de252243e3e5a9eb930a699b879911189d8a2376e20edeb36c0ddc9",
+  "sources_sha256": "347bd61534dbb70c8eef9690750deb8093d46050298b2dddc10a685d35bf2c03",
   "counts": {
-    "fact_sets": 218,
-    "facts": 3255,
+    "fact_sets": 220,
+    "facts": 3295,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -10436,6 +10436,829 @@
               "spec": "ECMA-376",
               "edition": "5th",
               "ref": "Part 1 §8.7.5 Bibliography"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "ecma-wml-document-background": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "ecma-wml-document-background",
+      "facts": [
+        {
+          "id": "ecma.wmlBackground.pageWideScope",
+          "kind": "behavior",
+          "subject": [
+            "w:background"
+          ],
+          "value": "The background element defines fill behind all pages of the document that contains it, underneath every other layer of content.",
+          "viewer_relevance": "Apply document background once per page canvas before drawing body text and floating objects.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.fillTypes",
+          "kind": "content-model",
+          "subject": [
+            "w:background"
+          ],
+          "value": {
+            "solid_or_theme": "RGB or themed color attributes on background itself",
+            "rich_fill": "optional drawing child hosting DrawingML effects such as gradients or blips"
+          },
+          "viewer_relevance": "Prefer the drawing subtree when present; otherwise resolve color or themeColor attributes on background.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.3.9 drawing"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.drawingChild",
+          "kind": "content-model",
+          "subject": [
+            "w:background",
+            "w:drawing"
+          ],
+          "value": "The drawing child of background may carry any DrawingML effect permitted for page backdrops, enabling layered fills beyond a single flat color.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.colorAttribute",
+          "kind": "content-model",
+          "subject": [
+            "w:background",
+            "color attribute"
+          ],
+          "value": {
+            "rgb": "six-digit hex concatenation of sRGB channels in 0–255",
+            "auto": "consumer picks a contrasting backdrop for readable text"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.18.38 ST_HexColor"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.themeColorWins",
+          "kind": "behavior",
+          "subject": [
+            "themeColor attribute",
+            "color attribute"
+          ],
+          "value": "When themeColor is present, any explicit color attribute value is ignored in favor of the theme-resolved RGB, optionally modified by themeTint or themeShade.",
+          "viewer_relevance": "Resolve themeColor pipeline first; treat color as a cached result after transforms, not an independent override.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.noColorMeansNone",
+          "kind": "behavior",
+          "subject": [
+            "w:background"
+          ],
+          "value": "If neither color nor themeColor is specified, the page is treated as having no document background fill from this element.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.themeColorReference",
+          "kind": "behavior",
+          "subject": [
+            "themeColor attribute",
+            "Theme part"
+          ],
+          "value": "themeColor names a preset theme color slot; consumers look up the slot in the document Theme part, optionally remapping through clrSchemeMapping in settings.",
+          "viewer_relevance": "Load Theme and Settings parts before resolving themed backgrounds.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §14.2.7 Theme Part"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.15.1.20 clrSchemeMapping"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.themeTint",
+          "kind": "behavior",
+          "subject": [
+            "themeTint attribute"
+          ],
+          "value": {
+            "requires": "themeColor must be present",
+            "encoding": "hex 0–255 representing tint strength applied in HSL space",
+            "interaction": "when themeTint is present, themeShade is ignored"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.18.98 ST_UCharHexNumber"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.themeShade",
+          "kind": "behavior",
+          "subject": [
+            "themeShade attribute"
+          ],
+          "value": {
+            "requires": "themeColor must be present",
+            "encoding": "hex 0–255 shade percentage applied to HSL luminance",
+            "interaction": "ignored when themeTint is supplied"
+          },
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.18.98 ST_UCharHexNumber"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.themeTransformPipeline",
+          "kind": "behavior",
+          "subject": [
+            "themeColor",
+            "themeTint",
+            "themeShade"
+          ],
+          "value": "Consumers convert the theme base RGB to HSL, adjust luminance with tint or shade formulas, convert back to RGB, and may mirror the final value on the color attribute for round-tripping.",
+          "viewer_relevance": "Implement the HSL adjustment path so cached color attributes stay consistent with theme transforms.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.stThemeColor",
+          "kind": "content-model",
+          "subject": [
+            "ST_ThemeColor"
+          ],
+          "value": "Allowed themeColor values are enumerated in ST_ThemeColor and map through clrSchemeMapping to concrete theme part elements.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.18.97 ST_ThemeColor"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.layeredExamplePattern",
+          "kind": "behavior",
+          "subject": [
+            "w:background",
+            "gradient fill"
+          ],
+          "value": "A background may combine a themed base color attribute with a drawing-hosted gradient so the flat color and gradient stack visually.",
+          "viewer_relevance": "Composite theme-resolved color under any gradient geometry in the drawing child.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.ctBackground",
+          "kind": "content-model",
+          "subject": [
+            "CT_Background"
+          ],
+          "value": "The background element conforms to CT_Background in Annex A strict schemas for WordprocessingML.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 Annex A.1"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.displayBackgroundShapeGate",
+          "kind": "behavior",
+          "subject": [
+            "displayBackgroundShape",
+            "w:background"
+          ],
+          "value": "Settings may require displayBackgroundShape to be true before consumers paint document background fills or related watermark shapes in page layout view.",
+          "viewer_relevance": "Honor w:displayBackgroundShape in the settings part; otherwise suppress backdrop and watermark rendering even when background markup exists.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "ecma.wmlBackground.discouragedDualColor",
+          "kind": "behavior",
+          "subject": [
+            "color attribute",
+            "themeColor attribute"
+          ],
+          "value": "Authors should not emit both color and themeColor together; consumers still ignore color when themeColor is present.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.autoContrast",
+          "kind": "behavior",
+          "subject": [
+            "color auto"
+          ],
+          "value": "The auto color token lets implementations pick a backdrop that preserves legibility against the document text colors.",
+          "viewer_relevance": "When color is auto, derive backdrop from dominant text color rather than leaving the page transparent.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.documentPlacement",
+          "kind": "packaging",
+          "subject": [
+            "w:background",
+            "w:document"
+          ],
+          "value": "Background is stored on the document root of the Main Document part, not inside individual sections or stories.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.3 document"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.srgbEncoding",
+          "kind": "content-model",
+          "subject": [
+            "RGB background color"
+          ],
+          "value": "Direct RGB backgrounds use sRGB channel values encoded as two-digit hex per channel without a leading hash in the attribute value.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.effectAnyDrawingMl",
+          "kind": "content-model",
+          "subject": [
+            "DrawingML",
+            "page background"
+          ],
+          "value": "Because background delegates complex appearance to DrawingML, any effect legal in inline drawings—pictures, gradients, blips—may back the page.",
+          "viewer_relevance": "Reuse the DrawingML renderer for background drawing subtrees instead of inventing a separate fill dialect.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlBackground.clrSchemeIndexPath",
+          "kind": "behavior",
+          "subject": [
+            "clrSchemeMapping",
+            "Theme part"
+          ],
+          "value": "Theme resolution walks from themeColor through clrSchemeMapping attributes to ST_ColorSchemeIndex slots, then reads the matching element in the Theme color scheme.",
+          "viewer_relevance": "Implement the mapping chain so accent and hyperlink slots resolve consistently with body text theming.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.18.103 ST_ColorSchemeIndex"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "ecma-wml-main-story-structure": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "ecma-wml-main-story-structure",
+      "facts": [
+        {
+          "id": "ecma.wmlMainStory.categoryRole",
+          "kind": "packaging",
+          "subject": [
+            "WordprocessingML",
+            "Main Document part"
+          ],
+          "value": "A package in the Wordprocessing category packages host markup that together describes one printable word-processing document rendition.",
+          "viewer_relevance": "Treat the Main Document part as the primary narrative surface unless a subdocument relationship redirects rendering.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §4"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2 Main Document Story"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.twoInformationKinds",
+          "kind": "content-model",
+          "subject": [
+            "WordprocessingML document"
+          ],
+          "value": {
+            "properties": "styles, numbering definitions, and other settings that apply across content",
+            "stories": "containers of paragraphs such as the main body, comments, and headers"
+          },
+          "viewer_relevance": "Separate stylesheet and numbering parts from story parts when building a layout tree.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2 Main Document Story"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.storyDefinition",
+          "kind": "content-model",
+          "subject": [
+            "story",
+            "paragraph"
+          ],
+          "value": "A story is a unique container for one or more paragraphs; the permitted parent elements of the paragraph element define which story owns each paragraph.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2 Main Document Story"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.3.1.22 p"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.propertiesAppliedToStories",
+          "kind": "behavior",
+          "subject": [
+            "document properties",
+            "story content"
+          ],
+          "value": "Document-wide properties are evaluated against each story so the shared definition set styles every story body during rendition.",
+          "viewer_relevance": "Load styles and numbering before flowing any story, including auxiliary stories outside the main body.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2 Main Document Story"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.mainStoryLocation",
+          "kind": "content-model",
+          "subject": [
+            "main document story",
+            "w:body"
+          ],
+          "value": "Most visible content sits in the main document story, which lives under the body child of the Main Document part root.",
+          "viewer_relevance": "For a default document, start pagination and section logic at document/body descendants.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2 Main Document Story"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §11.3.10 Main Document Part"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.bodyEditingSurface",
+          "kind": "content-model",
+          "subject": [
+            "w:body"
+          ],
+          "value": "The body element holds the editable core of the document—the block-level markup users treat as the primary text flow.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.2 body"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.blockLevelMarkup",
+          "kind": "content-model",
+          "subject": [
+            "block-level markup",
+            "w:body"
+          ],
+          "value": "Block-level markup elements may appear as siblings of paragraphs inside the document body, defining tables, structured document tags, and similar top-level islands in the flow.",
+          "viewer_relevance": "Iterate body children as a mixed list of paragraphs and block containers, not only consecutive paragraph elements.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.2 body"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.paragraphInBodyIsMainStory",
+          "kind": "behavior",
+          "subject": [
+            "w:p",
+            "w:body"
+          ],
+          "value": "A paragraph whose ancestor chain passes through body belongs to the main document story rather than a header, footer, or footnote story.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.2 body"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.documentRoot",
+          "kind": "content-model",
+          "subject": [
+            "w:document",
+            "Main Document part"
+          ],
+          "value": "Every payload in the Main Document part is rooted at the document element, which wraps the body and optional background.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.3 document"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.conformanceAttribute",
+          "kind": "behavior",
+          "subject": [
+            "w:document",
+            "conformance attribute"
+          ],
+          "value": {
+            "purpose": "declares which WML conformance class the package claims",
+            "default": "when omitted, consumers assume transitional conformance"
+          },
+          "viewer_relevance": "Read conformance on the document root before choosing strict schema validation versus transitional tolerance.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.3 document"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §2.1 Document Conformance"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §22.9.2.2 ST_ConformanceClass"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.strictConformanceLiteral",
+          "kind": "content-model",
+          "subject": [
+            "ST_ConformanceClass",
+            "strict"
+          ],
+          "value": "The strict enumeration value on document signals WML Strict conformance, aligning with Part 1 strict validation rules for host parts.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.3 document"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §22.9.2.2 ST_ConformanceClass"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.minimalShell",
+          "kind": "content-model",
+          "subject": [
+            "w:document",
+            "w:body",
+            "w:p"
+          ],
+          "value": "A valid minimal main story can be expressed as document wrapping body wrapping at least one paragraph, which is sufficient to mark content as main-story markup.",
+          "viewer_relevance": "Empty-looking documents still require a body with block content; do not treat a bare document element as a complete story.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2 Main Document Story"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.2 body"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.auxiliaryStoriesContrast",
+          "kind": "content-model",
+          "subject": [
+            "main document story",
+            "comments",
+            "headers",
+            "footers"
+          ],
+          "value": "Paragraphs stored under other part roots—such as comment, header, or footer containers—form separate stories from the main body even though they share document properties.",
+          "viewer_relevance": "Route each part root to its own story renderer instead of merging auxiliary paragraphs into the primary flow.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2 Main Document Story"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.backgroundSiblingOfBody",
+          "kind": "packaging",
+          "subject": [
+            "w:background",
+            "w:document"
+          ],
+          "value": "The optional background element is a direct child of document alongside body, decorating every page rather than living inside the story flow.",
+          "viewer_relevance": "Paint page backdrop from document/background before compositing body block markup.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.1 background"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.3 document"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.ctDocumentSchema",
+          "kind": "content-model",
+          "subject": [
+            "CT_Document"
+          ],
+          "value": "The document element content model is defined in Annex A strict schemas for WordprocessingML host markup.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.3 document"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 Annex A.1"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.ctBodySchema",
+          "kind": "content-model",
+          "subject": [
+            "CT_Body"
+          ],
+          "value": "The body element complex type in Annex A enumerates which block-level children may appear in the main editing surface.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.2 body"
+            },
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 Annex A.1"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.sectionPropertiesTail",
+          "kind": "behavior",
+          "subject": [
+            "w:body",
+            "w:sectPr"
+          ],
+          "value": "The body typically ends with a section properties block that defines page geometry for the final section; earlier sections declare section breaks inside block content.",
+          "viewer_relevance": "Always read the trailing sectPr on body when computing page size and margins for the last section.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2.2 body"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "ecma.wmlMainStory.partRelationship",
+          "kind": "packaging",
+          "subject": [
+            "Main Document part"
+          ],
+          "value": "OPC relationship types identify the Main Document part; its root document element is the entry point for host XML in word-processing packages.",
+          "viewer_relevance": "Follow the package relationship to the main document content type before parsing auxiliary comment or style parts.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §11.3.10 Main Document Part"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.renditionPipeline",
+          "kind": "behavior",
+          "subject": [
+            "WordprocessingML document",
+            "rendition"
+          ],
+          "value": "Rendition combines property parts with each story: properties supply styles and numbering, then story paragraphs and block markup are laid out with those definitions.",
+          "viewer_relevance": "Resolve style and numbering parts once per package, then apply results independently to main and auxiliary stories.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2 Main Document Story"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "ecma.wmlMainStory.informativeExamples",
+          "kind": "content-model",
+          "subject": [
+            "Part 1 §17.2"
+          ],
+          "value": "Illustrative markup fragments in clause 17.2 show how body placement ties a paragraph to the main story; normative rules remain with the element definitions cited there.",
+          "provenance": [
+            {
+              "spec": "ECMA-376",
+              "edition": "5th",
+              "ref": "Part 1 §17.2 Main Document Story"
             }
           ],
           "confidence": "spec-stated"
