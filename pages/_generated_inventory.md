@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 542da03dbe53
+facts-digest: 86b9554df650
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 222 |
-| Unique facts | 3355 |
+| Fact sets | 223 |
+| Unique facts | 3375 |
 | Mappings | 52 |
-| Pages | 223 |
+| Pages | 224 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -191,6 +191,7 @@ facts-digest: 542da03dbe53
 | pml-modern-comments-tasks-reactions | 17 | 17 | 0 | 0 | 0 |
 | pml-odp-animations-timing | 12 | 10 | 0 | 2 | 0 |
 | pml-pptx-part-extensions-registry | 18 | 18 | 0 | 0 | 0 |
+| pml-pptx-slide-transition-structure-example | 20 | 18 | 0 | 2 | 0 |
 | pml-pptx-transitions-media-extensions | 19 | 19 | 0 | 0 | 0 |
 | pml-slides-placeholders | 14 | 13 | 0 | 1 | 0 |
 | pml-transitions-timing | 13 | 12 | 0 | 1 | 1 |
@@ -252,8 +253,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 222 |
-| Unique facts | 3355 |
+| Fact sets (total) | 223 |
+| Unique facts | 3375 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -434,6 +435,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pml-modern-comments-tasks-reactions | 17 | — | — | — |
 | pml-odp-animations-timing | 12 | animations-timing (6), presentation-slides (11) | — | — |
 | pml-pptx-part-extensions-registry | 18 | — | — | — |
+| pml-pptx-slide-transition-structure-example | 20 | — | — | — |
 | pml-pptx-transitions-media-extensions | 19 | — | — | — |
 | pml-slides-placeholders | 14 | presentation-slides (11) | presentations, slide_masters | 2 paired, 1 alloy |
 | pml-transitions-timing | 13 | presentation-transitions (10) | slide_links | 1 paired, 1 alloy |
