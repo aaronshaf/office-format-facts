@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: c15d1af1b8c3
+facts-digest: 2bf3c8554742
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 224 |
-| Unique facts | 3395 |
+| Fact sets | 225 |
+| Unique facts | 3416 |
 | Mappings | 52 |
-| Pages | 225 |
+| Pages | 226 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -117,6 +117,7 @@ facts-digest: c15d1af1b8c3
 | omml-math | 14 | 13 | 0 | 1 | 0 |
 | ooxml-oe376-app-parts-formulas | 20 | 20 | 0 | 0 | 0 |
 | ooxml-oe376-customxml-signatures-math | 20 | 20 | 0 | 0 | 0 |
+| ooxml-oe376-normative-variations-part1 | 21 | 21 | 0 | 0 | 0 |
 | opc-abstract-package-vocabulary | 18 | 18 | 0 | 0 | 0 |
 | opc-digital-signature-markup | 18 | 18 | 0 | 0 | 0 |
 | opc-pack-iri-resolution | 20 | 20 | 0 | 0 | 0 |
@@ -254,8 +255,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 224 |
-| Unique facts | 3395 |
+| Fact sets (total) | 225 |
+| Unique facts | 3416 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -362,6 +363,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | omml-math | 14 | math-equations (11) | math_delims | 1 paired |
 | ooxml-oe376-app-parts-formulas | 20 | — | — | — |
 | ooxml-oe376-customxml-signatures-math | 20 | — | — | — |
+| ooxml-oe376-normative-variations-part1 | 21 | — | — | — |
 | opc-abstract-package-vocabulary | 18 | — | — | 1 paired |
 | opc-digital-signature-markup | 18 | — | — | — |
 | opc-pack-iri-resolution | 20 | — | — | 1 paired |
