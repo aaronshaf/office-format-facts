@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 742ca52007d0
+facts-digest: 816d7e4d4eb3
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 198 |
-| Unique facts | 2867 |
+| Fact sets | 200 |
+| Unique facts | 2902 |
 | Mappings | 52 |
-| Pages | 199 |
+| Pages | 201 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -103,6 +103,7 @@ facts-digest: 742ca52007d0
 | odf-tables-basic | 12 | 12 | 0 | 0 | 0 |
 | odf-tabs-breaks | 13 | 11 | 1 | 1 | 0 |
 | odf-text-p-span-basic | 12 | 9 | 3 | 0 | 0 |
+| ole2-cfb-binary-layout | 17 | 14 | 0 | 3 | 0 |
 | ole2-cfb-embedded-objects | 12 | 9 | 0 | 3 | 0 |
 | omml-math | 14 | 13 | 0 | 1 | 0 |
 | opc-digital-signature-markup | 18 | 18 | 0 | 0 | 0 |
@@ -112,6 +113,7 @@ facts-digest: 742ca52007d0
 | opentype-math-base-layout | 16 | 15 | 0 | 1 | 0 |
 | opentype-sfnt-shaping-metrics | 15 | 14 | 0 | 1 | 0 |
 | opentype-variations-color-tables | 16 | 15 | 0 | 1 | 0 |
+| ovba-project-storage-compression | 18 | 15 | 0 | 3 | 0 |
 | oxps-graphics-glyphs-brushes | 15 | 14 | 0 | 1 | 0 |
 | oxps-packaging-document-tree | 15 | 14 | 0 | 1 | 0 |
 | pdf-a4-ua2-x-profiles | 12 | 11 | 0 | 1 | 0 |
@@ -228,8 +230,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 198 |
-| Unique facts | 2867 |
+| Fact sets (total) | 200 |
+| Unique facts | 2902 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -322,6 +324,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-tables-basic | 12 | tables (10) | — | 3 paired |
 | odf-tabs-breaks | 13 | tabs-breaks (12) | — | 1 paired |
 | odf-text-p-span-basic | 12 | — | — | 5 paired |
+| ole2-cfb-binary-layout | 17 | — | — | — |
 | ole2-cfb-embedded-objects | 12 | — | — | — |
 | omml-math | 14 | math-equations (11) | math_delims | 1 paired |
 | opc-digital-signature-markup | 18 | — | — | — |
@@ -331,6 +334,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | opentype-math-base-layout | 16 | — | — | — |
 | opentype-sfnt-shaping-metrics | 15 | — | — | — |
 | opentype-variations-color-tables | 16 | — | — | — |
+| ovba-project-storage-compression | 18 | — | — | — |
 | oxps-graphics-glyphs-brushes | 15 | — | — | — |
 | oxps-packaging-document-tree | 15 | — | — | — |
 | pdf-a4-ua2-x-profiles | 12 | — | — | — |
