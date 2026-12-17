@@ -2,8 +2,8 @@
 id: "iwork/pages-tswp-document"
 title: "iWork Pages Document Root, TSWP Text Storage, and Word-Processing Attribute Tables"
 format: "iwork"
-elements: ["TP.DocumentArchive","TP.FloatingDrawablesArchive","TP.SectionArchive","TP.PageMasterArchive","TSWP.StorageArchive","TSWP.ParagraphStyleArchive","TSWP.CharacterStyleArchive","TSWP.CharacterStylePropertiesArchive","TSWP.ListStyleArchive","TSS.StyleArchive","TSWP.LayoutStyleArchive","TSWP.ColumnsArchive","TSWP.DrawableAttachmentArchive","TSWP.NumberAttachmentArchive","TSWP.FootnoteReferenceAttachmentArchive","TSWP.TOCAttachmentArchive","TSWP.HyperlinkFieldArchive","TSWP.BookmarkFieldArchive","TSWP.DateTimeSmartFieldArchive","TSWP.MergeSmartFieldArchive","TSWP.CitationSmartFieldArchive","TSWP.ChangeArchive","TSWP.ChangeSessionArchive","TSWP.HighlightArchive","TSWP.DropCapStyleArchive","TSWP.RubyFieldArchive","TSP.Reference"]
-facts: ["iwork.pages.documentArchiveRoot","iwork.pages.wordProcessingVsPageLayout","iwork.pages.tswpStorageStringAndOffsets","iwork.pages.tswpControlCharacters","iwork.pages.paragraphStyleTable","iwork.pages.characterStyleTable","iwork.pages.listStyleAndLevels","iwork.pages.sectionsAndPageMasters","iwork.pages.headersFootersAndPageMaster","iwork.pages.columnsAndTextLayout","iwork.pages.attachmentsAndFloatingAnchors","iwork.pages.smartFieldsAndHyperlinks","iwork.pages.changeTrackingAndComments","iwork.pages.dropCapsAndRuby","iwork.pages.charStyleFieldNumbers","iwork.pages.listStyleNoLabelDefault","iwork.pages.viewerChecklist"]
+elements: ["TP.DocumentArchive","TP.FloatingDrawablesArchive","TP.SectionArchive","TP.PageMasterArchive","TSWP.StorageArchive","TSWP.ParagraphStyleArchive","TSWP.ParagraphStylePropertiesArchive","TSWP.CharacterStyleArchive","TSWP.CharacterStylePropertiesArchive","TSWP.ListStyleArchive","TSS.StyleArchive","TSWP.LayoutStyleArchive","TSWP.ColumnsArchive","TSWP.ObjectAttributeTable","TSWP.LineSpacingArchive","TSWP.TabsArchive","TSWP.DrawableAttachmentArchive","TSWP.NumberAttachmentArchive","TSWP.FootnoteReferenceAttachmentArchive","TSWP.TOCAttachmentArchive","TSWP.HyperlinkFieldArchive","TSWP.BookmarkFieldArchive","TSWP.DateTimeSmartFieldArchive","TSWP.MergeSmartFieldArchive","TSWP.CitationSmartFieldArchive","TSWP.ChangeArchive","TSWP.ChangeSessionArchive","TSWP.HighlightArchive","TSWP.DropCapStyleArchive","TSWP.RubyFieldArchive","TSP.Reference"]
+facts: ["iwork.pages.documentArchiveRoot","iwork.pages.wordProcessingVsPageLayout","iwork.pages.tswpStorageStringAndOffsets","iwork.pages.tswpControlCharacters","iwork.pages.paragraphStyleTable","iwork.pages.characterStyleTable","iwork.pages.listStyleAndLevels","iwork.pages.sectionsAndPageMasters","iwork.pages.headersFootersAndPageMaster","iwork.pages.columnsAndTextLayout","iwork.pages.attachmentsAndFloatingAnchors","iwork.pages.smartFieldsAndHyperlinks","iwork.pages.changeTrackingAndComments","iwork.pages.dropCapsAndRuby","iwork.pages.charStyleFieldNumbers","iwork.pages.listStyleNoLabelDefault","iwork.pages.paraStyleTableRunLengthOmission","iwork.pages.paraStylePropertiesFieldNumbers","iwork.pages.tswpArchiveTypeIds","iwork.pages.footnoteTableAndControlChar","iwork.pages.emptyParagraphsAndPostScriptFonts","iwork.pages.viewerChecklist"]
 tests: []
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -30,7 +30,10 @@ Several code points inside `text` mark structure:
 - `U+000B` is a column break.
 - `U+0004` is a section break.
 - `U+0009` is a tab.
-- `U+FFFC` is an object replacement anchor for an inline attachment, a footnote reference, or a smart field.
+- `U+000E` is an inline footnote reference, indexed by `table_footnote`.
+- `U+FFFC` is an object replacement anchor for an inline attachment or a smart field.
+
+Every `U+000A` terminates a paragraph. Consecutive `\n\n` or a leading `\n` are real empty paragraphs that keep their paragraph style's font size, line height, and `space_after`/`space_before` (academic `.pages` documents often contain 40 to 120 or more blank paragraphs).
 
 ## Paragraph, character, and list attributes
 
@@ -50,6 +53,24 @@ Inside `TSWP.CharacterStylePropertiesArchive`, exact protobuf field numbers dist
 
 Body paragraphs also routinely reference a default `TSWP.ListStyleArchive` whose `TSS.StyleArchive.style_identifier` ends with `-None` (localized display names such as `"Ohne"` in German) and whose repeated field `11` (`label_types`) contains all `0` (`kNoLabel`). Viewers must treat `label_types[level] === 0` or a `-None` style identifier as a plain non-list paragraph rather than emitting a bullet marker.
 
+### Paragraph style run-length omission and property field numbers
+
+In `table_para_style` (`TSWP.StorageArchive` field `5`), `TSWP.ObjectAttributeTable` entries that omit field `2` (`object` `TSP.Reference`) **carry forward** the preceding paragraph's `ParagraphStyleArchive` reference; they do not reset to the default or null. That omission appeared in 93 of 100 sampled `.pages` documents (11,300 of 28,103 entries, 40.2%), never on entry `0`, and never outside paragraph or break boundaries. The same omission in `table_char_style` (field `8`) and `table_smartfield` (field `11`) **is** an explicit reset (`null` ends a character-style override or a hyperlink).
+
+Inside `TSWP.ParagraphStylePropertiesArchive` (archive type `2022`), exact protobuf field numbers are:
+
+- Field `1` is `alignment` (`0` = left, `1` = right, `2` = center, `3` = justify, `4` = natural/left).
+- Field `4` is `default_tab_stops` (float, commonly `36.0pt`).
+- Field `7` is `first_line_indent`; field `9` is `keep_lines_together`; field `10` is `keep_with_next`; field `11` is `left_indent`.
+- Field `13` is `line_spacing` (`LineSpacingArchive`: `f1` = mode, `f2` = amount, `f3` = baselineRule). An empty `f13` (`0` bytes) in a child style does **not** reset line spacing to `1.0`; it inherits the parent's value (for example `1.20` from Default, matching FODT `fo:line-height` `120%`).
+- Field `14` is `page_break_before`.
+- Field `18` is `paragraph_rule_width` (float, default `1.0pt`), **not** `space_after`.
+- Field `19` is `right_indent`, **not** `space_before`.
+- Field `20` is `space_after`; field `21` is `space_before` (alphabetical protobuf order).
+- Field `25` is `tabs` (`TabsArchive` with repeated `TabArchive { f1 = pos, f2 = alignment, f3 = leader }`).
+
+`TSWP.CharacterStylePropertiesArchive` field `5` stores CoreText PostScript font names (`TimesNewRomanPSMT`, `TimesNewRomanPS-BoldMT`, `TimesNewRomanPS-ItalicMT`, `ArialMT`, `Arial-BoldMT`, `Arial-ItalicMT`, `HelveticaNeue`, `Helvetica-Bold`, `Calibri-Bold`, `Garamond-Italic`, `Garamond-Bold`, `Garamond-BoldItalic`, `SourceSansPro-Semibold`, `Menlo-Regular`, `Times-Roman`). Those names often imply bold or italic even when field `1` (`bold`) and field `2` (`italic`) are omitted.
+
 ## Sections, page masters, headers, and footers
 
 `table_section` maps each `U+0004` offset to a `TP.SectionArchive`. The section names its first-page, odd-page, and even-page masters, whether it inherits the previous header and footer, its page numbering kind and start value, and whether it is suppressed in the output.
@@ -62,9 +83,11 @@ Each `TP.PageMasterArchive` holds `headers` and `footers` arrays. Every entry is
 
 ## Attachments, fields, and annotations
 
-`table_attachment` binds each `U+FFFC` to one attachment record. A `TSWP.DrawableAttachmentArchive` places an inline or anchored `TSD` shape, image, or table. A `TSWP.NumberAttachmentArchive` supplies a page number or page count. A `TSWP.FootnoteReferenceAttachmentArchive` points into `footnote_storage`, and a `TSWP.TOCAttachmentArchive` marks a table of contents.
+`table_attachment` binds each `U+FFFC` to one attachment record. A `TSWP.DrawableAttachmentArchive` places an inline or anchored `TSD` shape, image, or table. A `TSWP.NumberAttachmentArchive` supplies a page number or page count. A `TSWP.TOCAttachmentArchive` marks a table of contents.
 
-`table_smartfield` marks the character spans covered by smart fields: `TSWP.HyperlinkFieldArchive` (target in `url_ref`), `TSWP.BookmarkFieldArchive`, `TSWP.DateTimeSmartFieldArchive`, `TSWP.MergeSmartFieldArchive`, and `TSWP.CitationSmartFieldArchive`.
+Inline footnotes occupy `U+000E` (not `U+FFFC`) and are indexed by `table_footnote` (`TSWP.StorageArchive` field `16`) pointing at archive type `2008` (`TSWP.FootnoteReferenceAttachmentArchive`), whose field `2` references a footnote `TSWP.StorageArchive` (type `2001`).
+
+`table_smartfield` marks the character spans covered by smart fields: `TSWP.HyperlinkFieldArchive` (archive type `2032`, target in `url_ref`), `TSWP.BookmarkFieldArchive`, `TSWP.DateTimeSmartFieldArchive`, `TSWP.MergeSmartFieldArchive`, and `TSWP.CitationSmartFieldArchive`. Empirical IWA type IDs also include `2021` = `TSWP.CharacterStyleArchive` and `2022` = `TSWP.ParagraphStyleArchive`.
 
 `table_change` tags ranges with `TSWP.ChangeArchive` records. Each change references a `TSWP.ChangeSessionArchive` that supplies the author, date, and whether the change is an insertion or a deletion. `table_highlight` uses `TSWP.HighlightArchive` to tie comment threads to their text ranges.
 
@@ -77,6 +100,7 @@ Each `TP.PageMasterArchive` holds `headers` and `footers` arrays. Every entry is
 - Distinguish word-processing mode from page-layout mode using `body_document` before any pagination.
 - Index every `TSWP` attribute table by UTF-16 code-unit `char_index`, not by UTF-8 byte offset.
 - Treat each `U+FFFC` as an attachment or field anchor and resolve it through `table_attachment` or `table_smartfield`.
-- Resolve paragraph and character style cascades: start from the paragraph style, then overlay character runs, honoring null resets.
+- Treat each `U+000E` as a footnote reference and resolve it through `table_footnote` to a type-`2008` `FootnoteReferenceAttachmentArchive`.
+- Resolve paragraph and character style cascades: start from the paragraph style, then overlay character runs. Carry forward `table_para_style` when field `2` is omitted; treat the same omission in `table_char_style` as a null reset. Honor PostScript names in character-style field `5` when bold/italic booleans are absent.
 - Render each `TP.PageMasterArchive` header and footer entry as three slots (left, center, right).
 - Split sections at `U+0004` offsets and choose the first, odd, or even page master for each page.

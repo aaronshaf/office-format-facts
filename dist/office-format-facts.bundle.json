@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "14183b8901f3b754fd8ede6b7c7f4bdee56a9f79d1c8bbf70d1eda84e396db4f",
+  "sources_sha256": "0e83c5c06f5c407e28c2329f4507bad42e9b195c409c1df65dfa731632bfc511",
   "counts": {
     "fact_sets": 198,
-    "facts": 2861,
+    "facts": 2867,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -10287,6 +10287,147 @@
           "confidence": "inferred"
         },
         {
+          "id": "iwork.pages.paraStyleTableRunLengthOmission",
+          "kind": "behavior",
+          "subject": [
+            "TSWP.ObjectAttributeTable",
+            "table_para_style",
+            "TSWP.StorageArchive field 5",
+            "TSP.Reference",
+            "table_char_style",
+            "table_smartfield"
+          ],
+          "value": {
+            "carry_forward": "In TSWP.ObjectAttributeTable for table_para_style (TSWP.StorageArchive field 5), omitting field 2 (object TSP.Reference) on subsequent entries means carry forward the preceding paragraph's ParagraphStyleArchive reference, not reset to default or null.",
+            "census": "Observed in 93 of 100 Zenodo .pages documents; 11300 of 28103 entries (40.2%) omit field 2; 0 omissions on entry 0; 0 omissions outside paragraph or break boundaries.",
+            "contrast_char_and_smartfield": "In table_char_style (StorageArchive field 8) and table_smartfield (field 11), omitting field 2 is an explicit reset (null equals end of character-style override or end of hyperlink)."
+          },
+          "viewer_relevance": "When a table_para_style entry omits field 2, reuse the previous ParagraphStyleArchive reference rather than falling back to the default paragraph style; treat the same omission in table_char_style and table_smartfield as a null reset.",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "office-document-viewer 100-document visual parity against LibreOffice on Zenodo .pages samples",
+              "method": "Clean-room protobuf wire-byte inspection and visual parity verification of TSWP.ObjectAttributeTable field-2 omission in table_para_style versus table_char_style and table_smartfield against LibreOffice libetonyek FODT/PDF output on CC-BY-4.0 Zenodo .pages documents"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "iwork.pages.paraStylePropertiesFieldNumbers",
+          "kind": "content-model",
+          "subject": [
+            "TSWP.ParagraphStylePropertiesArchive",
+            "type ID 2022",
+            "alignment",
+            "line_spacing",
+            "space_after",
+            "space_before",
+            "paragraph_rule_width",
+            "TabsArchive"
+          ],
+          "value": {
+            "field_1_alignment": "Protobuf field 1 is alignment (0 = left, 1 = right, 2 = center, 3 = justify, 4 = natural/left).",
+            "field_4_default_tab_stops": "Protobuf field 4 is default_tab_stops (float, commonly 36.0pt).",
+            "field_7_first_line_indent": "Protobuf field 7 is first_line_indent (float).",
+            "field_9_keep_lines_together": "Protobuf field 9 is keep_lines_together (bool).",
+            "field_10_keep_with_next": "Protobuf field 10 is keep_with_next (bool).",
+            "field_11_left_indent": "Protobuf field 11 is left_indent (float).",
+            "field_13_line_spacing": "Protobuf field 13 is line_spacing (LineSpacingArchive: f1 = mode, f2 = amount, f3 = baselineRule). An empty f13 (0 bytes) in a child style does not reset line spacing to 1.0; it inherits the parent's line_spacing (for example 1.20 from Default, matching FODT fo:line-height 120%).",
+            "field_14_page_break_before": "Protobuf field 14 is page_break_before (bool).",
+            "field_18_paragraph_rule_width": "Protobuf field 18 is paragraph_rule_width (float, default 1.0pt), not space_after.",
+            "field_19_right_indent": "Protobuf field 19 is right_indent (float), not space_before.",
+            "field_20_space_after": "Protobuf field 20 is space_after (float). Alphabetical protobuf order places space_after before space_before.",
+            "field_21_space_before": "Protobuf field 21 is space_before (float).",
+            "field_25_tabs": "Protobuf field 25 is tabs (TabsArchive with repeated TabArchive { f1 = pos, f2 = alignment, f3 = leader })."
+          },
+          "viewer_relevance": "Decode TSWP.ParagraphStylePropertiesArchive using exact field numbers (18 for paragraph_rule_width, 19 for right_indent, 20 for space_after, 21 for space_before) and inherit parent line_spacing when child f13 is an empty 0-byte submessage.",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "office-document-viewer 100-document visual parity against LibreOffice on Zenodo .pages samples",
+              "method": "Clean-room protobuf field-number census of TSWP.ParagraphStylePropertiesArchive and empty f13 inheritance checks against LibreOffice libetonyek FODT/PDF output on CC-BY-4.0 Zenodo .pages documents"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "iwork.pages.tswpArchiveTypeIds",
+          "kind": "content-model",
+          "subject": [
+            "TSWP.CharacterStyleArchive",
+            "TSWP.ParagraphStyleArchive",
+            "TSWP.FootnoteReferenceAttachmentArchive",
+            "TSWP.HyperlinkFieldArchive",
+            "IWA archive type IDs"
+          ],
+          "value": {
+            "character_style": "Archive type 2021 is TSWP.CharacterStyleArchive.",
+            "paragraph_style": "Archive type 2022 is TSWP.ParagraphStyleArchive.",
+            "footnote_reference": "Archive type 2008 is TSWP.FootnoteReferenceAttachmentArchive; its field 2 is a TSP.Reference to a footnote TSWP.StorageArchive of type 2001.",
+            "hyperlink_field": "Archive type 2032 is TSWP.HyperlinkFieldArchive."
+          },
+          "viewer_relevance": "Dispatch Pages IWA archives with TSWP type IDs 2021 (character style), 2022 (paragraph style), 2008 (footnote reference attachment), and 2032 (hyperlink field) rather than treating those numbers as interchangeable.",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "office-document-viewer 100-document visual parity against LibreOffice on Zenodo .pages samples",
+              "method": "Clean-room IWA archive type-ID census of TSWP messages against LibreOffice libetonyek FODT/PDF output on CC-BY-4.0 Zenodo .pages documents"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "iwork.pages.footnoteTableAndControlChar",
+          "kind": "content-model",
+          "subject": [
+            "TSWP.StorageArchive.text",
+            "U+000E",
+            "table_footnote",
+            "TSWP.StorageArchive field 16",
+            "TSWP.FootnoteReferenceAttachmentArchive",
+            "type ID 2008"
+          ],
+          "value": {
+            "control_char": "Inline footnote references in TSWP.StorageArchive text use control character U+000E, not U+FFFC.",
+            "table": "table_footnote (TSWP.StorageArchive field 16) indexes each U+000E to a type-2008 TSWP.FootnoteReferenceAttachmentArchive.",
+            "body_reference": "That attachment's field 2 is a TSP.Reference to the footnote body TSWP.StorageArchive (type 2001)."
+          },
+          "viewer_relevance": "Treat each U+000E as a footnote marker, resolve it through table_footnote to a type-2008 FootnoteReferenceAttachmentArchive, and load the footnote body from the referenced type-2001 StorageArchive.",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "office-document-viewer 100-document visual parity against LibreOffice on Zenodo .pages samples",
+              "method": "Clean-room census of TSWP.StorageArchive control characters and table_footnote bindings against LibreOffice libetonyek FODT/PDF output on CC-BY-4.0 Zenodo .pages documents"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "iwork.pages.emptyParagraphsAndPostScriptFonts",
+          "kind": "content-model",
+          "subject": [
+            "TSWP.StorageArchive.text",
+            "U+000A",
+            "empty paragraph",
+            "TSWP.CharacterStylePropertiesArchive field 5",
+            "PostScript font name"
+          ],
+          "value": {
+            "empty_paragraphs": "Every U+000A (\\n) in TSWP.StorageArchive.text terminates a paragraph; consecutive \\n\\n or a leading \\n represent real empty paragraphs that keep their paragraph style's font size, line height, and space_after/space_before (academic .pages documents often contain 40 to 120 or more blank paragraphs).",
+            "postscript_font_names": "TSWP.CharacterStylePropertiesArchive field 5 stores CoreText PostScript font names (TimesNewRomanPSMT, TimesNewRomanPS-BoldMT, TimesNewRomanPS-ItalicMT, ArialMT, Arial-BoldMT, Arial-ItalicMT, HelveticaNeue, Helvetica-Bold, Calibri-Bold, Garamond-Italic, Garamond-Bold, Garamond-BoldItalic, SourceSansPro-Semibold, Menlo-Regular, Times-Roman).",
+            "weight_in_name": "Those PostScript names frequently imply bold or italic weight or slant even when field 1 (bold) and field 2 (italic) booleans are omitted on the style."
+          },
+          "viewer_relevance": "Keep empty paragraphs created by consecutive or leading U+000A as real layout boxes with the paragraph style's spacing, and derive bold/italic from CharacterStylePropertiesArchive field-5 PostScript names when the bold/italic booleans are absent.",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "office-document-viewer 100-document visual parity against LibreOffice on Zenodo .pages samples",
+              "method": "Clean-room inspection of TSWP.StorageArchive newline runs and CharacterStylePropertiesArchive field-5 PostScript names against LibreOffice libetonyek FODT/PDF output on CC-BY-4.0 Zenodo .pages documents"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
           "id": "iwork.pages.viewerChecklist",
           "kind": "behavior",
           "subject": [
@@ -10691,6 +10832,30 @@
               "spec": "observation",
               "ref": "TSS.ThemeArchive style preset families",
               "method": "Clean-room inspection of TSS.ThemeArchive preset collections"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "iwork.tsd.zeroValuePropertyOverride",
+          "kind": "behavior",
+          "subject": [
+            "TSS.PropertyMap",
+            "TSWP.ParagraphStylePropertiesArchive",
+            "sparse inheritance",
+            "explicit zero",
+            "empty submessage"
+          ],
+          "value": {
+            "explicit_zero": "In TSS sparse property-map inheritance (TSWP.ParagraphStylePropertiesArchive and related property maps), when a child style explicitly serializes numeric 0.0 on a float property (for example f7 first_line_indent, f11 left_indent, f19 right_indent, f20 space_after, or f21 space_before), that 0.0 must override a non-zero parent value (for example Default f21=8.0 overridden to 0.0) rather than being skipped as falsy.",
+            "empty_submessage": "Conversely, an empty 0-byte submessage (such as empty f13 line_spacing) preserves parent inheritance rather than resetting the property to a type default."
+          },
+          "viewer_relevance": "Treat serialized 0.0 numeric overrides as real values that replace the parent, and treat empty 0-byte nested messages as inherit-from-parent rather than a reset to the type default.",
+          "provenance": [
+            {
+              "spec": "observation",
+              "ref": "office-document-viewer 100-document visual parity against LibreOffice on Zenodo .pages samples",
+              "method": "Clean-room protobuf wire-byte inspection of explicit 0.0 numeric overrides versus empty nested messages in TSWP.ParagraphStylePropertiesArchive against LibreOffice libetonyek FODT/PDF output on CC-BY-4.0 Zenodo .pages documents"
             }
           ],
           "confidence": "inferred"
