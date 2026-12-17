@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: de9083d99aa5
+facts-digest: f5c6aa500455
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 208 |
-| Unique facts | 3056 |
+| Fact sets | 210 |
+| Unique facts | 3094 |
 | Mappings | 52 |
-| Pages | 209 |
+| Pages | 211 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -186,6 +186,8 @@ facts-digest: de9083d99aa5
 | pml-zoom-tracks-revisions | 18 | 18 | 0 | 0 | 0 |
 | shared-bibliography | 18 | 18 | 0 | 0 | 0 |
 | shared-customxml-characteristics | 16 | 16 | 0 | 0 | 0 |
+| shared-extended-custom-properties | 19 | 19 | 0 | 0 | 0 |
+| shared-variant-types-relationships | 19 | 19 | 0 | 0 | 0 |
 | sml-comments-validation | 12 | 11 | 0 | 1 | 1 |
 | sml-conditional-formatting-dxf | 14 | 12 | 1 | 1 | 0 |
 | sml-external-links-names-connections | 14 | 12 | 0 | 2 | 0 |
@@ -238,8 +240,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 208 |
-| Unique facts | 3056 |
+| Fact sets (total) | 210 |
+| Unique facts | 3094 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -415,6 +417,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pml-zoom-tracks-revisions | 18 | — | — | — |
 | shared-bibliography | 18 | — | — | — |
 | shared-customxml-characteristics | 16 | — | — | — |
+| shared-extended-custom-properties | 19 | — | — | — |
+| shared-variant-types-relationships | 19 | — | — | — |
 | sml-comments-validation | 12 | spreadsheet-validation (10) | sheet_comments | 1 paired, 1 alloy |
 | sml-conditional-formatting-dxf | 14 | — | — | — |
 | sml-external-links-names-connections | 14 | — | — | — |
