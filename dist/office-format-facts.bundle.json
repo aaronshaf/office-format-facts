@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "a9edd81bab4f596598f68a9e66eed0d818444607dcfd60e0833f8e091453eccb",
+  "sources_sha256": "d033e571c9efdb4445a9a93ce6dbcae96c2d56817ca935b78f65c1c4c071f9e0",
   "counts": {
-    "fact_sets": 221,
-    "facts": 3335,
+    "fact_sets": 222,
+    "facts": 3355,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -76688,6 +76688,376 @@
             {
               "spec": "MS-XLSX",
               "ref": "§2.2.4 Extensions by Part (synthesized from §2.2.4.1 to §2.2.4.12 and §2.4 / §2.6 modern elements)"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
+    "sml-xlsx-slicer-structure-examples": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-slicer-structure-examples",
+      "facts": [
+        {
+          "id": "sml.xlsxSlicerEx.chapterRole",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §3.1",
+            "structure examples"
+          ],
+          "value": "Clause 3.1 walks through a non-OLAP slicer wired to a native PivotTable, showing how a cache part and a slicers part serialize filter state and on-sheet presentation for the same field.",
+          "viewer_relevance": "Use worked examples to validate that cache indices, pivot bindings, and view attributes round-trip before reading the full normative schema in clause 2.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1 Slicer"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.pivotScenario",
+          "kind": "behavior",
+          "subject": [
+            "PivotTable",
+            "row area",
+            "data area",
+            "slicer filter"
+          ],
+          "value": "The sample PivotTable places two row fields and one data measure, then attaches a slicer on one of the row fields so the user can restrict visible rows without changing the pivot layout definition.",
+          "viewer_relevance": "When only one dimension is slicer-bound, keep other row and data fields intact and apply the slicer as a manual filter on that field.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1 Slicer"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.cacheVsSourceNames",
+          "kind": "mapping",
+          "subject": [
+            "slicerCacheDefinition",
+            "name",
+            "sourceName"
+          ],
+          "value": {
+            "name": "stable identifier shared by every slicer view that binds to this cache (example label Slicer_State)",
+            "sourceName": "pivot field or table column the cache slices (example field State)"
+          },
+          "viewer_relevance": "Match views with the cache name attribute; resolve selectable members from the sourceName field on the linked pivot cache or table.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1.1 Slicer Cache Part, §2.1.4 Slicer Cache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.pivotTableLink",
+          "kind": "content-model",
+          "subject": [
+            "pivotTables",
+            "pivotTable",
+            "tabId",
+            "name"
+          ],
+          "value": {
+            "container": "pivotTables under slicerCacheDefinition",
+            "child": "pivotTable",
+            "tabId": "workbook sheet identifier where the consuming PivotTable lives (example value 1 for the first sheet)",
+            "name": "PivotTable name attribute that must match the target pivot instance"
+          },
+          "viewer_relevance": "After loading workbook sheets by tabId, locate the pivot by name and push slicer selection into that view's manual filter.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1.1 Slicer Cache Part, §2.1.4 Slicer Cache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.tabularBranch",
+          "kind": "content-model",
+          "subject": [
+            "data",
+            "tabular",
+            "CT_TabularSlicerCache"
+          ],
+          "value": "Non-OLAP caches store filterable members under data/tabular rather than an OLAP branch, signaling a field-backed distinct-value list tied to a standard PivotCache.",
+          "viewer_relevance": "Parse tabular/item rows only when the cache is not OLAP; ignore OLAP range markup on this branch.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1.1 Slicer Cache Part, §2.1.4 Slicer Cache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.pivotCacheIdBinding",
+          "kind": "behavior",
+          "subject": [
+            "tabular",
+            "pivotCacheId"
+          ],
+          "value": "The tabular element carries pivotCacheId equal to the PivotCache identifier whose field named by sourceName supplies distinct values (example id 5).",
+          "viewer_relevance": "Join slicer items to pivot cache field members by resolving pivotCacheId to the workbook cache part, then map each item x index into that field's shared string or cache index space.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1.1 Slicer Cache Part, §2.3.2.1.2 Slicer Cache Relationship to PivotCache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.itemsCount",
+          "kind": "behavior",
+          "subject": [
+            "items",
+            "count"
+          ],
+          "value": "The items list publishes count as the number of cached slicer rows exposed to the UI, which may be smaller than the full pivot field cardinality when cross-filtering hides members.",
+          "viewer_relevance": "Allocate UI rows from count and do not assume it equals the pivot field item count.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1.1 Slicer Cache Part, §2.3.2.1.6 Non-OLAP Slicer Items"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.itemIndexMapping",
+          "kind": "behavior",
+          "subject": [
+            "i",
+            "x"
+          ],
+          "value": "Each item element i uses attribute x as a zero-based index into the associated PivotCache field items; display order in the slicer list follows document order of i siblings, not numeric sort on x.",
+          "viewer_relevance": "Walk i elements in sequence for UI labels while using x to fetch the backing pivot cache member value.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1.1 Slicer Cache Part, §2.3.2.1.6.1 Non-OLAP Slicer Items"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.itemSelectionFlag",
+          "kind": "behavior",
+          "subject": [
+            "i",
+            "s"
+          ],
+          "value": "When attribute s is present on an i element, that cache member is selected in the slicer; omitted s means the member is not part of the active filter set.",
+          "viewer_relevance": "Build the manual filter from all i rows with s set; treat missing s as unchecked without deleting the row.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1.1 Slicer Cache Part, §2.3.2.1.6.1 Non-OLAP Slicer Items"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.exampleMemberOrder",
+          "kind": "behavior",
+          "subject": [
+            "tabular items",
+            "display order"
+          ],
+          "value": "In the sample, two cached members appear with x equal to 1 then 0, illustrating that slicer presentation order can invert pivot cache index order.",
+          "viewer_relevance": "Never sort slicer rows by x alone; preserve XML order when painting buttons.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1.1 Slicer Cache Part"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.exampleSelectionState",
+          "kind": "behavior",
+          "subject": [
+            "i",
+            "s",
+            "filter state"
+          ],
+          "value": "The sample marks the second listed item with s while the first lacks s, matching a filter that includes only the pivot cache member at index 0.",
+          "viewer_relevance": "Cross-check that selected indices propagated to the pivot manual filter align with s flags on i elements.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1.1 Slicer Cache Part"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.slicersRoot",
+          "kind": "packaging",
+          "subject": [
+            "Slicers part",
+            "slicers"
+          ],
+          "value": "The on-sheet view serializes as a slicers root containing one or more slicer children, each describing a single list widget bound to a named cache.",
+          "viewer_relevance": "Open the worksheet slicer relationship target and parse slicer elements independently of the cache part body.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1.2 Slicer Part, §2.1.5 Slicers"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.viewNameAndCache",
+          "kind": "mapping",
+          "subject": [
+            "slicer",
+            "name",
+            "cache"
+          ],
+          "value": {
+            "name": "view-local slicer name shown in selection panes (example State)",
+            "cache": "must equal slicerCacheDefinition/@name (example Slicer_State)"
+          },
+          "viewer_relevance": "Join view to cache strictly by the cache attribute; the view name may differ from both cache name and sourceName.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1.2 Slicer Part, §2.3.2.2.1 Slicer View Relationship to Slicer Cache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.captionAttribute",
+          "kind": "behavior",
+          "subject": [
+            "slicer",
+            "caption"
+          ],
+          "value": "Caption supplies the human-readable title rendered above the button list; it may match sourceName but is independent in markup.",
+          "viewer_relevance": "Render caption text from the slicer element, not from the cache sourceName, when both are present.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1.2 Slicer Part, §2.1.5 Slicers"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.rowHeightEmu",
+          "kind": "unit",
+          "subject": [
+            "slicer",
+            "rowHeight"
+          ],
+          "value": "rowHeight is stored in English Metric Units; the sample uses 228600 EMU, which equals one quarter of an inch at the standard 914400 EMU per inch drawing scale.",
+          "viewer_relevance": "Convert rowHeight EMU to layout pixels using the workbook drawing DPI context, defaulting to 96 DPI for spreadsheet canvas math.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1.2 Slicer Part, §2.1.5 Slicers"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.markupCompatibilityIgnorable",
+          "kind": "packaging",
+          "subject": [
+            "mc:Ignorable",
+            "extension namespaces"
+          ],
+          "value": "Both sample parts declare markup-compatibility Ignorable prefixes so hosts that understand the 2009 main spreadsheet extension namespace can read x-qualified attributes while older parsers skip them.",
+          "viewer_relevance": "Honor Ignorable when deciding whether unknown prefixed attributes block parsing of the slicer markup.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1.1 Slicer Cache Part, §3.1.2 Slicer Part"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.twoPartSplit",
+          "kind": "content-model",
+          "subject": [
+            "Slicer Cache part",
+            "Slicers part"
+          ],
+          "value": "Filter state and pivot bindings live in the slicer cache part; presentation metadata for a sheet-hosted widget lives in the slicers part linked from the worksheet.",
+          "viewer_relevance": "Always load both parts when rendering a sheet slicer: apply filters from the cache, sizing and caption from the view.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1 Slicer, §2.1.4 Slicer Cache, §2.1.5 Slicers"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.nativePivotOnly",
+          "kind": "behavior",
+          "subject": [
+            "non-OLAP",
+            "tabular"
+          ],
+          "value": "The §3.1 walkthrough includes entire cache and slicer parts for a native PivotTable slicer, explicitly excluding OLAP hierarchy caches from the illustrated XML.",
+          "viewer_relevance": "Do not expect OLAP range elements in this example; branch parsers on tabular versus olap under data.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1 Slicer"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.xsdVsProductRules",
+          "kind": "behavior",
+          "subject": [
+            "structure examples",
+            "schema restrictions"
+          ],
+          "value": "Introductory text for clause 3 warns that Relax NG or XSD shapes may allow emptier markup than Excel enforces; examples reflect product behavior rather than the loosest schema choice.",
+          "viewer_relevance": "Treat normative clause 2 processing rules as stricter than a permissive schema scan when validating real files.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3 Structure Examples"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerEx.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "slicer rendering"
+          ],
+          "value": [
+            "Resolve workbook pivot by pivotTables/pivotTable name and tabId",
+            "Map each i/@x to pivot cache field items for sourceName",
+            "Apply filter from all i with s set",
+            "Bind slicer/@cache to slicerCacheDefinition/@name",
+            "Size rows using slicer/@rowHeight EMU"
+          ],
+          "viewer_relevance": "Minimal integration order for reproducing the §3.1 scenario end to end.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§3.1 Slicer, §3.1.1 Slicer Cache Part, §3.1.2 Slicer Part"
             }
           ],
           "confidence": "inferred"
