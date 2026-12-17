@@ -1,13 +1,13 @@
 # Generated inventory (do not edit)
 
-facts-digest: 8d825ee98e88
+facts-digest: 742ca52007d0
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
 | Fact sets | 198 |
-| Unique facts | 2861 |
+| Unique facts | 2867 |
 | Mappings | 52 |
 | Pages | 199 |
 | Conformance suites | 59 |
@@ -43,8 +43,8 @@ facts-digest: 8d825ee98e88
 | iwork-keynote-kn-slides | 17 | 0 | 0 | 17 | 0 |
 | iwork-legacy-09-xml | 14 | 0 | 0 | 14 | 0 |
 | iwork-numbers-tst-tables | 15 | 0 | 0 | 15 | 0 |
-| iwork-pages-tswp-document | 17 | 0 | 0 | 17 | 0 |
-| iwork-shared-tsd-tss-styles | 15 | 0 | 0 | 15 | 0 |
+| iwork-pages-tswp-document | 22 | 0 | 0 | 22 | 0 |
+| iwork-shared-tsd-tss-styles | 16 | 0 | 0 | 16 | 0 |
 | mce-compat | 14 | 13 | 0 | 1 | 1 |
 | metafile-emfplus-gdiplus-rendering | 17 | 16 | 0 | 1 | 0 |
 | metafile-wmf-emf-drawing-state | 17 | 16 | 0 | 1 | 0 |
@@ -229,7 +229,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | Metric | Count |
 |---|---:|
 | Fact sets (total) | 198 |
-| Unique facts | 2861 |
+| Unique facts | 2867 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -262,8 +262,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | iwork-keynote-kn-slides | 17 | — | — | — |
 | iwork-legacy-09-xml | 14 | — | — | — |
 | iwork-numbers-tst-tables | 15 | iwork-iwa (10) | iwork_iwa | — |
-| iwork-pages-tswp-document | 17 | iwork-iwa (10) | iwork_iwa | — |
-| iwork-shared-tsd-tss-styles | 15 | — | — | — |
+| iwork-pages-tswp-document | 22 | iwork-iwa (10) | iwork_iwa | — |
+| iwork-shared-tsd-tss-styles | 16 | — | — | — |
 | mce-compat | 14 | markup-compat (14) | markup_compat | 1 paired, 1 alloy |
 | metafile-emfplus-gdiplus-rendering | 17 | — | — | — |
 | metafile-wmf-emf | 15 | vml-metafiles (10) | — | — |

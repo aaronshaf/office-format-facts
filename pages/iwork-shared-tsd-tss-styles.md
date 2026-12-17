@@ -3,7 +3,7 @@ id: "iwork/shared-tsd-tss-styles"
 title: "iWork Shared Drawing (TSD), Stylesheets (TSS), and Annotation Persistence"
 format: "iwork"
 elements: ["TSD.DrawableArchive","TSD.GeometryArchive","TSD.ShapeArchive","TSD.ImageArchive","TSD.FillArchive","TSD.StrokeArchive","TSD.ShadowArchive","TSD.ExteriorTextWrapArchive","TSD.ConnectionLineArchive","TSS.StylesheetArchive","TSS.StyleArchive","TSS.PropertyMap","TSS.ThemeArchive","TSK.AnnotationAuthorArchive"]
-facts: ["iwork.tsd.coordinateSystem72Dpi","iwork.tsd.geometryArchiveLayout","iwork.tsd.drawableHierarchyAndGroups","iwork.tsd.pathSourceVariants","iwork.tsd.fillArchiveTypes","iwork.tsd.strokeArchiveAndPattern","iwork.tsd.shadowAndReflection","iwork.tsd.imageArchiveAndMasking","iwork.tsd.tssStylesheetAndHierarchy","iwork.tsd.propertyMapSparseOverrides","iwork.tsd.exteriorTextWrap","iwork.tsd.connectionLinesAndAnchors","iwork.tsd.commentAndAnnotationStorage","iwork.tsd.themeAndPresetRegistry","iwork.tsd.viewerChecklist"]
+facts: ["iwork.tsd.coordinateSystem72Dpi","iwork.tsd.geometryArchiveLayout","iwork.tsd.drawableHierarchyAndGroups","iwork.tsd.pathSourceVariants","iwork.tsd.fillArchiveTypes","iwork.tsd.strokeArchiveAndPattern","iwork.tsd.shadowAndReflection","iwork.tsd.imageArchiveAndMasking","iwork.tsd.tssStylesheetAndHierarchy","iwork.tsd.propertyMapSparseOverrides","iwork.tsd.exteriorTextWrap","iwork.tsd.connectionLinesAndAnchors","iwork.tsd.commentAndAnnotationStorage","iwork.tsd.themeAndPresetRegistry","iwork.tsd.zeroValuePropertyOverride","iwork.tsd.viewerChecklist"]
 tests: []
 written_from: "facts only (no spec text in writer context)"
 ---
@@ -42,7 +42,7 @@ For floating objects in Pages and Keynote, `TSD.ExteriorTextWrapArchive` control
 
 `TSS.StylesheetArchive` (commonly stored in `Index/DocumentStylesheet.iwa`) holds `StyleArchive` records with `name`, `style_identifier`, `parent` `TSP.Reference`, `is_variation`, and a sparse `TSS.PropertyMap`. Child and variation styles inherit unset attributes up the `parent` chain toward presets in `TSS.ThemeArchive`, which organizes `ShapeStyle`, `MediaStyle`, `TableStyle`, `ChartStyle`, `ParagraphStyle`, `CharacterStyle`, and `ListStyle` families for document stylesheets and slide/page masters.
 
-Because `TSS.PropertyMap` encodes only explicit overrides (numeric, float, boolean, color, enum, or object entries), readers must distinguish an absent key (inherit from `parent`) from an explicit null/reset marker (clear inheritance back to the property default). Across all three apps, comment author names and colors reside in `Index/AnnotationAuthorStorage.iwa` as `TSK.AnnotationAuthorArchive` records referenced by text, cell, and slide comments.
+Because `TSS.PropertyMap` encodes only explicit overrides (numeric, float, boolean, color, enum, or object entries), readers must distinguish an absent key (inherit from `parent`) from an explicit null/reset marker (clear inheritance back to the property default). An explicit numeric `0.0` on a child (`f7` `first_line_indent`, `f11` `left_indent`, `f19` `right_indent`, `f20` `space_after`, or `f21` `space_before`) **must** override a non-zero parent (for example Default `f21=8.0` replaced by `0.0`) rather than being skipped as falsy. An empty 0-byte submessage (such as empty `f13` `line_spacing`) preserves parent inheritance. Across all three apps, comment author names and colors reside in `Index/AnnotationAuthorStorage.iwa` as `TSK.AnnotationAuthorArchive` records referenced by text, cell, and slide comments.
 
 ## Viewer checklist
 
