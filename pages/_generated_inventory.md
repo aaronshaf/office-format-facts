@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: d25196239922
+facts-digest: de9083d99aa5
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 206 |
-| Unique facts | 3016 |
+| Fact sets | 208 |
+| Unique facts | 3056 |
 | Mappings | 52 |
-| Pages | 207 |
+| Pages | 209 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -28,10 +28,12 @@ facts-digest: d25196239922
 | dml-chart-styles-colors | 17 | 17 | 0 | 0 | 0 |
 | dml-chartex-and-picture-3d-effects | 15 | 14 | 0 | 1 | 0 |
 | dml-charts | 23 | 20 | 0 | 3 | 1 |
+| dml-command-monikers-changes | 22 | 22 | 0 | 0 | 0 |
 | dml-connectors-lines | 13 | 12 | 0 | 1 | 1 |
 | dml-ink-extensions-and-actions | 16 | 15 | 0 | 1 | 0 |
 | dml-locked-canvases-and-contentparts | 17 | 16 | 0 | 1 | 0 |
 | dml-model3d-svg-sketchy-extensions | 18 | 17 | 0 | 1 | 0 |
+| dml-odrawxml-part-structures-security | 18 | 18 | 0 | 0 | 0 |
 | dml-preset-guides-effects | 15 | 14 | 0 | 1 | 0 |
 | dml-shapes-transforms | 13 | 12 | 0 | 1 | 1 |
 | dml-smartart-diagram-extensions | 17 | 16 | 0 | 1 | 0 |
@@ -236,8 +238,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 206 |
-| Unique facts | 3016 |
+| Fact sets (total) | 208 |
+| Unique facts | 3056 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 130 |
@@ -255,10 +257,12 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | dml-chart-styles-colors | 17 | — | — | — |
 | dml-chartex-and-picture-3d-effects | 15 | — | — | — |
 | dml-charts | 23 | charts (26) | charts | 1 paired, 1 alloy |
+| dml-command-monikers-changes | 22 | — | — | — |
 | dml-connectors-lines | 13 | connectors-lines (10) | slide_connectors | 1 paired, 1 alloy |
 | dml-ink-extensions-and-actions | 16 | — | — | — |
 | dml-locked-canvases-and-contentparts | 17 | — | — | — |
 | dml-model3d-svg-sketchy-extensions | 18 | — | — | — |
+| dml-odrawxml-part-structures-security | 18 | — | — | — |
 | dml-preset-guides-effects | 15 | dml-guides-effects (12) | — | 2 paired |
 | dml-shapes-transforms | 13 | drawing-transforms (11), presentation-visuals-media (7) | slide_tables | 1 paired |
 | dml-smartart-diagram-extensions | 17 | — | — | — |
