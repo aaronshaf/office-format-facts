@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "ab6bb11fe5407ee9d8a047fff60c1987b451515f1895ea895f8c82b8898fc859",
+  "sources_sha256": "734b590162df8647829761ecf5d2af8a18f2c9ce10bd2a156e206815706fc607",
   "counts": {
-    "fact_sets": 202,
-    "facts": 2939,
+    "fact_sets": 204,
+    "facts": 2976,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -56632,6 +56632,1497 @@
             }
           ],
           "confidence": "inferred"
+        }
+      ]
+    },
+    "pml-pptx-part-extensions-registry": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pml-pptx-part-extensions-registry",
+      "facts": [
+        {
+          "id": "pml.pptxExtReg.carriageRules",
+          "kind": "packaging",
+          "subject": [
+            "ext",
+            "extLst",
+            "Ignorable",
+            "AlternateContent"
+          ],
+          "value": {
+            "carriers": [
+              "an ext child inside an extLst, where the ext element's uri attribute holds a braced GUID",
+              "an AlternateContent element with a Choice branch and a Fallback branch",
+              "the Ignorable attribute on the root or host element"
+            ],
+            "requirement": "every extension in this format must reach a reader through at least one of these carriers, so that an implementation without it can skip it",
+            "unknown_children": "an ext whose GUID is not listed here is kept as an opaque child and not interpreted"
+          },
+          "viewer_relevance": "Match extensions on the pair of host element and uri GUID, keep unknown ext children intact, and never discard the rest of the host element because one child is unfamiliar.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2 Extensions (introduction); §2.2.1 to §2.2.20 each host table"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.transitionAndAnimationChoices",
+          "kind": "packaging",
+          "subject": [
+            "sld",
+            "sldLayout",
+            "sldMaster",
+            "transition",
+            "timing",
+            "tgtEl",
+            "cTn",
+            "anim",
+            "animMotion",
+            "animRot",
+            "animScale"
+          ],
+          "value": {
+            "hosts": [
+              "sld",
+              "sldLayout",
+              "sldMaster"
+            ],
+            "carrier": "AlternateContent child; no braced GUID is used for these entries",
+            "transition_choice": {
+              "2010 PowerPoint main namespace (p14)": "the 19 p14 effect elements",
+              "2012 PowerPoint main namespace (p15)": "prstTrans",
+              "2015 September PowerPoint main namespace (p159)": "morph",
+              "fallback": "a plain transition element"
+            },
+            "transition_attribute": "dur, added to the transition element",
+            "animation_choice": {
+              "namespace": "2010 PowerPoint main namespace (p14)",
+              "child": "timing",
+              "fallback": "timing"
+            },
+            "animation_attribute_extensions": {
+              "tgtEl": "bmkTgt child",
+              "cTn": "presetBounceEnd attribute",
+              "anim, animMotion, animRot, animScale": "bounceEnd attribute"
+            }
+          },
+          "viewer_relevance": "Find the transition and timing extensions by element name inside the AlternateContent, not by GUID. Prefer the branch whose namespace is understood, and use the plain transition or timing fallback otherwise.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.1 Slide Transition Extensions; §2.2.2 Animation Info Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.contentPartAndInk",
+          "kind": "packaging",
+          "subject": [
+            "grpSp",
+            "spTree",
+            "contentPart",
+            "sp",
+            "pic"
+          ],
+          "value": {
+            "content_part": {
+              "host": "grpSp",
+              "choice_namespace": "2010 PowerPoint main namespace (p14)",
+              "choice_child": "contentPart",
+              "fallback_child": "sp"
+            },
+            "ink": {
+              "hosts": [
+                "spTree",
+                "grpSp"
+              ],
+              "choices": {
+                "2010 PowerPoint main namespace (p14)": "contentPart",
+                "ink action namespace (defined in MS-ODRAWXML)": "ink action element defined in MS-ODRAWXML"
+              },
+              "fallback_child": "pic"
+            }
+          },
+          "viewer_relevance": "A content part that the viewer cannot draw falls back to the sp or pic in the Fallback branch. Use that fallback picture rather than dropping the group.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.3 Content Part Extensions; §2.2.3.1 Ink Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.mediaAndTracksExt",
+          "kind": "mapping",
+          "subject": [
+            "nvPr",
+            "showPr",
+            "media",
+            "showMediaCtrls",
+            "tracksInfo"
+          ],
+          "value": {
+            "uris": {
+              "{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}": {
+                "host": "nvPr extLst",
+                "child": "media",
+                "namespace": "2010 PowerPoint main namespace (p14)"
+              },
+              "{2FDB2607-1784-4EEB-B798-7EB5836EED8A}": {
+                "host": "showPr extLst",
+                "child": "showMediaCtrls",
+                "namespace": "2010 PowerPoint main namespace (p14)"
+              },
+              "{3AFAAA56-56D3-431D-BCD4-E75A35582382}": {
+                "host": "media extLst",
+                "child": "tracksInfo",
+                "namespace": "2017 March PowerPoint main namespace (defined in MS-PPTX section 2.13.1.1)"
+              }
+            }
+          },
+          "viewer_relevance": "A media shape reads its media and its control visibility from two different hosts. Read tracksInfo only from the media extLst; it is not a presentation-level setting.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.4 Media Extensions; §2.2.4.1 TracksInfo Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.sectionExt",
+          "kind": "mapping",
+          "subject": [
+            "presentation",
+            "sectionLst",
+            "section"
+          ],
+          "value": {
+            "uris": {
+              "{521415D9-36F7-43E2-AB2F-B90AF26B5E84}": {
+                "host": "presentation extLst",
+                "child": "sectionLst",
+                "namespace": "2010 PowerPoint main namespace (p14)"
+              }
+            }
+          },
+          "viewer_relevance": "Section grouping is carried only by this single presentation-level ext; without it, the slides form one unsectioned list.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.5 Section Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.slideShowExt",
+          "kind": "mapping",
+          "subject": [
+            "showPr",
+            "sld",
+            "browseMode",
+            "laserClr",
+            "laserTraceLst",
+            "showEvtLst"
+          ],
+          "value": {
+            "uris": {
+              "{F99C55AA-B7CB-42B0-86F8-08522FDF87E8}": {
+                "host": "showPr extLst",
+                "child": "browseMode",
+                "namespace": "2010 PowerPoint main namespace (p14)"
+              },
+              "{EC167BDD-8182-4AB7-AECC-EB403E3ABB37}": {
+                "host": "showPr extLst",
+                "child": "laserClr",
+                "namespace": "2010 PowerPoint main namespace (p14)"
+              },
+              "{3A86A75C-4F4B-4683-9AE1-C65F6400EC91}": {
+                "host": "sld extLst",
+                "child": "laserTraceLst",
+                "namespace": "2010 PowerPoint main namespace (p14)"
+              },
+              "{E180D4A7-C9FB-4DFB-919C-405C955672EB}": {
+                "host": "sld extLst",
+                "child": "showEvtLst",
+                "namespace": "2010 PowerPoint main namespace (p14)"
+              }
+            }
+          },
+          "viewer_relevance": "The show-level and slide-level ext blocks are separate. Read laser color from showPr and laser traces from the slide, and keep the browse-mode flag at show level.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.6 Slide Show Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.imageExt",
+          "kind": "mapping",
+          "subject": [
+            "presentationPr",
+            "discardImageEditData",
+            "defaultImageDpi"
+          ],
+          "value": {
+            "uris": {
+              "{E76CE94A-603C-4142-B9EB-6D1370010A27}": {
+                "host": "presentationPr extLst",
+                "child": "discardImageEditData",
+                "namespace": "2010 PowerPoint main namespace (p14)"
+              },
+              "{D31A062A-798A-4329-ABDD-BBA856620510}": {
+                "host": "presentationPr extLst",
+                "child": "defaultImageDpi",
+                "namespace": "2010 PowerPoint main namespace (p14)"
+              }
+            }
+          },
+          "viewer_relevance": "Both image settings live on presentationPr. Apply the dpi value only under its stated compression condition, and read the discard flag before saving image data.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.7 Image Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.mathExt",
+          "kind": "mapping",
+          "subject": [
+            "presentationPr",
+            "a14:m"
+          ],
+          "value": {
+            "uris": {
+              "{4599F94E-CEE6-441E-89CC-EB005ECD8F06}": {
+                "host": "presentationPr extLst",
+                "child": "a14:m",
+                "namespace": "a14 drawing namespace (defined in MS-ODRAWXML)"
+              }
+            }
+          },
+          "viewer_relevance": "The math child is drawing-level content owned by MS-ODRAWXML. Treat it as a drawing-extension payload, and leave it to that specification.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.8 Math Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.changeTrackingIdExt",
+          "kind": "mapping",
+          "subject": [
+            "nvPr",
+            "cSld",
+            "modId",
+            "creationId"
+          ],
+          "value": {
+            "uris": {
+              "{D42A27DB-BD31-4B8C-83A1-F6EECF244321}": {
+                "host": "nvPr extLst",
+                "child": "modId",
+                "namespace": "2010 PowerPoint main namespace (p14)"
+              },
+              "{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}": {
+                "host": "cSld extLst",
+                "child": "creationId",
+                "namespace": "2010 PowerPoint main namespace (p14)"
+              }
+            }
+          },
+          "viewer_relevance": "Two identifiers sit at different levels: the shape-level modId in nvPr and the slide-level creationId in cSld. Keep them separate when you compare slides or shapes.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.9 Change Tracking Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.commentExt",
+          "kind": "mapping",
+          "subject": [
+            "cmAuthor",
+            "cm",
+            "sld",
+            "presenceInfo",
+            "threadingInfo",
+            "commentRel"
+          ],
+          "value": {
+            "uris": {
+              "{19B8F6BF-5375-455C-9EA6-DF929625EA0E}": {
+                "host": "cmAuthor extLst",
+                "child": "presenceInfo",
+                "namespace": "2012 PowerPoint main namespace (p15)",
+                "availability": "not in PowerPoint 2010"
+              },
+              "{C676402C-5697-4E1C-873F-D02D1690AC5C}": {
+                "host": "cm extLst",
+                "child": "threadingInfo",
+                "namespace": "2012 PowerPoint main namespace (p15)",
+                "availability": "not in PowerPoint 2010"
+              },
+              "{6950BFC3-D8DA-4A85-94F7-54DA5524770B}": {
+                "host": "sld extLst",
+                "child": "commentRel",
+                "namespace": "2018 August PowerPoint main namespace (defined in MS-PPTX section 2.16.1.3)",
+                "availability": "Office 365 only, per the product note"
+              }
+            }
+          },
+          "viewer_relevance": "Read the author's presence first, then the comment's threading parent, and treat the slide-level comment relationship as Office 365 only. A reader that does not know these GUIDs keeps the comments as plain comments.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.10 Comment Extensions; §2.4.1.4 presenceInfo; §2.4.1.7 threadingInfo"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.guideExt",
+          "kind": "mapping",
+          "subject": [
+            "presentation",
+            "sldLayout",
+            "sldMaster",
+            "handoutMaster",
+            "notesMaster",
+            "sldGuideLst",
+            "notesGuideLst"
+          ],
+          "value": {
+            "uris": {
+              "{EFAFB233-063F-42B5-8137-9DF3F51BA10A}": {
+                "host": "presentation extLst",
+                "child": "sldGuideLst",
+                "namespace": "2012 PowerPoint main namespace (p15)"
+              },
+              "{2D200454-40CA-4A62-9FC3-DE9A4176ACB9}": {
+                "host": "presentation extLst",
+                "child": "notesGuideLst",
+                "namespace": "2012 PowerPoint main namespace (p15)"
+              },
+              "{DCECCB84-F9BA-43D5-87BE-67443E8EF086}": {
+                "host": "sldLayout extLst",
+                "child": "sldGuideLst",
+                "namespace": "2012 PowerPoint main namespace (p15)"
+              },
+              "{27BBF7A9-308A-43DC-89C8-2F10F3537804}": {
+                "host": "sldMaster extLst",
+                "child": "sldGuideLst",
+                "namespace": "2012 PowerPoint main namespace (p15)"
+              },
+              "{56416CCD-93CA-4268-BC5B-53C4BB910035}": {
+                "host": "handoutMaster extLst",
+                "child": "sldGuideLst",
+                "namespace": "2012 PowerPoint main namespace (p15)"
+              },
+              "{620B2872-D7B9-4A21-9093-7833F8D536E1}": {
+                "host": "notesMaster extLst",
+                "child": "sldGuideLst",
+                "namespace": "2012 PowerPoint main namespace (p15)"
+              }
+            },
+            "availability": "not in PowerPoint 2010 for any of these entries"
+          },
+          "viewer_relevance": "Guides are read from the child that matches the host: sldGuideLst for the layout, master, handout, and notes masters, and notesGuideLst only for the presentation-level notes view. Use the host name to decide which view the guide belongs to.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.11 Guide Extensions; §2.4.1.3 notesGuideLst; §2.4.1.6 sldGuideLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.chartAndOfficeAppExt",
+          "kind": "packaging",
+          "subject": [
+            "presentationPr",
+            "chartTrackingRefBased",
+            "spTree",
+            "grpSp",
+            "webextensionref",
+            "pic"
+          ],
+          "value": {
+            "chart_tracking": {
+              "host": "presentationPr extLst",
+              "uri": "{FD5EFAAD-0ECE-453E-9831-46B23BE46B34}",
+              "child": "chartTrackingRefBased",
+              "namespace": "2012 PowerPoint main namespace (p15)",
+              "availability": "not in PowerPoint 2010"
+            },
+            "office_app_choice": {
+              "hosts": [
+                "spTree",
+                "grpSp"
+              ],
+              "choices": {
+                "web extension namespace, 2010 revision 11": "webextensionref (MS-OWEXML section 2.1.3)",
+                "2013 content app namespace": "a branch that falls back to pic"
+              },
+              "fallback_child": "pic"
+            }
+          },
+          "viewer_relevance": "Chart tracking is a presentation-wide flag. The web extension reference is not a picture, so a reader without web extension support uses the pic fallback.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.12 Charting Extensions; §2.2.13 Office App Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.narrationExt",
+          "kind": "mapping",
+          "subject": [
+            "nvPr",
+            "isNarration"
+          ],
+          "value": {
+            "uris": {
+              "{42D2F446-02D8-4167-A562-619A0277C38B}": {
+                "host": "nvPr extLst",
+                "child": "isNarration",
+                "namespace": "2012 PowerPoint main namespace (p15)",
+                "availability": "not in PowerPoint 2013 and earlier, per the product note"
+              }
+            }
+          },
+          "viewer_relevance": "Read narration status only from the isNarration child of this ext; its absence means the shape is not narration.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.14 Narration Extensions; §2.4.1.2 isNarration"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.zoomChoices",
+          "kind": "packaging",
+          "subject": [
+            "spTree",
+            "grpSp",
+            "sectionZm",
+            "sldZm",
+            "summaryZm",
+            "pic"
+          ],
+          "value": {
+            "hosts": [
+              "spTree",
+              "grpSp"
+            ],
+            "choices": {
+              "2016 section zoom namespace": {
+                "child": "sectionZm",
+                "fallback": "pic"
+              },
+              "2016 slide zoom namespace": {
+                "child": "sldZm",
+                "fallback": "pic"
+              },
+              "2016 summary zoom namespace": {
+                "child": "summaryZm",
+                "fallback": "grpSp"
+              }
+            },
+            "uris": "none; zoom elements are selected by namespace inside AlternateContent, with no GUID"
+          },
+          "viewer_relevance": "Choose the zoom kind by its namespace branch. A section, slide, or summary zoom falls back to its stated picture or group, so the slide still shows a visible placeholder.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.15 Zoom Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.viewModeAndDesignExt",
+          "kind": "mapping",
+          "subject": [
+            "presentationPr",
+            "nvPr",
+            "readonlyRecommended",
+            "designElem"
+          ],
+          "value": {
+            "uris": {
+              "{1BD7E111-0CB8-44D6-8891-C1BB2F81B7CC}": {
+                "host": "presentationPr extLst",
+                "child": "readonlyRecommended",
+                "namespace": "2017 October PowerPoint main namespace",
+                "availability": "not in PowerPoint 2013 and earlier"
+              },
+              "{386F3935-93C4-4BCD-93E2-E3B085C9AB24}": {
+                "host": "nvPr extLst",
+                "child": "designElem",
+                "namespace": "2015 PowerPoint main namespace (p16)",
+                "availability": "not in PowerPoint 2013 and earlier"
+              }
+            }
+          },
+          "viewer_relevance": "The read-only recommendation is a presentation setting, while the design element flag sits on an individual shape. Read them at their own levels.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.16 View Mode Extensions; §2.2.17 Design Element Extensions; §2.5.1.1 designElem"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.classificationAndDesignerExt",
+          "kind": "mapping",
+          "subject": [
+            "nvPr",
+            "classification",
+            "designPr"
+          ],
+          "value": {
+            "uris": {
+              "{1162E1C5-73C7-4A58-AE30-91384D911F3F}": {
+                "host": "nvPr extLst",
+                "child": "classification",
+                "namespace": "2018 April PowerPoint main namespace",
+                "availability": "not in PowerPoint 2013 and earlier"
+              },
+              "{E7BDC344-281C-4309-B0C6-D0EE65EED2A8}": {
+                "host": "nvPr extLst",
+                "child": "designPr",
+                "namespace": "2020 February PowerPoint main namespace",
+                "availability": "not in PowerPoint 2016 and earlier"
+              }
+            }
+          },
+          "viewer_relevance": "Both children sit on the shape's nvPr extLst, so select them by GUID and then by child name. A reader that predates these releases keeps the shape without these annotations.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.18 Classification Element Extensions; §2.2.19 Designer Properties Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.designerTagsExt",
+          "kind": "mapping",
+          "subject": [
+            "sldId",
+            "designTagLst"
+          ],
+          "value": {
+            "uris": {
+              "{E3EDB536-0D56-4F60-86BA-61A60CA02DAB}": {
+                "host": "sldId extLst",
+                "child": "designTagLst",
+                "namespace": "2020 February PowerPoint main namespace",
+                "availability": "not in PowerPoint 2016 and earlier"
+              }
+            }
+          },
+          "viewer_relevance": "The designer tags hang off the slide-list entry rather than the slide part. Read them through the sldId in presentation order.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.20 Designer Tags Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExtReg.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "Match each ext by the pair of host element and braced uri GUID; each GUID is meaningful only under the host the table lists for it.",
+            "Read AlternateContent choices by namespace and element name; the transition, timing, zoom, and office-app choices carry no GUID.",
+            "Keep every ext child whose GUID you do not recognize, and never drop the host element because one child is unknown.",
+            "Use the fallback branch (pic, sp, or grpSp, as listed) when a choice namespace is not understood, so the slide still shows a drawable object.",
+            "Honor the PowerPoint version notes: several extensions are absent from PowerPoint 2010, 2013, or 2016 and earlier, so an older reader is expected to ignore them.",
+            "Keep the presentation-level, show-level, and slide-level ext blocks separate, since the same concept can sit at different levels."
+          ],
+          "viewer_relevance": "Run this checklist for every presentation part before interpreting any ext block. A GUID alone never selects a reader.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2 Extensions and §2.2.1 to §2.2.20 (host tables, choices, and product notes)"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "pml-pptx-transitions-media-extensions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pml-pptx-transitions-media-extensions",
+      "facts": [
+        {
+          "id": "pml.pptxExt.transitionChoiceFallback",
+          "kind": "packaging",
+          "subject": [
+            "transition",
+            "AlternateContent",
+            "Choice",
+            "Fallback"
+          ],
+          "value": {
+            "host_parents": [
+              "sld",
+              "sldLayout",
+              "sldMaster"
+            ],
+            "wrapper": "an AlternateContent child whose choice branches each carry one extension transition",
+            "choice_branches": {
+              "2010 PowerPoint main namespace (p14)": "the p14 transition children, namely the 19 effect elements",
+              "2012 PowerPoint main namespace (p15)": "p15:prstTrans, the preset transition",
+              "2015 September PowerPoint main namespace (p159)": "p159:morph, the morph transition"
+            },
+            "fallback": "a plain transition element that an older reader uses"
+          },
+          "viewer_relevance": "Pick the branch whose namespace the viewer understands. When none of the extension namespaces is understood, render the plain transition from the fallback.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.1 Slide Transition Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.transitionCatalog",
+          "kind": "element-type",
+          "subject": [
+            "conveyor",
+            "doors",
+            "ferris",
+            "flash",
+            "flip",
+            "flythrough",
+            "gallery",
+            "glitter",
+            "honeycomb",
+            "pan",
+            "prism",
+            "reveal",
+            "ripple",
+            "shred",
+            "switch",
+            "vortex",
+            "warp",
+            "wheelReverse",
+            "window"
+          ],
+          "value": {
+            "namespace": "2010 PowerPoint main namespace (p14)",
+            "by_base_type": {
+              "CT_LeftRightDirectionTransition": [
+                "conveyor",
+                "ferris",
+                "flip",
+                "gallery",
+                "switch"
+              ],
+              "p:CT_OrientationTransition": [
+                "doors",
+                "window"
+              ],
+              "p:CT_SideDirectionTransition": [
+                "pan",
+                "vortex"
+              ],
+              "p:CT_InOutTransition": [
+                "warp"
+              ],
+              "p:CT_WheelTransition": [
+                "wheelReverse"
+              ],
+              "p:CT_Empty": [
+                "flash",
+                "honeycomb"
+              ],
+              "CT_FlyThroughTransition": [
+                "flythrough"
+              ],
+              "CT_GlitterTransition": [
+                "glitter"
+              ],
+              "CT_PrismTransition": [
+                "prism"
+              ],
+              "CT_RevealTransition": [
+                "reveal"
+              ],
+              "CT_RippleTransition": [
+                "ripple"
+              ],
+              "CT_ShredTransition": [
+                "shred"
+              ]
+            },
+            "count": 19
+          },
+          "viewer_relevance": "Dispatch on the element name. Several effects share one base type and therefore the same attribute set, so the base type alone cannot choose the visual.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.1 Elements (§2.3.1.3 to §2.3.1.33)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.transitionParams",
+          "kind": "attributes",
+          "subject": [
+            "flythrough",
+            "glitter",
+            "prism",
+            "reveal",
+            "ripple",
+            "shred",
+            "conveyor",
+            "doors",
+            "pan",
+            "wheelReverse"
+          ],
+          "value": {
+            "flythrough": {
+              "dir": {
+                "type": "p:ST_TransitionInOutDirectionType",
+                "default": "in"
+              },
+              "hasBounce": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "glitter": {
+              "dir": {
+                "type": "p:ST_TransitionSideDirectionType",
+                "default": "l"
+              },
+              "pattern": {
+                "type": "ST_TransitionPattern",
+                "default": "diamond"
+              }
+            },
+            "prism": {
+              "dir": {
+                "type": "p:ST_TransitionSideDirectionType",
+                "default": "l"
+              },
+              "isContent": {
+                "type": "boolean",
+                "default": false,
+                "meaning": "draw slide content and background as separate layers"
+              },
+              "isInverted": {
+                "type": "boolean",
+                "default": false,
+                "meaning": "concave rather than convex layout during the transition"
+              }
+            },
+            "reveal": {
+              "thruBlk": {
+                "type": "boolean",
+                "default": false,
+                "meaning": "pass through a black frame"
+              },
+              "dir": {
+                "type": "ST_TransitionLeftRightDirectionType",
+                "default": "l"
+              }
+            },
+            "ripple": {
+              "dir": {
+                "type": "ST_TransitionCornerAndCenterDirectionType",
+                "default": "center"
+              }
+            },
+            "shred": {
+              "pattern": {
+                "type": "ST_TransitionShredPattern",
+                "default": "strip"
+              },
+              "dir": {
+                "type": "p:ST_TransitionInOutDirectionType",
+                "default": "in"
+              }
+            },
+            "conveyor_ferris_flip_gallery_switch": {
+              "dir": {
+                "type": "ST_TransitionLeftRightDirectionType",
+                "default": "none stated"
+              }
+            },
+            "doors_window": {
+              "dir": {
+                "type": "orientation direction type inherited from the base transition type",
+                "default": "none stated locally"
+              }
+            },
+            "pan_vortex": {
+              "dir": {
+                "type": "side direction type inherited from the base transition type",
+                "default": "none stated locally"
+              }
+            },
+            "warp_flash_honeycomb": "no local attributes",
+            "wheelReverse": "the wheel spoke count comes from the ISO wheel transition type"
+          },
+          "viewer_relevance": "Apply each attribute default when the attribute is absent. A transition element with no attributes still plays with the defaults listed for its type.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.3.5 CT_FlyThroughTransition; §2.3.3.6 CT_GlitterTransition; §2.3.3.20 CT_PrismTransition; §2.3.3.22 CT_RevealTransition; §2.3.3.23 CT_RippleTransition; §2.3.3.30 CT_ShredTransition"
+            },
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.3.10 CT_LeftRightDirectionTransition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.transitionEnumValues",
+          "kind": "value-space",
+          "subject": [
+            "ST_TransitionCenterDirectionType",
+            "ST_TransitionCornerAndCenterDirectionType",
+            "ST_TransitionLeftRightDirectionType",
+            "ST_TransitionPattern",
+            "ST_TransitionShredPattern"
+          ],
+          "value": {
+            "ST_TransitionCenterDirectionType": [
+              "center"
+            ],
+            "ST_TransitionCornerAndCenterDirectionType": "union of the ISO corner direction token set and the center token",
+            "ST_TransitionLeftRightDirectionType": [
+              "l",
+              "r"
+            ],
+            "ST_TransitionPattern": {
+              "diamond": "diamond tiles",
+              "hexagon": "hexagon tiles"
+            },
+            "ST_TransitionShredPattern": {
+              "strip": "vertical strips",
+              "rectangle": "small rectangles"
+            }
+          },
+          "viewer_relevance": "Accept only these tokens for each simple type. Any other value on these attributes is not a valid transition direction or pattern, and the viewer should fall back to the attribute default.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.4.1 ST_TransitionCenterDirectionType; §2.3.4.2 ST_TransitionCornerAndCenterDirectionType; §2.3.4.3 ST_TransitionLeftRightDirectionType; §2.3.4.4 ST_TransitionPattern; §2.3.4.5 ST_TransitionShredPattern"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.timeOffsetAndBounce",
+          "kind": "value-space",
+          "subject": [
+            "ST_UniversalTimeOffset",
+            "p:transition/@p14:dur",
+            "bounceEnd",
+            "presetBounceEnd"
+          ],
+          "value": {
+            "time_offset_grammar": "a decimal number with an optional fractional part, followed by an optional unit: h, min, s, ms, µs or ns; with no unit the value counts as milliseconds",
+            "dur": {
+              "host": "p:transition, added to CT_SlideTransition",
+              "type": "ST_UniversalTimeOffset",
+              "meaning": "total time the transition runs from start to finish"
+            },
+            "bounceEnd": {
+              "hosts": [
+                "anim",
+                "animMotion",
+                "animRot",
+                "animScale"
+              ],
+              "type": "ST_PositiveFixedPercentage",
+              "meaning": "share of the time node's duration spent on a bounce at the end; the bounce mimics a damped spring-mass system"
+            },
+            "presetBounceEnd": {
+              "host": "cTn in the timing tree",
+              "type": "ST_PositiveFixedPercentage",
+              "meaning": "interface-only preset; playback reads bounceEnd instead"
+            }
+          },
+          "viewer_relevance": "Convert every time value through the unit table before scheduling. Use bounceEnd for playback, and treat presetBounceEnd as informational.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.4.6 ST_UniversalTimeOffset; §2.3.2.3 dur; §2.3.2.1 bounceEnd; §2.3.2.4 presetBounceEnd"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.contentPartBwMode",
+          "kind": "content-model",
+          "subject": [
+            "contentPart",
+            "nvContentPartPr",
+            "xfrm",
+            "bwMode",
+            "extLst"
+          ],
+          "value": {
+            "contentPart_additions": {
+              "children_sequence": [
+                "nvContentPartPr",
+                "xfrm",
+                "extLst"
+              ],
+              "bwMode": "attribute on contentPart (CT_Rel), type a:ST_BlackWhiteMode"
+            },
+            "nvContentPartPr": {
+              "cNvPr": "required, DrawingML non-visual drawing properties",
+              "cNvContentPartPr": "optional, ink content-part properties from MS-ODRAWXML",
+              "nvPr": "required, PresentationML application non-visual properties"
+            },
+            "xfrm": "DrawingML 2-D transform for the content part",
+            "bwMode_meaning": "selects how stored colors are shown in color, black-and-white or grayscale; the stored colors are not changed"
+          },
+          "viewer_relevance": "Apply bwMode only to the drawing of the content part. Keep the stored color data untouched so that a later save preserves it.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.1.20 nvContentPartPr; §2.3.3.2 CT_ContentPartNonVisual; §2.3.1.34 xfrm; §2.3.2.2 bwMode; §2.2.3 Content Part Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.presetTransitionP15",
+          "kind": "value-space",
+          "subject": [
+            "p15:prstTrans",
+            "prst",
+            "invX",
+            "invY"
+          ],
+          "value": {
+            "element": "p15:prstTrans, in the 2012 PowerPoint main namespace (p15)",
+            "prst_names": [
+              "fallOver",
+              "drape",
+              "curtains",
+              "wind",
+              "prestige",
+              "fracture",
+              "crush",
+              "peelOff",
+              "pageCurlDouble",
+              "pageCurlSingle",
+              "airplane",
+              "origami"
+            ],
+            "prst_type": "string; the name selects an internal transition resource",
+            "invX": {
+              "type": "boolean",
+              "default": false,
+              "meaning": "mirror the horizontal direction, turning a leftward preset into a rightward one"
+            },
+            "invY": {
+              "type": "boolean",
+              "default": false,
+              "meaning": "mirror the vertical direction, turning an upward preset into a downward one"
+            }
+          },
+          "viewer_relevance": "Look up the preset name in the table above. When the name is unknown, render the fallback transition; invX and invY can be applied after the lookup.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.4.1.5 prstTrans; §2.4.3.8 CT_PresetTransition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.morphTransition",
+          "kind": "element-type",
+          "subject": [
+            "morph",
+            "CT_MorphTransition",
+            "option",
+            "ST_TransitionMorphOption"
+          ],
+          "value": {
+            "element": "morph, in the 2015 September PowerPoint main namespace (p159)",
+            "type": "CT_MorphTransition",
+            "attributes": {
+              "option": {
+                "required": true,
+                "type": "ST_TransitionMorphOption"
+              }
+            },
+            "ST_TransitionMorphOption": {
+              "byObject": "objects are paired between the two slides and moved",
+              "byWord": "objects and also individual words are paired and moved",
+              "byChar": "objects and also individual characters are paired and moved"
+            },
+            "attribute_extensions": "none"
+          },
+          "viewer_relevance": "Read option to set the matching granularity. Because option is required, a morph element without a valid option token is not a usable morph.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.6.1.1 morph; §2.6.3.1 CT_MorphTransition; §2.6.4.1 ST_TransitionMorphOption"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.morphFallback",
+          "kind": "behavior",
+          "subject": [
+            "morph",
+            "AlternateContent",
+            "fallback transition"
+          ],
+          "value": {
+            "when_understood": "the slide transition is the morph; option decides the matching level",
+            "when_not_understood": "the morph choice is skipped and the plain transition inside the Fallback branch is used",
+            "placement": "morph is one of the choice children of the transition element, and that transition is reached through AlternateContent"
+          },
+          "viewer_relevance": "A reader that does not understand the 2015 September namespace must use the plain transition from the Fallback branch in place of the morph.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2.1 Slide Transition Extensions; §2.6.1.1 morph"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.mediaElement",
+          "kind": "element-type",
+          "subject": [
+            "p14:media",
+            "CT_Media",
+            "trim",
+            "fade",
+            "bmkLst",
+            "r:embed",
+            "r:link"
+          ],
+          "value": {
+            "host": "nvPr extLst, through the ext whose uri is the media GUID (see the registry page)",
+            "element": "media, in the 2010 PowerPoint main namespace (p14)",
+            "type": "CT_Media",
+            "children": {
+              "trim": "CT_MediaTrim, optional, at most one",
+              "fade": "CT_MediaFade, optional, at most one",
+              "bmkLst": "CT_MediaBookmarkList, optional",
+              "extLst": "optional list of future extensions"
+            },
+            "attributes": {
+              "r:embed": "relationship id for embedded media; required unless r:link is present",
+              "r:link": "relationship id for linked media; wins when both attributes are present"
+            },
+            "also": "the DrawingML blob attribute group"
+          },
+          "viewer_relevance": "Resolve the media from r:link when it is present and from r:embed otherwise. Apply trim and fade to the playback window, and expose bookmarks for animation targets.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.1.18 media; §2.3.3.14 CT_Media; §2.2.4 Media Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.mediaTrimFadeBookmarks",
+          "kind": "attributes",
+          "subject": [
+            "trim",
+            "fade",
+            "bmk",
+            "bmkTgt",
+            "bmkName",
+            "spid"
+          ],
+          "value": {
+            "trim": {
+              "type": "CT_MediaTrim",
+              "st": {
+                "meaning": "time removed from the start of playback",
+                "default": "0",
+                "constraint": "less than the media length minus end"
+              },
+              "end": {
+                "meaning": "time removed from the end of playback",
+                "default": "0",
+                "constraint": "less than the media length minus st"
+              }
+            },
+            "fade": {
+              "type": "CT_MediaFade",
+              "in": {
+                "meaning": "length of the fade-in",
+                "default": "0",
+                "constraint": "no greater than the media length minus out"
+              },
+              "out": {
+                "meaning": "length of the fade-out",
+                "default": "0",
+                "constraint": "no greater than the media length minus in"
+              }
+            },
+            "bookmarks": {
+              "bmk": {
+                "type": "CT_MediaBookmark",
+                "name": "string, unique within the list",
+                "time": "time offset from the media start, unique within the list and not beyond the media length"
+              }
+            },
+            "bmkTgt": {
+              "host": "timing target element (tgtEl), as a choice alongside the other target kinds",
+              "type": "CT_MediaBookmarkTarget",
+              "spid": "required, identifies the shape that holds the media",
+              "bmkName": "required, must match a bookmark name in that media's bmkLst"
+            }
+          },
+          "viewer_relevance": "Build the bookmark table once per media. Resolve each bmkTgt by shape id and bookmark name, and ignore it when no matching bookmark exists.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.3.15 CT_MediaFade; §2.3.3.18 CT_MediaTrim; §2.3.3.11 CT_MediaBookmark; §2.3.3.12 CT_MediaBookmarkList; §2.3.1.1 bmkTgt; §2.3.3.13 CT_MediaBookmarkTarget"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.mediaCtrlsAndNarration",
+          "kind": "attribute",
+          "subject": [
+            "showMediaCtrls",
+            "isNarration"
+          ],
+          "value": {
+            "showMediaCtrls": {
+              "host": "showPr extLst, through the ext whose uri is the show-media GUID",
+              "type": "CT_ShowMediaControls",
+              "val": "boolean, required; controls whether media user-interface controls show during the slide show"
+            },
+            "isNarration": {
+              "element": "isNarration, in the 2012 PowerPoint main namespace (p15)",
+              "host": "nvPr extLst, through the narration GUID",
+              "type": "CT_IsNarration",
+              "val": "boolean, optional, default false; marks the shape as narration related",
+              "availability": "the element is absent from PowerPoint 2013 and earlier, and the February 2015 update of PowerPoint 2013 introduced it"
+            }
+          },
+          "viewer_relevance": "Hide media controls when val is false. Treat a missing isNarration as false, and do not infer narration from the shape name or position.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.1.27 showMediaCtrls; §2.3.3.29 CT_ShowMediaControls; §2.4.1.2 isNarration; §2.4.3.5 CT_IsNarration"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.showEventRecords",
+          "kind": "element-type",
+          "subject": [
+            "showEvtLst",
+            "triggerEvt",
+            "playEvt",
+            "stopEvt",
+            "pauseEvt",
+            "resumeEvt",
+            "seekEvt",
+            "nullEvt"
+          ],
+          "value": {
+            "host": "sld extLst, through the show-event GUID",
+            "element": "showEvtLst, in the 2010 PowerPoint main namespace (p14)",
+            "type": "CT_ShowEventRecordList",
+            "children": "zero or more of the seven event records, in any order",
+            "records": {
+              "triggerEvt": {
+                "type": "CT_TriggerEventRecord",
+                "attributes": [
+                  "type (ST_TLTriggerEvent, required)",
+                  "time",
+                  "objId"
+                ]
+              },
+              "playEvt": {
+                "type": "CT_MediaPlaybackEventRecord",
+                "attributes": [
+                  "time",
+                  "objId"
+                ]
+              },
+              "stopEvt": {
+                "type": "CT_MediaPlaybackEventRecord",
+                "attributes": [
+                  "time",
+                  "objId"
+                ]
+              },
+              "pauseEvt": {
+                "type": "CT_MediaPlaybackEventRecord",
+                "attributes": [
+                  "time",
+                  "objId"
+                ]
+              },
+              "resumeEvt": {
+                "type": "CT_MediaPlaybackEventRecord",
+                "attributes": [
+                  "time",
+                  "objId"
+                ]
+              },
+              "seekEvt": {
+                "type": "CT_MediaSeekEventRecord",
+                "attributes": [
+                  "time",
+                  "objId",
+                  "seek (media position to jump to)"
+                ]
+              },
+              "nullEvt": {
+                "type": "CT_NullEventRecord",
+                "attributes": [
+                  "time",
+                  "objId"
+                ],
+                "meaning": "reserved for event kinds added later"
+              }
+            },
+            "time_base": "offset from the start of the slide timeline, not counting transition time",
+            "objId": "drawing id of the shape or media object that the event targets"
+          },
+          "viewer_relevance": "Read the records in the order the time attribute gives. A nullEvt, or any event name the viewer does not know, is skipped without affecting the other records.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.1.26 showEvtLst; §2.3.3.28 CT_ShowEventRecordList; §2.3.3.31 CT_TriggerEventRecord; §2.3.3.16 CT_MediaPlaybackEventRecord; §2.3.3.17 CT_MediaSeekEventRecord; §2.3.3.19 CT_NullEventRecord"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.showImageAndBrowseProps",
+          "kind": "attributes",
+          "subject": [
+            "browseMode",
+            "defaultImageDpi",
+            "discardImageEditData"
+          ],
+          "value": {
+            "browseMode": {
+              "host": "showPr extLst",
+              "type": "CT_BrowseMode",
+              "showStatus": "boolean, default true; whether the status bar is visible in browse mode"
+            },
+            "defaultImageDpi": {
+              "host": "presentationPr extLst",
+              "type": "CT_DefaultImageDpi",
+              "val": "unsigned integer, required; the dots-per-inch used when saving images",
+              "applies_when": "autoCompressPictures is true and useLocalDpi is false"
+            },
+            "discardImageEditData": {
+              "host": "presentationPr extLst",
+              "type": "CT_DiscardImageEditData",
+              "val": "boolean, required; when true, image property data and cropped-out image areas are not written"
+            }
+          },
+          "viewer_relevance": "Apply showStatus only while browse mode is active. Use defaultImageDpi only when its stated compression condition holds, and expect no image edit data when discardImageEditData is true.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.1.2 browseMode; §2.3.3.1 CT_BrowseMode; §2.3.1.5 defaultImageDpi; §2.3.3.3 CT_DefaultImageDpi; §2.3.1.6 discardImageEditData; §2.3.3.4 CT_DiscardImageEditData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.laserTrace",
+          "kind": "element-type",
+          "subject": [
+            "laserClr",
+            "laserTraceLst",
+            "tracePtLst",
+            "tracePt"
+          ],
+          "value": {
+            "laserClr": {
+              "host": "showPr extLst",
+              "type": "a:CT_Color",
+              "meaning": "color used to draw the laser dot"
+            },
+            "laserTraceLst": {
+              "host": "sld extLst",
+              "type": "CT_LaserTraceList",
+              "children": "tracePtLst, zero or more; each is a CT_LaserTrace"
+            },
+            "tracePt": {
+              "type": "CT_LaserTracePoint",
+              "t": "time offset from the slide timeline start, not counting transition time; required",
+              "x": "horizontal position from the slide's top-left corner; required",
+              "y": "vertical position from the slide's top-left corner; required"
+            },
+            "ordering": "the first point in a trace marks where and when the dot appears; the last point marks where and when it disappears"
+          },
+          "viewer_relevance": "Draw the dot along each trace in time order. Use laserClr for the dot color and hide the dot after the final point of the trace.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.1.16 laserClr; §2.3.1.17 laserTraceLst; §2.3.3.7 CT_LaserTrace; §2.3.3.8 CT_LaserTraceList; §2.3.3.9 CT_LaserTracePoint"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.creationAndModIds",
+          "kind": "attributes",
+          "subject": [
+            "creationId",
+            "modId",
+            "CT_RandomId"
+          ],
+          "value": {
+            "creationId": {
+              "host": "cSld extLst",
+              "type": "CT_RandomId",
+              "val": "unsigned integer, required; generated when the slide is created"
+            },
+            "modId": {
+              "host": "nvPr extLst",
+              "type": "CT_RandomId",
+              "val": "unsigned integer, required; regenerated each time the shape is modified",
+              "uniqueness": "unique among the modId values on the same slide"
+            }
+          },
+          "viewer_relevance": "Treat both values as opaque identifiers. The modId uniqueness rule only holds among shapes on the same slide.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.1.4 creationId; §2.3.1.19 modId; §2.3.3.21 CT_RandomId; §2.2.9 Change Tracking Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.sectionList",
+          "kind": "element-type",
+          "subject": [
+            "sectionLst",
+            "section",
+            "sldIdLst",
+            "sldId"
+          ],
+          "value": {
+            "host": "presentation extLst, through the section GUID",
+            "element": "sectionLst, in the 2010 PowerPoint main namespace (p14)",
+            "type": "CT_SectionList",
+            "section": {
+              "cardinality": "one or more",
+              "attributes": {
+                "name": "string",
+                "id": "GUID that is unique within the list"
+              },
+              "children": {
+                "sldIdLst": "CT_SectionSlideIdList, required; holds the slides of this section",
+                "extLst": "optional"
+              }
+            },
+            "sldId": {
+              "type": "CT_SectionSlideIdListEntry",
+              "attributes": {
+                "id": "slide identifier, required"
+              },
+              "cardinality": "zero or more"
+            }
+          },
+          "viewer_relevance": "Build the section tree from the section elements in order, and place each slide by matching its sldId against each section's sldIdLst.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.3.1.25 sectionLst; §2.3.3.25 CT_SectionList; §2.3.3.24 CT_Section; §2.3.3.26 CT_SectionSlideIdList; §2.3.3.27 CT_SectionSlideIdListEntry; §2.2.5 Section Extensions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.chartTrackingAndDesignFlags",
+          "kind": "attribute",
+          "subject": [
+            "chartTrackingRefBased",
+            "designElem"
+          ],
+          "value": {
+            "chartTrackingRefBased": {
+              "element": "in the 2012 PowerPoint main namespace (p15), host presentationPr extLst",
+              "type": "CT_ChartTrackingRefBased",
+              "val": "boolean, required; true means data point properties and data labels in every chart follow their reference, false means they follow their position in the chart"
+            },
+            "designElem": {
+              "element": "in the 2015 PowerPoint main namespace (p16), host nvPr extLst",
+              "type": "CT_DesignElement",
+              "val": "boolean, optional; marks the drawn item as a design element"
+            }
+          },
+          "viewer_relevance": "Apply the chart tracking rule to every chart in the presentation, and read designElem only as a flag that a design element is present.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.4.1.1 chartTrackingRefBased; §2.4.3.1 CT_ChartTrackingRefBased; §2.5.1.1 designElem; §2.5.3.1 CT_DesignElement"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.pptxExt.viewerChecklist",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "Read the transition's extension choice before applying any effect: the 2010 branch carries the 19 p14 effects, the 2012 branch carries p15:prstTrans, and the 2015 September branch carries p159:morph.",
+            "When a namespace is not understood, render the plain transition from the Fallback branch instead of skipping the slide transition entirely.",
+            "Apply the stated attribute defaults for every transition, and reject enum tokens outside the published sets.",
+            "Convert every ST_UniversalTimeOffset through the unit table, with milliseconds as the default unit, before scheduling a transition, animation, or media event.",
+            "Use bounceEnd for animation playback; treat presetBounceEnd as interface state only.",
+            "Take media from r:link when both relationship attributes are present, apply trim and fade to the playback window, and resolve bmkTgt against the media's bookmark list.",
+            "Treat showEvtLst records as ordered by time, skip nullEvt, and do not infer any event that is not recorded.",
+            "Keep showMediaCtrls and isNarration as their stated booleans, with narration defaulting to false when absent."
+          ],
+          "viewer_relevance": "Run this checklist on any slide that carries a p14, p15, p16, or p159 element. It covers the fallback ordering, default values, and the timing units the transition elements depend on.",
+          "provenance": [
+            {
+              "spec": "MS-PPTX",
+              "ref": "§2.2 Extensions (fallback and carrier rules); §2.3 to §2.6 (element, attribute, and type definitions)"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
