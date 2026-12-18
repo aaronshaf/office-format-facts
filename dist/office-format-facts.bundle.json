@@ -1,6 +1,6 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "5d2bf920e34d2f35a6bf19f4a1ad4ca6ef6737389487ae10e1c21d9871429d6e",
+  "sources_sha256": "5d21837fd244e5c5a39fb800102b36c9b0af3f696881d97ab578410b0e27d28f",
   "counts": {
     "fact_sets": 256,
     "facts": 4000,
@@ -85276,7 +85276,7 @@
         },
         {
           "id": "sml.xlsxSlicerTabItem.viewerChecklist",
-          "kind": "checklist",
+          "kind": "behavior",
           "subject": [
             "non-OLAP slicer items"
           ],
@@ -85348,7 +85348,7 @@
           "provenance": [
             {
               "spec": "MS-XLSX",
-              "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.74 CT_OlapSlicerCache"
+              "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.80 CT_OlapSlicerCache"
             }
           ],
           "confidence": "spec-stated"
@@ -85365,7 +85365,7 @@
           "provenance": [
             {
               "spec": "MS-XLSX",
-              "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.75 CT_OlapSlicerCacheRanges"
+              "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.77 CT_OlapSlicerCacheRanges"
             }
           ],
           "confidence": "spec-stated"
@@ -85446,7 +85446,7 @@
           "provenance": [
             {
               "spec": "MS-XLSX",
-              "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.77 CT_OlapSlicerCacheItem, §2.3.2.1.7 Slicer Cross Filtering"
+              "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.74 CT_OlapSlicerCacheItem, §2.3.2.1.7 Slicer Cross Filtering"
             }
           ],
           "confidence": "spec-stated"
@@ -85613,7 +85613,7 @@
         },
         {
           "id": "sml.xlsxSlicerOlapItem.viewerChecklist",
-          "kind": "checklist",
+          "kind": "behavior",
           "subject": [
             "OLAP slicer items"
           ],
