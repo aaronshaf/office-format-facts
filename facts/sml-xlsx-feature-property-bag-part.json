@@ -1,0 +1,134 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-feature-property-bag-part",
+  "facts": [
+    {
+      "id": "sml.xlsxFeatureBag.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.1.22", "Feature Property Bag part", "FeaturePropertyBags"],
+      "value": "The Feature Property Bag part stores typed key-value property bags that extend cell formats and differential formats with controls, mapped complements, and other workbook-scoped feature payloads.",
+      "viewer_relevance": "Treat the part as an indexed bag table referenced from style extensions; worksheet cells never embed the bags inline.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.22 Feature Property Bag, §2.3.9 Feature Property Bag, §2.4.98 FeaturePropertyBags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFeatureBag.partPackaging",
+      "kind": "packaging",
+      "subject": ["application/vnd.ms-excel.featurepropertybag+xml", "FeaturePropertyBag relationship"],
+      "value": {
+        "content_type": "application/vnd.ms-excel.featurepropertybag+xml",
+        "relationship": "office/2022/11/relationships/FeaturePropertyBag",
+        "root": "FeaturePropertyBags (CT_FeaturePropertyBags)",
+        "vocab_path": "office/spreadsheetml/2022/featurepropertybag",
+        "namespace_host": "schemas.microsoft.com"
+      },
+      "viewer_relevance": "Open the workbook relationship target before resolving xfComplement or DXFComplement indexes on the style sheet.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.22 Feature Property Bag, §2.4.98 FeaturePropertyBags, §2.6.234 CT_FeaturePropertyBags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFeatureBag.presenceRule",
+      "kind": "packaging",
+      "subject": ["xfComplement", "DXFComplement", "package requirement"],
+      "value": "Whenever a cell xf carries xfComplement or a differential format dxf carries DXFComplement, the package MUST also include a Feature Property Bag part reachable from the workbook.",
+      "viewer_relevance": "Flag workbooks that declare complements without the bag part as invalid packaging rather than silently dropping control metadata.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.4.99 xfComplement, §2.4.103 DXFComplement, §2.1.22 Feature Property Bag" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFeatureBag.bagsContainer",
+      "kind": "content-model",
+      "subject": ["CT_FeaturePropertyBags", "bag", "bagExt", "count"],
+      "value": {
+        "bag": "unordered list of CT_FeaturePropertyBag records; bagId indices are zero-based positions within this list",
+        "bagExt": "optional CT_BagExtensions siblings referenced through each bag bagExtId attribute",
+        "count": "optional attribute mirroring the number of bag elements for validation"
+      },
+      "viewer_relevance": "Build a stable bag array before dereferencing any bagId or complement index.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.234 CT_FeaturePropertyBags, §2.6.240 CT_BagExtensions" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFeatureBag.kvpModel",
+      "kind": "content-model",
+      "subject": ["CT_FeaturePropertyBag", "key value pairs"],
+      "value": {
+        "type_attribute": "required string naming the bag semantics; subtype rules live in section 2.3.9",
+        "children": {
+          "a": "array-typed property (CT_ArrayFeatureProperty) keyed by k",
+          "bagId": "unsigned index into another bag in the same part",
+          "i": "integer property",
+          "s": "string property",
+          "b": "boolean property",
+          "d": "decimal property",
+          "rel": "package relationship id property"
+        },
+        "optional_attrs": {
+          "bagExtId": "index into bagExt extensions list on the root",
+          "extRef": "unused",
+          "att": "unused"
+        }
+      },
+      "viewer_relevance": "Dispatch on the type token first, then interpret each k-named child using the subtype table for that token.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.9 Feature Property Bag, §2.6.233 CT_FeaturePropertyBag" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFeatureBag.knownTypes",
+      "kind": "mapping",
+      "subject": ["XFComplements", "XFComplement", "XFControls", "Checkbox", "DXFComplements"],
+      "value": {
+        "XFComplements": "root index bag holding MappedFeaturePropertyBags array for cell xfs",
+        "XFComplement": "per-xf payload pointing at XFControls",
+        "XFControls": "cell-control styling pointing at Checkbox bags",
+        "Checkbox": "checkbox control defaults",
+        "DXFComplements": "root index bag holding MappedFeaturePropertyBags array for dxfs"
+      },
+      "viewer_relevance": "Unknown type tokens should round-trip untouched; only the listed tokens have required keys in MS-XLSX.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.9.1 XFComplements through §2.3.9.5 DXFComplements" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFeatureBag.arrayAndBagId",
+      "kind": "content-model",
+      "subject": ["CT_ArrayFeatureProperty", "CT_BagFeatureProperty", "MappedFeaturePropertyBags"],
+      "value": "Array properties use child bagId elements to list zero-based indices of other bags in the same FeaturePropertyBags list. Complement elements on the style sheet reference slots inside the MappedFeaturePropertyBags array, not bag positions directly.",
+      "viewer_relevance": "Normalize complement @i through MappedFeaturePropertyBags before loading XFComplement or Checkbox payloads.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.9.1 XFComplements, §2.6.229 CT_ArrayFeatureProperty, §2.6.230 CT_BagFeatureProperty" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFeatureBag.roundTrip",
+      "kind": "behavior",
+      "subject": ["viewer", "unknown feature property bag types"],
+      "value": [
+        "Preserve bag order and bagId indices on save",
+        "Keep unknown type tokens and extra k children verbatim",
+        "Do not synthesize complements when the bag part is missing",
+        "Validate bagExtId only when bagExt siblings exist"
+      ],
+      "viewer_relevance": "Future Excel features can add new bag types without breaking viewers that only understand checkbox complements today.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.9 Feature Property Bag, §2.6.233 CT_FeaturePropertyBag" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxFeatureBag.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["viewer", "Feature Property Bag part"],
+      "value": [
+        "Detect xfComplementExt or DXFComplementExt on the style sheet",
+        "Open the Feature Property Bag workbook relationship",
+        "Parse CT_FeaturePropertyBags into an indexed bag table",
+        "Locate XFComplements and DXFComplements root bags",
+        "Defer control rendering to the XF control complement page"
+      ],
+      "viewer_relevance": "Packaging load order before walking per-xf or per-dxf complement indexes.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.22 Feature Property Bag, §2.4.98 FeaturePropertyBags" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}

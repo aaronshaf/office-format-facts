@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 2ff0f86989c8
+facts-digest: 67ea883d4512
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 276 |
-| Unique facts | 4252 |
+| Fact sets | 278 |
+| Unique facts | 4270 |
 | Mappings | 52 |
-| Pages | 277 |
+| Pages | 279 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -225,6 +225,8 @@ facts-digest: 2ff0f86989c8
 | sml-views-outlines | 14 | 13 | 0 | 1 | 1 |
 | sml-volatile-deps-and-xml-mappings | 17 | 16 | 0 | 1 | 0 |
 | sml-workbook-cells | 12 | 10 | 0 | 2 | 1 |
+| sml-xlsx-feature-property-bag-part | 9 | 9 | 0 | 0 | 0 |
+| sml-xlsx-feature-property-bag-xf-controls | 9 | 9 | 0 | 0 | 0 |
 | sml-xlsx-formula-grammar-functions | 18 | 17 | 0 | 1 | 0 |
 | sml-xlsx-named-sheet-views-packaging | 20 | 20 | 0 | 0 | 0 |
 | sml-xlsx-named-sheet-views-reconciliation | 20 | 20 | 0 | 0 | 0 |
@@ -306,8 +308,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 276 |
-| Unique facts | 4252 |
+| Fact sets (total) | 278 |
+| Unique facts | 4270 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -522,6 +524,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-views-outlines | 14 | spreadsheet-views-outlines (10) | sheet_outlines | 1 paired, 1 alloy |
 | sml-volatile-deps-and-xml-mappings | 17 | — | — | — |
 | sml-workbook-cells | 12 | spreadsheet-cells (11) | charts, sheet_merges, spreadsheets | 2 paired, 1 alloy |
+| sml-xlsx-feature-property-bag-part | 9 | — | — | — |
+| sml-xlsx-feature-property-bag-xf-controls | 9 | — | — | — |
 | sml-xlsx-formula-grammar-functions | 18 | — | — | — |
 | sml-xlsx-named-sheet-views-packaging | 20 | — | — | — |
 | sml-xlsx-named-sheet-views-reconciliation | 20 | — | — | — |
