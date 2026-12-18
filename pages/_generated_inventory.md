@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 389d7f365195
+facts-digest: 8845601dbb47
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 236 |
-| Unique facts | 3609 |
+| Fact sets | 238 |
+| Unique facts | 3648 |
 | Mappings | 52 |
-| Pages | 237 |
+| Pages | 239 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -227,7 +227,9 @@ facts-digest: 389d7f365195
 | sml-workbook-cells | 12 | 10 | 0 | 2 | 1 |
 | sml-xlsx-formula-grammar-functions | 18 | 17 | 0 | 1 | 0 |
 | sml-xlsx-part-extensions-registry | 19 | 18 | 0 | 1 | 0 |
+| sml-xlsx-pivotvalues-server-formatting | 20 | 19 | 0 | 1 | 0 |
 | sml-xlsx-slicer-structure-examples | 20 | 19 | 0 | 1 | 0 |
+| sml-xlsx-slicers-cube-functions | 19 | 13 | 0 | 6 | 0 |
 | sml-xlsx-threaded-comments-persons-mentions | 18 | 17 | 0 | 1 | 0 |
 | sml-xlsx-threaded-comments-reconciliation | 18 | 15 | 0 | 3 | 0 |
 | style-resolution | 13 | 12 | 1 | 0 | 0 |
@@ -266,8 +268,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 236 |
-| Unique facts | 3609 |
+| Fact sets (total) | 238 |
+| Unique facts | 3648 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -484,7 +486,9 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-workbook-cells | 12 | spreadsheet-cells (11) | charts, sheet_merges, spreadsheets | 2 paired, 1 alloy |
 | sml-xlsx-formula-grammar-functions | 18 | — | — | — |
 | sml-xlsx-part-extensions-registry | 19 | — | — | — |
+| sml-xlsx-pivotvalues-server-formatting | 20 | — | — | — |
 | sml-xlsx-slicer-structure-examples | 20 | — | — | — |
+| sml-xlsx-slicers-cube-functions | 19 | — | — | — |
 | sml-xlsx-threaded-comments-persons-mentions | 18 | — | — | — |
 | sml-xlsx-threaded-comments-reconciliation | 18 | — | — | — |
 | style-resolution | 13 | style-resolution (11) | odf_style_cycles, styles | 2 paired, 2 alloy |

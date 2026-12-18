@@ -1,0 +1,218 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-slicers-cube-functions",
+  "facts": [
+    {
+      "id": "sml.xlsxSlicerCube.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.2.3", "slicers and cube functions"],
+      "value": "This clause ties a slicer cache's name into the workbook defined-name space and states how OLAP cube formulas may read that cache's selection. It adds no new part; it sits between the slicer cache clause (§2.3.2.1) and the slicer style clause (§2.3.2.4).",
+      "viewer_relevance": "Read this rule alongside the slicer cache and slicer view parts. It is a naming and formula-consumption contract layered on top of them.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions, §2.3.2.1 Slicer Cache, §2.3.2.4 Slicer Styles" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.cacheDefinedName",
+      "kind": "mapping",
+      "subject": ["CT_SlicerCacheDefinition/@name", "slicer cache defined name"],
+      "value": "Each slicer cache has exactly one associated defined name, and that name is the value of the name attribute on its CT_SlicerCacheDefinition element.",
+      "viewer_relevance": "Index slicer caches by their name attribute when resolving defined names. Do not derive the name from the source field or from sourceName.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions, §2.6.70 CT_SlicerCacheDefinition" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.nameUniqueness",
+      "kind": "invariant",
+      "subject": ["name attribute", "defined-name scope", "case-insensitive comparison"],
+      "value": {
+        "uniqueness": "the name must be unique within the defined-name scope, compared without regard to case",
+        "grammar": "the name must follow the name production used for workbook formulas and defined names"
+      },
+      "viewer_relevance": "When building the name map, reject a second slicer cache whose name differs only by case from an existing one. Treat that as a structural error, not a silent overwrite.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.70 CT_SlicerCacheDefinition, §2.2.2 Formulas" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.definedNameValue",
+      "kind": "invariant",
+      "subject": ["CT_DefinedName", "slicer cache defined name", "#N/A"],
+      "value": "The CT_DefinedName entry that corresponds to a slicer cache's defined name must hold the #N/A error value as its content.",
+      "viewer_relevance": "Do not evaluate that entry as a range or as a formula. Any other value on a slicer-cache name is a conformance violation to report.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.errorConstantGrammar",
+      "kind": "value-space",
+      "subject": ["#N/A", "error-constant", "formula grammar"],
+      "value": "#N/A is one of the fixed error constants in the formula grammar, alongside the other standard worksheet error literals.",
+      "viewer_relevance": "Decode the slicer-cache defined-name value with the same error decoder used for cell error values rather than a separate string comparison.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.2 Formulas" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.olapGate",
+      "kind": "invariant",
+      "subject": ["slicer source data type", "OLAP", "cube function parameter"],
+      "value": "A cube function may use a slicer cache's defined name as a parameter only when that cache's slicer source data type is OLAP.",
+      "viewer_relevance": "Before accepting a cube-function argument that names a slicer cache, confirm the cache is OLAP-sourced. A tabular or table-sourced cache does not supply a selection to that argument.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions, §2.3.2.1.1 Slicer Source Data" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.cubeParamPurpose",
+      "kind": "behavior",
+      "subject": ["cube function", "selection state", "slicer cache"],
+      "value": "A cube function uses a slicer cache's defined name to refer to the selection state of that cache.",
+      "viewer_relevance": "Resolve the argument to the current selection of the named cache. Do not freeze the selection at the time the formula was last saved.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.cubeNotFromView",
+      "kind": "behavior",
+      "subject": ["cube function", "CT_Slicer", "slicer view"],
+      "value": "The cube-function rule names the slicer cache, not any individual slicer view. A slicer view is reached only indirectly, through the cache it is bound to.",
+      "viewer_relevance": "Do not look up a cube argument among slicer view names. Resolve it against the cache name table.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions, §2.3.2.2.1 Slicer View Relationship to Slicer Cache" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.viewToCacheBinding",
+      "kind": "mapping",
+      "subject": ["CT_Slicer/@cache", "CT_SlicerCacheDefinition/@name", "defined name"],
+      "value": "A slicer view joins its cache by matching the view's cache attribute to the cache's name attribute. That same string is the defined name that cube functions use.",
+      "viewer_relevance": "One key links three things: the view's cache attribute, the cache's name, and the defined-name entry. Resolve all three from one map so they cannot drift apart.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.3.2.3 Slicers and Cube Functions" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.consumerSet",
+      "kind": "content-model",
+      "subject": ["slicer", "PivotTable views", "cube functions", "tables", "charts"],
+      "value": "A slicer filters several kinds of consumers: PivotTable views, cube functions, tables, and charts built on Non-Worksheet PivotTables. Cube functions are one consumer of a cache, alongside the views.",
+      "viewer_relevance": "When a selection changes, propagate it to every consumer bound to the cache, including cube formulas, not only to the pivot view that the user clicked.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2 Slicers" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.olapLevelViews",
+      "kind": "behavior",
+      "subject": ["multi-level OLAP hierarchy", "slicer view", "level attribute"],
+      "value": "For a multi-level OLAP hierarchy, each OLAP level gets its own slicer view, selected by the level attribute. The cache, and therefore the defined name, remains a single object.",
+      "viewer_relevance": "Do not mint one defined name per OLAP level. Create one name per cache and attach several views to it.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2 Slicers, §2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.3.2.3 Slicers and Cube Functions" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.sourceNameOlap",
+      "kind": "mapping",
+      "subject": ["OLAP slicer cache", "sourceName", "MDX unique name"],
+      "value": "For an OLAP slicer cache, the sourceName attribute carries the MDX unique name of the hierarchy being filtered. For other sources it carries a field name instead.",
+      "viewer_relevance": "Key the OLAP selection by hierarchy using sourceName, and key the cube-function argument by cache name. Keep the two keys separate.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1 Slicer Cache, §2.6.70 CT_SlicerCacheDefinition" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.nonOlapNoCubeRead",
+      "kind": "behavior",
+      "subject": ["tabular slicer cache", "table slicer cache", "cube function"],
+      "value": "Tabular and table-sourced caches also have a defined name, but the clause grants cube-function reads only to OLAP caches. A cube formula that names a non-OLAP cache therefore has no defined selection rule to follow.",
+      "viewer_relevance": "Flag a cube formula that references a non-OLAP cache name as unsupported, and show the cell's last cached result rather than inventing a selection.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions, §2.3.2.1.1 Slicer Source Data" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.sharedSelection",
+      "kind": "behavior",
+      "subject": ["multiple slicer views", "one cache", "selection state"],
+      "value": "Several slicer views that bind to one cache all point at the same name, so a cube function that reads that name sees one shared selection, not a per-view selection.",
+      "viewer_relevance": "Store the selection on the cache object. Let every view and every cube formula read it from there.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2 Slicers, §2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.3.2.3 Slicers and Cube Functions" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.reevaluateOnChange",
+      "kind": "behavior",
+      "subject": ["cube formula", "selection change", "recalculation"],
+      "value": "Because the cube function reads the live selection of its cache, a change to that cache's selection should mark dependent cube formulas for recalculation.",
+      "viewer_relevance": "Wire the cache's selection change to the dependents of its defined name. Do not rely on a full-workbook recalculation to pick up the change.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.cachedErrorNoSelection",
+      "kind": "behavior",
+      "subject": ["#N/A defined-name value", "selection source"],
+      "value": "The defined-name value is fixed to the #N/A error, so it carries no selection data. The selection a cube function reads has to come from the slicer cache itself, not from the cached content of the name.",
+      "viewer_relevance": "Never treat the stored #N/A on the name as the selection. Read the selection from the cache object that the name points to.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions, §2.2.2 Formulas" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.timelineParallel",
+      "kind": "content-model",
+      "subject": ["Timeline cache", "CT_TimelineCacheDefinition/@name", "cube functions"],
+      "value": "Timeline caches follow the same defined-name pattern as slicer caches: the name attribute of CT_TimelineCacheDefinition supplies the defined name, its value is #N/A, and OLAP-sourced timelines are the cube-function consumers. The element names differ, so the mapping must be element-specific.",
+      "viewer_relevance": "Share one name-resolution routine for slicers and timelines, but keep the element that supplies the name separate. For timeline selection fields see sml.xlsxExt.timelineStateStylesCube.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.5.3 Timelines and Cube Functions" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.resolveBeforeEval",
+      "kind": "behavior",
+      "subject": ["cube formula", "unresolved name", "load order"],
+      "value": "A cube-function argument that names a slicer cache can only be evaluated once that cache's name is known. A name with no matching slicer cache is a broken link.",
+      "viewer_relevance": "Load the slicer cache parts and build the name map before evaluating cube formulas. Surface an unmatched name as a broken reference.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions, §2.6.70 CT_SlicerCacheDefinition" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerCube.cubeFunctionGlossary",
+      "kind": "content-model",
+      "subject": ["cube function", "glossary"],
+      "value": "A cube function is a worksheet function used to extract and display data sets and values from an OLAP source.",
+      "viewer_relevance": "Treat cube functions as read-only OLAP queries. Their results depend on OLAP connections, so do not expect them to return ordinary cell data.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§1.1 Glossary" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
