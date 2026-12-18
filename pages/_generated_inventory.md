@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 7896b852cd0c
+facts-digest: d6c27586419a
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 268 |
-| Unique facts | 4176 |
+| Fact sets | 270 |
+| Unique facts | 4198 |
 | Mappings | 52 |
-| Pages | 269 |
+| Pages | 271 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -236,6 +236,7 @@ facts-digest: 7896b852cd0c
 | sml-xlsx-pivotvalues-server-formatting | 20 | 19 | 0 | 1 | 0 |
 | sml-xlsx-rich-value-array-entity | 14 | 13 | 0 | 1 | 0 |
 | sml-xlsx-rich-value-error-types | 17 | 16 | 0 | 1 | 0 |
+| sml-xlsx-rich-value-format-properties | 12 | 12 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-formatted-number | 11 | 10 | 0 | 1 | 0 |
 | sml-xlsx-rich-value-hyperlink | 11 | 10 | 0 | 1 | 0 |
 | sml-xlsx-rich-value-image-url-local | 26 | 17 | 0 | 9 | 0 |
@@ -244,6 +245,7 @@ facts-digest: 7896b852cd0c
 | sml-xlsx-rich-value-source-attribution | 12 | 12 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-special-keys-flags | 13 | 13 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-stock-history-cache | 8 | 7 | 0 | 1 | 0 |
+| sml-xlsx-rich-value-styles-part | 10 | 10 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-supporting-property-bags | 11 | 10 | 0 | 1 | 0 |
 | sml-xlsx-rich-value-web-image | 19 | 16 | 0 | 3 | 0 |
 | sml-xlsx-slicer-cache-pivot-view | 20 | 20 | 0 | 0 | 0 |
@@ -298,8 +300,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 268 |
-| Unique facts | 4176 |
+| Fact sets (total) | 270 |
+| Unique facts | 4198 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -525,6 +527,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-xlsx-pivotvalues-server-formatting | 20 | — | — | — |
 | sml-xlsx-rich-value-array-entity | 14 | — | — | — |
 | sml-xlsx-rich-value-error-types | 17 | — | — | — |
+| sml-xlsx-rich-value-format-properties | 12 | — | — | — |
 | sml-xlsx-rich-value-formatted-number | 11 | — | — | — |
 | sml-xlsx-rich-value-hyperlink | 11 | — | — | — |
 | sml-xlsx-rich-value-image-url-local | 26 | — | — | — |
@@ -533,6 +536,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-xlsx-rich-value-source-attribution | 12 | — | — | — |
 | sml-xlsx-rich-value-special-keys-flags | 13 | — | — | — |
 | sml-xlsx-rich-value-stock-history-cache | 8 | — | — | — |
+| sml-xlsx-rich-value-styles-part | 10 | — | — | — |
 | sml-xlsx-rich-value-supporting-property-bags | 11 | — | — | — |
 | sml-xlsx-rich-value-web-image | 19 | — | — | — |
 | sml-xlsx-slicer-cache-pivot-view | 20 | — | — | — |
