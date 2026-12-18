@@ -1,0 +1,136 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-source-attribution",
+  "facts": [
+    {
+      "id": "sml.xlsxRichSrcAttr.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.6.1.9", "_sourceattribution", "provenance metadata"],
+      "value": "The SourceAttribution rich-value type packages human-readable provenance for a connected value: where the data came from and, optionally, license or rights wording. It is a first-class structure type separate from image-specific attribution side bags.",
+      "viewer_relevance": "Render provenance chips or footnotes from SourceAttribution rows referenced by r-typed keys on other rich values.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.9 SourceAttribution Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSrcAttr.typeToken",
+      "kind": "content-model",
+      "subject": ["_sourceattribution", "CT_RichValueStructure/@t"],
+      "value": "Identify SourceAttribution records by structure/@t equal to _sourceattribution on CT_RichValueStructure.",
+      "viewer_relevance": "Branch decoders on @t before reading key columns.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.9 SourceAttribution Type, §2.6.180 CT_RichValueStructure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSrcAttr.requiredSource",
+      "kind": "attributes",
+      "subject": ["Source KVP", "CT_Key/@n", "CT_Key/@t"],
+      "value": {
+        "key_name": "Source",
+        "value_types": "s (plain string) or r (nested rich-value reference)",
+        "nested_target": "when r, the referenced structure MUST decode as the Hyperlink rich-value type (_hyperlink)"
+      },
+      "viewer_relevance": "Accept either a caption string or follow r to _hyperlink for Address and optional Text.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.9 SourceAttribution Type, §2.3.6.1.5 Hyperlink Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSrcAttr.optionalLicense",
+      "kind": "attributes",
+      "subject": ["License KVP"],
+      "value": {
+        "key_name": "License",
+        "presence": "optional",
+        "value_types": "s (plain string) or r (nested _hyperlink)"
+      },
+      "viewer_relevance": "Show license text inline or as a hyperlink label when the r branch resolves to _hyperlink.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.9 SourceAttribution Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSrcAttr.hyperlinkNestingRules",
+      "kind": "behavior",
+      "subject": ["nested _hyperlink from Source or License"],
+      "value": [
+        "Resolve r indices through the rich-value structure table before reading Address",
+        "Treat missing Text on the nested hyperlink as an unlabeled target",
+        "Do not require License when Source alone satisfies provenance display"
+      ],
+      "viewer_relevance": "Keep hyperlink resolution identical to standalone _hyperlink cards.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.9 SourceAttribution Type, §2.3.6.1.5 Hyperlink Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSrcAttr.listedKeyFlags",
+      "kind": "default",
+      "subject": ["Source", "License", "rich value key flags"],
+      "value": "Key-flag tables in §2.3.6.1.9 apply only to KVPs other than the documented Source and License keys; those two keys use their own flag definitions from the type section.",
+      "viewer_relevance": "Do not assume ShowInCardView defaults from §2.3.6.3 for Source or License themselves.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.9 SourceAttribution Type, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSrcAttr.otherKeyFlagDefaults",
+      "kind": "default",
+      "subject": ["additional KVPs on _sourceattribution"],
+      "value": {
+        "ShowInCardView": true,
+        "ShowInDotNotation": true,
+        "ShowInAutoComplete": true
+      },
+      "viewer_relevance": "Surface vendor-specific extension keys in card UI unless type metadata overrides flags.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.9 SourceAttribution Type, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSrcAttr.imageUrlAttributionRef",
+      "kind": "mapping",
+      "subject": ["_imageurl", "Attribution key", "_sourceattribution"],
+      "value": "ImageUrl rich values may optionally carry an Attribution key typed r pointing at a nested _sourceattribution row, reusing the same Source and License columns for picture provenance.",
+      "viewer_relevance": "When ImageUrl lists Attribution as r, decode the target as _sourceattribution rather than a supporting property bag.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.6 ImageUrl Type, §2.3.6.1.9 SourceAttribution Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSrcAttr.webImageSpbAttribution",
+      "kind": "mapping",
+      "subject": ["_webimage", "Attribution spb index"],
+      "value": "Web Image rich values may instead reference a supporting property bag index for attribution metadata; that path parallels but does not replace standalone _sourceattribution structures referenced by r.",
+      "viewer_relevance": "Support both r→_sourceattribution on ImageUrl and spb side bags on WebImage when producers choose different packaging.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.11 Web Image Type, §2.3.6.1.9 SourceAttribution Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSrcAttr.stringVsReferenceDisplay",
+      "kind": "behavior",
+      "subject": ["Source", "License", "display"],
+      "value": "When a key stores s, render the stored string directly. When it stores r, render using nested hyperlink rules (Address target, Text caption) without inventing a caption from unrelated keys.",
+      "viewer_relevance": "Avoid double-wrapping provenance strings that are already human readable.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.9 SourceAttribution Type, §2.3.6.1.5 Hyperlink Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSrcAttr.minimumCardinality",
+      "kind": "invariant",
+      "subject": ["_sourceattribution", "required keys"],
+      "value": "Every _sourceattribution structure MUST include the Source KVP; omitting Source makes the record non-conformant even if License is present.",
+      "viewer_relevance": "Fail soft to hidden provenance when Source is missing rather than guessing from License alone.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.9 SourceAttribution Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSrcAttr.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["SourceAttribution viewer pipeline"],
+      "value": [
+        "Confirm structure/@t is _sourceattribution",
+        "Read Source (required) as s or r→_hyperlink",
+        "Read License when present with the same typing rules",
+        "Apply §2.3.6.1.9 key flags only to extension KVPs",
+        "Honor referencing keys on ImageUrl or entity cards that point at this row"
+      ],
+      "viewer_relevance": "Single checklist for provenance popovers across data types.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.9 SourceAttribution Type" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}

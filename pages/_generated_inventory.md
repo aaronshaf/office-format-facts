@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: dc094bf6b701
+facts-digest: 484923e9c153
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 258 |
-| Unique facts | 4034 |
+| Fact sets | 260 |
+| Unique facts | 4054 |
 | Mappings | 52 |
-| Pages | 259 |
+| Pages | 261 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -236,6 +236,8 @@ facts-digest: dc094bf6b701
 | sml-xlsx-pivotvalues-server-formatting | 20 | 19 | 0 | 1 | 0 |
 | sml-xlsx-rich-value-linked-entity-variants | 17 | 17 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-service-custom-function-types | 17 | 17 | 0 | 0 | 0 |
+| sml-xlsx-rich-value-source-attribution | 12 | 12 | 0 | 0 | 0 |
+| sml-xlsx-rich-value-stock-history-cache | 8 | 7 | 0 | 1 | 0 |
 | sml-xlsx-slicer-cache-pivot-view | 20 | 20 | 0 | 0 | 0 |
 | sml-xlsx-slicer-cache-pivotcache | 20 | 20 | 0 | 0 | 0 |
 | sml-xlsx-slicer-cache-table-column | 20 | 18 | 0 | 2 | 0 |
@@ -288,8 +290,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 258 |
-| Unique facts | 4034 |
+| Fact sets (total) | 260 |
+| Unique facts | 4054 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -515,6 +517,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-xlsx-pivotvalues-server-formatting | 20 | — | — | — |
 | sml-xlsx-rich-value-linked-entity-variants | 17 | — | — | — |
 | sml-xlsx-rich-value-service-custom-function-types | 17 | — | — | — |
+| sml-xlsx-rich-value-source-attribution | 12 | — | — | — |
+| sml-xlsx-rich-value-stock-history-cache | 8 | — | — | — |
 | sml-xlsx-slicer-cache-pivot-view | 20 | — | — | — |
 | sml-xlsx-slicer-cache-pivotcache | 20 | — | — | — |
 | sml-xlsx-slicer-cache-table | 20 | — | — | — |

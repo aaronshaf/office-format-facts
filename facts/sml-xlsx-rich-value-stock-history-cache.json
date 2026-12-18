@@ -1,0 +1,83 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-stock-history-cache",
+  "facts": [
+    {
+      "id": "sml.xlsxRichStockCache.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.6.1.10", "_stockhistorycache"],
+      "value": "The Stock History Cache rich-value type holds an optional in-memory cache of historical stock quotes retrieved from a connected data service. It exists to speed repeated rendering or calculation, not to carry authoritative workbook state.",
+      "viewer_relevance": "Treat cached rows as accelerators: display history if present, but never require them for correctness.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.10 Stock History Cache Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStockCache.typeToken",
+      "kind": "content-model",
+      "subject": ["_stockhistorycache", "CT_RichValueStructure/@t"],
+      "value": "Identify stock history cache records by structure/@t equal to _stockhistorycache on CT_RichValueStructure.",
+      "viewer_relevance": "Skip specialized decoding for other @t tokens when historical data is absent.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.10 Stock History Cache Type, §2.6.180 CT_RichValueStructure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStockCache.ephemeralPersistence",
+      "kind": "behavior",
+      "subject": ["save", "persist", "_stockhistorycache"],
+      "value": "Producers MAY omit _stockhistorycache payloads when persisting a workbook because the cache is performance-only and might not round-trip through save.",
+      "viewer_relevance": "On open, refresh historical series from the service when the cache row is missing instead of treating absence as user data loss.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.10 Stock History Cache Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStockCache.performanceRole",
+      "kind": "behavior",
+      "subject": ["historical stock data", "service cache"],
+      "value": "The cache mirrors historical stock data already available from the connected service; readers SHOULD prefer fresh service results when online yet MAY reuse cached KVPs offline for responsiveness.",
+      "viewer_relevance": "Label UI as cached when timestamps or service refresh flags indicate staleness on sibling entity rows.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.10 Stock History Cache Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStockCache.optionalPresence",
+      "kind": "invariant",
+      "subject": ["workbook completeness", "_stockhistorycache"],
+      "value": "No MS-XLSX clause in §2.3.6.1.10 mandates specific key names on the cache structure; absence of the entire _stockhistorycache row is conformant when producers choose not to embed history.",
+      "viewer_relevance": "Do not block file open or formula evaluation when the cache part is missing.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.10 Stock History Cache Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStockCache.entityRelationship",
+      "kind": "mapping",
+      "subject": ["linked stock entities", "_stockhistorycache"],
+      "value": "Stock history caches typically accompany linked-entity rich values that expose market symbols; join through r-typed cross references on the parent card when the producer wires cache and entity rows together.",
+      "viewer_relevance": "Resolve %cvi or sibling r keys on the entity wrapper before reading cached history KVPs.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.10 Stock History Cache Type, §2.3.6.1.7 Linked Entity Types" }],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxRichStockCache.saveDiscardPolicy",
+      "kind": "behavior",
+      "subject": ["producer", "save pipeline"],
+      "value": "Implementations that write workbooks SHOULD drop _stockhistorycache structures on save unless they intentionally snapshot service history for offline review, because the type is documented as potentially non-persisted.",
+      "viewer_relevance": "Expect file size shrinkage after save-and-reopen cycles when only volatile caches were present.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.10 Stock History Cache Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStockCache.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["stock history cache pipeline"],
+      "value": [
+        "Detect structure/@t _stockhistorycache",
+        "Use cache KVPs only as a performance shortcut",
+        "Re-fetch from the data service when cache rows disappear after save",
+        "Keep chart axes consistent with fresh quotes when connectivity is available"
+      ],
+      "viewer_relevance": "Avoid binding formula errors to missing cache rows.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.10 Stock History Cache Type" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}
