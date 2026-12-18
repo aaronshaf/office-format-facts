@@ -1,0 +1,112 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-structure-part",
+  "facts": [
+    {
+      "id": "sml.xlsxRichStruct.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.1.11", "Rich Value Structure part", "rvStructures"],
+      "value": "The Rich Value Structure part defines the schema rows that rvData instances reference. Each CT_RichValueStructure names a type token and orders the keys whose values appear in parallel CT_Value children.",
+      "viewer_relevance": "Load structures immediately after rvData; every consumer joins on structure/@s before reading field payloads.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.11 Rich Value Structure, §2.4.78 rvStructures, §2.6.181 CT_RichValueStructures" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStruct.partPackaging",
+      "kind": "packaging",
+      "subject": ["application/vnd.ms-excel.rdRichValueStructure+xml", "rdRichValueStructure relationship"],
+      "value": {
+        "content_type": "application/vnd.ms-excel.rdRichValueStructure+xml",
+        "relationship": "office/2017/06/relationships/rdRichValueStructure",
+        "root": "rvStructures (CT_RichValueStructures)",
+        "vocab_path": "office/spreadsheetml/2017/richdata",
+        "namespace_host": "schemas.microsoft.com",
+        "incoming": "implicit from the Rich Value Data part only"
+      },
+      "viewer_relevance": "Never search workbook or worksheet parts for rvStructures; always traverse from rvData.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.11 Rich Value Structure, §2.4.78 rvStructures" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStruct.prerequisitePair",
+      "kind": "packaging",
+      "subject": ["Rich Value Data part"],
+      "value": "A Rich Value Structure part cannot exist without its originating Rich Value Data part. The data part MUST emit the implicit rdRichValueStructure relationship whose target is this part.",
+      "viewer_relevance": "If structure loads but data does not, treat the package as invalid rather than orphan structures.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.10 Rich Value Data, §2.1.11 Rich Value Structure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStruct.optionalTypesLink",
+      "kind": "packaging",
+      "subject": ["Rich Value Types part", "rdRichValueTypes"],
+      "value": "When authors ship a type registry, the structure part MAY expose an optional implicit relationship to rvTypesInfo using office/2017/06/relationships/rdRichValueTypes.",
+      "viewer_relevance": "After parsing structures, follow the optional types link to merge per-type key flags before rendering cards.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.16 Rich Value Types, §2.1.11 Rich Value Structure, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStruct.structuresContainer",
+      "kind": "content-model",
+      "subject": ["CT_RichValueStructures", "@count", "s children"],
+      "value": {
+        "s": "zero or more CT_RichValueStructure rows in document order",
+        "count": "required unsigned count; number of s elements MUST equal count and MUST NOT exceed 2147483647",
+        "extLst": "optional future extensions"
+      },
+      "viewer_relevance": "Build a zero-based array indexed by CT_RichValue/@s only after count validation succeeds.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.181 CT_RichValueStructures" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStruct.structureRow",
+      "kind": "content-model",
+      "subject": ["CT_RichValueStructure", "@t", "k children"],
+      "value": {
+        "t": "required type name token matched by CT_RichValue rows sharing this structure index",
+        "k": "one or more CT_Key definitions listing key order, case-insensitive unique names, and value data types"
+      },
+      "viewer_relevance": "Dispatch to §2.3.6.1 type behavior using @t, then treat underscore-prefixed tokens as reserved families with extra rules.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.180 CT_RichValueStructure, §2.3.6.1 Rich Values" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStruct.keyDefinition",
+      "kind": "content-model",
+      "subject": ["CT_Key", "@n", "@t"],
+      "value": {
+        "n": "required key name, case insensitive, unique within the structure, at most 255 characters",
+        "t": "ST_RichValueValueType for the paired CT_Value; defaults to ordinary scalar d when omitted"
+      },
+      "viewer_relevance": "Drive CT_Value parsing from key order: index i always corresponds to the ith k child, not lexical name sorting.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.163 CT_Key" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStruct.joinAlgorithm",
+      "kind": "behavior",
+      "subject": ["CT_RichValue/@s", "structure lookup", "key/value zip"],
+      "value": "For each CT_RichValue, fetch structures/s[@s], read structure/@t, iterate keys in document order, and bind CT_Value children by shared zero-based index. Apply the key @t to interpret each slot, delegating a/r/spb indices to sibling parts on rvData.",
+      "viewer_relevance": "Central join primitive reused by cards, dot notation, and formula metadata across all rich value types.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.175 CT_RichValue, §2.6.180 CT_RichValueStructure, §2.3.6 Rich Data" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStruct.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["viewer", "rich value structure"],
+      "value": [
+        "Open rvStructures from the rvData implicit relationship",
+        "Validate CT_RichValueStructures/@count",
+        "Index each structure row by document order for @s lookups",
+        "Record structure/@t before reading keys",
+        "Zip k order with CT_Value positions on the matching rv row",
+        "Optionally load rvTypesInfo via structure outgoing rel",
+        "Hand joined fields to type-specific §2.3.6.1 renderers"
+      ],
+      "viewer_relevance": "Structure-side steps that pair with the rvData checklist to materialize rich cells.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.11 Rich Value Structure, §2.3.6 Rich Data" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}

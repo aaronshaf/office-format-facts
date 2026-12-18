@@ -1,0 +1,128 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-data-part",
+  "facts": [
+    {
+      "id": "sml.xlsxRichData.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.1.10", "Rich Value Data part", "rvData"],
+      "value": "The Rich Value Data part stores every CT_RichValue payload for the workbook. Its root lists rich value instances that worksheet metadata and formulas reference through the XLRICHVALUE future-metadata channel.",
+      "viewer_relevance": "Treat rvData as the authoritative value store; cached worksheet scalars are fallbacks when rich payloads cannot be resolved.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.10 Rich Value Data, §2.4.77 rvData, §2.6.177 CT_RichValueData" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichData.partPackaging",
+      "kind": "packaging",
+      "subject": ["application/vnd.ms-excel.rdRichValue+xml", "rdRichValue relationship"],
+      "value": {
+        "content_type": "application/vnd.ms-excel.rdRichValue+xml",
+        "relationship": "office/2017/06/relationships/rdRichValue",
+        "root": "rvData (CT_RichValueData)",
+        "vocab_path": "office/spreadsheetml/2017/richdata",
+        "namespace_host": "schemas.microsoft.com",
+        "incoming": "implicit from the Metadata part"
+      },
+      "viewer_relevance": "Discover rvData through metadata.xml before opening worksheet cells that carry @vm or XLRICHVALUE rvb blocks.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.10 Rich Value Data, §2.4.77 rvData, §2.2.4.4 Metadata" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichData.coreCoRequirement",
+      "kind": "packaging",
+      "subject": ["Rich Value Structure part"],
+      "value": "Shipping a Rich Value Data part requires a paired Rich Value Structure part in the same package. Evaluators must load both before interpreting any CT_RichValue row.",
+      "viewer_relevance": "Fail fast when rvStructures is missing even if rvData parses; @s indexes would be meaningless.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.10 Rich Value Data, §2.1.11 Rich Value Structure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichData.outgoingImplicitGraph",
+      "kind": "packaging",
+      "subject": ["Rich Value Data part", "implicit OPC children"],
+      "value": {
+        "always": {
+          "structure": "office/2017/06/relationships/rdRichValueStructure → rvStructures"
+        },
+        "when_payloads_exist": {
+          "array": "office/2017/06/relationships/rdArray → arrayData",
+          "supporting_bag": "office/2017/06/relationships/rdSupportingPropertyBag → supportingPropertyBags",
+          "bag_structure": "office/2017/06/relationships/rdSupportingPropertyBagStructure → spbStructures (from bag data)",
+          "web_image_srd": "office/2020/07/relationships/rdRichValueWebImage → webImagesSrd",
+          "rich_value_rels": "office/2022/10/relationships/richValueRel → richValueRels"
+        }
+      },
+      "viewer_relevance": "Enumerate rvData outgoing implicit relationships once, then lazily load optional siblings referenced by typed value indexes.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.10–§2.1.21 rich value packaging, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichData.rvDataContainer",
+      "kind": "content-model",
+      "subject": ["CT_RichValueData", "@count", "rv children"],
+      "value": {
+        "rv": "zero or more CT_RichValue elements in document order",
+        "count": "required unsigned count; number of rv elements MUST equal count and MUST NOT exceed 2147483647",
+        "extLst": "optional future extensions"
+      },
+      "viewer_relevance": "Reject mismatched counts before building indexes used by metadata rvb and worksheet @vm.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.177 CT_RichValueData" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichData.richValueRow",
+      "kind": "content-model",
+      "subject": ["CT_RichValue", "@s", "v sequence", "fb"],
+      "value": {
+        "s": "required zero-based index into CT_RichValueStructures/s rows on the structure part",
+        "v": "one or more CT_Value children; position i pairs with key i from the chosen structure",
+        "fb": "optional CT_RichValueFallback string stand-in when the type cannot be rendered"
+      },
+      "viewer_relevance": "Zip structure keys with values by index; apply fb when structure/@t is unknown or data is incomplete.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.175 CT_RichValue, §2.6.178 CT_RichValueFallback, §2.6.180 CT_RichValueStructure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichData.typedValueIndexes",
+      "kind": "behavior",
+      "subject": ["ST_RichValueValueType", "CT_Value", "index semantics"],
+      "value": {
+        "a": "zero-based index into CT_Array rows on the arrayData part",
+        "r": "zero-based index into an earlier CT_RichValue in the same rvData list (forward references forbidden)",
+        "spb": "zero-based index into CT_SupportingPropertyBag rows on the supportingPropertyBag part"
+      },
+      "viewer_relevance": "Resolve a/r/spb typed slots before applying type-specific §2.3.6.1 display rules on the remaining scalar keys.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.175 CT_RichValue, §2.3.6.1 Rich Values" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichData.metadataBinding",
+      "kind": "behavior",
+      "subject": ["XLRICHVALUE", "rvb", "CT_RichValueBlock", "c/@vm"],
+      "value": "Worksheet metadata registers an XLRICHVALUE futureMetadata block whose rvb/@i is a zero-based CT_RichValue index. ECMA worksheet cells may also expose @vm as a separate 1-based metadata index into the same logical rich value list.",
+      "viewer_relevance": "Normalize metadata rvb and worksheet @vm into a single zero-based rvData index before loading structure/@t.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.4 Metadata, §2.4.76 rvb, §2.6.176 CT_RichValueBlock" },
+        { "spec": "ECMA-376", "edition": "5th", "ref": "Part 1 §18.3.1.4 c/@vm, §18.9 metadata" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichData.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["viewer", "rich value data"],
+      "value": [
+        "Follow Metadata implicit rdRichValue to rvData",
+        "Require rvStructures before parsing rv rows",
+        "Validate CT_RichValueData/@count against rv children",
+        "For each rv, load structure[@s] and zip keys with v elements",
+        "Resolve a/r/spb typed slots into sibling parts",
+        "Map XLRICHVALUE rvb/@i or worksheet @vm to the rv index",
+        "Use CT_RichValueFallback when structure types are unknown"
+      ],
+      "viewer_relevance": "Ordered load and join steps for MS-XLSX rich value payloads rooted at rvData.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.10 Rich Value Data, §2.3.6 Rich Data" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}
