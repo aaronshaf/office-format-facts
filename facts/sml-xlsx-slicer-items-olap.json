@@ -1,0 +1,201 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-slicer-items-olap",
+  "facts": [
+    {
+      "id": "sml.xlsxSlicerOlapItem.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.2.1.6.2", "OLAP Slicer Items"],
+      "value": "OLAP slicer items represent members within OLAP hierarchy levels; the olap slicer cache stores them in level-scoped ranges plus a separate selections block for filter state.",
+      "viewer_relevance": "Parse levelData sections before flattening members for a slicer view bound to a hierarchy level.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.hierarchyMemberSemantics",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.2.1.6", "OLAP hierarchy"],
+      "value": "For OLAP source data the cache tracks an OLAP hierarchy and each slicer item corresponds to a member at a level within that hierarchy rather than a flat pivot cache field index.",
+      "viewer_relevance": "Pair each cached row with hierarchy unique names and level metadata from the pivot OLAP cache.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6 Slicer Items, §2.3.2.1.6.2 OLAP Slicer Items" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.olapBranchRoot",
+      "kind": "content-model",
+      "subject": ["CT_OlapSlicerCache"],
+      "value": "CT_OlapSlicerCache under slicerCacheData anchors OLAP item encoding and owns descendant level and range structures.",
+      "viewer_relevance": "Enter OLAP item parsing only when olapSlicerCache is present on the cache definition data child.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.74 CT_OlapSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.rangesPerLevel",
+      "kind": "content-model",
+      "subject": ["CT_OlapSlicerCacheRanges", "OLAP level"],
+      "value": "Each OLAP level in the cache can expose a ranges collection that partitions cached members into contiguous windows for that level.",
+      "viewer_relevance": "Iterate ranges under the matching levelData node when paging long member lists.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.75 CT_OlapSlicerCacheRanges" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.levelDataOrdering",
+      "kind": "content-model",
+      "subject": ["CT_OlapSlicerCacheLevelData", "member order"],
+      "value": "The ordered OLAP member list in source data for a level follows sortOrder and crossFilter on the enclosing CT_OlapSlicerCacheLevelData element.",
+      "viewer_relevance": "Apply level sort and cross-filter enums before interpreting startItem offsets inside ranges.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.78 CT_OlapSlicerCacheLevelData" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.startItemOffset",
+      "kind": "attributes",
+      "subject": "CT_OlapSlicerCacheRange/@startItem",
+      "value": "Range headers carry a startItem counter that marks where this window begins inside the level-wide member ordering established by the parent levelData node.",
+      "viewer_relevance": "Translate a row position inside the window by adding startItem before comparing against cube member ordinals.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.76 CT_OlapSlicerCacheRange" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.rangeWindowAlignment",
+      "kind": "invariant",
+      "subject": ["CT_OlapSlicerCacheRange/@startItem"],
+      "value": "startItem MUST be zero or a multiple of one thousand when partitioning OLAP member windows.",
+      "viewer_relevance": "Validate range headers when simulating server-style paging of large hierarchies.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.76 CT_OlapSlicerCacheRange" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.rangeItemCap",
+      "kind": "invariant",
+      "subject": ["CT_OlapSlicerCacheRange", "CT_OlapSlicerCacheItem count"],
+      "value": "Each range MUST contain at least one and at most one thousand OLAP slicer cache item child elements.",
+      "viewer_relevance": "Split oversized member blocks into additional ranges with aligned startItem offsets.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.76 CT_OlapSlicerCacheRange, §2.3.2.1.6.2 OLAP Slicer Items" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.cachedRowElement",
+      "kind": "content-model",
+      "subject": ["CT_OlapSlicerCacheItem", "range member"],
+      "value": "Each CT_OlapSlicerCacheItem inside a range describes one cached OLAP member row for the associated level, including whether data exists after filtering.",
+      "viewer_relevance": "Read nd on OLAP item rows when painting disabled members under cross filtering.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.77 CT_OlapSlicerCacheItem, §2.3.2.1.7 Slicer Cross Filtering" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.selectionsContainer",
+      "kind": "content-model",
+      "subject": ["CT_OlapSlicerCacheSelections"],
+      "value": "OLAP items selected for filtering are listed in CT_OlapSlicerCacheSelections rather than relying solely on per-row selection flags in cached ranges.",
+      "viewer_relevance": "Merge selections elements with cached range rows when applying OLAP manual filters.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.81 CT_OlapSlicerCacheSelections" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.selectionEntry",
+      "kind": "content-model",
+      "subject": ["CT_OlapSlicerCacheSelection"],
+      "value": "Each CT_OlapSlicerCacheSelection names an individual OLAP member participating in the active filter set for the cache.",
+      "viewer_relevance": "Map selection tuples to cube tuples on linked pivot views when syncing manual filters.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.82 CT_OlapSlicerCacheSelection" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.filterVsCacheRows",
+      "kind": "behavior",
+      "subject": ["cached range", "filter selection"],
+      "value": "Cached ranges materialize visible member windows while the selections block carries the authoritative filter membership for OLAP slicers.",
+      "viewer_relevance": "Do not infer filter state from range presence alone; always read selections for OLAP branches.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.levelUniqueName",
+      "kind": "attributes",
+      "subject": "CT_OlapSlicerCacheLevelData/@uniqueName",
+      "value": "uniqueName identifies which OLAP level within the hierarchy owns the nested ranges and ordering attributes.",
+      "viewer_relevance": "Match view olapLevel bindings to the levelData node with the same uniqueName.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.78 CT_OlapSlicerCacheLevelData, §2.3.2.2.1 Slicer View Relationship to Slicer Cache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.levelSortOrder",
+      "kind": "content-model",
+      "subject": ["CT_OlapSlicerCacheLevelData/@sortOrder"],
+      "value": "OLAP level sortOrder participates in ordering the full member list that startItem indexes reference.",
+      "viewer_relevance": "Re-sort UI rows when level sortOrder changes even if range payloads are unchanged.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.78 CT_OlapSlicerCacheLevelData" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.levelCrossFilter",
+      "kind": "content-model",
+      "subject": ["CT_OlapSlicerCacheLevelData/@crossFilter"],
+      "value": "OLAP level crossFilter controls presentation of members with nd indicating no data for that level under cross filtering.",
+      "viewer_relevance": "Apply per-level crossFilter when multiple OLAP levels surface in one cache.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.7 Slicer Cross Filtering, §2.3.2.1.6.2 OLAP Slicer Items, §2.6.78 CT_OlapSlicerCacheLevelData" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.ndOnOlapRow",
+      "kind": "attributes",
+      "subject": "CT_OlapSlicerCacheItem/@nd",
+      "value": "For OLAP source data, nd on each cached item row states whether data exists after filtering for that member.",
+      "viewer_relevance": "Recompute OLAP nd flags when any associated pivot manual filter or other slicer selection changes.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.7 Slicer Cross Filtering, §2.3.2.1.6.2 OLAP Slicer Items" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.viewLevelBinding",
+      "kind": "behavior",
+      "subject": ["CT_Slicer/@olapLevel", "OLAP slicer view"],
+      "value": "An OLAP slicer view names the hierarchy level whose member list it displays via olapLevel while still sourcing filter state from the bound cache.",
+      "viewer_relevance": "Filter levelData and ranges to the view olapLevel unique name before rendering buttons.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.3.2.1.6.2 OLAP Slicer Items" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.multiLevelCache",
+      "kind": "content-model",
+      "subject": ["OLAP slicer cache", "multiple levels"],
+      "value": "One OLAP slicer cache may cache members for multiple hierarchy levels simultaneously, each with its own levelData, ranges, and cross-filter settings.",
+      "viewer_relevance": "Keep level-scoped state separate when one cache feeds several single-level slicer views.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.pivotCacheHost",
+      "kind": "behavior",
+      "subject": ["pivotCacheId", "OLAP items"],
+      "value": "OLAP item tuples ultimately resolve through the hosting OLAP pivot cache identified on the olapSlicerCache element.",
+      "viewer_relevance": "Use pivotCacheId to fetch cube metadata before interpreting member unique names in ranges.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.2 Slicer Cache Relationship to PivotCache, §2.3.2.1.6.2 OLAP Slicer Items" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerOlapItem.viewerChecklist",
+      "kind": "checklist",
+      "subject": ["OLAP slicer items"],
+      "value": [
+        "Confirm olapSlicerCache and pivotCacheId",
+        "Locate levelData for the view olapLevel uniqueName",
+        "Apply level sortOrder and crossFilter to member order",
+        "Expand ranges using startItem and at most 1000 rows each",
+        "Read nd on cached items for cross-filter display",
+        "Apply filters from CT_OlapSlicerCacheSelections"
+      ],
+      "viewer_relevance": "Use as an implementation smoke test for OLAP slicer caches.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}
