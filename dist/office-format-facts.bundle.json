@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "4c7766b17afe11e36474dc048838ebdccb947d6b665afbabb5fa59673cf608f9",
+  "sources_sha256": "54abc17bc6a46524c41f8636b09f521a374ce82004fbde238e6ffd6ce929557c",
   "counts": {
-    "fact_sets": 240,
-    "facts": 3684,
+    "fact_sets": 242,
+    "facts": 3720,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -83052,6 +83052,667 @@
             }
           ],
           "confidence": "inferred"
+        }
+      ]
+    },
+    "sml-xlsx-timeline-state": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-timeline-state",
+      "facts": [
+        {
+          "id": "sml.xlsxTimelineState.chapterRole",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.3.5.1.4",
+            "timeline state"
+          ],
+          "value": "Timeline state on the cache part captures the filtered date interval, the scrollable min/max window, pivot-cache linkage, and how non-contiguous selections interact with PivotTable date filters.",
+          "viewer_relevance": "Read state from the Timeline Cache part before rendering any worksheet timeline view bound to that cache.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.1.4 Timeline State"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.statePlacement",
+          "kind": "packaging",
+          "subject": [
+            "CT_TimelineCacheDefinition/state",
+            "CT_TimelineState"
+          ],
+          "value": "Each timeline cache part root carries exactly one CT_TimelineState child under CT_TimelineCacheDefinition; worksheet views read filtering through the cache they reference via CT_Timeline/@cache.",
+          "viewer_relevance": "Multiple views may share one state object; never duplicate state per view.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.1 Timeline Cache, §2.6.112 CT_TimelineCacheDefinition, §2.6.116 CT_TimelineState"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.selectionRange",
+          "kind": "content-model",
+          "subject": [
+            "CT_TimelineState/selection",
+            "CT_TimelineRange"
+          ],
+          "value": "The optional selection child is a CT_TimelineRange whose startDate and endDate dateTimes define the active filter interval shown in views and exposed to cube functions.",
+          "viewer_relevance": "Convert selection endpoints into PivotTable date filters on the hierarchy tied to the cache sourceName.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.1.4 Timeline State, §2.6.115 CT_TimelineRange, §2.6.116 CT_TimelineState"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.boundsRange",
+          "kind": "content-model",
+          "subject": [
+            "CT_TimelineState/bounds",
+            "CT_TimelineRange"
+          ],
+          "value": "The required bounds child is a CT_TimelineRange giving minimum and maximum dateTimes that the timeline track may display regardless of the current selection.",
+          "viewer_relevance": "Clamp scrollPosition and block rendering to bounds; selection must stay inside bounds in well-formed packages.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.1.4 Timeline State, §2.6.115 CT_TimelineRange"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.rangeDateTimeType",
+          "kind": "attribute",
+          "subject": [
+            "CT_TimelineRange/@startDate",
+            "CT_TimelineRange/@endDate"
+          ],
+          "value": "Both attributes are required xsd:dateTime values interpreted as inclusive endpoints of a contiguous period on the timeline axis.",
+          "viewer_relevance": "Normalize time zones consistently when comparing selection to pivot field items.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.115 CT_TimelineRange"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.singleRangeFilterState",
+          "kind": "behavior",
+          "subject": [
+            "CT_TimelineState/@singleRangeFilterState"
+          ],
+          "value": {
+            "default": "true",
+            "true": "filtering state is one contiguous date range",
+            "false": "filtering allows gaps; selectedTimeBlockSpace styling may appear between segments"
+          },
+          "viewer_relevance": "When false, map discontinuous selections to multiple pivot items instead of a single dateBetween filter.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.116 CT_TimelineState"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.pivotCacheIdLink",
+          "kind": "mapping",
+          "subject": [
+            "CT_TimelineState/@pivotCacheId",
+            "CT_PivotCacheDefinition"
+          ],
+          "value": "pivotCacheId must equal the pivotCacheId of an existing pivot cache definition and binds the timeline to that cache for source data and refresh bookkeeping.",
+          "viewer_relevance": "Reject timelines whose state references a missing cache id; refresh timelines when the linked cache rebuilds.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.1.2 Timeline Cache Relationship to PivotCache, §2.6.116 CT_TimelineState"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.timelineDataFlag",
+          "kind": "behavior",
+          "subject": [
+            "CT_TimelinePivotCacheDefinition/@timelineData"
+          ],
+          "value": "On the pivot cache extension, timelineData must be true when that cache is referenced by a timeline cache state; caches tied only to filtered pivot views must keep timelineData false.",
+          "viewer_relevance": "When associating views, every view cache must share the same source as the timeline cache and must not itself host timelineData=true.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.1.2 Timeline Cache Relationship to PivotCache, §2.6.109 CT_TimelinePivotCacheDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.sourceNameSemantics",
+          "kind": "mapping",
+          "subject": [
+            "CT_TimelineCacheDefinition/@sourceName"
+          ],
+          "value": {
+            "olap": "MDX unique name of the key attribute on the filtered hierarchy",
+            "native": "name of the data-table column supplying timeline members"
+          },
+          "viewer_relevance": "Align pivot date filters with the dimension that owns the hierarchy referenced by sourceName.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.1.1 Timeline Source Data, §2.6.112 CT_TimelineCacheDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.pivotTableAssociation",
+          "kind": "behavior",
+          "subject": [
+            "CT_TimelineCachePivotTables",
+            "pivotTables group"
+          ],
+          "value": "The optional pivotTables container lists pivot table views and non-worksheet pivot charts filtered by this cache; duplicate pivotTable entries are forbidden.",
+          "viewer_relevance": "Apply the cache selection to every associated view when state changes.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.1.3 Timeline Cache Relationship to PivotTable View, §2.6.113 CT_TimelineCachePivotTables"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.olapUniquenessRule",
+          "kind": "invariant",
+          "subject": [
+            "OLAP timeline cache",
+            "hierarchy"
+          ],
+          "value": "For OLAP pivot views, at most one timeline cache may exist per OLAP hierarchy; a cache that feeds charts based on non-worksheet pivots must be OLAP-sourced.",
+          "viewer_relevance": "Detect conflicting duplicate caches targeting the same hierarchy before applying filters.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.1.3 Timeline Cache Relationship to PivotTable View"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.nativeUniquenessRule",
+          "kind": "invariant",
+          "subject": [
+            "native timeline cache",
+            "data column"
+          ],
+          "value": "For native pivot views, at most one timeline cache may exist per data-table column used as timeline source.",
+          "viewer_relevance": "Map native columns to a single cache id when rebuilding filters from workbook metadata.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.1.3 Timeline Cache Relationship to PivotTable View"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.filterTypeAttribute",
+          "kind": "attribute",
+          "subject": [
+            "CT_TimelineState/@filterType",
+            "ST_PivotFilterType"
+          ],
+          "value": "filterType records which pivot date filter kind backs the timeline, commonly dateBetween for ranged selections or dateEqual for single-day picks.",
+          "viewer_relevance": "Choose pivot filter serialization based on filterType when writing state back to the cache part.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.116 CT_TimelineState"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.timelinePivotFilterChild",
+          "kind": "content-model",
+          "subject": [
+            "CT_TimelinePivotFilter",
+            "timelinePivotFilter"
+          ],
+          "value": "timelinePivotFilter appears on the cache definition only when filterType is neither dateBetween, dateEqual, nor unknown; it carries the detailed pivot filter payload for exotic modes.",
+          "viewer_relevance": "Skip expecting timelinePivotFilter for standard between/equals filters; require it for other ST_PivotFilterType values.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.112 CT_TimelineCacheDefinition, §2.6.118 CT_TimelinePivotFilter"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.refreshVersionFields",
+          "kind": "attribute",
+          "subject": [
+            "minimalRefreshVersion",
+            "lastRefreshVersion"
+          ],
+          "value": "minimalRefreshVersion states the oldest host build that may refresh the cache; lastRefreshVersion records the build that most recently refreshed timeline data.",
+          "viewer_relevance": "Block refresh on older viewers when minimalRefreshVersion exceeds local capabilities.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.116 CT_TimelineState"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.viewUsesCacheState",
+          "kind": "behavior",
+          "subject": [
+            "CT_Timeline/@cache",
+            "CT_TimelineCacheDefinition/@name"
+          ],
+          "value": "Each timeline view matches its cache attribute to the name on a CT_TimelineCacheDefinition; displayed filtering always mirrors that cache's CT_TimelineState even when several views reference the same cache.",
+          "viewer_relevance": "Changing selection on one view updates shared state and must repaint all sibling views.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.2.1 Timeline View Relationship to Timeline Cache, §2.6.111 CT_Timeline"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.cubeFunctionSelection",
+          "kind": "behavior",
+          "subject": [
+            "timeline defined name",
+            "cube functions"
+          ],
+          "value": "The cache's defined name stores #N/A as its formula value while still exposing the selection interval to OLAP cube functions through the cache name parameter.",
+          "viewer_relevance": "Read selection dates from cache state, not from the defined-name formula text, when evaluating cube timelines.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.3 Timelines and Cube Functions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineState.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "timeline state integration"
+          ],
+          "value": [
+            "Load CT_TimelineState from the timeline cache part",
+            "Validate pivotCacheId against workbook pivot caches",
+            "Interpret selection and bounds CT_TimelineRange dateTimes",
+            "Honor singleRangeFilterState when painting blocks and building pivot filters",
+            "Push selection changes to associated pivotTables and OLAP cube consumers"
+          ],
+          "viewer_relevance": "End-to-end filter pipeline from cache state to pivot and cube consumers.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.1.4 Timeline State, §2.3.5.1.2–§2.3.5.1.3, §2.3.5.3 Timelines and Cube Functions"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-xlsx-timeline-styles": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-timeline-styles",
+      "facts": [
+        {
+          "id": "sml.xlsxTimelineStyle.chapterRole",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.3.5.4",
+            "timeline styles"
+          ],
+          "value": "Timeline styles control chrome on date-filter timelines: captions, granularity labels, period rows, and selected versus unselected time blocks. The worksheet view picks a style through CT_Timeline/@style, which may name a built-in preset or a user-defined row from the stylesheet.",
+          "viewer_relevance": "Resolve timeline style before painting blocks so selection labels and period rows use the correct dxf slots.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.4 Timeline Styles"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.builtinVsUser",
+          "kind": "behavior",
+          "subject": [
+            "built-in timeline style",
+            "user-defined timeline style"
+          ],
+          "value": "Built-in timeline style names are carried on CT_Timeline/@style without a matching CT_TimelineStyle row. User-defined styles are stored as CT_TimelineStyle children under CT_TimelineStyles in the Styles part.",
+          "viewer_relevance": "If @style matches a workbook timelineStyle name, load CT_TimelineStyle; otherwise treat @style as a built-in token.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.4 Timeline Styles, §2.6.107 CT_TimelineStyle, §2.6.111 CT_Timeline"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.builtinNameTokens",
+          "kind": "value-space",
+          "subject": [
+            "built-in timeline style names"
+          ],
+          "value": [
+            "TimelineStyleLight1",
+            "TimelineStyleLight2",
+            "TimelineStyleLight3",
+            "TimelineStyleLight4",
+            "TimelineStyleLight5",
+            "TimelineStyleLight6",
+            "TimelineStyleDark1",
+            "TimelineStyleDark2",
+            "TimelineStyleDark3",
+            "TimelineStyleDark4",
+            "TimelineStyleDark5",
+            "TimelineStyleDark6"
+          ],
+          "viewer_relevance": "Twelve stock palettes: six light and six dark variants referenced directly from CT_Timeline/@style.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.111 CT_Timeline"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.tableStyleExtension",
+          "kind": "content-model",
+          "subject": [
+            "timeline style",
+            "table style"
+          ],
+          "value": "A timeline style extends SpreadsheetML table styles: non-timeline regions still come from the referenced CT_TableStyle, while timeline-specific slots are added through CT_TimelineStyleElement entries.",
+          "viewer_relevance": "Compose formatting from the base table style dxfs plus timeline extension elements.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.4 Timeline Styles"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.userStyleNameBinding",
+          "kind": "mapping",
+          "subject": [
+            "CT_TimelineStyle/@name",
+            "CT_TableStyle/@name"
+          ],
+          "value": {
+            "timelineStyleName": "unique among CT_TimelineStyle rows in the Styles part, length 1–255",
+            "tableStyleRef": "must equal the name of a CT_TableStyle in the same Styles part whose pivot and table attributes are both false"
+          },
+          "viewer_relevance": "Reject timeline styles that point at pivot-only or table-only base styles.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.107 CT_TimelineStyle"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.timelineStyleElements",
+          "kind": "content-model",
+          "subject": [
+            "CT_TimelineStyleElements",
+            "CT_TimelineStyleElement"
+          ],
+          "value": "timelineStyleElements groups one or more CT_TimelineStyleElement children; each child binds one ST_TimelineStyleType slot to an optional dxfId into the stylesheet dxfs list. At most one CT_TimelineStyleElements appears under a CT_TimelineStyle.",
+          "viewer_relevance": "Build a map from style type token to dxf index before rendering timeline blocks.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.106 CT_TimelineStyleElements, §2.6.107 CT_TimelineStyle"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.elementTypeUniqueness",
+          "kind": "invariant",
+          "subject": [
+            "CT_TimelineStyleElement/@type"
+          ],
+          "value": "Within one CT_TimelineStyleElements container, each ST_TimelineStyleType value may appear at most once.",
+          "viewer_relevance": "If duplicates exist, treat the document as invalid or apply last-writer-wins consistently.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.108 CT_TimelineStyleElement"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.dxfIdResolution",
+          "kind": "behavior",
+          "subject": [
+            "CT_TimelineStyleElement/@dxfId",
+            "dxfs"
+          ],
+          "value": "dxfId is a zero-based index into the global dxfs collection in the stylesheet; the referenced CT_Dxf supplies cell formatting for that timeline slot.",
+          "viewer_relevance": "Fall back to default timeline chrome when dxfId is omitted for a slot.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.108 CT_TimelineStyleElement, §2.4.55 dxfs"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.styleTypeEnum",
+          "kind": "value-space",
+          "subject": [
+            "ST_TimelineStyleType"
+          ],
+          "value": [
+            "selectionLabel",
+            "timeLevel",
+            "periodLabel1",
+            "periodLabel2",
+            "selectedTimeBlock",
+            "unselectedTimeBlock",
+            "selectedTimeBlockSpace"
+          ],
+          "viewer_relevance": "Seven mutually exclusive visual roles for labels, granularity, period rows, blocks, and gaps between selected segments.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.24 ST_TimelineStyleType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.mapSelectionLabel",
+          "kind": "mapping",
+          "subject": [
+            "selectionLabel",
+            "CT_Timeline/@showSelectionLabel"
+          ],
+          "value": "selectionLabel styles the caption that names the currently filtered date interval; it is shown when showSelectionLabel is true (default).",
+          "viewer_relevance": "Hide the label region when showSelectionLabel is false even if a dxf is defined.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.24 ST_TimelineStyleType, §2.6.111 CT_Timeline"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.mapTimeLevel",
+          "kind": "mapping",
+          "subject": [
+            "timeLevel",
+            "CT_Timeline/@showTimeLevel"
+          ],
+          "value": "timeLevel styles the granularity header (year, quarter, month, day) above the scrolling track when showTimeLevel is true (default).",
+          "viewer_relevance": "Pair with CT_Timeline/@level and @selectionLevel to decide which hierarchy label is active.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.24 ST_TimelineStyleType, §2.6.111 CT_Timeline"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.mapPeriodLabels",
+          "kind": "mapping",
+          "subject": [
+            "periodLabel1",
+            "periodLabel2"
+          ],
+          "value": "periodLabel1 formats the upper row of period captions on the timeline track; periodLabel2 formats the lower row when the view shows dual-row period labels.",
+          "viewer_relevance": "Apply both rows when the UI renders stacked period text; omit rows with no dxf mapping.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.24 ST_TimelineStyleType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.mapTimeBlocks",
+          "kind": "mapping",
+          "subject": [
+            "selectedTimeBlock",
+            "unselectedTimeBlock",
+            "selectedTimeBlockSpace"
+          ],
+          "value": {
+            "selectedTimeBlock": "segments inside the cache selection interval",
+            "unselectedTimeBlock": "segments outside the selection but inside scroll bounds",
+            "selectedTimeBlockSpace": "gutter between two selected segments when the filter state is non-contiguous"
+          },
+          "viewer_relevance": "Use selectedTimeBlockSpace only when singleRangeFilterState on the cache state is false.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.24 ST_TimelineStyleType, §2.3.5.1.4 Timeline State, §2.6.116 CT_TimelineState"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.defaultTimelineStyle",
+          "kind": "default",
+          "subject": [
+            "CT_TimelineStyles/@defaultTimelineStyle"
+          ],
+          "value": "The timelineStyles wrapper names a default style string (1–255 characters) applied to new timeline views when none is chosen explicitly.",
+          "viewer_relevance": "Use defaultTimelineStyle when CT_Timeline omits @style or when importing views without style metadata.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.105 CT_TimelineStyles"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.stylesPartPlacement",
+          "kind": "packaging",
+          "subject": [
+            "CT_TimelineStyles",
+            "Styles part"
+          ],
+          "value": "User timeline styles ship inside the SpreadsheetML Styles part as a timelineStyles element sibling to tableStyles, slicerStyles, and dxfs.",
+          "viewer_relevance": "Load timelineStyles when opening styles.xml before resolving worksheet timeline @style attributes.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.4 Timeline Styles, §2.4.57 timelineStyles, §2.6.105 CT_TimelineStyles"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.timelineViewStyleAttr",
+          "kind": "content-model",
+          "subject": [
+            "CT_Timeline/@style"
+          ],
+          "value": "The style attribute on the worksheet timeline view names either a built-in timeline style token or the name attribute of a user CT_TimelineStyle row in the same workbook.",
+          "viewer_relevance": "Style is independent of cache name: @cache binds filtering state while @style only affects presentation.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.4 Timeline Styles, §2.3.5.2 Timeline View, §2.6.111 CT_Timeline"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.scrollPositionChrome",
+          "kind": "behavior",
+          "subject": [
+            "CT_Timeline/@scrollPosition"
+          ],
+          "value": "scrollPosition records the start dateTime of the visible window on the track; unselectedTimeBlock styling still applies to segments outside the selection but inside the scrolled viewport.",
+          "viewer_relevance": "Recompute which blocks are visible after horizontal scroll without mutating cache selection state.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.111 CT_Timeline"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxTimelineStyle.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "timeline style integration"
+          ],
+          "value": [
+            "Load CT_TimelineStyles from the stylesheet",
+            "Resolve CT_Timeline/@style to built-in name or CT_TimelineStyle",
+            "Pull base CT_TableStyle formatting from the referenced table style name",
+            "Overlay CT_TimelineStyleElement dxfs by ST_TimelineStyleType",
+            "Respect showSelectionLabel and showTimeLevel when painting label slots"
+          ],
+          "viewer_relevance": "End-to-end timeline chrome pipeline for SpreadsheetML viewers.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.4 Timeline Styles, §2.6.107 CT_TimelineStyle, §2.6.108 CT_TimelineStyleElement, §2.7.24 ST_TimelineStyleType"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
