@@ -1,0 +1,205 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-error-types",
+  "facts": [
+    {
+      "id": "sml.xlsxRichError.overview",
+      "kind": "value-space",
+      "subject": ["MS-XLSX §2.3.6.1.3", "_error", "modern cell errors"],
+      "value": "Error rich values extend classic worksheet error literals with structured metadata so connected workbooks can explain service, spill, and calculation failures inside the rich-value graph.",
+      "viewer_relevance": "Prefer errorType integers and companion keys over guessing from fallback text when rvData supplies a full _error structure.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3 Error Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.typeToken",
+      "kind": "content-model",
+      "subject": ["_error", "CT_RichValueStructure/@t"],
+      "value": "Error records use structure/@t equal to _error on CT_RichValueStructure.",
+      "viewer_relevance": "Only decode errorType and subtype keys when this token is present.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3 Error Types, §2.6.180 CT_RichValueStructure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.requiredErrorType",
+      "kind": "attributes",
+      "subject": ["errorType", "CT_Key/@t i"],
+      "value": {
+        "key_name": "errorType",
+        "required": true,
+        "value_type": "i",
+        "meaning": "Selects which error subtype table applies and which display token to show"
+      },
+      "viewer_relevance": "Treat missing errorType as a malformed rich error even if fallback text resembles a classic literal.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3 Error Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.optionalSubType",
+      "kind": "attributes",
+      "subject": ["subType", "help topic"],
+      "value": {
+        "key_name": "subType",
+        "required": false,
+        "value_type": "i",
+        "meaning": "Internal discriminator for help or diagnostics content tied to the error"
+      },
+      "viewer_relevance": "Map subType to localized help when available; absence does not change the primary display token.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3 Error Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.blocked",
+      "kind": "value-space",
+      "subject": ["errorType 10", "#BLOCKED!"],
+      "value": {
+        "errorType": 10,
+        "display": "#BLOCKED!",
+        "meaning": "The connection to the external data service was blocked"
+      },
+      "viewer_relevance": "Surface network-policy messaging instead of retry loops when errorType equals ten.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3.1 Blocked Error Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.busySimple",
+      "kind": "value-space",
+      "subject": ["errorType 14", "#BUSY!"],
+      "value": {
+        "errorType": 14,
+        "display": "#BUSY!",
+        "meaning": "Awaiting asynchronous data from a connected service"
+      },
+      "viewer_relevance": "Show a loading state and subscribe to refresh when only errorType fourteen is present.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3.2 Busy Error Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.busyWithTarget",
+      "kind": "value-space",
+      "subject": ["errorType 17", "targetValue", "#BUSY!"],
+      "value": {
+        "errorType": 17,
+        "display": "#BUSY!",
+        "required_extra": { "targetValue": { "type": "r", "points_to": "rich-value row still fetching data" } },
+        "meaning": "Busy state tied to a specific pending rich-value structure"
+      },
+      "viewer_relevance": "Follow targetValue r index to highlight which nested card is blocking completion.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3.2 Busy Error Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.calc",
+      "kind": "value-space",
+      "subject": ["errorType 13", "#CALC!"],
+      "value": { "errorType": 13, "display": "#CALC!", "meaning": "Calculation engine rejected the scenario" },
+      "viewer_relevance": "Differentiate from classic #CALC! literals by honoring rich-value metadata when subType is set.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3.3 Calc Error Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.connect",
+      "kind": "value-space",
+      "subject": ["errorType 9", "#CONNECT!"],
+      "value": { "errorType": 9, "display": "#CONNECT!", "meaning": "Initial service connection attempt failed" },
+      "viewer_relevance": "Offer reconnect affordances; distinct from blocked (policy) and timeout (duration) errors.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3.4 Connect Error Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.name",
+      "kind": "value-space",
+      "subject": ["errorType 4", "#NAME?"],
+      "value": { "errorType": 4, "display": "#NAME?", "meaning": "Formula text contained unrecognized names or tokens" },
+      "viewer_relevance": "Align with classic name errors but keep rich-value help hooks when subType is populated.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3.5 Name Error Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.field",
+      "kind": "value-space",
+      "subject": ["errorType 12", "field key", "#FIELD!"],
+      "value": {
+        "errorType": 12,
+        "display": "#FIELD!",
+        "required_extra": { "field": { "type": "s", "names_missing_key": true } },
+        "meaning": "A referenced rich-value key was absent on an entity or structure"
+      },
+      "viewer_relevance": "Echo the field string in UI copy so authors know which property lookup failed.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3.6 Field Error Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.spill",
+      "kind": "value-space",
+      "subject": ["errorType 8", "colOffset", "rwOffset", "#SPILL!"],
+      "value": {
+        "errorType": 8,
+        "display": "#SPILL!",
+        "required_extra": {
+          "colOffset": { "type": "i", "meaning": "Additional result columns blocked by occupying cells" },
+          "rwOffset": { "type": "i", "meaning": "Additional result rows blocked by occupying cells" }
+        },
+        "meaning": "Dynamic array cannot expand because neighboring cells are non-empty"
+      },
+      "viewer_relevance": "Use offsets to draw spill obstruction overlays in the grid.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3.7 Spill Error Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.unknown",
+      "kind": "value-space",
+      "subject": ["errorType 11", "#UNKNOWN!"],
+      "value": { "errorType": 11, "display": "#UNKNOWN!", "meaning": "Encountered a rich-value type token the consumer does not implement" },
+      "viewer_relevance": "Fall back to generic unknown-type messaging instead of coercing to strings.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3.8 Unknown Error Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.timeout",
+      "kind": "value-space",
+      "subject": ["errorType 19", "#TIMEOUT!"],
+      "value": { "errorType": 19, "display": "#TIMEOUT!", "meaning": "Formula execution exceeded the allotted time budget" },
+      "viewer_relevance": "Suggest simplifying the query; differs from Busy which expects eventual completion.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3.9 TimeOut Error Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.external",
+      "kind": "value-space",
+      "subject": ["errorType 18", "external code service"],
+      "value": {
+        "errorType": 18,
+        "display": "service-specific token such as #PYTHON! for Python hosts",
+        "meaning": "An external code service invoked by the formula returned an error mapped to a language-specific literal"
+      },
+      "viewer_relevance": "Choose the visible token based on the hosting service named alongside the workbook, not a single global string.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3.10 External Error Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichError.fallbackCoexistence",
+      "kind": "behavior",
+      "subject": ["CT_RichValueFallback", "_error"],
+      "value": "Classic error literals may still appear on the fallback slot while the structured _error row carries errorType; viewers SHOULD keep both consistent when producers duplicate the token.",
+      "viewer_relevance": "If fallback and errorType disagree, prefer the structured errorType mapping for connected features.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3 Error Types, §2.6.178 CT_RichValueFallback" }],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxRichError.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["error decoding pipeline"],
+      "value": [
+        "Confirm structure/@t is _error",
+        "Read required integer errorType and map to the display token table",
+        "Apply subtype-specific extra keys: field, colOffset, rwOffset, targetValue",
+        "Honor subType for help links when present",
+        "Keep external-service tokens distinct per hosting language"
+      ],
+      "viewer_relevance": "Produces faithful error UI for dynamic arrays and connected data cards.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.3 Error Types, §2.3.6.1.3.1–§2.3.6.1.3.10" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}
