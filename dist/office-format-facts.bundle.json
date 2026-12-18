@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "28eb6a6125ce60d8bbe774b41cfc5344c048b2d7009615bc1f9290d452f74072",
+  "sources_sha256": "70b4920fd585bd68d5b7d0c534aaddda75e4101247f96163c9840963a02600cd",
   "counts": {
-    "fact_sets": 280,
-    "facts": 4288,
+    "fact_sets": 282,
+    "facts": 4307,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -93277,6 +93277,445 @@
             {
               "spec": "MS-XLSX",
               "ref": "§2.1.15 Supporting Property Bag Structure, §2.3.6.2 Supporting Property Bags"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-xlsx-survey-part": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-survey-part",
+      "facts": [
+        {
+          "id": "sml.xlsxSurvey.overview",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.1.9",
+            "Survey part",
+            "survey",
+            "CT_Survey"
+          ],
+          "value": "The Survey part holds form metadata for a structured table: titles, descriptions, per-question presentation hints, and bindings that tie each prompt to a table column id. Worksheet cells remain the storage; this part describes how a survey UI should collect answers into those columns.",
+          "viewer_relevance": "When a table owns a Survey relationship, load this part before rendering a form or validating user input against column types.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.9 Survey, §2.4.69 survey, §2.6.142 CT_Survey"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurvey.partPackaging",
+          "kind": "packaging",
+          "subject": [
+            "application/vnd.ms-excel.Survey+xml",
+            "office/2010/relationships/Survey"
+          ],
+          "value": {
+            "content_type": "application/vnd.ms-excel.Survey+xml",
+            "relationship": "office/2010/relationships/Survey",
+            "root": "survey (CT_Survey)",
+            "vocab_path": "office/spreadsheetml/2010/11/main",
+            "namespace_host": "schemas.microsoft.com",
+            "incoming": "source relationship from the Table part that the survey decorates"
+          },
+          "viewer_relevance": "Open the Survey part only through the Table part relationship; the workbook does not expose a global survey index.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.9 Survey, §2.4.69 survey"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurvey.tableAssociation",
+          "kind": "mapping",
+          "subject": [
+            "Table",
+            "CT_Survey",
+            "survey"
+          ],
+          "value": "Each survey document describes exactly one table instance. The survey root element is the part payload, while the paired table supplies column ids referenced by question bindings and receives answer values in row cells.",
+          "viewer_relevance": "Resolve the originating table definition first, then cross-check every question binding against that table column list.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.4.69 survey, §2.6.142 CT_Survey, §2.6.144 CT_SurveyQuestion/@binding"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurvey.rootLayout",
+          "kind": "content-model",
+          "subject": [
+            "CT_Survey",
+            "surveyPr",
+            "titlePr",
+            "descriptionPr",
+            "questions"
+          ],
+          "value": {
+            "surveyPr": "optional CT_SurveyElementPr for whole-survey layout or styling",
+            "titlePr": "optional CT_SurveyElementPr for the title block",
+            "descriptionPr": "optional CT_SurveyElementPr for the description block",
+            "questions": "required CT_SurveyQuestions listing every field prompt",
+            "extLst": "optional future extensions"
+          },
+          "viewer_relevance": "Parse questions before UI layout; optional *Pr siblings only affect presentation, not column binding semantics.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.142 CT_Survey"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurvey.identityAttributes",
+          "kind": "attributes",
+          "subject": [
+            "CT_Survey/@id",
+            "CT_Survey/@guid",
+            "CT_Survey/@title",
+            "CT_Survey/@description"
+          ],
+          "value": {
+            "id": "required unsigned int unique among surveys in the same workbook",
+            "guid": "required ST_Guid stable identifier for the survey",
+            "title": "optional shared-string caption shown to respondents",
+            "description": "optional shared-string explanatory text"
+          },
+          "viewer_relevance": "Use guid for external sync keys; enforce workbook-wide uniqueness on numeric id when multiple survey parts exist.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.142 CT_Survey"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurvey.elementPrRole",
+          "kind": "content-model",
+          "subject": [
+            "CT_SurveyElementPr",
+            "surveyPr",
+            "titlePr",
+            "descriptionPr",
+            "questionsPr",
+            "questionPr"
+          ],
+          "value": "CT_SurveyElementPr attaches optional chrome to survey, title, description, question list, or individual questions. Each wrapper may carry pixel bounds, CSS class names, positioning mode, and an extension list without changing answer storage.",
+          "viewer_relevance": "Apply element properties when painting HTML or canvas forms; ignore them for pure cell-grid editors.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.145 CT_SurveyElementPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurvey.elementPrLayout",
+          "kind": "attributes",
+          "subject": [
+            "CT_SurveyElementPr",
+            "top",
+            "left",
+            "right",
+            "bottom",
+            "width",
+            "height",
+            "cssClass",
+            "position"
+          ],
+          "value": {
+            "cssClass": "optional shared-string CSS class applied to the decorated element",
+            "top_left_right_bottom": "optional signed pixel offsets defining a bounding box",
+            "width_height": "optional unsigned pixel extents",
+            "position": "optional ST_SurveyPosition selector influencing layout algorithm"
+          },
+          "viewer_relevance": "Treat numeric bounds as author-time form designer coordinates, not worksheet row heights.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.145 CT_SurveyElementPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurvey.positionEnumeration",
+          "kind": "value-space",
+          "subject": [
+            "ST_SurveyPosition",
+            "CT_SurveyElementPr/@position"
+          ],
+          "value": {
+            "absolute": "position relative to the survey containing block",
+            "fixed": "fixed positioning within the viewport",
+            "relative": "offset from normal flow",
+            "static": "normal document flow",
+            "inherit": "inherit positioning from parent styling context"
+          },
+          "viewer_relevance": "Map each token to the matching CSS2.1 position keyword when rendering web forms.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.29 ST_SurveyPosition, §2.6.145 CT_SurveyElementPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurvey.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "viewer",
+            "Survey part"
+          ],
+          "value": [
+            "Follow the Survey relationship from the owning Table part",
+            "Parse CT_Survey and capture id, guid, title, and description",
+            "Apply optional surveyPr, titlePr, and descriptionPr layout hints",
+            "Load the nested questions container (see survey-questions fact set)",
+            "Verify each question binding against table column ids",
+            "Write answers into table rows using column order implied by bindings"
+          ],
+          "viewer_relevance": "End-to-end pipeline pairing packaging facts here with question-level validation facts.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.9 Survey, §2.6.142 CT_Survey, §2.6.143 CT_SurveyQuestions"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-xlsx-survey-questions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-survey-questions",
+      "facts": [
+        {
+          "id": "sml.xlsxSurveyQ.overview",
+          "kind": "content-model",
+          "subject": [
+            "CT_SurveyQuestions",
+            "CT_SurveyQuestion",
+            "MS-XLSX §2.6.143"
+          ],
+          "value": "Survey questions are declared in document order under a required questions wrapper. Each entry describes one prompt, the table column it feeds, input widget kind, display formatting, validation flags, and optional choice lists.",
+          "viewer_relevance": "Walk question elements sequentially to build the form flow; order in XML is the author-intended field sequence, not worksheet column order.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.143 CT_SurveyQuestions, §2.6.144 CT_SurveyQuestion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurveyQ.questionsContainer",
+          "kind": "content-model",
+          "subject": [
+            "CT_SurveyQuestions",
+            "questionsPr",
+            "question"
+          ],
+          "value": {
+            "questionsPr": "optional CT_SurveyElementPr styling the whole question list",
+            "question": "one or more CT_SurveyQuestion children, each required",
+            "ordering": "question elements appear in sequence; at least one child is mandatory"
+          },
+          "viewer_relevance": "Reject empty question lists; optional questionsPr only affects list chrome.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.143 CT_SurveyQuestions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurveyQ.columnBinding",
+          "kind": "mapping",
+          "subject": [
+            "CT_SurveyQuestion/@binding",
+            "Table Column"
+          ],
+          "value": "The required binding attribute stores the unsigned id of a table column on the associated table. It must equal the id attribute of an existing tableColumn element for that table; answers land in cells under that column index.",
+          "viewer_relevance": "Map binding to physical column offset via the table column id table before reading or writing cell values.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.144 CT_SurveyQuestion, ISO/IEC29500-1 §18.5.1.3 tableColumn"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurveyQ.promptAttributes",
+          "kind": "attributes",
+          "subject": [
+            "CT_SurveyQuestion",
+            "text",
+            "helpText",
+            "required",
+            "defaultValue"
+          ],
+          "value": {
+            "text": "optional shared-string primary prompt label",
+            "helpText": "optional shared-string supplementary guidance",
+            "required": "optional boolean defaulting to false; when true the response must be provided",
+            "defaultValue": "optional shared-string prefilled answer"
+          },
+          "viewer_relevance": "Surface helpText as secondary UI copy; enforce required on submit even when the worksheet cell allows blanks.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.144 CT_SurveyQuestion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurveyQ.numericAndChoiceHints",
+          "kind": "attributes",
+          "subject": [
+            "CT_SurveyQuestion",
+            "decimalPlaces",
+            "rowSource"
+          ],
+          "value": {
+            "decimalPlaces": "optional unsigned precision for numeric answers; values above 15 are invalid",
+            "rowSource": "optional shared-string enumerating allowed answers as semicolon-separated tokens, with quoting rules so values may contain separators or quotes"
+          },
+          "viewer_relevance": "Use decimalPlaces when type is number; parse rowSource for choice widgets instead of inferring lists from worksheet data validation.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.144 CT_SurveyQuestion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurveyQ.questionTypeSpace",
+          "kind": "value-space",
+          "subject": [
+            "ST_QuestionType",
+            "CT_SurveyQuestion/@type"
+          ],
+          "value": {
+            "checkBox": "boolean toggle input",
+            "choice": "pick one value from rowSource or equivalent list",
+            "date": "calendar date entry",
+            "time": "clock time entry",
+            "multipleLinesOfText": "multi-line text area",
+            "number": "numeric entry, often paired with decimalPlaces",
+            "singleLineOfText": "single-line text field"
+          },
+          "viewer_relevance": "Select control templates from type; combine with format for locale-specific masks on date, time, and number answers.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.27 ST_QuestionType, §2.6.144 CT_SurveyQuestion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurveyQ.questionFormatSpace",
+          "kind": "value-space",
+          "subject": [
+            "ST_QuestionFormat",
+            "CT_SurveyQuestion/@format"
+          ],
+          "value": {
+            "generalDate": "generic date display",
+            "longDate": "long-form date display",
+            "shortDate": "short-form date display",
+            "longTime": "long-form time display",
+            "shortTime": "short-form time display",
+            "generalNumber": "generic numeric display",
+            "standard": "number with grouping separators",
+            "fixed": "fixed decimal precision",
+            "percent": "percentage display",
+            "currency": "currency display"
+          },
+          "viewer_relevance": "Apply format when rendering collected values back into cells or confirmation summaries.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.28 ST_QuestionFormat, §2.6.144 CT_SurveyQuestion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurveyQ.perQuestionChrome",
+          "kind": "content-model",
+          "subject": [
+            "CT_SurveyQuestion",
+            "questionPr",
+            "extLst"
+          ],
+          "value": {
+            "questionPr": "optional CT_SurveyElementPr layout or CSS class for this prompt",
+            "extLst": "optional future extensions at the question level"
+          },
+          "viewer_relevance": "Per-question layout overrides list-level questionsPr when both supply bounds.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.144 CT_SurveyQuestion, §2.6.145 CT_SurveyElementPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurveyQ.orderVsColumns",
+          "kind": "behavior",
+          "subject": [
+            "question order",
+            "table columns",
+            "binding"
+          ],
+          "value": "XML question order defines the user-facing step sequence only. Storage columns are selected exclusively through binding ids, so the nth question need not target the nth table column.",
+          "viewer_relevance": "Do not assume monotonic column indices; always resolve binding to column id before inserting a new response row.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.143 CT_SurveyQuestions, §2.6.144 CT_SurveyQuestion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSurveyQ.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "viewer",
+            "survey questions"
+          ],
+          "value": [
+            "Iterate question children in document order",
+            "Resolve binding to a live tableColumn id on the paired table",
+            "Instantiate controls from type and optional format",
+            "Apply decimalPlaces, rowSource, required, and defaultValue constraints",
+            "Honor questionPr layout when drawing the prompt",
+            "Commit validated answers to the bound column cells for each new row"
+          ],
+          "viewer_relevance": "Question-level validation pipeline complementing the Survey part packaging checklist.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.143 CT_SurveyQuestions, §2.6.144 CT_SurveyQuestion, §2.7.27 ST_QuestionType, §2.7.28 ST_QuestionFormat"
             }
           ],
           "confidence": "spec-stated"
