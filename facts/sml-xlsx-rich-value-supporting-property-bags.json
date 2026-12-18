@@ -1,0 +1,132 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-supporting-property-bags",
+  "facts": [
+    {
+      "id": "sml.xlsxRichSpb.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.6.2", "supporting property bag", "KVP"],
+      "value": "A supporting property bag is a side table of key–value pairs whose keys are defined by a parallel structure table and whose values live in bag records; producers attach these bags when a rich-value key needs structured metadata instead of a scalar.",
+      "viewer_relevance": "Decode spb-typed rich-value values as indices into workbook-wide supporting-bag tables, not as inline XML on the rich-value row.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.2 Supporting Property Bags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpb.complexTypes",
+      "kind": "content-model",
+      "subject": ["CT_SupportingPropertyBag", "CT_SupportingPropertyBagStructure"],
+      "value": {
+        "values": "CT_SupportingPropertyBag holds the value side of each pair",
+        "keys": "CT_SupportingPropertyBagStructure enumerates the key names and typing for a given bag index"
+      },
+      "viewer_relevance": "Always pair structure and data parts: the structure index selects which key list applies before reading values.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.2 Supporting Property Bags, §2.6.188 CT_SupportingPropertyBag, §2.6.195 CT_SupportingPropertyBagStructure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpb.attachedToRichValues",
+      "kind": "behavior",
+      "subject": ["rich-value KVP", "extra information"],
+      "value": "Supporting bags may themselves be the typed payload of a key on a rich-value structure, letting one card reference nested bags for display hints, flags, captions, or style index lists.",
+      "viewer_relevance": "Follow spb indices from rich-value keys into supportingPropertyBags before interpreting underscore special keys such as _Format or _Flags.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.2 Supporting Property Bags, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpb.partPackaging",
+      "kind": "packaging",
+      "subject": ["Supporting Property Bag Data", "Supporting Property Bag Structure"],
+      "value": {
+        "bag_data_part": {
+          "content_type": "application/vnd.ms-excel.rdSupportingPropertyBag+xml",
+          "relationship": "office/2017/06/relationships/rdSupportingPropertyBag",
+          "root": "supportingPropertyBags (CT_SupportingPropertyBags)"
+        },
+        "bag_structure_part": {
+          "content_type": "application/vnd.ms-excel.rdSupportingPropertyBagStructure+xml",
+          "relationship": "office/2017/06/relationships/rdSupportingPropertyBagStructure",
+          "root": "spbStructures (CT_SupportingPropertyBagStructures)"
+        },
+        "vocab_path": "office/spreadsheetml/2017/richdata2"
+      },
+      "viewer_relevance": "Resolve both parts from the rich-value data graph; missing structure metadata makes bag values ambiguous.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.14 Supporting Property Bag Data, §2.1.15 Supporting Property Bag Structure, §2.4.80 spbStructures, §2.4.81 supportingPropertyBags" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpb.indexResolution",
+      "kind": "behavior",
+      "subject": ["spbStructures", "supportingPropertyBags", "bag index"],
+      "value": "A rich-value key typed spb stores a zero-based index; look up the matching spbStructures entry for key names, then read value cells from the parallel index in supportingPropertyBags.",
+      "viewer_relevance": "Never guess key order inside a bag—always use the structure table row keyed by the same index.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.6.2 Supporting Property Bags, §2.4.80 spbStructures, §2.4.81 supportingPropertyBags" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpb.spbaArrays",
+      "kind": "content-model",
+      "subject": ["spba", "supporting property bag array"],
+      "value": "When a key is typed spba, the value indexes a bag whose values are themselves arrays (for example string lists that reorder rich-value keys for presentation).",
+      "viewer_relevance": "Treat spba indices with the same structure-plus-bag lookup as spb, but expect array-shaped value payloads on the bag side.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.2 Supporting Property Bags, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxRichSpb.selfReferenceSemantics",
+      "kind": "behavior",
+      "subject": ["_Self", "supporting bag key"],
+      "value": "When a bag key resolves to the reserved _Self marker, the bag describes the enclosing rich-value record as a whole rather than one of its named keys; producers should strip _Self from persisted files on save.",
+      "viewer_relevance": "Avoid dereferencing _Self as an ordinary scalar—interpret it as a whole-card anchor for display metadata.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpb.orderKey",
+      "kind": "behavior",
+      "subject": ["^Order", "display order"],
+      "value": "The ^Order key on a supporting bag references a string array that should list rich-value key names; viewers may reorder card fields to match that sequence when present.",
+      "viewer_relevance": "Apply ^Order after resolving the bag; ignore unknown key names rather than failing the card.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpb.richStylesDependency",
+      "kind": "packaging",
+      "subject": ["Rich Styles part", "_Format", "CT_RichStyle"],
+      "value": "The Rich Styles part hangs off the supporting-bag data part and supplies CT_RichStyle rows indexed through _Format bags; style application therefore requires rvData, structures, and both supporting-bag parts to be present.",
+      "viewer_relevance": "Load richStyleSheet only after supportingPropertyBags resolves; _Format bag keys map rich-value field names to style indices.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.13 Rich Styles, §2.3.6.3 Special Keys and Key Flags, §2.3.6.4 Rich Styles and Properties" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpb.nestedBagChains",
+      "kind": "behavior",
+      "subject": ["_Flags", "_SubLabel", "_Display", "nested spb"],
+      "value": "Several underscore keys require bags whose values are themselves bags (for example per-key flag bags or caption bags); viewers may need multiple indirection hops before reaching scalar strings or style indices.",
+      "viewer_relevance": "Cap recursion depth defensively but preserve intermediate indices for round-trip when a hop cannot be resolved offline.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpb.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["supporting bag pipeline"],
+      "value": [
+        "Resolve rdSupportingPropertyBagStructure then rdSupportingPropertyBag from the rich-value graph",
+        "For each spb or spba key on a structure, read the index and fetch matching structure and bag rows",
+        "Honor ^Order arrays when building card field order",
+        "Follow _Format bags into richStyleSheet for CT_RichStyle and format property flags",
+        "Treat _Self as whole-value metadata and expect it to be absent on disk after save"
+      ],
+      "viewer_relevance": "Unifies side-bag handling across image, entity, and formatted-number rich-value types.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.2 Supporting Property Bags" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}

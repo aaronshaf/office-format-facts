@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 841b89716f2b
+facts-digest: 7896b852cd0c
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 266 |
-| Unique facts | 4152 |
+| Fact sets | 268 |
+| Unique facts | 4176 |
 | Mappings | 52 |
-| Pages | 267 |
+| Pages | 269 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -242,7 +242,9 @@ facts-digest: 841b89716f2b
 | sml-xlsx-rich-value-linked-entity-variants | 17 | 17 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-service-custom-function-types | 17 | 17 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-source-attribution | 12 | 12 | 0 | 0 | 0 |
+| sml-xlsx-rich-value-special-keys-flags | 13 | 13 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-stock-history-cache | 8 | 7 | 0 | 1 | 0 |
+| sml-xlsx-rich-value-supporting-property-bags | 11 | 10 | 0 | 1 | 0 |
 | sml-xlsx-rich-value-web-image | 19 | 16 | 0 | 3 | 0 |
 | sml-xlsx-slicer-cache-pivot-view | 20 | 20 | 0 | 0 | 0 |
 | sml-xlsx-slicer-cache-pivotcache | 20 | 20 | 0 | 0 | 0 |
@@ -296,8 +298,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 266 |
-| Unique facts | 4152 |
+| Fact sets (total) | 268 |
+| Unique facts | 4176 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -529,7 +531,9 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-xlsx-rich-value-linked-entity-variants | 17 | — | — | — |
 | sml-xlsx-rich-value-service-custom-function-types | 17 | — | — | — |
 | sml-xlsx-rich-value-source-attribution | 12 | — | — | — |
+| sml-xlsx-rich-value-special-keys-flags | 13 | — | — | — |
 | sml-xlsx-rich-value-stock-history-cache | 8 | — | — | — |
+| sml-xlsx-rich-value-supporting-property-bags | 11 | — | — | — |
 | sml-xlsx-rich-value-web-image | 19 | — | — | — |
 | sml-xlsx-slicer-cache-pivot-view | 20 | — | — | — |
 | sml-xlsx-slicer-cache-pivotcache | 20 | — | — | — |

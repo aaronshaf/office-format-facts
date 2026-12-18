@@ -1,0 +1,160 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-special-keys-flags",
+  "facts": [
+    {
+      "id": "sml.xlsxRichSpecKeys.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.6.3", "special keys", "key flags"],
+      "value": "Rich-value ecosystems reserve keys whose names start with a non-alphanumeric ASCII symbol for cross-cutting behavior—display, formatting, provenance, and visibility—while per-type tables supply defaults for ordinary keys.",
+      "viewer_relevance": "Parse underscore-prefixed keys before type-specific required fields; honor flag metadata when deciding whether a KVP appears in cards, formulas, or find results.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpecKeys.attributionDisplayProvider",
+      "kind": "mapping",
+      "subject": ["_Attribution", "_Display", "_Provider", "_ViewInfo"],
+      "value": {
+        "_Attribution": "spb holding source and rights wording for the card",
+        "_Display": "spb that drives how the rich value is shown",
+        "_Provider": "spb naming the connected service",
+        "_ViewInfo": "spb that may customize visualizations"
+      },
+      "viewer_relevance": "These bags are presentation overlays; resolve them after the primary type keys but before rendering.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpecKeys.captionAndLabelBags",
+      "kind": "mapping",
+      "subject": ["_DisplayString", "_SubLabel", "_CanonicalPropertyNames"],
+      "value": {
+        "_DisplayString": "string shown directly in the worksheet cell",
+        "_SubLabel": "spb mapping rich-value keys to human captions",
+        "_CanonicalPropertyNames": "spb mapping localized labels to locale-neutral key tokens"
+      },
+      "viewer_relevance": "Prefer _DisplayString for grid text; use _SubLabel and _CanonicalPropertyNames when building localized card chrome.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpecKeys.formatFlagsIcon",
+      "kind": "mapping",
+      "subject": ["_Format", "_Flags", "_Icon"],
+      "value": {
+        "_Format": "spb listing CT_RichStyle indices keyed by rich-value field name",
+        "_Flags": "spb pairing rich-value keys with nested flag bags",
+        "_Icon": "value describing an icon for rendering"
+      },
+      "viewer_relevance": "Apply _Format before reading hero/title flags on CT_RichFormatProperties; merge _Flags into per-key ShowIn* decisions.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags, §2.3.6.4 Rich Styles and Properties" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpecKeys.classificationAndCrid",
+      "kind": "behavior",
+      "subject": ["_ClassificationId", "_CRID"],
+      "value": {
+        "_ClassificationId": "string token used with enterprise information-protection policies",
+        "_CRID": "opaque reference whose allowed target type may be constrained by the rich-value type; must be preserved when the type is unknown"
+      },
+      "viewer_relevance": "Never drop _CRID during round-trip on unrecognized types; treat _ClassificationId as policy metadata separate from card content.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags, §2.3.6.1.3.8 Unknown Rich Value Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpecKeys.selfKeyPersistence",
+      "kind": "behavior",
+      "subject": ["_Self"],
+      "value": "The _Self key should not be written back to disk; when present only in memory it signals that a supporting bag refers to the entire rich value rather than one field.",
+      "viewer_relevance": "Strip _Self on export; do not treat its absence as data loss for ordinary keys.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpecKeys.rvRelPrefix",
+      "kind": "content-model",
+      "subject": ["_rvRel", "CT_RichValueRelRelationship"],
+      "value": "Any rich-value key whose name begins with the _rvRel prefix must hold a reference parsed as CT_RichValueRelRelationship rather than a plain spb or scalar.",
+      "viewer_relevance": "Branch relationship decoding for web-image and similar types before attempting bag indirection.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags, §2.6.241 CT_RichValueRelRelationship" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpecKeys.flagCatalog",
+      "kind": "value-space",
+      "subject": ["ShowInCardView", "ShowInDotNotation", "ShowInAutoComplete", "ExcludeFromFile", "ExcludeFromCalcComparison"],
+      "value": {
+        "ShowInCardView": "when false, hide the KVP from default card chrome",
+        "ShowInDotNotation": "when false, hide from formulas and object-model dot paths",
+        "ShowInAutoComplete": "when false, hide from autocomplete, sort, filter, and find",
+        "ExcludeFromFile": "when true, keep only in memory and omit on save",
+        "ExcludeFromCalcComparison": "when true, ignore the KVP when comparing rich values"
+      },
+      "viewer_relevance": "Apply all five flags independently; a key may be visible in cards but excluded from calc comparison.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpecKeys.absentFlagDefault",
+      "kind": "default",
+      "subject": ["missing flag element"],
+      "value": "When a flag is omitted from type metadata, its value is false unless the rich-value type definition lists an explicit default for that key.",
+      "viewer_relevance": "Do not assume ShowIn* default to true globally—consult CT_RichValueType rows on the types part first.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags, §2.6.182 CT_RichValueType" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpecKeys.typeMetadataSources",
+      "kind": "content-model",
+      "subject": ["CT_RichValueGlobalType", "CT_RichValueTypes", "CT_RichValueType"],
+      "value": {
+        "global_table": "CT_RichValueGlobalType on the types part defines reserved keys for all types",
+        "per_type_table": "CT_RichValueTypes groups CT_RichValueType rows keyed by structure @t",
+        "match_rule": "match CT_RichValueType name to CT_RichValueStructure @t before applying per-type flag defaults"
+      },
+      "viewer_relevance": "Load rvTypesInfo after structures; merge global and per-type flag rows when both mention the same key.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags, §2.6.179 CT_RichValueGlobalType, §2.6.186 CT_RichValueTypes, §2.6.182 CT_RichValueType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpecKeys.unknownTypePersistence",
+      "kind": "behavior",
+      "subject": ["unrecognized CT_RichValueType", "contradictory metadata"],
+      "value": [
+        "Persist unrecognized CT_RichValueType rows unless the parent rich-value type itself is removed",
+        "Drop type rows that contradict runtime expectations instead of persisting conflicting flag data"
+      ],
+      "viewer_relevance": "Keeps forward-compatible workbooks round-tripping while rejecting clearly invalid flag overrides.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpecKeys.crossTypeDisplayString",
+      "kind": "behavior",
+      "subject": ["_DisplayString", "cell rendering"],
+      "value": "Multiple rich-value types may reference _DisplayString as the worksheet-visible caption independent of richer card layouts.",
+      "viewer_relevance": "When both _DisplayString and type-specific title keys exist, prefer _DisplayString for grid cell text unless the type forbids it.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSpecKeys.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["special-key pipeline"],
+      "value": [
+        "Collect underscore-prefixed keys and resolve spb payloads before ordinary fields",
+        "Merge CT_RichValueGlobalType with the CT_RichValueType row matching structure @t",
+        "Apply ShowIn* and Exclude* flags before exposing keys to UI or calc",
+        "Honor _rvRel-prefixed keys as relationships, not bags",
+        "Preserve _CRID on unknown types; omit _Self on save"
+      ],
+      "viewer_relevance": "Centralizes visibility and presentation policy across all MS-XLSX rich-value cards.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}
