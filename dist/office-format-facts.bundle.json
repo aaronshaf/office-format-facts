@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "b84a672723cf23716b0e656d5648db78b5022582f677781b69dd5bb82b043e2c",
+  "sources_sha256": "0f8172d4cd94d99a52e162b352f9e1becbf7c85a7e1d2bc1eff0a65f5a6e8890",
   "counts": {
-    "fact_sets": 264,
-    "facts": 4130,
+    "fact_sets": 266,
+    "facts": 4152,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -83824,6 +83824,434 @@
             {
               "spec": "MS-XLSX",
               "ref": "§2.3.6.1.3 Error Types, §2.3.6.1.3.1–§2.3.6.1.3.10"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-xlsx-rich-value-formatted-number": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-rich-value-formatted-number",
+      "facts": [
+        {
+          "id": "sml.xlsxRichFmtNum.overview",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.3.6.1.4",
+            "_formattednumber",
+            "typed numeric display"
+          ],
+          "value": "The Formatted Number rich-value type keeps the arithmetic magnitude on the rich-value fallback while binding display formatting through a supporting property bag referenced from a special _Format key.",
+          "viewer_relevance": "Paint numeric cells from fallback values but consult _Format before applying locale or style masks.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.4 Formatted Number Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichFmtNum.typeToken",
+          "kind": "content-model",
+          "subject": [
+            "_formattednumber",
+            "CT_RichValueStructure/@t"
+          ],
+          "value": "Formatted Number records use structure/@t equal to _formattednumber on CT_RichValueStructure.",
+          "viewer_relevance": "Only run the format-bag pipeline when this token is present.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.4 Formatted Number Type, §2.6.180 CT_RichValueStructure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichFmtNum.numericOnFallback",
+          "kind": "attributes",
+          "subject": [
+            "CT_RichValueFallback",
+            "numeric magnitude"
+          ],
+          "value": "The numeric value for a formatted-number card is stored as the rich-value fallback on CT_RichValueFallback rather than as a mandatory inner KVP on the structure row.",
+          "viewer_relevance": "Read fallback before scanning optional extension keys on the structure.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.4 Formatted Number Type, §2.6.178 CT_RichValueFallback"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichFmtNum.requiredFormatKey",
+          "kind": "attributes",
+          "subject": [
+            "_Format KVP",
+            "CT_Key/@t spb"
+          ],
+          "value": {
+            "key_name": "_Format",
+            "required": true,
+            "value_type": "spb",
+            "meaning": "Zero-based index into a supporting property bag that lists CT_RichStyle indices keyed by the rich-value field they decorate"
+          },
+          "viewer_relevance": "Treat missing _Format as a malformed formatted-number row even when fallback parses as a number.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.4 Formatted Number Type, §2.3.6.3 Special Keys and Key Flags"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichFmtNum.formatBagSemantics",
+          "kind": "mapping",
+          "subject": [
+            "_Format",
+            "supporting property bag",
+            "CT_RichStyle"
+          ],
+          "value": "The _Format special key MUST reference a supporting property bag whose entries map inner rich-value key names to indices of CT_RichStyle rows, enabling per-field formatting on the same structure.",
+          "viewer_relevance": "Walk spbStructures and supportingPropertyBags parts before loading richStyleSheet styles.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.3 Special Keys and Key Flags, §2.3.6.4 Rich Styles and Properties, §2.6.170 CT_RichStyle"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichFmtNum.specialKeyPrefixRule",
+          "kind": "default",
+          "subject": [
+            "_Format",
+            "non-alphanumeric-leading keys"
+          ],
+          "value": "Keys whose names begin with a non-alphanumeric ASCII character, including _Format, participate in the special-key registry in §2.3.6.3 and may impose spb or string reference typing on producers.",
+          "viewer_relevance": "Do not treat _Format as a generic user field; validate spb typing at decode time.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.3 Special Keys and Key Flags"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichFmtNum.extraKeysAllowed",
+          "kind": "content-model",
+          "subject": [
+            "_formattednumber",
+            "extension KVPs"
+          ],
+          "value": "Producers may attach additional key rows on formatted-number structures beyond _Format; those keys follow generic §2.3.6.3 flag defaults unless a per-type table overrides them.",
+          "viewer_relevance": "Preserve extension metadata for round-trip while prioritizing fallback plus _Format for display.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.4 Formatted Number Type, §2.3.6 Rich Data"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichFmtNum.otherKeyFlagDefaults",
+          "kind": "default",
+          "subject": [
+            "non-listed KVPs on _formattednumber"
+          ],
+          "value": {
+            "ShowInCardView": true,
+            "ShowInDotNotation": true,
+            "ShowInAutoComplete": true
+          },
+          "viewer_relevance": "Surface vendor-specific numeric annotations in card UI unless type metadata narrows visibility.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.3 Special Keys and Key Flags"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichFmtNum.distinctFromPlainNumber",
+          "kind": "mapping",
+          "subject": [
+            "classic numeric cell",
+            "_formattednumber"
+          ],
+          "value": "Plain worksheet numbers and formatted-number rich values can coexist; the rich form always pairs a fallback magnitude with _Format rather than relying solely on xf indices on the worksheet cell record.",
+          "viewer_relevance": "When rvData supplies _formattednumber, prefer rich formatting over duplicating xf logic from the sheet grid.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.4 Formatted Number Type, §2.3.6.1 Rich Values"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxRichFmtNum.spbPartWiring",
+          "kind": "mapping",
+          "subject": [
+            "spbStructures",
+            "supportingPropertyBags",
+            "_Format index"
+          ],
+          "value": "Supporting property bag indices resolve through the SpreadsheetML supporting-property-bag tables (structures map keys; bags hold values) before dereferencing CT_RichStyle positions on richStyleSheet.",
+          "viewer_relevance": "Load Metadata parts in dependency order: spb structure, bag payload, then rich styles.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.14 Supporting Property Bag Data, §2.1.15 Supporting Property Bag Structure, §2.3.6.2 Supporting Property Bags, §2.4.80 spbStructures, §2.4.81 supportingPropertyBags"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichFmtNum.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "formatted number pipeline"
+          ],
+          "value": [
+            "Confirm structure/@t is _formattednumber",
+            "Read numeric magnitude from CT_RichValueFallback for the same rich-value index",
+            "Require _Format typed spb and resolve the supporting property bag",
+            "Map bag keys to CT_RichStyle indices on richStyleSheet",
+            "Apply styles to the fallback number (and extension KVPs when keyed)",
+            "Honor §2.3.6.3 visibility defaults for non-_Format keys"
+          ],
+          "viewer_relevance": "Keeps connected numeric cards aligned with rich-style packaging used elsewhere in §2.3.6.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.4 Formatted Number Type, §2.3.6.4 Rich Styles and Properties"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-xlsx-rich-value-hyperlink": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-rich-value-hyperlink",
+      "facts": [
+        {
+          "id": "sml.xlsxRichHyperlink.overview",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.3.6.1.5",
+            "_hyperlink",
+            "navigation metadata"
+          ],
+          "value": "The Hyperlink rich-value type packages a target locator string and optional visible caption so connected grids can surface clickable cards without storing a classic worksheet hyperlink part on every cell.",
+          "viewer_relevance": "Treat _hyperlink rows as lightweight navigation records inside rvData rather than inferring targets from fallback text alone.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.5 Hyperlink Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichHyperlink.typeToken",
+          "kind": "content-model",
+          "subject": [
+            "_hyperlink",
+            "CT_RichValueStructure/@t"
+          ],
+          "value": "Hyperlink records are identified by structure/@t equal to _hyperlink on CT_RichValueStructure.",
+          "viewer_relevance": "Branch decoders on @t before reading Address or Text keys.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.5 Hyperlink Type, §2.6.180 CT_RichValueStructure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichHyperlink.requiredAddress",
+          "kind": "attributes",
+          "subject": [
+            "Address KVP",
+            "CT_Key/@n",
+            "CT_Key/@t"
+          ],
+          "value": {
+            "key_name": "Address",
+            "required": true,
+            "value_type": "s",
+            "meaning": "String representation of the hyperlink target"
+          },
+          "viewer_relevance": "Missing Address invalidates the card even when Text is present.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.5 Hyperlink Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichHyperlink.optionalText",
+          "kind": "attributes",
+          "subject": [
+            "Text KVP"
+          ],
+          "value": {
+            "key_name": "Text",
+            "presence": "optional",
+            "value_type": "s",
+            "meaning": "String representation of display text associated with the hyperlink"
+          },
+          "viewer_relevance": "When Text is absent, show Address as the label or an unlabeled link affordance.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.5 Hyperlink Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichHyperlink.listedKeysExemptFromOtherFlags",
+          "kind": "default",
+          "subject": [
+            "Address",
+            "Text",
+            "per-type key flags"
+          ],
+          "value": "Key-flag tables published with the Hyperlink type apply only to KVPs other than the documented Address and Text keys; those two keys follow the Hyperlink clause itself.",
+          "viewer_relevance": "Do not apply the other-key flag defaults to Address or Text directly.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.5 Hyperlink Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichHyperlink.otherKeyFlagDefaults",
+          "kind": "default",
+          "subject": [
+            "additional KVPs on _hyperlink"
+          ],
+          "value": {
+            "ShowInCardView": false,
+            "ShowInDotNotation": false,
+            "ShowInAutoComplete": false
+          },
+          "viewer_relevance": "Hide vendor extension keys from card chrome unless type metadata overrides flags.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.5 Hyperlink Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichHyperlink.extraKeysAllowed",
+          "kind": "content-model",
+          "subject": [
+            "_hyperlink",
+            "extension KVPs"
+          ],
+          "value": "Beyond Address and Text, producers may attach additional key rows on the same structure; those rows inherit the Hyperlink other-key flag defaults unless overridden in type metadata.",
+          "viewer_relevance": "Preserve unknown keys for round-trip even when UI chooses not to surface them.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.5 Hyperlink Type, §2.3.6 Rich Data"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichHyperlink.nestedFromSourceAttribution",
+          "kind": "mapping",
+          "subject": [
+            "_sourceattribution",
+            "Source",
+            "License",
+            "r reference"
+          ],
+          "value": "SourceAttribution rows may store Source or License as type r pointing at another rich-value index; when the resolved structure/@t is _hyperlink, read Address and optional Text using the same rules as standalone hyperlink cards.",
+          "viewer_relevance": "Keep nested hyperlink resolution identical whether the card is top-level or referenced from provenance metadata.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.9 SourceAttribution Type, §2.3.6.1.5 Hyperlink Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichHyperlink.stringBranchVsReference",
+          "kind": "behavior",
+          "subject": [
+            "Source or License typed s versus r"
+          ],
+          "value": [
+            "When Source or License is type s, render the string directly without index indirection",
+            "When type r, dereference rvData before applying hyperlink key rules",
+            "Do not coerce s values into hyperlink navigation unless the producer also supplies a separate _hyperlink row"
+          ],
+          "viewer_relevance": "Provenance chips must support plain captions and nested hyperlinks on the same workbook.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.9 SourceAttribution Type, §2.3.6.1.5 Hyperlink Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichHyperlink.noMandatoryFallback",
+          "kind": "behavior",
+          "subject": [
+            "CT_RichValueFallback",
+            "_hyperlink"
+          ],
+          "value": "Hyperlink types are typically self-describing through Address and Text KVPs; viewers should not assume a classic scalar fallback duplicates the navigation target.",
+          "viewer_relevance": "Prefer structure keys over fallback text when both exist on the same rich-value index.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.5 Hyperlink Type, §2.6.178 CT_RichValueFallback"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxRichHyperlink.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "hyperlink pipeline"
+          ],
+          "value": [
+            "Confirm structure/@t is _hyperlink",
+            "Require Address typed s and treat as navigation target",
+            "Read optional Text typed s for visible label",
+            "Apply false other-key flag defaults to extension KVPs",
+            "When referenced via r from _sourceattribution, resolve index before reading keys"
+          ],
+          "viewer_relevance": "Aligns card hyperlinks with provenance nesting used by image and entity types.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.5 Hyperlink Type"
             }
           ],
           "confidence": "spec-stated"

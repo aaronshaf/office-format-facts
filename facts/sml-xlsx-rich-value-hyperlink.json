@@ -1,0 +1,129 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-hyperlink",
+  "facts": [
+    {
+      "id": "sml.xlsxRichHyperlink.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.6.1.5", "_hyperlink", "navigation metadata"],
+      "value": "The Hyperlink rich-value type packages a target locator string and optional visible caption so connected grids can surface clickable cards without storing a classic worksheet hyperlink part on every cell.",
+      "viewer_relevance": "Treat _hyperlink rows as lightweight navigation records inside rvData rather than inferring targets from fallback text alone.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.5 Hyperlink Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichHyperlink.typeToken",
+      "kind": "content-model",
+      "subject": ["_hyperlink", "CT_RichValueStructure/@t"],
+      "value": "Hyperlink records are identified by structure/@t equal to _hyperlink on CT_RichValueStructure.",
+      "viewer_relevance": "Branch decoders on @t before reading Address or Text keys.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.5 Hyperlink Type, §2.6.180 CT_RichValueStructure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichHyperlink.requiredAddress",
+      "kind": "attributes",
+      "subject": ["Address KVP", "CT_Key/@n", "CT_Key/@t"],
+      "value": {
+        "key_name": "Address",
+        "required": true,
+        "value_type": "s",
+        "meaning": "String representation of the hyperlink target"
+      },
+      "viewer_relevance": "Missing Address invalidates the card even when Text is present.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.5 Hyperlink Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichHyperlink.optionalText",
+      "kind": "attributes",
+      "subject": ["Text KVP"],
+      "value": {
+        "key_name": "Text",
+        "presence": "optional",
+        "value_type": "s",
+        "meaning": "String representation of display text associated with the hyperlink"
+      },
+      "viewer_relevance": "When Text is absent, show Address as the label or an unlabeled link affordance.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.5 Hyperlink Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichHyperlink.listedKeysExemptFromOtherFlags",
+      "kind": "default",
+      "subject": ["Address", "Text", "per-type key flags"],
+      "value": "Key-flag tables published with the Hyperlink type apply only to KVPs other than the documented Address and Text keys; those two keys follow the Hyperlink clause itself.",
+      "viewer_relevance": "Do not apply the other-key flag defaults to Address or Text directly.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.5 Hyperlink Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichHyperlink.otherKeyFlagDefaults",
+      "kind": "default",
+      "subject": ["additional KVPs on _hyperlink"],
+      "value": {
+        "ShowInCardView": false,
+        "ShowInDotNotation": false,
+        "ShowInAutoComplete": false
+      },
+      "viewer_relevance": "Hide vendor extension keys from card chrome unless type metadata overrides flags.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.5 Hyperlink Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichHyperlink.extraKeysAllowed",
+      "kind": "content-model",
+      "subject": ["_hyperlink", "extension KVPs"],
+      "value": "Beyond Address and Text, producers may attach additional key rows on the same structure; those rows inherit the Hyperlink other-key flag defaults unless overridden in type metadata.",
+      "viewer_relevance": "Preserve unknown keys for round-trip even when UI chooses not to surface them.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.5 Hyperlink Type, §2.3.6 Rich Data" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichHyperlink.nestedFromSourceAttribution",
+      "kind": "mapping",
+      "subject": ["_sourceattribution", "Source", "License", "r reference"],
+      "value": "SourceAttribution rows may store Source or License as type r pointing at another rich-value index; when the resolved structure/@t is _hyperlink, read Address and optional Text using the same rules as standalone hyperlink cards.",
+      "viewer_relevance": "Keep nested hyperlink resolution identical whether the card is top-level or referenced from provenance metadata.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.9 SourceAttribution Type, §2.3.6.1.5 Hyperlink Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichHyperlink.stringBranchVsReference",
+      "kind": "behavior",
+      "subject": ["Source or License typed s versus r"],
+      "value": [
+        "When Source or License is type s, render the string directly without index indirection",
+        "When type r, dereference rvData before applying hyperlink key rules",
+        "Do not coerce s values into hyperlink navigation unless the producer also supplies a separate _hyperlink row"
+      ],
+      "viewer_relevance": "Provenance chips must support plain captions and nested hyperlinks on the same workbook.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.9 SourceAttribution Type, §2.3.6.1.5 Hyperlink Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichHyperlink.noMandatoryFallback",
+      "kind": "behavior",
+      "subject": ["CT_RichValueFallback", "_hyperlink"],
+      "value": "Hyperlink types are typically self-describing through Address and Text KVPs; viewers should not assume a classic scalar fallback duplicates the navigation target.",
+      "viewer_relevance": "Prefer structure keys over fallback text when both exist on the same rich-value index.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.5 Hyperlink Type, §2.6.178 CT_RichValueFallback" }],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxRichHyperlink.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["hyperlink pipeline"],
+      "value": [
+        "Confirm structure/@t is _hyperlink",
+        "Require Address typed s and treat as navigation target",
+        "Read optional Text typed s for visible label",
+        "Apply false other-key flag defaults to extension KVPs",
+        "When referenced via r from _sourceattribution, resolve index before reading keys"
+      ],
+      "viewer_relevance": "Aligns card hyperlinks with provenance nesting used by image and entity types.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.5 Hyperlink Type" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}
