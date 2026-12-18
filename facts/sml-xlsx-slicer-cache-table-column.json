@@ -1,0 +1,226 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-slicer-cache-table-column",
+  "facts": [
+    {
+      "id": "sml.xlsxSlicerTbl.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.2.1.5", "table column", "slicer cache"],
+      "value": "Table-backed slicer caches bind to one structured table column. That column supplies distinct values for slicer items independent of a pivot cache.",
+      "viewer_relevance": "When tableSlicerCache is present, read tableId and column before building item lists.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.5 Slicer Cache Relationship to Table column" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.tableSourceMarker",
+      "kind": "packaging",
+      "subject": ["CT_TableSlicerCache", "table source data"],
+      "value": "A tableSlicerCache child under the cache definition extension list marks the slicer source type as table and names the hosting table through tableId.",
+      "viewer_relevance": "Switch to table column item generation when this extension is present instead of olap or tabular pivot branches.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table, §2.3.2.1.5 Slicer Cache Relationship to Table column" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.extensionPlacement",
+      "kind": "packaging",
+      "subject": ["extLst", "tableSlicerCache"],
+      "value": {
+        "extension_uri": "{2F2917AC-EB37-4324-AD4E-5DD8C200BD13}",
+        "element": "tableSlicerCache of type CT_TableSlicerCache"
+      },
+      "viewer_relevance": "Locate table metadata on the slicer cache part extension list using the known extension URI.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.2.4.8 Slicer Cache, §2.4.48 tableSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.tableIdBinding",
+      "kind": "invariant",
+      "subject": ["CT_TableSlicerCache/@tableId", "Table"],
+      "value": "tableId must match the id attribute of an existing table element in the workbook.",
+      "viewer_relevance": "Resolve the structured table object before reading column values.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table, §2.6.97 CT_TableSlicerCache" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.columnIdBinding",
+      "kind": "invariant",
+      "subject": ["CT_TableSlicerCache/@column", "tableColumn"],
+      "value": "column must match the id attribute of a tableColumn element that belongs to the table identified by tableId.",
+      "viewer_relevance": "Reject bindings where the column id is not a member of the named table.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.5 Slicer Cache Relationship to Table column, §2.6.97 CT_TableSlicerCache" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.multipleCachesPerTable",
+      "kind": "behavior",
+      "subject": ["Table", "multiple slicer caches"],
+      "value": "More than one slicer cache may reference the same structured table, typically on different columns.",
+      "viewer_relevance": "Do not assume exclusivity when another cache shares a tableId with a different column id.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.sortOrderDefault",
+      "kind": "default",
+      "subject": ["CT_TableSlicerCache/@sortOrder", "ST_TabularSlicerCacheSortOrder"],
+      "value": "When sortOrder is absent on CT_TableSlicerCache, items sort in ascending order.",
+      "viewer_relevance": "Apply ascending ordering to table column distinct values before cross-filter placement.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.97 CT_TableSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.customListSortDefault",
+      "kind": "default",
+      "subject": ["CT_TableSlicerCache/@customListSort"],
+      "value": {
+        "absent": true,
+        "meaning": "custom lists may influence item order when building the slicer list"
+      },
+      "viewer_relevance": "Honor workbook custom lists for table slicers unless customListSort is explicitly false.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.97 CT_TableSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.crossFilterDefault",
+      "kind": "default",
+      "subject": ["CT_TableSlicerCache/@crossFilter", "ST_SlicerCacheCrossFilter"],
+      "value": "When crossFilter is absent, items with data appear at the top of the slicer list during cross filtering.",
+      "viewer_relevance": "Default the cross-filter display bucket to showItemsWithDataAtTop for table caches.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.97 CT_TableSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.sortOrderOptions",
+      "kind": "value-space",
+      "subject": "ST_TabularSlicerCacheSortOrder",
+      "value": ["ascending", "descending", "ascendingAlpha", "descendingAlpha", "ascendingNatural", "descendingNatural"],
+      "viewer_relevance": "Pick the ordering routine from sortOrder before applying cross-filter grouping.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.20 ST_TabularSlicerCacheSortOrder, §2.6.97 CT_TableSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.crossFilterOptions",
+      "kind": "value-space",
+      "subject": "ST_SlicerCacheCrossFilter",
+      "value": {
+        "showItemsWithDataAtTop": "items with data appear first",
+        "showItemsWithNoData": "items without data stay visible",
+        "showItemsWithDataAtBottom": "items with data sink to the bottom",
+        "none": "cross-filter indicators are not shown"
+      },
+      "viewer_relevance": "Reorder table slicer rows after computing nd flags according to the chosen crossFilter mode.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.21 ST_SlicerCacheCrossFilter, §2.6.97 CT_TableSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.customListSortFalse",
+      "kind": "behavior",
+      "subject": ["customListSort", "false"],
+      "value": "When customListSort is false, custom lists are not used while ordering table slicer items.",
+      "viewer_relevance": "Skip custom list tables when the attribute is explicitly false.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.97 CT_TableSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.extLstChild",
+      "kind": "content-model",
+      "subject": ["CT_TableSlicerCache/extLst"],
+      "value": "CT_TableSlicerCache may carry an optional extLst for forward-compatible extensions.",
+      "viewer_relevance": "Preserve unknown extension children on table slicer metadata when round-tripping.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.97 CT_TableSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.vocabNamespace",
+      "kind": "packaging",
+      "subject": "CT_TableSlicerCache namespace",
+      "value": {
+        "namespace_host": "schemas.microsoft.com",
+        "namespace_path": "office/spreadsheetml/2010/11/main"
+      },
+      "viewer_relevance": "Use the 2010/11 spreadsheet extension namespace when locating tableSlicerCache elements.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.97 CT_TableSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.distinctColumnValues",
+      "kind": "behavior",
+      "subject": ["table column", "slicer items"],
+      "value": "Slicer items for a table cache represent distinct values drawn from the bound column within the structured table.",
+      "viewer_relevance": "Build the item list by scanning the column cells in the table body, not pivot cache field indices.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.6 Slicer Items, §2.3.2.1.5 Slicer Cache Relationship to Table column" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.pivotTablesStillApply",
+      "kind": "behavior",
+      "subject": ["table slicer cache", "pivotTables"],
+      "value": "A table-backed cache may still list pivotTables targets; when present, selection still propagates to those pivots through the manual filter rules for the active data mode.",
+      "viewer_relevance": "Do not skip pivotTables wiring solely because the cache is table sourced.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.4 Slicer Cache Relationship to PivotTable View, §2.3.2.1.3 Slicer Cache Relationship to Table" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.dataChildContrast",
+      "kind": "mapping",
+      "subject": ["CT_SlicerCacheData", "table extension"],
+      "value": {
+        "olap_branch": "data/olap carries OLAP slicer cache structures",
+        "tabular_branch": "data/tabular carries pivot-linked tabular items",
+        "table_extension": "tableSlicerCache in extLst declares a table column source without using the tabular branch"
+      },
+      "viewer_relevance": "Detect source mode from extLst before choosing olap versus tabular parsers on data.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.1 Slicer Source Data, §2.6.71 CT_SlicerCacheData, §2.3.2.1.3 Slicer Cache Relationship to Table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.columnVersusTableSection",
+      "kind": "content-model",
+      "subject": ["§2.3.2.1.3", "§2.3.2.1.5"],
+      "value": "The table relationship clause names which structured table hosts the cache; the table column clause narrows that binding to a single column id inside the table.",
+      "viewer_relevance": "Read tableId from the table clause context and column from the column clause when both are cited.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table, §2.3.2.1.5 Slicer Cache Relationship to Table column" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.globalElementName",
+      "kind": "element-type",
+      "subject": "tableSlicerCache global element",
+      "value": "The tableSlicerCache element is a global element typed as CT_TableSlicerCache in the spreadsheet extension vocabulary.",
+      "viewer_relevance": "Deserialize extension payloads using the tableSlicerCache element name.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.4.48 tableSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerTbl.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["table slicer cache pipeline"],
+      "value": [
+        "Find tableSlicerCache on the cache part extension list",
+        "Validate tableId against workbook tables and column against table columns",
+        "Collect distinct column values into slicer items with sortOrder and customListSort",
+        "Apply crossFilter ordering after nd evaluation",
+        "Honor any pivotTables targets using pivot-view association rules"
+      ],
+      "viewer_relevance": "Minimal pipeline for table-column slicer caches.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.3–§2.3.2.1.5, §2.6.97 CT_TableSlicerCache" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
