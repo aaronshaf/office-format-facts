@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: d6c27586419a
+facts-digest: ccc928d3fd4e
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 270 |
-| Unique facts | 4198 |
+| Fact sets | 272 |
+| Unique facts | 4216 |
 | Mappings | 52 |
-| Pages | 271 |
+| Pages | 273 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -241,12 +241,14 @@ facts-digest: d6c27586419a
 | sml-xlsx-rich-value-hyperlink | 11 | 10 | 0 | 1 | 0 |
 | sml-xlsx-rich-value-image-url-local | 26 | 17 | 0 | 9 | 0 |
 | sml-xlsx-rich-value-linked-entity-variants | 17 | 17 | 0 | 0 | 0 |
+| sml-xlsx-rich-value-rels-part | 9 | 9 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-service-custom-function-types | 17 | 17 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-source-attribution | 12 | 12 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-special-keys-flags | 13 | 13 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-stock-history-cache | 8 | 7 | 0 | 1 | 0 |
 | sml-xlsx-rich-value-styles-part | 10 | 10 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-supporting-property-bags | 11 | 10 | 0 | 1 | 0 |
+| sml-xlsx-rich-value-types-part | 9 | 9 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-web-image | 19 | 16 | 0 | 3 | 0 |
 | sml-xlsx-slicer-cache-pivot-view | 20 | 20 | 0 | 0 | 0 |
 | sml-xlsx-slicer-cache-pivotcache | 20 | 20 | 0 | 0 | 0 |
@@ -300,8 +302,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 270 |
-| Unique facts | 4198 |
+| Fact sets (total) | 272 |
+| Unique facts | 4216 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -532,12 +534,14 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-xlsx-rich-value-hyperlink | 11 | — | — | — |
 | sml-xlsx-rich-value-image-url-local | 26 | — | — | — |
 | sml-xlsx-rich-value-linked-entity-variants | 17 | — | — | — |
+| sml-xlsx-rich-value-rels-part | 9 | — | — | — |
 | sml-xlsx-rich-value-service-custom-function-types | 17 | — | — | — |
 | sml-xlsx-rich-value-source-attribution | 12 | — | — | — |
 | sml-xlsx-rich-value-special-keys-flags | 13 | — | — | — |
 | sml-xlsx-rich-value-stock-history-cache | 8 | — | — | — |
 | sml-xlsx-rich-value-styles-part | 10 | — | — | — |
 | sml-xlsx-rich-value-supporting-property-bags | 11 | — | — | — |
+| sml-xlsx-rich-value-types-part | 9 | — | — | — |
 | sml-xlsx-rich-value-web-image | 19 | — | — | — |
 | sml-xlsx-slicer-cache-pivot-view | 20 | — | — | — |
 | sml-xlsx-slicer-cache-pivotcache | 20 | — | — | — |
