@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "1bf480dc2a036de798d85a97c5fe36026a4f3d9c1e3c928498e0bee455f3b6f6",
+  "sources_sha256": "94987a21d02823d2b66e3651321bf79fd537749605bb37926300a5da3fb488ae",
   "counts": {
-    "fact_sets": 274,
-    "facts": 4234,
+    "fact_sets": 276,
+    "facts": 4252,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -83164,6 +83164,363 @@
             {
               "spec": "MS-XLSX",
               "ref": "§2.2.4.5 Pivot Table, §2.2.4 Extensions by Part"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-xlsx-python-formula-binding": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-python-formula-binding",
+      "facts": [
+        {
+          "id": "sml.xlsxPyBind.overview",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.3.10",
+            "PY function",
+            "Python in Excel"
+          ],
+          "value": "A Python cell entry couples a worksheet PY formula with a script row stored in the Python part; optional arguments flow into the script through a fixed placeholder encoding.",
+          "viewer_relevance": "Never treat PY as a self-contained formula string—the workbook part graph supplies the program body.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.10 Python in Excel, §2.2.3 PY"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPyBind.pyArity",
+          "kind": "behavior",
+          "subject": [
+            "PY function",
+            "required parameters"
+          ],
+          "value": {
+            "first": "required 0-based index selecting a CT_PythonScript inside CT_PythonScripts",
+            "second": "required literal 0 or 1",
+            "following": "zero or more optional values the selected script may consume"
+          },
+          "viewer_relevance": "Validate at least two arguments before resolving script text; reject malformed calls early.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.10.2 Python Function"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPyBind.scriptIndexContract",
+          "kind": "behavior",
+          "subject": [
+            "script index",
+            "CT_PythonScripts"
+          ],
+          "value": "The first PY argument MUST reference the script list position, not a workbook-defined id; out-of-range indexes imply a corrupt package relative to pythonScripts length.",
+          "viewer_relevance": "Bounds-check against the parsed script array before dereferencing implicit worksheet relationships.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.10.2 Python Function, §2.3.10.3 Python Script"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPyBind.secondArgSemantics",
+          "kind": "behavior",
+          "subject": [
+            "PY second argument",
+            "0 or 1"
+          ],
+          "value": "The second PY parameter is constrained to the integers zero or one; hosts use it as part of the Excel-side calling convention paired with the script index.",
+          "viewer_relevance": "Flag non-binary second arguments as invalid even when script text is present.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.10.2 Python Function"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPyBind.implicitWorksheetLink",
+          "kind": "packaging",
+          "subject": [
+            "worksheet part",
+            "implicit relationship",
+            "script target"
+          ],
+          "value": "Every PY formula on a worksheet MUST be the source of an implicit OPC relationship whose target is the CT_PythonScript backing that call.",
+          "viewer_relevance": "Use worksheet relationship targets to reconcile formula indexes with concrete script elements when multiple PY calls share one workbook.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.23 Python, §2.3.10.2 Python Function"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPyBind.placeholderEncoding",
+          "kind": "behavior",
+          "subject": [
+            "parameter reference encoding",
+            "%Px% tokens"
+          ],
+          "value": "Optional PY arguments referenced inside script text use a percent-delimited Px token where x is the 0-based index of the formula argument; the third formula argument maps to token P2.",
+          "viewer_relevance": "Substitute spreadsheet values into script previews by scanning for Px patterns without executing Python.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.10.4 Parameter reference encoding"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPyBind.environmentExecution",
+          "kind": "behavior",
+          "subject": [
+            "Python environment",
+            "runtime availability"
+          ],
+          "value": "Hosts that cannot honor the environment GUID MUST keep the last calculated cell result and preserve script XML for round-tripping instead of failing the workbook load.",
+          "viewer_relevance": "Read-only viewers display stale numeric or text results with a clear non-executing state.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.10.1 Python environment, §2.6.250 CT_PythonEnvironmentDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPyBind.crossDocNote",
+          "kind": "behavior",
+          "subject": [
+            "Feature Property Bags",
+            "rich data"
+          ],
+          "value": "Python packaging is independent from Feature Property Bag and rich-value parts; only PY presence triggers the Python part even when other MS-XLSX extensions coexist.",
+          "viewer_relevance": "Do not infer Python parts from rich-value metadata alone—scan worksheet formulas for PY.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.23 Python, §2.1.22 Feature Property Bag"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPyBind.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "viewer",
+            "PY binding"
+          ],
+          "value": [
+            "Locate PY tokens in sheet formulas",
+            "Parse required index and 0|1 flag arguments",
+            "Load pythonScripts table from the Python part",
+            "Match worksheet implicit rel to script element",
+            "Expand %Px% using trailing formula args",
+            "Compare environment GUID to supported runtimes",
+            "Show cached v/@ value when execution is skipped"
+          ],
+          "viewer_relevance": "Formula-side steps that complete the Python part packaging checklist.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.10 Python in Excel"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-xlsx-python-part": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-python-part",
+      "facts": [
+        {
+          "id": "sml.xlsxPython.overview",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.1.23",
+            "Python part",
+            "python"
+          ],
+          "value": "The Python part stores every workbook script backing PY formulas plus the environment definition needed to bootstrap a Python runtime inside Excel.",
+          "viewer_relevance": "Treat the part as authoritative script storage; worksheet formulas only hold indexes and arguments, not the program text.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.23 Python, §2.3.10 Python in Excel, §2.4.102 python"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPython.partPackaging",
+          "kind": "packaging",
+          "subject": [
+            "application/vnd.ms-excel.python+xml",
+            "Python relationship"
+          ],
+          "value": {
+            "content_type": "application/vnd.ms-excel.python+xml",
+            "relationship": "office/2023/09/relationships/Python",
+            "root": "python (CT_Python)",
+            "vocab_path": "office/spreadsheetml/2023/python",
+            "namespace_host": "schemas.microsoft.com",
+            "when": "at least one PY formula exists in the workbook"
+          },
+          "viewer_relevance": "Discover python.xml from the workbook relationship set before attempting to decode PY call sites.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.23 Python, §2.4.102 python"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPython.incomingImplicitLinks",
+          "kind": "packaging",
+          "subject": [
+            "worksheet",
+            "implicit relationships",
+            "CT_PythonScript"
+          ],
+          "value": "Each PY invocation on a worksheet MUST target the corresponding CT_PythonScript through an implicit relationship from the worksheet part to a script inside the Python part.",
+          "viewer_relevance": "Resolve scripts from worksheet OPC targets rather than scanning pythonScripts by cell address alone.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.23 Python, §2.3.10.2 Python Function, §2.3.10.3 Python Script"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPython.rootStructure",
+          "kind": "content-model",
+          "subject": [
+            "CT_Python",
+            "environmentDefinition",
+            "pythonScripts"
+          ],
+          "value": {
+            "environmentDefinition": "optional CT_PythonEnvironmentDefinition describing runtime identity and bootstrap code",
+            "pythonScripts": "optional CT_PythonScripts wrapper listing every script referenced by PY formulas",
+            "extLst": "standard future extension hook"
+          },
+          "viewer_relevance": "Parse environment before scripts so initialization and GUID checks apply to every subsequent CT_PythonScript load.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.249 CT_Python, §2.4.102 python"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPython.environmentGuid",
+          "kind": "content-model",
+          "subject": [
+            "CT_PythonEnvironmentDefinition",
+            "@id"
+          ],
+          "value": "Hosts treat the environment definition's GUID as the stable identity of whichever Python stack should run the workbook scripts; unrecognized identifiers mean read-only presentation.",
+          "viewer_relevance": "Gate execution on GUID recognition; unknown environments should still display cached spreadsheet results.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.10.1 Python environment, §2.6.250 CT_PythonEnvironmentDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPython.initializationBlock",
+          "kind": "content-model",
+          "subject": [
+            "CT_PythonInitialization",
+            "bootstrap code"
+          ],
+          "value": {
+            "code": "required Python source executed to prepare the environment before any script runs",
+            "user_edited_flag": "optional boolean; when true, the bootstrap was modified by the author"
+          },
+          "viewer_relevance": "Surface initialization edits in diagnostics and refuse to silently replace user-touched bootstrap text.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.10.1 Python environment, §2.6.251 CT_PythonInitialization"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPython.scriptsContainer",
+          "kind": "content-model",
+          "subject": [
+            "CT_PythonScripts",
+            "ordered scripts"
+          ],
+          "value": "CT_PythonScripts holds zero or more CT_PythonScript children in document order; PY formulas reference scripts by 0-based position within this list.",
+          "viewer_relevance": "Build a stable script table array before binding worksheet formula arguments to program bodies.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.10.3 Python Script, §2.6.253 CT_PythonScripts"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPython.scriptElement",
+          "kind": "content-model",
+          "subject": [
+            "CT_PythonScript",
+            "script body"
+          ],
+          "value": "Each CT_PythonScript element carries the Python source text for one PY call site, including placeholder tokens that stand in for optional formula arguments.",
+          "viewer_relevance": "Keep script text even when execution is disabled; placeholders must still parse for static analysis previews.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.10.3 Python Script, §2.6.252 CT_PythonScript"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPython.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "viewer",
+            "Python part"
+          ],
+          "value": [
+            "Detect PY usage on worksheets",
+            "Open workbook Python relationship target",
+            "Read CT_Python environmentDefinition when present",
+            "Index pythonScripts children in order",
+            "Follow worksheet implicit links to scripts",
+            "Pair environment GUID with host capabilities",
+            "Retain cached cell values when runtime is absent"
+          ],
+          "viewer_relevance": "Packaging-side load order complementing the PY argument contract on the binding page.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.23 Python, §2.3.10 Python in Excel"
             }
           ],
           "confidence": "spec-stated"
