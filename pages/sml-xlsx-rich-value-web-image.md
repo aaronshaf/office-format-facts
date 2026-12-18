@@ -22,7 +22,7 @@ The supporting part (`application/vnd.ms-excel.rdrichvaluewebimage+xml`) is reac
 
 ## Optional keys
 
-- `Attribution` (spb) indexes a supporting property bag with source and license data. This path differs from the r-typed SourceAttribution reference used by ImageUrl.
+- `Attribution` (spb) indexes a supporting property bag with source and usage-rights data. This path differs from the r-typed SourceAttribution reference used by ImageUrl.
 - `Text` is alt text. `ComputedImage` (boolean) permits on-demand generation.
 - `ImageSizing` (integer): 0 fits the cell and keeps the aspect ratio; 1 fits the cell and ignores the aspect ratio; 2 keeps the original size and may overflow; 3 uses explicit dimensions.
 - `ImageHeight` and `ImageWidth` (real, pixels) are meaningful only when `ImageSizing` is 3.

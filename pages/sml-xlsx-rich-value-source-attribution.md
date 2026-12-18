@@ -10,19 +10,19 @@ written_from: "facts only (no spec text in writer context)"
 
 # SpreadsheetML SourceAttribution rich values
 
-**What a viewer does with it:** show where connected cell data came from, optionally with license text, whether producers stored plain strings or nested hyperlink structures.
+**What a viewer does with it:** show where connected cell data came from, optionally with usage-rights text, whether producers stored plain strings or nested hyperlink structures.
 
 ## Type identification
 
-Records use `structure/@t` of `_sourceattribution`. Every conformant row includes a **Source** key. **License** is optional.
+Records use `structure/@t` of `_sourceattribution`. Every conformant row includes a **Source** key. The optional usage-rights key (see `sml.xlsxRichSrcAttr.optionalLicense`) is not required.
 
-## Source and License typing
+## Source and usage-rights typing
 
 Both keys accept either a string (`s`) or a reference (`r`) to another rich-value row. When the reference target is a hyperlink card (`_hyperlink`), resolve **Address** for the target and **Text** for the visible label using the same rules as standalone hyperlinks.
 
 ## Key flags
 
-The Source and License keys follow the flag definitions in their type section. Any additional keys on the structure default to showing in card view, dot notation, and autocomplete unless type metadata overrides them.
+The Source and usage-rights keys follow the flag definitions in their type section. Any additional keys on the structure default to showing in card view, dot notation, and autocomplete unless type metadata overrides them.
 
 ## Cross references from images
 
@@ -30,4 +30,4 @@ Image URL cards may point an **Attribution** key at a nested `_sourceattribution
 
 ## Viewer pipeline
 
-Confirm the type token, read Source (required), read License when present, apply hyperlink nesting rules for `r` values, and honor upstream keys on entity or image cards that reference the provenance row.
+Confirm the type token, read Source (required), read the optional usage-rights key when present, apply hyperlink nesting rules for `r` values, and honor upstream keys on entity or image cards that reference the provenance row.
