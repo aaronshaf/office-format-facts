@@ -1,0 +1,187 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-slicer-styles",
+  "facts": [
+    {
+      "id": "sml.xlsxSlicerStyle.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.2.4", "slicer styles"],
+      "value": "Slicer styles define formatting for slicer view chrome and buttons. The view picks a style through CT_Slicer/@style, which may name a built-in preset or a user-defined entry from the stylesheet.",
+      "viewer_relevance": "Resolve style before painting items so cross-filter no-data slots use the correct dxf indices.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.4 Slicer Styles" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.builtinVsUser",
+      "kind": "behavior",
+      "subject": ["built-in slicer style", "user-defined slicer style"],
+      "value": "Built-in slicer styles are carried on CT_Slicer itself. User-defined slicer styles are stored as CT_SlicerStyle children under CT_SlicerStyles in the Styles part.",
+      "viewer_relevance": "If @style matches a workbook slicerStyles name, load CT_SlicerStyle; otherwise treat @style as a built-in token.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.4 Slicer Styles, §2.6.51 CT_SlicerStyles" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.tableStyleExtension",
+      "kind": "content-model",
+      "subject": ["slicer style", "table style"],
+      "value": "A slicer style extends SpreadsheetML table styles: non-slicer regions still come from the referenced CT_TableStyle, while slicer-specific slots are added through CT_SlicerStyleElement entries.",
+      "viewer_relevance": "Compose formatting from the base table style dxfs plus slicer extension elements.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.4 Slicer Styles" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.userStyleNameBinding",
+      "kind": "mapping",
+      "subject": ["CT_SlicerStyle/@name", "CT_TableStyle/@name"],
+      "value": {
+        "slicerStyleName": "unique among CT_SlicerStyle rows in the Styles part, length 1–255",
+        "tableStyleRef": "must equal the name of a CT_TableStyle in the same Styles part whose pivot and table attributes are both false"
+      },
+      "viewer_relevance": "Reject slicer styles that point at pivot-only or table-only base styles.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.44 CT_SlicerStyle" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.slicerStyleElements",
+      "kind": "content-model",
+      "subject": ["CT_SlicerStyleElements", "CT_SlicerStyleElement"],
+      "value": "slicerStyleElements groups CT_SlicerStyleElement children; each child binds one ST_SlicerStyleType slot to an optional dxfId into the stylesheet dxfs list.",
+      "viewer_relevance": "Build a map from style type token to dxf index before rendering slicer buttons.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.44 CT_SlicerStyle, §2.6.45 CT_SlicerStyleElement, §2.6.52 CT_SlicerStyleElements" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.elementTypeUniqueness",
+      "kind": "invariant",
+      "subject": ["CT_SlicerStyleElement/@type"],
+      "value": "Within one CT_SlicerStyleElements container, each ST_SlicerStyleType value may appear at most once.",
+      "viewer_relevance": "If duplicates exist, treat the document as invalid or apply last-writer-wins consistently.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.45 CT_SlicerStyleElement" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.dxfIdResolution",
+      "kind": "behavior",
+      "subject": ["CT_SlicerStyleElement/@dxfId", "dxfs"],
+      "value": "dxfId is a zero-based index into the global dxfs collection in the stylesheet; the referenced CT_Dxf supplies cell formatting for that slicer slot.",
+      "viewer_relevance": "Fall back to default button chrome when dxfId is omitted for a slot.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.45 CT_SlicerStyleElement, §2.4.24 dxfs" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.styleTypeEnum",
+      "kind": "value-space",
+      "subject": ["ST_SlicerStyleType"],
+      "value": [
+        "unselectedItemWithData",
+        "selectedItemWithData",
+        "unselectedItemWithNoData",
+        "selectedItemWithNoData",
+        "hoveredUnselectedItemWithData",
+        "hoveredSelectedItemWithData",
+        "hoveredUnselectedItemWithNoData",
+        "hoveredSelectedItemWithNoData"
+      ],
+      "viewer_relevance": "Eight mutually exclusive visual roles covering selection, data presence, and hover.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.13 ST_SlicerStyleType" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.mapSelectedWithData",
+      "kind": "mapping",
+      "subject": ["selectedItemWithData", "slicer button state"],
+      "value": "Apply selectedItemWithData when the item is selected and cross-filter reports data present (tabular nd false or OLAP equivalent).",
+      "viewer_relevance": "Primary pressed state for active filters that still have tuples behind them.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.13 ST_SlicerStyleType, §2.3.2.1.7 Slicer Cross Filtering" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.mapNoDataSlots",
+      "kind": "mapping",
+      "subject": ["unselectedItemWithNoData", "selectedItemWithNoData"],
+      "value": "Use unselectedItemWithNoData or selectedItemWithNoData when nd indicates no data after cross filtering, matching current selection.",
+      "viewer_relevance": "Pairs with ST_SlicerCacheCrossFilter showItemsWithNoData sorting and styling behavior.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.7.13 ST_SlicerStyleType, §2.7.21 ST_SlicerCacheCrossFilter" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.hoverSlots",
+      "kind": "behavior",
+      "subject": ["hovered slicer style types"],
+      "value": "Four hovered* ST_SlicerStyleType values mirror the four base selection/data combinations while the pointer rests over a button.",
+      "viewer_relevance": "Track hover per item to swap dxf without changing filter state.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.13 ST_SlicerStyleType" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.crossFilterStyleInteraction",
+      "kind": "behavior",
+      "subject": ["crossFilter none", "no-data style slots"],
+      "value": "When crossFilter is none, no-data table style elements from the slicer style are not applied to items without data, and those items are not sorted into a separate group.",
+      "viewer_relevance": "Skip unselectedItemWithNoData styling when the cache disables cross-filter presentation.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.21 ST_SlicerCacheCrossFilter" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.showItemsWithDataAtTop",
+      "kind": "behavior",
+      "subject": ["showItemsWithDataAtTop"],
+      "value": "With showItemsWithDataAtTop, no-data items receive the no-data slicer style elements and are sorted to the bottom of the slicer view list.",
+      "viewer_relevance": "Default cross-filter presentation: keep selectable members on top, greyed empty members below.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.21 ST_SlicerCacheCrossFilter" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.showItemsWithNoData",
+      "kind": "behavior",
+      "subject": ["showItemsWithNoData"],
+      "value": "The showItemsWithNoData cross-filter mode still applies no-data style elements but keeps empty items visible among data-bearing items rather than forcing them to the bottom.",
+      "viewer_relevance": "Differentiate sort behavior from showItemsWithDataAtTop while reusing the same ST_SlicerStyleType tokens.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.21 ST_SlicerCacheCrossFilter" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.stylesPartPlacement",
+      "kind": "packaging",
+      "subject": ["CT_SlicerStyles", "Styles part"],
+      "value": "User slicer styles ship inside the SpreadsheetML Styles part as a slicerStyles element sibling to tableStyles and dxfs.",
+      "viewer_relevance": "Load slicerStyles when opening styles.xml before resolving worksheet slicer @style attributes.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.4 Slicer Styles, §2.4.23 slicerStyles, §2.6.51 CT_SlicerStyles" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.slicerViewStyleAttr",
+      "kind": "content-model",
+      "subject": ["CT_Slicer/@style"],
+      "value": "The style attribute on the worksheet slicer view names either a built-in slicer style identifier or the name attribute of a user CT_SlicerStyle.",
+      "viewer_relevance": "Match @style on the slicers part CT_Slicer with the drawing shape name binding for placement only; style is independent of cache name.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.4 Slicer Styles, §2.3.2.2 Slicer View, §2.6.68 CT_Slicer" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerStyle.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["slicer style integration"],
+      "value": [
+        "Load CT_SlicerStyles from the stylesheet",
+        "Resolve CT_Slicer/@style to built-in or CT_SlicerStyle",
+        "Pull base CT_TableStyle formatting from the referenced table style name",
+        "Overlay CT_SlicerStyleElement dxfs by ST_SlicerStyleType",
+        "Pick slot from selection, nd, hover, and crossFilter mode"
+      ],
+      "viewer_relevance": "End-to-end slicer chrome pipeline for SpreadsheetML viewers.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.4 Slicer Styles, §2.6.44 CT_SlicerStyle, §2.6.45 CT_SlicerStyleElement, §2.7.13 ST_SlicerStyleType" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}

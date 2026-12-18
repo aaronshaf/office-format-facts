@@ -1,0 +1,212 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-slicer-cross-filtering",
+  "facts": [
+    {
+      "id": "sml.xlsxSlicerXf.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.2.1.7", "slicer cross filtering"],
+      "value": "Cross filtering lets one slicer reflect how other slicers and Pivot manual filters narrow the source; each slicer item then exposes whether data still exists after that combined filter state.",
+      "viewer_relevance": "Recompute nd flags whenever any associated cache or manual filter changes, not only when the local slicer selection changes.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.7 Slicer Cross Filtering" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.filterInputs",
+      "kind": "behavior",
+      "subject": ["cross filtering inputs", "PivotTable view"],
+      "value": "Cross-filter existence considers every slicer cache linked to the same PivotTable view plus every manual filter already on that view.",
+      "viewer_relevance": "Walk all pivotTables entries on each cache that targets the view before marking items with or without data.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.7 Slicer Cross Filtering" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.tabularNdMeaning",
+      "kind": "value-space",
+      "subject": ["CT_TabularSlicerCacheItem/@nd"],
+      "value": {
+        "true": "no data remains for this cache item after cross-filter evaluation",
+        "false": "data exists for this item under the current cross-filter state"
+      },
+      "viewer_relevance": "Style and enable tabular rows from nd together with selection s.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.7 Slicer Cross Filtering, §2.6.85 CT_TabularSlicerCacheItem" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.olapNdMeaning",
+      "kind": "value-space",
+      "subject": ["CT_OlapSlicerCacheItem/@nd"],
+      "value": {
+        "true": "no OLAP data for the member after cross-filter evaluation",
+        "false": "OLAP data exists for the member under the current cross-filter state"
+      },
+      "viewer_relevance": "Apply the same no-data styling to OLAP members as for tabular nd.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.7 Slicer Cross Filtering, §2.6.74 CT_OlapSlicerCacheItem" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.ndAbsentWhenCrossFilterNone",
+      "kind": "invariant",
+      "subject": ["CT_TabularSlicerCache/@crossFilter", "CT_TabularSlicerCacheItem/@nd"],
+      "value": "When tabular crossFilter is none, the nd attribute MUST NOT appear on tabular slicer items.",
+      "viewer_relevance": "Do not read or persist nd on tabular items when the cache disables cross-filter display sorting.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.85 CT_TabularSlicerCacheItem, §2.7.21 ST_SlicerCacheCrossFilter" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.crossFilterEnum",
+      "kind": "value-space",
+      "subject": ["ST_SlicerCacheCrossFilter"],
+      "value": ["none", "showItemsWithDataAtTop", "showItemsWithNoData"],
+      "viewer_relevance": "Control ordering and whether no-data styles apply to items lacking data after cross filtering.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.21 ST_SlicerCacheCrossFilter" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.crossFilterDefaults",
+      "kind": "default",
+      "subject": ["CT_TabularSlicerCache", "CT_OlapSlicerCacheLevelData", "CT_TableSlicerCache"],
+      "value": "crossFilter defaults to showItemsWithDataAtTop when omitted on tabular, OLAP level, and table-sourced caches.",
+      "viewer_relevance": "Treat missing crossFilter as showItemsWithDataAtTop for sort and styling behavior.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.78 CT_OlapSlicerCacheLevelData, §2.6.83 CT_TabularSlicerCache, §2.6.97 CT_TableSlicerCache" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.crossFilterScopeTabular",
+      "kind": "behavior",
+      "subject": ["non-OLAP slicer cache", "crossFilter placement"],
+      "value": "For non-OLAP source data, the crossFilter attribute on CT_TabularSlicerCache (or CT_TableSlicerCache for table sources) defines how items with no data appear in the slicer view list.",
+      "viewer_relevance": "Read crossFilter from the tabular or table branch under slicerCacheDefinition, not from individual items.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.7 Slicer Cross Filtering, §2.6.83 CT_TabularSlicerCache" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.crossFilterScopeOlap",
+      "kind": "behavior",
+      "subject": ["OLAP slicer cache", "CT_OlapSlicerCacheLevelData"],
+      "value": "For OLAP source data, each OLAP level carries its own crossFilter on CT_OlapSlicerCacheLevelData, keyed by that level uniqueName.",
+      "viewer_relevance": "Multi-level hierarchies may use different cross-filter display rules per level in one cache.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.7 Slicer Cross Filtering, §2.6.78 CT_OlapSlicerCacheLevelData" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.itemSelectionTabular",
+      "kind": "value-space",
+      "subject": ["CT_TabularSlicerCacheItem/@s"],
+      "value": {
+        "true": "item participates in filtering",
+        "false": "item is visible but not filtering (default)"
+      },
+      "viewer_relevance": "At least one tabular item must have s true; map selected items to Pivot manual filters.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.84 CT_TabularSlicerCacheItems, §2.6.85 CT_TabularSlicerCacheItem" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.tabularIndexBinding",
+      "kind": "mapping",
+      "subject": ["CT_TabularSlicerCacheItem/@x", "cache field"],
+      "value": "Attribute x is the zero-based index of a Pivot cache record item in the cache field named by the cache sourceName; two tabular items MUST NOT share the same x.",
+      "viewer_relevance": "Resolve display labels through cache field items at index x when rendering the slicer list.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.6.1 Non-OLAP Slicer Items, §2.6.85 CT_TabularSlicerCacheItem" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.tabularOrderAttrs",
+      "kind": "content-model",
+      "subject": ["CT_TabularSlicerCache item order"],
+      "value": "Non-OLAP slicer item order in the cache follows sortOrder, crossFilter, and customListSort on CT_TabularSlicerCache.",
+      "viewer_relevance": "Serialize items in cache order before applying cross-filter bucket sorting for display.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.1 Non-OLAP Slicer Items, §2.6.83 CT_TabularSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.tabularSortEnum",
+      "kind": "value-space",
+      "subject": ["ST_TabularSlicerCacheSortOrder"],
+      "value": ["ascending", "descending"],
+      "viewer_relevance": "Default tabular sortOrder is ascending when the attribute is omitted.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.20 ST_TabularSlicerCacheSortOrder, §2.6.83 CT_TabularSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.olapRangeWindows",
+      "kind": "content-model",
+      "subject": ["CT_OlapSlicerCacheRange", "CT_OlapSlicerCacheItem"],
+      "value": "Each OLAP level stores cached members in ranges; startItem is the zero-based index of the first member in the range within the ordered OLAP member list for that level.",
+      "viewer_relevance": "Expand sparse range encodings into contiguous UI rows while preserving source ordering from sortOrder and crossFilter on the level.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.76 CT_OlapSlicerCacheRange" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.olapSelectionsGroup",
+      "kind": "content-model",
+      "subject": ["CT_OlapSlicerCacheSelections", "CT_OlapSlicerCacheSelection"],
+      "value": "OLAP filter selection is not per cached row alone; CT_OlapSlicerCacheSelections lists CT_OlapSlicerCacheSelection elements that name which OLAP members are selected for filtering.",
+      "viewer_relevance": "Merge selections with cached range items when applying filters and when recomputing nd.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.81 CT_OlapSlicerCacheSelections" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.itemsChapterLink",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.2.1.6", "Slicer Items"],
+      "value": "Slicer items represent distinct values in the source column or OLAP hierarchy; for Pivot-linked caches each item also records whether source data exists under cross filtering and whether it is selected.",
+      "viewer_relevance": "Treat selection and no-data as independent axes when painting slicer buttons.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6 Slicer Items" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.showMissingTabular",
+      "kind": "default",
+      "subject": ["CT_TabularSlicerCache/@showMissing"],
+      "value": "showMissing defaults to true and controls whether missing Pivot cache field values appear as slicer items.",
+      "viewer_relevance": "When showMissing is false, omit blank or missing field members from the tabular item list.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.83 CT_TabularSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.customListSortTabular",
+      "kind": "default",
+      "subject": ["CT_TabularSlicerCache/@customListSort"],
+      "value": "customListSort defaults to true and allows custom list ordering to influence non-OLAP slicer item order together with sortOrder.",
+      "viewer_relevance": "Honor workbook custom lists when customListSort is true before applying cross-filter buckets.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.83 CT_TabularSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerXf.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["slicer cross-filter integration"],
+      "value": [
+        "Collect all caches and manual filters on each target PivotTable view",
+        "Recompute tabular nd or OLAP nd after any filter change",
+        "Omit nd when tabular crossFilter is none",
+        "Sort display lists per ST_SlicerCacheCrossFilter on the owning cache or OLAP level",
+        "Map selected tabular x indices and OLAP selections into Pivot manual filters"
+      ],
+      "viewer_relevance": "Minimal cross-filter pipeline for SpreadsheetML slicer viewers.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.6 Slicer Items, §2.3.2.1.6.1 Non-OLAP Slicer Items, §2.3.2.1.6.2 OLAP Slicer Items, §2.3.2.1.7 Slicer Cross Filtering" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
