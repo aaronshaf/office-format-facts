@@ -1,6 +1,6 @@
 # Generated inventory (do not edit)
 
-facts-digest: f732cf57c9b4
+facts-digest: 101facfd620e
 
 ## Repository totals
 
@@ -234,7 +234,7 @@ facts-digest: f732cf57c9b4
 | sml-xlsx-pivot-whatif-changes-allocation | 20 | 19 | 0 | 1 | 0 |
 | sml-xlsx-pivot-whatif-edits-structure | 20 | 19 | 0 | 1 | 0 |
 | sml-xlsx-pivotvalues-server-formatting | 20 | 19 | 0 | 1 | 0 |
-| sml-xlsx-rich-value-array-entity | 14 | 13 | 0 | 1 | 0 |
+| sml-xlsx-rich-value-array-entity | 14 | 11 | 0 | 3 | 0 |
 | sml-xlsx-rich-value-error-types | 17 | 16 | 0 | 1 | 0 |
 | sml-xlsx-rich-value-image-url-local | 26 | 17 | 0 | 9 | 0 |
 | sml-xlsx-rich-value-linked-entity-variants | 17 | 17 | 0 | 0 | 0 |

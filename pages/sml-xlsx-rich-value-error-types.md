@@ -1,42 +1,42 @@
 ---
 id: "sml/xlsx-rich-value-error-types"
-title: "SpreadsheetML Error rich values (MS-XLSX §2.3.6.1.3)"
+title: "SpreadsheetML Error rich values (MS-XLSX §2.3.6.1.3, §2.3.6.1.3.1–§2.3.6.1.3.10)"
 format: "OOXML SpreadsheetML (MS-XLSX)"
-elements: ["_error", "errorType", "CT_RichValueStructure"]
-facts: ["sml.xlsxRichError.overview","sml.xlsxRichError.typeToken","sml.xlsxRichError.requiredErrorType","sml.xlsxRichError.optionalSubType","sml.xlsxRichError.blocked","sml.xlsxRichError.busySimple","sml.xlsxRichError.busyWithTarget","sml.xlsxRichError.calc","sml.xlsxRichError.connect","sml.xlsxRichError.name","sml.xlsxRichError.field","sml.xlsxRichError.spill","sml.xlsxRichError.unknown","sml.xlsxRichError.timeout","sml.xlsxRichError.external","sml.xlsxRichError.fallbackCoexistence","sml.xlsxRichError.viewerChecklist"]
+elements: ["_error", "errorType", "subType", "field", "colOffset", "rwOffset", "targetValue", "CT_RichValueStructure"]
+facts: ["sml.xlsxRichError.overview","sml.xlsxRichError.typeToken","sml.xlsxRichError.requiredErrorType","sml.xlsxRichError.optionalSubType","sml.xlsxRichError.blocked","sml.xlsxRichError.busy","sml.xlsxRichError.busyTargetValue","sml.xlsxRichError.calc","sml.xlsxRichError.connect","sml.xlsxRichError.name","sml.xlsxRichError.field","sml.xlsxRichError.spill","sml.xlsxRichError.unknown","sml.xlsxRichError.timeout","sml.xlsxRichError.external","sml.xlsxRichError.codeTable","sml.xlsxRichError.viewerChecklist"]
 tests: []
 written_from: "facts only (no spec text in writer context)"
 ---
 
 # SpreadsheetML Error rich values
 
-**What a viewer does with it:** map structured `_error` rows to the correct worksheet error token and any companion metadata for spills, services, and external code hosts.
+**What a viewer does with it:** map a structured `_error` row to the painted worksheet token and any companion keys for spills, missing fields, and pending remote rows.
 
 ## Core shape
 
-Error structures use `structure/@t` `_error` with a required integer **errorType** key. An optional **subType** integer selects help or diagnostic content but does not replace the primary display mapping.
+Error structures use `structure/@t` `_error` with a required integer `errorType`. An optional `subType` integer selects help copy; it never replaces the primary display mapping.
 
 ## errorType catalog
 
-| Code | Display | Notes |
+| Code | Display | Extra keys |
 |---:|---|---|
-| 4 | `#NAME?` | Unrecognized formula text |
-| 8 | `#SPILL!` | Requires **colOffset** and **rwOffset** integers |
-| 9 | `#CONNECT!` | Service connection failed |
-| 10 | `#BLOCKED!` | Connection blocked by policy |
-| 11 | `#UNKNOWN!` | Unsupported rich-value type |
-| 12 | `#FIELD!` | Requires **field** string naming the missing key |
-| 13 | `#CALC!` | Engine rejected the scenario |
-| 14 | `#BUSY!` | Waiting on service data |
-| 17 | `#BUSY!` | Also requires **targetValue** (`r`) to the pending row |
-| 18 | Service-specific | e.g. language-hosted external code errors |
-| 19 | `#TIMEOUT!` | Execution time budget exceeded |
+| 4 | `#NAME?` | — |
+| 8 | `#SPILL!` | `colOffset` (i), `rwOffset` (i) |
+| 9 | `#CONNECT!` | — |
+| 10 | `#BLOCKED!` | — |
+| 11 | `#UNKNOWN!` | — |
+| 12 | `#FIELD!` | `field` (s) |
+| 13 | `#CALC!` | — |
+| 14 | `#BUSY!` | — |
+| 17 | `#BUSY!` | `targetValue` (r) |
+| 18 | Service-specific (Python hosts paint `#PYTHON!`) | — |
+| 19 | `#TIMEOUT!` | — |
 
-When a fallback literal and structured error disagree, prefer the `errorType` mapping for connected features.
+Use `colOffset` / `rwOffset` to size a spill obstruction overlay. Echo `field` in UI copy. Follow `targetValue` to the nested row still in flight.
 
 ## Viewer checklist
 
 1. Confirm `@t` is `_error`.
 2. Read `errorType` and apply the table above.
-3. Pull subtype extras (`field`, offsets, `targetValue`) when present.
-4. Use `subType` only for help UX, not for the primary token.
+3. Pull subtype extras only for codes 8, 12, and 17.
+4. Use `subType` only for help UX, not for the painted token.

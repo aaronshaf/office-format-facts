@@ -2,31 +2,32 @@
 id: "sml/xlsx-rich-value-array-entity"
 title: "SpreadsheetML Array and Entity rich values (MS-XLSX §2.3.6.1.1, §2.3.6.1.2)"
 format: "OOXML SpreadsheetML (MS-XLSX)"
-elements: ["_array", "_entity", "CT_RichValueStructure", "CT_ArrayValue"]
-facts: ["sml.xlsxRichArray.overview","sml.xlsxRichArray.typeToken","sml.xlsxRichArray.requiredArrayKey","sml.xlsxRichArray.partWiring","sml.xlsxRichArray.extraKeysAllowed","sml.xlsxRichArray.otherKeyFlagDefaults","sml.xlsxRichArray.fallbackInteraction","sml.xlsxRichEntity.overview","sml.xlsxRichEntity.typeToken","sml.xlsxRichEntity.noMandatoryKeys","sml.xlsxRichEntity.otherKeyFlagDefaults","sml.xlsxRichEntity.nestingViaReference","sml.xlsxRichEntity.distinctFromLinkedEntity","sml.xlsxRichArrayEntity.viewerChecklist"]
+elements: ["_array", "_entity", "array", "arrayData", "CT_ArrayValue", "CT_RichValueStructure"]
+facts: ["sml.xlsxRichArray.overview","sml.xlsxRichArray.typeToken","sml.xlsxRichArray.requiredArrayKey","sml.xlsxRichArray.partContentType","sml.xlsxRichArray.partPrerequisites","sml.xlsxRichArray.indexResolution","sml.xlsxRichArray.otherKeyFlagDefaults","sml.xlsxRichEntity.overview","sml.xlsxRichEntity.typeToken","sml.xlsxRichEntity.noMandatedKeys","sml.xlsxRichEntity.keyFlagDefaults","sml.xlsxRichEntity.nestedCard","sml.xlsxRichEntity.distinctFromLinkedEntity","sml.xlsxRichArray.viewerChecklist"]
 tests: []
 written_from: "facts only (no spec text in writer context)"
 ---
 
 # SpreadsheetML Array and Entity rich values
 
-**What a viewer does with it:** expand spilled results from array indices, or render open property bags for generic entities.
+**What a viewer does with it:** expand a spilled payload from an array index, or draw an open property bag as a nested card.
 
 ## Array type (`_array`)
 
-Records branch on `structure/@t` equal to `_array`. The only required key is **array** with type `a`, giving a zero-based index into `CT_ArrayValue` rows on the Rich Value Array part (`arrayData`). Walk Metadata → Rich Value Data → `rdArray` before dereferencing the index.
+Branch on `structure/@t` equal to `_array`. The only required key is `array` (type `a`), a zero-based index into `CT_ArrayValue` slots on the Rich Value Array part (`arrayData`). Walk Metadata → `rvData` → implicit `rdArray` before reading that slot. The part media type is `application/vnd.ms-excel.rdArray+xml`; its presence also requires Rich Value Data and Rich Value Structure parts.
 
-Other keys on the structure are optional. Their key flags default to visible in card view, dot notation, and autocomplete unless type metadata overrides them. When both a fallback scalar and an array structure exist, prefer the array payload for grid layout.
+Keys other than `array` default to visible in card view, dot notation, and autocomplete.
 
 ## Entity type (`_entity`)
 
-Entity cards use `structure/@t` `_entity` and carry an arbitrary set of key rows—MS-XLSX does not mandate inner key names for this token. Default key flags match the array type (all true). Values may reference other rich-value rows via `r`, enabling nested entities, hyperlinks, or errors.
+Branch on `structure/@t` equal to `_entity`. This clause lists no mandated inner keys; treat the row as an open bag and draw it as a nested card. The same three flags default to true. An `r`-typed field points at another rich-value row and is itself drawn as a nested card or typed payload.
 
-Plain `_entity` bags are not the same as linked-entity tokens (`_linkedentity`, `_linkedentity2`), which define required service identifiers in separate clauses.
+A generic `_entity` bag is not a linked-entity wrapper (`_linkedentity`, `_linkedentity2`); those tokens publish required service identifiers in later clauses.
 
 ## Viewer checklist
 
-1. Read `@t` to choose array versus entity handling.
-2. For arrays, resolve the `array` index through `arrayData`.
-3. For entities, enumerate KVPs without assuming a fixed schema.
+1. Detect `_array` or `_entity` on the structure token.
+2. For arrays: resolve the `array` index through `rvData` into `arrayData`.
+3. For entities: enumerate every key and draw a nested card.
 4. Follow `r` references before formatting nested field text.
+5. Degrade a dangling array index to a placeholder; do not abort the workbook open.

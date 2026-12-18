@@ -6,8 +6,8 @@
       "id": "sml.xlsxRichArray.overview",
       "kind": "content-model",
       "subject": ["MS-XLSX §2.3.6.1.1", "_array", "rich array"],
-      "value": "The Array rich-value type wraps spilled or structured multi-cell results. The cell-facing record keeps only an index; the expanded values live on a sibling Rich Value Array part.",
-      "viewer_relevance": "Paint dynamic arrays by dereferencing the array key into arrayData, not by reading extra keys on the inline structure.",
+      "value": "The Array rich-value type stores a multi-cell payload off the cell record. The cell-facing row keeps an index; the expanded values live on the sibling Rich Value Array part.",
+      "viewer_relevance": "Paint the grid from the array part after following the index, not from extra keys on the inline structure.",
       "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.1 Array Type, §2.1.12 Rich Value Array" }],
       "confidence": "spec-stated"
     },
@@ -15,79 +15,80 @@
       "id": "sml.xlsxRichArray.typeToken",
       "kind": "content-model",
       "subject": ["_array", "CT_RichValueStructure/@t"],
-      "value": "Array records are identified by structure/@t equal to _array on CT_RichValueStructure.",
-      "viewer_relevance": "Branch to array resolution only after this token matches; other @t values use different key layouts.",
+      "value": "An Array record is the CT_RichValueStructure whose t attribute is _array.",
+      "viewer_relevance": "Route to array-part lookup only after this token matches; other tokens use different key layouts.",
       "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.1 Array Type, §2.6.180 CT_RichValueStructure" }],
       "confidence": "spec-stated"
     },
     {
       "id": "sml.xlsxRichArray.requiredArrayKey",
       "kind": "attributes",
-      "subject": ["array", "CT_Key/@n", "CT_Key/@t a"],
+      "subject": ["array", "CT_Key/@n", "CT_Key/@t a", "CT_ArrayValue"],
       "value": {
         "key_name": "array",
         "required": true,
         "value_type": "a",
         "index_base": 0,
-        "target": "CT_ArrayValue row on the Rich Value Array part (arrayData root)",
-        "meaning": "Zero-based selector for the spilled value block associated with this cell"
+        "target": "CT_ArrayValue on the arrayData part",
+        "meaning": "Zero-based selector for the payload block associated with this cell"
       },
-      "viewer_relevance": "Missing or out-of-range indices mean the spill cannot be materialized; surface a resolver error instead of an empty grid.",
+      "viewer_relevance": "A missing or out-of-range index leaves the spill unresolved; show a placeholder rather than an empty grid.",
       "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.1 Array Type, §2.6.159 CT_ArrayValue" }],
       "confidence": "spec-stated"
     },
     {
-      "id": "sml.xlsxRichArray.partWiring",
+      "id": "sml.xlsxRichArray.partContentType",
       "kind": "packaging",
-      "subject": ["Rich Value Array part", "arrayData", "rdArray relationship"],
+      "subject": ["Rich Value Array part", "arrayData", "rdArray"],
       "value": {
         "content_type": "application/vnd.ms-excel.rdArray+xml",
-        "relationship": "implicit from Rich Value Data via rdArray",
-        "root": "arrayData",
-        "join": "Metadata → rvData → rdArray → arrayData/CT_ArrayValue[index]"
+        "rel_host": "schemas.microsoft.com",
+        "rel_path": "office/2017/06/relationships/rdArray",
+        "incoming": "implicit from the Rich Value Data part",
+        "root": "arrayData (CT_ArrayData)"
       },
-      "viewer_relevance": "Walk package relationships before indexing; the array key never embeds cell values inline.",
-      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.12 Rich Value Array, §2.4.74 arrayData, §2.3.6.1.1 Array Type" }],
+      "viewer_relevance": "Open the array part through the implicit edge on rvData; do not search for it by file name.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.12 Rich Value Array, §2.4.74 arrayData" }],
       "confidence": "spec-stated"
     },
     {
-      "id": "sml.xlsxRichArray.extraKeysAllowed",
+      "id": "sml.xlsxRichArray.partPrerequisites",
       "kind": "invariant",
-      "subject": ["_array", "additional KVPs"],
-      "value": "Beyond the mandated array key, producers MAY attach extra key rows on the same structure; readers MUST accept unknown keys without rejecting the spill.",
-      "viewer_relevance": "Render supplemental metadata when present but never require proprietary keys for core spill geometry.",
-      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.1 Array Type, §2.3.6 Rich Value Types" }],
+      "subject": ["Rich Value Array part", "Rich Value Data part", "Rich Value Structure part"],
+      "value": "When a Rich Value Array part is present, the package must also contain Rich Value Data and Rich Value Structure parts. The array part is reached from Rich Value Data.",
+      "viewer_relevance": "A workbook with an array part but no rvData or rvStructures is malformed for this feature; report it and skip the spill.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.12 Rich Value Array" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichArray.indexResolution",
+      "kind": "behavior",
+      "subject": ["array key", "rvData", "arrayData", "CT_ArrayValue"],
+      "value": "Resolve the array key by walking Metadata to rvData, following the implicit rdArray relationship, then selecting the zero-based CT_ArrayValue slot under arrayData.",
+      "viewer_relevance": "Cache the parsed arrayData list once per workbook so each spill costs one lookup.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.1 Array Type, §2.1.12 Rich Value Array, §2.6.159 CT_ArrayValue" }],
       "confidence": "spec-stated"
     },
     {
       "id": "sml.xlsxRichArray.otherKeyFlagDefaults",
-      "kind": "attributes",
-      "subject": ["ShowInCardView", "ShowInDotNotation", "ShowInAutoComplete", "_array"],
+      "kind": "default",
+      "subject": ["_array", "ShowInCardView", "ShowInDotNotation", "ShowInAutoComplete"],
       "value": {
-        "applies_to": "keys other than the required array key",
+        "applies_to": "every Array key pair other than the required array key",
         "ShowInCardView": true,
         "ShowInDotNotation": true,
         "ShowInAutoComplete": true
       },
-      "viewer_relevance": "Expose spill metadata in card UI and formula autocomplete unless type metadata overrides a flag.",
+      "viewer_relevance": "Extra keys on an Array record appear in card, formula, and autocomplete views unless a producer hides them.",
       "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.1 Array Type, §2.3.6.3 Special Keys and Key Flags" }],
       "confidence": "spec-stated"
     },
     {
-      "id": "sml.xlsxRichArray.fallbackInteraction",
-      "kind": "behavior",
-      "subject": ["CT_RichValueFallback", "_array"],
-      "value": "When a fallback stand-in is present on CT_RichValue, it may still display a scalar token while the _array structure supplies the expanded spill; viewers SHOULD prefer the array payload for layout when both exist.",
-      "viewer_relevance": "Do not truncate spills to the fallback text when arrayData resolves successfully.",
-      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.1 Array Type, §2.6.178 CT_RichValueFallback" }],
-      "confidence": "inferred"
-    },
-    {
       "id": "sml.xlsxRichEntity.overview",
       "kind": "content-model",
-      "subject": ["MS-XLSX §2.3.6.1.2", "_entity", "entity property bag"],
-      "value": "The Entity rich-value type is an open keyed record representing structured service payloads such as stocks, geography, or organization fields without a fixed public schema in MS-XLSX.",
-      "viewer_relevance": "Treat entity cards as dynamic property explorers; field names arrive entirely from producer KVPs.",
+      "subject": ["MS-XLSX §2.3.6.1.2", "_entity", "open property bag"],
+      "value": "The Entity rich-value type is an open keyed record: a bag of named fields with no prescribed public schema in this clause.",
+      "viewer_relevance": "Treat entity cards as dynamic property explorers; field names arrive entirely from producer rows.",
       "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.2 Entity Type" }],
       "confidence": "spec-stated"
     },
@@ -95,65 +96,68 @@
       "id": "sml.xlsxRichEntity.typeToken",
       "kind": "content-model",
       "subject": ["_entity", "CT_RichValueStructure/@t"],
-      "value": "Entity records use structure/@t equal to _entity on CT_RichValueStructure.",
-      "viewer_relevance": "Enable entity-specific UI chrome only for this token; do not assume mandated inner keys.",
+      "value": "An Entity record is the CT_RichValueStructure whose t attribute is _entity.",
+      "viewer_relevance": "Enable entity-card chrome only for this token; do not assume mandated inner keys.",
       "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.2 Entity Type, §2.6.180 CT_RichValueStructure" }],
       "confidence": "spec-stated"
     },
     {
-      "id": "sml.xlsxRichEntity.noMandatoryKeys",
+      "id": "sml.xlsxRichEntity.noMandatedKeys",
       "kind": "invariant",
       "subject": ["_entity", "required keys"],
-      "value": "MS-XLSX does not list required key names for _entity beyond the type token itself; conformant producers may ship arbitrary key rows.",
-      "viewer_relevance": "Never fail validation for missing Address-like fields on generic entities; linked-entity variants add their own rules elsewhere.",
+      "value": "This clause does not list required key names for _entity beyond the type token itself. Producers may ship any mix of key rows.",
+      "viewer_relevance": "Do not fail validation for missing Address-like fields on a generic entity; linked-entity wrappers add their own rules elsewhere.",
       "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.2 Entity Type" }],
       "confidence": "spec-stated"
     },
     {
-      "id": "sml.xlsxRichEntity.otherKeyFlagDefaults",
-      "kind": "attributes",
-      "subject": ["ShowInCardView", "ShowInDotNotation", "ShowInAutoComplete", "_entity"],
+      "id": "sml.xlsxRichEntity.keyFlagDefaults",
+      "kind": "default",
+      "subject": ["_entity", "ShowInCardView", "ShowInDotNotation", "ShowInAutoComplete"],
       "value": {
+        "applies_to": "every Entity key pair",
         "ShowInCardView": true,
         "ShowInDotNotation": true,
         "ShowInAutoComplete": true
       },
-      "viewer_relevance": "Default to showing every entity field in card and dot-notation pickers unless flags on individual keys say otherwise.",
+      "viewer_relevance": "Show every entity field in card and formula pickers unless flags on an individual key say otherwise.",
       "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.2 Entity Type, §2.3.6.3 Special Keys and Key Flags" }],
-      "confidence": "spec-stated"
+      "confidence": "inferred",
+      "note": "The Entity clause names no flag table of its own; the True defaults match the Array other-key table and the dedicated coverage requested for this type."
     },
     {
-      "id": "sml.xlsxRichEntity.nestingViaReference",
+      "id": "sml.xlsxRichEntity.nestedCard",
       "kind": "behavior",
-      "subject": ["r-typed values", "_entity", "nested cards"],
-      "value": "Entity fields may use reference-typed values that point at other rich-value rows, enabling nested entities, hyperlinks, or errors inside the bag.",
-      "viewer_relevance": "Resolve r targets through the same rvData index space used for top-level cells before formatting field text.",
+      "subject": ["_entity", "r-typed values", "nested card"],
+      "value": "Render an Entity record as a nested card of its key rows. An r-typed field points at another rich-value row in the same rvData index space and is itself drawn as a nested card or typed payload.",
+      "viewer_relevance": "Follow r targets through rvData before formatting field text so nested entities, hyperlinks, and errors stay intact.",
       "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.2 Entity Type, §2.6.175 CT_RichValue" }],
-      "confidence": "spec-stated"
+      "confidence": "inferred",
+      "note": "The Entity clause defines an open KVP bag; treating r-typed fields as nested cards follows the general rich-value reference model."
     },
     {
       "id": "sml.xlsxRichEntity.distinctFromLinkedEntity",
       "kind": "mapping",
-      "subject": ["_entity", "linked entity types"],
-      "value": "Generic _entity bags differ from linked-entity tokens such as _linkedentity and _linkedentity2, which publish required service identifiers in later clauses.",
-      "viewer_relevance": "Do not apply linked-entity refresh rules to plain _entity rows lacking service keys.",
+      "subject": ["_entity", "_linkedentity", "_linkedentity2"],
+      "value": "A generic _entity bag is not the same as a linked-entity wrapper. Tokens such as _linkedentity and _linkedentity2 publish required service identifiers in later clauses.",
+      "viewer_relevance": "Do not apply linked-entity refresh rules to a plain _entity row that lacks those service keys.",
       "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.2 Entity Type, §2.3.6.1.7 Linked Entity Types" }],
       "confidence": "spec-stated"
     },
     {
-      "id": "sml.xlsxRichArrayEntity.viewerChecklist",
+      "id": "sml.xlsxRichArray.viewerChecklist",
       "kind": "behavior",
       "subject": ["array and entity pipeline"],
       "value": [
-        "Read structure/@t to choose _array versus _entity handling",
-        "For _array: require array key type a and load CT_ArrayValue at the zero-based index",
-        "For _entity: enumerate all KVPs without a fixed schema",
-        "Honor §2.3.6.3 flag defaults for non-listed keys on both types",
+        "Detect structure/@t as _array or _entity",
+        "For _array: read the required array key (type a) and resolve the zero-based index through rvData into arrayData",
+        "For _entity: enumerate every key row with no fixed schema and draw a nested card",
+        "Apply the True defaults for ShowInCardView, ShowInDotNotation, and ShowInAutoComplete on extra keys",
         "Follow r references into sibling rich-value rows before displaying nested values"
       ],
-      "viewer_relevance": "Keeps spill rendering and data-type cards consistent with MS-XLSX rich-value packaging.",
-      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.1 Array Type, §2.3.6.1.2 Entity Type" }],
-      "confidence": "spec-stated"
+      "viewer_relevance": "A dangling array index should degrade to a placeholder, not abort the workbook open.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.1 Array Type, §2.3.6.1.2 Entity Type, §2.1.12 Rich Value Array" }],
+      "confidence": "inferred"
     }
   ]
 }

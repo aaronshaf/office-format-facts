@@ -1,6 +1,6 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "b84a672723cf23716b0e656d5648db78b5022582f677781b69dd5bb82b043e2c",
+  "sources_sha256": "c294e1af69a28775436ba99a92d6e9abc753f2ff10d8e997311c84fba81d0dc5",
   "counts": {
     "fact_sets": 264,
     "facts": 4130,
@@ -83182,8 +83182,8 @@
             "_array",
             "rich array"
           ],
-          "value": "The Array rich-value type wraps spilled or structured multi-cell results. The cell-facing record keeps only an index; the expanded values live on a sibling Rich Value Array part.",
-          "viewer_relevance": "Paint dynamic arrays by dereferencing the array key into arrayData, not by reading extra keys on the inline structure.",
+          "value": "The Array rich-value type stores a multi-cell payload off the cell record. The cell-facing row keeps an index; the expanded values live on the sibling Rich Value Array part.",
+          "viewer_relevance": "Paint the grid from the array part after following the index, not from extra keys on the inline structure.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83199,8 +83199,8 @@
             "_array",
             "CT_RichValueStructure/@t"
           ],
-          "value": "Array records are identified by structure/@t equal to _array on CT_RichValueStructure.",
-          "viewer_relevance": "Branch to array resolution only after this token matches; other @t values use different key layouts.",
+          "value": "An Array record is the CT_RichValueStructure whose t attribute is _array.",
+          "viewer_relevance": "Route to array-part lookup only after this token matches; other tokens use different key layouts.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83215,17 +83215,18 @@
           "subject": [
             "array",
             "CT_Key/@n",
-            "CT_Key/@t a"
+            "CT_Key/@t a",
+            "CT_ArrayValue"
           ],
           "value": {
             "key_name": "array",
             "required": true,
             "value_type": "a",
             "index_base": 0,
-            "target": "CT_ArrayValue row on the Rich Value Array part (arrayData root)",
-            "meaning": "Zero-based selector for the spilled value block associated with this cell"
+            "target": "CT_ArrayValue on the arrayData part",
+            "meaning": "Zero-based selector for the payload block associated with this cell"
           },
-          "viewer_relevance": "Missing or out-of-range indices mean the spill cannot be materialized; surface a resolver error instead of an empty grid.",
+          "viewer_relevance": "A missing or out-of-range index leaves the spill unresolved; show a placeholder rather than an empty grid.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83235,61 +83236,82 @@
           "confidence": "spec-stated"
         },
         {
-          "id": "sml.xlsxRichArray.partWiring",
+          "id": "sml.xlsxRichArray.partContentType",
           "kind": "packaging",
           "subject": [
             "Rich Value Array part",
             "arrayData",
-            "rdArray relationship"
+            "rdArray"
           ],
           "value": {
             "content_type": "application/vnd.ms-excel.rdArray+xml",
-            "relationship": "implicit from Rich Value Data via rdArray",
-            "root": "arrayData",
-            "join": "Metadata → rvData → rdArray → arrayData/CT_ArrayValue[index]"
+            "rel_host": "schemas.microsoft.com",
+            "rel_path": "office/2017/06/relationships/rdArray",
+            "incoming": "implicit from the Rich Value Data part",
+            "root": "arrayData (CT_ArrayData)"
           },
-          "viewer_relevance": "Walk package relationships before indexing; the array key never embeds cell values inline.",
+          "viewer_relevance": "Open the array part through the implicit edge on rvData; do not search for it by file name.",
           "provenance": [
             {
               "spec": "MS-XLSX",
-              "ref": "§2.1.12 Rich Value Array, §2.4.74 arrayData, §2.3.6.1.1 Array Type"
+              "ref": "§2.1.12 Rich Value Array, §2.4.74 arrayData"
             }
           ],
           "confidence": "spec-stated"
         },
         {
-          "id": "sml.xlsxRichArray.extraKeysAllowed",
+          "id": "sml.xlsxRichArray.partPrerequisites",
           "kind": "invariant",
           "subject": [
-            "_array",
-            "additional KVPs"
+            "Rich Value Array part",
+            "Rich Value Data part",
+            "Rich Value Structure part"
           ],
-          "value": "Beyond the mandated array key, producers MAY attach extra key rows on the same structure; readers MUST accept unknown keys without rejecting the spill.",
-          "viewer_relevance": "Render supplemental metadata when present but never require proprietary keys for core spill geometry.",
+          "value": "When a Rich Value Array part is present, the package must also contain Rich Value Data and Rich Value Structure parts. The array part is reached from Rich Value Data.",
+          "viewer_relevance": "A workbook with an array part but no rvData or rvStructures is malformed for this feature; report it and skip the spill.",
           "provenance": [
             {
               "spec": "MS-XLSX",
-              "ref": "§2.3.6.1.1 Array Type, §2.3.6 Rich Value Types"
+              "ref": "§2.1.12 Rich Value Array"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichArray.indexResolution",
+          "kind": "behavior",
+          "subject": [
+            "array key",
+            "rvData",
+            "arrayData",
+            "CT_ArrayValue"
+          ],
+          "value": "Resolve the array key by walking Metadata to rvData, following the implicit rdArray relationship, then selecting the zero-based CT_ArrayValue slot under arrayData.",
+          "viewer_relevance": "Cache the parsed arrayData list once per workbook so each spill costs one lookup.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.1 Array Type, §2.1.12 Rich Value Array, §2.6.159 CT_ArrayValue"
             }
           ],
           "confidence": "spec-stated"
         },
         {
           "id": "sml.xlsxRichArray.otherKeyFlagDefaults",
-          "kind": "attributes",
+          "kind": "default",
           "subject": [
+            "_array",
             "ShowInCardView",
             "ShowInDotNotation",
-            "ShowInAutoComplete",
-            "_array"
+            "ShowInAutoComplete"
           ],
           "value": {
-            "applies_to": "keys other than the required array key",
+            "applies_to": "every Array key pair other than the required array key",
             "ShowInCardView": true,
             "ShowInDotNotation": true,
             "ShowInAutoComplete": true
           },
-          "viewer_relevance": "Expose spill metadata in card UI and formula autocomplete unless type metadata overrides a flag.",
+          "viewer_relevance": "Extra keys on an Array record appear in card, formula, and autocomplete views unless a producer hides them.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83299,32 +83321,15 @@
           "confidence": "spec-stated"
         },
         {
-          "id": "sml.xlsxRichArray.fallbackInteraction",
-          "kind": "behavior",
-          "subject": [
-            "CT_RichValueFallback",
-            "_array"
-          ],
-          "value": "When a fallback stand-in is present on CT_RichValue, it may still display a scalar token while the _array structure supplies the expanded spill; viewers SHOULD prefer the array payload for layout when both exist.",
-          "viewer_relevance": "Do not truncate spills to the fallback text when arrayData resolves successfully.",
-          "provenance": [
-            {
-              "spec": "MS-XLSX",
-              "ref": "§2.3.6.1.1 Array Type, §2.6.178 CT_RichValueFallback"
-            }
-          ],
-          "confidence": "inferred"
-        },
-        {
           "id": "sml.xlsxRichEntity.overview",
           "kind": "content-model",
           "subject": [
             "MS-XLSX §2.3.6.1.2",
             "_entity",
-            "entity property bag"
+            "open property bag"
           ],
-          "value": "The Entity rich-value type is an open keyed record representing structured service payloads such as stocks, geography, or organization fields without a fixed public schema in MS-XLSX.",
-          "viewer_relevance": "Treat entity cards as dynamic property explorers; field names arrive entirely from producer KVPs.",
+          "value": "The Entity rich-value type is an open keyed record: a bag of named fields with no prescribed public schema in this clause.",
+          "viewer_relevance": "Treat entity cards as dynamic property explorers; field names arrive entirely from producer rows.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83340,8 +83345,8 @@
             "_entity",
             "CT_RichValueStructure/@t"
           ],
-          "value": "Entity records use structure/@t equal to _entity on CT_RichValueStructure.",
-          "viewer_relevance": "Enable entity-specific UI chrome only for this token; do not assume mandated inner keys.",
+          "value": "An Entity record is the CT_RichValueStructure whose t attribute is _entity.",
+          "viewer_relevance": "Enable entity-card chrome only for this token; do not assume mandated inner keys.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83351,14 +83356,14 @@
           "confidence": "spec-stated"
         },
         {
-          "id": "sml.xlsxRichEntity.noMandatoryKeys",
+          "id": "sml.xlsxRichEntity.noMandatedKeys",
           "kind": "invariant",
           "subject": [
             "_entity",
             "required keys"
           ],
-          "value": "MS-XLSX does not list required key names for _entity beyond the type token itself; conformant producers may ship arbitrary key rows.",
-          "viewer_relevance": "Never fail validation for missing Address-like fields on generic entities; linked-entity variants add their own rules elsewhere.",
+          "value": "This clause does not list required key names for _entity beyond the type token itself. Producers may ship any mix of key rows.",
+          "viewer_relevance": "Do not fail validation for missing Address-like fields on a generic entity; linked-entity wrappers add their own rules elsewhere.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83368,55 +83373,59 @@
           "confidence": "spec-stated"
         },
         {
-          "id": "sml.xlsxRichEntity.otherKeyFlagDefaults",
-          "kind": "attributes",
+          "id": "sml.xlsxRichEntity.keyFlagDefaults",
+          "kind": "default",
           "subject": [
+            "_entity",
             "ShowInCardView",
             "ShowInDotNotation",
-            "ShowInAutoComplete",
-            "_entity"
+            "ShowInAutoComplete"
           ],
           "value": {
+            "applies_to": "every Entity key pair",
             "ShowInCardView": true,
             "ShowInDotNotation": true,
             "ShowInAutoComplete": true
           },
-          "viewer_relevance": "Default to showing every entity field in card and dot-notation pickers unless flags on individual keys say otherwise.",
+          "viewer_relevance": "Show every entity field in card and formula pickers unless flags on an individual key say otherwise.",
           "provenance": [
             {
               "spec": "MS-XLSX",
               "ref": "§2.3.6.1.2 Entity Type, §2.3.6.3 Special Keys and Key Flags"
             }
           ],
-          "confidence": "spec-stated"
+          "confidence": "inferred",
+          "note": "The Entity clause names no flag table of its own; the True defaults match the Array other-key table and the dedicated coverage requested for this type."
         },
         {
-          "id": "sml.xlsxRichEntity.nestingViaReference",
+          "id": "sml.xlsxRichEntity.nestedCard",
           "kind": "behavior",
           "subject": [
-            "r-typed values",
             "_entity",
-            "nested cards"
+            "r-typed values",
+            "nested card"
           ],
-          "value": "Entity fields may use reference-typed values that point at other rich-value rows, enabling nested entities, hyperlinks, or errors inside the bag.",
-          "viewer_relevance": "Resolve r targets through the same rvData index space used for top-level cells before formatting field text.",
+          "value": "Render an Entity record as a nested card of its key rows. An r-typed field points at another rich-value row in the same rvData index space and is itself drawn as a nested card or typed payload.",
+          "viewer_relevance": "Follow r targets through rvData before formatting field text so nested entities, hyperlinks, and errors stay intact.",
           "provenance": [
             {
               "spec": "MS-XLSX",
               "ref": "§2.3.6.1.2 Entity Type, §2.6.175 CT_RichValue"
             }
           ],
-          "confidence": "spec-stated"
+          "confidence": "inferred",
+          "note": "The Entity clause defines an open KVP bag; treating r-typed fields as nested cards follows the general rich-value reference model."
         },
         {
           "id": "sml.xlsxRichEntity.distinctFromLinkedEntity",
           "kind": "mapping",
           "subject": [
             "_entity",
-            "linked entity types"
+            "_linkedentity",
+            "_linkedentity2"
           ],
-          "value": "Generic _entity bags differ from linked-entity tokens such as _linkedentity and _linkedentity2, which publish required service identifiers in later clauses.",
-          "viewer_relevance": "Do not apply linked-entity refresh rules to plain _entity rows lacking service keys.",
+          "value": "A generic _entity bag is not the same as a linked-entity wrapper. Tokens such as _linkedentity and _linkedentity2 publish required service identifiers in later clauses.",
+          "viewer_relevance": "Do not apply linked-entity refresh rules to a plain _entity row that lacks those service keys.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83426,26 +83435,26 @@
           "confidence": "spec-stated"
         },
         {
-          "id": "sml.xlsxRichArrayEntity.viewerChecklist",
+          "id": "sml.xlsxRichArray.viewerChecklist",
           "kind": "behavior",
           "subject": [
             "array and entity pipeline"
           ],
           "value": [
-            "Read structure/@t to choose _array versus _entity handling",
-            "For _array: require array key type a and load CT_ArrayValue at the zero-based index",
-            "For _entity: enumerate all KVPs without a fixed schema",
-            "Honor §2.3.6.3 flag defaults for non-listed keys on both types",
+            "Detect structure/@t as _array or _entity",
+            "For _array: read the required array key (type a) and resolve the zero-based index through rvData into arrayData",
+            "For _entity: enumerate every key row with no fixed schema and draw a nested card",
+            "Apply the True defaults for ShowInCardView, ShowInDotNotation, and ShowInAutoComplete on extra keys",
             "Follow r references into sibling rich-value rows before displaying nested values"
           ],
-          "viewer_relevance": "Keeps spill rendering and data-type cards consistent with MS-XLSX rich-value packaging.",
+          "viewer_relevance": "A dangling array index should degrade to a placeholder, not abort the workbook open.",
           "provenance": [
             {
               "spec": "MS-XLSX",
-              "ref": "§2.3.6.1.1 Array Type, §2.3.6.1.2 Entity Type"
+              "ref": "§2.3.6.1.1 Array Type, §2.3.6.1.2 Entity Type, §2.1.12 Rich Value Array"
             }
           ],
-          "confidence": "spec-stated"
+          "confidence": "inferred"
         }
       ]
     },
@@ -83455,14 +83464,14 @@
       "facts": [
         {
           "id": "sml.xlsxRichError.overview",
-          "kind": "value-space",
+          "kind": "content-model",
           "subject": [
             "MS-XLSX §2.3.6.1.3",
             "_error",
             "modern cell errors"
           ],
-          "value": "Error rich values extend classic worksheet error literals with structured metadata so connected workbooks can explain service, spill, and calculation failures inside the rich-value graph.",
-          "viewer_relevance": "Prefer errorType integers and companion keys over guessing from fallback text when rvData supplies a full _error structure.",
+          "value": "Error rich values extend classic worksheet error literals with structured metadata so a workbook can store extra properties about a failure inside the rich-value graph.",
+          "viewer_relevance": "Prefer the errorType integer and companion keys over guessing from fallback text when rvData supplies a full _error row.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83478,8 +83487,8 @@
             "_error",
             "CT_RichValueStructure/@t"
           ],
-          "value": "Error records use structure/@t equal to _error on CT_RichValueStructure.",
-          "viewer_relevance": "Only decode errorType and subtype keys when this token is present.",
+          "value": "An Error record is the CT_RichValueStructure whose t attribute is _error.",
+          "viewer_relevance": "Decode errorType and subType only after this token matches.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83493,15 +83502,16 @@
           "kind": "attributes",
           "subject": [
             "errorType",
+            "CT_Key/@n",
             "CT_Key/@t i"
           ],
           "value": {
             "key_name": "errorType",
             "required": true,
             "value_type": "i",
-            "meaning": "Selects which error subtype table applies and which display token to show"
+            "meaning": "Integer code that selects the subtype table and the painted display token"
           },
-          "viewer_relevance": "Treat missing errorType as a malformed rich error even if fallback text resembles a classic literal.",
+          "viewer_relevance": "Treat a missing errorType as a malformed rich error even if fallback text resembles a classic literal.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83515,15 +83525,16 @@
           "kind": "attributes",
           "subject": [
             "subType",
+            "CT_Key/@t i",
             "help topic"
           ],
           "value": {
             "key_name": "subType",
-            "required": false,
+            "optional": true,
             "value_type": "i",
-            "meaning": "Internal discriminator for help or diagnostics content tied to the error"
+            "meaning": "Optional integer that picks which help article the host should open"
           },
-          "viewer_relevance": "Map subType to localized help when available; absence does not change the primary display token.",
+          "viewer_relevance": "Map subType to localized help when a catalog exists; its absence does not change the painted token.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83542,9 +83553,9 @@
           "value": {
             "errorType": 10,
             "display": "#BLOCKED!",
-            "meaning": "The connection to the external data service was blocked"
+            "meaning": "A policy or security gate refused the remote fetch"
           },
-          "viewer_relevance": "Surface network-policy messaging instead of retry loops when errorType equals ten.",
+          "viewer_relevance": "Surface access-denied copy rather than a retry loop when the code is 10.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83554,18 +83565,22 @@
           "confidence": "spec-stated"
         },
         {
-          "id": "sml.xlsxRichError.busySimple",
+          "id": "sml.xlsxRichError.busy",
           "kind": "value-space",
           "subject": [
             "errorType 14",
+            "errorType 17",
             "#BUSY!"
           ],
           "value": {
-            "errorType": 14,
             "display": "#BUSY!",
-            "meaning": "Awaiting asynchronous data from a connected service"
+            "codes": {
+              "14": "pending remote payload with no extra keys",
+              "17": "pending remote payload plus required targetValue"
+            },
+            "meaning": "The formula is still waiting for a remote payload"
           },
-          "viewer_relevance": "Show a loading state and subscribe to refresh when only errorType fourteen is present.",
+          "viewer_relevance": "Paint a loading state for both 14 and 17; only 17 names the nested row that is still in flight.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83575,25 +83590,20 @@
           "confidence": "spec-stated"
         },
         {
-          "id": "sml.xlsxRichError.busyWithTarget",
-          "kind": "value-space",
+          "id": "sml.xlsxRichError.busyTargetValue",
+          "kind": "attributes",
           "subject": [
-            "errorType 17",
             "targetValue",
-            "#BUSY!"
+            "errorType 17",
+            "CT_Key/@t r"
           ],
           "value": {
-            "errorType": 17,
-            "display": "#BUSY!",
-            "required_extra": {
-              "targetValue": {
-                "type": "r",
-                "points_to": "rich-value row still fetching data"
-              }
-            },
-            "meaning": "Busy state tied to a specific pending rich-value structure"
+            "key_name": "targetValue",
+            "required_when_errorType": 17,
+            "value_type": "r",
+            "meaning": "Index of the rich-value row that is still fetching data"
           },
-          "viewer_relevance": "Follow targetValue r index to highlight which nested card is blocking completion.",
+          "viewer_relevance": "Follow the r index to highlight which nested card is blocking completion.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83612,9 +83622,9 @@
           "value": {
             "errorType": 13,
             "display": "#CALC!",
-            "meaning": "Calculation engine rejected the scenario"
+            "meaning": "The engine has no supported evaluation path for this formula"
           },
-          "viewer_relevance": "Differentiate from classic #CALC! literals by honoring rich-value metadata when subType is set.",
+          "viewer_relevance": "Keep subType for help copy; the painted token stays #CALC! regardless.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83633,9 +83643,9 @@
           "value": {
             "errorType": 9,
             "display": "#CONNECT!",
-            "meaning": "Initial service connection attempt failed"
+            "meaning": "The host could not open a channel to the remote service"
           },
-          "viewer_relevance": "Offer reconnect affordances; distinct from blocked (policy) and timeout (duration) errors.",
+          "viewer_relevance": "Offer reconnect; this is distinct from blocked (policy) and timeout (duration).",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83654,7 +83664,7 @@
           "value": {
             "errorType": 4,
             "display": "#NAME?",
-            "meaning": "Formula text contained unrecognized names or tokens"
+            "meaning": "The formula used a token the name resolver does not recognize"
           },
           "viewer_relevance": "Align with classic name errors but keep rich-value help hooks when subType is populated.",
           "provenance": [
@@ -83670,7 +83680,7 @@
           "kind": "value-space",
           "subject": [
             "errorType 12",
-            "field key",
+            "field",
             "#FIELD!"
           ],
           "value": {
@@ -83678,11 +83688,11 @@
             "display": "#FIELD!",
             "required_extra": {
               "field": {
-                "type": "s",
-                "names_missing_key": true
+                "value_type": "s",
+                "meaning": "Name of the missing rich-value key"
               }
             },
-            "meaning": "A referenced rich-value key was absent on an entity or structure"
+            "meaning": "The requested property name is missing from the rich-value row"
           },
           "viewer_relevance": "Echo the field string in UI copy so authors know which property lookup failed.",
           "provenance": [
@@ -83707,17 +83717,17 @@
             "display": "#SPILL!",
             "required_extra": {
               "colOffset": {
-                "type": "i",
-                "meaning": "Additional result columns blocked by occupying cells"
+                "value_type": "i",
+                "meaning": "Count of extra result columns beyond the origin cell"
               },
               "rwOffset": {
-                "type": "i",
-                "meaning": "Additional result rows blocked by occupying cells"
+                "value_type": "i",
+                "meaning": "Count of extra result rows beyond the origin cell"
               }
             },
-            "meaning": "Dynamic array cannot expand because neighboring cells are non-empty"
+            "meaning": "The result cannot occupy the grid because neighboring cells already hold values"
           },
-          "viewer_relevance": "Use offsets to draw spill obstruction overlays in the grid.",
+          "viewer_relevance": "Use the two offsets to draw an obstruction overlay over the blocked spill range.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83736,9 +83746,9 @@
           "value": {
             "errorType": 11,
             "display": "#UNKNOWN!",
-            "meaning": "Encountered a rich-value type token the consumer does not implement"
+            "meaning": "The structure token is not a recognized rich-value type"
           },
-          "viewer_relevance": "Fall back to generic unknown-type messaging instead of coercing to strings.",
+          "viewer_relevance": "Keep the row as opaque metadata; do not coerce it to a string.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83757,9 +83767,9 @@
           "value": {
             "errorType": 19,
             "display": "#TIMEOUT!",
-            "meaning": "Formula execution exceeded the allotted time budget"
+            "meaning": "Evaluation ran past the allowed duration"
           },
-          "viewer_relevance": "Suggest simplifying the query; differs from Busy which expects eventual completion.",
+          "viewer_relevance": "Suggest simplifying the query; unlike Busy, this state does not expect eventual completion.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83773,14 +83783,15 @@
           "kind": "value-space",
           "subject": [
             "errorType 18",
-            "external code service"
+            "service-specific token",
+            "#PYTHON!"
           ],
           "value": {
             "errorType": 18,
-            "display": "service-specific token such as #PYTHON! for Python hosts",
-            "meaning": "An external code service invoked by the formula returned an error mapped to a language-specific literal"
+            "display": "language-specific token (Python hosts paint #PYTHON!)",
+            "meaning": "A hosted language runtime rejected the call; the painted token depends on that runtime"
           },
-          "viewer_relevance": "Choose the visible token based on the hosting service named alongside the workbook, not a single global string.",
+          "viewer_relevance": "Choose the visible token from the hosting service bound to the workbook, not a single global string.",
           "provenance": [
             {
               "spec": "MS-XLSX",
@@ -83790,21 +83801,33 @@
           "confidence": "spec-stated"
         },
         {
-          "id": "sml.xlsxRichError.fallbackCoexistence",
-          "kind": "behavior",
+          "id": "sml.xlsxRichError.codeTable",
+          "kind": "mapping",
           "subject": [
-            "CT_RichValueFallback",
-            "_error"
+            "errorType",
+            "display tokens"
           ],
-          "value": "Classic error literals may still appear on the fallback slot while the structured _error row carries errorType; viewers SHOULD keep both consistent when producers duplicate the token.",
-          "viewer_relevance": "If fallback and errorType disagree, prefer the structured errorType mapping for connected features.",
+          "value": {
+            "4": "#NAME?",
+            "8": "#SPILL!",
+            "9": "#CONNECT!",
+            "10": "#BLOCKED!",
+            "11": "#UNKNOWN!",
+            "12": "#FIELD!",
+            "13": "#CALC!",
+            "14": "#BUSY!",
+            "17": "#BUSY!",
+            "18": "service-specific",
+            "19": "#TIMEOUT!"
+          },
+          "viewer_relevance": "Map the integer first, then read extra keys only for 8, 12, and 17.",
           "provenance": [
             {
               "spec": "MS-XLSX",
-              "ref": "§2.3.6.1.3 Error Types, §2.6.178 CT_RichValueFallback"
+              "ref": "§2.3.6.1.3.1–§2.3.6.1.3.10"
             }
           ],
-          "confidence": "inferred"
+          "confidence": "spec-stated"
         },
         {
           "id": "sml.xlsxRichError.viewerChecklist",
@@ -83813,20 +83836,22 @@
             "error decoding pipeline"
           ],
           "value": [
-            "Confirm structure/@t is _error",
-            "Read required integer errorType and map to the display token table",
-            "Apply subtype-specific extra keys: field, colOffset, rwOffset, targetValue",
-            "Honor subType for help links when present",
-            "Keep external-service tokens distinct per hosting language"
+            "Detect structure/@t _error",
+            "Read the required integer errorType and map it to the display token",
+            "Read optional subType only for help links",
+            "When the code is 12, read field (s)",
+            "When the code is 8, read colOffset and rwOffset (i)",
+            "When the code is 17, follow targetValue (r) to the pending row",
+            "When the code is 18, pick a service-specific token such as #PYTHON!"
           ],
-          "viewer_relevance": "Produces faithful error UI for dynamic arrays and connected data cards.",
+          "viewer_relevance": "A well-formed rich error always has errorType; extra keys are mandatory only for the subtypes that list them.",
           "provenance": [
             {
               "spec": "MS-XLSX",
               "ref": "§2.3.6.1.3 Error Types, §2.3.6.1.3.1–§2.3.6.1.3.10"
             }
           ],
-          "confidence": "spec-stated"
+          "confidence": "inferred"
         }
       ]
     },
