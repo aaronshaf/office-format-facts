@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "163c025371ce1629106a5819c27e9aa5adf8c52e5179592fa2f723ffa0b087ad",
+  "sources_sha256": "41a46d42ef1b0485c8396553023f057936564f9f82cfe63502a83e0480d44927",
   "counts": {
-    "fact_sets": 244,
-    "facts": 3760,
+    "fact_sets": 246,
+    "facts": 3800,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -80720,6 +80720,727 @@
             {
               "spec": "MS-XLSX",
               "ref": "§2.3.8.2 Reconciliation"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-xlsx-non-worksheet-pivot-chart-slicer-deps": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-non-worksheet-pivot-chart-slicer-deps",
+      "facts": [
+        {
+          "id": "sml.xlsxNwpDep.chartDataPath",
+          "kind": "behavior",
+          "subject": [
+            "Chart",
+            "Non-Worksheet PivotTable",
+            "pivotTableData"
+          ],
+          "value": "Charts bound to a Non-Worksheet pivot read summarized values from the pivot value grid extension instead of worksheet cells.",
+          "viewer_relevance": "Chart refresh pipelines must join external chart data to pivotTableData rows, not to a sheet range.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.3 Non-Worksheet PivotTable, §2.3.4 PivotValues"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.slicerPivotTablesGroup",
+          "kind": "content-model",
+          "subject": [
+            "slicer cache",
+            "pivotTables",
+            "Non-Worksheet PivotTable"
+          ],
+          "value": "A slicer cache lists associated pivot targets through the pivotTables group on CT_SlicerCacheDefinition, including PivotTable views and charts backed by Non-Worksheet pivots.",
+          "viewer_relevance": "When expanding slicer associations, include chart-only pivots named in the pivotTables group.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1 Slicer Cache, §2.6.70 CT_SlicerCacheDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.slicerOlapManualFilter",
+          "kind": "behavior",
+          "subject": [
+            "OLAP slicer cache",
+            "Non-Worksheet PivotTable",
+            "manual filters"
+          ],
+          "value": "For OLAP sourcing, selected slicer items convert into PivotTable OLAP manual filters on the hierarchy tied to the slicer cache sourceName across all associated worksheet views and Non-Worksheet chart pivots.",
+          "viewer_relevance": "Apply slicer selection to chart pivots by writing OLAP manual filter state, not by mutating sheet cells.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1 Slicer Cache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.slicerNativeManualFilter",
+          "kind": "behavior",
+          "subject": [
+            "non-OLAP slicer cache",
+            "manual filters"
+          ],
+          "value": "For native pivot caches, slicer items become non-OLAP manual filters on the field named by sourceName for every associated PivotTable view in the slicer cache, including chart-only pivots when listed.",
+          "viewer_relevance": "Map tabular slicer selections to pivot field manual filters on each associated target.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1 Slicer Cache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.slicerCachePivotMatch",
+          "kind": "invariant",
+          "subject": [
+            "non-OLAP",
+            "PivotCache",
+            "slicer cache"
+          ],
+          "value": "When the slicer cache uses a non-OLAP pivot cache, every associated pivot view shares one pivot cache identifier with the slicer cache pivot cache; mismatched cache ids indicate invalid wiring.",
+          "viewer_relevance": "Reject slicer wiring where a chart pivot points at a different cache id than the slicer cache.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1 Slicer Cache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.slicerOlapHierarchyCap",
+          "kind": "invariant",
+          "subject": [
+            "OLAP slicer cache",
+            "hierarchy"
+          ],
+          "value": "OLAP slicer caches are unique per OLAP hierarchy: at most one cache may own filter state for a given hierarchy in the workbook.",
+          "viewer_relevance": "Deduplicate slicer caches by hierarchy when building filter UI for chart pivots.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1 Slicer Cache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.slicerChartOlapSource",
+          "kind": "invariant",
+          "subject": [
+            "slicer cache",
+            "Chart",
+            "Non-Worksheet PivotTable",
+            "OLAP"
+          ],
+          "value": "Slicer caches that drive at least one chart-only pivot are required to use OLAP-sourced item lists rather than native tabular slicer structures.",
+          "viewer_relevance": "Expect OLAP item structures and manual filter encoding when a slicer drives chart-only pivots.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1 Slicer Cache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.timelinePivotTablesGroup",
+          "kind": "content-model",
+          "subject": [
+            "Timeline cache",
+            "pivotTable children"
+          ],
+          "value": "CT_TimelineCacheDefinition lists pivotTable children identifying PivotTable views and Non-Worksheet chart pivots filtered by the timeline cache. Duplicate pivotTable entries are forbidden.",
+          "viewer_relevance": "Mirror slicer association logic when binding timeline filters to chart pivots.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.1.3 Timeline Cache Relationship to PivotTable View, §2.6.113 CT_TimelineCachePivotTables"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.timelineDateFilter",
+          "kind": "behavior",
+          "subject": [
+            "Timeline State",
+            "date filter",
+            "Non-Worksheet PivotTable"
+          ],
+          "value": "Timeline state applies a date filter on the hierarchy sharing a dimension with the timeline sourceName, affecting associated worksheet pivots and charts on Non-Worksheet pivots alike.",
+          "viewer_relevance": "Convert the selected timeline range into pivot date filters on each listed target, then refresh pivotTableData for charts.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.1 Timeline Cache, §2.3.5.1.4 Timeline State"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.timelineOlapHierarchyCap",
+          "kind": "invariant",
+          "subject": [
+            "OLAP Timeline cache",
+            "hierarchy"
+          ],
+          "value": "When an OLAP PivotTable view uses an OLAP timeline cache, there MUST NOT be more than one timeline cache for each OLAP hierarchy.",
+          "viewer_relevance": "Collapse duplicate timeline caches per hierarchy before applying chart date filters.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5 Timelines"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.timelineChartOlapSource",
+          "kind": "invariant",
+          "subject": [
+            "Timeline cache",
+            "Chart",
+            "Non-Worksheet PivotTable"
+          ],
+          "value": "Timeline caches that filter chart-only pivots are required to be OLAP sourced so date filters target OLAP hierarchies consistently.",
+          "viewer_relevance": "Use OLAP timeline pivot filter encoding when chart-only pivots participate.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5 Timelines"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.timelineNativeColumnCap",
+          "kind": "invariant",
+          "subject": [
+            "native Timeline cache",
+            "data table column"
+          ],
+          "value": "Native timeline caches are unique per backing data table column when paired with native pivot views; duplicate caches for the same column are disallowed.",
+          "viewer_relevance": "Key native timeline caches by source column when charts share tabular model data.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5 Timelines"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.cubeFunctionsNwp",
+          "kind": "mapping",
+          "subject": [
+            "cube functions",
+            "Non-Worksheet PivotTable"
+          ],
+          "value": "Cube functions may consume the same filtered pivot context as charts and slicers when targets reference Non-Worksheet pivots in the workbook registry.",
+          "viewer_relevance": "Keep cube function evaluation consistent with slicer and timeline filter state on chart pivots.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.3 Slicers and Cube Functions, §2.3.5 Timelines"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.filterPropagation",
+          "kind": "behavior",
+          "subject": [
+            "slicer cache",
+            "timeline cache",
+            "chart refresh"
+          ],
+          "value": "Filter state changes on a slicer or timeline cache propagate to every pivotTable entry in its association list, including Non-Worksheet chart pivots, before value grids are read.",
+          "viewer_relevance": "Refresh pivotTableData after applying manual or date filters, then update chart series.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1 Slicer Cache, §2.3.5 Timelines"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.nameResolution",
+          "kind": "behavior",
+          "subject": [
+            "pivotTable child",
+            "pivot name",
+            "Non-Worksheet"
+          ],
+          "value": "Slicer and timeline pivotTable children identify targets by pivot name matching pivotTableDefinition within the workbook, whether the pivot is sheet-hosted or registry-only.",
+          "viewer_relevance": "Join association entries to registry or sheet pivots using the shared name attribute.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.113 CT_TimelineCachePivotTables, §2.6.70 CT_SlicerCacheDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.olapVsNativeBranch",
+          "kind": "mapping",
+          "subject": [
+            "OLAP",
+            "native",
+            "filter encoding"
+          ],
+          "value": {
+            "olap": "manual filters on hierarchies; required when chart Non-Worksheet pivots participate in slicer or timeline caches",
+            "native": "manual or date filters on fields or columns with shared pivot cache ids for non-OLAP slicer caches"
+          },
+          "viewer_relevance": "Select filter translators based on cache OLAP flag before touching chart pivots.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1 Slicer Cache, §2.3.5 Timelines"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.tablesAndCharts",
+          "kind": "content-model",
+          "subject": [
+            "tables",
+            "Charts",
+            "Non-Worksheet PivotTable"
+          ],
+          "value": "Structured tables and DrawingML charts can both consume Non-Worksheet pivot outputs; slicer caches explicitly enumerate chart-based associations alongside pivot table views.",
+          "viewer_relevance": "Do not assume slicer scope is limited to visible worksheet pivots.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1 Slicer Cache, §2.3.3 Non-Worksheet PivotTable"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.timelineWholeDays",
+          "kind": "value-space",
+          "subject": [
+            "Timeline cache",
+            "whole days filter"
+          ],
+          "value": "Timeline pivot filters may carry a whole-days flag governing whether associated pivots truncate date criteria to day boundaries.",
+          "viewer_relevance": "Honor whole-day semantics when recomputing pivotTableData for chart series after timeline edits.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.118 CT_TimelinePivotFilter"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpDep.noSheetAutofilter",
+          "kind": "invariant",
+          "subject": [
+            "Non-Worksheet PivotTable",
+            "worksheet AutoFilter"
+          ],
+          "value": "Non-Worksheet pivots do not rely on worksheet AutoFilter ranges for their data area; slicer and timeline filters replace sheet-local filtering for chart pivots.",
+          "viewer_relevance": "Avoid coupling chart pivot refresh to sheet AutoFilter state.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.3 Non-Worksheet PivotTable, §2.3.2.1 Slicer Cache"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxNwpDep.integrationSummary",
+          "kind": "content-model",
+          "subject": [
+            "§2.3.3 dependencies"
+          ],
+          "value": "Chart-only pivots participate in the same slicer and timeline association model as worksheet pivots, with stricter OLAP sourcing rules when charts are among the targets.",
+          "viewer_relevance": "Treat registry pivots as first-class filter targets in slicer and timeline UI.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.3 Non-Worksheet PivotTable, §2.3.2.1 Slicer Cache, §2.3.5 Timelines"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-xlsx-non-worksheet-pivot-workbook-wiring": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-non-worksheet-pivot-workbook-wiring",
+      "facts": [
+        {
+          "id": "sml.xlsxNwpWb.chapterRole",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.3.3",
+            "Non-Worksheet PivotTable"
+          ],
+          "value": "A Non-Worksheet PivotTable backs chart data without placing the pivot grid on a worksheet. Its pivot definition part still lives in the package, but consumers discover it only through workbook-level extension wiring rather than a sheet tab.",
+          "viewer_relevance": "When resolving pivot sources for a chart, scan workbook extensions before walking worksheet parts.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.3 Non-Worksheet PivotTable"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.workbookOnlyRef",
+          "kind": "invariant",
+          "subject": [
+            "Non-Worksheet PivotTable",
+            "workbook reference"
+          ],
+          "value": "Chart-only pivots are wired exclusively through workbook-level extension markup. Worksheet pivot relationships and on-grid location ranges are not used to publish these targets.",
+          "viewer_relevance": "Do not expect a worksheet implicit rel or visible grid for these pivots; the registry list on the workbook is authoritative.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.3 Non-Worksheet PivotTable"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.chartConsumer",
+          "kind": "mapping",
+          "subject": [
+            "Charts",
+            "Non-Worksheet PivotTable",
+            "DrawingML chart"
+          ],
+          "value": "DrawingML charts may use PivotTable summarized values as their data source while omitting an on-sheet pivot layout. MS-ODRAWXML describes how the chart binds to the pivot value grid.",
+          "viewer_relevance": "Follow the chart part's external data link into the workbook pivot registry, then load pivotTableData instead of worksheet cells.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.3 Non-Worksheet PivotTable"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.extLstUri",
+          "kind": "packaging",
+          "subject": [
+            "workbook extLst",
+            "pivotTableReferences extension"
+          ],
+          "value": {
+            "ext_uri": "A2CB5862-8E78-49c6-8D9D-AF26E26ADB89",
+            "child_element": "pivotTableReferences",
+            "host": "workbook extLst child ext"
+          },
+          "viewer_relevance": "Parse workbook extension lists for this URI before falling back to legacy-only pivot discovery.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.2.4.11 Workbook"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.registryElement",
+          "kind": "content-model",
+          "subject": [
+            "pivotTableReferences",
+            "CT_PivotTableReferences"
+          ],
+          "value": "The pivotTableReferences element enumerates every Non-Worksheet PivotTable part identifier registered for the workbook. It is the top-level container produced by the workbook extension hook.",
+          "viewer_relevance": "Iterate pivotTableReference children under this element to enumerate chart-only pivots.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.4.40 pivotTableReferences, §2.6.86 CT_PivotTableReferences"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.registryCap",
+          "kind": "invariant",
+          "subject": [
+            "CT_PivotTableReferences",
+            "entry count"
+          ],
+          "value": "The registry MUST contain fewer than 231 pivotTableReference entries.",
+          "viewer_relevance": "Reject or cap enumeration above 230 registered Non-Worksheet pivots.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.86 CT_PivotTableReferences"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.refElement",
+          "kind": "content-model",
+          "subject": [
+            "pivotTableReference",
+            "CT_PivotTableReference"
+          ],
+          "value": "Each pivotTableReference entry holds a relationship id pointing at a PivotTable part in the same workbook. The referenced pivotTableDefinition MUST qualify as Non-Worksheet.",
+          "viewer_relevance": "Resolve r:id through workbook relationships, then validate the target part against Non-Worksheet criteria before chart binding.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.4.1 pivotTableReference, §2.6.87 CT_PivotTableReference"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.locationAnchor",
+          "kind": "invariant",
+          "subject": [
+            "location",
+            "ref attribute",
+            "Non-Worksheet PivotTable"
+          ],
+          "value": "The location child of the referenced pivotTableDefinition MUST have a ref attribute whose value begins with the cell address A1.",
+          "viewer_relevance": "Treat any other top-left anchor on a registered Non-Worksheet pivot as a packaging error.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.87 CT_PivotTableReference"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.noWhatIf",
+          "kind": "invariant",
+          "subject": [
+            "enableEdit",
+            "CT_PivotEdits",
+            "CT_PivotChanges"
+          ],
+          "value": "enableEdit on the pivot definition MUST be absent or false, and CT_PivotEdits plus CT_PivotChanges MUST NOT appear in the part.",
+          "viewer_relevance": "Skip what-if overlay logic for chart-only pivots; stored edits would be inconsistent with the Non-Worksheet profile.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.87 CT_PivotTableReference"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.uniqueName",
+          "kind": "invariant",
+          "subject": [
+            "pivotTableDefinition name",
+            "workbook uniqueness"
+          ],
+          "value": "The name attribute on the referenced pivotTableDefinition MUST be unique among all PivotTables in the workbook, including worksheet pivots.",
+          "viewer_relevance": "Use the name as a stable key when joining slicer caches, timelines, and charts to the correct pivot part.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.87 CT_PivotTableReference"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.cacheIdMatch",
+          "kind": "invariant",
+          "subject": [
+            "cacheId",
+            "pivotCaches",
+            "CT_PivotCache"
+          ],
+          "value": "A pivotCaches child MUST exist whose cacheID equals the cacheId attribute on the same pivotTableDefinition.",
+          "viewer_relevance": "After resolving the pivot part, locate its cache definition through the matching cacheID before reading pivotTableData.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.87 CT_PivotTableReference, §2.4.39 pivotCaches"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.noConditionalFormats",
+          "kind": "invariant",
+          "subject": [
+            "CT_ConditionalFormats",
+            "Non-Worksheet PivotTable"
+          ],
+          "value": "A Non-Worksheet PivotTable MUST NOT contain a CT_ConditionalFormats element.",
+          "viewer_relevance": "Do not attempt to apply pivot conditional formatting rules that exist only on worksheet pivots.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.87 CT_PivotTableReference"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.ridRequired",
+          "kind": "content-model",
+          "subject": [
+            "CT_PivotTableReference",
+            "r:id"
+          ],
+          "value": "The relationship id attribute is required on each pivotTableReference entry and targets the PivotTable OPC part within the workbook.",
+          "viewer_relevance": "Failed relationship resolution means the registry entry is unusable for chart refresh.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.87 CT_PivotTableReference"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.vocabNamespace",
+          "kind": "packaging",
+          "subject": [
+            "target namespace",
+            "pivotTableReferences"
+          ],
+          "value": {
+            "uri_host": "schemas.microsoft.com",
+            "uri_path": "office/spreadsheetml/2010/11/main"
+          },
+          "viewer_relevance": "Bind pivotTableReferences markup to the 2010/11 spreadsheet extension namespace.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.4.40 pivotTableReferences, §2.6.86 CT_PivotTableReferences"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.pivotTableDataPairing",
+          "kind": "mapping",
+          "subject": [
+            "pivotTableData",
+            "PivotValues",
+            "Non-Worksheet PivotTable"
+          ],
+          "value": "For a Non-Worksheet pivot, the two-dimensional PivotValueCell grid is carried by the pivotTableData extension element rather than worksheet cell storage.",
+          "viewer_relevance": "After registry resolution, read values from pivotTableData; ignore worksheet cell tables for the data area.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.3 Non-Worksheet PivotTable, §2.3.4 PivotValues, §2.4.63 pivotTableData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.serverFormatsScope",
+          "kind": "invariant",
+          "subject": [
+            "pivotTableServerFormats",
+            "workbook extension"
+          ],
+          "value": "pivotTableServerFormats in the workbook extension applies only when paired with a pivotTableReference for a Non-Worksheet pivot; it MUST NOT appear for worksheet pivots.",
+          "viewer_relevance": "Load server format indices alongside pivotTableData when the workbook extension lists both elements for the same pivot.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.4.2 pivotTableServerFormats, §2.2.4.11 Workbook"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.discoveryOrder",
+          "kind": "behavior",
+          "subject": [
+            "workbook load",
+            "pivot registry"
+          ],
+          "value": "Load pivotCaches and the pivotTableReferences extension before resolving chart external data or slicer pivotTables groups so Non-Worksheet targets are known.",
+          "viewer_relevance": "Defer chart series hydration until the registry and cache map are built.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.2.4.11 Workbook, §2.3.3 Non-Worksheet PivotTable"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxNwpWb.worksheetPivotContrast",
+          "kind": "mapping",
+          "subject": [
+            "worksheet PivotTable",
+            "Non-Worksheet PivotTable"
+          ],
+          "value": {
+            "worksheet": "discovered via sheet relationships; values primarily on the grid under location",
+            "non_worksheet": "discovered via pivotTableReferences; values in pivotTableData; not sheet-hosted"
+          },
+          "viewer_relevance": "Branch pivot loaders on registry membership before applying sheet-range logic.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.3 Non-Worksheet PivotTable, §2.3.4 PivotValues"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxNwpWb.invalidSheetRel",
+          "kind": "invariant",
+          "subject": [
+            "worksheet",
+            "Non-Worksheet PivotTable"
+          ],
+          "value": "A pivot definition that satisfies Non-Worksheet criteria MUST NOT also be exposed through a worksheet pivot relationship as an on-sheet pivot.",
+          "viewer_relevance": "If both pathways appear, prefer the workbook registry classification and flag dual hosting.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.3 Non-Worksheet PivotTable, §2.6.87 CT_PivotTableReference"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxNwpWb.summaryGate",
+          "kind": "content-model",
+          "subject": [
+            "§2.3.3",
+            "workbook wiring"
+          ],
+          "value": "Non-Worksheet pivots combine a workbook registry entry, a pivot part obeying the CT_PivotTableReference profile, a matching pivot cache, and pivotTableData for the value grid.",
+          "viewer_relevance": "Validate all four pieces before treating chart external data as well-formed.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.3 Non-Worksheet PivotTable, §2.2.4.11 Workbook, §2.6.86–§2.6.87, §2.4.63 pivotTableData"
             }
           ],
           "confidence": "spec-stated"

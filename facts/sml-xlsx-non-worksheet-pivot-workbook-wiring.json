@@ -1,0 +1,198 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-non-worksheet-pivot-workbook-wiring",
+  "facts": [
+    {
+      "id": "sml.xlsxNwpWb.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.3", "Non-Worksheet PivotTable"],
+      "value": "A Non-Worksheet PivotTable backs chart data without placing the pivot grid on a worksheet. Its pivot definition part still lives in the package, but consumers discover it only through workbook-level extension wiring rather than a sheet tab.",
+      "viewer_relevance": "When resolving pivot sources for a chart, scan workbook extensions before walking worksheet parts.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.3 Non-Worksheet PivotTable" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.workbookOnlyRef",
+      "kind": "invariant",
+      "subject": ["Non-Worksheet PivotTable", "workbook reference"],
+      "value": "Chart-only pivots are wired exclusively through workbook-level extension markup. Worksheet pivot relationships and on-grid location ranges are not used to publish these targets.",
+      "viewer_relevance": "Do not expect a worksheet implicit rel or visible grid for these pivots; the registry list on the workbook is authoritative.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.3 Non-Worksheet PivotTable" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.chartConsumer",
+      "kind": "mapping",
+      "subject": ["Charts", "Non-Worksheet PivotTable", "DrawingML chart"],
+      "value": "DrawingML charts may use PivotTable summarized values as their data source while omitting an on-sheet pivot layout. MS-ODRAWXML describes how the chart binds to the pivot value grid.",
+      "viewer_relevance": "Follow the chart part's external data link into the workbook pivot registry, then load pivotTableData instead of worksheet cells.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.3 Non-Worksheet PivotTable" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.extLstUri",
+      "kind": "packaging",
+      "subject": ["workbook extLst", "pivotTableReferences extension"],
+      "value": {
+        "ext_uri": "A2CB5862-8E78-49c6-8D9D-AF26E26ADB89",
+        "child_element": "pivotTableReferences",
+        "host": "workbook extLst child ext"
+      },
+      "viewer_relevance": "Parse workbook extension lists for this URI before falling back to legacy-only pivot discovery.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.2.4.11 Workbook" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.registryElement",
+      "kind": "content-model",
+      "subject": ["pivotTableReferences", "CT_PivotTableReferences"],
+      "value": "The pivotTableReferences element enumerates every Non-Worksheet PivotTable part identifier registered for the workbook. It is the top-level container produced by the workbook extension hook.",
+      "viewer_relevance": "Iterate pivotTableReference children under this element to enumerate chart-only pivots.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.4.40 pivotTableReferences, §2.6.86 CT_PivotTableReferences" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.registryCap",
+      "kind": "invariant",
+      "subject": ["CT_PivotTableReferences", "entry count"],
+      "value": "The registry MUST contain fewer than 231 pivotTableReference entries.",
+      "viewer_relevance": "Reject or cap enumeration above 230 registered Non-Worksheet pivots.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.86 CT_PivotTableReferences" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.refElement",
+      "kind": "content-model",
+      "subject": ["pivotTableReference", "CT_PivotTableReference"],
+      "value": "Each pivotTableReference entry holds a relationship id pointing at a PivotTable part in the same workbook. The referenced pivotTableDefinition MUST qualify as Non-Worksheet.",
+      "viewer_relevance": "Resolve r:id through workbook relationships, then validate the target part against Non-Worksheet criteria before chart binding.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.4.1 pivotTableReference, §2.6.87 CT_PivotTableReference" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.locationAnchor",
+      "kind": "invariant",
+      "subject": ["location", "ref attribute", "Non-Worksheet PivotTable"],
+      "value": "The location child of the referenced pivotTableDefinition MUST have a ref attribute whose value begins with the cell address A1.",
+      "viewer_relevance": "Treat any other top-left anchor on a registered Non-Worksheet pivot as a packaging error.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.87 CT_PivotTableReference" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.noWhatIf",
+      "kind": "invariant",
+      "subject": ["enableEdit", "CT_PivotEdits", "CT_PivotChanges"],
+      "value": "enableEdit on the pivot definition MUST be absent or false, and CT_PivotEdits plus CT_PivotChanges MUST NOT appear in the part.",
+      "viewer_relevance": "Skip what-if overlay logic for chart-only pivots; stored edits would be inconsistent with the Non-Worksheet profile.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.87 CT_PivotTableReference" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.uniqueName",
+      "kind": "invariant",
+      "subject": ["pivotTableDefinition name", "workbook uniqueness"],
+      "value": "The name attribute on the referenced pivotTableDefinition MUST be unique among all PivotTables in the workbook, including worksheet pivots.",
+      "viewer_relevance": "Use the name as a stable key when joining slicer caches, timelines, and charts to the correct pivot part.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.87 CT_PivotTableReference" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.cacheIdMatch",
+      "kind": "invariant",
+      "subject": ["cacheId", "pivotCaches", "CT_PivotCache"],
+      "value": "A pivotCaches child MUST exist whose cacheID equals the cacheId attribute on the same pivotTableDefinition.",
+      "viewer_relevance": "After resolving the pivot part, locate its cache definition through the matching cacheID before reading pivotTableData.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.87 CT_PivotTableReference, §2.4.39 pivotCaches" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.noConditionalFormats",
+      "kind": "invariant",
+      "subject": ["CT_ConditionalFormats", "Non-Worksheet PivotTable"],
+      "value": "A Non-Worksheet PivotTable MUST NOT contain a CT_ConditionalFormats element.",
+      "viewer_relevance": "Do not attempt to apply pivot conditional formatting rules that exist only on worksheet pivots.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.87 CT_PivotTableReference" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.ridRequired",
+      "kind": "content-model",
+      "subject": ["CT_PivotTableReference", "r:id"],
+      "value": "The relationship id attribute is required on each pivotTableReference entry and targets the PivotTable OPC part within the workbook.",
+      "viewer_relevance": "Failed relationship resolution means the registry entry is unusable for chart refresh.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.87 CT_PivotTableReference" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.vocabNamespace",
+      "kind": "packaging",
+      "subject": ["target namespace", "pivotTableReferences"],
+      "value": {
+        "uri_host": "schemas.microsoft.com",
+        "uri_path": "office/spreadsheetml/2010/11/main"
+      },
+      "viewer_relevance": "Bind pivotTableReferences markup to the 2010/11 spreadsheet extension namespace.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.4.40 pivotTableReferences, §2.6.86 CT_PivotTableReferences" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.pivotTableDataPairing",
+      "kind": "mapping",
+      "subject": ["pivotTableData", "PivotValues", "Non-Worksheet PivotTable"],
+      "value": "For a Non-Worksheet pivot, the two-dimensional PivotValueCell grid is carried by the pivotTableData extension element rather than worksheet cell storage.",
+      "viewer_relevance": "After registry resolution, read values from pivotTableData; ignore worksheet cell tables for the data area.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.3 Non-Worksheet PivotTable, §2.3.4 PivotValues, §2.4.63 pivotTableData" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.serverFormatsScope",
+      "kind": "invariant",
+      "subject": ["pivotTableServerFormats", "workbook extension"],
+      "value": "pivotTableServerFormats in the workbook extension applies only when paired with a pivotTableReference for a Non-Worksheet pivot; it MUST NOT appear for worksheet pivots.",
+      "viewer_relevance": "Load server format indices alongside pivotTableData when the workbook extension lists both elements for the same pivot.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.4.2 pivotTableServerFormats, §2.2.4.11 Workbook" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.discoveryOrder",
+      "kind": "behavior",
+      "subject": ["workbook load", "pivot registry"],
+      "value": "Load pivotCaches and the pivotTableReferences extension before resolving chart external data or slicer pivotTables groups so Non-Worksheet targets are known.",
+      "viewer_relevance": "Defer chart series hydration until the registry and cache map are built.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.2.4.11 Workbook, §2.3.3 Non-Worksheet PivotTable" }],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxNwpWb.worksheetPivotContrast",
+      "kind": "mapping",
+      "subject": ["worksheet PivotTable", "Non-Worksheet PivotTable"],
+      "value": {
+        "worksheet": "discovered via sheet relationships; values primarily on the grid under location",
+        "non_worksheet": "discovered via pivotTableReferences; values in pivotTableData; not sheet-hosted"
+      },
+      "viewer_relevance": "Branch pivot loaders on registry membership before applying sheet-range logic.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.3 Non-Worksheet PivotTable, §2.3.4 PivotValues" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpWb.invalidSheetRel",
+      "kind": "invariant",
+      "subject": ["worksheet", "Non-Worksheet PivotTable"],
+      "value": "A pivot definition that satisfies Non-Worksheet criteria MUST NOT also be exposed through a worksheet pivot relationship as an on-sheet pivot.",
+      "viewer_relevance": "If both pathways appear, prefer the workbook registry classification and flag dual hosting.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.3 Non-Worksheet PivotTable, §2.6.87 CT_PivotTableReference" }],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxNwpWb.summaryGate",
+      "kind": "content-model",
+      "subject": ["§2.3.3", "workbook wiring"],
+      "value": "Non-Worksheet pivots combine a workbook registry entry, a pivot part obeying the CT_PivotTableReference profile, a matching pivot cache, and pivotTableData for the value grid.",
+      "viewer_relevance": "Validate all four pieces before treating chart external data as well-formed.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.3 Non-Worksheet PivotTable, §2.2.4.11 Workbook, §2.6.86–§2.6.87, §2.4.63 pivotTableData" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}

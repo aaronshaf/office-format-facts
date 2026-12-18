@@ -1,0 +1,191 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-non-worksheet-pivot-chart-slicer-deps",
+  "facts": [
+    {
+      "id": "sml.xlsxNwpDep.chartDataPath",
+      "kind": "behavior",
+      "subject": ["Chart", "Non-Worksheet PivotTable", "pivotTableData"],
+      "value": "Charts bound to a Non-Worksheet pivot read summarized values from the pivot value grid extension instead of worksheet cells.",
+      "viewer_relevance": "Chart refresh pipelines must join external chart data to pivotTableData rows, not to a sheet range.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.3 Non-Worksheet PivotTable, §2.3.4 PivotValues" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.slicerPivotTablesGroup",
+      "kind": "content-model",
+      "subject": ["slicer cache", "pivotTables", "Non-Worksheet PivotTable"],
+      "value": "A slicer cache lists associated pivot targets through the pivotTables group on CT_SlicerCacheDefinition, including PivotTable views and charts backed by Non-Worksheet pivots.",
+      "viewer_relevance": "When expanding slicer associations, include chart-only pivots named in the pivotTables group.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1 Slicer Cache, §2.6.70 CT_SlicerCacheDefinition" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.slicerOlapManualFilter",
+      "kind": "behavior",
+      "subject": ["OLAP slicer cache", "Non-Worksheet PivotTable", "manual filters"],
+      "value": "For OLAP sourcing, selected slicer items convert into PivotTable OLAP manual filters on the hierarchy tied to the slicer cache sourceName across all associated worksheet views and Non-Worksheet chart pivots.",
+      "viewer_relevance": "Apply slicer selection to chart pivots by writing OLAP manual filter state, not by mutating sheet cells.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1 Slicer Cache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.slicerNativeManualFilter",
+      "kind": "behavior",
+      "subject": ["non-OLAP slicer cache", "manual filters"],
+      "value": "For native pivot caches, slicer items become non-OLAP manual filters on the field named by sourceName for every associated PivotTable view in the slicer cache, including chart-only pivots when listed.",
+      "viewer_relevance": "Map tabular slicer selections to pivot field manual filters on each associated target.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1 Slicer Cache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.slicerCachePivotMatch",
+      "kind": "invariant",
+      "subject": ["non-OLAP", "PivotCache", "slicer cache"],
+      "value": "When the slicer cache uses a non-OLAP pivot cache, every associated pivot view shares one pivot cache identifier with the slicer cache pivot cache; mismatched cache ids indicate invalid wiring.",
+      "viewer_relevance": "Reject slicer wiring where a chart pivot points at a different cache id than the slicer cache.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1 Slicer Cache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.slicerOlapHierarchyCap",
+      "kind": "invariant",
+      "subject": ["OLAP slicer cache", "hierarchy"],
+      "value": "OLAP slicer caches are unique per OLAP hierarchy: at most one cache may own filter state for a given hierarchy in the workbook.",
+      "viewer_relevance": "Deduplicate slicer caches by hierarchy when building filter UI for chart pivots.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1 Slicer Cache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.slicerChartOlapSource",
+      "kind": "invariant",
+      "subject": ["slicer cache", "Chart", "Non-Worksheet PivotTable", "OLAP"],
+      "value": "Slicer caches that drive at least one chart-only pivot are required to use OLAP-sourced item lists rather than native tabular slicer structures.",
+      "viewer_relevance": "Expect OLAP item structures and manual filter encoding when a slicer drives chart-only pivots.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1 Slicer Cache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.timelinePivotTablesGroup",
+      "kind": "content-model",
+      "subject": ["Timeline cache", "pivotTable children"],
+      "value": "CT_TimelineCacheDefinition lists pivotTable children identifying PivotTable views and Non-Worksheet chart pivots filtered by the timeline cache. Duplicate pivotTable entries are forbidden.",
+      "viewer_relevance": "Mirror slicer association logic when binding timeline filters to chart pivots.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.5.1.3 Timeline Cache Relationship to PivotTable View, §2.6.113 CT_TimelineCachePivotTables" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.timelineDateFilter",
+      "kind": "behavior",
+      "subject": ["Timeline State", "date filter", "Non-Worksheet PivotTable"],
+      "value": "Timeline state applies a date filter on the hierarchy sharing a dimension with the timeline sourceName, affecting associated worksheet pivots and charts on Non-Worksheet pivots alike.",
+      "viewer_relevance": "Convert the selected timeline range into pivot date filters on each listed target, then refresh pivotTableData for charts.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.5.1 Timeline Cache, §2.3.5.1.4 Timeline State" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.timelineOlapHierarchyCap",
+      "kind": "invariant",
+      "subject": ["OLAP Timeline cache", "hierarchy"],
+      "value": "OLAP timeline caches are singletons per OLAP hierarchy: pairing more than one timeline cache with the same hierarchy is invalid.",
+      "viewer_relevance": "Collapse duplicate timeline caches per hierarchy before applying chart date filters.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.5 Timelines" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.timelineChartOlapSource",
+      "kind": "invariant",
+      "subject": ["Timeline cache", "Chart", "Non-Worksheet PivotTable"],
+      "value": "Timeline caches that filter chart-only pivots are required to be OLAP sourced so date filters target OLAP hierarchies consistently.",
+      "viewer_relevance": "Use OLAP timeline pivot filter encoding when chart-only pivots participate.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.5 Timelines" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.timelineNativeColumnCap",
+      "kind": "invariant",
+      "subject": ["native Timeline cache", "data table column"],
+      "value": "Native timeline caches are unique per backing data table column when paired with native pivot views; duplicate caches for the same column are disallowed.",
+      "viewer_relevance": "Key native timeline caches by source column when charts share tabular model data.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.5 Timelines" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.cubeFunctionsNwp",
+      "kind": "mapping",
+      "subject": ["cube functions", "Non-Worksheet PivotTable"],
+      "value": "Cube functions may consume the same filtered pivot context as charts and slicers when targets reference Non-Worksheet pivots in the workbook registry.",
+      "viewer_relevance": "Keep cube function evaluation consistent with slicer and timeline filter state on chart pivots.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions, §2.3.5 Timelines" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.filterPropagation",
+      "kind": "behavior",
+      "subject": ["slicer cache", "timeline cache", "chart refresh"],
+      "value": "Filter state changes on a slicer or timeline cache propagate to every pivotTable entry in its association list, including Non-Worksheet chart pivots, before value grids are read.",
+      "viewer_relevance": "Refresh pivotTableData after applying manual or date filters, then update chart series.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1 Slicer Cache, §2.3.5 Timelines" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.nameResolution",
+      "kind": "behavior",
+      "subject": ["pivotTable child", "pivot name", "Non-Worksheet"],
+      "value": "Slicer and timeline pivotTable children identify targets by pivot name matching pivotTableDefinition within the workbook, whether the pivot is sheet-hosted or registry-only.",
+      "viewer_relevance": "Join association entries to registry or sheet pivots using the shared name attribute.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.113 CT_TimelineCachePivotTables, §2.6.70 CT_SlicerCacheDefinition" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.olapVsNativeBranch",
+      "kind": "mapping",
+      "subject": ["OLAP", "native", "filter encoding"],
+      "value": {
+        "olap": "manual filters on hierarchies; required when chart Non-Worksheet pivots participate in slicer or timeline caches",
+        "native": "manual or date filters on fields or columns with shared pivot cache ids for non-OLAP slicer caches"
+      },
+      "viewer_relevance": "Select filter translators based on cache OLAP flag before touching chart pivots.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1 Slicer Cache, §2.3.5 Timelines" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.tablesAndCharts",
+      "kind": "content-model",
+      "subject": ["tables", "Charts", "Non-Worksheet PivotTable"],
+      "value": "Structured tables and DrawingML charts can both consume Non-Worksheet pivot outputs; slicer caches explicitly enumerate chart-based associations alongside pivot table views.",
+      "viewer_relevance": "Do not assume slicer scope is limited to visible worksheet pivots.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1 Slicer Cache, §2.3.3 Non-Worksheet PivotTable" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.timelineWholeDays",
+      "kind": "value-space",
+      "subject": ["Timeline cache", "whole days filter"],
+      "value": "Timeline pivot filters may carry a whole-days flag governing whether associated pivots truncate date criteria to day boundaries.",
+      "viewer_relevance": "Honor whole-day semantics when recomputing pivotTableData for chart series after timeline edits.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.118 CT_TimelinePivotFilter" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNwpDep.noSheetAutofilter",
+      "kind": "invariant",
+      "subject": ["Non-Worksheet PivotTable", "worksheet AutoFilter"],
+      "value": "Non-Worksheet pivots do not rely on worksheet AutoFilter ranges for their data area; slicer and timeline filters replace sheet-local filtering for chart pivots.",
+      "viewer_relevance": "Avoid coupling chart pivot refresh to sheet AutoFilter state.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.3 Non-Worksheet PivotTable, §2.3.2.1 Slicer Cache" }],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxNwpDep.integrationSummary",
+      "kind": "content-model",
+      "subject": ["§2.3.3 dependencies"],
+      "value": "Chart-only pivots participate in the same slicer and timeline association model as worksheet pivots, with stricter OLAP sourcing rules when charts are among the targets.",
+      "viewer_relevance": "Treat registry pivots as first-class filter targets in slicer and timeline UI.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.3 Non-Worksheet PivotTable, §2.3.2.1 Slicer Cache, §2.3.5 Timelines" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
