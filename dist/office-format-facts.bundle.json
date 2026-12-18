@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "9bbbbb8635f8f6b4244998457560c877ab7fa614b9ffde76f9c9e0ae11bb8038",
+  "sources_sha256": "6d15e49be30fdd45c3bd4e72f3dab68bdde4c9547363006ed7d87db38d547dba",
   "counts": {
-    "fact_sets": 260,
-    "facts": 4054,
+    "fact_sets": 262,
+    "facts": 4099,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -83170,6 +83170,573 @@
         }
       ]
     },
+    "sml-xlsx-rich-value-image-url-local": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-rich-value-image-url-local",
+      "facts": [
+        {
+          "id": "sml.xlsxRichImageUrl.overview",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.3.6.1.6",
+            "MS-XLSX §2.3.6.1.8",
+            "_imageurl",
+            "_localImage"
+          ],
+          "value": "Two picture-carrying rich-value types share this fact set. The ImageUrl type points at a picture by address on the network; the Local Image type points at a picture stored inside the workbook package through the Rich Value Rels part.",
+          "viewer_relevance": "Decide the picture source from the structure @t token first: an address-based picture is decoded from _imageurl, a packaged picture from _localImage.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type, §2.3.6.1.8 Local Image Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichImageUrl.typeToken",
+          "kind": "content-model",
+          "subject": [
+            "_imageurl",
+            "CT_RichValueStructure/@t"
+          ],
+          "value": "An ImageUrl record is identified by a CT_RichValueStructure whose t attribute is _imageurl.",
+          "viewer_relevance": "Route records with this token to the address-based picture path before reading any optional keys.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type, §2.6.180 CT_RichValueStructure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichImageUrl.requiredAddress",
+          "kind": "attributes",
+          "subject": [
+            "Address",
+            "CT_Key/@n",
+            "CT_Key/@t",
+            "CT_Value"
+          ],
+          "value": {
+            "key_name": "Address",
+            "required": true,
+            "value_type": "s",
+            "meaning": "Plain string holding the locator of the image; this is the only key the type mandates"
+          },
+          "viewer_relevance": "A record without a usable Address has no picture to fetch; fall back to alt text or a placeholder.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichImageUrl.optionalAttributionSize",
+          "kind": "attributes",
+          "subject": [
+            "Attribution Size",
+            "CT_Key/@t i"
+          ],
+          "value": {
+            "key_name": "Attribution Size",
+            "optional": true,
+            "value_type": "i",
+            "unit": "pixels",
+            "meaning": "Smallest rendered size at which attribution for the picture must be shown"
+          },
+          "viewer_relevance": "Compare against the displayed picture size before deciding whether attribution chrome is mandatory.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichImageUrl.optionalAttributionRef",
+          "kind": "attributes",
+          "subject": [
+            "Attribution",
+            "CT_Key/@t r",
+            "_sourceattribution"
+          ],
+          "value": {
+            "key_name": "Attribution",
+            "optional": true,
+            "value_type": "r",
+            "target": "nested SourceAttribution rich value (§2.3.6.1.9)",
+            "meaning": "Index into the rich value index space that names a nested SourceAttribution structure"
+          },
+          "viewer_relevance": "Follow the reference and decode the target as _sourceattribution; do not treat it as a supporting property bag.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type, §2.3.6.1.9 SourceAttribution Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichImageUrl.optionalText",
+          "kind": "attributes",
+          "subject": [
+            "Text",
+            "CT_Key/@t s",
+            "alt text"
+          ],
+          "value": {
+            "key_name": "Text",
+            "optional": true,
+            "value_type": "s",
+            "meaning": "Alternative text associated with the picture"
+          },
+          "viewer_relevance": "Use as the accessible name of the picture; it is never a substitute for the Address.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichImageUrl.optionalMoreImagesAddress",
+          "kind": "attributes",
+          "subject": [
+            "More Images Address",
+            "CT_Key/@t s"
+          ],
+          "value": {
+            "key_name": "More Images Address",
+            "optional": true,
+            "value_type": "s",
+            "meaning": "Locator string for a page of additional pictures related to the same subject"
+          },
+          "viewer_relevance": "Offer as a secondary navigation link only; the primary picture always comes from Address.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichImageUrl.optionalComputedImage",
+          "kind": "attributes",
+          "subject": [
+            "ComputedImage",
+            "CT_Key/@t b"
+          ],
+          "value": {
+            "key_name": "ComputedImage",
+            "optional": true,
+            "value_type": "b",
+            "meaning": "When true, the picture can be produced on demand instead of being fetched as a stored image"
+          },
+          "viewer_relevance": "A true flag tells the viewer that regenerating the picture is an allowed recovery path when the stored address is unreachable.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichImageUrl.keyFlagDefaults",
+          "kind": "default",
+          "subject": [
+            "ImageUrl",
+            "rich value key flags",
+            "ShowInCardView",
+            "ShowInDotNotation",
+            "ShowInAutoComplete"
+          ],
+          "value": {
+            "applies_to": "every ImageUrl key pair not in the named list above",
+            "ShowInCardView": true,
+            "ShowInDotNotation": true,
+            "ShowInAutoComplete": true,
+            "exempt_keys": [
+              "Address",
+              "Attribution Size",
+              "Attribution",
+              "Text",
+              "More Images Address",
+              "ComputedImage"
+            ]
+          },
+          "viewer_relevance": "Extra keys an ImageUrl record carries are visible in card, dot-notation and autocomplete views unless a producer flags them otherwise.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type, §2.3.6.3 Special Keys and Key Flags"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichImageUrl.attributionThreshold",
+          "kind": "behavior",
+          "subject": [
+            "Attribution Size",
+            "displayed picture size",
+            "attribution rendering"
+          ],
+          "value": "When Attribution Size is present, attribution is required to be rendered once the picture is displayed at or above that pixel size; below it, attribution may be omitted.",
+          "viewer_relevance": "Measure the picture as laid out in the cell or pane, not its source resolution, when applying this threshold.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type"
+            }
+          ],
+          "confidence": "inferred",
+          "note": "The spec gives the threshold meaning but not the exact comparison (at-or-above versus above); reading it as at-or-above follows the 'minimum size' wording."
+        },
+        {
+          "id": "sml.xlsxRichImageUrl.nestedAttributionIndex",
+          "kind": "mapping",
+          "subject": [
+            "Attribution r reference",
+            "_sourceattribution",
+            "rich value index"
+          ],
+          "value": "The r-typed Attribution key on an ImageUrl record resolves to a SourceAttribution record that carries Source and License wording for the picture; the lookup is by index, the same way other rich-value references are resolved.",
+          "viewer_relevance": "When the reference is missing or does not decode as _sourceattribution, render the picture without provenance chips rather than failing the whole cell.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type, §2.3.6.1.9 SourceAttribution Type"
+            }
+          ],
+          "confidence": "inferred",
+          "note": "Index-space resolution is inferred from how the spec describes r-typed keys elsewhere in the rich-value model."
+        },
+        {
+          "id": "sml.xlsxRichImageUrl.altTextFallback",
+          "kind": "behavior",
+          "subject": [
+            "Text",
+            "alt text",
+            "accessibility"
+          ],
+          "value": "Text carries the alt description for the picture. When it is absent, a viewer should not invent alt text from the Address string.",
+          "viewer_relevance": "Expose Text to assistive technology; leave the accessible name empty when Text is missing.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxRichImageUrl.computedRecovery",
+          "kind": "behavior",
+          "subject": [
+            "ComputedImage",
+            "Address",
+            "on-demand generation"
+          ],
+          "value": "Address remains the primary source of the picture even when ComputedImage is true; on-demand generation is an optional alternative, not a replacement for the stored locator.",
+          "viewer_relevance": "Try Address first and use on-demand generation only as a fallback when the locator cannot be retrieved.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxRichImageUrl.moreImagesHint",
+          "kind": "behavior",
+          "subject": [
+            "More Images Address",
+            "gallery navigation"
+          ],
+          "value": "More Images Address is a navigation hint for related pictures. Its presence never changes how the primary picture is decoded.",
+          "viewer_relevance": "Hide the link entirely when the locator is absent; do not treat its absence as an error.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.6 ImageUrl Type"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxRichLocalImage.overview",
+          "kind": "content-model",
+          "subject": [
+            "_localImage",
+            "Rich Value Rels part",
+            "stored picture"
+          ],
+          "value": "A Local Image record names a picture that is stored inside the workbook package. The record does not carry the picture bytes; it carries an index into the Rich Value Rels part, which in turn holds the package relationship to the picture media.",
+          "viewer_relevance": "Resolve the rels index before rendering; a Local Image whose index does not resolve cannot be drawn.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.8 Local Image Type, §2.1.21 Rich Value Rels"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLocalImage.typeToken",
+          "kind": "content-model",
+          "subject": [
+            "_localImage",
+            "CT_RichValueStructure/@t"
+          ],
+          "value": "A Local Image record is identified by a CT_RichValueStructure whose t attribute is _localImage.",
+          "viewer_relevance": "Branch to the packaged-picture path on this token, separate from the address-based path for _imageurl.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.8 Local Image Type, §2.6.180 CT_RichValueStructure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLocalImage.requiredRelIdentifier",
+          "kind": "attributes",
+          "subject": [
+            "_rvRel:LocalImageIdentifier",
+            "CT_Key/@n",
+            "CT_Key/@t i"
+          ],
+          "value": {
+            "key_name": "_rvRel:LocalImageIdentifier",
+            "required": true,
+            "value_type": "i",
+            "index_base": 0,
+            "target": "CT_RichValueRelRelationship entry of the Rich Value Rels part",
+            "meaning": "Zero-based position of the relationship entry that names the stored picture"
+          },
+          "viewer_relevance": "Count entries in the rich-value rels list from zero; a position past the last entry is a dangling reference.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.8 Local Image Type, §2.6.241 CT_RichValueRelRelationship"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLocalImage.rvRelPrefixRule",
+          "kind": "invariant",
+          "subject": [
+            "_rvRel prefix",
+            "CT_RichValueRelRelationship"
+          ],
+          "value": "Any rich-value key whose name begins with the _rvRel prefix must reference a CT_RichValueRelRelationship entry. The LocalImageIdentifier key is the Local Image instance of that general rule.",
+          "viewer_relevance": "Use the prefix to find other rels-backed keys beyond pictures, so the same lookup path serves them.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.3 Special Keys and Key Flags, §2.6.241 CT_RichValueRelRelationship"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLocalImage.relationshipShape",
+          "kind": "attributes",
+          "subject": [
+            "CT_RichValueRelRelationship",
+            "r:id"
+          ],
+          "value": {
+            "element": "rich value rel entry",
+            "attributes": [
+              {
+                "name": "r:id",
+                "required": true,
+                "type": "ST_RelationshipId"
+              }
+            ],
+            "child_elements": []
+          },
+          "viewer_relevance": "Read the r:id on the entry and resolve it against the Rich Value Rels part's own relationship file to reach the picture part.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.241 CT_RichValueRelRelationship"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLocalImage.calcOriginEnum",
+          "kind": "value-space",
+          "subject": [
+            "CalcOrigin",
+            "CT_Key/@t i",
+            "AccessibilityChecker"
+          ],
+          "value": {
+            "key_name": "CalcOrigin",
+            "optional": true,
+            "value_type": "i",
+            "enum": {
+              "None": 0,
+              "Formula": 1,
+              "ComplexFormula": 2,
+              "DotNotation": 3,
+              "Reference": 4,
+              "Standalone": 5,
+              "StandaloneDecorative": 6,
+              "Nested": 7,
+              "JSApi": 8,
+              "PythonResult": 9
+            },
+            "max_value": 9,
+            "purpose": "Records how the rich value was created, for the accessibility checker"
+          },
+          "viewer_relevance": "Use CalcOrigin to explain provenance of a picture in accessibility reports; do not use it to decide whether the picture renders.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.8 Local Image Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLocalImage.calcOriginProducerRule",
+          "kind": "producer-behavior",
+          "subject": [
+            "CalcOrigin",
+            "producer",
+            "in-cell image edits"
+          ],
+          "value": "Producers set CalcOrigin when a Local Image is created. Later edits to the in-cell picture may adjust the value, and other implementations should not rewrite it directly.",
+          "viewer_relevance": "Treat CalcOrigin as read-only metadata when saving or re-serializing a Local Image record.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.8 Local Image Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLocalImage.calcOriginFormulaMapping",
+          "kind": "mapping",
+          "subject": [
+            "CalcOrigin",
+            "IMAGE() formula",
+            "standalone cell value"
+          ],
+          "value": {
+            "Formula": "picture produced directly by a formula such as IMAGE",
+            "ComplexFormula": "picture produced by a formula that wraps other computations",
+            "Standalone": "picture stored directly in a cell with no formula dependency, such as a paste-as-value",
+            "StandaloneDecorative": "standalone picture the author marked as decorative in the alt text pane"
+          },
+          "viewer_relevance": "A Formula origin means the picture may be regenerated when the formula recalculates; a Standalone origin means the cell value is the picture itself.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.8 Local Image Type"
+            }
+          ],
+          "confidence": "inferred",
+          "note": "The spec gives the example for Formula (=IMAGE) and the descriptions for Standalone values; mapping the remaining values to specific UI behavior is an inference."
+        },
+        {
+          "id": "sml.xlsxRichLocalImage.optionalText",
+          "kind": "attributes",
+          "subject": [
+            "Text",
+            "CT_Key/@t s",
+            "alt text"
+          ],
+          "value": {
+            "key_name": "Text",
+            "optional": true,
+            "value_type": "s",
+            "meaning": "Alternative text associated with the stored picture"
+          },
+          "viewer_relevance": "Carry Text through to the same accessible-name slot used for address-based pictures.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.8 Local Image Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLocalImage.flagDefaults",
+          "kind": "default",
+          "subject": [
+            "_localImage",
+            "rich value key flags"
+          ],
+          "value": "Section §2.3.6.1.8 does not publish its own key-flag table, so the §2.3.6.3 defaults for other keys apply by default; implementations should not infer a different flag set from the absence of a table.",
+          "viewer_relevance": "Show extra Local Image keys in card and dot-notation views using the global defaults.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.8 Local Image Type, §2.3.6.3 Special Keys and Key Flags"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxRichLocalImage.inCellRelationship",
+          "kind": "mapping",
+          "subject": [
+            "_localImage",
+            "IMAGE() in-cell picture",
+            "standalone storage"
+          ],
+          "value": "Local Image records back both in-cell pictures produced by formula and pictures stored directly in a cell. The CalcOrigin value tells the two apart; the picture itself always resolves through the rels index.",
+          "viewer_relevance": "Route formula-produced and stored pictures through the same rels lookup, then branch on CalcOrigin only for provenance labels.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.8 Local Image Type"
+            }
+          ],
+          "confidence": "inferred",
+          "note": "Spec text names the origins but does not spell out the storage path for each; treating both as the same lookup is inferred."
+        },
+        {
+          "id": "sml.xlsxRichLocalImage.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "local image pipeline"
+          ],
+          "value": [
+            "Detect structure/@t _localImage",
+            "Read _rvRel:LocalImageIdentifier as a zero-based index",
+            "Resolve the index against the Rich Value Rels entries and follow r:id to the picture part",
+            "Keep Text as the accessible name",
+            "Record CalcOrigin as provenance metadata without rewriting it"
+          ],
+          "viewer_relevance": "A dangling index should degrade to a placeholder picture, not abort the workbook open.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.8 Local Image Type, §2.6.241 CT_RichValueRelRelationship"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "sml-xlsx-rich-value-linked-entity-variants": {
       "$schema": "./facts.schema.json",
       "fact_set": "sml-xlsx-rich-value-linked-entity-variants",
@@ -84174,6 +84741,479 @@
             }
           ],
           "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-xlsx-rich-value-web-image": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-rich-value-web-image",
+      "facts": [
+        {
+          "id": "sml.xlsxRichWebImage.overview",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.3.6.1.11",
+            "_webimage",
+            "web image rich value"
+          ],
+          "value": "The Web Image rich-value type represents a picture fetched from a network location, together with optional attribution, alt text and sizing hints. Its heavy lifting lives in a separate supporting part, so the rich value itself carries only an index into that part.",
+          "viewer_relevance": "Expect a web picture to resolve through the web image supporting part; the cell record alone does not hold the locator.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.11 Web Image Type, §2.1.20 Web Image Supporting Rich Data"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.typeToken",
+          "kind": "content-model",
+          "subject": [
+            "_webimage",
+            "CT_RichValueStructure/@t"
+          ],
+          "value": "A Web Image record is identified by a CT_RichValueStructure whose t attribute is _webimage.",
+          "viewer_relevance": "Branch to the web-picture path on this token; do not decode it as _imageurl even though both show remote pictures.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.11 Web Image Type, §2.6.180 CT_RichValueStructure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.requiredIdentifier",
+          "kind": "attributes",
+          "subject": [
+            "WebImageIdentifier",
+            "CT_Key/@n",
+            "CT_Key/@t i"
+          ],
+          "value": {
+            "key_name": "WebImageIdentifier",
+            "required": true,
+            "value_type": "i",
+            "index_base": 0,
+            "target": "CT_WebImageSupportingRichData entry (§2.6.217) under webImagesSrd",
+            "meaning": "Zero-based index that selects the supporting record for this picture"
+          },
+          "viewer_relevance": "This is the only required key on a Web Image record; an index that is out of range leaves the picture unresolvable.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.11 Web Image Type, §2.6.217 CT_WebImageSupportingRichData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.optionalAttribution",
+          "kind": "attributes",
+          "subject": [
+            "Attribution",
+            "CT_Key/@t spb",
+            "supporting property bag"
+          ],
+          "value": {
+            "key_name": "Attribution",
+            "optional": true,
+            "value_type": "spb",
+            "target": "supporting property bag (§2.3.6.2) with source and license data",
+            "meaning": "Index to a supporting property bag rather than a nested SourceAttribution structure"
+          },
+          "viewer_relevance": "Decode the spb index as a property bag of source/license KVPs; do not look for a _sourceattribution row here.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.11 Web Image Type, §2.3.6.2 Supporting Property Bags"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.optionalText",
+          "kind": "attributes",
+          "subject": [
+            "Text",
+            "CT_Key/@t s",
+            "alt text"
+          ],
+          "value": {
+            "key_name": "Text",
+            "optional": true,
+            "value_type": "s",
+            "meaning": "Alternative text associated with the web picture"
+          },
+          "viewer_relevance": "Use as the accessible name of the picture; keep it even when the picture itself fails to load.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.11 Web Image Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.optionalComputedImage",
+          "kind": "attributes",
+          "subject": [
+            "ComputedImage",
+            "CT_Key/@t b"
+          ],
+          "value": {
+            "key_name": "ComputedImage",
+            "optional": true,
+            "value_type": "b",
+            "meaning": "When true, the picture can be generated on demand"
+          },
+          "viewer_relevance": "A true flag marks on-demand generation as a permitted fallback when the remote picture cannot be fetched.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.11 Web Image Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.imageSizingModes",
+          "kind": "value-space",
+          "subject": [
+            "ImageSizing",
+            "CT_Key/@t i"
+          ],
+          "value": {
+            "key_name": "ImageSizing",
+            "optional": true,
+            "value_type": "i",
+            "modes": {
+              "0": "fit inside the cell and keep the aspect ratio",
+              "1": "fit inside the cell and ignore the aspect ratio",
+              "2": "keep the original size; may extend beyond the cell boundary",
+              "3": "use the explicit ImageHeight and ImageWidth"
+            }
+          },
+          "viewer_relevance": "Pick the layout rule from ImageSizing before reading any dimension hints.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.11 Web Image Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.explicitDimensions",
+          "kind": "attributes",
+          "subject": [
+            "ImageHeight",
+            "ImageWidth",
+            "CT_Key/@t d",
+            "ImageSizing"
+          ],
+          "value": {
+            "keys": [
+              {
+                "key_name": "ImageHeight",
+                "value_type": "d",
+                "unit": "pixels"
+              },
+              {
+                "key_name": "ImageWidth",
+                "value_type": "d",
+                "unit": "pixels"
+              }
+            ],
+            "optional": true,
+            "presence_rule": "SHOULD appear only when ImageSizing is 3",
+            "value_form": "real number"
+          },
+          "viewer_relevance": "Ignore these hints unless ImageSizing is 3; a producer writing them with another sizing mode is not following the recommendation.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.11 Web Image Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.calcOrigin",
+          "kind": "attributes",
+          "subject": [
+            "CalcOrigin",
+            "CT_Key/@t i",
+            "AccessibilityChecker"
+          ],
+          "value": {
+            "key_name": "CalcOrigin",
+            "optional": true,
+            "value_type": "i",
+            "enum_shared_with": "sml.xlsxRichLocalImage.calcOriginEnum in sml-xlsx-rich-value-image-url-local",
+            "meaning": "Records how the web picture rich value was created, for the accessibility checker"
+          },
+          "viewer_relevance": "Read CalcOrigin as producer metadata only; do not rewrite it when saving.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.11 Web Image Type, §2.3.6.1.8 Local Image Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.keyFlagDefaults",
+          "kind": "default",
+          "subject": [
+            "_webimage",
+            "rich value key flags",
+            "ShowInCardView",
+            "ShowInDotNotation",
+            "ShowInAutoComplete"
+          ],
+          "value": {
+            "applies_to": "every Web Image key pair not in the named list above",
+            "ShowInCardView": true,
+            "ShowInDotNotation": true,
+            "ShowInAutoComplete": true
+          },
+          "viewer_relevance": "Extra Web Image keys appear in card, dot-notation and autocomplete views unless a producer hides them.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.11 Web Image Type, §2.3.6.3 Special Keys and Key Flags"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.partContentType",
+          "kind": "packaging",
+          "subject": [
+            "Web Image Supporting Rich Data part",
+            "content type",
+            "source relationship"
+          ],
+          "value": {
+            "content_type": "application/vnd.ms-excel.rdrichvaluewebimage+xml",
+            "rel_host": "schemas.microsoft.com",
+            "rel_path": "office/2020/07/relationships/rdRichValueWebImage",
+            "root": "webImagesSrd (CT_WebImagesSupportingRichData)",
+            "incoming": "edge originating at the Rich Value Data part, not declared in its markup",
+            "vocab_ns": {
+              "namespace_host": "schemas.microsoft.com",
+              "namespace_path": "office/spreadsheetml/2020/richdatawebimage"
+            }
+          },
+          "viewer_relevance": "Open the part through the implicit relationship on Rich Value Data; do not search for it by file name.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.20 Web Image Supporting Rich Data, §2.3.6.1.11 Web Image Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.partPrerequisites",
+          "kind": "invariant",
+          "subject": [
+            "Web Image Supporting Rich Data part",
+            "Rich Value Data part",
+            "Rich Value Structure part"
+          ],
+          "value": "The presence of a Web Image Supporting Rich Data part indicates that web image rich values exist. The package must also contain the Rich Value Data part and the Rich Value Structure part; the web part is reached from the Rich Value Data part through an implicit relationship.",
+          "viewer_relevance": "A workbook with a web image part but no rich-value data or structure part is malformed for this feature; report it and skip the pictures.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.1.20 Web Image Supporting Rich Data"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.webImagesSrdRoot",
+          "kind": "content-model",
+          "subject": [
+            "webImagesSrd",
+            "CT_WebImagesSupportingRichData"
+          ],
+          "value": {
+            "root_element": "webImagesSrd",
+            "children": [
+              {
+                "name": "webImageSrd",
+                "min_occurs": 0,
+                "max_occurs": "unbounded",
+                "type": "CT_WebImageSupportingRichData"
+              },
+              {
+                "name": "extLst",
+                "min_occurs": 0,
+                "max_occurs": 1,
+                "type": "extension list"
+              }
+            ]
+          },
+          "viewer_relevance": "Build a list of supporting records in document order; WebImageIdentifier indexes into that list.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.4.90 webImagesSrd, §2.6.216 CT_WebImagesSupportingRichData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.supportingRecordShape",
+          "kind": "attributes",
+          "subject": [
+            "CT_WebImageSupportingRichData",
+            "address",
+            "moreImagesAddress",
+            "blip"
+          ],
+          "value": {
+            "children": [
+              {
+                "name": "address",
+                "min_occurs": 1,
+                "max_occurs": 1,
+                "role": "relationship to the picture's source hyperlink"
+              },
+              {
+                "name": "moreImagesAddress",
+                "min_occurs": 0,
+                "max_occurs": 1,
+                "role": "relationship to a hyperlink for more pictures"
+              },
+              {
+                "name": "blip",
+                "min_occurs": 0,
+                "max_occurs": 1,
+                "role": "relationship to the picture data part"
+              }
+            ],
+            "child_type": "CT_WebImageSupportingRichDataRelationship",
+            "child_attribute": {
+              "name": "r:id",
+              "required": true,
+              "type": "ST_RelationshipId"
+            }
+          },
+          "viewer_relevance": "Only address is mandatory. Without a blip, there is no picture data in the package, so the viewer falls back to the address or ComputedImage path.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.217 CT_WebImageSupportingRichData, §2.6.218 CT_WebImageSupportingRichDataRelationship"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.relationshipRoleMapping",
+          "kind": "mapping",
+          "subject": [
+            "address role",
+            "moreImagesAddress role",
+            "blip role",
+            "r:id"
+          ],
+          "value": {
+            "address": "hyperlink to the source of the picture",
+            "moreImagesAddress": "hyperlink to a collection of further pictures",
+            "blip": "embedded picture media (the image bytes)"
+          },
+          "viewer_relevance": "Resolve each r:id against the webImagesSrd part's own relationships file, then use the role to decide whether it is a link target or image data.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.217 CT_WebImageSupportingRichData, §2.6.218 CT_WebImageSupportingRichDataRelationship"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.identifierResolution",
+          "kind": "behavior",
+          "subject": [
+            "WebImageIdentifier",
+            "webImageSrd sequence",
+            "zero-based"
+          ],
+          "value": "Resolve WebImageIdentifier by counting webImageSrd children from zero in document order. Dangling or negative values leave the picture unresolved.",
+          "viewer_relevance": "Cache the parsed webImagesSrd list once per workbook so each picture costs one array lookup.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.11 Web Image Type, §2.6.216 CT_WebImagesSupportingRichData"
+            }
+          ],
+          "confidence": "inferred",
+          "note": "The spec fixes the index as zero-based and points at CT_WebImageSupportingRichData; reading that as the document-order position of webImageSrd children is inferred."
+        },
+        {
+          "id": "sml.xlsxRichWebImage.sizingBehavior",
+          "kind": "behavior",
+          "subject": [
+            "ImageSizing",
+            "ImageHeight",
+            "ImageWidth",
+            "layout"
+          ],
+          "value": "Apply dimension hints only when ImageSizing equals 3. For modes 0 and 1 the picture fits the cell box; for mode 2 it keeps its natural size even when it overflows the cell.",
+          "viewer_relevance": "Clip or let overflow according to the sizing mode so the picture matches what the author intended.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.11 Web Image Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichWebImage.attributionViaSpb",
+          "kind": "mapping",
+          "subject": [
+            "Attribution spb",
+            "supporting property bag",
+            "_sourceattribution"
+          ],
+          "value": "Web pictures keep their source and license wording in a supporting property bag reached from Attribution, whereas ImageUrl pictures reach the same kind of wording through an r-typed SourceAttribution structure.",
+          "viewer_relevance": "Normalize both paths into one provenance model before rendering footers or chips.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.11 Web Image Type, §2.3.6.1.6 ImageUrl Type, §2.3.6.2 Supporting Property Bags"
+            }
+          ],
+          "confidence": "inferred",
+          "note": "Both paths carry source and license wording per the spec; treating them as one normalized model is a viewer-side design choice."
+        },
+        {
+          "id": "sml.xlsxRichWebImage.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "web image pipeline"
+          ],
+          "value": [
+            "Detect structure/@t _webimage",
+            "Read WebImageIdentifier as a zero-based index into webImagesSrd",
+            "Follow address for the source link and blip for image data when present",
+            "Apply ImageSizing, and use ImageHeight and ImageWidth only for mode 3",
+            "Keep Text as the accessible name and decode Attribution as a property bag"
+          ],
+          "viewer_relevance": "When blip is missing and the address cannot be fetched, show alt text and the ComputedImage fallback rather than an empty cell.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.11 Web Image Type, §2.1.20 Web Image Supporting Rich Data"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
