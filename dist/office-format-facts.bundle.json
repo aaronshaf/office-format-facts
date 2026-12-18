@@ -1,6 +1,6 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "41a46d42ef1b0485c8396553023f057936564f9f82cfe63502a83e0480d44927",
+  "sources_sha256": "3bcc19bb966c6664bab30a437e89a2b3dc43b8a37f2db4dd504c336f852c601d",
   "counts": {
     "fact_sets": 246,
     "facts": 3800,
@@ -80897,7 +80897,7 @@
             "OLAP Timeline cache",
             "hierarchy"
           ],
-          "value": "When an OLAP PivotTable view uses an OLAP timeline cache, there MUST NOT be more than one timeline cache for each OLAP hierarchy.",
+          "value": "OLAP timeline caches are singletons per OLAP hierarchy: pairing more than one timeline cache with the same hierarchy is invalid.",
           "viewer_relevance": "Collapse duplicate timeline caches per hierarchy before applying chart date filters.",
           "provenance": [
             {
