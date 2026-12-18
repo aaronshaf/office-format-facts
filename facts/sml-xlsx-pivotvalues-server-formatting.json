@@ -1,0 +1,269 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-pivotvalues-server-formatting",
+  "facts": [
+    {
+      "id": "sml.xlsxPivotVal.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.4", "PivotValues", "MS-XLSX §2.6.133–§2.6.136"],
+      "value": "PivotValues is the collection of values in a PivotTable's data area, held as a two-dimensional grid of value cells. The sub-clauses narrow this to one cell's value and its server formatting, and the schema clauses give the XML shape of the grid, its rows, its cells, and the cell formatting extra.",
+      "viewer_relevance": "Load the grid through the pivot source first, then decode each cell. Treat the schema clauses as the reference for attribute names and bounds.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.4 PivotValues, §2.3.4.1 PivotValueCell, §2.6.133 CT_PivotTableData, §2.6.134 CT_PivotRow, §2.6.135 CT_PivotValueCell, §2.6.136 CT_PivotValueCellExtra" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.dataSourceByKind",
+      "kind": "mapping",
+      "subject": ["Non-Worksheet PivotTable", "worksheet PivotTable", "pivotTableData", "location"],
+      "value": {
+        "non_worksheet": "the grid comes from the pivotTableData extension element",
+        "worksheet": "the grid comes from the worksheet cells that occupy the pivot's location range"
+      },
+      "viewer_relevance": "Branch on whether the PivotTable is Non-Worksheet before choosing a source. For a worksheet pivot, read the sheet cells; do not look for a pivotTableData element.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.4 PivotValues, §2.4.63 pivotTableData" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.nwpOnlyElements",
+      "kind": "invariant",
+      "subject": ["pivotTableData", "pivotTableServerFormats", "pivotTableReference", "Non-Worksheet PivotTable"],
+      "value": {
+        "pivotTableData": "must not be specified for a PivotTable that is not Non-Worksheet",
+        "pivotTableServerFormats": "must not be specified for a PivotTable that is not Non-Worksheet",
+        "pivotTableReference": "identifies a Non-Worksheet PivotTable as a workbook-level part identifier"
+      },
+      "viewer_relevance": "Flag a worksheet pivot that carries either element as a producer error, and keep rendering its cells from the sheet.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.4.1 pivotTableReference, §2.4.2 pivotTableServerFormats, §2.4.63 pivotTableData" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.cellTwoAspects",
+      "kind": "content-model",
+      "subject": ["PivotValueCell", "value", "server formatting"],
+      "value": "Each PivotValueCell is a single point in the data area that holds summarized values for its PivotTable data items. It carries two separate kinds of information: the cell's value, and optional server formatting.",
+      "viewer_relevance": "Keep the value path and the formatting path separate in the model. A cell can be reformatted without changing its value, and a formatting extra can be absent on a cell with a value.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.4.1 PivotValueCell" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.valueKinds",
+      "kind": "value-space",
+      "subject": ["PivotValueCell value", "number", "string", "error", "date"],
+      "value": "The value of a PivotValueCell is a number, a string, an error, or a date, as associated with that cell. The cell's type attribute says how its text child is to be interpreted.",
+      "viewer_relevance": "Decode the text child by the type attribute, not by the four-kind list here. The typed-cell enumeration in §2.7.26 also includes boolean and blank cells.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.4.1.1 Value, §2.6.135 CT_PivotValueCell, §2.7.26 ST_SXVCellType" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.formattingRole",
+      "kind": "content-model",
+      "subject": ["server formatting", "PivotValueCell", "CT_PivotValueCellExtra"],
+      "value": "Server formatting is the formatting the server applies to a PivotValueCell. In XML it is carried by an optional extra child of the cell, not by the cell's own attributes.",
+      "viewer_relevance": "Read formatting from the cell's extra child when present. Fall back to the default cell style when the child is missing.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.4.1.2 Server Formatting, §2.6.135 CT_PivotValueCell, §2.6.136 CT_PivotValueCellExtra" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.pivotTableDataShape",
+      "kind": "attributes",
+      "subject": "CT_PivotTableData",
+      "value": {
+        "children": "one or more pivotRow elements",
+        "attributes": {
+          "rowCount": "required unsigned integer, count of pivotRow children",
+          "columnCount": "required unsigned integer, cells per pivotRow",
+          "cacheId": "required unsigned integer, names the OLAP PivotCache"
+        }
+      },
+      "viewer_relevance": "Read all three attributes before iterating. A missing attribute or an empty grid is a structural error.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.133 CT_PivotTableData" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.rowCountBinding",
+      "kind": "invariant",
+      "subject": ["CT_PivotTableData/@rowCount", "rowItems", "count attribute"],
+      "value": "The rowCount attribute of the data element must equal the count attribute of the rowItems collection in the same pivot definition.",
+      "viewer_relevance": "Cross-check rowCount against the row items before indexing pivotRow elements. A mismatch means the grid and the row layout disagree.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.133 CT_PivotTableData" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.columnCountBinding",
+      "kind": "invariant",
+      "subject": ["CT_PivotTableData/@columnCount", "CT_PivotRow/@count", "colItems"],
+      "value": "The columnCount attribute of the data element must equal the count attribute of each pivotRow, and also the count attribute of the colItems collection for the same pivot.",
+      "viewer_relevance": "Check every pivotRow count against columnCount and colItems. Build the column dimension once from colItems and reuse it for each row.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.133 CT_PivotTableData, §2.6.134 CT_PivotRow" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.cacheIdBinding",
+      "kind": "invariant",
+      "subject": ["CT_PivotTableData/@cacheId", "OLAP PivotCache", "CT_PivotCacheDefinition", "CT_PivotCacheIdVersion"],
+      "value": "The cacheId attribute names an OLAP PivotCache. That cache must be extended by an extension element whose structure is a pivot cache definition with a matching pivotCacheId, and also by an extension element whose structure is a cache-id-version record.",
+      "viewer_relevance": "Resolve cacheId to the cache definition before reading the grid. If the matching definition or version record is missing, the grid cannot be interpreted safely.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.133 CT_PivotTableData, §2.6.33 CT_PivotCacheDefinition, §2.6.138 CT_PivotCacheIdVersion" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.pivotRowShape",
+      "kind": "attributes",
+      "subject": "CT_PivotRow",
+      "value": {
+        "children": "one or more c elements, each a CT_PivotValueCell",
+        "attributes": {
+          "r": "optional unsigned integer row index",
+          "count": "required unsigned integer, number of c children, at most columnCount"
+        }
+      },
+      "viewer_relevance": "Use r as the row position when present. Verify that count matches the number of c children before reading them.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.134 CT_PivotRow" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.rowIndexRange",
+      "kind": "invariant",
+      "subject": ["CT_PivotRow/@r", "rowCount"],
+      "value": "When a pivotRow carries an r index, that index must fall within the item range given by rowCount on the enclosing data element.",
+      "viewer_relevance": "Reject an r outside the rowCount range. Do not silently wrap or clamp it.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.134 CT_PivotRow, §2.6.133 CT_PivotTableData" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.cellShape",
+      "kind": "attributes",
+      "subject": "CT_PivotValueCell",
+      "value": {
+        "children": {
+          "v": "required string-typed value text",
+          "x": "optional CT_PivotValueCellExtra server formatting"
+        },
+        "attributes": {
+          "i": "optional unsigned integer column index",
+          "t": "optional cell type, defaults to n"
+        }
+      },
+      "viewer_relevance": "Read v for the value and x for formatting. A cell without an x child has no server formatting.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.135 CT_PivotValueCell" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.cellColumnIndexRange",
+      "kind": "invariant",
+      "subject": ["CT_PivotValueCell/@i", "columnCount"],
+      "value": "When a cell carries an i index, that index must fall within the range given by columnCount on the enclosing data element.",
+      "viewer_relevance": "Place each cell by i when present, and reject any i outside the column range.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.135 CT_PivotValueCell, §2.6.133 CT_PivotTableData" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.cellTypeDefault",
+      "kind": "default",
+      "subject": ["CT_PivotValueCell/@t", "ST_SXVCellType"],
+      "value": "When the t attribute on a cell is absent, the cell is treated as a number cell.",
+      "viewer_relevance": "Default missing t to number before decoding v. Do not reject a cell only because its t attribute is absent.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.135 CT_PivotValueCell" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.extraAttributes",
+      "kind": "attributes",
+      "subject": "CT_PivotValueCellExtra",
+      "value": {
+        "in": "optional unsigned integer index into the server-format list",
+        "bc": "optional background colour as a hexadecimal RGB value",
+        "fc": "optional foreground colour as a hexadecimal RGB value",
+        "i": "Boolean, italic, defaults to false",
+        "un": "Boolean, underline, defaults to false",
+        "st": "Boolean, strikethrough, defaults to false",
+        "b": "Boolean, bold, defaults to false"
+      },
+      "viewer_relevance": "Apply each flag only when it is true. Absent flags mean the plain style, so a missing flag never turns a style on.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.136 CT_PivotValueCellExtra" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.formatIndexRange",
+      "kind": "invariant",
+      "subject": ["CT_PivotValueCellExtra/@in", "pivotTableServerFormats", "count"],
+      "value": "The in attribute selects an entry from the pivot's server-format list and must lie between zero and the count attribute of that list.",
+      "viewer_relevance": "Resolve in against the server-format list of the same pivot, and report any index the list cannot supply.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.136 CT_PivotValueCellExtra, §2.4.2 pivotTableServerFormats, §2.6.137 CT_PivotTableServerFormats" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.formatIndexBoundaryCaveat",
+      "kind": "invariant",
+      "subject": ["in attribute", "zero-based list", "count attribute"],
+      "value": "Because the server-format list is zero-based, the valid entries run from zero up to count minus one. The stated range includes count itself, so a value equal to count names no entry.",
+      "viewer_relevance": "Accept in only when it is strictly less than count. Treat a value equal to count as an out-of-range index and fall back to unformatted rendering for that cell.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.136 CT_PivotValueCellExtra, §2.6.137 CT_PivotTableServerFormats" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxPivotVal.serverFormatsShape",
+      "kind": "attributes",
+      "subject": "CT_PivotTableServerFormats",
+      "value": {
+        "children": "one or more serverFormat elements, each a numeric format record",
+        "attributes": {
+          "count": "required unsigned integer equal to the number of serverFormat children"
+        },
+        "bound": "fewer than 2^31 serverFormat elements"
+      },
+      "viewer_relevance": "Verify count equals the child total before using any in index. Reject a list that reaches the size bound rather than trying to load it.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.137 CT_PivotTableServerFormats, §2.4.2 pivotTableServerFormats" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotVal.extLstPlacement",
+      "kind": "packaging",
+      "subject": ["pivotTableDefinition extLst", "pivotTableData", "pivotTableServerFormats"],
+      "value": "Both the grid data and the server-format list are carried as extension children of the pivot definition's extension list, each under its own extension identifier. Consumers that do not recognise an extension must be able to skip it.",
+      "viewer_relevance": "Look for the grid and server formats inside the pivot definition's extension list. A reader that does not recognise them should still parse the rest of the pivot.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.2.4.5 Pivot Table, §2.2.4 Extensions by Part" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}

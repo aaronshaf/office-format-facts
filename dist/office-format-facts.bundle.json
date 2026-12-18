@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "158661097eb90d6b41d4cf1167184764014d7c0dbd76901c7e43b1303444d016",
+  "sources_sha256": "0cc2be2bd0d250e0b6a63b47a9c6f29190fa63c053a82fc76347b011860efcda",
   "counts": {
-    "fact_sets": 236,
-    "facts": 3609,
+    "fact_sets": 238,
+    "facts": 3648,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -80638,6 +80638,397 @@
         }
       ]
     },
+    "sml-xlsx-pivotvalues-server-formatting": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-pivotvalues-server-formatting",
+      "facts": [
+        {
+          "id": "sml.xlsxPivotVal.chapterRole",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.3.4",
+            "PivotValues",
+            "MS-XLSX §2.6.133–§2.6.136"
+          ],
+          "value": "PivotValues is the collection of values in a PivotTable's data area, held as a two-dimensional grid of value cells. The sub-clauses narrow this to one cell's value and its server formatting, and the schema clauses give the XML shape of the grid, its rows, its cells, and the cell formatting extra.",
+          "viewer_relevance": "Load the grid through the pivot source first, then decode each cell. Treat the schema clauses as the reference for attribute names and bounds.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.4 PivotValues, §2.3.4.1 PivotValueCell, §2.6.133 CT_PivotTableData, §2.6.134 CT_PivotRow, §2.6.135 CT_PivotValueCell, §2.6.136 CT_PivotValueCellExtra"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.dataSourceByKind",
+          "kind": "mapping",
+          "subject": [
+            "Non-Worksheet PivotTable",
+            "worksheet PivotTable",
+            "pivotTableData",
+            "location"
+          ],
+          "value": {
+            "non_worksheet": "the grid comes from the pivotTableData extension element",
+            "worksheet": "the grid comes from the worksheet cells that occupy the pivot's location range"
+          },
+          "viewer_relevance": "Branch on whether the PivotTable is Non-Worksheet before choosing a source. For a worksheet pivot, read the sheet cells; do not look for a pivotTableData element.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.4 PivotValues, §2.4.63 pivotTableData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.nwpOnlyElements",
+          "kind": "invariant",
+          "subject": [
+            "pivotTableData",
+            "pivotTableServerFormats",
+            "pivotTableReference",
+            "Non-Worksheet PivotTable"
+          ],
+          "value": {
+            "pivotTableData": "must not be specified for a PivotTable that is not Non-Worksheet",
+            "pivotTableServerFormats": "must not be specified for a PivotTable that is not Non-Worksheet",
+            "pivotTableReference": "identifies a Non-Worksheet PivotTable as a workbook-level part identifier"
+          },
+          "viewer_relevance": "Flag a worksheet pivot that carries either element as a producer error, and keep rendering its cells from the sheet.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.4.1 pivotTableReference, §2.4.2 pivotTableServerFormats, §2.4.63 pivotTableData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.cellTwoAspects",
+          "kind": "content-model",
+          "subject": [
+            "PivotValueCell",
+            "value",
+            "server formatting"
+          ],
+          "value": "Each PivotValueCell is a single point in the data area that holds summarized values for its PivotTable data items. It carries two separate kinds of information: the cell's value, and optional server formatting.",
+          "viewer_relevance": "Keep the value path and the formatting path separate in the model. A cell can be reformatted without changing its value, and a formatting extra can be absent on a cell with a value.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.4.1 PivotValueCell"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.valueKinds",
+          "kind": "value-space",
+          "subject": [
+            "PivotValueCell value",
+            "number",
+            "string",
+            "error",
+            "date"
+          ],
+          "value": "The value of a PivotValueCell is a number, a string, an error, or a date, as associated with that cell. The cell's type attribute says how its text child is to be interpreted.",
+          "viewer_relevance": "Decode the text child by the type attribute, not by the four-kind list here. The typed-cell enumeration in §2.7.26 also includes boolean and blank cells.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.4.1.1 Value, §2.6.135 CT_PivotValueCell, §2.7.26 ST_SXVCellType"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.formattingRole",
+          "kind": "content-model",
+          "subject": [
+            "server formatting",
+            "PivotValueCell",
+            "CT_PivotValueCellExtra"
+          ],
+          "value": "Server formatting is the formatting the server applies to a PivotValueCell. In XML it is carried by an optional extra child of the cell, not by the cell's own attributes.",
+          "viewer_relevance": "Read formatting from the cell's extra child when present. Fall back to the default cell style when the child is missing.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.4.1.2 Server Formatting, §2.6.135 CT_PivotValueCell, §2.6.136 CT_PivotValueCellExtra"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.pivotTableDataShape",
+          "kind": "attributes",
+          "subject": "CT_PivotTableData",
+          "value": {
+            "children": "one or more pivotRow elements",
+            "attributes": {
+              "rowCount": "required unsigned integer, count of pivotRow children",
+              "columnCount": "required unsigned integer, cells per pivotRow",
+              "cacheId": "required unsigned integer, names the OLAP PivotCache"
+            }
+          },
+          "viewer_relevance": "Read all three attributes before iterating. A missing attribute or an empty grid is a structural error.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.133 CT_PivotTableData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.rowCountBinding",
+          "kind": "invariant",
+          "subject": [
+            "CT_PivotTableData/@rowCount",
+            "rowItems",
+            "count attribute"
+          ],
+          "value": "The rowCount attribute of the data element must equal the count attribute of the rowItems collection in the same pivot definition.",
+          "viewer_relevance": "Cross-check rowCount against the row items before indexing pivotRow elements. A mismatch means the grid and the row layout disagree.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.133 CT_PivotTableData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.columnCountBinding",
+          "kind": "invariant",
+          "subject": [
+            "CT_PivotTableData/@columnCount",
+            "CT_PivotRow/@count",
+            "colItems"
+          ],
+          "value": "The columnCount attribute of the data element must equal the count attribute of each pivotRow, and also the count attribute of the colItems collection for the same pivot.",
+          "viewer_relevance": "Check every pivotRow count against columnCount and colItems. Build the column dimension once from colItems and reuse it for each row.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.133 CT_PivotTableData, §2.6.134 CT_PivotRow"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.cacheIdBinding",
+          "kind": "invariant",
+          "subject": [
+            "CT_PivotTableData/@cacheId",
+            "OLAP PivotCache",
+            "CT_PivotCacheDefinition",
+            "CT_PivotCacheIdVersion"
+          ],
+          "value": "The cacheId attribute names an OLAP PivotCache. That cache must be extended by an extension element whose structure is a pivot cache definition with a matching pivotCacheId, and also by an extension element whose structure is a cache-id-version record.",
+          "viewer_relevance": "Resolve cacheId to the cache definition before reading the grid. If the matching definition or version record is missing, the grid cannot be interpreted safely.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.133 CT_PivotTableData, §2.6.33 CT_PivotCacheDefinition, §2.6.138 CT_PivotCacheIdVersion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.pivotRowShape",
+          "kind": "attributes",
+          "subject": "CT_PivotRow",
+          "value": {
+            "children": "one or more c elements, each a CT_PivotValueCell",
+            "attributes": {
+              "r": "optional unsigned integer row index",
+              "count": "required unsigned integer, number of c children, at most columnCount"
+            }
+          },
+          "viewer_relevance": "Use r as the row position when present. Verify that count matches the number of c children before reading them.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.134 CT_PivotRow"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.rowIndexRange",
+          "kind": "invariant",
+          "subject": [
+            "CT_PivotRow/@r",
+            "rowCount"
+          ],
+          "value": "When a pivotRow carries an r index, that index must fall within the item range given by rowCount on the enclosing data element.",
+          "viewer_relevance": "Reject an r outside the rowCount range. Do not silently wrap or clamp it.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.134 CT_PivotRow, §2.6.133 CT_PivotTableData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.cellShape",
+          "kind": "attributes",
+          "subject": "CT_PivotValueCell",
+          "value": {
+            "children": {
+              "v": "required string-typed value text",
+              "x": "optional CT_PivotValueCellExtra server formatting"
+            },
+            "attributes": {
+              "i": "optional unsigned integer column index",
+              "t": "optional cell type, defaults to n"
+            }
+          },
+          "viewer_relevance": "Read v for the value and x for formatting. A cell without an x child has no server formatting.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.135 CT_PivotValueCell"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.cellColumnIndexRange",
+          "kind": "invariant",
+          "subject": [
+            "CT_PivotValueCell/@i",
+            "columnCount"
+          ],
+          "value": "When a cell carries an i index, that index must fall within the range given by columnCount on the enclosing data element.",
+          "viewer_relevance": "Place each cell by i when present, and reject any i outside the column range.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.135 CT_PivotValueCell, §2.6.133 CT_PivotTableData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.cellTypeDefault",
+          "kind": "default",
+          "subject": [
+            "CT_PivotValueCell/@t",
+            "ST_SXVCellType"
+          ],
+          "value": "When the t attribute on a cell is absent, the cell is treated as a number cell.",
+          "viewer_relevance": "Default missing t to number before decoding v. Do not reject a cell only because its t attribute is absent.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.135 CT_PivotValueCell"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.extraAttributes",
+          "kind": "attributes",
+          "subject": "CT_PivotValueCellExtra",
+          "value": {
+            "in": "optional unsigned integer index into the server-format list",
+            "bc": "optional background colour as a hexadecimal RGB value",
+            "fc": "optional foreground colour as a hexadecimal RGB value",
+            "i": "Boolean, italic, defaults to false",
+            "un": "Boolean, underline, defaults to false",
+            "st": "Boolean, strikethrough, defaults to false",
+            "b": "Boolean, bold, defaults to false"
+          },
+          "viewer_relevance": "Apply each flag only when it is true. Absent flags mean the plain style, so a missing flag never turns a style on.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.136 CT_PivotValueCellExtra"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.formatIndexRange",
+          "kind": "invariant",
+          "subject": [
+            "CT_PivotValueCellExtra/@in",
+            "pivotTableServerFormats",
+            "count"
+          ],
+          "value": "The in attribute selects an entry from the pivot's server-format list and must lie between zero and the count attribute of that list.",
+          "viewer_relevance": "Resolve in against the server-format list of the same pivot, and report any index the list cannot supply.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.136 CT_PivotValueCellExtra, §2.4.2 pivotTableServerFormats, §2.6.137 CT_PivotTableServerFormats"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.formatIndexBoundaryCaveat",
+          "kind": "invariant",
+          "subject": [
+            "in attribute",
+            "zero-based list",
+            "count attribute"
+          ],
+          "value": "Because the server-format list is zero-based, the valid entries run from zero up to count minus one. The stated range includes count itself, so a value equal to count names no entry.",
+          "viewer_relevance": "Accept in only when it is strictly less than count. Treat a value equal to count as an out-of-range index and fall back to unformatted rendering for that cell.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.136 CT_PivotValueCellExtra, §2.6.137 CT_PivotTableServerFormats"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxPivotVal.serverFormatsShape",
+          "kind": "attributes",
+          "subject": "CT_PivotTableServerFormats",
+          "value": {
+            "children": "one or more serverFormat elements, each a numeric format record",
+            "attributes": {
+              "count": "required unsigned integer equal to the number of serverFormat children"
+            },
+            "bound": "fewer than 2^31 serverFormat elements"
+          },
+          "viewer_relevance": "Verify count equals the child total before using any in index. Reject a list that reaches the size bound rather than trying to load it.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.137 CT_PivotTableServerFormats, §2.4.2 pivotTableServerFormats"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxPivotVal.extLstPlacement",
+          "kind": "packaging",
+          "subject": [
+            "pivotTableDefinition extLst",
+            "pivotTableData",
+            "pivotTableServerFormats"
+          ],
+          "value": "Both the grid data and the server-format list are carried as extension children of the pivot definition's extension list, each under its own extension identifier. Consumers that do not recognise an extension must be able to skip it.",
+          "viewer_relevance": "Look for the grid and server formats inside the pivot definition's extension list. A reader that does not recognise them should still parse the rest of the pivot.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.2.4.5 Pivot Table, §2.2.4 Extensions by Part"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "sml-xlsx-slicer-structure-examples": {
       "$schema": "./facts.schema.json",
       "fact_set": "sml-xlsx-slicer-structure-examples",
@@ -81005,6 +81396,355 @@
             }
           ],
           "confidence": "inferred"
+        }
+      ]
+    },
+    "sml-xlsx-slicers-cube-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-slicers-cube-functions",
+      "facts": [
+        {
+          "id": "sml.xlsxSlicerCube.chapterRole",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.3.2.3",
+            "slicers and cube functions"
+          ],
+          "value": "This clause ties a slicer cache's name into the workbook defined-name space and states how OLAP cube formulas may read that cache's selection. It adds no new part; it sits between the slicer cache clause (§2.3.2.1) and the slicer style clause (§2.3.2.4).",
+          "viewer_relevance": "Read this rule alongside the slicer cache and slicer view parts. It is a naming and formula-consumption contract layered on top of them.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.3 Slicers and Cube Functions, §2.3.2.1 Slicer Cache, §2.3.2.4 Slicer Styles"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.cacheDefinedName",
+          "kind": "mapping",
+          "subject": [
+            "CT_SlicerCacheDefinition/@name",
+            "slicer cache defined name"
+          ],
+          "value": "Each slicer cache has exactly one associated defined name, and that name is the value of the name attribute on its CT_SlicerCacheDefinition element.",
+          "viewer_relevance": "Index slicer caches by their name attribute when resolving defined names. Do not derive the name from the source field or from sourceName.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.3 Slicers and Cube Functions, §2.6.70 CT_SlicerCacheDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.nameUniqueness",
+          "kind": "invariant",
+          "subject": [
+            "name attribute",
+            "defined-name scope",
+            "case-insensitive comparison"
+          ],
+          "value": {
+            "uniqueness": "the name must be unique within the defined-name scope, compared without regard to case",
+            "grammar": "the name must follow the name production used for workbook formulas and defined names"
+          },
+          "viewer_relevance": "When building the name map, reject a second slicer cache whose name differs only by case from an existing one. Treat that as a structural error, not a silent overwrite.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.70 CT_SlicerCacheDefinition, §2.2.2 Formulas"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.definedNameValue",
+          "kind": "invariant",
+          "subject": [
+            "CT_DefinedName",
+            "slicer cache defined name",
+            "#N/A"
+          ],
+          "value": "The CT_DefinedName entry that corresponds to a slicer cache's defined name must hold the #N/A error value as its content.",
+          "viewer_relevance": "Do not evaluate that entry as a range or as a formula. Any other value on a slicer-cache name is a conformance violation to report.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.3 Slicers and Cube Functions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.errorConstantGrammar",
+          "kind": "value-space",
+          "subject": [
+            "#N/A",
+            "error-constant",
+            "formula grammar"
+          ],
+          "value": "#N/A is one of the fixed error constants in the formula grammar, alongside the other standard worksheet error literals.",
+          "viewer_relevance": "Decode the slicer-cache defined-name value with the same error decoder used for cell error values rather than a separate string comparison.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.2.2 Formulas"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.olapGate",
+          "kind": "invariant",
+          "subject": [
+            "slicer source data type",
+            "OLAP",
+            "cube function parameter"
+          ],
+          "value": "A cube function may use a slicer cache's defined name as a parameter only when that cache's slicer source data type is OLAP.",
+          "viewer_relevance": "Before accepting a cube-function argument that names a slicer cache, confirm the cache is OLAP-sourced. A tabular or table-sourced cache does not supply a selection to that argument.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.3 Slicers and Cube Functions, §2.3.2.1.1 Slicer Source Data"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.cubeParamPurpose",
+          "kind": "behavior",
+          "subject": [
+            "cube function",
+            "selection state",
+            "slicer cache"
+          ],
+          "value": "A cube function uses a slicer cache's defined name to refer to the selection state of that cache.",
+          "viewer_relevance": "Resolve the argument to the current selection of the named cache. Do not freeze the selection at the time the formula was last saved.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.3 Slicers and Cube Functions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.cubeNotFromView",
+          "kind": "behavior",
+          "subject": [
+            "cube function",
+            "CT_Slicer",
+            "slicer view"
+          ],
+          "value": "The cube-function rule names the slicer cache, not any individual slicer view. A slicer view is reached only indirectly, through the cache it is bound to.",
+          "viewer_relevance": "Do not look up a cube argument among slicer view names. Resolve it against the cache name table.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.3 Slicers and Cube Functions, §2.3.2.2.1 Slicer View Relationship to Slicer Cache"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.viewToCacheBinding",
+          "kind": "mapping",
+          "subject": [
+            "CT_Slicer/@cache",
+            "CT_SlicerCacheDefinition/@name",
+            "defined name"
+          ],
+          "value": "A slicer view joins its cache by matching the view's cache attribute to the cache's name attribute. That same string is the defined name that cube functions use.",
+          "viewer_relevance": "One key links three things: the view's cache attribute, the cache's name, and the defined-name entry. Resolve all three from one map so they cannot drift apart.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.3.2.3 Slicers and Cube Functions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.consumerSet",
+          "kind": "content-model",
+          "subject": [
+            "slicer",
+            "PivotTable views",
+            "cube functions",
+            "tables",
+            "charts"
+          ],
+          "value": "A slicer filters several kinds of consumers: PivotTable views, cube functions, tables, and charts built on Non-Worksheet PivotTables. Cube functions are one consumer of a cache, alongside the views.",
+          "viewer_relevance": "When a selection changes, propagate it to every consumer bound to the cache, including cube formulas, not only to the pivot view that the user clicked.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2 Slicers"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.olapLevelViews",
+          "kind": "behavior",
+          "subject": [
+            "multi-level OLAP hierarchy",
+            "slicer view",
+            "level attribute"
+          ],
+          "value": "For a multi-level OLAP hierarchy, each OLAP level gets its own slicer view, selected by the level attribute. The cache, and therefore the defined name, remains a single object.",
+          "viewer_relevance": "Do not mint one defined name per OLAP level. Create one name per cache and attach several views to it.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2 Slicers, §2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.3.2.3 Slicers and Cube Functions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.sourceNameOlap",
+          "kind": "mapping",
+          "subject": [
+            "OLAP slicer cache",
+            "sourceName",
+            "MDX unique name"
+          ],
+          "value": "For an OLAP slicer cache, the sourceName attribute carries the MDX unique name of the hierarchy being filtered. For other sources it carries a field name instead.",
+          "viewer_relevance": "Key the OLAP selection by hierarchy using sourceName, and key the cube-function argument by cache name. Keep the two keys separate.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1 Slicer Cache, §2.6.70 CT_SlicerCacheDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.nonOlapNoCubeRead",
+          "kind": "behavior",
+          "subject": [
+            "tabular slicer cache",
+            "table slicer cache",
+            "cube function"
+          ],
+          "value": "Tabular and table-sourced caches also have a defined name, but the clause grants cube-function reads only to OLAP caches. A cube formula that names a non-OLAP cache therefore has no defined selection rule to follow.",
+          "viewer_relevance": "Flag a cube formula that references a non-OLAP cache name as unsupported, and show the cell's last cached result rather than inventing a selection.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.3 Slicers and Cube Functions, §2.3.2.1.1 Slicer Source Data"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.sharedSelection",
+          "kind": "behavior",
+          "subject": [
+            "multiple slicer views",
+            "one cache",
+            "selection state"
+          ],
+          "value": "Several slicer views that bind to one cache all point at the same name, so a cube function that reads that name sees one shared selection, not a per-view selection.",
+          "viewer_relevance": "Store the selection on the cache object. Let every view and every cube formula read it from there.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2 Slicers, §2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.3.2.3 Slicers and Cube Functions"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.reevaluateOnChange",
+          "kind": "behavior",
+          "subject": [
+            "cube formula",
+            "selection change",
+            "recalculation"
+          ],
+          "value": "Because the cube function reads the live selection of its cache, a change to that cache's selection should mark dependent cube formulas for recalculation.",
+          "viewer_relevance": "Wire the cache's selection change to the dependents of its defined name. Do not rely on a full-workbook recalculation to pick up the change.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.3 Slicers and Cube Functions"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.cachedErrorNoSelection",
+          "kind": "behavior",
+          "subject": [
+            "#N/A defined-name value",
+            "selection source"
+          ],
+          "value": "The defined-name value is fixed to the #N/A error, so it carries no selection data. The selection a cube function reads has to come from the slicer cache itself, not from the cached content of the name.",
+          "viewer_relevance": "Never treat the stored #N/A on the name as the selection. Read the selection from the cache object that the name points to.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.3 Slicers and Cube Functions, §2.2.2 Formulas"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.timelineParallel",
+          "kind": "content-model",
+          "subject": [
+            "Timeline cache",
+            "CT_TimelineCacheDefinition/@name",
+            "cube functions"
+          ],
+          "value": "Timeline caches follow the same defined-name pattern as slicer caches: the name attribute of CT_TimelineCacheDefinition supplies the defined name, its value is #N/A, and OLAP-sourced timelines are the cube-function consumers. The element names differ, so the mapping must be element-specific.",
+          "viewer_relevance": "Share one name-resolution routine for slicers and timelines, but keep the element that supplies the name separate. For timeline selection fields see sml.xlsxExt.timelineStateStylesCube.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.5.3 Timelines and Cube Functions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.resolveBeforeEval",
+          "kind": "behavior",
+          "subject": [
+            "cube formula",
+            "unresolved name",
+            "load order"
+          ],
+          "value": "A cube-function argument that names a slicer cache can only be evaluated once that cache's name is known. A name with no matching slicer cache is a broken link.",
+          "viewer_relevance": "Load the slicer cache parts and build the name map before evaluating cube formulas. Surface an unmatched name as a broken reference.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.3 Slicers and Cube Functions, §2.6.70 CT_SlicerCacheDefinition"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "sml.xlsxSlicerCube.cubeFunctionGlossary",
+          "kind": "content-model",
+          "subject": [
+            "cube function",
+            "glossary"
+          ],
+          "value": "A cube function is a worksheet function used to extract and display data sets and values from an OLAP source.",
+          "viewer_relevance": "Treat cube functions as read-only OLAP queries. Their results depend on OLAP connections, so do not expect them to return ordinary cell data.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§1.1 Glossary"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
