@@ -1,0 +1,103 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-rels-part",
+  "facts": [
+    {
+      "id": "sml.xlsxRichRels.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.1.21", "Rich Value Rels part", "richValueRels"],
+      "value": "The Rich Value Rels package part is a workbook-wide table of OPC relationship identifiers that rich-value keys reference when a field needs external package parts instead of inline scalars or supporting bags.",
+      "viewer_relevance": "Treat rel rows as indirection tokens: _rvRel-prefixed keys decode to indices into this table before resolving the target part via OPC.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.21 Rich Value Rels, §2.4.100 richValueRels, §2.6.242 CT_RichValueRels" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichRels.partPackaging",
+      "kind": "packaging",
+      "subject": ["application/vnd.ms-excel.richvaluerel+xml", "richValueRel relationship"],
+      "value": {
+        "content_type": "application/vnd.ms-excel.richvaluerel+xml",
+        "relationship": "office/2022/10/relationships/richValueRel",
+        "root": "richValueRels (CT_RichValueRels)",
+        "vocab_path": "office/spreadsheetml/2022/richvaluerel",
+        "namespace_host": "schemas.microsoft.com"
+      },
+      "viewer_relevance": "Locate the part by content type under the richvaluerel namespace before dereferencing any _rvRel key on structure rows.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.21 Rich Value Rels, §2.4.100 richValueRels" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichRels.prerequisiteParts",
+      "kind": "packaging",
+      "subject": ["Rich Value Data", "Rich Value Structure"],
+      "value": "A Rich Value Rels part may appear only when the workbook already ships the paired Rich Value Data and Rich Value Structure parts that anchor the rich-value graph.",
+      "viewer_relevance": "Fail closed when rvData or rvStructures are missing; relationship indices are meaningless without the core rich-value payload.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.21 Rich Value Rels, §2.1.10 Rich Value Data, §2.1.11 Rich Value Structure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichRels.implicitRelationship",
+      "kind": "packaging",
+      "subject": ["Rich Value Data part", "implicit relationship"],
+      "value": "The Rich Value Rels part is reached through a required implicit OPC relationship whose source is the Rich Value Data part, sibling to other data-part children such as structures, arrays, and web-image supporting data.",
+      "viewer_relevance": "Enumerate rvData outgoing relationships immediately after opening rvData; the richValueRel edge selects the rel index table.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.21 Rich Value Rels, §2.1.10 Rich Value Data, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichRels.relListShape",
+      "kind": "content-model",
+      "subject": ["CT_RichValueRels", "rel", "CT_RichValueRelRelationship"],
+      "value": {
+        "children": "zero or more rel elements, each carrying a required relationship id attribute",
+        "ordering": "document order defines the zero-based index consumed by integer-typed rich-value keys",
+        "extLst": "optional future extensions on the container"
+      },
+      "viewer_relevance": "Keep rel elements in file order when building the lookup vector; do not sort alphabetically by relationship id.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.4.100 richValueRels, §2.6.242 CT_RichValueRels, §2.6.241 CT_RichValueRelRelationship" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichRels.rvRelKeyPrefix",
+      "kind": "behavior",
+      "subject": ["_rvRel", "integer index"],
+      "value": "Rich-value keys whose names begin with the _rvRel prefix store integer selectors into the rel list; resolved entries expose a relationship id that OPC maps to the backing part for that field.",
+      "viewer_relevance": "Decode _rvRel keys before treating values as plain integers or supporting-bag indices; out-of-range indices are resolver errors.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags, §2.3.6.1.8 Local Image Type, §2.6.241 CT_RichValueRelRelationship" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichRels.localImageBinding",
+      "kind": "behavior",
+      "subject": ["_rvRel:LocalImageIdentifier", "Local Image Type"],
+      "value": "The Local Image rich-value type wires its LocalImageIdentifier field through _rvRel:LocalImageIdentifier, using a zero-based rel index to reach packaged image bytes or related media parts.",
+      "viewer_relevance": "After resolving the rel id, follow standard OPC targets for embedded images instead of expecting a URL in the rich-value scalar.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.8 Local Image Type, §2.1.21 Rich Value Rels, §2.6.241 CT_RichValueRelRelationship" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichRels.opcResolution",
+      "kind": "behavior",
+      "subject": ["r:id", "ST_RelationshipId", "package relationships"],
+      "value": "Each CT_RichValueRelRelationship carries only a relationship id attribute; consumers must resolve it through the hosting part's OPC relationship set to obtain type, target, and mode for the linked resource.",
+      "viewer_relevance": "Cache resolved OPC targets per rel index because multiple rich values may reference the same row.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.241 CT_RichValueRelRelationship" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichRels.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["viewer", "rich value rels"],
+      "value": [
+        "Open rvData and enumerate implicit richValueRel relationship",
+        "Parse richValueRels rel rows in document order",
+        "When a structure key uses the _rvRel prefix, map its integer to rel[index]",
+        "Resolve r:id through OPC on the rels part host",
+        "Follow type-specific §2.3.6.1 rules after the target part loads"
+      ],
+      "viewer_relevance": "End-to-end relationship dereference path for MS-XLSX rich values that externalize binary or media payloads.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.21 Rich Value Rels, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}
