@@ -1,0 +1,202 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-pivot-whatif-edits-structure",
+  "facts": [
+    {
+      "id": "sml.xlsxPivotWhatifEd.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.1", "PivotTable what-if analysis"],
+      "value": "What-if analysis lets consumers replace summarized OLAP pivot data-area cells with typed literals or formulas while retaining MDX tuple identity and a pivot-area locator for each edit.",
+      "viewer_relevance": "Treat edit rows as OLAP-only overlay state on the pivotTableDefinition extension, not as worksheet cell mutations.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.featureGate",
+      "kind": "invariant",
+      "subject": ["enableEdit", "OLAP", "CT_PivotTableDefinition"],
+      "value": "The feature is active only when enableEdit is true on the pivot table definition extension and the pivot cache connection is OLAP; otherwise producers must not emit edit or change blocks.",
+      "viewer_relevance": "Skip parsing pivotEdits and pivotChanges when enableEdit is absent, false, or the source is non-OLAP.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis, §2.6.32 CT_PivotTableDefinition" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.forbidWhenDisabled",
+      "kind": "invariant",
+      "subject": ["enableEdit", "pivotEdits", "pivotChanges"],
+      "value": "When enableEdit is false, pivotEdits and pivotChanges elements MUST NOT appear anywhere under the pivot table definition extension in that part.",
+      "viewer_relevance": "Flag packages that carry edit payloads while editing is disabled as inconsistent.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.definitionPlacement",
+      "kind": "content-model",
+      "subject": ["CT_PivotTableDefinition", "pivotEdits", "pivotChanges"],
+      "value": "Optional pivotEdits and pivotChanges children hang directly under the 2009 pivotTableDefinition complex type alongside conditionalFormats and other extension-only fields.",
+      "viewer_relevance": "Resolve what-if markup inside the pivotTableDefinition extension fragment before reading worksheet pivotTable content.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.32 CT_PivotTableDefinition" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.enableEditDefault",
+      "kind": "default",
+      "subject": ["enableEdit"],
+      "value": "false",
+      "viewer_relevance": "Assume editing is off when the attribute is omitted on pivotTableDefinition.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.32 CT_PivotTableDefinition" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.targetNamespace",
+      "kind": "packaging",
+      "subject": ["CT_PivotEdits", "CT_PivotEdit", "vocabulary"],
+      "value": {
+        "namespace_host": "schemas.microsoft.com",
+        "namespace_path": "office/spreadsheetml/2009/9/main"
+      },
+      "viewer_relevance": "Bind edit-related complex types to the 2009/9/main SpreadsheetML extension namespace.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.37 CT_PivotEdits, §2.6.38 CT_PivotEdit" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.pivotEditsShape",
+      "kind": "content-model",
+      "subject": ["CT_PivotEdits", "pivotEdit"],
+      "value": "CT_PivotEdits is a sequence wrapper holding one or more pivotEdit children, each a CT_PivotEdit row describing a single data-area modification.",
+      "viewer_relevance": "Iterate pivotEdit siblings in document order; the wrapper never nests additional grouping beyond the sequence.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.37 CT_PivotEdits" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.pivotEditChildOrder",
+      "kind": "content-model",
+      "subject": ["CT_PivotEdit"],
+      "value": {
+        "required_sequence": ["userEdit", "tupleItems", "pivotArea"],
+        "optional_tail": ["extLst"]
+      },
+      "viewer_relevance": "Validate child order strictly before interpreting tuple MDX names or pivot-area cell targeting.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.38 CT_PivotEdit" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.userEditChoice",
+      "kind": "content-model",
+      "subject": ["CT_PivotUserEdit"],
+      "value": "Exactly one of xm:f (formula) or editValue (typed literal wrapper) supplies the replacement payload for the affected data-area cell.",
+      "viewer_relevance": "Branch parse logic on the sole child under userEdit; never expect both formula and literal simultaneously.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.41 CT_PivotUserEdit" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.formulaGrammarRestriction",
+      "kind": "invariant",
+      "subject": ["xm:f", "PivotTable what-if formula"],
+      "value": "Formulas MUST follow the SpreadsheetML formula grammar but MUST NOT use bang-reference or bang-name productions.",
+      "viewer_relevance": "Reject or normalize what-if formulas that reference structured-table bang syntax.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.41 CT_PivotUserEdit" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.tupleItemsRole",
+      "kind": "behavior",
+      "subject": ["CT_TupleItems", "OLAP"],
+      "value": "The tupleItems block lists MDX unique names that identify the source cube coordinates corresponding to the edited summarized value.",
+      "viewer_relevance": "Correlate each edit with cube tuples when replaying changes to the OLAP provider.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis, §2.6.43 CT_TupleItems" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.tupleItemCardinality",
+      "kind": "invariant",
+      "subject": ["tupleItem"],
+      "value": "At least one tupleItem child is required and the count MUST remain below 2^31 elements.",
+      "viewer_relevance": "Guard memory when ingesting long MDX member lists attached to a single edit.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.43 CT_TupleItems" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.tupleItemStringBounds",
+      "kind": "invariant",
+      "subject": ["tupleItem", "ST_Xstring"],
+      "value": "Each tupleItem string length MUST be greater than zero and MUST NOT exceed 65,535 characters.",
+      "viewer_relevance": "Truncate detection should treat empty or oversized MDX unique names as invalid.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.43 CT_TupleItems" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.pivotAreaLocator",
+      "kind": "behavior",
+      "subject": ["pivotArea", "CT_PivotArea"],
+      "value": "The pivotArea child carries a PivotTable rule that pinpoints which data-area cell in the rendered pivot view received the user edit.",
+      "viewer_relevance": "Map each edit back to a visible pivot cell using pivot-area reference metadata from ISO SpreadsheetML pivot chapters.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis, §2.6.38 CT_PivotEdit" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.editsVersusChanges",
+      "kind": "behavior",
+      "subject": ["pivotEdits", "pivotChanges"],
+      "value": "pivotEdits capture per-cell view overlays with user input and tuple binding, while pivotChanges queue OLAP allocation operations that will be submitted on refresh.",
+      "viewer_relevance": "Keep two parallel collections: immediate cell display state versus provider-bound allocation batches.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.dataAreaScope",
+      "kind": "invariant",
+      "subject": ["PivotTable data area"],
+      "value": "What-if edits apply only to summarized values shown in the pivot data area of an OLAP pivot view, not arbitrary worksheet ranges.",
+      "viewer_relevance": "Do not attach pivotEdit rows to row/column headers or non-OLAP pivots.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.editValueTypeOnLiteral",
+      "kind": "content-model",
+      "subject": ["CT_PivotEditValue", "editValue"],
+      "value": "Literal replacements nest inside userEdit as editValue elements carrying a required valueType attribute plus typed string content.",
+      "viewer_relevance": "Coerce displayed cell text using valueType when rendering literals from pivotEdit rows.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.41 CT_PivotUserEdit, §2.6.42 CT_PivotEditValue" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.optionalExtensionTail",
+      "kind": "content-model",
+      "subject": ["CT_PivotEdit", "extLst"],
+      "value": "An optional extLst extension list may trail the required userEdit, tupleItems, and pivotArea children on each pivotEdit row.",
+      "viewer_relevance": "Preserve unknown extension elements without blocking tuple or pivot-area parsing.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.38 CT_PivotEdit" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.nonWorksheetContrast",
+      "kind": "invariant",
+      "subject": ["Non-Worksheet PivotTable", "enableEdit"],
+      "value": "Non-worksheet pivot definitions used for chart-only pivots keep enableEdit false and omit edit payloads; what-if collections belong on worksheet OLAP pivot extensions only.",
+      "viewer_relevance": "Do not expect pivotEdits under external chart pivot parts governed by Non-Worksheet rules.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis, §2.3.3 Non-Worksheet PivotTable" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifEd.viewerLoadOrder",
+      "kind": "behavior",
+      "subject": ["pivot table load"],
+      "value": "After resolving OLAP connectivity and enableEdit, load pivotEdits before applying pivotChanges-driven allocation on refresh so on-screen overrides remain visible until provider round-trips complete.",
+      "viewer_relevance": "Stage UI updates: apply edits for display, then merge change-queue results when the OLAP refresh returns.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis" }],
+      "confidence": "inferred"
+    }
+  ]
+}

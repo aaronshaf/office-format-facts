@@ -1,0 +1,196 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-pivot-whatif-changes-allocation",
+  "facts": [
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.1", "OLAP allocation"],
+      "value": "pivotChanges rows describe summarized values earmarked for OLAP write-back, each carrying a replacement value, MDX tuple binding, and an allocation method consumed during pivot refresh.",
+      "viewer_relevance": "Treat the change list as an ordered provider work queue separate from per-cell pivotEdit overlays.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.changesWrapper",
+      "kind": "content-model",
+      "subject": ["CT_PivotChanges", "pivotChange"],
+      "value": "CT_PivotChanges sequences one or more pivotChange elements; each pivotChange is one allocation instruction targeting a single cube tuple set.",
+      "viewer_relevance": "Walk pivotChange siblings in document order when building refresh requests.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.39 CT_PivotChanges" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.orderingSemantics",
+      "kind": "behavior",
+      "subject": ["pivotChange order"],
+      "value": "The serialized order of pivotChange elements is the order OLAP allocation runs are designated when the pivot is refreshed.",
+      "viewer_relevance": "Preserve XML order when batching provider calls; reordering may change write-back semantics.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.refreshHandshake",
+      "kind": "behavior",
+      "subject": ["pivot refresh", "OLAP provider"],
+      "value": "On OLAP pivot refresh, all queued pivotChange rows plus their allocation methods are sent to the data provider, which applies updates before refreshed aggregates replace the prior data-area values.",
+      "viewer_relevance": "Block rendering final numbers until provider acknowledgement when pending pivotChanges exist.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.postRefreshOutcome",
+      "kind": "behavior",
+      "subject": ["data area", "summarization"],
+      "value": "After provider processing, the pivot data area reflects newly allocated cube values instead of re-summarizing untouched source tuples for those coordinates.",
+      "viewer_relevance": "Expect pivot cache aggregates to diverge from raw source until another full source refresh without pending changes.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.changeChildOrder",
+      "kind": "content-model",
+      "subject": ["CT_PivotChange"],
+      "value": {
+        "required_sequence": ["editValue", "tupleItems"],
+        "optional_tail": ["extLst"],
+        "attributes": ["allocationMethod", "weightExpression"]
+      },
+      "viewer_relevance": "Parse editValue before tupleItems on each change row, then read allocation attributes on the pivotChange element.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.40 CT_PivotChange" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.editValuePayload",
+      "kind": "content-model",
+      "subject": ["CT_PivotEditValue", "editValue"],
+      "value": "Each change row nests exactly one editValue element whose text obeys ST_Xstring rules and whose valueType attribute classifies the replacement payload sent to OLAP write-back.",
+      "viewer_relevance": "Serialize provider values using the declared valueType rather than inferring from display formatting.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.40 CT_PivotChange, §2.6.42 CT_PivotEditValue" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.valueTypeEnumeration",
+      "kind": "value-space",
+      "subject": ["ST_PivotEditValueType"],
+      "value": ["number", "dateTime", "string", "boolean", "error"],
+      "viewer_relevance": "Reject unknown valueType tokens on both edit and change editValue nodes.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.11 ST_PivotEditValueType" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.editValueStringBounds",
+      "kind": "invariant",
+      "subject": ["CT_PivotEditValue", "string content"],
+      "value": "String payloads MUST contain more than zero characters and MUST be shorter than 32,768 characters.",
+      "viewer_relevance": "Validate literal length before emitting provider write-back or showing edit previews.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.42 CT_PivotEditValue" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.allocationMethodAttribute",
+      "kind": "content-model",
+      "subject": ["allocationMethod", "ST_AllocationMethod"],
+      "value": "Each pivotChange element names an allocationMethod token describing how the provider spreads the edited value across the tuple set.",
+      "viewer_relevance": "Forward the attribute verbatim to OLAP write-back APIs during refresh.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.40 CT_PivotChange, §2.7.12 ST_AllocationMethod" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.allocationDefault",
+      "kind": "default",
+      "subject": ["allocationMethod"],
+      "value": "equalAllocation",
+      "viewer_relevance": "When the attribute is omitted, assume equal spread across contributing cells.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.40 CT_PivotChange" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.methodEqualAllocation",
+      "kind": "value-space",
+      "subject": ["ST_AllocationMethod", "equalAllocation"],
+      "value": "Distributes the edited total equally across contributors tied to the tuple set.",
+      "viewer_relevance": "Select OLAP equal-allocation mode when this token is present.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.12 ST_AllocationMethod" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.methodEqualIncrement",
+      "kind": "value-space",
+      "subject": ["ST_AllocationMethod", "equalIncrement"],
+      "value": "Applies the same incremental delta to each contributor in the tuple set.",
+      "viewer_relevance": "Map to OLAP equal-increment write-back when users adjust values by a uniform step.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.12 ST_AllocationMethod" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.methodWeightedAllocation",
+      "kind": "value-space",
+      "subject": ["ST_AllocationMethod", "weightedAllocation"],
+      "value": "Splits the edited total using weights supplied by weightExpression.",
+      "viewer_relevance": "Require a weight expression whenever this token is chosen.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.12 ST_AllocationMethod" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.methodWeightedIncrement",
+      "kind": "value-space",
+      "subject": ["ST_AllocationMethod", "weightedIncrement"],
+      "value": "Applies incremental adjustments scaled by weightExpression across contributors.",
+      "viewer_relevance": "Pair with weightExpression parsing for non-uniform increment write-back.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.12 ST_AllocationMethod" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.weightExpressionForbidden",
+      "kind": "invariant",
+      "subject": ["weightExpression", "allocationMethod"],
+      "value": "weightExpression MUST NOT be present when allocationMethod is equalAllocation or equalIncrement.",
+      "viewer_relevance": "Drop or flag redundant weight attributes on equal distribution modes.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.40 CT_PivotChange" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.weightExpressionBounds",
+      "kind": "invariant",
+      "subject": ["weightExpression"],
+      "value": "When allowed, weightExpression MUST be between 0 and 65,535 characters inclusive.",
+      "viewer_relevance": "Bound parser buffers for OLAP weight formulas attached to pivotChange rows.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.40 CT_PivotChange" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.tupleBindingOnChange",
+      "kind": "behavior",
+      "subject": ["tupleItems", "pivotChange"],
+      "value": "The tupleItems child on each pivotChange identifies both the edited pivot view coordinate and the originating OLAP source tuple targeted by write-back.",
+      "viewer_relevance": "Use the same MDX unique name list semantics as pivotEdit rows when correlating view cells to cube members.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis, §2.6.40 CT_PivotChange, §2.6.43 CT_TupleItems" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.siblingPlacement",
+      "kind": "content-model",
+      "subject": ["CT_PivotTableDefinition"],
+      "value": "pivotChanges is an optional sibling of pivotEdits under the pivot table definition extension; both may coexist when editing is enabled on OLAP pivots.",
+      "viewer_relevance": "Load both collections from the same extension fragment before refresh orchestration.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.32 CT_PivotTableDefinition" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPivotWhatifAlloc.viewerRefreshPipeline",
+      "kind": "behavior",
+      "subject": ["refresh pipeline"],
+      "value": "Recommended flow: validate enableEdit and OLAP sourcing, serialize pivotChange rows in order with allocationMethod and optional weights, await provider acknowledgement, then refresh aggregates and reconcile any pivotEdit display overlays.",
+      "viewer_relevance": "Gives a deterministic refresh contract for viewers implementing interactive OLAP pivot editing.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.1 PivotTable What-if Analysis" }],
+      "confidence": "inferred"
+    }
+  ]
+}
