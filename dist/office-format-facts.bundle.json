@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "5d21837fd244e5c5a39fb800102b36c9b0af3f696881d97ab578410b0e27d28f",
+  "sources_sha256": "f6aa4097ab74f51d1cf4d75496fc28bf562cf2ce9d5cd4e2a03ce56aab03ed16",
   "counts": {
-    "fact_sets": 256,
-    "facts": 4000,
+    "fact_sets": 258,
+    "facts": 4034,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -83164,6 +83164,633 @@
             {
               "spec": "MS-XLSX",
               "ref": "§2.2.4.5 Pivot Table, §2.2.4 Extensions by Part"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-xlsx-rich-value-linked-entity-variants": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-rich-value-linked-entity-variants",
+      "facts": [
+        {
+          "id": "sml.xlsxRichLe2.overview",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.3.6.1.7.1",
+            "MS-XLSX §2.3.6.1.7.2",
+            "service linked entities"
+          ],
+          "value": "SpreadsheetML defines two generations of connected-entity rich values: the original linked-entity pair (_linkedentity with nested _linkedentitycore) and the linked-entity-2 pair (_linkedentity2 with optional _linkedentity2core). Both carry service identity fields; generation-2 records can embed the identity triple directly on the outer wrapper.",
+          "viewer_relevance": "Branch decoding on structure/@t before joining culture, service id, and entity id.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7 Linked Entity Types, §2.3.6.1.7.1 Linked Entity and Linked Entity Core Types, §2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.v1WrapperType",
+          "kind": "content-model",
+          "subject": [
+            "_linkedentity",
+            "CT_RichValueStructure/@t"
+          ],
+          "value": "The first-generation wrapper type token is _linkedentity. It MUST expose a %cvi reference (type r) that points at the nested core row holding service payload fields.",
+          "viewer_relevance": "Follow %cvi before reading entity columns on generation-1 cards.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types, §2.6.180 CT_RichValueStructure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.v1CoreType",
+          "kind": "content-model",
+          "subject": [
+            "_linkedentitycore",
+            "CT_RichValueStructure/@t"
+          ],
+          "value": "The first-generation core type token is _linkedentitycore. It MUST carry %EntityCulture (s), %EntityId (s), and %EntityServiceId (i) forming the stable service identity triple.",
+          "viewer_relevance": "Treat the triple as the primary cache key when refreshing connected entities.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.v1CoreOptionalKeys",
+          "kind": "attributes",
+          "subject": [
+            "_linkedentitycore optional metadata"
+          ],
+          "value": {
+            "%DataProviderExternalLink": "s locator to the data provider",
+            "%DataProviderExternalLinkLogo": "s locator for a provider logo",
+            "%EntitySubDomainId": "i sub-domain index",
+            "%IsRefreshable": "b connected refresh flag",
+            "%ProviderInfo": "s provider label",
+            "VDPID/VSID": "s opaque service token"
+          },
+          "viewer_relevance": "Surface provider branding and refresh affordances from the core row, not the wrapper.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.v2WrapperType",
+          "kind": "content-model",
+          "subject": [
+            "_linkedentity2",
+            "CT_RichValueStructure/@t"
+          ],
+          "value": "The second-generation wrapper type token is _linkedentity2. It MUST inline %EntityCulture, %EntityId, and %EntityServiceId on the outer record and MAY add optional %cvi (r) pointing at a nested _linkedentity2core row.",
+          "viewer_relevance": "Read identity from the wrapper first; drill into %cvi only when present.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.v2CoreType",
+          "kind": "content-model",
+          "subject": [
+            "_linkedentity2core",
+            "CT_RichValueStructure/@t"
+          ],
+          "value": "The second-generation core type token is _linkedentity2core. It MUST repeat %EntityCulture, %EntityId, and %EntityServiceId and hosts the extended optional metadata keys for refresh and tooltip payloads.",
+          "viewer_relevance": "When %cvi is absent, treat the wrapper itself as authoritative for identity; otherwise merge wrapper identity with core metadata.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.v2CoreOptionalKeys",
+          "kind": "attributes",
+          "subject": [
+            "_linkedentity2core extended metadata"
+          ],
+          "value": {
+            "%IsRefreshable": "b refreshable connected value",
+            "VDPID/VSID": "s service token",
+            "%EntityDomainIdString": "s supplements the integer service domain",
+            "%DataRetrievedTime": "n timestamp of last provider fetch",
+            "%InfoToolTipLabelNames": "a parallel string labels",
+            "%InfoToolTipLabelValues": "a parallel tooltip values",
+            "%InfoToolTipLabelValuesType": "a time-zone localization hints",
+            "%ClassificationId": "s enterprise classification tag",
+            "%DataProviderString": "s provider name",
+            "%OutdatedReason": "i stale-data reason code"
+          },
+          "viewer_relevance": "Map tooltip arrays by index and honor %OutdatedReason when rendering stale badges.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.identityComposite",
+          "kind": "invariant",
+          "subject": [
+            "%EntityCulture",
+            "%EntityId",
+            "%EntityServiceId"
+          ],
+          "value": "For both generations, the culture string, entity id string, and service-domain integer MUST be interpreted together as the unique connected-entity key within a workbook.",
+          "viewer_relevance": "Deduplicate refresh queues and card caches on the composite key, not on %EntityId alone.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types, §2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.cviRequiredVsOptional",
+          "kind": "mapping",
+          "subject": [
+            "%cvi usage across generations"
+          ],
+          "value": {
+            "_linkedentity": "MUST include %cvi referencing _linkedentitycore",
+            "_linkedentity2": "MAY include optional %cvi referencing _linkedentity2core after identity keys are present on the wrapper"
+          },
+          "viewer_relevance": "Reject generation-1 wrappers missing %cvi; accept generation-2 wrappers with inline identity only.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types, §2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.refreshFlagSemantics",
+          "kind": "behavior",
+          "subject": [
+            "%IsRefreshable"
+          ],
+          "value": "When %IsRefreshable is true on a core row, the connected entity may be refreshed from its data provider to replace stale field values.",
+          "viewer_relevance": "Expose manual refresh only when the flag is true and a provider binding exists.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types, §2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.providerLinkFields",
+          "kind": "behavior",
+          "subject": [
+            "%DataProviderExternalLink",
+            "%DataProviderExternalLinkLogo"
+          ],
+          "value": "Generation-1 cores may publish a provider navigation locator plus an optional logo locator. Viewers should treat both as opaque service-supplied strings resolved outside the package.",
+          "viewer_relevance": "Never rewrite provider locators when round-tripping; open via host policy, not package-relative paths.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.tooltipArrays",
+          "kind": "invariant",
+          "subject": [
+            "%InfoToolTipLabelNames",
+            "%InfoToolTipLabelValues",
+            "%InfoToolTipLabelValuesType"
+          ],
+          "value": "Generation-2 cores MAY store three parallel arrays: label names, display values, and per-entry localization hints. Entries at the same index describe one tooltip row.",
+          "viewer_relevance": "Zip arrays by index; do not render tooltip rows when name and value array lengths diverge.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.outdatedReason",
+          "kind": "attribute",
+          "subject": "%OutdatedReason",
+          "value": "Generation-2 cores MAY record an integer reason explaining why connected data is outdated, enabling hosts to show targeted refresh messaging.",
+          "viewer_relevance": "Map reason integers to UI copy in the host; preserve the stored value on save.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.domainStringSupplement",
+          "kind": "attribute",
+          "subject": [
+            "%EntityDomainIdString",
+            "%EntityServiceId"
+          ],
+          "value": "Generation-2 cores MAY add %EntityDomainIdString to disambiguate service domains that share the same integer %EntityServiceId index in a workbook.",
+          "viewer_relevance": "Include the string in composite keys when present to avoid cross-domain collisions.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.retrievedTimestamp",
+          "kind": "attribute",
+          "subject": "%DataRetrievedTime",
+          "value": "Generation-2 cores MAY store a numeric timestamp for when provider data was last retrieved.",
+          "viewer_relevance": "Compare against wall-clock when deciding whether to auto-refresh on open.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.keyFlagDefaults",
+          "kind": "mapping",
+          "subject": [
+            "ShowInCardView",
+            "ShowInDotNotation",
+            "ShowInAutoComplete"
+          ],
+          "value": "For user-defined keys on both linked-entity generations, ShowInCardView, ShowInDotNotation, and ShowInAutoComplete default to true unless overridden in type metadata (see §2.3.6.3).",
+          "viewer_relevance": "Expose ancillary provider fields in cards and formula dot notation unless flags say otherwise.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types, §2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types, §2.3.6.3 Special Keys and Key Flags"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichLe2.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "linked entity decoding"
+          ],
+          "value": [
+            "Detect structure/@t to pick generation-1 or generation-2 types",
+            "Resolve %cvi when required or present",
+            "Build composite identity from culture, entity id, and service id (plus domain string when set)",
+            "Merge optional provider, tooltip, and refresh metadata from the core row",
+            "Apply key-flag defaults for any extra service fields"
+          ],
+          "viewer_relevance": "Ordered pipeline for connected-entity cards and refresh.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.7.1–§2.3.6.1.7.2, §2.3.6.3 Special Keys and Key Flags"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-xlsx-rich-value-service-custom-function-types": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-rich-value-service-custom-function-types",
+      "facts": [
+        {
+          "id": "sml.xlsxRichSvc.overview",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.3.6.1.12–§2.3.6.1.14",
+            "code service rich values"
+          ],
+          "value": "Beyond stock and entity cards, SpreadsheetML stores Python object summaries, primitive cells with side metadata, and Office Add-in JavaScript custom-function handles as typed rich values keyed by structure/@t.",
+          "viewer_relevance": "Route each @t token to the correct runtime (Python host, plain cell fallback, or add-in script registry).",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.12 ExternalCodeServiceObject Type, §2.3.6.1.13 Primitive with Metadata Type, §2.3.6.1.14 JavaScript Custom Function Reference Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.pythonObjectType",
+          "kind": "content-model",
+          "subject": [
+            "_python",
+            "ExternalCodeServiceObject"
+          ],
+          "value": "The ExternalCodeServiceObject rich value uses structure/@t = _python and captures a Python object as parallel string fields for display text, runtime type name, and class name.",
+          "viewer_relevance": "Never execute arbitrary strings; bind evaluation to the workbook Python environment part.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.12 ExternalCodeServiceObject Type, §2.6.180 CT_RichValueStructure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.pythonRequiredKeys",
+          "kind": "attributes",
+          "subject": [
+            "Python_str",
+            "Python_type",
+            "Python_typeName"
+          ],
+          "value": {
+            "Python_str": "s required human-readable object text",
+            "Python_type": "s required runtime type token",
+            "Python_typeName": "s required class name"
+          },
+          "viewer_relevance": "Render cards from Python_str while logging Python_typeName for diagnostics.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.12 ExternalCodeServiceObject Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.pythonOptionalKeys",
+          "kind": "attributes",
+          "subject": [
+            "preview",
+            "basicValue"
+          ],
+          "value": {
+            "preview": "r optional index to another rich value used as a visual preview",
+            "basicValue": "s or n or b or i optional scalar fallback when the object cannot be materialized"
+          },
+          "viewer_relevance": "Prefer preview rich values for thumbnails; fall back to basicValue for grid display.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.12 ExternalCodeServiceObject Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.pythonKeyFlags",
+          "kind": "mapping",
+          "subject": [
+            "_python key flags"
+          ],
+          "value": "Extra keys on _python rows inherit ShowInCardView, ShowInDotNotation, and ShowInAutoComplete defaults of true per §2.3.6.3.",
+          "viewer_relevance": "Keep supplemental Python metadata visible unless type info overrides flags.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.12 ExternalCodeServiceObject Type, §2.3.6.3 Special Keys and Key Flags"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.externalCodeServiceExt",
+          "kind": "packaging",
+          "subject": [
+            "externalCodeService extension",
+            "CT_ExternalCodeService"
+          ],
+          "value": {
+            "host": "dataModel extLst",
+            "ext_uri": "{D14903EA-33C4-47F7-8F05-3474C54BE107}",
+            "child": "externalCodeService",
+            "attributes": {
+              "autoShow": "unsignedInt UI auto-show mode (default 1)",
+              "timeout": "unsignedInt maximum seconds for dependent formulas"
+            }
+          },
+          "viewer_relevance": "Read service timeout and UI auto-show before evaluating PY-dependent formulas.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.2.4.11 Workbook dataModel extensions, §2.4.101 externalCodeService, §2.6.247 CT_ExternalCodeService, §2.6.248 CT_ExternalCodeServiceExt"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.primitiveWithMetadataType",
+          "kind": "content-model",
+          "subject": [
+            "_primitivewithmetadata"
+          ],
+          "value": "The Primitive with Metadata rich value uses structure/@t = _primitivewithmetadata. Arbitrary metadata keys sit on the record while the visible primitive lives in CT_RichValueFallback.",
+          "viewer_relevance": "Paint the grid from fallback; treat additional keys as structured sidecar data.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.13 Primitive with Metadata Type, §2.6.178 CT_RichValueFallback, §2.6.180 CT_RichValueStructure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.primitiveFallbackBinding",
+          "kind": "behavior",
+          "subject": [
+            "CT_RichValueFallback",
+            "_primitivewithmetadata"
+          ],
+          "value": "Hosts MUST treat the fallback child as the authoritative scalar shown in the cell when no richer rendering is available.",
+          "viewer_relevance": "Copy/paste-as-values should persist fallback content even if metadata keys are stripped.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.13 Primitive with Metadata Type, §2.6.178 CT_RichValueFallback"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.primitiveKeyFlags",
+          "kind": "mapping",
+          "subject": [
+            "_primitivewithmetadata key flags"
+          ],
+          "value": "User keys on primitive-with-metadata rows default ShowInCardView, ShowInDotNotation, and ShowInAutoComplete to true.",
+          "viewer_relevance": "Surface metadata in exploration UI unless type tables disable a flag.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.13 Primitive with Metadata Type, §2.3.6.3 Special Keys and Key Flags"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.jsCustomFunctionType",
+          "kind": "content-model",
+          "subject": [
+            "_javascriptcustomfunctionreference"
+          ],
+          "value": "The JavaScript Custom Function Reference rich value uses structure/@t = _javascriptcustomfunctionreference and stores an add-in function identifier plus optional namespace text.",
+          "viewer_relevance": "Resolve Id (and Namespace when present) against the hosting add-in manifest before execution.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.14 JavaScript Custom Function Reference Type, §2.6.180 CT_RichValueStructure"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.jsRequiredId",
+          "kind": "attributes",
+          "subject": [
+            "Id key"
+          ],
+          "value": "The Id key (type s) MUST hold the string function id registered by the Office Add-in JavaScript runtime.",
+          "viewer_relevance": "Treat Id as opaque; map through the add-in catalog rather than parsing as a formula name.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.14 JavaScript Custom Function Reference Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.jsOptionalNamespace",
+          "kind": "attributes",
+          "subject": [
+            "Namespace key"
+          ],
+          "value": "An optional Namespace key (type s) MAY qualify the function id when multiple add-ins expose the same id string.",
+          "viewer_relevance": "Disambiguate collisions by matching Namespace to the manifest namespace before invoking.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.14 JavaScript Custom Function Reference Type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.jsKeyFlags",
+          "kind": "mapping",
+          "subject": [
+            "_javascriptcustomfunctionreference flags"
+          ],
+          "value": "For JavaScript function references, ShowInDotNotation and ShowInAutoComplete default to true; ShowInCardView is not listed and should follow type-table defaults when hosts show cards.",
+          "viewer_relevance": "Allow dot notation to reach function metadata while keeping execution gated on add-in trust.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.14 JavaScript Custom Function Reference Type, §2.3.6.3 Special Keys and Key Flags"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.pythonVsWorkbookPythonPart",
+          "kind": "mapping",
+          "subject": [
+            "_python rich values",
+            "CT_Python workbook part"
+          ],
+          "value": "_python cells describe individual object payloads; the CT_Python workbook part lists scripts and environment definitions. Evaluators must join cell values with the script catalog rather than inlining code inside the rich value.",
+          "viewer_relevance": "Load environmentDefinition before executing PY results that reference workbook scripts.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.12 ExternalCodeServiceObject Type, §2.4.102 python, §2.6.249 CT_Python"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.imageAsInputExt",
+          "kind": "packaging",
+          "subject": [
+            "externalCodeServiceImageAsInput extension"
+          ],
+          "value": {
+            "host": "dataModel extLst",
+            "ext_uri": "{197E6ECD-B69A-414C-8033-1280256DF6DC}",
+            "child": "externalCodeServiceImageAsInput",
+            "role": "configures how images are supplied to external code services"
+          },
+          "viewer_relevance": "Apply image-input settings when Python or other services accept picture arguments.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.2.4.11 Workbook dataModel extensions, §2.4.110 externalCodeServiceImageAsInput, §2.6.264 CT_ExternalCodeServiceImageAsInputExt, §2.6.265 CT_ExternalCodeServiceImageAsInput"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.crossTypeViewerPipeline",
+          "kind": "behavior",
+          "subject": [
+            "service rich value pipeline"
+          ],
+          "value": [
+            "Read structure/@t to select _python, _primitivewithmetadata, or _javascriptcustomfunctionreference",
+            "For _python merge required string triple plus optional preview/basicValue",
+            "For _primitivewithmetadata read CT_RichValueFallback first, then metadata keys",
+            "For _javascriptcustomfunctionreference resolve Id with optional Namespace via add-in registry",
+            "Load externalCodeService timeouts from dataModel before evaluating dependent formulas"
+          ],
+          "viewer_relevance": "Single integration path for Python, metadata primitives, and add-in functions.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.6.1.12–§2.3.6.1.14, §2.4.101 externalCodeService, §2.6.247 CT_ExternalCodeService"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxRichSvc.timeoutBehavior",
+          "kind": "behavior",
+          "subject": [
+            "CT_ExternalCodeService/@timeout"
+          ],
+          "value": "When timeout is set on externalCodeService, formulas that await the code service MUST fail or cancel once the allotted seconds elapse.",
+          "viewer_relevance": "Propagate timeout errors consistently to PY cells referencing _python values.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.247 CT_ExternalCodeService, §2.3.6.1.12 ExternalCodeServiceObject Type"
             }
           ],
           "confidence": "spec-stated"

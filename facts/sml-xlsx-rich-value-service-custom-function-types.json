@@ -1,0 +1,185 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-service-custom-function-types",
+  "facts": [
+    {
+      "id": "sml.xlsxRichSvc.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.6.1.12–§2.3.6.1.14", "code service rich values"],
+      "value": "Beyond stock and entity cards, SpreadsheetML stores Python object summaries, primitive cells with side metadata, and Office Add-in JavaScript custom-function handles as typed rich values keyed by structure/@t.",
+      "viewer_relevance": "Route each @t token to the correct runtime (Python host, plain cell fallback, or add-in script registry).",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.12 ExternalCodeServiceObject Type, §2.3.6.1.13 Primitive with Metadata Type, §2.3.6.1.14 JavaScript Custom Function Reference Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.pythonObjectType",
+      "kind": "content-model",
+      "subject": ["_python", "ExternalCodeServiceObject"],
+      "value": "The ExternalCodeServiceObject rich value uses structure/@t = _python and captures a Python object as parallel string fields for display text, runtime type name, and class name.",
+      "viewer_relevance": "Never execute arbitrary strings; bind evaluation to the workbook Python environment part.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.12 ExternalCodeServiceObject Type, §2.6.180 CT_RichValueStructure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.pythonRequiredKeys",
+      "kind": "attributes",
+      "subject": ["Python_str", "Python_type", "Python_typeName"],
+      "value": {
+        "Python_str": "s required human-readable object text",
+        "Python_type": "s required runtime type token",
+        "Python_typeName": "s required class name"
+      },
+      "viewer_relevance": "Render cards from Python_str while logging Python_typeName for diagnostics.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.12 ExternalCodeServiceObject Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.pythonOptionalKeys",
+      "kind": "attributes",
+      "subject": ["preview", "basicValue"],
+      "value": {
+        "preview": "r optional index to another rich value used as a visual preview",
+        "basicValue": "s or n or b or i optional scalar fallback when the object cannot be materialized"
+      },
+      "viewer_relevance": "Prefer preview rich values for thumbnails; fall back to basicValue for grid display.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.12 ExternalCodeServiceObject Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.pythonKeyFlags",
+      "kind": "mapping",
+      "subject": ["_python key flags"],
+      "value": "Extra keys on _python rows inherit ShowInCardView, ShowInDotNotation, and ShowInAutoComplete defaults of true per §2.3.6.3.",
+      "viewer_relevance": "Keep supplemental Python metadata visible unless type info overrides flags.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.12 ExternalCodeServiceObject Type, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.externalCodeServiceExt",
+      "kind": "packaging",
+      "subject": ["externalCodeService extension", "CT_ExternalCodeService"],
+      "value": {
+        "host": "dataModel extLst",
+        "ext_uri": "{D14903EA-33C4-47F7-8F05-3474C54BE107}",
+        "child": "externalCodeService",
+        "attributes": {
+          "autoShow": "unsignedInt UI auto-show mode (default 1)",
+          "timeout": "unsignedInt maximum seconds for dependent formulas"
+        }
+      },
+      "viewer_relevance": "Read service timeout and UI auto-show before evaluating PY-dependent formulas.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.2.4.11 Workbook dataModel extensions, §2.4.101 externalCodeService, §2.6.247 CT_ExternalCodeService, §2.6.248 CT_ExternalCodeServiceExt" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.primitiveWithMetadataType",
+      "kind": "content-model",
+      "subject": ["_primitivewithmetadata"],
+      "value": "The Primitive with Metadata rich value uses structure/@t = _primitivewithmetadata. Arbitrary metadata keys sit on the record while the visible primitive lives in CT_RichValueFallback.",
+      "viewer_relevance": "Paint the grid from fallback; treat additional keys as structured sidecar data.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.13 Primitive with Metadata Type, §2.6.178 CT_RichValueFallback, §2.6.180 CT_RichValueStructure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.primitiveFallbackBinding",
+      "kind": "behavior",
+      "subject": ["CT_RichValueFallback", "_primitivewithmetadata"],
+      "value": "Hosts MUST treat the fallback child as the authoritative scalar shown in the cell when no richer rendering is available.",
+      "viewer_relevance": "Copy/paste-as-values should persist fallback content even if metadata keys are stripped.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.13 Primitive with Metadata Type, §2.6.178 CT_RichValueFallback" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.primitiveKeyFlags",
+      "kind": "mapping",
+      "subject": ["_primitivewithmetadata key flags"],
+      "value": "User keys on primitive-with-metadata rows default ShowInCardView, ShowInDotNotation, and ShowInAutoComplete to true.",
+      "viewer_relevance": "Surface metadata in exploration UI unless type tables disable a flag.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.13 Primitive with Metadata Type, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.jsCustomFunctionType",
+      "kind": "content-model",
+      "subject": ["_javascriptcustomfunctionreference"],
+      "value": "The JavaScript Custom Function Reference rich value uses structure/@t = _javascriptcustomfunctionreference and stores an add-in function identifier plus optional namespace text.",
+      "viewer_relevance": "Resolve Id (and Namespace when present) against the hosting add-in manifest before execution.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.14 JavaScript Custom Function Reference Type, §2.6.180 CT_RichValueStructure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.jsRequiredId",
+      "kind": "attributes",
+      "subject": ["Id key"],
+      "value": "The Id key (type s) MUST hold the string function id registered by the Office Add-in JavaScript runtime.",
+      "viewer_relevance": "Treat Id as opaque; map through the add-in catalog rather than parsing as a formula name.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.14 JavaScript Custom Function Reference Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.jsOptionalNamespace",
+      "kind": "attributes",
+      "subject": ["Namespace key"],
+      "value": "An optional Namespace key (type s) MAY qualify the function id when multiple add-ins expose the same id string.",
+      "viewer_relevance": "Disambiguate collisions by matching Namespace to the manifest namespace before invoking.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.14 JavaScript Custom Function Reference Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.jsKeyFlags",
+      "kind": "mapping",
+      "subject": ["_javascriptcustomfunctionreference flags"],
+      "value": "For JavaScript function references, ShowInDotNotation and ShowInAutoComplete default to true; ShowInCardView is not listed and should follow type-table defaults when hosts show cards.",
+      "viewer_relevance": "Allow dot notation to reach function metadata while keeping execution gated on add-in trust.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.14 JavaScript Custom Function Reference Type, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.pythonVsWorkbookPythonPart",
+      "kind": "mapping",
+      "subject": ["_python rich values", "CT_Python workbook part"],
+      "value": "_python cells describe individual object payloads; the CT_Python workbook part lists scripts and environment definitions. Evaluators must join cell values with the script catalog rather than inlining code inside the rich value.",
+      "viewer_relevance": "Load environmentDefinition before executing PY results that reference workbook scripts.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.12 ExternalCodeServiceObject Type, §2.4.102 python, §2.6.249 CT_Python" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.imageAsInputExt",
+      "kind": "packaging",
+      "subject": ["externalCodeServiceImageAsInput extension"],
+      "value": {
+        "host": "dataModel extLst",
+        "ext_uri": "{197E6ECD-B69A-414C-8033-1280256DF6DC}",
+        "child": "externalCodeServiceImageAsInput",
+        "role": "configures how images are supplied to external code services"
+      },
+      "viewer_relevance": "Apply image-input settings when Python or other services accept picture arguments.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.2.4.11 Workbook dataModel extensions, §2.4.110 externalCodeServiceImageAsInput, §2.6.264 CT_ExternalCodeServiceImageAsInputExt, §2.6.265 CT_ExternalCodeServiceImageAsInput" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.crossTypeViewerPipeline",
+      "kind": "behavior",
+      "subject": ["service rich value pipeline"],
+      "value": [
+        "Read structure/@t to select _python, _primitivewithmetadata, or _javascriptcustomfunctionreference",
+        "For _python merge required string triple plus optional preview/basicValue",
+        "For _primitivewithmetadata read CT_RichValueFallback first, then metadata keys",
+        "For _javascriptcustomfunctionreference resolve Id with optional Namespace via add-in registry",
+        "Load externalCodeService timeouts from dataModel before evaluating dependent formulas"
+      ],
+      "viewer_relevance": "Single integration path for Python, metadata primitives, and add-in functions.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.12–§2.3.6.1.14, §2.4.101 externalCodeService, §2.6.247 CT_ExternalCodeService" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichSvc.timeoutBehavior",
+      "kind": "behavior",
+      "subject": ["CT_ExternalCodeService/@timeout"],
+      "value": "When timeout is set on externalCodeService, formulas that await the code service MUST fail or cancel once the allotted seconds elapse.",
+      "viewer_relevance": "Propagate timeout errors consistently to PY cells referencing _python values.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.247 CT_ExternalCodeService, §2.3.6.1.12 ExternalCodeServiceObject Type" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}
