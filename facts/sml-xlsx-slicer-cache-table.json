@@ -1,0 +1,228 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-slicer-cache-table",
+  "facts": [
+    {
+      "id": "sml.xlsxSlicerCacheTable.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.2.1.3", "Table", "slicer cache"],
+      "value": "A slicer cache may be tied to a structured table instead of a pivot cache. That association tells consumers to build items from table cells rather than from pivot cache field indices.",
+      "viewer_relevance": "When a table extension is present on the cache definition, resolve tableId before interpreting data children as OLAP or tabular pivot branches.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.detectionRule",
+      "kind": "invariant",
+      "subject": ["CT_SlicerCacheDefinition/extLst", "CT_TableSlicerCache"],
+      "value": "Table source mode is declared when the cache definition has an extLst child that contains a tableSlicerCache element.",
+      "viewer_relevance": "Treat absence of that extension as non-table source unless other rules apply.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table, §2.6.97 CT_TableSlicerCache" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.tableIdHost",
+      "kind": "attributes",
+      "subject": "CT_TableSlicerCache/@tableId",
+      "value": "tableId names the structured table that supplies slicer source rows for the cache.",
+      "viewer_relevance": "Look up the table part on the workbook using this id before scanning column values.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table, §2.6.97 CT_TableSlicerCache" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.sourceTypeMarker",
+      "kind": "behavior",
+      "subject": ["slicer source data type", "table"],
+      "value": "After the table extension is found, classify slicer source data as table-type rather than OLAP or tabular pivot cache data.",
+      "viewer_relevance": "Switch parsing pipelines to table column scans and table-specific sort attributes on the extension.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.sourceNameTableField",
+      "kind": "behavior",
+      "subject": ["CT_SlicerCacheDefinition/@sourceName", "table field"],
+      "value": "For table-backed caches, sourceName on the cache definition identifies the associated table field used when relating the cache to pivot consumers.",
+      "viewer_relevance": "Keep sourceName aligned with the bound table column identity when validating pivot filter bridges.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1 Slicer Cache, §2.3.2.1.3 Slicer Cache Relationship to Table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.multipleCachesPerTable",
+      "kind": "behavior",
+      "subject": ["Table", "multiple slicer caches"],
+      "value": "Several slicer caches may reference the same structured table instance, commonly with different column bindings.",
+      "viewer_relevance": "Do not treat tableId equality across caches as an error by itself.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.pivotCacheAlternative",
+      "kind": "mapping",
+      "subject": ["Slicer Cache", "source branches"],
+      "value": {
+        "pivot_path": "associated through pivot cache relationships and OLAP or tabular data children",
+        "table_path": "associated through tableSlicerCache extension on the cache definition"
+      },
+      "viewer_relevance": "Choose one primary source branch per cache; table extension supersedes pivot-cache interpretation for item generation.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.1 Slicer Source Data, §2.3.2.1.3 Slicer Cache Relationship to Table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.noOlapDataBranch",
+      "kind": "invariant",
+      "subject": ["table slicer cache", "CT_OlapSlicerCache"],
+      "value": "Table-classified caches should not be interpreted as OLAP hierarchy caches for item materialization.",
+      "viewer_relevance": "Skip OLAP range and level parsers when the table extension is authoritative.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.1 Slicer Source Data, §2.3.2.1.3 Slicer Cache Relationship to Table" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.noTabularPivotBranch",
+      "kind": "invariant",
+      "subject": ["table slicer cache", "CT_TabularSlicerCache"],
+      "value": "Table-classified caches derive items from the bound table column rather than from tabular pivot cache item rows tied to cache field indices.",
+      "viewer_relevance": "Do not map table slicer selections through CT_TabularSlicerCacheItem x indices.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table, §2.3.2.1.6 Slicer Items" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.extensionUri",
+      "kind": "packaging",
+      "subject": ["tableSlicerCache extension", "extLst"],
+      "value": {
+        "extension_uri": "{2F2917AC-EB37-4324-AD4E-5DD8C200BD13}",
+        "payload": "tableSlicerCache typed as CT_TableSlicerCache"
+      },
+      "viewer_relevance": "Match the extension URI when walking extLst on the cache definition part.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table, §2.6.97 CT_TableSlicerCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.workbookTableResolve",
+      "kind": "behavior",
+      "subject": ["workbook", "tableId"],
+      "value": "The named tableId must resolve to an existing table definition part reachable from the workbook table collection.",
+      "viewer_relevance": "Fail fast when tableId is orphaned before building slicer items.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table" }],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.columnClauseSeparate",
+      "kind": "content-model",
+      "subject": ["§2.3.2.1.3", "§2.3.2.1.5"],
+      "value": "The table relationship clause fixes which structured table hosts the cache; a companion column clause narrows the binding to one column id inside that table.",
+      "viewer_relevance": "After tableId validation, read the column attribute on the same extension for per-column item lists.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table, §2.3.2.1.5 Slicer Cache Relationship to Table column" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.pivotViewsOptional",
+      "kind": "behavior",
+      "subject": ["table cache", "pivotTables"],
+      "value": "Table-backed caches may still declare pivotTables targets when the slicer should filter pivot views in addition to exposing table column values.",
+      "viewer_relevance": "Continue evaluating pivotTables wiring after classifying the cache as table sourced.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.4 Slicer Cache Relationship to PivotTable View, §2.3.2.1.3 Slicer Cache Relationship to Table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.filterStateInCache",
+      "kind": "behavior",
+      "subject": ["slicer cache", "selection state"],
+      "value": "Selected slicer items and cross-filter metadata live on the cache; worksheet views read that state through the cache name binding.",
+      "viewer_relevance": "Mutate selection on the cache part, then refresh every bound slicer view.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.2 Slicer View, §2.3.2.1.3 Slicer Cache Relationship to Table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.definedNameSlot",
+      "kind": "packaging",
+      "subject": ["defined name", "slicer cache name"],
+      "value": "The cache definition name attribute still identifies the cache for cube formulas and workbook-level references even when the source is a table.",
+      "viewer_relevance": "Resolve cube function parameters through the cache name independent of tableId.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions, §2.6.70 CT_SlicerCacheDefinition" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.partRoot",
+      "kind": "packaging",
+      "subject": ["Slicer Cache part", "CT_SlicerCacheDefinition"],
+      "value": "The table extension hangs under the slicer cache definition root on the dedicated slicer cache content part.",
+      "viewer_relevance": "Load the slicer cache relationship target before searching worksheets for table metadata.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.4 Slicer Cache, §2.3.2.1.3 Slicer Cache Relationship to Table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.tablesAsSlicerConsumers",
+      "kind": "content-model",
+      "subject": ["Slicer", "Table filter target"],
+      "value": "Slicers may filter structured tables directly when the cache is table sourced, in addition to pivot and chart paths.",
+      "viewer_relevance": "Apply table row filters from selected items when no pivotTables association is present.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2 Slicers, §2.3.2.1.3 Slicer Cache Relationship to Table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.itemDistinctValues",
+      "kind": "behavior",
+      "subject": ["slicer items", "table column"],
+      "value": "Distinct values in the bound table column become the slicer item universe for table caches.",
+      "viewer_relevance": "Rebuild items when table body cells change, not when pivot cache refresh alone runs.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.6 Slicer Items, §2.3.2.1.3 Slicer Cache Relationship to Table" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.crossFilterStillApplies",
+      "kind": "behavior",
+      "subject": ["table cache", "Slicer Cross Filtering"],
+      "value": "Cross-filter visibility rules still apply to table-backed item rows once pivot or sibling-cache filtering narrows the source set.",
+      "viewer_relevance": "Recompute nd-style flags on table items using the same cross-filter attributes carried on the table extension.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.7 Slicer Cross Filtering, §2.6.97 CT_TableSlicerCache" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerCacheTable.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["table slicer cache association pipeline"],
+      "value": [
+        "Confirm tableSlicerCache under the cache definition extLst",
+        "Resolve tableId to a workbook table part",
+        "Pair with the column id from the table column relationship clause",
+        "Build distinct column values into slicer items",
+        "Apply cross-filter ordering and honor any pivotTables consumers"
+      ],
+      "viewer_relevance": "Minimal pipeline for §2.3.2.1.3 table association without re-deriving column-attribute details.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-slicer-view-slicer-cache",
+  "facts": [
+    {
+      "id": "sml.xlsxSlicerViewCache.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.2.2.1", "slicer view", "slicer cache"],
+      "value": "Each on-sheet slicer view points at exactly one slicer cache. The view renders items and chrome; the cache owns source data, selection, and cross-filter state.",
+      "viewer_relevance": "Always load the cache part named by the view before painting checked rows or handling clicks.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.2.1 Slicer View Relationship to Slicer Cache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.nameBinding",
+      "kind": "invariant",
+      "subject": ["CT_Slicer/@cache", "CT_SlicerCacheDefinition/@name"],
+      "value": "The cache attribute on the view element must equal the name attribute on some slicer cache definition in the package.",
+      "viewer_relevance": "Reject views whose cache string does not resolve to a cache part.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.6.69 CT_Slicer, §2.6.70 CT_SlicerCacheDefinition" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.selectionFromCache",
+      "kind": "behavior",
+      "subject": ["filtering state", "slicer view display"],
+      "value": "Checked and unchecked rows shown in the view reflect the selection state stored on the associated cache, not independent per-view flags.",
+      "viewer_relevance": "After a click, write selection to the cache then refresh every view bound to that cache name.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.2 Slicer View, §2.3.2.2.1 Slicer View Relationship to Slicer Cache" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.olapLevelBinding",
+      "kind": "attributes",
+      "subject": ["CT_Slicer/@level", "OLAP slicer cache"],
+      "value": "When the bound cache is OLAP-sourced, the level attribute picks which hierarchy level the view lists.",
+      "viewer_relevance": "Filter OLAP slicer item ranges to the matching level before rendering; ignore level on non-OLAP caches.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.6.69 CT_Slicer" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.olapMultiLevelPattern",
+      "kind": "behavior",
+      "subject": ["OLAP hierarchy", "multiple views"],
+      "value": "Multi-level OLAP hierarchies use separate slicer views per level, each bound to the same cache but with distinct level attributes.",
+      "viewer_relevance": "Lay out Country, State, and City style stacks as sibling views sharing one cache name.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.2.1 Slicer View Relationship to Slicer Cache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.multipleViewsSameCache",
+      "kind": "behavior",
+      "subject": ["non-OLAP cache", "duplicate views"],
+      "value": "Several slicer views may reference one non-OLAP cache so the same filter state appears in multiple sheet locations.",
+      "viewer_relevance": "Mirror UI updates across all views that share a cache attribute value.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.2.1 Slicer View Relationship to Slicer Cache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.multipleViewsSameOlapLevel",
+      "kind": "behavior",
+      "subject": ["OLAP cache", "same level"],
+      "value": "Multiple views may target the same OLAP level on one cache to duplicate the visible filter control.",
+      "viewer_relevance": "Treat level plus cache as the sync key when more than one shape shows the same hierarchy level.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.2.1 Slicer View Relationship to Slicer Cache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.viewPartRoot",
+      "kind": "packaging",
+      "subject": ["Slicers part", "CT_Slicers"],
+      "value": {
+        "content_type": "application/vnd.ms-excel.slicer+xml",
+        "root": "slicers container holding one or more CT_Slicer view elements"
+      },
+      "viewer_relevance": "Parse worksheet slicer relationships into the slicers part before joining drawing shapes.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.5 Slicers, §2.6.67 CT_Slicers, §2.6.69 CT_Slicer" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.drawingNamePair",
+      "kind": "invariant",
+      "subject": ["drawing CT_Slicer", "view CT_Slicer/@name"],
+      "value": "The drawing-hosted slicer shape carries a CT_Slicer whose name attribute matches the name on the view element in the slicers part.",
+      "viewer_relevance": "Pair placement rectangles from the drawing part with view metadata using the shared name token.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.2 Slicer View, §2.3.2.2.1 Slicer View Relationship to Slicer Cache" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.drawingPartHost",
+      "kind": "packaging",
+      "subject": ["Drawings part", "worksheet"],
+      "value": "Each slicer view is anchored through a drawing part associated with the hosting worksheet.",
+      "viewer_relevance": "Follow the worksheet drawing relationship to locate the graphic frame before reading the slicers part.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.2 Slicer View" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.styleAttribute",
+      "kind": "attributes",
+      "subject": "CT_Slicer/@style",
+      "value": "The style attribute on the view selects built-in or custom slicer chrome independent of cache binding.",
+      "viewer_relevance": "Apply visual styling from the style id while still sourcing item text from the cache.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.4 Slicer Styles, §2.6.69 CT_Slicer" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.cacheNameGlobal",
+      "kind": "invariant",
+      "subject": ["slicer cache name", "workbook"],
+      "value": "Cache names referenced by views must be unique among slicer cache definitions so the cache attribute resolves unambiguously.",
+      "viewer_relevance": "Detect duplicate cache definition names before binding views.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions, §2.6.70 CT_SlicerCacheDefinition" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.worksheetIncomingRel",
+      "kind": "packaging",
+      "subject": ["worksheet", "slicer relationship"],
+      "value": "A worksheet declares an explicit relationship to its slicers part when at least one slicer view exists on that sheet.",
+      "viewer_relevance": "Skip slicer parsing when the relationship is absent even if drawings contain slicer shapes.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.5 Slicers" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.listPresentation",
+      "kind": "content-model",
+      "subject": "slicer view UI",
+      "value": "The view presents slicer items as a list control whose members come from the bound cache slice appropriate to OLAP level or tabular/table mode.",
+      "viewer_relevance": "Render rows from cache item collections after applying level filters for OLAP.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.2 Slicer View, §2.3.2.2.1 Slicer View Relationship to Slicer Cache" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.noLocalItemStore",
+      "kind": "invariant",
+      "subject": ["CT_Slicer", "item payload"],
+      "value": "The view element does not carry its own parallel item table; items always originate from the linked cache part.",
+      "viewer_relevance": "Do not persist selection overrides solely inside the view XML.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.2.1 Slicer View Relationship to Slicer Cache" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.cubeFunctionIndirection",
+      "kind": "behavior",
+      "subject": ["cube functions", "cache name"],
+      "value": "Formula references reach slicer selection through the cache defined name, while views are presentation-only consumers of that state.",
+      "viewer_relevance": "Keep cube formulas synchronized with cache mutations triggered from any bound view.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.olapItemsPerLevel",
+      "kind": "behavior",
+      "subject": ["OLAP Slicer Items", "level attribute"],
+      "value": "For OLAP caches the view shows OLAP slicer items belonging to the hierarchy level named by the level attribute.",
+      "viewer_relevance": "Subset CT_OlapSlicerCacheRange collections to the view level before applying cross-filter ordering.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.3.2.1.6.2 OLAP Slicer Items" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.tabularItemsShared",
+      "kind": "behavior",
+      "subject": ["non-OLAP cache", "tabular items"],
+      "value": "Non-OLAP views bound to the same cache name show the same ordered tabular item list and shared selection bitmap.",
+      "viewer_relevance": "Reuse one tabular item array for all views with identical cache attributes on non-OLAP caches.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.3.2.1.6.1 Non-OLAP Slicer Items" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.tableItemsShared",
+      "kind": "behavior",
+      "subject": ["table cache", "multiple views"],
+      "value": "Table-backed caches follow the same shared-state rule: all views with matching cache attributes reflect one selection on the cache.",
+      "viewer_relevance": "Propagate table-column filter toggles to every duplicate slicer control on the workbook.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.3.2.1.3 Slicer Cache Relationship to Table" }
+      ],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxSlicerViewCache.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["slicer view to cache pipeline"],
+      "value": [
+        "Load the worksheet slicers part and enumerate CT_Slicer views",
+        "Match each view name to a drawing CT_Slicer for placement",
+        "Resolve cache attribute to a slicer cache definition by name",
+        "For OLAP caches, apply the level attribute when selecting items",
+        "Paint selection from cache state and write interactions back to the cache"
+      ],
+      "viewer_relevance": "Minimal pipeline for §2.3.2.2.1 cache binding and multi-view synchronization.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.2.1 Slicer View Relationship to Slicer Cache, §2.6.69 CT_Slicer" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
