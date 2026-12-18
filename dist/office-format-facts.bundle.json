@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "2cc096fd6bcaf98528bfdbd7894212c252301ff2f2278f37f105f93ead19c6d2",
+  "sources_sha256": "9cc2edacad7a88568a7e0a618ca646e106115f6fb67a2e1392f10a15c32e3b84",
   "counts": {
-    "fact_sets": 248,
-    "facts": 3840,
+    "fact_sets": 250,
+    "facts": 3881,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -83164,6 +83164,746 @@
             {
               "spec": "MS-XLSX",
               "ref": "§2.2.4.5 Pivot Table, §2.2.4 Extensions by Part"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-xlsx-slicer-cache-pivot-view": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-slicer-cache-pivot-view",
+      "facts": [
+        {
+          "id": "sml.xlsxSlicerPv.chapterRole",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.3.2.1.4",
+            "slicer cache to PivotTable view"
+          ],
+          "value": "A slicer cache can be linked to PivotTable views and to charts built on Non-Worksheet PivotTables. The link is a list of targets held in the pivotTables group of the slicer cache definition, and each listed target takes the cache's selection state as manual filters.",
+          "viewer_relevance": "Build the full target list from pivotTables before applying any slicer selection; chart-only pivots appear in the same list as worksheet views.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1.4 Slicer Cache Relationship to PivotTable View, §2.6.70 CT_SlicerCacheDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.containerPlacement",
+          "kind": "content-model",
+          "subject": [
+            "CT_SlicerCacheDefinition",
+            "pivotTables"
+          ],
+          "value": "The pivotTables child is optional and appears at most once. In schema sequence it precedes data, and extLst comes last.",
+          "viewer_relevance": "Locate the group by element name rather than by child index, and tolerate its absence.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.70 CT_SlicerCacheDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.optionalAssociation",
+          "kind": "behavior",
+          "subject": [
+            "slicer cache without pivotTables",
+            "PivotTable view association"
+          ],
+          "value": "A slicer cache with no pivotTables group is valid. It simply has no PivotTable view target, and the rest of the cache definition is unaffected.",
+          "viewer_relevance": "Skip all manual-filter propagation for a cache whose pivotTables group is missing instead of treating the file as broken.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1.4 Slicer Cache Relationship to PivotTable View, §2.6.70 CT_SlicerCacheDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.groupCardinality",
+          "kind": "content-model",
+          "subject": [
+            "CT_SlicerCachePivotTables",
+            "pivotTable"
+          ],
+          "value": "When the group is present it must contain at least one pivotTable child. An empty group is not a valid encoding of 'no views'; omit the group instead.",
+          "viewer_relevance": "Treat an empty pivotTables element as malformed input, and prefer the omitted-group path when writing.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.72 CT_SlicerCachePivotTables"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.noDuplicateTargets",
+          "kind": "invariant",
+          "subject": [
+            "CT_SlicerCachePivotTables",
+            "pivotTable entries"
+          ],
+          "value": "No two pivotTable entries in one group may name the same target view. A repeated entry makes the group invalid.",
+          "viewer_relevance": "Do not apply the same manual filter twice when a package repeats an entry; report the duplicate as a producer error.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.72 CT_SlicerCachePivotTables"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.entryAttributes",
+          "kind": "content-model",
+          "subject": [
+            "CT_SlicerCachePivotTable",
+            "tabId",
+            "name"
+          ],
+          "value": "Each pivotTable entry is an empty element with two required attributes: tabId, an unsigned integer, and name, a string. It defines no child elements.",
+          "viewer_relevance": "Parse exactly these two attributes; do not expect nested filter state inside the entry.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.73 CT_SlicerCachePivotTable"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.tabIdSheetIdMatch",
+          "kind": "mapping",
+          "subject": [
+            "CT_SlicerCachePivotTable/@tabId",
+            "workbook sheet sheetId"
+          ],
+          "value": "For a worksheet PivotTable, tabId must equal the sheetId of an existing sheet in the workbook. It is a sheet identifier, so it is not interchangeable with the sheet's position in the tab list.",
+          "viewer_relevance": "Join tabId to sheetId when resolving worksheet targets; never index into the sheet list by tabId.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.73 CT_SlicerCachePivotTable, tabId"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.tabIdIgnoredForNonWorksheet",
+          "kind": "behavior",
+          "subject": [
+            "CT_SlicerCachePivotTable/@tabId",
+            "Non-Worksheet PivotTable"
+          ],
+          "value": "When the named target is a Non-Worksheet PivotTable, readers must ignore tabId. Resolution then depends on name alone.",
+          "viewer_relevance": "Branch on whether the target is a Non-Worksheet pivot before using tabId; a chart pivot has no worksheet to look up.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.73 CT_SlicerCachePivotTable, tabId"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.nameMatchesDefinition",
+          "kind": "invariant",
+          "subject": [
+            "CT_SlicerCachePivotTable/@name",
+            "pivotTableDefinition/@name"
+          ],
+          "value": "name must equal the name attribute of an existing pivotTableDefinition. For worksheet views that definition lives on the sheet named by tabId.",
+          "viewer_relevance": "An entry whose name finds no definition is a broken link; skip it and keep the other targets active.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.73 CT_SlicerCachePivotTable, name"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.definitionCreatedVersion",
+          "kind": "invariant",
+          "subject": [
+            "CT_PivotTableDefinition/@createdVersion",
+            "CT_SlicerCachePivotTable"
+          ],
+          "value": "The pivot table definition named by an entry must declare createdVersion of at least 3. Definitions written by older producers are not valid slicer targets.",
+          "viewer_relevance": "Check createdVersion on each target definition before wiring it to the cache; leave older views unbound and surface a warning.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.73 CT_SlicerCachePivotTable, name"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.showCalcMbrsUniform",
+          "kind": "invariant",
+          "subject": [
+            "CT_PivotTableDefinition/@showCalcMbrs",
+            "pivotTables group"
+          ],
+          "value": "Every pivot definition named by one slicer cache's group must carry the same showCalcMbrs value.",
+          "viewer_relevance": "Compare showCalcMbrs across all targets of a cache before applying calculated-member display rules; a disagreement means the package is inconsistent.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.72 CT_SlicerCachePivotTables, §2.6.73 CT_SlicerCachePivotTable"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.calculatedMembersInFiltersUniform",
+          "kind": "invariant",
+          "subject": [
+            "CT_PivotTableDefinition/calculatedMembersInFilters",
+            "pivotTables group"
+          ],
+          "value": "The calculatedMembersInFilters setting on all pivot definitions named by one slicer cache must agree on a single value.",
+          "viewer_relevance": "Verify this together with showCalcMbrs before enabling calculated members inside filter areas for the whole cache.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.73 CT_SlicerCachePivotTable"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.sourceNameNonOlapField",
+          "kind": "mapping",
+          "subject": [
+            "CT_SlicerCacheDefinition/@sourceName",
+            "CT_CacheField"
+          ],
+          "value": "For a non-OLAP cache, sourceName must equal the name of a cache field, and that cache field must have serverField set to false.",
+          "viewer_relevance": "Resolve the filtered field through the pivot cache field list and reject a match whose serverField flag is true.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.70 CT_SlicerCacheDefinition, sourceName"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.includeNewItemsUniform",
+          "kind": "invariant",
+          "subject": [
+            "includeNewItemsInFilter",
+            "CT_PivotField",
+            "CT_CacheField"
+          ],
+          "value": "The includeNewItemsInFilter value on the pivot fields of every included cache field must be identical across that set.",
+          "viewer_relevance": "Read the flag from each included field and confirm they all match before deciding whether newly appearing members enter the filter.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.70 CT_SlicerCacheDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.sourceNameOlapHierarchy",
+          "kind": "mapping",
+          "subject": [
+            "CT_SlicerCacheDefinition/@sourceName",
+            "CT_CacheHierarchy/@uniqueName"
+          ],
+          "value": "For an OLAP cache, sourceName must equal the uniqueName of a cache hierarchy in the associated OLAP pivot cache. The value is an MDX unique name for that hierarchy.",
+          "viewer_relevance": "Look up the hierarchy by uniqueName in the OLAP cache's hierarchy list; the slicer itself never names a level or member here.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.70 CT_SlicerCacheDefinition, sourceName, §2.3.2.1.4 Slicer Cache Relationship to PivotTable View"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.olapHierarchyFlags",
+          "kind": "invariant",
+          "subject": [
+            "CT_CacheHierarchy",
+            "CT_PivotHierarchy",
+            "measure",
+            "set",
+            "measures",
+            "includeNewItemsInFilter"
+          ],
+          "value": "The cache hierarchy that sourceName names must have measure, set, and measures all false. The pivot hierarchy at the same zero-based index in the pivot hierarchy list must have includeNewItemsInFilter false.",
+          "viewer_relevance": "Reject a slicer hierarchy that is a measure or a named set, and keep newly added members out of OLAP slicer filters.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.70 CT_SlicerCacheDefinition, sourceName"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.slicerDataByBranch",
+          "kind": "mapping",
+          "subject": [
+            "CT_PivotCacheDefinition/@slicerData",
+            "CT_OlapSlicerCache",
+            "CT_TabularSlicerCache"
+          ],
+          "value": "The pivot cache linked from an OLAP slicer cache must have slicerData true. The pivot cache linked from a tabular slicer cache must have slicerData false.",
+          "viewer_relevance": "Use slicerData as a consistency check: an OLAP branch paired with a false flag, or a tabular branch paired with a true flag, is a wiring error.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1.2 Slicer Cache Relationship to PivotCache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.olapViewCacheIsolation",
+          "kind": "invariant",
+          "subject": [
+            "OLAP PivotCache",
+            "PivotTable view",
+            "slicerData"
+          ],
+          "value": "Under an OLAP slicer, every view-side pivot cache reuses the slicer's OLAP connection, holds no membership in any slicer cache, and carries slicerData set to false.",
+          "viewer_relevance": "Keep view caches and slicer caches separate in the object model; a view cache that is also a slicer cache is invalid.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1.2 Slicer Cache Relationship to PivotCache, §2.3.2.1.4 Slicer Cache Relationship to PivotTable View"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.olapOneCachePerHierarchyPerView",
+          "kind": "invariant",
+          "subject": [
+            "OLAP PivotTable view",
+            "OLAP slicer cache",
+            "OLAP hierarchy"
+          ],
+          "value": "A single OLAP PivotTable view can be attached to only one slicer cache per OLAP hierarchy; a second cache aimed at a hierarchy the view already has covered is disallowed.",
+          "viewer_relevance": "Group the view's OLAP slicer caches by hierarchy while wiring and flag a second cache on the same hierarchy as a conflict.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1.4 Slicer Cache Relationship to PivotTable View"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.fanoutToAllTargets",
+          "kind": "behavior",
+          "subject": [
+            "slicer selection",
+            "pivotTables group",
+            "manual filter"
+          ],
+          "value": "A selection change in a slicer cache applies its filter state to every PivotTable view and chart target named in the group, not only to the view the user is looking at.",
+          "viewer_relevance": "On each selection change, walk the whole pivotTables list and update every resolved target.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1.4 Slicer Cache Relationship to PivotTable View"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerPv.loadOrder",
+          "kind": "producer-behavior",
+          "subject": [
+            "workbook sheets",
+            "pivotTableDefinition",
+            "pivotTables group"
+          ],
+          "value": "Target entries can only be resolved after the sheet list and the pivot table definitions they name are available, because tabId and name both point into those structures.",
+          "viewer_relevance": "Load workbook sheets and pivot definitions first, then resolve slicer pivotTables entries as a separate pass.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.73 CT_SlicerCachePivotTable, tabId, name"
+            }
+          ],
+          "confidence": "inferred",
+          "note": "Ordering follows from the lookup rules for tabId and name; the spec does not state a load sequence."
+        }
+      ]
+    },
+    "sml-xlsx-slicer-cache-table-column": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-xlsx-slicer-cache-table-column",
+      "facts": [
+        {
+          "id": "sml.xlsxSlicerTbl.chapterRole",
+          "kind": "content-model",
+          "subject": [
+            "MS-XLSX §2.3.2.1.5",
+            "slicer cache to Table column"
+          ],
+          "value": "A slicer cache can be bound to one column of a Table. The binding is a table-specific extension record on the slicer cache definition that names both the Table and the column, and the slicer's items come from that column's values.",
+          "viewer_relevance": "Resolve the Table and then the column before building items; the pivot-side source rules do not describe this path.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1.5 Slicer Cache Relationship to Table column, §2.3.2.1.6 Slicer Items"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.associationRule",
+          "kind": "mapping",
+          "subject": [
+            "CT_SlicerCacheDefinition/extLst",
+            "CT_TableSlicerCache",
+            "tableId"
+          ],
+          "value": "The slicer source is a Table when the slicer cache definition's extLst carries a CT_TableSlicerCache child. The associated Table is the one whose id equals that child's tableId.",
+          "viewer_relevance": "Detect the table path by looking for the table extension child, then use its tableId for the Table lookup.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table, §2.6.97 CT_TableSlicerCache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.sourceChoice",
+          "kind": "content-model",
+          "subject": [
+            "slicer source data",
+            "PivotCache branch",
+            "Table branch"
+          ],
+          "value": "Slicer source data is either a PivotCache, expressed through the data branch with an OLAP or tabular child, or a Table, expressed through the table extension child. CT_TableSlicerCache carries no pivot-cache reference attribute.",
+          "viewer_relevance": "Do not look for a pivot cache reference on a table-sourced cache; resolve its source through the Table binding only.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1.1 Slicer Source Data, §2.3.2.1.2 Slicer Cache Relationship to PivotCache, §2.6.97 CT_TableSlicerCache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.extensionHome",
+          "kind": "packaging",
+          "subject": [
+            "CT_TableSlicerCache",
+            "extLst",
+            "tableSlicerCache"
+          ],
+          "value": "CT_TableSlicerCache belongs to the 2010 spreadsheet extension namespace and is placed inside the extension list of the slicer cache definition. Its own extLst child is optional.",
+          "viewer_relevance": "Parse the table record from the extension namespace; a reader that skips extension records will miss the table binding entirely.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.97 CT_TableSlicerCache, §2.3.2.1.3 Slicer Cache Relationship to Table"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.attributeSet",
+          "kind": "attributes",
+          "subject": [
+            "CT_TableSlicerCache"
+          ],
+          "value": "tableId and column are required. sortOrder, customListSort, and crossFilter are optional and each has a schema default. The only permitted child is an optional extLst.",
+          "viewer_relevance": "Reject the table record when tableId or column is missing; default the three optional attributes when they are absent.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.97 CT_TableSlicerCache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.idValueSpace",
+          "kind": "value-space",
+          "subject": [
+            "CT_TableSlicerCache/@tableId",
+            "CT_TableSlicerCache/@column"
+          ],
+          "value": "tableId and column are unsigned integers and are matched as numeric identifiers.",
+          "viewer_relevance": "Store both ids as unsigned integers when indexing Tables and their columns.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.97 CT_TableSlicerCache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.tableIdBinding",
+          "kind": "mapping",
+          "subject": [
+            "CT_TableSlicerCache/@tableId",
+            "Table/@id"
+          ],
+          "value": "tableId must equal the id attribute of an existing Table in the workbook.",
+          "viewer_relevance": "Index Tables by id, not by display name, when resolving a table slicer's source.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.97 CT_TableSlicerCache, tableId"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.columnIdBinding",
+          "kind": "mapping",
+          "subject": [
+            "CT_TableSlicerCache/@column",
+            "tableColumn/@id"
+          ],
+          "value": "column must equal the id attribute of a tableColumn element that represents a column of the Table named by tableId.",
+          "viewer_relevance": "Resolve the bound column by its tableColumn id, not by matching the header caption text.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.97 CT_TableSlicerCache, column"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.columnMustBelongToTable",
+          "kind": "invariant",
+          "subject": [
+            "CT_TableSlicerCache/@column",
+            "CT_TableSlicerCache/@tableId"
+          ],
+          "value": "The column id is valid only as a column of the Table that tableId names. A matching tableColumn id that belongs to a different Table does not satisfy the binding.",
+          "viewer_relevance": "Look up the column inside the bound Table's own column list and report a mismatch instead of falling back to another Table.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.97 CT_TableSlicerCache, column"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.manyCachesPerTable",
+          "kind": "behavior",
+          "subject": [
+            "Table",
+            "table-sourced slicer caches"
+          ],
+          "value": "More than one slicer cache may be associated with the same Table. Each cache keeps its own column binding and its own selection state.",
+          "viewer_relevance": "Do not assume one slicer per Table; collect every table-sourced cache that names the Table before rendering.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.distinctValueItems",
+          "kind": "behavior",
+          "subject": [
+            "slicer items",
+            "bound Table column"
+          ],
+          "value": "Slicer items for a table-sourced cache represent the distinct values found in the bound column, so a value that repeats in many rows still produces one item.",
+          "viewer_relevance": "Deduplicate the column's values when building the item list, and map selection state back onto those distinct values.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1.6 Slicer Items, §2.3.2.1.5 Slicer Cache Relationship to Table column"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.sortOrderDefault",
+          "kind": "default",
+          "subject": [
+            "CT_TableSlicerCache/@sortOrder"
+          ],
+          "value": "When sortOrder is omitted, table slicer items are sorted ascending.",
+          "viewer_relevance": "Treat a missing sortOrder as ascending; the non-OLAP tabular branch uses the same default.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.97 CT_TableSlicerCache, sortOrder"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.sortOrderEnum",
+          "kind": "value-space",
+          "subject": [
+            "ST_TabularSlicerCacheSortOrder",
+            "CT_TableSlicerCache/@sortOrder"
+          ],
+          "value": [
+            "ascending",
+            "descending"
+          ],
+          "viewer_relevance": "Accept only these two tokens for table sortOrder; anything else is an invalid value.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.20 ST_TabularSlicerCacheSortOrder, §2.6.97 CT_TableSlicerCache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.customListSortDefault",
+          "kind": "default",
+          "subject": [
+            "CT_TableSlicerCache/@customListSort"
+          ],
+          "value": "When customListSort is omitted, its value is true, so custom lists are used when ordering table slicer items.",
+          "viewer_relevance": "Treat an omitted customListSort as true, so custom list ordering applies unless the attribute says otherwise.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.97 CT_TableSlicerCache, customListSort"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.customListSortMeaning",
+          "kind": "value-space",
+          "subject": [
+            "CT_TableSlicerCache/@customListSort"
+          ],
+          "value": {
+            "true": "table slicer items follow custom list ordering",
+            "false": "table slicer items ignore custom list ordering"
+          },
+          "viewer_relevance": "When false, sort the items by the plain column order rules; when true, consult custom lists first.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.97 CT_TableSlicerCache, customListSort"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.crossFilterDefaultTable",
+          "kind": "default",
+          "subject": [
+            "CT_TableSlicerCache/@crossFilter"
+          ],
+          "value": "When crossFilter is omitted on a table-sourced cache, its value is showItemsWithDataAtTop.",
+          "viewer_relevance": "Apply the same default as other slicer caches so that items with data are listed first when cross filtering is active.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.97 CT_TableSlicerCache, crossFilter"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.crossFilterValuesTable",
+          "kind": "value-space",
+          "subject": [
+            "ST_SlicerCacheCrossFilter",
+            "CT_TableSlicerCache/@crossFilter"
+          ],
+          "value": [
+            "none",
+            "showItemsWithDataAtTop",
+            "showItemsWithNoData"
+          ],
+          "viewer_relevance": "Use the shared cross-filter token set; the meaning of each token is described by the cross-filter fact set.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.7.21 ST_SlicerCacheCrossFilter, §2.6.97 CT_TableSlicerCache"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.sortingAttributesMeaning",
+          "kind": "behavior",
+          "subject": [
+            "sortOrder",
+            "customListSort",
+            "crossFilter",
+            "table rows"
+          ],
+          "value": "The three optional attributes shape how table slicer items are ordered and displayed. They do not decide which rows of the Table are part of the data.",
+          "viewer_relevance": "Keep row membership (which records a selected value covers) separate from presentation order when applying the table slicer's filter.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.97 CT_TableSlicerCache"
+            }
+          ],
+          "confidence": "inferred",
+          "note": "Presentation-only reading inferred from the attribute descriptions; the spec describes them as display and sort controls."
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.loadOrderTableIds",
+          "kind": "producer-behavior",
+          "subject": [
+            "Table parts",
+            "tableColumn ids",
+            "table slicer binding"
+          ],
+          "value": "The Table and its column ids must be loaded before the table slicer binding is resolved, because both tableId and column are only meaningful against an existing Table.",
+          "viewer_relevance": "Resolve table slicer bindings in a second pass after all Table parts are parsed.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.6.97 CT_TableSlicerCache, tableId, column"
+            }
+          ],
+          "confidence": "inferred",
+          "note": "Load order is derived from the id-matching rules; the spec does not prescribe a sequence."
+        },
+        {
+          "id": "sml.xlsxSlicerTbl.viewerChecklist",
+          "kind": "behavior",
+          "subject": [
+            "table-sourced slicer cache",
+            "viewer steps"
+          ],
+          "value": [
+            "Detect the table branch in the slicer cache extension list",
+            "Resolve the Table by tableId against Table ids",
+            "Resolve the column by column against that Table's tableColumn ids",
+            "Default sortOrder to ascending, customListSort to true, and crossFilter to showItemsWithDataAtTop when omitted",
+            "Build distinct items from the bound column and apply selection state from the slicer view"
+          ],
+          "viewer_relevance": "Follow these steps in order so the table slicer binds before any filter state is pushed.",
+          "provenance": [
+            {
+              "spec": "MS-XLSX",
+              "ref": "§2.3.2.1.3, §2.3.2.1.5, §2.6.97 CT_TableSlicerCache"
             }
           ],
           "confidence": "spec-stated"
