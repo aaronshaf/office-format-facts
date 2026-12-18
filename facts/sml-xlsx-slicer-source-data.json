@@ -1,0 +1,198 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-slicer-source-data",
+  "facts": [
+    {
+      "id": "sml.xlsxSlicerSrc.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.2.1.1", "slicer source data"],
+      "value": "Every slicer cache ultimately reads distinct values from one of two packaging profiles: a pivot-cache-backed field or a structured table column.",
+      "viewer_relevance": "Classify the cache definition data branch before building item lists or wiring filters.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.1 Slicer Source Data" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.pivotCachePath",
+      "kind": "behavior",
+      "subject": ["PivotCache", "slicer source"],
+      "value": "Pivot-cache-backed slicers take values from a pivot cache field or OLAP hierarchy identified on the cache definition and linked through the pivot-cache relationship rules.",
+      "viewer_relevance": "Follow the pivotCacheId on the olap or tabular slicer branch after reading sourceName.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.1 Slicer Source Data, §2.3.2.1.2 Slicer Cache Relationship to PivotCache" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.tablePath",
+      "kind": "behavior",
+      "subject": ["Table", "slicer source"],
+      "value": "Table-backed slicers take values from a structured table column identified through the table slicer extension rather than a pivot cache.",
+      "viewer_relevance": "When tableSlicerCache is present, skip pivot cache item indexing and read column values directly.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.1 Slicer Source Data, §2.3.2.1.3 Slicer Cache Relationship to Table" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.sourceNameRole",
+      "kind": "attributes",
+      "subject": "CT_SlicerCacheDefinition/@sourceName",
+      "value": "sourceName names the pivot field, OLAP hierarchy, or table column that supplies slicer item labels depending on which source profile is active.",
+      "viewer_relevance": "Resolve sourceName against cache fields, hierarchies, or table headers before matching slicer items.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.70 CT_SlicerCacheDefinition, §2.3.2.1 Slicer Caches" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.pivotFieldSourceName",
+      "kind": "invariant",
+      "subject": ["pivot-cache source", "sourceName"],
+      "value": "For pivot-cache-backed non-OLAP data, sourceName must equal the name attribute of a cache field in the linked pivot cache.",
+      "viewer_relevance": "Reject caches whose sourceName is absent from the pivot cache field collection.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.1 Non-OLAP Slicer Items" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.olapHierarchySourceName",
+      "kind": "invariant",
+      "subject": ["OLAP source", "sourceName"],
+      "value": "For OLAP pivot-cache-backed slicers, sourceName identifies the OLAP hierarchy whose members become slicer items and later manual filters.",
+      "viewer_relevance": "Map sourceName to a cache hierarchy before interpreting OLAP slicer ranges and selections.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.4 Slicer Cache Relationship to PivotTable View" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.tableFieldSourceName",
+      "kind": "invariant",
+      "subject": ["table source", "sourceName"],
+      "value": "For table-backed slicers, sourceName names the table column that contributes distinct values when the table relationship is active.",
+      "viewer_relevance": "Cross-check sourceName with the tableSlicerCache column index and table header row.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1 Slicer Caches" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.dataChildRequired",
+      "kind": "packaging",
+      "subject": ["CT_SlicerCacheDefinition", "CT_SlicerCacheData"],
+      "value": "The cache definition carries source shape through a single slicerCacheData child that hosts either OLAP or tabular pivot branches, or omits those when only a table extension applies.",
+      "viewer_relevance": "Inspect slicerCacheData before choosing OLAP range logic versus tabular item lists.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.71 CT_SlicerCacheData" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.olapBranchMarker",
+      "kind": "packaging",
+      "subject": "CT_OlapSlicerCache",
+      "value": "An olapSlicerCache grandchild under slicerCacheData marks OLAP-origin source data and supplies pivotCacheId for the hosting pivot cache.",
+      "viewer_relevance": "Treat presence of olapSlicerCache as OLAP mode for sourceName validation and item caches.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.2 Slicer Cache Relationship to PivotCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.tabularBranchMarker",
+      "kind": "packaging",
+      "subject": "CT_TabularSlicerCache",
+      "value": "A tabularSlicerCache grandchild under slicerCacheData marks non-OLAP pivot-cache source data and supplies pivotCacheId plus tabular item ordering metadata.",
+      "viewer_relevance": "Treat presence of tabularSlicerCache as non-OLAP pivot mode and read pivotCacheId before item mapping.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.2 Slicer Cache Relationship to PivotCache" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.tableExtensionMarker",
+      "kind": "packaging",
+      "subject": "CT_TableSlicerCache",
+      "value": "A tableSlicerCache extension child marks table-origin source data through tableId and column without using olap or tabular pivot branches.",
+      "viewer_relevance": "When tableSlicerCache exists, source data is table-scoped even if legacy pivot parts remain elsewhere.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.3 Slicer Cache Relationship to Table" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.mutuallyExclusiveProfiles",
+      "kind": "invariant",
+      "subject": ["source profiles", "slicer cache definition"],
+      "value": "A well-formed package activates exactly one primary source profile per cache: OLAP pivot, tabular pivot, or table extension—not multiple competing branches at once.",
+      "viewer_relevance": "Flag definitions that mix olapSlicerCache with tableSlicerCache or duplicate data hosts.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.2–§2.3.2.1.3 Slicer Cache Relationships" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.filterPivotViewsOptional",
+      "kind": "content-model",
+      "subject": ["PivotTable views", "slicer source"],
+      "value": "Pivot-cache-backed slicers may optionally declare pivot views to filter through pivotTables, but source data still originates from the pivot cache relationship even when that list is empty.",
+      "viewer_relevance": "Build item lists from the cache alone; treat pivotTables as downstream consumers only.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1 Slicer Caches" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.cubeFunctionAlignment",
+      "kind": "behavior",
+      "subject": ["cube functions", "slicer source"],
+      "value": "Cube-function slicers on worksheets still depend on the same pivot-cache or table source profile encoded in the slicer cache part for item membership.",
+      "viewer_relevance": "Keep CUBESET membership consistent with the cache part source branch when evaluating formulas.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.3 Slicers and Cube Functions, §2.3.2.1.1 Slicer Source Data" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.partIdentity",
+      "kind": "packaging",
+      "subject": ["slicer cache part", "workbook"],
+      "value": "Each slicer cache part is referenced from the workbook slicerCaches list and may be shared by multiple worksheet slicer controls reading the same source.",
+      "viewer_relevance": "Deduplicate loads by part relationship id; one source profile backs every control bound to that part.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.2.4.8 Slicer Cache, §3.1.1 Slicer Cache Part" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.distinctValuesSemantics",
+      "kind": "behavior",
+      "subject": ["slicer items", "source data"],
+      "value": "Slicer items are the distinct values (or OLAP members) drawn from the active source column or hierarchy; selection state on items reflects filters applied downstream.",
+      "viewer_relevance": "Regenerate items when the underlying table column or pivot cache field changes.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6 Slicer Items" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.crossFilterDependency",
+      "kind": "behavior",
+      "subject": ["cross filtering", "source data"],
+      "value": "Cross-filtering rules consult whether data exists for each item in the pivot-cache profile; table-backed caches use analogous no-data display rules on tabular items.",
+      "viewer_relevance": "Apply cross-filter semantics only after resolving pivot versus table source mode.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6 Slicer Items, §2.3.2.1.6.1 Non-OLAP Slicer Items" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.timelineContrast",
+      "kind": "content-model",
+      "subject": ["Timeline cache", "slicer source"],
+      "value": "Timeline caches reuse pivotCacheId wiring for date hierarchies but are not slicer caches; do not treat timeline state as interchangeable with slicer source data branches.",
+      "viewer_relevance": "Branch timeline parsing separately even when pivotCacheId values coincide with a slicer cache.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.5 Timelines" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.refreshImplication",
+      "kind": "behavior",
+      "subject": ["pivot cache refresh", "slicer items"],
+      "value": "Refreshing the backing pivot cache can add or remove cache items; tabular slicer items track those movements through the x index on each tabular item element.",
+      "viewer_relevance": "Reconcile tabular slicer item indices after cache refresh before applying filters.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.1 Non-OLAP Slicer Items" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSlicerSrc.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["slicer source classification"],
+      "value": [
+        "Read sourceName on the cache definition",
+        "Detect olapSlicerCache, tabularSlicerCache, or tableSlicerCache markers",
+        "Resolve pivotCacheId or tableId plus column",
+        "Build distinct item lists from the chosen profile",
+        "Only then evaluate pivotTables filter targets if present"
+      ],
+      "viewer_relevance": "Ordered pipeline for honoring slicer source data before view wiring.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.1 Slicer Source Data, §2.6.70–§2.6.71" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}

@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 3fb792cace78
+facts-digest: 09e06f00e479
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 250 |
-| Unique facts | 3880 |
+| Fact sets | 252 |
+| Unique facts | 3920 |
 | Mappings | 52 |
-| Pages | 251 |
+| Pages | 253 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -235,8 +235,10 @@ facts-digest: 3fb792cace78
 | sml-xlsx-pivot-whatif-edits-structure | 20 | 19 | 0 | 1 | 0 |
 | sml-xlsx-pivotvalues-server-formatting | 20 | 19 | 0 | 1 | 0 |
 | sml-xlsx-slicer-cache-pivot-view | 20 | 20 | 0 | 0 | 0 |
+| sml-xlsx-slicer-cache-pivotcache | 20 | 20 | 0 | 0 | 0 |
 | sml-xlsx-slicer-cache-table-column | 20 | 18 | 0 | 2 | 0 |
 | sml-xlsx-slicer-cross-filtering | 19 | 19 | 0 | 0 | 0 |
+| sml-xlsx-slicer-source-data | 20 | 20 | 0 | 0 | 0 |
 | sml-xlsx-slicer-structure-examples | 20 | 19 | 0 | 1 | 0 |
 | sml-xlsx-slicer-styles | 17 | 17 | 0 | 0 | 0 |
 | sml-xlsx-slicers-cube-functions | 19 | 13 | 0 | 6 | 0 |
@@ -280,8 +282,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 250 |
-| Unique facts | 3880 |
+| Fact sets (total) | 252 |
+| Unique facts | 3920 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -506,8 +508,10 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-xlsx-pivot-whatif-edits-structure | 20 | — | — | — |
 | sml-xlsx-pivotvalues-server-formatting | 20 | — | — | — |
 | sml-xlsx-slicer-cache-pivot-view | 20 | — | — | — |
+| sml-xlsx-slicer-cache-pivotcache | 20 | — | — | — |
 | sml-xlsx-slicer-cache-table-column | 20 | — | — | — |
 | sml-xlsx-slicer-cross-filtering | 19 | — | — | — |
+| sml-xlsx-slicer-source-data | 20 | — | — | — |
 | sml-xlsx-slicer-structure-examples | 20 | — | — | — |
 | sml-xlsx-slicer-styles | 17 | — | — | — |
 | sml-xlsx-slicers-cube-functions | 19 | — | — | — |
