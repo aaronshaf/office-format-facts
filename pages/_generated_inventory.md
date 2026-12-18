@@ -1,6 +1,6 @@
 # Generated inventory (do not edit)
 
-facts-digest: 3c6379748ccd
+facts-digest: 2478b137deba
 
 ## Repository totals
 

@@ -190,7 +190,7 @@
     },
     {
       "id": "sml.xlsxSlicerTabItem.viewerChecklist",
-      "kind": "checklist",
+      "kind": "behavior",
       "subject": ["non-OLAP slicer items"],
       "value": [
         "Confirm tabularSlicerCache branch and pivotCacheId",

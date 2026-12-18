@@ -26,7 +26,7 @@
       "subject": ["CT_OlapSlicerCache"],
       "value": "CT_OlapSlicerCache under slicerCacheData anchors OLAP item encoding and owns descendant level and range structures.",
       "viewer_relevance": "Enter OLAP item parsing only when olapSlicerCache is present on the cache definition data child.",
-      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.74 CT_OlapSlicerCache" }],
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.80 CT_OlapSlicerCache" }],
       "confidence": "spec-stated"
     },
     {
@@ -35,7 +35,7 @@
       "subject": ["CT_OlapSlicerCacheRanges", "OLAP level"],
       "value": "Each OLAP level in the cache can expose a ranges collection that partitions cached members into contiguous windows for that level.",
       "viewer_relevance": "Iterate ranges under the matching levelData node when paging long member lists.",
-      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.75 CT_OlapSlicerCacheRanges" }],
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.77 CT_OlapSlicerCacheRanges" }],
       "confidence": "spec-stated"
     },
     {
@@ -81,7 +81,7 @@
       "value": "Each CT_OlapSlicerCacheItem inside a range describes one cached OLAP member row for the associated level, including whether data exists after filtering.",
       "viewer_relevance": "Read nd on OLAP item rows when painting disabled members under cross filtering.",
       "provenance": [
-        { "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.77 CT_OlapSlicerCacheItem, §2.3.2.1.7 Slicer Cross Filtering" }
+        { "spec": "MS-XLSX", "ref": "§2.3.2.1.6.2 OLAP Slicer Items, §2.6.74 CT_OlapSlicerCacheItem, §2.3.2.1.7 Slicer Cross Filtering" }
       ],
       "confidence": "spec-stated"
     },
@@ -183,7 +183,7 @@
     },
     {
       "id": "sml.xlsxSlicerOlapItem.viewerChecklist",
-      "kind": "checklist",
+      "kind": "behavior",
       "subject": ["OLAP slicer items"],
       "value": [
         "Confirm olapSlicerCache and pivotCacheId",
