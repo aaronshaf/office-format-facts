@@ -1,0 +1,204 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-named-sheet-views-packaging",
+  "facts": [
+    {
+      "id": "sml.xlsxNsvPkg.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.8", "named sheet views"],
+      "value": "Named sheet views persist alternate AutoFilter sort and filter snapshots for one worksheet. Each logical view groups one or more nsvFilter rows, each row targeting a single AutoFilter on that sheet.",
+      "viewer_relevance": "Treat clause 2.3.8 as view state separate from the live worksheet grid; rehydration happens after all parts load.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8 Named Sheet Views" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.partPresence",
+      "kind": "packaging",
+      "subject": ["Named Sheet Views part", "implicit relationship"],
+      "value": "When at least one named sheet view exists on a worksheet, a Named Sheet Views part MUST exist and MUST be the implicit relationship target from that worksheet part.",
+      "viewer_relevance": "Missing the part while views are referenced is inconsistent; an empty part without any views should not appear.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.19 Named Sheet Views" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.contentType",
+      "kind": "packaging",
+      "subject": ["content type"],
+      "value": "application/vnd.ms-excel.namedsheetviews+xml",
+      "viewer_relevance": "Dispatch OPC part parsing to SpreadsheetML named-sheet-views markup when this content type is present.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.19 Named Sheet Views" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.relationshipType",
+      "kind": "packaging",
+      "subject": ["relationship type"],
+      "value": {
+        "rel_host": "schemas.microsoft.com",
+        "rel_path": "office/2019/04/relationships/namedSheetView"
+      },
+      "viewer_relevance": "Resolve the implicit worksheet→namedSheetViews link using this relationship token.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.19 Named Sheet Views" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.noOutboundRels",
+      "kind": "invariant",
+      "subject": ["Named Sheet Views part", "relationships"],
+      "value": "This OPC part is a leaf for MS-XLSX packaging: producers do not attach further MS-XLSX relationship edges from it to other parts in the package.",
+      "viewer_relevance": "Resolve named views through worksheet implicit linkage and in-sheet AutoFilter metadata, not through outbound rels from the views part.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.19 Named Sheet Views" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.rootElement",
+      "kind": "content-model",
+      "subject": ["namedSheetViews", "CT_NamedSheetViews"],
+      "value": "The part root element is namedSheetViews, typed as CT_NamedSheetViews, in the 2019 named sheet views namespace.",
+      "viewer_relevance": "Validate namespace and root QName before reading namedSheetView children.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.19 Named Sheet Views, §2.4.88 namedSheetViews, §2.6.211 CT_NamedSheetViews" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.vocabNamespace",
+      "kind": "packaging",
+      "subject": ["target namespace"],
+      "value": {
+        "namespace_host": "schemas.microsoft.com",
+        "namespace_path": "office/spreadsheetml/2019/namedsheetviews"
+      },
+      "viewer_relevance": "Elements and types in this feature share one vocabulary URI distinct from the 2009 main SpreadsheetML namespace.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.4.88 namedSheetViews" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.collectionShape",
+      "kind": "content-model",
+      "subject": ["CT_NamedSheetViews", "namedSheetView"],
+      "value": "CT_NamedSheetViews holds zero or more namedSheetView children, each a CT_NamedSheetView, plus an optional extLst extension block.",
+      "viewer_relevance": "Iterate namedSheetView siblings; preserve document order when presenting alternate views to the user.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.211 CT_NamedSheetViews" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.viewIdentity",
+      "kind": "attribute",
+      "subject": ["CT_NamedSheetView", "name", "id"],
+      "value": "Each namedSheetView requires a non-empty name string unique among siblings in the same CT_NamedSheetViews, and a GUID id attribute that uniquely identifies the view element.",
+      "viewer_relevance": "Use id for stable UI session keys; display name for human labels while enforcing sibling name uniqueness.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.210 CT_NamedSheetView" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.nameLength",
+      "kind": "invariant",
+      "subject": ["CT_NamedSheetView/@name"],
+      "value": "The name string length MUST be at least 1 and at most 127 characters.",
+      "viewer_relevance": "Reject or truncate gracefully when importing labels outside the allowed length band.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.210 CT_NamedSheetView" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.nameGrammar",
+      "kind": "invariant",
+      "subject": ["CT_NamedSheetView/@name", "name grammar"],
+      "value": "The name MUST start and end with a non-semicolon, non-whitespace character; interior characters may include spaces but semicolon and raw whitespace are forbidden as edge characters.",
+      "viewer_relevance": "Validate user-supplied view labels against the ABNF before serializing them into the part.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.210 CT_NamedSheetView" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.reservedNamePrefix",
+      "kind": "invariant",
+      "subject": ["CT_NamedSheetView/@name", "reserved prefix"],
+      "value": "View names beginning with the _xlnsv. prefix are reserved for future use and SHOULD NOT be allocated by independent producers.",
+      "viewer_relevance": "Avoid colliding with Excel-reserved synthetic view names when generating new labels.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.210 CT_NamedSheetView" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.nsvFilterPerAutofilter",
+      "kind": "content-model",
+      "subject": ["CT_NamedSheetView", "nsvFilter", "CT_NsvFilter"],
+      "value": "Each namedSheetView may contain zero or more nsvFilter elements. Each nsvFilter captures sort and/or filter criteria for exactly one AutoFilter on the worksheet.",
+      "viewer_relevance": "One view can remember independent filter states for multiple tables or sheet-level AutoFilters side by side.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.210 CT_NamedSheetView, §2.6.212 CT_NsvFilter" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.autofilterScopeOnly",
+      "kind": "behavior",
+      "subject": ["named sheet view", "stored state"],
+      "value": "A named sheet view stores only sort and filter settings tied to AutoFilters. It does not capture other worksheet content such as cell values, formulas, or chart placement.",
+      "viewer_relevance": "Switching views should adjust filter UI state without rewriting unrelated sheet data.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8 Named Sheet Views" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.nsvFilterAttributes",
+      "kind": "attribute",
+      "subject": ["CT_NsvFilter", "filterId", "ref", "tableId"],
+      "value": {
+        "filterId": "required GUID that SHOULD match the uid on the target CT_AutoFilter",
+        "ref": "optional range hint that SHOULD match AutoFilter/@ref but is currently unused on load",
+        "tableId": "optional unsigned int: equals CT_Table/@id when the AutoFilter is table-owned, otherwise SHOULD be 0 for worksheet-owned filters"
+      },
+      "viewer_relevance": "Carry filterId and tableId for reconciliation; ignore ref until a future revision activates it.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.212 CT_NsvFilter" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.columnFilterChild",
+      "kind": "content-model",
+      "subject": ["CT_NsvFilter", "columnFilter", "CT_ColumnFilter"],
+      "value": "Each nsvFilter may list columnFilter children describing per-column filter criteria, optional inline dxf overrides for color filters, and extLst extensions.",
+      "viewer_relevance": "Apply columnFilter entries only after the parent nsvFilter binds to a live AutoFilter column.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.212 CT_NsvFilter, §2.6.209 CT_ColumnFilter" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.sortRulesChild",
+      "kind": "content-model",
+      "subject": ["CT_NsvFilter", "sortRules", "CT_SortRules"],
+      "value": "Each nsvFilter may include at most one sortRules element with up to 64 sortRule children, optional caseSensitive flag, and sortMethod aligned with worksheet sortState semantics.",
+      "viewer_relevance": "When present, ordered sortRule children replay multi-column sort for the bound AutoFilter only within this view.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.212 CT_NsvFilter, §2.6.214 CT_SortRules, §2.6.213 CT_SortRule" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.columnIdGroup",
+      "kind": "attribute",
+      "subject": ["CT_ColumnFilter", "CT_SortRule", "colId", "id"],
+      "value": "Column-scoped children expose colId (zero-based index within the AutoFilter range) and id (column GUID). Loaders SHOULD interpret the pair using the reconciliation rules in §2.3.8.2.",
+      "viewer_relevance": "Prefer stable uid matches for table columns; fall back to colId when the AutoFilter ref still spans the column.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.209 CT_ColumnFilter, §2.6.213 CT_SortRule, §2.3.8.2 Reconciliation" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.sortRuleChoice",
+      "kind": "content-model",
+      "subject": ["CT_SortRule", "sortCondition", "richSortCondition"],
+      "value": "A sortRule chooses at most one of sortCondition (SpreadsheetML 2010 sort condition) or richSortCondition (rich-value sort) plus an optional inline dxf when sortCondition carries dxfId.",
+      "viewer_relevance": "Branch sorting logic on which condition child is present when rich tables participate in the filtered range.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.213 CT_SortRule" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvPkg.worksheetAssociation",
+      "kind": "packaging",
+      "subject": ["worksheet part", "Named Sheet Views part"],
+      "value": "Each Named Sheet Views part instance covers named views for a single worksheet. Multi-sheet workbooks therefore use one such part per sheet that stores views.",
+      "viewer_relevance": "When opening a sheet, load only the namedSheetViews part linked from that worksheet implicit relationship.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.19 Named Sheet Views" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}

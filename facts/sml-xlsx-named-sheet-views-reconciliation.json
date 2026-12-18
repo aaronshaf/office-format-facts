@@ -1,0 +1,198 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-named-sheet-views-reconciliation",
+  "facts": [
+    {
+      "id": "sml.xlsxNsvRecon.loadPhase",
+      "kind": "behavior",
+      "subject": ["§2.3.8.2", "reconciliation timing"],
+      "value": "Reconciliation runs after every package part has finished loading. Until then, nsvFilter elements are inert serialized state rather than applied filters.",
+      "viewer_relevance": "Defer applying named views until worksheet, table, and namedSheetViews parts are all available.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8.2 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.autofilterOwnership",
+      "kind": "content-model",
+      "subject": ["§2.3.8.1", "AutoFilter ownership"],
+      "value": "When CT_AutoFilter is nested under CT_Table, the filter is table-owned. When CT_AutoFilter sits directly under CT_Worksheet, the filter is worksheet-owned.",
+      "viewer_relevance": "Ownership drives which tableId and column uid rules apply during view replay.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8.1 Table Filters and Worksheet Filters" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.matchPriorityIntro",
+      "kind": "behavior",
+      "subject": ["CT_NsvFilter", "AutoFilter binding"],
+      "value": "Each nsvFilter must be paired with exactly one AutoFilter on the same worksheet using a fixed priority list. The highest-priority successful check wins.",
+      "viewer_relevance": "Implement the three-step filter binding before interpreting column children.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8.2 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.matchStepFilterId",
+      "kind": "behavior",
+      "subject": ["filterId", "AutoFilter uid"],
+      "value": "Priority 1: nsvFilter/@filterId matches the uid attribute stored on a CT_AutoFilter describing a filter on this sheet.",
+      "viewer_relevance": "Prefer stable GUID pairing when both sides persisted a uid during save.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.8.2 Reconciliation, §2.6.212 CT_NsvFilter" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.matchStepTableId",
+      "kind": "behavior",
+      "subject": ["tableId", "CT_Table/@id"],
+      "value": "Priority 2: nsvFilter/@tableId is non-zero AND equals the id on a CT_Table whose nested AutoFilter is table-owned on this worksheet.",
+      "viewer_relevance": "Bind views that target Excel tables when filterId pairing is unavailable but the table id is still valid.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8.2 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.matchStepSheetOwned",
+      "kind": "behavior",
+      "subject": ["tableId zero", "worksheet AutoFilter"],
+      "value": "Priority 3: nsvFilter/@tableId is 0 AND a worksheet-owned AutoFilter exists on the sheet.",
+      "viewer_relevance": "Replay views that snapshot sheet-level filters not tied to a structured table.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8.2 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.dropUnmatchedFilter",
+      "kind": "behavior",
+      "subject": ["unmatched nsvFilter"],
+      "value": "If no AutoFilter match survives the priority sequence, the nsvFilter SHOULD be dropped rather than applied to an arbitrary filter.",
+      "viewer_relevance": "Silently skip orphaned view fragments after structural edits removed their target AutoFilter.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8.2 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.columnFilterTableUid",
+      "kind": "behavior",
+      "subject": ["columnFilter", "tableColumn uid"],
+      "value": "For a table-owned AutoFilter, map columnFilter by finding a tableColumn whose uid equals columnFilter/@id; the matching tableColumn/@id is the column index for the filter.",
+      "viewer_relevance": "Track column identity through table column uids when tables are renamed or reordered with stable ids.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8.2 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.columnFilterColIdFallback",
+      "kind": "behavior",
+      "subject": ["columnFilter", "colId", "AutoFilter/@ref"],
+      "value": "Otherwise map columnFilter/@colId to a column contained in the matched AutoFilter/@ref range; colId is the zero-based offset inside that range.",
+      "viewer_relevance": "Use positional colId when uid metadata is missing but the AutoFilter span still covers the column.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8.2 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.dropUnmatchedColumnFilter",
+      "kind": "behavior",
+      "subject": ["unmatched columnFilter"],
+      "value": "A columnFilter that cannot bind to a column within the matched AutoFilter SHOULD be dropped while sibling filters on the same nsvFilter may still apply.",
+      "viewer_relevance": "Partial view replay is acceptable when only some columns survive table reshaping.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8.2 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.sortRuleTableUid",
+      "kind": "behavior",
+      "subject": ["sortRule", "tableColumn uid"],
+      "value": "For table-owned AutoFilters, each sortRule maps like columnFilter: match sortRule/@id to tableColumn uid and take the tableColumn/@id as the sorted column.",
+      "viewer_relevance": "Keep multi-column sort order aligned with table column identities inside named views.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8.2 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.sortRuleColIdFallback",
+      "kind": "behavior",
+      "subject": ["sortRule", "colId"],
+      "value": "Otherwise bind sortRule/@colId when it names a column inside the matched AutoFilter/@ref, using colId as the zero-based index within the ref.",
+      "viewer_relevance": "Fall back to positional sort columns for sheet-level AutoFilters without table uid metadata.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8.2 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.dropUnmatchedSortRule",
+      "kind": "behavior",
+      "subject": ["unmatched sortRule"],
+      "value": "Individual sortRule entries that fail column binding SHOULD be dropped without invalidating unrelated sortRule siblings.",
+      "viewer_relevance": "Prune impossible sort keys after column deletion while keeping the rest of the view stack.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8.2 Reconciliation" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.tableIdSemantics",
+      "kind": "mapping",
+      "subject": ["CT_NsvFilter/@tableId"],
+      "value": "Non-zero tableId MUST correspond to a table-owned AutoFilter container. Zero tableId signals worksheet-owned filters and enables priority-3 binding only.",
+      "viewer_relevance": "Serialize tableId consistently when saving views over ListObject ranges versus ad-hoc filtered rectangles.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.8.1, §2.6.212 CT_NsvFilter" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.filterIdShouldMatchUid",
+      "kind": "behavior",
+      "subject": ["filterId", "uid attribute"],
+      "value": "Authors SHOULD keep nsvFilter/@filterId aligned with the uid on the target CT_AutoFilter so priority-1 matching succeeds on reload.",
+      "viewer_relevance": "When authoring views, copy or generate paired GUIDs on both the live AutoFilter and the stored nsvFilter.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.212 CT_NsvFilter" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.refAttributeUnused",
+      "kind": "behavior",
+      "subject": ["CT_NsvFilter/@ref"],
+      "value": "The optional ref attribute on nsvFilter SHOULD mirror AutoFilter/@ref but is currently unused during load reconciliation.",
+      "viewer_relevance": "Do not rely on ref alone to locate filters; use filterId, tableId, and ownership rules instead.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.212 CT_NsvFilter" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.sortRulesOrdering",
+      "kind": "behavior",
+      "subject": ["CT_SortRules", "sortRule order"],
+      "value": "sortRule elements inside CT_SortRules apply in document order, up to 64 columns, with sortMethod and caseSensitive mirroring worksheet sortState behavior.",
+      "viewer_relevance": "Replay sorts sequentially; honor caseSensitivity when comparing text keys inside the named view.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.214 CT_SortRules" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.multipleFiltersPerView",
+      "kind": "behavior",
+      "subject": ["CT_NamedSheetView", "multiple nsvFilter"],
+      "value": "A single namedSheetView may attach independent nsvFilter blocks to different AutoFilters on the same sheet. Each block reconciles separately using the shared priority rules.",
+      "viewer_relevance": "Activating a view may update several table filters at once without merging their criteria into one nsvFilter.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.3.8 Named Sheet Views, §2.3.8.2 Reconciliation" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.viewerPipeline",
+      "kind": "behavior",
+      "subject": ["viewer pipeline"],
+      "value": [
+        "Load worksheet and table parts plus the linked namedSheetViews part.",
+        "For each namedSheetView, iterate nsvFilter children.",
+        "Bind each nsvFilter to an AutoFilter via filterId, then tableId, then sheet-owned fallback.",
+        "Map columnFilter and sortRule children to columns; drop any child that fails binding.",
+        "Apply surviving criteria to the UI filter model for that view without mutating unrelated sheet data."
+      ],
+      "viewer_relevance": "Use this ordered pipeline when implementing view switching in a spreadsheet viewer.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8, §2.3.8.1, §2.3.8.2" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxNsvRecon.failureIsolation",
+      "kind": "behavior",
+      "subject": ["partial reconciliation"],
+      "value": "Failures are scoped: dropping an nsvFilter does not remove sibling nsvFilter entries or other namedSheetView elements in the same part.",
+      "viewer_relevance": "Present remaining valid views even when some stored filters reference deleted tables.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.8.2 Reconciliation" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}
