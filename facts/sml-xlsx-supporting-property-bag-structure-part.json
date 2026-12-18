@@ -1,0 +1,118 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-supporting-property-bag-structure-part",
+  "facts": [
+    {
+      "id": "sml.xlsxSpbStruct.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.1.15", "Supporting Property Bag Structure part", "spbStructures"],
+      "value": "The Supporting Property Bag Structure part defines key names and value types for each bag schema row. Bag records in the data part reference these rows through the s attribute before values become meaningful.",
+      "viewer_relevance": "Always load structures alongside supportingPropertyBags; without key metadata every v child is an untyped scalar.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.15 Supporting Property Bag Structure, §2.3.6.2 Supporting Property Bags, §2.4.80 spbStructures" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpbStruct.partPackaging",
+      "kind": "packaging",
+      "subject": ["application/vnd.ms-excel.rdSupportingPropertyBagStructure+xml", "rdSupportingPropertyBagStructure relationship"],
+      "value": {
+        "content_type": "application/vnd.ms-excel.rdSupportingPropertyBagStructure+xml",
+        "relationship": "office/2017/06/relationships/rdSupportingPropertyBagStructure",
+        "root": "spbStructures (CT_SupportingPropertyBagStructures)",
+        "vocab_path": "office/spreadsheetml/2017/richdata2",
+        "namespace_host": "schemas.microsoft.com",
+        "incoming": "implicit from the Supporting Property Bag Data part only"
+      },
+      "viewer_relevance": "Open spbStructures from the data part outgoing relationship rather than searching unrelated workbook targets.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.15 Supporting Property Bag Structure, §2.4.80 spbStructures" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpbStruct.packageCoexistence",
+      "kind": "packaging",
+      "subject": ["Rich Value Data", "Supporting Property Bag Data"],
+      "value": "When this part is present the package MUST also include Rich Value Data, Rich Value Structure, and Supporting Property Bag Data parts. The data part MUST emit an implicit rdSupportingPropertyBagStructure relationship to this part.",
+      "viewer_relevance": "Reject packages that ship structure metadata without the paired bag payloads or rich-value graph roots.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.1.15 Supporting Property Bag Structure, §2.1.10 Rich Value Data, §2.1.11 Rich Value Structure, §2.1.14 Supporting Property Bag Data, §2.6.188" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpbStruct.structuresContainer",
+      "kind": "content-model",
+      "subject": ["CT_SupportingPropertyBagStructures", "@count", "s children"],
+      "value": {
+        "s": "zero or more CT_SupportingPropertyBagStructure rows in document order",
+        "count": "required unsigned count; number of s elements MUST equal count",
+        "extLst": "optional future extensions"
+      },
+      "viewer_relevance": "Index structure rows by document order; CT_SupportingPropertyBag/@s selects into this array.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.196 CT_SupportingPropertyBagStructures" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpbStruct.structureRow",
+      "kind": "content-model",
+      "subject": ["CT_SupportingPropertyBagStructure", "k children"],
+      "value": "Each structure row is an ordered list of CT_SupportingPropertyBagKey elements defining every key name and optional value type for bags that reference this index.",
+      "viewer_relevance": "Preserve k document order when joining to v children; lexical sorting would break underscore key semantics.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.195 CT_SupportingPropertyBagStructure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpbStruct.keyDefinition",
+      "kind": "content-model",
+      "subject": ["CT_SupportingPropertyBagKey", "@n", "@t"],
+      "value": {
+        "n": "required key name, case sensitive, unique within the structure row",
+        "t": "ST_SupportingPropertyBagValueType for the paired value; defaults to ordinary scalar d when omitted"
+      },
+      "viewer_relevance": "Interpret each v child using the ith key @t, including spb and spba indirection tokens that defer to the data part.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.193 CT_SupportingPropertyBagKey" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpbStruct.joinAlgorithm",
+      "kind": "behavior",
+      "subject": ["CT_SupportingPropertyBag/@s", "key/value zip"],
+      "value": "For each bag, fetch spbStructures/s at index s, walk k children in order, and bind CT_SupportingPropertyBagValue nodes by shared zero-based index. Apply each key type token before dereferencing nested bags or arrays.",
+      "viewer_relevance": "Same join primitive used for ^Order, _Format, _Flags, and other underscore keys after the first spb hop from rvData.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.188 CT_SupportingPropertyBag, §2.6.195 CT_SupportingPropertyBagStructure, §2.3.6.2 Supporting Property Bags" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpbStruct.roundTrip",
+      "kind": "behavior",
+      "subject": ["viewer", "unknown bag keys"],
+      "value": [
+        "Preserve structure row order and per-row key order on save",
+        "Keep unknown key names and type tokens verbatim",
+        "Do not invent structure rows when bags reference missing indexes",
+        "Validate count attributes before rewriting files"
+      ],
+      "viewer_relevance": "Future rich-value features may add keys without breaking viewers that only understand today’s underscore families.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.195 CT_SupportingPropertyBagStructure, §2.6.193 CT_SupportingPropertyBagKey" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpbStruct.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["viewer", "supporting property bag structure"],
+      "value": [
+        "Open spbStructures from the data part implicit relationship",
+        "Validate CT_SupportingPropertyBagStructures count",
+        "Index each structure row by document order",
+        "For every spb bag load row s before reading values",
+        "Zip k order with v positions on the matching bag",
+        "Delegate spb and spba slots to the data part tables",
+        "Feed resolved key maps to §2.3.6.3 underscore handlers"
+      ],
+      "viewer_relevance": "Structure-side steps that complete the supporting-bag pipeline started on the data part page.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.15 Supporting Property Bag Structure, §2.3.6.2 Supporting Property Bags" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}
