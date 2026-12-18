@@ -1,0 +1,186 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-linked-entity-variants",
+  "facts": [
+    {
+      "id": "sml.xlsxRichLe2.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.6.1.7.1", "MS-XLSX §2.3.6.1.7.2", "service linked entities"],
+      "value": "SpreadsheetML defines two generations of connected-entity rich values: the original linked-entity pair (_linkedentity with nested _linkedentitycore) and the linked-entity-2 pair (_linkedentity2 with optional _linkedentity2core). Both carry service identity fields; generation-2 records can embed the identity triple directly on the outer wrapper.",
+      "viewer_relevance": "Branch decoding on structure/@t before joining culture, service id, and entity id.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7 Linked Entity Types, §2.3.6.1.7.1 Linked Entity and Linked Entity Core Types, §2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.v1WrapperType",
+      "kind": "content-model",
+      "subject": ["_linkedentity", "CT_RichValueStructure/@t"],
+      "value": "The first-generation wrapper type token is _linkedentity. It MUST expose a %cvi reference (type r) that points at the nested core row holding service payload fields.",
+      "viewer_relevance": "Follow %cvi before reading entity columns on generation-1 cards.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types, §2.6.180 CT_RichValueStructure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.v1CoreType",
+      "kind": "content-model",
+      "subject": ["_linkedentitycore", "CT_RichValueStructure/@t"],
+      "value": "The first-generation core type token is _linkedentitycore. It MUST carry %EntityCulture (s), %EntityId (s), and %EntityServiceId (i) forming the stable service identity triple.",
+      "viewer_relevance": "Treat the triple as the primary cache key when refreshing connected entities.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.v1CoreOptionalKeys",
+      "kind": "attributes",
+      "subject": ["_linkedentitycore optional metadata"],
+      "value": {
+        "%DataProviderExternalLink": "s locator to the data provider",
+        "%DataProviderExternalLinkLogo": "s locator for a provider logo",
+        "%EntitySubDomainId": "i sub-domain index",
+        "%IsRefreshable": "b connected refresh flag",
+        "%ProviderInfo": "s provider label",
+        "VDPID/VSID": "s opaque service token"
+      },
+      "viewer_relevance": "Surface provider branding and refresh affordances from the core row, not the wrapper.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.v2WrapperType",
+      "kind": "content-model",
+      "subject": ["_linkedentity2", "CT_RichValueStructure/@t"],
+      "value": "The second-generation wrapper type token is _linkedentity2. It MUST inline %EntityCulture, %EntityId, and %EntityServiceId on the outer record and MAY add optional %cvi (r) pointing at a nested _linkedentity2core row.",
+      "viewer_relevance": "Read identity from the wrapper first; drill into %cvi only when present.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.v2CoreType",
+      "kind": "content-model",
+      "subject": ["_linkedentity2core", "CT_RichValueStructure/@t"],
+      "value": "The second-generation core type token is _linkedentity2core. It MUST repeat %EntityCulture, %EntityId, and %EntityServiceId and hosts the extended optional metadata keys for refresh and tooltip payloads.",
+      "viewer_relevance": "When %cvi is absent, treat the wrapper itself as authoritative for identity; otherwise merge wrapper identity with core metadata.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.v2CoreOptionalKeys",
+      "kind": "attributes",
+      "subject": ["_linkedentity2core extended metadata"],
+      "value": {
+        "%IsRefreshable": "b refreshable connected value",
+        "VDPID/VSID": "s service token",
+        "%EntityDomainIdString": "s supplements the integer service domain",
+        "%DataRetrievedTime": "n timestamp of last provider fetch",
+        "%InfoToolTipLabelNames": "a parallel string labels",
+        "%InfoToolTipLabelValues": "a parallel tooltip values",
+        "%InfoToolTipLabelValuesType": "a time-zone localization hints",
+        "%ClassificationId": "s enterprise classification tag",
+        "%DataProviderString": "s provider name",
+        "%OutdatedReason": "i stale-data reason code"
+      },
+      "viewer_relevance": "Map tooltip arrays by index and honor %OutdatedReason when rendering stale badges.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.identityComposite",
+      "kind": "invariant",
+      "subject": ["%EntityCulture", "%EntityId", "%EntityServiceId"],
+      "value": "For both generations, the culture string, entity id string, and service-domain integer MUST be interpreted together as the unique connected-entity key within a workbook.",
+      "viewer_relevance": "Deduplicate refresh queues and card caches on the composite key, not on %EntityId alone.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types, §2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.cviRequiredVsOptional",
+      "kind": "mapping",
+      "subject": ["%cvi usage across generations"],
+      "value": {
+        "_linkedentity": "MUST include %cvi referencing _linkedentitycore",
+        "_linkedentity2": "MAY include optional %cvi referencing _linkedentity2core after identity keys are present on the wrapper"
+      },
+      "viewer_relevance": "Reject generation-1 wrappers missing %cvi; accept generation-2 wrappers with inline identity only.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types, §2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.refreshFlagSemantics",
+      "kind": "behavior",
+      "subject": ["%IsRefreshable"],
+      "value": "When %IsRefreshable is true on a core row, the connected entity may be refreshed from its data provider to replace stale field values.",
+      "viewer_relevance": "Expose manual refresh only when the flag is true and a provider binding exists.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types, §2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.providerLinkFields",
+      "kind": "behavior",
+      "subject": ["%DataProviderExternalLink", "%DataProviderExternalLinkLogo"],
+      "value": "Generation-1 cores may publish a provider navigation locator plus an optional logo locator. Viewers should treat both as opaque service-supplied strings resolved outside the package.",
+      "viewer_relevance": "Never rewrite provider locators when round-tripping; open via host policy, not package-relative paths.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.tooltipArrays",
+      "kind": "invariant",
+      "subject": ["%InfoToolTipLabelNames", "%InfoToolTipLabelValues", "%InfoToolTipLabelValuesType"],
+      "value": "Generation-2 cores MAY store three parallel arrays: label names, display values, and per-entry localization hints. Entries at the same index describe one tooltip row.",
+      "viewer_relevance": "Zip arrays by index; do not render tooltip rows when name and value array lengths diverge.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.outdatedReason",
+      "kind": "attribute",
+      "subject": "%OutdatedReason",
+      "value": "Generation-2 cores MAY record an integer reason explaining why connected data is outdated, enabling hosts to show targeted refresh messaging.",
+      "viewer_relevance": "Map reason integers to UI copy in the host; preserve the stored value on save.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.domainStringSupplement",
+      "kind": "attribute",
+      "subject": ["%EntityDomainIdString", "%EntityServiceId"],
+      "value": "Generation-2 cores MAY add %EntityDomainIdString to disambiguate service domains that share the same integer %EntityServiceId index in a workbook.",
+      "viewer_relevance": "Include the string in composite keys when present to avoid cross-domain collisions.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.retrievedTimestamp",
+      "kind": "attribute",
+      "subject": "%DataRetrievedTime",
+      "value": "Generation-2 cores MAY store a numeric timestamp for when provider data was last retrieved.",
+      "viewer_relevance": "Compare against wall-clock when deciding whether to auto-refresh on open.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.keyFlagDefaults",
+      "kind": "mapping",
+      "subject": ["ShowInCardView", "ShowInDotNotation", "ShowInAutoComplete"],
+      "value": "For user-defined keys on both linked-entity generations, ShowInCardView, ShowInDotNotation, and ShowInAutoComplete default to true unless overridden in type metadata (see §2.3.6.3).",
+      "viewer_relevance": "Expose ancillary provider fields in cards and formula dot notation unless flags say otherwise.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.1 Linked Entity and Linked Entity Core Types, §2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichLe2.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["linked entity decoding"],
+      "value": [
+        "Detect structure/@t to pick generation-1 or generation-2 types",
+        "Resolve %cvi when required or present",
+        "Build composite identity from culture, entity id, and service id (plus domain string when set)",
+        "Merge optional provider, tooltip, and refresh metadata from the core row",
+        "Apply key-flag defaults for any extra service fields"
+      ],
+      "viewer_relevance": "Ordered pipeline for connected-entity cards and refresh.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.7.1–§2.3.6.1.7.2, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}
