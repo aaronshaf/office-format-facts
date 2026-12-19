@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: c059254a10a2
+facts-digest: bda5dd995d14
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 302 |
-| Unique facts | 4636 |
+| Fact sets | 304 |
+| Unique facts | 4674 |
 | Mappings | 52 |
-| Pages | 303 |
+| Pages | 305 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -301,6 +301,7 @@ facts-digest: c059254a10a2
 | wml-oi29500-comments-bookmarks | 20 | 20 | 0 | 0 | 0 |
 | wml-oi29500-custom-xml-smart-tags | 6 | 6 | 0 | 0 | 0 |
 | wml-oi29500-document-settings | 26 | 26 | 0 | 0 | 0 |
+| wml-oi29500-field-syntax | 16 | 16 | 0 | 0 | 0 |
 | wml-oi29500-headers-footers-notes | 20 | 20 | 0 | 0 | 0 |
 | wml-oi29500-mail-merge | 24 | 24 | 0 | 0 | 0 |
 | wml-oi29500-numbering | 22 | 22 | 0 | 0 | 0 |
@@ -314,6 +315,7 @@ facts-digest: c059254a10a2
 | wml-oi29500-table-borders-grid-shading | 15 | 15 | 0 | 0 | 0 |
 | wml-oi29500-table-layout-widths-cells | 18 | 18 | 0 | 0 | 0 |
 | wml-oi29500-table-styles | 17 | 17 | 0 | 0 | 0 |
+| wml-oi29500-web-settings | 22 | 22 | 0 | 0 | 0 |
 | wml-paragraph-layout | 26 | 20 | 3 | 3 | 4 |
 | wml-paragraph-run-basic | 14 | 8 | 6 | 0 | 1 |
 | wml-revisions-comments | 13 | 11 | 0 | 2 | 1 |
@@ -332,8 +334,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 302 |
-| Unique facts | 4636 |
+| Fact sets (total) | 304 |
+| Unique facts | 4674 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -624,6 +626,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | wml-oi29500-comments-bookmarks | 20 | — | — | — |
 | wml-oi29500-custom-xml-smart-tags | 6 | — | — | — |
 | wml-oi29500-document-settings | 26 | — | — | — |
+| wml-oi29500-field-syntax | 16 | — | — | — |
 | wml-oi29500-headers-footers-notes | 20 | — | — | — |
 | wml-oi29500-mail-merge | 24 | — | — | — |
 | wml-oi29500-numbering | 22 | — | — | — |
@@ -637,6 +640,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | wml-oi29500-table-borders-grid-shading | 15 | — | — | — |
 | wml-oi29500-table-layout-widths-cells | 18 | — | — | — |
 | wml-oi29500-table-styles | 17 | — | — | — |
+| wml-oi29500-web-settings | 22 | — | — | — |
 | wml-paragraph-layout | 26 | paragraph-layout (24) | — | 2 paired |
 | wml-paragraph-run-basic | 14 | — | styles | 5 paired |
 | wml-revisions-comments | 13 | revisions-comments (10) | comments | 1 paired |
