@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: e8cee7ecb84f
+facts-digest: db368975b394
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 316 |
-| Unique facts | 4903 |
+| Fact sets | 318 |
+| Unique facts | 4956 |
 | Mappings | 52 |
-| Pages | 317 |
+| Pages | 319 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -201,8 +201,10 @@ facts-digest: e8cee7ecb84f
 | pml-media-smartart-effects | 16 | 14 | 1 | 1 | 0 |
 | pml-modern-comments-tasks-reactions | 17 | 17 | 0 | 0 | 0 |
 | pml-odp-animations-timing | 12 | 10 | 0 | 2 | 0 |
+| pml-oi29500-animation-behaviors | 25 | 25 | 0 | 0 | 0 |
 | pml-oi29500-presentation | 22 | 22 | 0 | 0 | 0 |
 | pml-oi29500-slides | 15 | 15 | 0 | 0 | 0 |
+| pml-oi29500-timing-nodes | 28 | 28 | 0 | 0 | 0 |
 | pml-pptx-command-change-bits | 8 | 8 | 0 | 0 | 0 |
 | pml-pptx-command-changes-monikers | 11 | 11 | 0 | 0 | 0 |
 | pml-pptx-media-structure-example | 20 | 18 | 0 | 2 | 0 |
@@ -346,8 +348,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 316 |
-| Unique facts | 4903 |
+| Fact sets (total) | 318 |
+| Unique facts | 4956 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -538,8 +540,10 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pml-media-smartart-effects | 16 | presentation-visuals-media (7) | — | 5 paired, 1 alloy |
 | pml-modern-comments-tasks-reactions | 17 | — | — | — |
 | pml-odp-animations-timing | 12 | animations-timing (6), presentation-slides (11) | — | — |
+| pml-oi29500-animation-behaviors | 25 | — | — | — |
 | pml-oi29500-presentation | 22 | — | — | — |
 | pml-oi29500-slides | 15 | — | — | — |
+| pml-oi29500-timing-nodes | 28 | — | — | — |
 | pml-pptx-command-change-bits | 8 | — | — | — |
 | pml-pptx-command-changes-monikers | 11 | — | — | — |
 | pml-pptx-media-structure-example | 20 | — | — | — |
