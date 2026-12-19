@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: c73e424f67e3
+facts-digest: af784e1cf5fd
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 290 |
-| Unique facts | 4418 |
+| Fact sets | 292 |
+| Unique facts | 4444 |
 | Mappings | 52 |
-| Pages | 291 |
+| Pages | 293 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -299,7 +299,9 @@ facts-digest: c73e424f67e3
 | wml-modern-sdt-conflicts-settings | 18 | 17 | 0 | 1 | 4 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
 | wml-oi29500-paragraph-properties | 18 | 18 | 0 | 0 | 0 |
+| wml-oi29500-run-content | 11 | 11 | 0 | 0 | 0 |
 | wml-oi29500-run-properties | 18 | 18 | 0 | 0 | 0 |
+| wml-oi29500-section-properties | 15 | 15 | 0 | 0 | 0 |
 | wml-oi29500-table-borders-grid-shading | 15 | 15 | 0 | 0 | 0 |
 | wml-oi29500-table-layout-widths-cells | 18 | 18 | 0 | 0 | 0 |
 | wml-paragraph-layout | 26 | 20 | 3 | 3 | 4 |
@@ -320,8 +322,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 290 |
-| Unique facts | 4418 |
+| Fact sets (total) | 292 |
+| Unique facts | 4444 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -610,7 +612,9 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | wml-modern-sdt-conflicts-settings | 18 | — | — | — |
 | wml-numbering-basic | 12 | numbering (10) | numbering | 2 paired |
 | wml-oi29500-paragraph-properties | 18 | — | — | — |
+| wml-oi29500-run-content | 11 | — | — | — |
 | wml-oi29500-run-properties | 18 | — | — | — |
+| wml-oi29500-section-properties | 15 | — | — | — |
 | wml-oi29500-table-borders-grid-shading | 15 | — | — | — |
 | wml-oi29500-table-layout-widths-cells | 18 | — | — | — |
 | wml-paragraph-layout | 26 | paragraph-layout (24) | — | 2 paired |
