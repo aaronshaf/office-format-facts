@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "8a26d37590c015b45ac8a5e9a8b2ad33c96414cec405a3e113292fa7411a0895",
+  "sources_sha256": "3d96d57a65e2f8e25553838c238de262ee409587791a3efe90ce70ab2bc0afde",
   "counts": {
-    "fact_sets": 322,
-    "facts": 5055,
+    "fact_sets": 324,
+    "facts": 5086,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -82487,6 +82487,273 @@
         }
       ]
     },
+    "sml-oi29500-date-time-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-oi29500-date-time-functions",
+      "facts": [
+        {
+          "id": "sml.oi29500DateTimeFunctions.datePositiveYearAndRoll",
+          "kind": "behavior",
+          "subject": "formula/DATE",
+          "value": {
+            "year_sign": "year must be a positive number",
+            "roll": "out-of-range month and day count from January and from day 1 of the adjusted month on the Gregorian calendar, wrapping years and months in both directions so a day past December, a thirteenth month, and the following January 1 all land on the same serial",
+            "year_window": "#NUM! when year falls outside the active date-base window"
+          },
+          "viewer_relevance": "Require a positive DATE year, roll surplus months and days like Excel, and error only against the workbook date base.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.919 Part 1 §18.17.7.74, DATE (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.919 Part 1 §18.17.7.74, DATE (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.919 Part 1 §18.17.7.74, DATE (c)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500DateTimeFunctions.datevalueDropsTime",
+          "kind": "behavior",
+          "subject": "formula/DATEVALUE",
+          "value": {
+            "date_only": "the result is the serial of the date portion under the active date base, not a combined date-and-time serial",
+            "mixed": "a string with both date and time drops the time; a time-only string yields 0"
+          },
+          "viewer_relevance": "Parse DATEVALUE as a date serial, stripping any clock part or returning zero for clock-only text.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.920 Part 1 §18.17.7.76, DATEVALUE (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.920 Part 1 §18.17.7.76, DATEVALUE (b)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500DateTimeFunctions.dayZeroMonthFollowsDate",
+          "kind": "behavior",
+          "subject": [
+            "formula/DAY",
+            "formula/DATE"
+          ],
+          "value": {
+            "example": "DAY of DATE(2006,0,2) returns 2, following DATE's month roll rather than the contradictory sample that claimed 31"
+          },
+          "viewer_relevance": "Evaluate nested DATE month-roll before DAY so DATE(2006,0,2) yields day 2.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.922 Part 1 §18.17.7.78, DAY (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500DateTimeFunctions.days360NasdFebruaryStart",
+          "kind": "behavior",
+          "subject": "formula/DAYS360",
+          "value": {
+            "nasd_start": "when method-flag is FALSE or omitted, a start date that is Feb 28 (or Feb 29 in a leap year) is rewritten to the 30th of that February"
+          },
+          "viewer_relevance": "On the US 30/360 DAYS360 path, lift a February month-end start onto day 30.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.923 Part 1 §18.17.7.79, DAYS360 (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500DateTimeFunctions.edateClampToMonthEnd",
+          "kind": "behavior",
+          "subject": "formula/EDATE",
+          "value": {
+            "overflow": "when the start day is past the last day of the landing month, the result is that month's last day"
+          },
+          "viewer_relevance": "Clamp EDATE onto the last valid day of the target month instead of spilling into the next month.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.946 Part 1 §18.17.7.105, EDATE (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500DateTimeFunctions.hourRangeZeroToTwentyThree",
+          "kind": "value-space",
+          "subject": "formula/HOUR",
+          "value": {
+            "range": "the returned hour lies in 0 through 23, not 0 through 59"
+          },
+          "viewer_relevance": "Keep HOUR in a 24-hour clock, never a minutes-style 0–59 window.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.962 Part 1 §18.17.7.144, HOUR (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500DateTimeFunctions.networkdaysInclusiveWeekend",
+          "kind": "behavior",
+          "subject": "formula/NETWORKDAYS",
+          "value": {
+            "inclusive": "whole working days between start and end include both endpoints",
+            "time": "clock portions of the date arguments are ignored",
+            "weekend": "Saturday and Sunday are the weekend days"
+          },
+          "viewer_relevance": "Count NETWORKDAYS inclusively, drop times, and treat Sat–Sun as the weekend.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1000 Part 1 §18.17.7.226, NETWORKDAYS (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1000 Part 1 §18.17.7.226, NETWORKDAYS (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1000 Part 1 §18.17.7.226, NETWORKDAYS (c)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500DateTimeFunctions.timeSerialHalfOpen",
+          "kind": "value-space",
+          "subject": "formula/TIME",
+          "value": {
+            "range": "the time serial is at least 0 and strictly less than 1, not a closed 0-through-1 interval"
+          },
+          "viewer_relevance": "Keep TIME results in [0, 1) so a full day never serializes as 1.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1054 Part 1 §18.17.7.323, TIME (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500DateTimeFunctions.timevalueRange",
+          "kind": "value-space",
+          "subject": "formula/TIMEVALUE",
+          "value": {
+            "range": "the result is at least 0 and strictly less than 1"
+          },
+          "viewer_relevance": "Parse TIMEVALUE into the same half-open [0, 1) fraction TIME uses.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1055 Part 1 §18.17.7.324, TIMEVALUE (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500DateTimeFunctions.workdayHolidayErrorAndWeekend",
+          "kind": "behavior",
+          "subject": "formula/WORKDAY",
+          "value": {
+            "holidays": "a holiday serial outside the active date-base window yields #VALUE!, not #NUM!",
+            "weekend": "Saturday and Sunday are the weekend days"
+          },
+          "viewer_relevance": "Map out-of-range WORKDAY holidays to #VALUE! and skip Sat–Sun as the weekend.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1069 Part 1 §18.17.7.347, WORKDAY (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1069 Part 1 §18.17.7.347, WORKDAY (b)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500DateTimeFunctions.yearfracFebEndBasis",
+          "kind": "mapping",
+          "subject": "formula/YEARFRAC",
+          "value": {
+            "0": "months count as 30 and the year as 360; Feb 28 or 29 becomes Feb 30, and day 31 in a 31-day month becomes 30 even when the other date is Feb 28 or 29",
+            "1": "count actual days; year length 366 if the span contains a leap day, else 365",
+            "2": "same actual-day count as code 1, over a 360-day year",
+            "3": "same actual-day count as code 1, over a 365-day year",
+            "4": "European 30/360 that also rewrites Feb 28 or 29 to Feb 30 and 31 to 30",
+            "truncation": "basis is truncated to an integer",
+            "no_extra_arg": "there is no separate day-count-basis parameter besides this truncated basis integer"
+          },
+          "viewer_relevance": "Apply YEARFRAC's February-to-30 basis table (shared with YIELD/YIELDDISC, not the coupon NASD table).",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1072 Part 1 §18.17.7.352, YEARFRAC (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1072 Part 1 §18.17.7.352, YEARFRAC (b)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500DateTimeFunctions.yearfracActualAverageAndRange",
+          "kind": "behavior",
+          "subject": "formula/YEARFRAC",
+          "value": {
+            "actual_year_length": "under actual/actual, year size is the mean of every calendar year the interval spans, irrespective of where start and end sit inside those years",
+            "out_of_range": "#NUM! when start-date or end-date falls outside the active date-base window"
+          },
+          "viewer_relevance": "Average crossed-year lengths for YEARFRAC actual/actual and reject serials outside the date base.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1072 Part 1 §18.17.7.352, YEARFRAC (c)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1072 Part 1 §18.17.7.352, YEARFRAC (d)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500DateTimeFunctions.dateArgsAllowRanges",
+          "kind": "behavior",
+          "subject": [
+            "formula/EDATE",
+            "formula/NETWORKDAYS",
+            "formula/WORKDAY",
+            "formula/YEARFRAC"
+          ],
+          "value": {
+            "range_args": "EDATE and YEARFRAC skip implicit intersection on every argument; NETWORKDAYS and WORKDAY skip it only on holidays"
+          },
+          "viewer_relevance": "Pass holiday lists and YEARFRAC/EDATE arguments as ranges instead of collapsing them first.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.860 Part 1 §18.17.2, Syntax (f)"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "sml-oi29500-formula-syntax": {
       "$schema": "./facts.schema.json",
       "fact_set": "sml-oi29500-formula-syntax",
@@ -83608,6 +83875,666 @@
             {
               "spec": "MS-OI29500",
               "ref": "§2.1.645 Part 1 §18.3.1.74 rowBreaks (Horizontal Page Breaks (Row))"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-oi29500-securities-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-oi29500-securities-functions",
+      "facts": [
+        {
+          "id": "sml.oi29500SecuritiesFunctions.accrintCalcMethodAndParDefault",
+          "kind": "behavior",
+          "subject": "formula/ACCRINT",
+          "value": {
+            "calc_method": "an extra logical calc-method is accepted; TRUE or 1 (also the omitted default) accrues from issue through settlement when settlement falls after first-interest, while FALSE or 0 accrues only from first-interest through settlement",
+            "par_default": "omitted par uses 0.001 rather than 1000"
+          },
+          "viewer_relevance": "Honor ACCRINT's calc-method switch and the 0.001 par default instead of the base 1000.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.874 Part 1 §18.17.7.2, ACCRINT (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.874 Part 1 §18.17.7.2, ACCRINT (c)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.accrintmParAndAccrualSpan",
+          "kind": "behavior",
+          "subject": "formula/ACCRINTM",
+          "value": {
+            "par_default": "omitted par uses 0.001 rather than 1000",
+            "A": "the day-count numerator A runs from issue to settlement, not from issue to maturity"
+          },
+          "viewer_relevance": "Default ACCRINTM par to 0.001 and measure A through settlement.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.875 Part 1 §18.17.7.3, ACCRINTM (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.875 Part 1 §18.17.7.3, ACCRINTM (c)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.amordegrcAmorlincRejectBasis2",
+          "kind": "value-space",
+          "subject": [
+            "formula/AMORDEGRC",
+            "formula/AMORLINC"
+          ],
+          "value": {
+            "allowed_basis": "only truncated basis codes 0, 1, 3, and 4 are used; code 2 (actual/360) is not accepted"
+          },
+          "viewer_relevance": "Reject actual/360 on AMORDEGRC and AMORLINC; keep the other four codes.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.878 Part 1 §18.17.7.7, AMORDEGRC (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.879 Part 1 §18.17.7.8, AMORLINC (b)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.nasdCouponDayCountBasis",
+          "kind": "mapping",
+          "subject": [
+            "formula/ACCRINT",
+            "formula/ACCRINTM",
+            "formula/AMORDEGRC",
+            "formula/AMORLINC",
+            "formula/COUPDAYBS",
+            "formula/COUPDAYS",
+            "formula/COUPDAYSNC",
+            "formula/COUPNCD",
+            "formula/COUPNUM",
+            "formula/COUPPCD",
+            "formula/DISC",
+            "formula/DURATION",
+            "formula/INTRATE",
+            "formula/MDURATION",
+            "formula/ODDFPRICE",
+            "formula/ODDFYIELD",
+            "formula/ODDLPRICE",
+            "formula/ODDLYIELD",
+            "formula/PRICE",
+            "formula/PRICEDISC",
+            "formula/PRICEMAT",
+            "formula/RECEIVED",
+            "formula/YIELDMAT"
+          ],
+          "value": {
+            "truncation": "basis is truncated to an integer before the day-count table is applied",
+            "0_nasd": "identical dates contribute 0; months count as 30 and the year as 360 after NASD rewrites: paired 31s become 30; else a leading 31 becomes 30; else a leading 30 plus a trailing 31 rewrites the trailing day unless the leading day is under 30; both last-of-February days become 30; a leading last-of-February alone becomes 30",
+            "1_actual_actual": "identical dates contribute 0; intervals longer than a year use the mean length of every calendar year from start through end; shorter intervals use 365 except 366 when both dates sit in a leap year, a leap day lies between them, or either date is 29 Feb. An interval is at most one year when the years match, or when the later year is one greater and its month-day is on or before the earlier month-day",
+            "2_actual_360": "true day difference over a 360-day year",
+            "3_actual_365": "true day difference over a 365-day year",
+            "4_european": "identical dates contribute 0; 31 on either side becomes 30; February is never rewritten"
+          },
+          "viewer_relevance": "Apply the NASD coupon basis table (including February last-day rewrites) to these bond functions; do not use YEARFRAC's Feb-28-to-30 table here.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.874 Part 1 §18.17.7.2, ACCRINT (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.907 Part 1 §18.17.7.57, COUPDAYBS (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.933 Part 1 §18.17.7.91, DISC (c)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1020 Part 1 §18.17.7.257, PRICE (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1075 Part 1 §18.17.7.355, YIELDMAT (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.coupnumIntegerDatesAndEpoch",
+          "kind": "behavior",
+          "subject": "formula/COUPNUM",
+          "value": {
+            "dates": "settlement and maturity are truncated to integers",
+            "near_epoch": "when the month gap from settlement to maturity is not a multiple of the coupon-period month count and settlement sits less than one coupon period after serial day 1, the result is #NUM!"
+          },
+          "viewer_relevance": "Integer-truncate COUPNUM dates and surface #NUM! on the near-epoch coupon-count edge case.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.911 Part 1 §18.17.7.61, COUPNUM (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.911 Part 1 §18.17.7.61, COUPNUM (c)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.discRedemptionDenomAndUnits",
+          "kind": "behavior",
+          "subject": "formula/DISC",
+          "value": {
+            "units": "pr and redemption are amounts per 100 face units of whatever currency is in use, not a dollar-only scale",
+            "formula": "the denominator is redemption, not par"
+          },
+          "viewer_relevance": "Scale DISC per 100 face units and divide by redemption rather than par.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.933 Part 1 §18.17.7.91, DISC (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.933 Part 1 §18.17.7.91, DISC (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.933 Part 1 §18.17.7.91, DISC (d)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.durationIntrateSemantics",
+          "kind": "behavior",
+          "subject": [
+            "formula/DURATION",
+            "formula/INTRATE",
+            "formula/MDURATION"
+          ],
+          "value": {
+            "duration": "DURATION is the present-value-weighted average life of the bond's cash flows (each weight is that flow's present value divided by price), not a US-dollar-only statistic",
+            "mduration_map": "frequency is coupons per year, yld is the market yield, and the nested Macaulay helper takes settlement, maturity, coupon, yld, frequency, plus optional basis",
+            "intrate_redemption": "INTRATE redemption is the cash received at maturity, not an annual-yield figure"
+          },
+          "viewer_relevance": "Treat DURATION as Macaulay-style weighted life, map MDURATION's formula symbols, and keep INTRATE redemption as maturity proceeds.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.943 Part 1 §18.17.7.101, DURATION (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.943 Part 1 §18.17.7.101, DURATION (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.977 Part 1 §18.17.7.171, INTRATE (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.991 Part 1 §18.17.7.208, MDURATION (b)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.oddPeriodRedemptionPriceGuards",
+          "kind": "behavior",
+          "subject": [
+            "formula/ODDFPRICE",
+            "formula/ODDFYIELD",
+            "formula/ODDLPRICE",
+            "formula/ODDLYIELD"
+          ],
+          "value": {
+            "currency": "odd-period price and yield helpers are not tied to US dollars",
+            "redemption": "ODDFPRICE and ODDLPRICE return #NUM! when redemption is zero or negative",
+            "yield_price": "ODDFYIELD and ODDLYIELD return #NUM! when rate is negative or when pr is zero or negative"
+          },
+          "viewer_relevance": "Keep odd first/last coupon helpers currency-neutral and reject non-positive redemption or quoted price as Excel does.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1008 Part 1 §18.17.7.241, ODDFPRICE (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1008 Part 1 §18.17.7.241, ODDFPRICE (c)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1009 Part 1 §18.17.7.242, ODDFYIELD (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1009 Part 1 §18.17.7.242, ODDFYIELD (c)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1010 Part 1 §18.17.7.243, ODDLPRICE (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1010 Part 1 §18.17.7.243, ODDLPRICE (c)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1011 Part 1 §18.17.7.244, ODDLYIELD (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1011 Part 1 §18.17.7.244, ODDLYIELD (c)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.priceFamilyCurrencyNeutral",
+          "kind": "behavior",
+          "subject": [
+            "formula/PRICE",
+            "formula/PRICEDISC",
+            "formula/PRICEMAT"
+          ],
+          "value": {
+            "currency": "PRICE, PRICEDISC, and PRICEMAT are not required to be US-dollar specific"
+          },
+          "viewer_relevance": "Evaluate regular and discounted price helpers in any currency unit.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1020 Part 1 §18.17.7.257, PRICE (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1021 Part 1 §18.17.7.258, PRICEDISC (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1022 Part 1 §18.17.7.259, PRICEMAT (b)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.tbillSettlementMaturity",
+          "kind": "behavior",
+          "subject": [
+            "formula/TBILLPRICE",
+            "formula/TBILLYIELD"
+          ],
+          "value": {
+            "scope": "neither helper is limited to US dollars or to Treasury bills",
+            "dates": "#NUM! when settlement is on or after maturity, not only when it is strictly later"
+          },
+          "viewer_relevance": "Treat T-bill helpers as generic discount instruments and error when settlement is not strictly before maturity.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1052 Part 1 §18.17.7.319, TBILLPRICE (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1052 Part 1 §18.17.7.319, TBILLPRICE (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1053 Part 1 §18.17.7.320, TBILLYIELD (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1053 Part 1 §18.17.7.320, TBILLYIELD (b)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.yieldFebEndBasisAndUnits",
+          "kind": "mapping",
+          "subject": [
+            "formula/YIELD",
+            "formula/YIELDDISC"
+          ],
+          "value": {
+            "basis_0": "truncated 0 (or omitted) treats months as 30-day and the year as 360, rewriting Feb 28 or 29 to Feb 30 and rewriting 31 to 30 even when the other date is a Feb 28 or 29",
+            "basis_1": "actual days; year length 366 if the span contains a leap day, else 365",
+            "basis_2_3": "same actual-day count as code 1, but the year is 360 (code 2) or always 365 (code 3)",
+            "basis_4": "European 30/360 that also rewrites Feb 28 or 29 to Feb 30 and 31 to 30",
+            "units": "pr and redemption are per 100 face units of the active currency; YIELD's rate is the annual coupon rate"
+          },
+          "viewer_relevance": "Use YEARFRAC-style February-to-30 rewrites on YIELD and YIELDDISC, and scale price and redemption per 100 face units.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1073 Part 1 §18.17.7.353, YIELD (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1073 Part 1 §18.17.7.353, YIELD (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1073 Part 1 §18.17.7.353, YIELD (c)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1073 Part 1 §18.17.7.353, YIELD (d)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1074 Part 1 §18.17.7.354, YIELDDISC (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1074 Part 1 §18.17.7.354, YIELDDISC (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1074 Part 1 §18.17.7.354, YIELDDISC (c)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.yieldmatIssueAndRateGuards",
+          "kind": "behavior",
+          "subject": "formula/YIELDMAT",
+          "value": {
+            "pr": "quoted price is per 100 face units of the active currency",
+            "errors": "#NUM! when pr is zero or negative, when rate is negative, or when issue is on or after settlement"
+          },
+          "viewer_relevance": "Scale YIELDMAT price per 100 units and reject non-positive price, negative coupon, or issue not strictly before settlement.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1075 Part 1 §18.17.7.355, YIELDMAT (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1075 Part 1 §18.17.7.355, YIELDMAT (c)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1075 Part 1 §18.17.7.355, YIELDMAT (d)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.annuityPaymentTypeRules",
+          "kind": "behavior",
+          "subject": [
+            "formula/FV",
+            "formula/IPMT",
+            "formula/NPER",
+            "formula/PMT",
+            "formula/PPMT",
+            "formula/PV",
+            "formula/RATE"
+          ],
+          "value": {
+            "type": "type is not truncated; omitted type is 0; any nonzero type is treated as beginning-of-period (1) rather than #NUM!",
+            "fv": "FV leaves nper untruncated and returns 0 when both pmt and pv are omitted",
+            "ipmt_per": "IPMT requires 1 ≤ per < nper+1, else #NUM!",
+            "pmt_nper": "PMT returns #DIV/0! when nper is 0",
+            "ppmt_per": "PPMT returns #NUM! when per is below 1 or above nper",
+            "rate_solver": "RATE is not required to use an iterative search"
+          },
+          "viewer_relevance": "Treat annuity type as an untruncated 0/nonzero switch, apply the per and nper error cases, and allow FV with both cash arguments missing.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.956 Part 1 §18.17.7.129, FV (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.956 Part 1 §18.17.7.129, FV (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.956 Part 1 §18.17.7.129, FV (d)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.956 Part 1 §18.17.7.129, FV (e)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.978 Part 1 §18.17.7.172, IPMT (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.978 Part 1 §18.17.7.172, IPMT (d)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.978 Part 1 §18.17.7.172, IPMT (f)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1004 Part 1 §18.17.7.235, NPER (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1016 Part 1 §18.17.7.253, PMT (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1019 Part 1 §18.17.7.256, PPMT (d)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1025 Part 1 §18.17.7.263, PV (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1027 Part 1 §18.17.7.270, RATE (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1027 Part 1 §18.17.7.270, RATE (c)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.cumipmtCumprincPeriodBounds",
+          "kind": "behavior",
+          "subject": [
+            "formula/CUMIPMT",
+            "formula/CUMPRINC"
+          ],
+          "value": {
+            "end_vs_nper": "#NUM! when end_period exceeds nper",
+            "truncation": "start-period and end-period are truncated to integers"
+          },
+          "viewer_relevance": "Integer-truncate CUMIPMT and CUMPRINC period indexes and error when the window runs past nper.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.917 Part 1 §18.17.7.72, CUMIPMT (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.917 Part 1 §18.17.7.72, CUMIPMT (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.918 Part 1 §18.17.7.73, CUMPRINC (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.918 Part 1 §18.17.7.73, CUMPRINC (b)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.depreciationPeriodGuards",
+          "kind": "behavior",
+          "subject": [
+            "formula/DB",
+            "formula/DDB",
+            "formula/VDB"
+          ],
+          "value": {
+            "db": "#NUM! when period exceeds life with month omitted or 12, or when period exceeds life+1; the optional month slot is a single optional argument",
+            "ddb": "#NUM! when cost is negative or when period exceeds life",
+            "vdb": "#NUM! when start-period exceeds end-period or end-period exceeds life; cost below salvage yields 0"
+          },
+          "viewer_relevance": "Map DB, DDB, and VDB period and cost/salvage failures to Excel's #NUM! and zero outcomes.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.924 Part 1 §18.17.7.80, DB (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.924 Part 1 §18.17.7.80, DB (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.927 Part 1 §18.17.7.83, DDB (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.927 Part 1 §18.17.7.83, DDB (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1066 Part 1 §18.17.7.342, VDB (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1066 Part 1 §18.17.7.342, VDB (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1066 Part 1 §18.17.7.342, VDB (c)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.xirrXnpvCashFlowRules",
+          "kind": "behavior",
+          "subject": [
+            "formula/XIRR",
+            "formula/XNPV",
+            "formula/IRR"
+          ],
+          "value": {
+            "solver": "neither XIRR nor IRR is required to use an iterative search",
+            "xirr_dates": "dates outside the active date-base window yield #VALUE!, not #NUM!; dates may precede the first date",
+            "xirr_signs": "#NUM! when the cash-flow series never changes sign (needs both a credit and a debit)",
+            "xnpv_rate": "#NUM! when rate is zero or negative"
+          },
+          "viewer_relevance": "Allow mixed date order in XIRR, require both cash-flow signs, map out-of-range dates to #VALUE!, and reject non-positive XNPV rates.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.979 Part 1 §18.17.7.173, IRR (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1070 Part 1 §18.17.7.349, XIRR (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1070 Part 1 §18.17.7.349, XIRR (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1070 Part 1 §18.17.7.349, XIRR (c)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1070 Part 1 §18.17.7.349, XIRR (d)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1071 Part 1 §18.17.7.350, XNPV (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.npvAndIspmt",
+          "kind": "behavior",
+          "subject": [
+            "formula/NPV",
+            "formula/ISPMT"
+          ],
+          "value": {
+            "npv": "numeric values and numeric text are included; empty cells, logicals, and non-numeric text are skipped",
+            "ispmt_per": "per has no 1-through-nper window",
+            "ispmt_nper": "#DIV/0! when nper is 0"
+          },
+          "viewer_relevance": "Filter NPV inputs like Excel and leave ISPMT's period index unbounded except for a zero-nper divide error.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.980 Part 1 §18.17.7.184, ISPMT (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.980 Part 1 §18.17.7.184, ISPMT (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1005 Part 1 §18.17.7.236, NPV (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500SecuritiesFunctions.bondArgsAllowRanges",
+          "kind": "behavior",
+          "subject": [
+            "formula/DISC",
+            "formula/DURATION",
+            "formula/INTRATE",
+            "formula/IRR",
+            "formula/MDURATION",
+            "formula/NPV",
+            "formula/ODDFPRICE",
+            "formula/ODDFYIELD",
+            "formula/ODDLPRICE",
+            "formula/ODDLYIELD",
+            "formula/PRICE",
+            "formula/PRICEDISC",
+            "formula/PRICEMAT",
+            "formula/RECEIVED",
+            "formula/TBILLPRICE",
+            "formula/TBILLYIELD",
+            "formula/XIRR",
+            "formula/XNPV",
+            "formula/YIELD",
+            "formula/YIELDDISC",
+            "formula/YIELDMAT"
+          ],
+          "value": {
+            "range_args": "these callees skip implicit intersection on every argument except IRR (values only), NPV (all but rate), XIRR (all but guess), and XNPV (all but rate)"
+          },
+          "viewer_relevance": "Pass full ranges into these bond and cash-flow helpers instead of collapsing them with implicit intersection.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.860 Part 1 §18.17.2, Syntax (f)"
             }
           ],
           "confidence": "spec-stated"
