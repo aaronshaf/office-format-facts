@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "642a8edd5ced0d483428814d7ece8d4ae48af4d8977ecfd091c9988398d4855f",
+  "sources_sha256": "45c0fb4b0112ed8fb12e3fc409814ec0519245d3b967989811d54f14a7a1b99b",
   "counts": {
-    "fact_sets": 312,
-    "facts": 4829,
+    "fact_sets": 314,
+    "facts": 4866,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -77787,6 +77787,785 @@
             }
           ],
           "confidence": "inferred"
+        }
+      ]
+    },
+    "sml-oi29500-formula-syntax": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-oi29500-formula-syntax",
+      "facts": [
+        {
+          "id": "sml.oi29500FormulaSyntax.restrictedFormulaContexts",
+          "kind": "behavior",
+          "subject": [
+            "worksheet/sheetData/row/c/f",
+            "definedName",
+            "conditionalFormatting/cfRule/@formula",
+            "dataValidation/@formula1",
+            "dataValidation/@formula2"
+          ],
+          "value": {
+            "contexts": "Excel adds its own limits beyond ECMA-376 for structure references, conditional-formatting formulas, data-validation formulas, defined-name formulas, pivot-table formulas, chart-sheet formulas, R1C1 formulas, external-name formulas, and OLE link formulas"
+          },
+          "viewer_relevance": "Route each formula to the matching Office restriction profile instead of treating every cell formula the same.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.859 Part 1 §18.17, Formulas"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.structuredTableRefs",
+          "kind": "behavior",
+          "subject": "worksheet/sheetData/row/c/f",
+          "value": {
+            "rule": "Excel accepts structured table references inside ordinary cell formulas even where the base standard is silent"
+          },
+          "viewer_relevance": "Parse table-style structured references in f text the way Excel does, not only classical A1 ranges.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.860 Part 1 §18.17.2, Syntax"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.arrayVsScalarRangeSemantics",
+          "kind": "behavior",
+          "subject": "worksheet/sheetData/row/c/f",
+          "value": {
+            "array_entered": "every range argument expands to its full extent; array results spill across all shared cells, with surplus cells taking #N/A when the spill area is larger than the result",
+            "scalar": "implicit intersection runs on arguments unless the callee allows a range; an array result keeps only the top-left value; failed implicit intersection yields #VALUE!"
+          },
+          "viewer_relevance": "Branch range handling on whether the formula is array-entered before applying implicit intersection.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.860 Part 1 §18.17.2, Syntax"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.arithmeticNumericModel",
+          "kind": "value-space",
+          "subject": "worksheet/sheetData/row/c/f",
+          "value": {
+            "representation": "binary64 per IEC 60559 with denormalized values excluded from the active set"
+          },
+          "viewer_relevance": "Evaluate arithmetic on normalized double precision and do not emulate denormal gradual underflow.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.860 Part 1 §18.17.2, Syntax"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.870 Part 1 §18.17.5.2, Precision"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.logicalZeroTest",
+          "kind": "behavior",
+          "subject": "worksheet/sheetData/row/c/f",
+          "value": {
+            "false": "an expression evaluating to 0 tests false",
+            "true": "any other nonzero numeric value tests true; non-numeric truth is not implied"
+          },
+          "viewer_relevance": "Use Excel's numeric-only logical test when evaluating operators and IF-like conditions.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.862 Part 1 §18.17.2.2, Operators"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.gettingDataLiteral",
+          "kind": "behavior",
+          "subject": [
+            "worksheet/sheetData/row/c/f",
+            "worksheet/sheetData/row/c/v"
+          ],
+          "value": {
+            "constant": "#GETTING_DATA is a stored formula constant and a recognized error token for async data still loading"
+          },
+          "viewer_relevance": "Preserve #GETTING_DATA in saved formulas and treat it like other error literals during evaluation.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.861 Part 1 §18.17.2.1, Constants"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.869 Part 1 §18.17.3, Error values"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.externalWorkbookIndex",
+          "kind": "behavior",
+          "subject": "worksheet/sheetData/row/c/f",
+          "value": {
+            "nonzero_bracket_index": "selects an external workbook from the external-link collection rather than the current book"
+          },
+          "viewer_relevance": "Resolve bracketed book indices through externalLink parts when dereferencing cross-workbook references.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.863 Part 1 §18.17.2.3, Cell References"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.threeDRefsInArrays",
+          "kind": "behavior",
+          "subject": "worksheet/sheetData/row/c/f",
+          "value": {
+            "rule": "three-dimensional references are allowed in multi-cell and array formulas under the same limits as single-cell formulas"
+          },
+          "viewer_relevance": "Do not reject 3D references solely because the formula spans multiple cells.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.863 Part 1 §18.17.2.3, Cell References"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.r1c1RelativeOffsetDirection",
+          "kind": "behavior",
+          "subject": "worksheet/sheetData/row/c/f",
+          "value": {
+            "negative": "offsets left or up for columns and rows respectively",
+            "positive": "offsets right or down for columns and rows respectively"
+          },
+          "viewer_relevance": "Apply R1C1 bracket offsets with Excel's row-versus-column sign mapping.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.865 Part 1 §18.17.2.3.2, R1C1-Style Cell Reference"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.functionsAlwaysYield",
+          "kind": "behavior",
+          "subject": "worksheet/sheetData/row/c/f",
+          "value": {
+            "rule": "every function call produces a value; optional results are not left undefined"
+          },
+          "viewer_relevance": "Model functions as always returning a scalar or error, never void.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.866 Part 1 §18.17.2.4, Functions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.nameDisambiguationPrefix",
+          "kind": "behavior",
+          "subject": [
+            "definedName",
+            "workbook/externalReferences/externalReference"
+          ],
+          "value": {
+            "prefix": "duplicate external names are prefixed with the relationship index and an exclamation mark; index 0 means the current workbook",
+            "invalid_form": "names beginning with backslash followed by a name character are rejected on load and creation"
+          },
+          "viewer_relevance": "Decode external name prefixes from relationship order and refuse backslash-prefixed name tokens.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.867 Part 1 §18.17.2.5, Names"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.textExpressionLengthCap",
+          "kind": "value-space",
+          "subject": "worksheet/sheetData/row/c/f",
+          "value": {
+            "limit": "expressions whose evaluated text exceeds 32767 characters are coerced to #VALUE!"
+          },
+          "viewer_relevance": "Cap string expression results at 32767 code units before they leave the formula engine.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.868 Part 1 §18.17.2.6, Types and Values"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.significandExponentBounds",
+          "kind": "value-space",
+          "subject": "worksheet/sheetData/row/c/f",
+          "value": {
+            "m": "integer significand with absolute value from 2^52 up to but not including 2^53",
+            "n": "integer exponent from -1074 through 971 inclusive"
+          },
+          "viewer_relevance": "Keep internal (m,n) pairs inside Excel's tightened significand and exponent windows.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.870 Part 1 §18.17.5.2, Precision"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.floatRangeAndUnderflow",
+          "kind": "value-space",
+          "subject": "worksheet/sheetData/row/c/f",
+          "value": {
+            "max": "2^1024 minus 2^971",
+            "min": "negative of max",
+            "smallest_positive": "2^-1022",
+            "subnormal": "raw magnitudes below smallest positive are read as 0"
+          },
+          "viewer_relevance": "Clamp displayed doubles to Excel's extrema and flush tinier positives to zero.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.871 Part 1 §18.17.5.4, Interpretation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.arrayFormulaRefAttribute",
+          "kind": "behavior",
+          "subject": [
+            "worksheet/sheetData/row/c/f/@ref",
+            "worksheet/sheetData/row/c/f"
+          ],
+          "value": {
+            "attribute": "array and shared formulas record their spill anchor on ref, not on an r attribute"
+          },
+          "viewer_relevance": "Read the f/@ref anchor when locating the master cell for array formulas.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.872 Part 1 §18.17.6.3, Array Formulas"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.workbookDefinedNamesLocation",
+          "kind": "packaging",
+          "subject": [
+            "workbook/definedNames",
+            "definedName"
+          ],
+          "value": {
+            "location": "workbook-level names live in the workbook part's definedNames container, not in individual worksheet parts"
+          },
+          "viewer_relevance": "Load name definitions from the workbook definedNames block rather than per-sheet XML.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.873 Part 1 §18.17.6.5, Name Representation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500FormulaSyntax.moveIgnoresAbsRelSemantics",
+          "kind": "behavior",
+          "subject": "worksheet/sheetData/row/c/f",
+          "value": {
+            "rule": "Excel does not tie cut-and-paste or move updates to whether references were entered absolute or relative"
+          },
+          "viewer_relevance": "Do not expect $ anchors alone to predict how references rewrite after a sheet move.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.863 Part 1 §18.17.2.3, Cell References"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-oi29500-lookup-text-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-oi29500-lookup-text-functions",
+      "facts": [
+        {
+          "id": "sml.oi29500LookupTextFunctions.addressBoundsErrors",
+          "kind": "behavior",
+          "subject": "formula/ADDRESS",
+          "value": {
+            "invalid_row_col_or_type": "bad row or column numbers below 1 or an out-of-range ref-type code yield #VALUE!, not #NUM!"
+          },
+          "viewer_relevance": "Map ADDRESS validation failures to #VALUE! when row, column, or type are out of range.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.877 Part 1 §18.17.7.6, ADDRESS"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.areasEmptyReference",
+          "kind": "behavior",
+          "subject": "formula/AREAS",
+          "value": {
+            "empty": "a reference covering zero areas returns #NULL! instead of #NUM!"
+          },
+          "viewer_relevance": "Surface #NULL! when AREAS sees no constituent rectangles.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.880 Part 1 §18.17.7.10, AREAS"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.cellCategoryExtras",
+          "kind": "mapping",
+          "subject": "formula/CELL",
+          "value": {
+            "coord": "category coord returns a text address shaped like dollar-A colon dollar-column dollar-row for the referenced cell",
+            "sheet": "category sheet returns the number 1",
+            "locale_strings": "most locales accept English category tokens; a fixed list may also accept translated tokens, but only English is guaranteed on unknown locales",
+            "format": "category format inspects the upper-left cell number-format code and returns a short type tag (D1 through D9 for date-time leading patterns, otherwise G, C, P, S, F, comma grouping, or parentheses suffixes per Office rules)"
+          },
+          "viewer_relevance": "Honor CELL coord and sheet categories, prefer English tokens, and derive format tags from numFmt patterns not cell display text alone.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.896 Part 1 §18.17.7.34, CELL"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.cleanControlRanges",
+          "kind": "behavior",
+          "subject": "formula/CLEAN",
+          "value": {
+            "removed": "strips C0 controls U+0000 through U+001F and also U+0080 through U+009F, not only the low control block"
+          },
+          "viewer_relevance": "Delete both ASCII and Latin-1 supplemental control codes when emulating CLEAN.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.898 Part 1 §18.17.7.40, CLEAN"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.dollarDecimalCap",
+          "kind": "value-space",
+          "subject": [
+            "formula/DOLLAR",
+            "formula/USDOLLAR"
+          ],
+          "value": {
+            "num_decimal": "values above 127 yield #VALUE!",
+            "formatting": "thousands separator, decimal mark, and currency glyph follow host conventions rather than a fixed US pattern"
+          },
+          "viewer_relevance": "Reject oversized decimal-place arguments and localize currency text like Excel.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.936 Part 1 §18.17.7.94, DOLLAR"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1060 Part 1 §18.17.7.336, USDOLLAR"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.errorTypeGettingData",
+          "kind": "mapping",
+          "subject": "formula/ERROR.TYPE",
+          "value": {
+            "codes": "returns integers 1 through 7 for the standard errors and 8 for #GETTING_DATA"
+          },
+          "viewer_relevance": "Extend ERROR.TYPE tables with code 8 when async cells still show #GETTING_DATA.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.949 Part 1 §18.17.7.110, ERROR.TYPE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.findSearchStartMinimum",
+          "kind": "value-space",
+          "subject": [
+            "formula/FIND",
+            "formula/FINDB",
+            "formula/SEARCH",
+            "formula/SEARCHB"
+          ],
+          "value": {
+            "start_pos": "first-position arguments must be at least 1; zero is invalid",
+            "find_vs_search": "FIND family is case-sensitive; SEARCH family allows wildcards; Office uses FIND on any language and reserves FINDB and SEARCHB for DBCS locales"
+          },
+          "viewer_relevance": "Require 1-based start indexes and pick the byte variants only when measuring DBCS text.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.950 Part 1 §18.17.7.119, FIND"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.951 Part 1 §18.17.7.120, FINDB"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1037 Part 1 §18.17.7.285, SEARCH"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1038 Part 1 §18.17.7.286, SEARCHB"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.fixedNumericFormatting",
+          "kind": "behavior",
+          "subject": "formula/FIXED",
+          "value": {
+            "number": "the value argument is not truncated to integer before formatting",
+            "decimals": "decimal-places argument is truncated toward zero",
+            "grouping": "TRUE suppresses locale digit-grouping symbols; FALSE or omitted keeps grouping"
+          },
+          "viewer_relevance": "Format FIXED with fractional numbers intact, integer-truncated decimal count, and locale-aware grouping toggles.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.953 Part 1 §18.17.7.124, FIXED"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.hlookupRowIndex",
+          "kind": "behavior",
+          "subject": "formula/HLOOKUP",
+          "value": {
+            "row_index": "the returned row index is truncated to an integer before use"
+          },
+          "viewer_relevance": "Floor fractional HLOOKUP row indexes like Excel.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.961 Part 1 §18.17.7.143, HLOOKUP"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.ifNestingAndIferror",
+          "kind": "behavior",
+          "subject": [
+            "formula/IF",
+            "formula/IFERROR"
+          ],
+          "value": {
+            "if_nesting": "true and false branches may nest IF calls to whatever depth the host allows, not only seven levels",
+            "iferror_errors": "IFERROR traps #GETTING_DATA in addition to the seven canonical errors"
+          },
+          "viewer_relevance": "Do not cap IF nesting at seven and treat #GETTING_DATA as trap-eligible in IFERROR.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.963 Part 1 §18.17.7.147, IF"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.964 Part 1 §18.17.7.148, IFERROR"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.indexIndirectReference",
+          "kind": "behavior",
+          "subject": [
+            "formula/INDEX",
+            "formula/INDIRECT"
+          ],
+          "value": {
+            "index_single_row": "when the array has exactly one row, row-number selects a column instead",
+            "indirect_length": "textual references longer than 255 characters yield #VALUE!",
+            "indirect_forms": "INDIRECT accepts A1, R1C1, defined names, structure references, or string cell addresses"
+          },
+          "viewer_relevance": "Swap INDEX row and column roles on single-row arrays and police INDIRECT text length and reference kinds.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.973 Part 1 §18.17.7.166, INDEX"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.974 Part 1 §18.17.7.167, INDIRECT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.infoSystemQueries",
+          "kind": "mapping",
+          "subject": "formula/INFO",
+          "value": {
+            "memory": "memavail, memused, and totmem always return #N/A",
+            "mode": "category mode returns 1",
+            "osreturncode": "category ostreturncode returns 0",
+            "setlang": "category setlang returns locale text",
+            "result_type": "answers may be text or number depending on category"
+          },
+          "viewer_relevance": "Stub legacy INFO memory probes to #N/A and implement the extra mode, osreturncode, and setlang categories.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.975 Part 1 §18.17.7.168, INFO"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.byteTextMeasureDbcs",
+          "kind": "behavior",
+          "subject": [
+            "formula/FINDB",
+            "formula/LEFTB",
+            "formula/LENB",
+            "formula/MIDB",
+            "formula/REPLACEB",
+            "formula/RIGHTB",
+            "formula/SEARCHB"
+          ],
+          "value": {
+            "dbcs_locales": "Japanese, simplified and traditional Chinese, and Korean count each double-byte code unit as two bytes and single-byte as one",
+            "non_dbcs": "every character counts as one byte when the UI language is not DBCS",
+            "left_right_mid": "LEFT and RIGHT work on any language; their B variants always measure bytes"
+          },
+          "viewer_relevance": "Mirror Excel byte math when evaluating B-suffix text functions under the active display language.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.951 Part 1 §18.17.7.120, FINDB"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.981 Part 1 §18.17.7.191, LEFT"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.982 Part 1 §18.17.7.192, LEFTB"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.983 Part 1 §18.17.7.193, LEN"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.984 Part 1 §18.17.7.194, LENB"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.992 Part 1 §18.17.7.210, MID"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.993 Part 1 §18.17.7.211, MIDB"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1029 Part 1 §18.17.7.272, REPLACE"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1030 Part 1 §18.17.7.273, REPLACEB"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1031 Part 1 §18.17.7.275, RIGHT"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1032 Part 1 §18.17.7.276, RIGHTB"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.midSubstringBounds",
+          "kind": "behavior",
+          "subject": [
+            "formula/MID",
+            "formula/MIDB"
+          ],
+          "value": {
+            "start_minimum": "start position below 1 is #VALUE!",
+            "past_end": "start beyond string length returns empty text; partial runs return the tail from start onward",
+            "midb_positions": "MIDB counts start and length in bytes, not characters"
+          },
+          "viewer_relevance": "Apply MID and MIDB edge cases with 1-based starts, empty tails, and byte-accurate MIDB slicing.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.992 Part 1 §18.17.7.210, MID"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.993 Part 1 §18.17.7.211, MIDB"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.matchLookupShape",
+          "kind": "behavior",
+          "subject": "formula/MATCH",
+          "value": {
+            "not_found": "no match yields #N/A instead of #NUM!",
+            "lookup_array": "lookup array must be a single row or a single column; otherwise #N/A"
+          },
+          "viewer_relevance": "Validate MATCH vectors are one-dimensional and surface #N/A for misses.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.990 Part 1 §18.17.7.204, MATCH"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.nCoercion",
+          "kind": "behavior",
+          "subject": "formula/N",
+          "value": {
+            "arrays": "arrays are not special; non-numeric values including text coerce to 0 the same as other non-numbers"
+          },
+          "viewer_relevance": "Do not expand N across array elements; return scalar zero for non-numeric input.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.998 Part 1 §18.17.7.223, N"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.offsetAndRowsRefs",
+          "kind": "behavior",
+          "subject": [
+            "formula/OFFSET",
+            "formula/ROWS"
+          ],
+          "value": {
+            "offset_size": "height and width may be negative to grow the reference in the opposite direction",
+            "rows_union": "ROWS on a union of disjoint ranges returns #REF! instead of #NULL!"
+          },
+          "viewer_relevance": "Permit signed OFFSET dimensions and map multi-area ROWS to #REF!.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1012 Part 1 §18.17.7.245, OFFSET"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1035 Part 1 §18.17.7.282, ROWS"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.replaceStartMinimum",
+          "kind": "value-space",
+          "subject": [
+            "formula/REPLACE",
+            "formula/REPLACEB"
+          ],
+          "value": {
+            "start_pos": "replacement start must be at least 1 for both character and byte variants"
+          },
+          "viewer_relevance": "Reject zero-based REPLACE and REPLACEB starts.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1029 Part 1 §18.17.7.272, REPLACE"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1030 Part 1 §18.17.7.273, REPLACEB"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.substituteOccurrence",
+          "kind": "value-space",
+          "subject": "formula/SUBSTITUTE",
+          "value": {
+            "occurrence": "instance number less than or equal to zero is #VALUE!"
+          },
+          "viewer_relevance": "Treat non-positive SUBSTITUTE occurrence indexes as errors.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1046 Part 1 §18.17.7.304, SUBSTITUTE"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500LookupTextFunctions.typeValueVlookup",
+          "kind": "behavior",
+          "subject": [
+            "formula/TYPE",
+            "formula/VALUE",
+            "formula/VLOOKUP"
+          ],
+          "value": {
+            "type": "TYPE accepts any value except a bare reference, which is disallowed",
+            "value_parse": "VALUE returns #VALUE! when the text is not a recognizable number, currency, date, or time literal",
+            "vlookup_sort": "ascending order in the left column is required only when the range-lookup flag is TRUE or omitted"
+          },
+          "viewer_relevance": "Block TYPE on references, strict-parse VALUE text, and gate VLOOKUP binary search on the range-lookup flag.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1059 Part 1 §18.17.7.334, TYPE"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1061 Part 1 §18.17.7.337, VALUE"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1067 Part 1 §18.17.7.343, VLOOKUP"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
