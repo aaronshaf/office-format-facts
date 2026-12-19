@@ -1,0 +1,306 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-oi29500-styles",
+  "facts": [
+    {
+      "id": "sml.oi29500Styles.alignmentValueLimits",
+      "kind": "value-space",
+      "subject": ["styles/cellXfs/xf/alignment/@textRotation", "styles/cellXfs/xf/alignment/@indent", "styles/cellXfs/xf/alignment/@readingOrder"],
+      "value": {
+        "textRotation": "0 through 180 keep their standard meaning; 255 is Office's vertical-text marker",
+        "indent": "at most 255",
+        "readingOrder": "0, 1, or 2 only"
+      },
+      "viewer_relevance": "Map textRotation 255 to stacked vertical text instead of an angle, and clamp indent to 255.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.693 Part 1 §18.8.1 alignment (Alignment)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.alignmentDefaults",
+      "kind": "default",
+      "subject": "styles/cellXfs/xf/alignment",
+      "value": {
+        "horizontal": "general",
+        "vertical": "bottom",
+        "textRotation": 0,
+        "wrapText": false,
+        "indent": 0,
+        "relativeIndent": 0,
+        "justifyLastLine": false,
+        "shrinkToFit": false,
+        "readingOrder": 0
+      },
+      "viewer_relevance": "When an alignment attribute is absent, use general horizontal, bottom vertical, and no wrap, indent, rotation, or shrink.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.693 Part 1 §18.8.1 alignment (Alignment)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.colorTypePriority",
+      "kind": "behavior",
+      "subject": ["styles/fills/fill/patternFill/bgColor", "styles/fills/fill/patternFill/fgColor", "styles/tabColor"],
+      "value": {
+        "priority": "when a color carries more than one of auto, indexed, rgb, and theme, Office ranks them auto lowest, then indexed, then rgb, then theme",
+        "roundtrip": "only the highest-ranked color type survives a load and save cycle"
+      },
+      "viewer_relevance": "If a color element names several types, keep the theme color (or the highest-ranked type) and expect the others to vanish after a Word-style round trip.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.694 Part 1 §18.8.3 bgColor (Background Color)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.704 Part 1 §18.8.19 fgColor (Foreground Color)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.borderEdgeNames",
+      "kind": "mapping",
+      "subject": ["styles/borders/border/start", "styles/borders/border/end", "styles/borders/border/left", "styles/borders/border/right"],
+      "value": {
+        "start": "leading edge border is written as left",
+        "end": "trailing edge border is written as right"
+      },
+      "viewer_relevance": "Accept start and end as aliases for left and right on read, but emit left and right when writing.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.702 Part 1 §18.8.16 end (Trailing Edge Border)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.715 Part 1 §18.8.37 start (Leading Edge Border)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.borderAndProtectionDefaults",
+      "kind": "default",
+      "subject": ["styles/borders/border/@diagonalUp", "styles/borders/border/@diagonalDown", "styles/cellXfs/xf/protection/@locked", "styles/cellXfs/xf/protection/@hidden"],
+      "value": {
+        "diagonalUp": false,
+        "diagonalDown": false,
+        "locked": true,
+        "hidden": false
+      },
+      "viewer_relevance": "A cell is locked and visible unless its protection element says otherwise; diagonal borders stay off unless named.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.695 Part 1 §18.8.4 border (Border)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.714 Part 1 §18.8.33 protection (Protection Properties)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.collectionOccurrenceCaps",
+      "kind": "value-space",
+      "subject": ["styles/borders", "styles/fills", "styles/fonts", "styles/cellStyles", "styles/cellXfs", "styles/cellStyleXfs", "styles/dxfs", "styles/colors/indexedColors", "styles/colors/mruColors"],
+      "value": {
+        "borders": "at least 1 and at most 65430 border children",
+        "fills": "at least 1 and at most 65430 fill children",
+        "fonts": "at least 1 and at most 65491 font children",
+        "cellStyles": "at most 65430 cellStyle children",
+        "cellXfs_and_cellStyleXfs": "the combined count of cellXfs xf records and non-built-in cellStyleXfs xf records is at most 65430",
+        "dxfs": "at most 2147483647 dxf children",
+        "indexedColors": "at most 64 rgbColor children",
+        "mruColors": "at most 10 color children"
+      },
+      "viewer_relevance": "Size style tables with these caps in mind; a workbook with a zero-entry borders or fills collection is not one Excel will load.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.696 Part 1 §18.8.5 borders (Borders)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.705 Part 1 §18.8.21 fills (Fills)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.707 Part 1 §18.8.23 fonts (Fonts)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.698 Part 1 §18.8.8 cellStyles (Cell Styles)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.699 Part 1 §18.8.9 cellStyleXfs (Formatting Records)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.700 Part 1 §18.8.10 cellXfs (Cell Formats)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.701 Part 1 §18.8.15 dxfs (Formats)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.709 Part 1 §18.8.27 indexedColors (Color Indexes)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.710 Part 1 §18.8.28 mruColors (MRU Colors)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.fillsReservedSlots",
+      "kind": "behavior",
+      "subject": "styles/fills/fill",
+      "value": {
+        "reserved": "the first two fill entries have fixed meanings, and Excel ignores any deviation from them"
+      },
+      "viewer_relevance": "Keep the first two fill slots at their fixed meanings whatever the file says, and treat only entries from index 2 onward as user fills.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.705 Part 1 §18.8.21 fills (Fills)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.cellStyleLimitsAndBuiltins",
+      "kind": "value-space",
+      "subject": ["styles/cellStyles/cellStyle/@name", "styles/cellStyles/cellStyle/@builtinId", "styles/cellStyles/cellStyle/@iLevel", "styles/cellStyles/cellStyle/@xfId"],
+      "value": {
+        "name": "at most 255 characters, unique across cellStyle entries",
+        "builtinId": "from 0 through 53",
+        "iLevel": "values 0 through 7 apply only to the two outline built-ins (RowLevel and ColLevel); other styles disregard the level",
+        "xfId": "unique across cellStyle entries",
+        "builtin_names": "ID 12 is Emphasis 1, 13 is Emphasis 2, and 14 is Emphasis 3; the standard leaves these undefined"
+      },
+      "viewer_relevance": "Name built-in cell styles 12 through 14 as Emphasis 1 through 3, and ignore iLevel on ordinary styles.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.697 Part 1 §18.8.7 cellStyle (Cell Style)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.cellXfDefinesFormatting",
+      "kind": "behavior",
+      "subject": ["styles/cellXfs/xf", "styles/cellStyleXfs/xf"],
+      "value": {
+        "rule": "a cell's applied formatting is defined only by its cellXfs record; Office does not combine it with the referenced cellStyleXfs record to decide the look of the cell"
+      },
+      "viewer_relevance": "Resolve a cell's font, fill, border, and number format from its cellXfs entry directly; cellStyleXfs matters only for style-level edits that the apply flags allow through.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.699 Part 1 §18.8.9 cellStyleXfs (Formatting Records)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.700 Part 1 §18.8.10 cellXfs (Cell Formats)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.xfApplyFlagDefaults",
+      "kind": "default",
+      "subject": ["styles/cellStyleXfs/xf/@applyAlignment", "styles/cellStyleXfs/xf/@applyBorder", "styles/cellStyleXfs/xf/@applyFill", "styles/cellStyleXfs/xf/@applyFont", "styles/cellStyleXfs/xf/@applyNumberFormat", "styles/cellStyleXfs/xf/@applyProtection", "styles/cellXfs/xf/@applyAlignment", "styles/cellXfs/xf/@applyBorder", "styles/cellXfs/xf/@applyFill", "styles/cellXfs/xf/@applyFont", "styles/cellXfs/xf/@applyNumberFormat", "styles/cellXfs/xf/@applyProtection"],
+      "value": {
+        "cellStyleXfs": "every apply flag defaults to true",
+        "cellXfs": "every apply flag defaults to false",
+        "cellXfs_meaning": "a false flag lets later edits to the parent cellStyleXfs flow into the cell's own xf; a true flag keeps the xf's local formatting, and a local value that differs from the parent must be marked true"
+      },
+      "viewer_relevance": "When an apply flag is missing on a cellXfs entry, treat it as false, so parent style edits still reach that cell.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.721 Part 1 §18.8.45 xf (Format)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.fontChildSequence",
+      "kind": "content-model",
+      "subject": "styles/fonts/font",
+      "value": {
+        "order": ["i", "strike", "condense", "extend", "outline", "shadow", "u", "vertAlign", "sz", "color", "name", "family", "charset", "scheme"]
+      },
+      "viewer_relevance": "Emit font children in this fixed order when writing; the schema presents them as a choice, but Excel expects this sequence.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.706 Part 1 §18.8.22 font (Font)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.fontNameAndFamily",
+      "kind": "value-space",
+      "subject": ["styles/fonts/font/name/@val", "styles/fonts/font/family/@val"],
+      "value": {
+        "name": "from 1 through 31 characters before escaping",
+        "family": "an integer from 0 through 5, read as a font family class, not as a character set"
+      },
+      "viewer_relevance": "Enforce the 31-character name cap on the decoded name, and map family values to the font family class even when they look like charset codes.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.711 Part 1 §18.8.29 name (Font Name)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.703 Part 1 §18.8.18 family (Font Family)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.gradientRanges",
+      "kind": "value-space",
+      "subject": ["styles/fills/fill/gradientFill/@degree", "styles/fills/fill/gradientFill/stop/@position"],
+      "value": {
+        "degree": "a double from -1.7E308 through 1.7E308 inclusive",
+        "position": "a double from 0 through 1 inclusive"
+      },
+      "viewer_relevance": "Clamp gradient stop positions to 0 through 1 before drawing, and accept any finite double angle.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.708 Part 1 §18.8.24 gradientFill (Gradient)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.716 Part 1 §18.8.38 stop (Gradient Stop)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.numFmtBuiltInIds",
+      "kind": "mapping",
+      "subject": "styles/numFmts/numFmt/@numFmtId",
+      "value": {
+        "14": "m/d/yyyy",
+        "22": "m/d/yyyy h:mm",
+        "37": "#,##0_);(#,##0)",
+        "38": "#,##0_);[Red](#,##0)",
+        "39": "#,##0.00_);(#,##0.00)",
+        "40": "#,##0.00_);[Red](#,##0.00)",
+        "47": "mm:ss.0",
+        "55": "yyyy/mm/dd (Korean locale)"
+      },
+      "viewer_relevance": "When a built-in ID is referenced without a numFmts entry, render it with Office's code here rather than the sample code in the standard, which differs for every ID in this list.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.712 Part 1 §18.8.30 numFmt (Number Format)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.numFmtSectionsAndTokens",
+      "kind": "behavior",
+      "subject": ["styles/numFmts/numFmt/@formatCode"],
+      "value": {
+        "three_sections": "with three sections, the first applies to positive numbers, the second to negative numbers, and the third to zero",
+        "ampersand": "& is displayed as a literal character",
+        "percent": "the percent symbol scales any numeric cell value by 100, not only values between 0 and 1",
+        "fraction": "/ acts as a fraction bar only when it sits between digit placeholders (0, #, or ?)",
+        "scientific": "only E+ and E- select scientific notation; e+ and e- are not format characters",
+        "date_year": "date codes e and ee become yyyy outside the JPN and CHT locales, where the standard says yy"
+      },
+      "viewer_relevance": "Parse format sections with this three-section rule, treat & and / as literal or fraction tokens by the stated context, and map e and ee to four-digit years.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.713 Part 1 §18.8.31 numFmts (Number Formats)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.numFmtCountLengthAndIdScope",
+      "kind": "value-space",
+      "subject": ["styles/numFmts/numFmt/@formatCode", "styles/numFmts/numFmt/@numFmtId", "styles/numFmts"],
+      "value": {
+        "formatCode": "fewer than 255 characters, and must follow the en-US format grammar; other locales need their own token rules",
+        "custom_count": "at most 206 custom formats; Office saves files with more but cannot load the extras",
+        "numFmtId_scope": "numFmtId is used for xf references only when the numFmt sits inside numFmts; otherwise it is ignored"
+      },
+      "viewer_relevance": "Cap custom formats at 206 and format codes below 255 characters, and ignore a numFmtId that appears outside a numFmts container.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.712 Part 1 §18.8.30 numFmt (Number Format)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.713 Part 1 §18.8.31 numFmts (Number Formats)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.styleSheetCompleteness",
+      "kind": "invariant",
+      "subject": "styles/styleSheet",
+      "value": {
+        "rule": "although the schema lets every styleSheet child be omitted, any collection that the workbook's cells or styles reference must be present, or the file is non-conformant for Excel"
+      },
+      "viewer_relevance": "Do not accept a dangling reference to a missing numFmt, font, fill, border, or xf collection; treat the file as broken rather than falling back silently.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.717 Part 1 §18.8.39 styleSheet (Style Sheet)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Styles.tableStyleLimitsAndBuiltins",
+      "kind": "value-space",
+      "subject": ["styles/tableStyles", "styles/tableStyles/tableStyle/@name", "styles/tableStyles/tableStyle/tableStyleElement/@size", "styles/tableStyles/@defaultTableStyle", "styles/tableStyles/@defaultPivotStyle"],
+      "value": {
+        "builtin_omitted": "built-in table styles are not written into tableStyles; only user-defined ones are",
+        "tableStyle_count": "at most 28 tableStyle children",
+        "name": "from 1 through 255 characters",
+        "tableStyleElement_size": "an unsignedInt from 1 through 9",
+        "defaultTableStyle": "from 1 through 255 characters",
+        "defaultPivotStyle": "from 1 through 255 characters"
+      },
+      "viewer_relevance": "Do not look for built-in table styles inside tableStyles; resolve them from the built-in catalog and treat tableStyles as user-defined only.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.718 Part 1 §18.8.40 tableStyle (Table Style)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.719 Part 1 §18.8.41 tableStyleElement (Table Style)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.720 Part 1 §18.8.42 tableStyles (Table Styles)" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
