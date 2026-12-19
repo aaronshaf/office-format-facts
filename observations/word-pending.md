@@ -45,7 +45,7 @@ Behavior that only Word desktop/web builds can confirm; neither MS-OI29500, MS-O
 | `wml.wordExt.textFillAndOutlineEffects` | `wml-word-extensions-2015-2026` | `w14:textFill, w14:textOutline, CT_FillTextEffect, CT_TextOutlineEffect` | The spec states that an empty textOutline uses a bevel join. Verify that default against Word output. | — |  |  |
 | `wml.wordExt.commentEntityInfo` | `wml-word-extensions-2015-2026` | `w16cei:commentEntityInfo, CT_CommentEntityInfo` | The cached MS-DOCX text does not name the parent element of commentEntityInfo and does not list entityType values. Confirm placement against a Word-produced sample before writing. | — |  |  |
 
-## Remaining ambiguities in other applications and viewers (20 items)
+## Remaining ambiguities in other applications and viewers (21 items)
 
 Excel, PowerPoint, ODF/LibreOffice and PDF viewer questions. Not Word-specific; listed here so they are not mistaken for Word-only items.
 
@@ -53,6 +53,7 @@ Excel, PowerPoint, ODF/LibreOffice and PDF viewer questions. Not Word-specific; 
 |---|---|---|---|---|---|---|
 | `dml.chart.pieAngles` | `dml-charts` | `c:firstSliceAng, c:explosion` | confirm 3D pie view3D tilt defaults in Microsoft Excel | `corpus/xlsx/alloy-dangling-chart.xlsx`, `corpus/xlsx/s09-views-outlines-chart.xlsx` |  |  |
 | `dml.line.arrows` | `dml-connectors-lines` | `a:headEnd, a:tailEnd` | confirm exact arrowhead geometry scaling multipliers for sm/med/lg in Microsoft PowerPoint | `corpus/pptx/alloy-dangling-connector.pptx`, `corpus/pptx/p08-connectors-lines-arrows.pptx` |  |  |
+| `dml.oi29500TextBody.tblDimensionAndRowCellCounts` | `dml-oi29500-text-body` | `tbl (row count), tblGrid/gridCol (column count), tr/tc (cells per row)` | confirm whether Office accepts a one-column table; the tr note's lower bound reads greater than 1, while the tbl and tblGrid notes allow greater than 0 | — |  |  |
 | `dml.group.nestedComposition` | `dml-shapes-transforms` | `p:grpSp/p:grpSpPr/a:xfrm, wpg:grpSp/wpg:grpSpPr/a:xfrm, xdr:grpSp/xdr:grpSpPr/a:xfrm` | confirm stroke width scaling under anisotropic parent group stretch in PowerPoint | `corpus/pptx/p03-shapes-group-table.pptx` |  |  |
 | `dml.color.tintShade` | `dml-theme-colors` | `a:tint, a:shade` | confirm OOXML a:tint factor vs HLS luminance behavior across Word, Excel, and PowerPoint | `corpus/pptx/p04-theme-colors-gradients.pptx`, `corpus/pptx/p09-fmtscheme-sysclr-geom.pptx` |  |  |
 | `dml.color.modifierPipeline` | `dml-theme-colors` | `a:lumMod, a:lumOff, a:satMod, a:alphaMod, a:comp, a:inv` | confirm a:inv/a:comp space in Office apps | `corpus/pptx/p04-theme-colors-gradients.pptx`, `corpus/pptx/p09-fmtscheme-sysclr-geom.pptx` |  |  |

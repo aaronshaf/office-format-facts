@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: f6220a7cbc36
+facts-digest: c65f9d92bd75
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 320 |
-| Unique facts | 5000 |
+| Fact sets | 322 |
+| Unique facts | 5055 |
 | Mappings | 52 |
-| Pages | 321 |
+| Pages | 323 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
 | Corpus fixtures (paired) | 134 |
 | Corpus fixtures (Alloy) | 50 |
-| Word-pending facts | 44 |
+| Word-pending facts | 45 |
 
 ## Fact sets
 
@@ -36,6 +36,8 @@ facts-digest: f6220a7cbc36
 | dml-odrawxml-part-structures-security | 18 | 18 | 0 | 0 | 0 |
 | dml-oi29500-chart-axes | 18 | 18 | 0 | 0 | 0 |
 | dml-oi29500-chart-types | 26 | 26 | 0 | 0 | 0 |
+| dml-oi29500-core-colors | 27 | 27 | 0 | 0 | 0 |
+| dml-oi29500-text-body | 28 | 28 | 0 | 0 | 1 |
 | dml-preset-guides-effects | 15 | 14 | 0 | 1 | 0 |
 | dml-shapes-transforms | 13 | 12 | 0 | 1 | 1 |
 | dml-smartart-diagram-extensions | 17 | 16 | 0 | 1 | 0 |
@@ -350,8 +352,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 320 |
-| Unique facts | 5000 |
+| Fact sets (total) | 322 |
+| Unique facts | 5055 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -377,6 +379,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | dml-odrawxml-part-structures-security | 18 | — | — | — |
 | dml-oi29500-chart-axes | 18 | — | — | — |
 | dml-oi29500-chart-types | 26 | — | — | — |
+| dml-oi29500-core-colors | 27 | — | — | — |
+| dml-oi29500-text-body | 28 | — | — | — |
 | dml-preset-guides-effects | 15 | dml-guides-effects (12) | — | 2 paired |
 | dml-shapes-transforms | 13 | drawing-transforms (11), presentation-visuals-media (7) | slide_tables | 1 paired |
 | dml-smartart-diagram-extensions | 17 | — | — | — |
