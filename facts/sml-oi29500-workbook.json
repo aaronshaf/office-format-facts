@@ -1,0 +1,317 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-oi29500-workbook",
+  "facts": [
+    {
+      "id": "sml.oi29500Workbook.bookViewsCountAndPrint",
+      "kind": "value-space",
+      "subject": ["workbook/bookViews", "workbook/bookViews/workbookView"],
+      "value": {
+        "count_cap": "workbookView occurrences inside bookViews are capped at 2147483647",
+        "print": "a workbook with no bookViews element fails to print, even though the schema lets bookViews be omitted"
+      },
+      "viewer_relevance": "Accept a missing bookViews element on read, but expect printing to fail on such files; synthesize a minimal bookViews when printing is needed.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.564 Part 1 §18.2.1 bookViews (Workbook Views)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.584 Part 1 §18.2.27 workbook (Workbook)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.calcPrDefaults",
+      "kind": "default",
+      "subject": ["workbook/calcPr/@forceFullCalc", "workbook/calcPr/@calcId"],
+      "value": {
+        "forceFullCalc": "when absent, treat as false",
+        "calcId": "when absent, treat as 0"
+      },
+      "viewer_relevance": "Fill in forceFullCalc as false and calcId as 0 when the attributes are missing, rather than leaving them unset.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.565 Part 1 §18.2.2 calcPr (Calculation Properties)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.calcPrIterationStop",
+      "kind": "behavior",
+      "subject": ["workbook/calcPr/@iterateCount", "workbook/calcPr/@iterateDelta"],
+      "value": {
+        "early_stop": "iterateCount is a ceiling, not a fixed count: iteration ends early once every value changes by less than iterateDelta"
+      },
+      "viewer_relevance": "When emulating iterative calculation, stop as soon as the change is below iterateDelta rather than always running iterateCount passes.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.565 Part 1 §18.2.2 calcPr (Calculation Properties)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.customWorkbookViewLimits",
+      "kind": "value-space",
+      "subject": [
+        "workbook/customWorkbookViews/customWorkbookView/@windowWidth",
+        "workbook/customWorkbookViews/customWorkbookView/@windowHeight",
+        "workbook/customWorkbookViews/customWorkbookView/@mergeInterval",
+        "workbook/customWorkbookViews/customWorkbookView/@tabRatio",
+        "workbook/customWorkbookViews/customWorkbookView/@activeSheetId"
+      ],
+      "value": {
+        "windowWidth": "at most 2147483647",
+        "windowHeight": "at most 2147483647",
+        "mergeInterval": "either 0, or a value from 5 through 1440",
+        "tabRatio": "at most 1000",
+        "activeSheetId": "from 1 through 65534",
+        "occurrences": "customWorkbookView children are capped at 2147483647"
+      },
+      "viewer_relevance": "Clamp or reject custom view geometry and merge settings outside these ranges; mergeInterval values of 1 through 4 are not valid.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.566 Part 1 §18.2.3 customWorkbookView (Custom Workbook View)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.567 Part 1 §18.2.4 customWorkbookViews (Custom Workbook Views)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.customWorkbookViewStatusbarAndGuid",
+      "kind": "behavior",
+      "subject": [
+        "workbook/customWorkbookViews/customWorkbookView/@showStatusbar",
+        "workbook/customWorkbookViews/customWorkbookView/@guid",
+        "workbook/customWorkbookViews/customWorkbookView/@name"
+      ],
+      "value": {
+        "showStatusbar": "a false or 0 value does not hide the status bar in Office",
+        "guid": "the all-zero GUID is not allowed",
+        "name": "no longer than 255 UTF-16 units, measured once escapes are expanded"
+      },
+      "viewer_relevance": "Do not hide the status bar based on showStatusbar, reject an all-zero guid, and measure custom view names after unescaping.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.566 Part 1 §18.2.3 customWorkbookView (Custom Workbook View)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.definedNameFormulaAndReserved",
+      "kind": "behavior",
+      "subject": [
+        "workbook/definedNames/definedName",
+        "definedName/@customMenu",
+        "definedName/@description",
+        "definedName/@help",
+        "definedName/@statusBar",
+        "definedName/@shortcutKey",
+        "definedName/@xlm",
+        "definedName/@vbProcedure",
+        "definedName/@functionGroupId",
+        "definedName/@function"
+      ],
+      "value": {
+        "content": "element text must match the name-formula grammar, not the looser general formula grammar",
+        "reserved_attributes": "customMenu, description, help, statusBar, shortcutKey, xlm, vbProcedure, functionGroupId, and function are read but unused by Excel",
+        "xml_space": "an xml:space attribute on definedName is honored for whitespace handling, though the standard does not mention it"
+      },
+      "viewer_relevance": "Parse defined-name bodies with the name-formula grammar, ignore the reserved menu and help attributes, and respect xml:space when reading text.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.568 Part 1 §18.2.5 definedName (Defined Name)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.definedNameLimitsAndScope",
+      "kind": "value-space",
+      "subject": [
+        "workbook/definedNames/definedName/@comment",
+        "workbook/definedNames/definedName/@name",
+        "workbook/definedNames/definedName/@localSheetId"
+      ],
+      "value": {
+        "comment": "at most 255 characters before escaping",
+        "name": "from 1 through 255 characters, and names starting with _xl are restricted (built-ins use the _xlnm prefix)",
+        "localSheetId": "at most 32766",
+        "scope": "a name with localSheetId must be unique among names for that sheet; names without it must be unique among other global names",
+        "count": "definedName occurrences are capped at 2147483647"
+      },
+      "viewer_relevance": "Key defined names by (scope, name) so a sheet-local name can shadow a global one but not duplicate it, and reject _xl-prefixed user names.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.568 Part 1 §18.2.5 definedName (Defined Name)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.569 Part 1 §18.2.6 definedNames (Defined Names)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.externalReferencesAndExt",
+      "kind": "value-space",
+      "subject": ["workbook/externalReferences/externalReference", "workbook/extLst"],
+      "value": {
+        "externalReference": "at most 65534 entries",
+        "ext": "Excel accepts an ext element with zero occurrences, although the schema implies at least one"
+      },
+      "viewer_relevance": "Cap external reference lists at 65534 and do not require an ext child under an extension container.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.570 Part 1 §18.2.7 ext (Extension)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.571 Part 1 §18.2.9 externalReferences (External References)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.fileSharingUserName",
+      "kind": "value-space",
+      "subject": ["workbook/fileSharing/@userName", "workbook/fileSharing/@reservationPassword"],
+      "value": {
+        "userName_length": "when present, from 1 through 54 characters",
+        "dependency": "userName must be present whenever reservationPassword is present"
+      },
+      "viewer_relevance": "Reject a userName outside 1 through 54 characters, and treat a reservationPassword without userName as malformed.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.573 Part 1 §18.2.12 fileSharing (File Sharing)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.fileSharingReservationHash",
+      "kind": "behavior",
+      "subject": ["workbook/fileSharing/@reservationPassword", "workbook/fileSharing/@algorithmName", "workbook/fileSharing/@hashValue", "workbook/fileSharing/@saltValue", "workbook/fileSharing/@spinCount"],
+      "value": {
+        "algorithm_names": "the reserved names are MD2, MD4, MD5, RIPEMD-128, RIPEMD-160, SHA-1, SHA-256, SHA-384, SHA-512, and WHIRLPOOL, and only algorithms installed in the OS crypto subsystem can be used",
+        "weak_hashes": "MD2, MD4, MD5, and RIPEMD-128 are discouraged for new hash values",
+        "fallback": "when the structured hash attributes are absent, the legacy reservation password attribute holds the workbook hash",
+        "alternate_layout": "under a per-user Office security setting, the same data is written with a separate attribute structure"
+      },
+      "viewer_relevance": "Verify the hash with the algorithm named in the file, and refuse to create new hashes with the weak MD and RIPEMD-128 algorithms.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.573 Part 1 §18.2.12 fileSharing (File Sharing)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.fileVersionStringAndNumericFields",
+      "kind": "value-space",
+      "subject": ["workbook/fileVersion/@appName", "workbook/fileVersion/@lastEdited", "workbook/fileVersion/@lowestEdited", "workbook/fileVersion/@rupBuild"],
+      "value": {
+        "string_max": "appName, lastEdited, lowestEdited, and rupBuild are each at most 65535 characters",
+        "xl_numeric": "when appName is xl in en-US, lastEdited, lowestEdited, and rupBuild are unsigned integers written as text",
+        "xl_ceiling": "for appName xl, those three numeric fields should be at most 32767"
+      },
+      "viewer_relevance": "Parse the three build fields as integers only when appName is xl, and expect values at or under 32767.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.574 Part 1 §18.2.13 fileVersion (File Version)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.functionGroupsCaps",
+      "kind": "value-space",
+      "subject": ["workbook/functionGroups/@builtInGroupCount", "workbook/functionGroups/functionGroup/@name"],
+      "value": {
+        "builtInGroupCount": "at most 255",
+        "functionGroup_count": "functionGroup occurrences are capped at 255, and builtInGroupCount plus the number of functionGroup children is at most 255",
+        "name": "required, and at most 32 characters before escaping"
+      },
+      "viewer_relevance": "Require a name on each functionGroup and keep the combined group count within 255.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.575 Part 1 §18.2.14 functionGroup (Function Group)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.576 Part 1 §18.2.15 functionGroups (Function Groups)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.sheetNameAndIdRules",
+      "kind": "value-space",
+      "subject": ["workbook/sheets/sheet/@name", "workbook/sheets/sheet/@sheetId", "workbook/sheets/sheet/@id"],
+      "value": {
+        "name": "at most 31 characters, following the sheet-name rules of the formula grammar, and unique case-insensitively in any locale",
+        "sheetId": "from 1 through 65534",
+        "id": "at most 255 characters",
+        "count": "sheet occurrences are capped at 32767"
+      },
+      "viewer_relevance": "Compare sheet names case-insensitively when checking duplicates, and reject sheetId values of 0 or above 65534.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.578 Part 1 §18.2.19 sheet (Sheet Information)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.579 Part 1 §18.2.20 sheets (Sheets)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.smartTagTypeRequiredAttributes",
+      "kind": "value-space",
+      "subject": ["workbook/smartTagTypes/smartTagType", "smartTagType/@name", "smartTagType/@namespaceUri", "smartTagType/@url"],
+      "value": {
+        "namespaceUri": "at most 2083 characters, and required",
+        "url": "at most 2083 characters",
+        "name": "at most 255 characters, and required",
+        "smartTagTypes": "Excel expects at least one smartTagType child when the container is present"
+      },
+      "viewer_relevance": "Treat name and namespaceUri as mandatory on smart tag types and enforce the length caps before storing them.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.580 Part 1 §18.2.22 smartTagType (Smart Tag Type)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.581 Part 1 §18.2.23 smartTagTypes (Smart Tag Types)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.webPublishingCodePageWithCharset",
+      "kind": "behavior",
+      "subject": ["workbook/webPublishing/@characterSet", "workbook/webPublishing/@codePage"],
+      "value": {
+        "characterSet": "ignored when present",
+        "codePage": "still applied when characterSet is also present"
+      },
+      "viewer_relevance": "When both are set on webPublishing, read codePage and skip characterSet.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.582 Part 1 §18.2.24 webPublishing (Web Publishing Properties)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.workbookPrFlagsAndDefaults",
+      "kind": "behavior",
+      "subject": ["workbook/workbookPr"],
+      "value": {
+        "allowRefreshQuery": "not supported by Excel on workbookPr",
+        "defaultThemeVersion": "when absent, the value is 0, meaning no default theme applies",
+        "codeName": "at most 31 characters, and must match the letter-led pattern for identifiers",
+        "hidePivotFieldList": "1 or true means the field list is hidden; 0 or false means it is shown",
+        "refreshAllConnections": "1 or true means all connections refresh; otherwise they do not",
+        "dateCompatibility": "ignored; Excel uses a compatibility date base. Strict-conformance workbooks use the 1900 system, and negative serial numbers are not supported",
+        "filterPrivacy": "governs whether personal information is removed on save",
+        "showBorderUnselectedTables": "has no effect; Excel draws no border around unselected tables"
+      },
+      "viewer_relevance": "Read hidePivotFieldList the way Office does (1 or true hides the list), which reverses the standard reading, check codeName against the identifier pattern, and do not expect borders around unselected tables.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.585 Part 1 §18.2.28 workbookPr (Workbook Properties)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.workbookProtectionPasswordMeaning",
+      "kind": "behavior",
+      "subject": ["workbook/workbookProtection/@lockWindows", "workbook/workbookProtection/@lockRevision", "workbook/workbookProtection/@workbookPassword", "workbook/workbookProtection/@revisionsPassword"],
+      "value": {
+        "lockWindows": "saved as false when every sheetView has windowProtection set to false",
+        "lockRevision": "controls whether the revision history of a shared workbook can be removed",
+        "workbookPassword": "hash of the password that unlocks the structure and windows, not revisions",
+        "revisionsPassword": "the structured hash form for revision unlocking, with the same algorithm, salt, and spin-count attributes as file sharing"
+      },
+      "viewer_relevance": "Map workbookPassword to structure and window protection, and use revisionsPassword only for revision unlock; do not swap them.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.586 Part 1 §18.2.29 workbookProtection (Workbook Protection)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500Workbook.workbookViewBounds",
+      "kind": "value-space",
+      "subject": ["workbook/bookViews/workbookView/@windowHeight", "workbook/bookViews/workbookView/@windowWidth", "workbook/bookViews/workbookView/@tabRatio", "workbook/bookViews/workbookView/@activeTab", "workbook/bookViews/workbookView/@firstSheet"],
+      "value": {
+        "windowHeight": "at most 2147483647",
+        "windowWidth": "at most 2147483647",
+        "tabRatio": "at most 1000",
+        "activeTab": "from 0 through 32766",
+        "firstSheet": "from 0 through 32766, or exactly 4294967286"
+      },
+      "viewer_relevance": "Validate workbookView geometry and sheet indices against these bounds; the firstSheet special value is the only value above 32766 that is accepted.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.587 Part 1 §18.2.30 workbookView (Workbook View)" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
