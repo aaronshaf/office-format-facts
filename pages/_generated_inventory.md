@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: c65f9d92bd75
+facts-digest: 35727ce29b77
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 322 |
-| Unique facts | 5055 |
+| Fact sets | 324 |
+| Unique facts | 5086 |
 | Mappings | 52 |
-| Pages | 323 |
+| Pages | 325 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -230,9 +230,11 @@ facts-digest: c65f9d92bd75
 | sml-formats-formulas | 15 | 14 | 0 | 1 | 1 |
 | sml-formulas-errors-arrays | 13 | 12 | 0 | 1 | 1 |
 | sml-modern-excel-extensions | 15 | 14 | 0 | 1 | 0 |
+| sml-oi29500-date-time-functions | 13 | 13 | 0 | 0 | 0 |
 | sml-oi29500-formula-syntax | 17 | 17 | 0 | 0 | 0 |
 | sml-oi29500-lookup-text-functions | 20 | 20 | 0 | 0 | 0 |
 | sml-oi29500-page-layout | 14 | 14 | 0 | 0 | 0 |
+| sml-oi29500-securities-functions | 18 | 18 | 0 | 0 | 0 |
 | sml-oi29500-styles | 18 | 18 | 0 | 0 | 0 |
 | sml-oi29500-workbook | 18 | 18 | 0 | 0 | 0 |
 | sml-oi29500-worksheet-cells | 19 | 19 | 0 | 0 | 0 |
@@ -352,8 +354,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 322 |
-| Unique facts | 5055 |
+| Fact sets (total) | 324 |
+| Unique facts | 5086 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -573,9 +575,11 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-formats-formulas | 15 | spreadsheet-formats (12) | sheet_styles | 2 paired |
 | sml-formulas-errors-arrays | 13 | formula-semantics (22) | — | 1 paired |
 | sml-modern-excel-extensions | 15 | formula-semantics (22) | sml_dynamic_arrays | 2 paired, 1 alloy |
+| sml-oi29500-date-time-functions | 13 | — | — | — |
 | sml-oi29500-formula-syntax | 17 | — | — | — |
 | sml-oi29500-lookup-text-functions | 20 | — | — | — |
 | sml-oi29500-page-layout | 14 | — | — | — |
+| sml-oi29500-securities-functions | 18 | — | — | — |
 | sml-oi29500-styles | 18 | — | — | — |
 | sml-oi29500-workbook | 18 | — | — | — |
 | sml-oi29500-worksheet-cells | 19 | — | — | — |

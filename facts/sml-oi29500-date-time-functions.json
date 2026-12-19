@@ -1,0 +1,196 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-oi29500-date-time-functions",
+  "facts": [
+    {
+      "id": "sml.oi29500DateTimeFunctions.datePositiveYearAndRoll",
+      "kind": "behavior",
+      "subject": "formula/DATE",
+      "value": {
+        "year_sign": "year must be a positive number",
+        "roll": "out-of-range month and day count from January and from day 1 of the adjusted month on the Gregorian calendar, wrapping years and months in both directions so a day past December, a thirteenth month, and the following January 1 all land on the same serial",
+        "year_window": "#NUM! when year falls outside the active date-base window"
+      },
+      "viewer_relevance": "Require a positive DATE year, roll surplus months and days like Excel, and error only against the workbook date base.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.919 Part 1 §18.17.7.74, DATE (a)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.919 Part 1 §18.17.7.74, DATE (b)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.919 Part 1 §18.17.7.74, DATE (c)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500DateTimeFunctions.datevalueDropsTime",
+      "kind": "behavior",
+      "subject": "formula/DATEVALUE",
+      "value": {
+        "date_only": "the result is the serial of the date portion under the active date base, not a combined date-and-time serial",
+        "mixed": "a string with both date and time drops the time; a time-only string yields 0"
+      },
+      "viewer_relevance": "Parse DATEVALUE as a date serial, stripping any clock part or returning zero for clock-only text.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.920 Part 1 §18.17.7.76, DATEVALUE (a)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.920 Part 1 §18.17.7.76, DATEVALUE (b)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500DateTimeFunctions.dayZeroMonthFollowsDate",
+      "kind": "behavior",
+      "subject": ["formula/DAY", "formula/DATE"],
+      "value": {
+        "example": "DAY of DATE(2006,0,2) returns 2, following DATE's month roll rather than the contradictory sample that claimed 31"
+      },
+      "viewer_relevance": "Evaluate nested DATE month-roll before DAY so DATE(2006,0,2) yields day 2.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.922 Part 1 §18.17.7.78, DAY (a)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500DateTimeFunctions.days360NasdFebruaryStart",
+      "kind": "behavior",
+      "subject": "formula/DAYS360",
+      "value": {
+        "nasd_start": "when method-flag is FALSE or omitted, a start date that is Feb 28 (or Feb 29 in a leap year) is rewritten to the 30th of that February"
+      },
+      "viewer_relevance": "On the US 30/360 DAYS360 path, lift a February month-end start onto day 30.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.923 Part 1 §18.17.7.79, DAYS360 (a)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500DateTimeFunctions.edateClampToMonthEnd",
+      "kind": "behavior",
+      "subject": "formula/EDATE",
+      "value": {
+        "overflow": "when the start day is past the last day of the landing month, the result is that month's last day"
+      },
+      "viewer_relevance": "Clamp EDATE onto the last valid day of the target month instead of spilling into the next month.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.946 Part 1 §18.17.7.105, EDATE (a)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500DateTimeFunctions.hourRangeZeroToTwentyThree",
+      "kind": "value-space",
+      "subject": "formula/HOUR",
+      "value": {
+        "range": "the returned hour lies in 0 through 23, not 0 through 59"
+      },
+      "viewer_relevance": "Keep HOUR in a 24-hour clock, never a minutes-style 0–59 window.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.962 Part 1 §18.17.7.144, HOUR (a)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500DateTimeFunctions.networkdaysInclusiveWeekend",
+      "kind": "behavior",
+      "subject": "formula/NETWORKDAYS",
+      "value": {
+        "inclusive": "whole working days between start and end include both endpoints",
+        "time": "clock portions of the date arguments are ignored",
+        "weekend": "Saturday and Sunday are the weekend days"
+      },
+      "viewer_relevance": "Count NETWORKDAYS inclusively, drop times, and treat Sat–Sun as the weekend.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.1000 Part 1 §18.17.7.226, NETWORKDAYS (a)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1000 Part 1 §18.17.7.226, NETWORKDAYS (b)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1000 Part 1 §18.17.7.226, NETWORKDAYS (c)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500DateTimeFunctions.timeSerialHalfOpen",
+      "kind": "value-space",
+      "subject": "formula/TIME",
+      "value": {
+        "range": "the time serial is at least 0 and strictly less than 1, not a closed 0-through-1 interval"
+      },
+      "viewer_relevance": "Keep TIME results in [0, 1) so a full day never serializes as 1.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.1054 Part 1 §18.17.7.323, TIME (a)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500DateTimeFunctions.timevalueRange",
+      "kind": "value-space",
+      "subject": "formula/TIMEVALUE",
+      "value": {
+        "range": "the result is at least 0 and strictly less than 1"
+      },
+      "viewer_relevance": "Parse TIMEVALUE into the same half-open [0, 1) fraction TIME uses.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.1055 Part 1 §18.17.7.324, TIMEVALUE (a)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500DateTimeFunctions.workdayHolidayErrorAndWeekend",
+      "kind": "behavior",
+      "subject": "formula/WORKDAY",
+      "value": {
+        "holidays": "a holiday serial outside the active date-base window yields #VALUE!, not #NUM!",
+        "weekend": "Saturday and Sunday are the weekend days"
+      },
+      "viewer_relevance": "Map out-of-range WORKDAY holidays to #VALUE! and skip Sat–Sun as the weekend.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.1069 Part 1 §18.17.7.347, WORKDAY (a)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1069 Part 1 §18.17.7.347, WORKDAY (b)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500DateTimeFunctions.yearfracFebEndBasis",
+      "kind": "mapping",
+      "subject": "formula/YEARFRAC",
+      "value": {
+        "truncation": "basis is truncated to an integer",
+        "0": "months count as 30 and the year as 360; Feb 28 or 29 becomes Feb 30, and day 31 in a 31-day month becomes 30 even when the other date is Feb 28 or 29",
+        "1": "count actual days; year length 366 if the span contains a leap day, else 365",
+        "2": "same actual-day count as code 1, over a 360-day year",
+        "3": "same actual-day count as code 1, over a 365-day year",
+        "4": "European 30/360 that also rewrites Feb 28 or 29 to Feb 30 and 31 to 30",
+        "no_extra_arg": "there is no separate day-count-basis parameter besides this truncated basis integer"
+      },
+      "viewer_relevance": "Apply YEARFRAC's February-to-30 basis table (shared with YIELD/YIELDDISC, not the coupon NASD table).",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.1072 Part 1 §18.17.7.352, YEARFRAC (a)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1072 Part 1 §18.17.7.352, YEARFRAC (b)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500DateTimeFunctions.yearfracActualAverageAndRange",
+      "kind": "behavior",
+      "subject": "formula/YEARFRAC",
+      "value": {
+        "actual_year_length": "under actual/actual, year size is the mean of every calendar year the interval spans, irrespective of where start and end sit inside those years",
+        "out_of_range": "#NUM! when start-date or end-date falls outside the active date-base window"
+      },
+      "viewer_relevance": "Average crossed-year lengths for YEARFRAC actual/actual and reject serials outside the date base.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.1072 Part 1 §18.17.7.352, YEARFRAC (c)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1072 Part 1 §18.17.7.352, YEARFRAC (d)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500DateTimeFunctions.dateArgsAllowRanges",
+      "kind": "behavior",
+      "subject": ["formula/EDATE", "formula/NETWORKDAYS", "formula/WORKDAY", "formula/YEARFRAC"],
+      "value": {
+        "range_args": "EDATE and YEARFRAC skip implicit intersection on every argument; NETWORKDAYS and WORKDAY skip it only on holidays"
+      },
+      "viewer_relevance": "Pass holiday lists and YEARFRAC/EDATE arguments as ranges instead of collapsing them first.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.860 Part 1 §18.17.2, Syntax (f)" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
