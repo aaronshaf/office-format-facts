@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: bc05709c001c
+facts-digest: e7fa4b7addd3
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 284 |
-| Unique facts | 4326 |
+| Fact sets | 286 |
+| Unique facts | 4349 |
 | Mappings | 52 |
-| Pages | 285 |
+| Pages | 287 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -72,6 +72,7 @@ facts-digest: bc05709c001c
 | odf-datapilot | 13 | 11 | 1 | 1 | 0 |
 | odf-decorations-borders | 12 | 10 | 1 | 1 | 0 |
 | odf-draw-connectors-lines | 12 | 11 | 0 | 1 | 0 |
+| odf-draw-name-contexts | 11 | 10 | 0 | 1 | 0 |
 | odf-draw-shapes-tables | 11 | 9 | 1 | 1 | 0 |
 | odf-enhanced-geometry-3d | 17 | 16 | 0 | 1 | 0 |
 | odf-fields-basic | 12 | 10 | 0 | 2 | 0 |
@@ -117,6 +118,7 @@ facts-digest: bc05709c001c
 | odf-tables-advanced | 12 | 11 | 0 | 1 | 0 |
 | odf-tables-basic | 12 | 12 | 0 | 0 | 0 |
 | odf-tabs-breaks | 13 | 11 | 1 | 1 | 0 |
+| odf-text-name-contexts | 12 | 10 | 0 | 2 | 0 |
 | odf-text-p-span-basic | 12 | 9 | 3 | 0 | 0 |
 | ole2-cfb-binary-layout | 17 | 14 | 0 | 3 | 0 |
 | ole2-cfb-embedded-objects | 12 | 9 | 0 | 3 | 0 |
@@ -314,8 +316,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 284 |
-| Unique facts | 4326 |
+| Fact sets (total) | 286 |
+| Unique facts | 4349 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -377,6 +379,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-datapilot | 13 | spreadsheet-pivottables (10) | — | 1 paired |
 | odf-decorations-borders | 12 | decorations-borders (12) | — | 1 paired |
 | odf-draw-connectors-lines | 12 | connectors-lines (10) | — | 1 paired |
+| odf-draw-name-contexts | 11 | — | — | — |
 | odf-draw-shapes-tables | 11 | drawing-transforms (11) | — | 1 paired |
 | odf-enhanced-geometry-3d | 17 | dml-guides-effects (12), odf-pdf-deep (14) | — | 2 paired |
 | odf-fields-basic | 12 | fields (10) | — | 2 paired |
@@ -422,6 +425,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-tables-advanced | 12 | tables-advanced (12) | — | 1 paired |
 | odf-tables-basic | 12 | tables (10) | — | 3 paired |
 | odf-tabs-breaks | 13 | tabs-breaks (12) | — | 1 paired |
+| odf-text-name-contexts | 12 | — | — | — |
 | odf-text-p-span-basic | 12 | — | — | 5 paired |
 | ole2-cfb-binary-layout | 17 | — | — | — |
 | ole2-cfb-embedded-objects | 12 | — | — | — |

@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "41a6efab60b7590ffcc301d13a632155d088759c84b1b76823b425bc62a9732c",
+  "sources_sha256": "634bc936a0524ced5b66650db1a53e1a0f148e9c52432cb1ef00e931a4ee3729",
   "counts": {
-    "fact_sets": 284,
-    "facts": 4326,
+    "fact_sets": 286,
+    "facts": 4349,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -22570,6 +22570,351 @@
         }
       ]
     },
+    "odf-draw-name-contexts": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-draw-name-contexts",
+      "facts": [
+        {
+          "id": "odf.drawName.general",
+          "kind": "attribute",
+          "subject": "draw:name",
+          "value": "Part 3 assigns draw:name on many drawing markup nodes so other markup can point at that node; semantics depend on the host element (identity label, style registry key, layer id, or page id).",
+          "viewer_relevance": "Treat draw:name as context-sensitive: resolve the host element before deciding whether the string is a shape id, a style lookup key, or a slide/page handle.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.1 draw:name General"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.drawName.primitiveShapes",
+          "kind": "attributes",
+          "subject": [
+            "draw:rect",
+            "draw:line",
+            "draw:polyline",
+            "draw:polygon",
+            "draw:regular-polygon",
+            "draw:path",
+            "draw:circle",
+            "draw:ellipse",
+            "draw:connector",
+            "draw:caption",
+            "draw:measure",
+            "draw:control",
+            "draw:custom-shape",
+            "draw:page-thumbnail"
+          ],
+          "value": {
+            "datatype": "string (§18.2)",
+            "role": "optional human-facing identifier for the shape instance; element clauses §10.3.2–10.3.14 and §10.6.1",
+            "pairing": "independent of draw:style-name auto-style names"
+          },
+          "viewer_relevance": "Index canvas objects by draw:name when building selection, connector attachment, or animation target maps alongside xml:id.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.2 draw:name draw:caption"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.3 draw:name draw:circle"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.4 draw:name draw:connector"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.5 draw:name draw:control"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.6 draw:name draw:custom-shape"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.7 draw:name draw:ellipse"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.15 draw:name draw:line"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.17 draw:name draw:measure"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.20 draw:name draw:page-thumbnail"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.22 draw:name draw:path"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.23 draw:name draw:polygon"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.24 draw:name draw:polyline"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.25 draw:name draw:rect"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.26 draw:name draw:regular-polygon"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.drawName.framesAndGroups",
+          "kind": "attributes",
+          "subject": [
+            "draw:frame",
+            "draw:g"
+          ],
+          "value": {
+            "datatype": "string (§18.2)",
+            "draw:frame": "names the anchored frame wrapper (§10.4.2) that may contain text, images, or nested drawing markup",
+            "draw:g": "names a grouped subtree (§10.3.15) treated as one logical object for referencing"
+          },
+          "viewer_relevance": "Hyperlinks and presentation actions often target draw:frame draw:name; grouped edits should preserve the group draw:name even when child shapes carry their own names.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.10 draw:name draw:frame"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.11 draw:name draw:g"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.drawName.officeStyleDefinitions",
+          "kind": "content-model",
+          "subject": [
+            "draw:gradient",
+            "draw:hatch",
+            "draw:fill-image",
+            "draw:marker",
+            "draw:stroke-dash",
+            "draw:opacity"
+          ],
+          "value": {
+            "datatype": "styleName (§18.3.32)",
+            "registry": "declarations live under office:styles (§16.42.1, §16.42.5–16.42.9)",
+            "selectors": {
+              "draw:fill-gradient-name": "draw:gradient (§20.120)",
+              "draw:fill-hatch-name": "draw:hatch (§20.121)",
+              "draw:fill-image-name": "draw:fill-image (§20.123)",
+              "draw:marker-start-name": "draw:marker (§20.143)",
+              "draw:marker-end-name": "draw:marker (§20.142)",
+              "draw:stroke-dash-names": "draw:stroke-dash (§20.210)",
+              "draw:opacity-name": "draw:opacity (§20.153)"
+            }
+          },
+          "viewer_relevance": "Resolve graphic property style-name attributes against office:styles children keyed by draw:name before painting strokes, fills, or alpha ramps.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.9 draw:name draw:fill-image"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.12 draw:name draw:gradient"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.13 draw:name draw:hatch"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.16 draw:name draw:marker"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.18 draw:name draw:opacity"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.27 draw:name draw:stroke-dash"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.drawName.svgGradientNames",
+          "kind": "behavior",
+          "subject": [
+            "svg:linearGradient",
+            "svg:radialGradient",
+            "draw:fill-gradient-name",
+            "draw:opacity-name"
+          ],
+          "value": {
+            "datatype": "styleName (§18.3.32) on the SVG gradient element",
+            "fill_binding": "graphic styles reference these gradients only through draw:fill-gradient-name (§20.120)",
+            "opacity_exclusion": "SVG gradients are not valid targets for draw:opacity-name (§20.153)",
+            "combined_use": "applying draw:fill-gradient-name to an SVG gradient together with draw:opacity-name on the same style has unspecified interaction"
+          },
+          "viewer_relevance": "When both SVG gradient fills and separate opacity ramps appear, pick one compositing strategy explicitly; do not assume draw:opacity-name can wrap svg:linearGradient entries.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.29 draw:name svg:linearGradient"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.30 draw:name svg:radialGradient"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.drawName.layers",
+          "kind": "content-model",
+          "subject": [
+            "draw:layer",
+            "draw:layer-set",
+            "@draw:layer"
+          ],
+          "value": {
+            "datatype": "string (§18.2) on draw:layer (§10.2.3)",
+            "usage": "draw:layer-set enumerates layers; shapes bind visibility through @draw:layer (§19.189) using the same string token as the layer draw:name"
+          },
+          "viewer_relevance": "Build a per-page layer table from draw:layer draw:name values before honoring @draw:display and @draw:protected on bound shapes.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.14 draw:name draw:layer"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.drawName.pages",
+          "kind": "invariant",
+          "subject": "draw:page",
+          "value": {
+            "datatype": "string (§18.2)",
+            "uniqueness": "draw:name on draw:page (§10.2.4) must be unique across the document instance",
+            "fallback": "if omitted, consumer software may synthesize a unique page name"
+          },
+          "viewer_relevance": "Slide/show navigation and master-page overrides should key slides by draw:page draw:name; duplicate names break internal links and custom show definitions.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.19 draw:name draw:page"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.drawName.enhancedGeometry",
+          "kind": "element-type",
+          "subject": "draw:equation",
+          "value": {
+            "datatype": "string (§18.2)",
+            "placement": "child of draw:enhanced-geometry (§10.2.5)",
+            "role": "labels one formula in the custom-shape geometry system so handles and modifiers can refer to it"
+          },
+          "viewer_relevance": "Custom-shape viewers must keep equation draw:name stable when evaluating draw:handle positions tied to named formulae.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.8 draw:name draw:equation"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.drawName.scene3dAndParam",
+          "kind": "attributes",
+          "subject": [
+            "dr3d:scene",
+            "dr3d:cube",
+            "dr3d:sphere",
+            "dr3d:extrude",
+            "dr3d:rotate",
+            "draw:param"
+          ],
+          "value": {
+            "scene_objects": "dr3d:scene, dr3d:cube, dr3d:sphere, dr3d:extrude, and dr3d:rotate carry string draw:name keys for 3D object references (§10.5.2–10.5.7)",
+            "draw:param": "draw:name on draw:param (§10.4.9) names a runtime parameter slot, not a drawable object id"
+          },
+          "viewer_relevance": "Distinguish presentation parameter names on draw:param from scene object ids on dr3d:* when wiring animation or macro bindings.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.21 draw:name draw:param"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.31 draw:name dr3d:cube"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.32 draw:name dr3d:extrude"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.33 draw:name dr3d:rotate"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.34 draw:name dr3d:scene"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.35 draw:name dr3d:sphere"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.drawName.deprecatedAnnotation",
+          "kind": "attribute",
+          "subject": "office:annotation",
+          "value": "Legacy office:annotation (§14.1) accepted draw:name with string datatype, but the attribute is deprecated in favor of office:name on the same element.",
+          "viewer_relevance": "Read office:name first on annotations; fall back to draw:name only when ingesting older documents.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197.28 draw:name office:annotation (deprecated)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.drawName.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "index string draw:name on canvas shapes, frames, groups, layers, and pages",
+            "resolve styleName draw:name entries in office:styles for fill, hatch, bitmap, marker, dash, and opacity selectors",
+            "keep draw:page draw:name unique per document and map @draw:layer to draw:layer draw:name",
+            "treat draw:param draw:name as parameter keys, not drawable ids"
+          ],
+          "viewer_relevance": "End-to-end checklist for draw:name coverage across content.xml drawing trees and office:styles registries.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.197 draw:name"
+            }
+          ],
+          "confidence": "inferred"
+        }
+      ]
+    },
     "odf-draw-shapes-tables": {
       "$schema": "./facts.schema.json",
       "fact_set": "odf-draw-shapes-tables",
@@ -38142,6 +38487,337 @@
             }
           ],
           "confidence": "observed-in-LibreOffice"
+        }
+      ]
+    },
+    "odf-text-name-contexts": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-text-name-contexts",
+      "facts": [
+        {
+          "id": "odf.textName.general",
+          "kind": "attribute",
+          "subject": "text:name",
+          "value": "Part 3 attaches text:name to diverse text markup constructs; meaning ranges from unique object ids, paired range endpoints, declaration keys for field variables, and macro or metadata bindings.",
+          "viewer_relevance": "Always inspect the parent element before interpreting text:name as a bookmark target, index handle, or variable key.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.1 text:name General"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textName.indexStructures",
+          "kind": "attributes",
+          "subject": [
+            "text:alphabetical-index",
+            "text:bibliography",
+            "text:illustration-index",
+            "text:object-index",
+            "text:table-index",
+            "text:user-index",
+            "text:table-of-content",
+            "text:index-title"
+          ],
+          "value": {
+            "datatype": "string (§18.2)",
+            "uniqueness": "each listed index or table-of-content element requires a document-unique text:name (clauses §8.2.3, §8.3–8.9)",
+            "role": "distinguishes parallel indexes of the same kind and feeds index-update fields"
+          },
+          "viewer_relevance": "Maintain a registry of index text:name values when refreshing text:index-body or cross-index fields so updates target the correct index instance.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.2 text:name text:alphabetical-index"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.3 text:name text:bibliography"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.9 text:name text:illustration-index"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.10 text:name text:index-title"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.11 text:name text:object-index"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.18 text:name text:table-of-content"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.19 text:name text:table-index"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.24 text:name text:user-index"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textName.bookmarks",
+          "kind": "content-model",
+          "subject": [
+            "text:bookmark",
+            "text:bookmark-start",
+            "text:bookmark-end"
+          ],
+          "value": {
+            "point": "text:bookmark (§6.2.1.2) uses string text:name as the bookmark label",
+            "range_pair": "text:bookmark-start (§6.2.1.3) and text:bookmark-end (§6.2.1.4) share one text:name; each endpoint matches exactly one counterpart in the document",
+            "datatype": "string (§18.2)"
+          },
+          "viewer_relevance": "Resolve internal hyperlinks and text:bookmark-ref fields by pairing start/end markers on equal text:name strings before extracting bookmark spans.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.4 text:name text:bookmark"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.5 text:name text:bookmark-end"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.6 text:name text:bookmark-start"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textName.referenceMarks",
+          "kind": "content-model",
+          "subject": [
+            "text:reference-mark",
+            "text:reference-mark-start",
+            "text:reference-mark-end"
+          ],
+          "value": {
+            "point": "text:reference-mark (§6.2.2.2) carries a unique string text:name for reference targets",
+            "range_pair": "text:reference-mark-start (§6.2.2.3) and text:reference-mark-end (§6.2.2.4) must pair through a single shared text:name across the document",
+            "datatype": "string (§18.2)"
+          },
+          "viewer_relevance": "text:reference-ref and similar fields key off reference-mark text:name values; unmatched start/end pairs should surface as validation errors.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.12 text:name text:reference-mark"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.13 text:name text:reference-mark-end"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.14 text:name text:reference-mark-start"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textName.sections",
+          "kind": "element-type",
+          "subject": "text:section",
+          "value": {
+            "datatype": "string (§18.2)",
+            "uniqueness": "text:section (§5.4) text:name must be unique within the document",
+            "role": "identifies the section for linking, protection, and master-style binding"
+          },
+          "viewer_relevance": "Section-aware layout engines should index text:section text:name before applying text:section-source or conditional-text filters.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.15 text:name text:section"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textName.sequenceVariables",
+          "kind": "content-model",
+          "subject": [
+            "text:sequence-decl",
+            "text:sequence"
+          ],
+          "value": {
+            "decl": "text:sequence-decl (§7.4.12) introduces a variableName (§18.3.40) text:name unique among sequence declarations",
+            "use": "text:sequence (§7.4.13) text:name must equal a sequence variable already declared earlier in document order",
+            "datatype": "variableName on both elements"
+          },
+          "viewer_relevance": "Evaluate caption counters by declaring text:sequence-decl first, then matching text:sequence text:name and text:sequence-ref text:ref-name to that declaration.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.16 text:name text:sequence"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.17 text:name text:sequence-decl"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textName.documentVariables",
+          "kind": "content-model",
+          "subject": [
+            "text:variable-decl",
+            "text:variable-set",
+            "text:variable-get",
+            "text:variable-input"
+          ],
+          "value": {
+            "decl": "text:variable-decl (§7.4.3) assigns a unique variableName text:name",
+            "mutators": "text:variable-set (§7.4.4), text:variable-get (§7.4.5), and text:variable-input (§7.4.6) reference an already-declared variableName in document order",
+            "datatype": "variableName (§18.3.40)"
+          },
+          "viewer_relevance": "Build a forward-only symbol table while streaming body markup so variable field text:name tokens fail fast when no decl precedes them.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.25 text:name text:variable-set"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.26 text:name text:variable-decl"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.27 text:name text:variable-get"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.28 text:name text:variable-input"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textName.userFields",
+          "kind": "content-model",
+          "subject": [
+            "text:user-field-decl",
+            "text:user-field-get",
+            "text:user-field-input"
+          ],
+          "value": {
+            "decl": "text:user-field-decl (§7.4.8) declares a unique variableName text:name for user-defined fields",
+            "use": "text:user-field-get (§7.4.9) and text:user-field-input (§7.4.10) must name a field already declared by a preceding text:user-field-decl",
+            "datatype": "variableName (§18.3.40)"
+          },
+          "viewer_relevance": "Treat user-field text:name like document variables but scoped to the user-field declaration list in office:meta or text meta fields region.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.21 text:name text:user-field-decl"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.22 text:name text:user-field-get"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.23 text:name text:user-field-input"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textName.userDefinedMeta",
+          "kind": "mapping",
+          "subject": [
+            "text:user-defined",
+            "meta:user-defined"
+          ],
+          "value": {
+            "datatype": "string (§18.2) on text:user-defined (§7.5.6)",
+            "binding": "text:name must equal the meta:name attribute on a paired meta:user-defined metadata entry"
+          },
+          "viewer_relevance": "When rendering text:user-defined placeholders, load values from the meta:user-defined node whose meta:name matches text:name.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.20 text:name text:user-defined"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textName.formAndMacroFields",
+          "kind": "attributes",
+          "subject": [
+            "text:drop-down",
+            "text:execute-macro"
+          ],
+          "value": {
+            "text:drop-down": "string text:name unique per drop-down input field (§7.4.16)",
+            "text:execute-macro": "string text:name carries the macro identifier invoked when the field activates (§7.7.10)"
+          },
+          "viewer_relevance": "Form export pipelines should key dropdown state machines on drop-down text:name and route execute-macro text:name through the host application's macro resolver.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.7 text:name text:drop-down"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841.8 text:name text:execute-macro"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textName.datatypeSplit",
+          "kind": "value-space",
+          "subject": "text:name datatype",
+          "value": {
+            "string_hosts": "bookmarks, reference marks, sections, indexes, bibliography, user-defined meta bridge, drop-down, execute-macro (§18.2)",
+            "variableName_hosts": "sequence-decl/sequence, variable-decl family, user-field-decl family (§18.3.40)"
+          },
+          "viewer_relevance": "Apply NCName-style variable rules only on variableName hosts; plain string hosts accept broader label text for hyperlinks and indexes.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841 text:name"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §18.2 string"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §18.3.40 variableName"
+            }
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "odf.textName.viewer",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "pair bookmark and reference-mark start/end nodes on identical text:name strings",
+            "enforce unique text:name on sections and index elements",
+            "resolve variableName fields only after walking preceding decl elements in document order",
+            "join text:user-defined to meta:user-defined via matching name tokens"
+          ],
+          "viewer_relevance": "Consolidated read path for hyperlink, field, and index engines processing text:name across text:document-body markup.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.841 text:name"
+            }
+          ],
+          "confidence": "inferred"
         }
       ]
     },
