@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: af784e1cf5fd
+facts-digest: d84aa7922f9a
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 292 |
-| Unique facts | 4444 |
+| Fact sets | 294 |
+| Unique facts | 4462 |
 | Mappings | 52 |
-| Pages | 293 |
+| Pages | 295 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -298,10 +298,12 @@ facts-digest: af784e1cf5fd
 | wml-modern-extensions-subparts | 15 | 14 | 0 | 1 | 0 |
 | wml-modern-sdt-conflicts-settings | 18 | 17 | 0 | 1 | 4 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
+| wml-oi29500-custom-xml-smart-tags | 6 | 6 | 0 | 0 | 0 |
 | wml-oi29500-paragraph-properties | 18 | 18 | 0 | 0 | 0 |
 | wml-oi29500-run-content | 11 | 11 | 0 | 0 | 0 |
 | wml-oi29500-run-properties | 18 | 18 | 0 | 0 | 0 |
 | wml-oi29500-section-properties | 15 | 15 | 0 | 0 | 0 |
+| wml-oi29500-structured-document-tags | 12 | 12 | 0 | 0 | 0 |
 | wml-oi29500-table-borders-grid-shading | 15 | 15 | 0 | 0 | 0 |
 | wml-oi29500-table-layout-widths-cells | 18 | 18 | 0 | 0 | 0 |
 | wml-paragraph-layout | 26 | 20 | 3 | 3 | 4 |
@@ -322,8 +324,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 292 |
-| Unique facts | 4444 |
+| Fact sets (total) | 294 |
+| Unique facts | 4462 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -611,10 +613,12 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | wml-modern-extensions-subparts | 15 | wml-modern (8) | wml_comments_ext, wml_customxml | 2 paired, 2 alloy |
 | wml-modern-sdt-conflicts-settings | 18 | — | — | — |
 | wml-numbering-basic | 12 | numbering (10) | numbering | 2 paired |
+| wml-oi29500-custom-xml-smart-tags | 6 | — | — | — |
 | wml-oi29500-paragraph-properties | 18 | — | — | — |
 | wml-oi29500-run-content | 11 | — | — | — |
 | wml-oi29500-run-properties | 18 | — | — | — |
 | wml-oi29500-section-properties | 15 | — | — | — |
+| wml-oi29500-structured-document-tags | 12 | — | — | — |
 | wml-oi29500-table-borders-grid-shading | 15 | — | — | — |
 | wml-oi29500-table-layout-widths-cells | 18 | — | — | — |
 | wml-paragraph-layout | 26 | paragraph-layout (24) | — | 2 paired |
