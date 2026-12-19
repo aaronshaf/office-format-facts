@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 8ef271d8930d
+facts-digest: 0cd099171d9d
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 312 |
-| Unique facts | 4829 |
+| Fact sets | 314 |
+| Unique facts | 4866 |
 | Mappings | 52 |
-| Pages | 313 |
+| Pages | 315 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -222,6 +222,8 @@ facts-digest: 8ef271d8930d
 | sml-formats-formulas | 15 | 14 | 0 | 1 | 1 |
 | sml-formulas-errors-arrays | 13 | 12 | 0 | 1 | 1 |
 | sml-modern-excel-extensions | 15 | 14 | 0 | 1 | 0 |
+| sml-oi29500-formula-syntax | 17 | 17 | 0 | 0 | 0 |
+| sml-oi29500-lookup-text-functions | 20 | 20 | 0 | 0 | 0 |
 | sml-oi29500-page-layout | 14 | 14 | 0 | 0 | 0 |
 | sml-oi29500-styles | 18 | 18 | 0 | 0 | 0 |
 | sml-oi29500-workbook | 18 | 18 | 0 | 0 | 0 |
@@ -342,8 +344,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 312 |
-| Unique facts | 4829 |
+| Fact sets (total) | 314 |
+| Unique facts | 4866 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -555,6 +557,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-formats-formulas | 15 | spreadsheet-formats (12) | sheet_styles | 2 paired |
 | sml-formulas-errors-arrays | 13 | formula-semantics (22) | — | 1 paired |
 | sml-modern-excel-extensions | 15 | formula-semantics (22) | sml_dynamic_arrays | 2 paired, 1 alloy |
+| sml-oi29500-formula-syntax | 17 | — | — | — |
+| sml-oi29500-lookup-text-functions | 20 | — | — | — |
 | sml-oi29500-page-layout | 14 | — | — | — |
 | sml-oi29500-styles | 18 | — | — | — |
 | sml-oi29500-workbook | 18 | — | — | — |

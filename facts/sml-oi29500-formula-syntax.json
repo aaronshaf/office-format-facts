@@ -1,0 +1,243 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-oi29500-formula-syntax",
+  "facts": [
+    {
+      "id": "sml.oi29500FormulaSyntax.restrictedFormulaContexts",
+      "kind": "behavior",
+      "subject": [
+        "worksheet/sheetData/row/c/f",
+        "definedName",
+        "conditionalFormatting/cfRule/@formula",
+        "dataValidation/@formula1",
+        "dataValidation/@formula2"
+      ],
+      "value": {
+        "contexts": "Excel adds its own limits beyond ECMA-376 for structure references, conditional-formatting formulas, data-validation formulas, defined-name formulas, pivot-table formulas, chart-sheet formulas, R1C1 formulas, external-name formulas, and OLE link formulas"
+      },
+      "viewer_relevance": "Route each formula to the matching Office restriction profile instead of treating every cell formula the same.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.859 Part 1 §18.17, Formulas" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.structuredTableRefs",
+      "kind": "behavior",
+      "subject": "worksheet/sheetData/row/c/f",
+      "value": {
+        "rule": "Excel accepts structured table references inside ordinary cell formulas even where the base standard is silent"
+      },
+      "viewer_relevance": "Parse table-style structured references in f text the way Excel does, not only classical A1 ranges.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.860 Part 1 §18.17.2, Syntax" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.arrayVsScalarRangeSemantics",
+      "kind": "behavior",
+      "subject": "worksheet/sheetData/row/c/f",
+      "value": {
+        "array_entered": "every range argument expands to its full extent; array results spill across all shared cells, with surplus cells taking #N/A when the spill area is larger than the result",
+        "scalar": "implicit intersection runs on arguments unless the callee allows a range; an array result keeps only the top-left value; failed implicit intersection yields #VALUE!"
+      },
+      "viewer_relevance": "Branch range handling on whether the formula is array-entered before applying implicit intersection.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.860 Part 1 §18.17.2, Syntax" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.arithmeticNumericModel",
+      "kind": "value-space",
+      "subject": "worksheet/sheetData/row/c/f",
+      "value": {
+        "representation": "binary64 per IEC 60559 with denormalized values excluded from the active set"
+      },
+      "viewer_relevance": "Evaluate arithmetic on normalized double precision and do not emulate denormal gradual underflow.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.860 Part 1 §18.17.2, Syntax" },
+        { "spec": "MS-OI29500", "ref": "§2.1.870 Part 1 §18.17.5.2, Precision" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.logicalZeroTest",
+      "kind": "behavior",
+      "subject": "worksheet/sheetData/row/c/f",
+      "value": {
+        "false": "an expression evaluating to 0 tests false",
+        "true": "any other nonzero numeric value tests true; non-numeric truth is not implied"
+      },
+      "viewer_relevance": "Use Excel's numeric-only logical test when evaluating operators and IF-like conditions.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.862 Part 1 §18.17.2.2, Operators" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.gettingDataLiteral",
+      "kind": "behavior",
+      "subject": ["worksheet/sheetData/row/c/f", "worksheet/sheetData/row/c/v"],
+      "value": {
+        "constant": "#GETTING_DATA is a stored formula constant and a recognized error token for async data still loading"
+      },
+      "viewer_relevance": "Preserve #GETTING_DATA in saved formulas and treat it like other error literals during evaluation.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.861 Part 1 §18.17.2.1, Constants" },
+        { "spec": "MS-OI29500", "ref": "§2.1.869 Part 1 §18.17.3, Error values" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.externalWorkbookIndex",
+      "kind": "behavior",
+      "subject": "worksheet/sheetData/row/c/f",
+      "value": {
+        "nonzero_bracket_index": "selects an external workbook from the external-link collection rather than the current book"
+      },
+      "viewer_relevance": "Resolve bracketed book indices through externalLink parts when dereferencing cross-workbook references.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.863 Part 1 §18.17.2.3, Cell References" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.threeDRefsInArrays",
+      "kind": "behavior",
+      "subject": "worksheet/sheetData/row/c/f",
+      "value": {
+        "rule": "three-dimensional references are allowed in multi-cell and array formulas under the same limits as single-cell formulas"
+      },
+      "viewer_relevance": "Do not reject 3D references solely because the formula spans multiple cells.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.863 Part 1 §18.17.2.3, Cell References" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.r1c1RelativeOffsetDirection",
+      "kind": "behavior",
+      "subject": "worksheet/sheetData/row/c/f",
+      "value": {
+        "negative": "offsets left or up for columns and rows respectively",
+        "positive": "offsets right or down for columns and rows respectively"
+      },
+      "viewer_relevance": "Apply R1C1 bracket offsets with Excel's row-versus-column sign mapping.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.865 Part 1 §18.17.2.3.2, R1C1-Style Cell Reference" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.functionsAlwaysYield",
+      "kind": "behavior",
+      "subject": "worksheet/sheetData/row/c/f",
+      "value": {
+        "rule": "every function call produces a value; optional results are not left undefined"
+      },
+      "viewer_relevance": "Model functions as always returning a scalar or error, never void.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.866 Part 1 §18.17.2.4, Functions" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.nameDisambiguationPrefix",
+      "kind": "behavior",
+      "subject": ["definedName", "workbook/externalReferences/externalReference"],
+      "value": {
+        "prefix": "duplicate external names are prefixed with the relationship index and an exclamation mark; index 0 means the current workbook",
+        "invalid_form": "names beginning with backslash followed by a name character are rejected on load and creation"
+      },
+      "viewer_relevance": "Decode external name prefixes from relationship order and refuse backslash-prefixed name tokens.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.867 Part 1 §18.17.2.5, Names" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.textExpressionLengthCap",
+      "kind": "value-space",
+      "subject": "worksheet/sheetData/row/c/f",
+      "value": {
+        "limit": "expressions whose evaluated text exceeds 32767 characters are coerced to #VALUE!"
+      },
+      "viewer_relevance": "Cap string expression results at 32767 code units before they leave the formula engine.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.868 Part 1 §18.17.2.6, Types and Values" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.significandExponentBounds",
+      "kind": "value-space",
+      "subject": "worksheet/sheetData/row/c/f",
+      "value": {
+        "m": "integer significand with absolute value from 2^52 up to but not including 2^53",
+        "n": "integer exponent from -1074 through 971 inclusive"
+      },
+      "viewer_relevance": "Keep internal (m,n) pairs inside Excel's tightened significand and exponent windows.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.870 Part 1 §18.17.5.2, Precision" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.floatRangeAndUnderflow",
+      "kind": "value-space",
+      "subject": "worksheet/sheetData/row/c/f",
+      "value": {
+        "max": "2^1024 minus 2^971",
+        "min": "negative of max",
+        "smallest_positive": "2^-1022",
+        "subnormal": "raw magnitudes below smallest positive are read as 0"
+      },
+      "viewer_relevance": "Clamp displayed doubles to Excel's extrema and flush tinier positives to zero.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.871 Part 1 §18.17.5.4, Interpretation" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.arrayFormulaRefAttribute",
+      "kind": "behavior",
+      "subject": ["worksheet/sheetData/row/c/f/@ref", "worksheet/sheetData/row/c/f"],
+      "value": {
+        "attribute": "array and shared formulas record their spill anchor on ref, not on an r attribute"
+      },
+      "viewer_relevance": "Read the f/@ref anchor when locating the master cell for array formulas.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.872 Part 1 §18.17.6.3, Array Formulas" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.workbookDefinedNamesLocation",
+      "kind": "packaging",
+      "subject": ["workbook/definedNames", "definedName"],
+      "value": {
+        "location": "workbook-level names live in the workbook part's definedNames container, not in individual worksheet parts"
+      },
+      "viewer_relevance": "Load name definitions from the workbook definedNames block rather than per-sheet XML.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.873 Part 1 §18.17.6.5, Name Representation" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500FormulaSyntax.moveIgnoresAbsRelSemantics",
+      "kind": "behavior",
+      "subject": "worksheet/sheetData/row/c/f",
+      "value": {
+        "rule": "Excel does not tie cut-and-paste or move updates to whether references were entered absolute or relative"
+      },
+      "viewer_relevance": "Do not expect $ anchors alone to predict how references rewrite after a sheet move.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.863 Part 1 §18.17.2.3, Cell References" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
