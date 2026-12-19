@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "73011fd10ce6da5f82b103b0d2c44e9162183ff6a6576191e4336a369958d030",
+  "sources_sha256": "6d1f66723af4924a65354a34f80f6e6f5443e5a5bd83dea0287d281e7611f796",
   "counts": {
-    "fact_sets": 316,
-    "facts": 4903,
+    "fact_sets": 318,
+    "facts": 4956,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -67783,6 +67783,663 @@
         }
       ]
     },
+    "pml-oi29500-animation-behaviors": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pml-oi29500-animation-behaviors",
+      "facts": [
+        {
+          "id": "pml.oi29500AnimationBehaviors.animToNotPercentage",
+          "kind": "behavior",
+          "subject": "anim/@to",
+          "value": {
+            "rule": "Office does not treat the to attribute on anim as a percentage, even though the base text describes it that way"
+          },
+          "viewer_relevance": "Parse anim/@to with the same string forms as from and by, not as a percent of some range.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1138 Part 1 §19.5.1, anim"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.animCalcModeAndValueTypeDefaults",
+          "kind": "default",
+          "subject": [
+            "anim/@calcmode",
+            "anim/@valueType"
+          ],
+          "value": {
+            "calcmode": "lin",
+            "valueType": "num"
+          },
+          "viewer_relevance": "When calcmode is omitted, interpolate linearly; when valueType is omitted, treat the animated value as numeric.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1138 Part 1 §19.5.1, anim"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.animFromByToStringForms",
+          "kind": "value-space",
+          "subject": [
+            "anim/@from",
+            "anim/@by",
+            "anim/@to"
+          ],
+          "value": {
+            "accepted": [
+              "a named preset string as used on the to element",
+              "a colour literal paired with a real number, as used on the to element",
+              "any other string"
+            ]
+          },
+          "viewer_relevance": "Accept preset names, colour-plus-number strings, or free text on from, by, and to; do not require a generic schema string with no further shape.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1138 Part 1 §19.5.1, anim"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.animFromByToCombinations",
+          "kind": "invariant",
+          "subject": [
+            "anim/@from",
+            "anim/@by",
+            "anim/@to",
+            "anim/@valueType"
+          ],
+          "value": {
+            "legal": [
+              "from_to same types",
+              "from_by same types with to absent",
+              "to_only with from absent",
+              "by_only with from and to absent"
+            ],
+            "implied_start_to_only_or_by_only": {
+              "num": "0.0",
+              "clr": "HSL with every component 0",
+              "str": "empty"
+            },
+            "by_ignored": [
+              "from_to",
+              "to_only"
+            ]
+          },
+          "viewer_relevance": "Reject mixed from/by/to sets. When only to or only by is present, start numeric properties at 0.0, colours at HSL zeros, and strings empty; ignore by whenever to is also set.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1138 Part 1 §19.5.1, anim"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.animAttrNameLstAndGrpId",
+          "kind": "invariant",
+          "subject": [
+            "anim/cBhvr/attrNameLst/attrName",
+            "anim/cBhvr/@grpId"
+          ],
+          "value": {
+            "attrName": "attrNameLst must hold at least one attrName; extra siblings after the first are ignored",
+            "grpId": "must resolve to a group that actually exists in the timing tree"
+          },
+          "viewer_relevance": "Refuse an anim with an empty attrNameLst, animate only the first named property, and drop a grpId that does not name a live timing-tree group.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1138 Part 1 §19.5.1, anim"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.animClrSpaceTargetsAndRange",
+          "kind": "behavior",
+          "subject": [
+            "animClr/@clrSpc",
+            "animClr/cBhvr/attrNameLst",
+            "animClr/from",
+            "animClr/to",
+            "animClr/by"
+          ],
+          "value": {
+            "clrSpc_default": "rgb",
+            "attrName_allowed": [
+              "style.color",
+              "fillcolor",
+              "stroke.color"
+            ],
+            "attrName_cardinality": "at least one of the allowed names; only the first is honoured",
+            "from": "start colour; omitted from means black",
+            "to": "end colour",
+            "by": "delta added to the start to reach the end",
+            "by_or_to": "one of by or to is required; if both appear, by is ignored"
+          },
+          "viewer_relevance": "Default colour space to rgb, animate only style.color, fillcolor, or stroke.color (first name wins), start from black when from is missing, and prefer to over by when both children are present.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1139 Part 1 §19.5.2, animClr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.animEffectNotTnLstChild",
+          "kind": "content-model",
+          "subject": [
+            "animEffect",
+            "tnLst"
+          ],
+          "value": {
+            "rule": "the tnLst child-list restriction also applies here: Office does not accept animEffect as a direct child of tnLst"
+          },
+          "viewer_relevance": "Place animEffect under a parallel or sequence node, not as a child of tnLst itself.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1140 Part 1 §19.5.3, animEffect"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.animMotionDefaults",
+          "kind": "default",
+          "subject": [
+            "animMotion/@origin",
+            "animMotion/@pathEditMode",
+            "animMotion/@rAng"
+          ],
+          "value": {
+            "origin": "parent",
+            "pathEditMode": "relative",
+            "rAng": "0"
+          },
+          "viewer_relevance": "When origin, pathEditMode, or rAng is omitted, use parent, relative, and 0 respectively.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1141 Part 1 §19.5.4, animMotion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.animMotionPathGrammar",
+          "kind": "value-space",
+          "subject": "animMotion/@path",
+          "value": {
+            "form": "an action letter plus the coordinates that action consumes",
+            "case": "uppercase letters take absolute slide points; lowercase letters take offsets from the current point",
+            "actions": {
+              "M_m": "one point; teleport with no interpolation",
+              "L_l": "one point; travel the shortest straight segment",
+              "C_c": "three points; cubic Bezier from the current point",
+              "Z_z": "no points; shortest return to the path start; upper and lower case are the same",
+              "E_e": "no points; stops the path and ignores anything after; implied if the string simply ends; upper and lower case are the same"
+            },
+            "coordinates": "fractions of slide extent; the pair 1,1 is the far corner when absolute, or one full slide width and height when relative",
+            "leading_zero": "a fraction strictly between 0 and 1 must write a 0 before the decimal; without it Office discards the point and reads the digits as an integer",
+            "formulas": "a whole formula sits in parentheses; nested parentheses are allowed down to depth 255, using the same formula language as tav",
+            "bad_arity": "the wrong number of coordinates for an action discards the entire path",
+            "empty": "a missing or blank path leaves the object still but still consumes the behaviour duration"
+          },
+          "viewer_relevance": "Tokenize path as M/L/C/Z/E commands (case selects absolute vs relative), scale 1,1 to the slide, require a leading 0 on fractions, reject a command with the wrong point count by dropping the whole path, and treat a blank path as a timed no-op.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1141 Part 1 §19.5.4, animMotion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.animMotionPtsTypesAndAttrNames",
+          "kind": "behavior",
+          "subject": [
+            "animMotion/@ptsTypes",
+            "animMotion/cBhvr/attrNameLst/attrName"
+          ],
+          "value": {
+            "ptsTypes": "authoring hint for how the path looks around each point; ignored during playback",
+            "ptsTypes_mapping": "one character per path point in order; surplus characters are dropped; a missing character is F (corner line) when the following command is a line, otherwise f (corner curve)",
+            "attrName_slots": "at most two names; missing first defaults to ppt_x; missing second defaults to ppt_y; names after the second are ignored",
+            "attrName_allowed": [
+              "style.fontSize",
+              "ppt_r",
+              "scaleX",
+              "scaleY",
+              "ppt_x",
+              "ppt_y",
+              "ppt_w",
+              "ppt_h",
+              "xskew",
+              "yskew",
+              "xshear",
+              "yshear"
+            ]
+          },
+          "viewer_relevance": "Ignore ptsTypes while playing. Animate at most two of the allowed motion properties, filling ppt_x then ppt_y when a slot is empty.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1141 Part 1 §19.5.4, animMotion"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.animRotAttrAndRange",
+          "kind": "invariant",
+          "subject": [
+            "animRot/cBhvr/attrNameLst/attrName",
+            "animRot/@from",
+            "animRot/@to",
+            "animRot/@by"
+          ],
+          "value": {
+            "attrName_allowed": [
+              "ppt_r",
+              "r",
+              "style.rotation"
+            ],
+            "attrName_cardinality": "at least one attrName; only the first is honoured",
+            "legal_range_combos": [
+              "from_to",
+              "from_by",
+              "to_only",
+              "by_only"
+            ],
+            "implied_start": "0 for to_only and by_only",
+            "by_ignored": [
+              "from_to",
+              "to_only"
+            ]
+          },
+          "viewer_relevance": "Rotate only ppt_r, r, or style.rotation (first name wins). Accept the same four from/to/by pairings as anim, start at 0 when from is missing, and ignore by when to is present.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1142 Part 1 §19.5.5, animRot"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.animScaleAttrAndRange",
+          "kind": "invariant",
+          "subject": [
+            "animScale/cBhvr/attrNameLst/attrName",
+            "animScale/@zoomContents",
+            "animScale/@from",
+            "animScale/@to",
+            "animScale/@by"
+          ],
+          "value": {
+            "attrName": "at least two attrName children, expected to be ScaleX and ScaleY",
+            "zoomContents": "not supported",
+            "legal_range_combos": [
+              "from_to",
+              "from_by",
+              "to_only",
+              "by_only"
+            ],
+            "implied_start_to_only": [
+              0,
+              0
+            ],
+            "implied_start_by_only": [
+              1,
+              1
+            ],
+            "by_ignored": [
+              "from_to",
+              "to_only"
+            ]
+          },
+          "viewer_relevance": "Require ScaleX and ScaleY names, ignore zoomContents, start a to-only scale at (0,0) and a by-only scale at (1,1), and ignore by when to is present.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1143 Part 1 §19.5.6, animScale"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.attrNameOfficeExtras",
+          "kind": "value-space",
+          "subject": "attrName",
+          "value": {
+            "case": "names are matched without regard to letter case",
+            "ppt_geometry": [
+              "ppt_x",
+              "ppt_y",
+              "ppt_w",
+              "ppt_h",
+              "ppt_c",
+              "ppt_r"
+            ],
+            "other_2d": [
+              "xshear",
+              "yshear",
+              "image",
+              "ScaleX",
+              "ScaleY",
+              "r",
+              "fillcolor"
+            ],
+            "three_d": [
+              "3d.object.rotation.x",
+              "3d.object.rotation.y",
+              "3d.object.rotation.z",
+              "3d.view.rotation.x",
+              "3d.view.rotation.y",
+              "3d.view.rotation.z",
+              "3d.object.scale.x",
+              "3d.object.scale.y",
+              "3d.object.scale.z",
+              "3d.view.scale.x",
+              "3d.view.scale.y",
+              "3d.view.scale.z",
+              "3d.object.translation.x",
+              "3d.object.translation.y",
+              "3d.object.translation.z",
+              "3d.view.translation.x",
+              "3d.view.translation.y",
+              "3d.view.translation.z"
+            ],
+            "progress": [
+              "drawProgress",
+              "drawProgressAllAtOnce"
+            ]
+          },
+          "viewer_relevance": "Resolve attrName case-insensitively and accept these Office extras in addition to the base-standard property names, including the ppt_* geometry names and the 3d.object / 3d.view rotation, scale, and translation components.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1144 Part 1 §19.5.7, attrName"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.audioNarrationTarget",
+          "kind": "invariant",
+          "subject": [
+            "audio/@isNarration",
+            "audio/cMediaNode/tgtEl/spTgt"
+          ],
+          "value": {
+            "isNarration": "may be true only when cMediaNode/tgtEl/spTgt names a sound shape whose nvPr contains wavAudioFile or audioFile"
+          },
+          "viewer_relevance": "Treat isNarration as false unless the audio node targets a shape that actually carries a wav or generic audio file under nvPr.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1145 Part 1 §19.5.9, audio"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.bldDgmOleDiagram",
+          "kind": "invariant",
+          "subject": [
+            "bldDgm",
+            "bldDgm/@spid",
+            "bldDgm/@grpId"
+          ],
+          "value": {
+            "scope": "used only for OLE diagrams, not for every diagram kind",
+            "spid": "must name an OLE diagram that is on the slide",
+            "grpId": "must name a group that exists in the timing tree",
+            "uniqueness": "the (spid, grpId) pair must be unique inside the parent bldLst"
+          },
+          "viewer_relevance": "Ignore bldDgm on non-OLE diagrams, resolve spid to an OLE diagram on the current slide, and reject a duplicate spid/grpId pair in the same build list.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1146 Part 1 §19.5.12, bldDgm"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.bldGraphicChartOrDiagram",
+          "kind": "invariant",
+          "subject": [
+            "bldGraphic/@spid",
+            "bldGraphic/@grpId"
+          ],
+          "value": {
+            "spid": "must name a chart or diagram that is on the slide",
+            "grpId": "must name a group that exists in the timing tree",
+            "uniqueness": "the (spid, grpId) pair must be unique inside the parent bldLst"
+          },
+          "viewer_relevance": "Resolve bldGraphic/@spid to a chart or diagram on the slide and keep (spid, grpId) unique within bldLst.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1147 Part 1 §19.5.13, bldGraphic"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.bldOleChartShape",
+          "kind": "invariant",
+          "subject": [
+            "bldOleChart/@spid",
+            "bldOleChart/@grpId"
+          ],
+          "value": {
+            "spid": "must name a shape that is on the slide",
+            "grpId": "must name a group that exists in the timing tree",
+            "uniqueness": "the (spid, grpId) pair must be unique inside the parent bldLst"
+          },
+          "viewer_relevance": "Resolve bldOleChart/@spid to a shape on the slide and keep (spid, grpId) unique within bldLst.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1148 Part 1 §19.5.15, bldOleChart"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.bldPParagraphBuild",
+          "kind": "behavior",
+          "subject": [
+            "bldP/@spid",
+            "bldP/@grpId",
+            "bldP/@advAuto",
+            "bldP/@autoUpdateAnimBg",
+            "bldP/@animBg",
+            "bldP/@bldLvl",
+            "bldP/@build"
+          ],
+          "value": {
+            "spid": "must name an sp on the slide whose tree contains a t element with real text",
+            "uniqueness": "the (spid, grpId) pair must be unique inside the parent bldLst",
+            "advAuto_indefinite": "treated as 0",
+            "autoUpdateAnimBg": "not supported",
+            "animBg_false": "the charRg inside tgtEl must have zero length",
+            "bldLvl": "honoured only when build is p, not when it is byParagraph"
+          },
+          "viewer_relevance": "Build paragraphs only for shapes that actually contain text, treat advAuto indefinite as zero, ignore autoUpdateAnimBg, require an empty charRg when animBg is false, and apply bldLvl only for build=p.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1149 Part 1 §19.5.16, bldP"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.bldSubMatchesParent",
+          "kind": "invariant",
+          "subject": [
+            "bldSub",
+            "bldGraphic/@spid"
+          ],
+          "value": {
+            "rule": "the parent bldGraphic spid must agree with the kind of bldSub child (chart versus diagram)"
+          },
+          "viewer_relevance": "Reject a bldSub whose child type does not match the graphic that the parent bldGraphic points at.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1150 Part 1 §19.5.17, bldSub"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.byPercentByParent",
+          "kind": "mapping",
+          "subject": [
+            "by/@x",
+            "by/@y",
+            "animMotion/by",
+            "animScale/by"
+          ],
+          "value": {
+            "under_animMotion": "x is a change in slide width fraction; y is a change in slide height fraction",
+            "under_animScale": "x is a change in the animated object's width fraction; y is a change in its height fraction"
+          },
+          "viewer_relevance": "Interpret by/@x and by/@y as slide-size deltas under animMotion and as object-size deltas under animScale, not as drawing coordinates.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1151 Part 1 §19.5.21, by"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.cBhvrPointStringsAndDefaults",
+          "kind": "behavior",
+          "subject": [
+            "cBhvr/@by",
+            "cBhvr/@from",
+            "cBhvr/@to",
+            "cBhvr/@additive",
+            "cBhvr/@accumulate",
+            "cBhvr/@xfrmType"
+          ],
+          "value": {
+            "point_string": "a 2D point: two reals or two formulas, split by space or comma; each formula is wrapped in parentheses; formula language matches tav, real-number language matches the to notes",
+            "additive_default": "base",
+            "accumulate_default": "none",
+            "xfrmType_default": "pt"
+          },
+          "viewer_relevance": "Parse by, from, and to on cBhvr as two-component points (numbers or parenthesized formulas). Default additive to base, accumulate to none, and xfrmType to pt.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1152 Part 1 §19.5.22, cBhvr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.cBhvrRuntimeContext",
+          "kind": "value-space",
+          "subject": "cBhvr/@rctx",
+          "value": {
+            "shape": "semicolon-separated atoms, with an optional trailing semicolon",
+            "atom": "optional comparator (gte, gt, lte, lt, or !), then PPT or IE in any letter case, then an optional dotted decimal version",
+            "space": "spaces may sit around the comparator and before the version"
+          },
+          "viewer_relevance": "Match rctx as PPT/IE atoms with optional gte/gt/lte/lt/! prefixes and optional version suffixes, joined by semicolons, rather than as the two bare tokens from the base text.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1152 Part 1 §19.5.22, cBhvr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.charRgBounds",
+          "kind": "invariant",
+          "subject": [
+            "charRg/@st",
+            "charRg/@end"
+          ],
+          "value": {
+            "rule": "end must be greater than st and no greater than the length of the animated text"
+          },
+          "viewer_relevance": "Clamp or reject a charRg whose end does not sit strictly after st and within the target string.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1153 Part 1 §19.5.23, charRg"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.cmdTypeDefault",
+          "kind": "default",
+          "subject": [
+            "cmd/@type",
+            "cmd",
+            "tnLst"
+          ],
+          "value": {
+            "type_default": "call",
+            "tnLst": "the tnLst child-list restriction also applies: Office does not accept cmd as a direct child of tnLst"
+          },
+          "viewer_relevance": "Default cmd/@type to call, and nest cmd under a time node other than tnLst itself.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1154 Part 1 §19.5.28, cmd"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500AnimationBehaviors.cMediaNodeMediaTarget",
+          "kind": "invariant",
+          "subject": [
+            "cMediaNode/tgtEl/spTgt",
+            "cMediaNode/tgtEl/sndTgt"
+          ],
+          "value": {
+            "tgtEl": "must hold either an spTgt that names a media shape or an sndTgt",
+            "media_shape_nvPr_children": [
+              "videoFile",
+              "wavAudioFile",
+              "audioFile",
+              "audioCd",
+              "quickTimeFile"
+            ]
+          },
+          "viewer_relevance": "Resolve a media node only to a sound target or to a shape whose nvPr carries one of the listed media file children.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1155 Part 1 §19.5.29, cMediaNode"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "pml-oi29500-presentation": {
       "$schema": "./facts.schema.json",
       "fact_set": "pml-oi29500-presentation",
@@ -68582,6 +69239,946 @@
             {
               "spec": "MS-OI29500",
               "ref": "§2.1.1135 Part 1 §19.3.3.1, tag"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "pml-oi29500-timing-nodes": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "pml-oi29500-timing-nodes",
+      "facts": [
+        {
+          "id": "pml.oi29500TimingNodes.condDelayAndEventChildren",
+          "kind": "behavior",
+          "subject": [
+            "cond/@delay",
+            "cond/@evt",
+            "cond/rtn",
+            "cond/tgtEl",
+            "cond/tn",
+            "endSync"
+          ],
+          "value": {
+            "delay_default": "0",
+            "evt_none": "rtn, tgtEl, and tn children are not supported",
+            "evt_other": "the child names the event target",
+            "endSync": "the same delay default and event-child rules apply to endSync"
+          },
+          "viewer_relevance": "Default cond/@delay to 0. When evt is none, ignore rtn, tgtEl, and tn; otherwise use the child as the event target. Apply the same rules to endSync.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1156 Part 1 §19.5.31, cond"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1158 Part 1 §19.5.39, endSync"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.cTnPresetDurRepeatRestart",
+          "kind": "behavior",
+          "subject": [
+            "cTn/@presetID",
+            "cTn/@dur",
+            "cTn/@repeatCount",
+            "cTn/@restart"
+          ],
+          "value": {
+            "presetID_0": "treated as the custom preset",
+            "dur_default": "0",
+            "repeatCount": "a value below 1000 prevents the node from running to completion",
+            "restart_default": "always",
+            "restart_meaning": "whether the node is allowed to restart after it finishes, not merely whether it restarts automatically"
+          },
+          "viewer_relevance": "Treat presetID 0 as custom, default dur to 0 and restart to always, and do not expect a node with repeatCount under 1000 to finish.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1157 Part 1 §19.5.33, cTn"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.cTnDisplayGrpIdAfterEffect",
+          "kind": "behavior",
+          "subject": [
+            "cTn/@display",
+            "cTn/@grpId",
+            "cTn/@afterEffect",
+            "cTn/@nodePh"
+          ],
+          "value": {
+            "display_default": "true",
+            "display_meaning": "whether the node is shown in the editor UI, not whether the node's runtime state is hidden",
+            "grpId": "must match a grpId on a child of bldLst",
+            "afterEffect_default": "false",
+            "afterEffect_meaning": "whether this node itself is an after-effect",
+            "nodePh_default": "false"
+          },
+          "viewer_relevance": "Default display to true and afterEffect and nodePh to false. Use display only for UI visibility. Require grpId to match a build-list child. Read afterEffect as tagging this node as an after-effect.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1157 Part 1 §19.5.33, cTn"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.cTnFiltersAndSync",
+          "kind": "behavior",
+          "subject": [
+            "cTn/@tmFilter",
+            "cTn/@evtFilter",
+            "cTn/@syncBehavior"
+          ],
+          "value": {
+            "tmFilter": "semicolon-separated pairs of (normalized local time in 0..1, warped local time)",
+            "evtFilter": "must be cancelBubble on triggered sequences",
+            "syncBehavior": "not supported"
+          },
+          "viewer_relevance": "Parse tmFilter as local-to-warped time pairs split by semicolons, require evtFilter cancelBubble on triggered sequences, and ignore syncBehavior.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1157 Part 1 §19.5.33, cTn"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.fromToSchemeClrBan",
+          "kind": "invariant",
+          "subject": [
+            "from/schemeClr",
+            "to/schemeClr"
+          ],
+          "value": {
+            "forbidden": [
+              "dk1",
+              "lt1",
+              "dk2",
+              "lt2",
+              "accent3",
+              "accent4",
+              "accent5",
+              "accent6",
+              "phClr"
+            ]
+          },
+          "viewer_relevance": "Do not use the listed scheme colours as from or to animation endpoints; pick a different scheme token or a non-scheme colour.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1160 Part 1 §19.5.43, from"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1184 Part 1 §19.5.90, to"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.fromXyPercentRange",
+          "kind": "value-space",
+          "subject": [
+            "from/@x",
+            "from/@y",
+            "animMotion/from",
+            "animScale/from"
+          ],
+          "value": {
+            "under_animMotion": "x and y are slide-size fractions; legal range -2147483625 through 2147483625",
+            "under_animScale": "x and y are object-size fractions; legal range 0 through 2147483625",
+            "precision": "magnitudes beyond 16384000 lose precision in Office arithmetic"
+          },
+          "viewer_relevance": "Read from/@x and from/@y as slide fractions under animMotion and as size fractions under animScale, stay inside the listed bounds, and expect rounding once a component exceeds ±16384000.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1161 Part 1 §19.5.44, from"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.graphicElSameSlideAndKind",
+          "kind": "invariant",
+          "subject": "graphicEl",
+          "value": {
+            "rule": "the referenced graphic must sit on the same slide and match the child's kind (chart versus dgm)"
+          },
+          "viewer_relevance": "Resolve graphicEl only to a same-slide chart or diagram of the same kind as its child.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1162 Part 1 §19.5.45, graphicEl"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.hslNegativeChannels",
+          "kind": "behavior",
+          "subject": [
+            "hsl/@s",
+            "hsl/@l"
+          ],
+          "value": {
+            "negative_s": "reverses the colour interpolation direction",
+            "negative_l": "reverses the colour interpolation direction"
+          },
+          "viewer_relevance": "When s or l on hsl is negative, interpolate the colour the other way rather than clamping the channel to zero.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1163 Part 1 §19.5.46, hsl"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.inkTgtInkShapeRewrite",
+          "kind": "producer-behavior",
+          "subject": [
+            "inkTgt/@spid",
+            "inkTgt"
+          ],
+          "value": {
+            "spid": "must name an ink shape",
+            "on_read": "Office converts that ink shape to a contentPart and rewrites the inkTgt as an spTgt"
+          },
+          "viewer_relevance": "Accept inkTgt only for ink shapes, then expect a round-trip to rewrite it as spTgt against a contentPart.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1164 Part 1 §19.5.47, inkTgt"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.iterateDirection",
+          "kind": "behavior",
+          "subject": "iterate/@backwards",
+          "value": {
+            "meaning": "picks first-to-last versus last-to-first order over the target's parts, not a walk to the previous time node"
+          },
+          "viewer_relevance": "Use backwards to choose first-to-last versus last-to-first iteration over the target's parts.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1165 Part 1 §19.5.49, iterate"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.nextAndPrevCondLstAny",
+          "kind": "behavior",
+          "subject": [
+            "nextCondLst",
+            "prevCondLst"
+          ],
+          "value": {
+            "next": "any one satisfied condition advances to the following sequence",
+            "prev": "any one satisfied condition moves to the preceding sequence"
+          },
+          "viewer_relevance": "Treat nextCondLst and prevCondLst as OR lists: the first matching condition is enough to step forward or back.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1166 Part 1 §19.5.51, nextCondLst"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1168 Part 1 §19.5.55, prevCondLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.oleChartElOrderAndLegend",
+          "kind": "invariant",
+          "subject": [
+            "oleChartEl/@lvl",
+            "oleChartEl/@type",
+            "oleChartEl"
+          ],
+          "value": {
+            "gridLegend": "lvl must be 0 when type is gridLegend",
+            "order": "siblings must appear in increasing lvl order with no gaps, all under one par, or the animation will not play"
+          },
+          "viewer_relevance": "Force lvl 0 on gridLegend chart elements and keep oleChartEl siblings consecutive under a single par.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1167 Part 1 §19.5.52, oleChartEl"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.pRgSingleParagraph",
+          "kind": "invariant",
+          "subject": [
+            "pRg/@st",
+            "pRg/@end"
+          ],
+          "value": {
+            "equality": "st and end must be the same value",
+            "bounds": "both must be strictly less than the paragraph count"
+          },
+          "viewer_relevance": "Select exactly one paragraph: set st equal to end, and keep that index below the number of paragraphs.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1169 Part 1 §19.5.56, pRg"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.progressFloatOnly",
+          "kind": "content-model",
+          "subject": [
+            "progress/boolVal",
+            "progress/clrVal",
+            "progress/intVal",
+            "progress/strVal",
+            "progress/fltVal/@val"
+          ],
+          "value": {
+            "forbidden_children": [
+              "boolVal",
+              "clrVal",
+              "intVal",
+              "strVal"
+            ],
+            "fltVal": "val must lie in 0 through 1 inclusive"
+          },
+          "viewer_relevance": "Drive progress only with fltVal in [0, 1]; drop bool, colour, int, and string children.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1170 Part 1 §19.5.57, progress"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.rCtrSlidePercent",
+          "kind": "mapping",
+          "subject": [
+            "rCtr/@x",
+            "rCtr/@y"
+          ],
+          "value": {
+            "rule": "x and y are slide-size fractions, not drawing coordinates"
+          },
+          "viewer_relevance": "Place the rotation centre as fractions of slide width and height.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1171 Part 1 §19.5.62, rCtr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.rgbNegativeChannels",
+          "kind": "behavior",
+          "subject": [
+            "rgb/@r",
+            "rgb/@g",
+            "rgb/@b"
+          ],
+          "value": {
+            "negative_r": "decreases the red channel",
+            "negative_g": "decreases the green channel",
+            "negative_b": "decreases the blue channel"
+          },
+          "viewer_relevance": "A negative r, g, or b subtracts from that channel rather than being treated as an invalid colour.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1172 Part 1 §19.5.63, rgb"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.seqSetExclPlacement",
+          "kind": "content-model",
+          "subject": [
+            "seq",
+            "set",
+            "excl",
+            "set/cBhvr/attrNameLst/attrName",
+            "tnLst"
+          ],
+          "value": {
+            "tnLst": "seq, set, and excl inherit the tnLst child-list restriction and must not sit directly under tnLst",
+            "set_attrName": "attrNameLst must hold at least one attrName; extra siblings after the first are ignored"
+          },
+          "viewer_relevance": "Nest seq, set, and excl under a parallel root rather than tnLst. On set, require an attrNameLst and animate only the first name.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1159 Part 1 §19.5.40, excl"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1173 Part 1 §19.5.65, seq"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1174 Part 1 §19.5.66, set"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.sldTgtTriggerEvents",
+          "kind": "invariant",
+          "subject": "sldTgt",
+          "value": {
+            "host": "used only when a grandparent cond has evt of onPrev, onNext, or onStopAudio"
+          },
+          "viewer_relevance": "Ignore a sldTgt that is not under a cond whose evt is onPrev, onNext, or onStopAudio.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1175 Part 1 §19.5.67, sldTgt"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.spTgtHostsAndChildren",
+          "kind": "behavior",
+          "subject": [
+            "spTgt/@spid",
+            "spTgt/graphicEl",
+            "spTgt/oleChartEl",
+            "spTgt/subSp",
+            "spTgt/txtEl"
+          ],
+          "value": {
+            "spid": "must name a cxnSp, graphicFrame, grpSp, pic, or sp on the current slide",
+            "graphic_children": "graphicEl, oleChartEl, and subSp pick parts to animate inside a graphicFrame",
+            "txtEl": "picks text to animate inside an sp"
+          },
+          "viewer_relevance": "Resolve spTgt only to a connector, frame, group, picture, or shape on the current slide. Use graphicEl, oleChartEl, or subSp for frame internals and txtEl for shape text.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1176 Part 1 §19.5.72, spTgt"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.subSpLegacyDiagram",
+          "kind": "invariant",
+          "subject": [
+            "subSp/@spid",
+            "subSp",
+            "spTgt"
+          ],
+          "value": {
+            "spid": "must name a shape present on this slide and also present on the diagram that parent spTgt/@spid identifies",
+            "parent": "the parent spTgt must point at a legacy diagram",
+            "inkTgt_notes": "the inkTgt rewrite rules also apply here"
+          },
+          "viewer_relevance": "Use subSp only under an spTgt that names a legacy diagram, and only for a shape that exists on that diagram and on the slide.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1177 Part 1 §19.5.77, subSp"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.subTnLstDepthFive",
+          "kind": "content-model",
+          "subject": "subTnLst",
+          "value": {
+            "placement": "only on nodes at depth 5 of the slide timing tree; the tnLst root must be a par, and subTnLst may appear only on a seq child of that root",
+            "behavior_tgtEl": "each property-animation or set child under subTnLst must carry a tgtEl with sndTgt or spTgt",
+            "media_tgtEl": "audio or video under subTnLst must have a tgtEl with an spTgt naming a media shape or an sndTgt naming a sound",
+            "container_children": "a nested excl, par, or seq must include a command, property animation, set, or media child; that first qualifying child must target a sound or a shape"
+          },
+          "viewer_relevance": "Accept subTnLst only on the depth-5 seq under a par root, and require every nested behaviour or media node to name a sound or shape target.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1178 Part 1 §19.5.78, subTnLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.tmplUniqueLvlAndHost",
+          "kind": "invariant",
+          "subject": [
+            "tmpl/@lvl",
+            "tmplLst",
+            "sldLayout",
+            "sldMaster"
+          ],
+          "value": {
+            "lvl": "each tmpl under one tmplLst must carry a distinct lvl",
+            "host": "tmplLst is used only when it refers to a ph inside a sldLayout or a sldMaster"
+          },
+          "viewer_relevance": "Keep tmpl/@lvl unique per list, and ignore a tmplLst that is not attached to a layout or master placeholder.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1179 Part 1 §19.5.84, tmpl"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1180 Part 1 §19.5.85, tmplLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.tnLstSingleChildAndDepthFive",
+          "kind": "content-model",
+          "subject": [
+            "tnLst",
+            "video"
+          ],
+          "value": {
+            "cardinality": "Office accepts only one child under tnLst",
+            "forbidden_direct_children": [
+              "anim",
+              "animClr",
+              "animEffect",
+              "animMotion",
+              "animRot",
+              "animScale",
+              "audio",
+              "cmd",
+              "excl",
+              "seq",
+              "set",
+              "video"
+            ],
+            "depth_five": "a node at depth 5 must either be a behaviour (have a cBhvr child) with a valid tgtEl, or have at least one behaviour child whose first such child has a valid tgtEl",
+            "video": "video inherits the same tnLst child-list restriction"
+          },
+          "viewer_relevance": "Parse tnLst as a single par (or similar container) root. Do not place behaviours, media, cmd, seq, or excl directly under tnLst. At depth 5, require a behaviour that names a tgtEl.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1181 Part 1 §19.5.87, tnLst"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1185 Part 1 §19.5.93, video"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.toXyPercentRange",
+          "kind": "value-space",
+          "subject": [
+            "to/@x",
+            "to/@y",
+            "animMotion/to",
+            "animScale/to"
+          ],
+          "value": {
+            "under_animMotion": "x and y are slide-size fraction changes; legal range -2147483625 through 2147483625",
+            "under_animScale": "x and y are object-size fraction changes; legal range 0 through 2147483625",
+            "precision": "magnitudes beyond 16384000 lose precision in Office arithmetic"
+          },
+          "viewer_relevance": "Read to/@x and to/@y as slide-size deltas under animMotion and as object-size deltas under animScale, and expect rounding past ±16384000.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1182 Part 1 §19.5.88, to"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.toStrValForms",
+          "kind": "value-space",
+          "subject": [
+            "to/strVal",
+            "attrName"
+          ],
+          "value": {
+            "presets": {
+              "style.visibility": [
+                "hidden",
+                "visible"
+              ],
+              "style.fontWeight": [
+                "none",
+                "normal",
+                "bold"
+              ],
+              "style.fontStyle": [
+                "none",
+                "normal",
+                "italic"
+              ],
+              "style.textEffectEmboss": [
+                "none",
+                "normal",
+                "emboss"
+              ],
+              "style.textShadow": [
+                "none",
+                "normal",
+                "auto"
+              ],
+              "style.textTransform": [
+                "none",
+                "normal",
+                "sub",
+                "super"
+              ],
+              "style.textDecorationUnderline": [
+                "false",
+                "true"
+              ],
+              "style.textEffectOutline": [
+                "false",
+                "true"
+              ],
+              "style.textDecorationLineThrough": [
+                "false",
+                "true"
+              ],
+              "imageData.grayscale": [
+                "false",
+                "true"
+              ],
+              "fill.on": [
+                "false",
+                "f",
+                "t",
+                "true"
+              ],
+              "fill.type": [
+                "solid",
+                "pattern",
+                "tile",
+                "frame",
+                "gradientUnscaled",
+                "gradient",
+                "gradientCenter",
+                "gradientRadial",
+                "gradientTile",
+                "background"
+              ],
+              "fill.method": [
+                "none",
+                "linear",
+                "sigma",
+                "any"
+              ],
+              "stroke.on": [
+                "false",
+                "f",
+                "t",
+                "true"
+              ],
+              "stroke.linestyle": [
+                "single",
+                "thinThin",
+                "thinThick",
+                "thickThin",
+                "thickBetweenThin"
+              ],
+              "stroke.dashstyle": [
+                "solid",
+                "dot",
+                "dash",
+                "dashDot",
+                "longDash",
+                "longDashDot",
+                "longDashDotDot"
+              ],
+              "stroke.filltype": [
+                "solid",
+                "tile",
+                "pattern",
+                "frame"
+              ],
+              "stroke.startArrow": [
+                "none",
+                "block",
+                "classic",
+                "diamond",
+                "oval",
+                "open",
+                "chevron",
+                "doublechevron"
+              ],
+              "stroke.endArrow": [
+                "none",
+                "block",
+                "classic",
+                "diamond",
+                "oval",
+                "open",
+                "chevron",
+                "doublechevron"
+              ],
+              "stroke.startArrowWidth": [
+                "narrow",
+                "medium",
+                "wide"
+              ],
+              "stroke.startArrowLength": [
+                "short",
+                "medium",
+                "long"
+              ],
+              "stroke.endArrowWidth": [
+                "narrow",
+                "medium",
+                "wide"
+              ],
+              "stroke.endArrowLength": [
+                "short",
+                "medium",
+                "long"
+              ],
+              "shadow.on": [
+                "false",
+                "f",
+                "t",
+                "true"
+              ],
+              "shadow.type": [
+                "single",
+                "double",
+                "emboss",
+                "perspective"
+              ],
+              "skew.on": [
+                "false",
+                "f",
+                "t",
+                "true"
+              ],
+              "extrusion.on": [
+                "false",
+                "f",
+                "t",
+                "true"
+              ],
+              "extrusion.type": [
+                "parallel",
+                "perspective"
+              ],
+              "extrusion.render": [
+                "solid",
+                "wireframe",
+                "boundingcube"
+              ],
+              "extrusion.plane": [
+                "xy",
+                "zx",
+                "yz"
+              ],
+              "extrusion.lockrotationcenter": [
+                "false",
+                "true"
+              ],
+              "extrusion.autorotationcenter": [
+                "false",
+                "true"
+              ],
+              "extrusion.colormode": [
+                "false",
+                "true"
+              ]
+            },
+            "formula": "strVal may be a parenthesized formula using the same language as tav/@fmla",
+            "number": "strVal may be a real in decimal, 0x hex, 0o octal, or 0b binary, with optional exponent; a trailing % marks a colour percentage",
+            "color": {
+              "functions": [
+                "rgb(r,g,b)",
+                "rgb(r,g,b,a)",
+                "hsl(h,s,l)",
+                "hsl(h,s,l,a)"
+              ],
+              "hex": [
+                "#rrggbb",
+                "#aarrggbb"
+              ],
+              "short_hex": "#rgb expands as #r0g0b0 (zero inserted after each nibble, not doubled); #argb expands as #a0r0g0b0"
+            }
+          },
+          "viewer_relevance": "When attrName is one of the listed style, fill, stroke, shadow, skew, or extrusion properties, require the matching preset token. Otherwise accept a parenthesized formula, a typed real (optionally with %), or an rgb/hsl/# hex colour, remembering that #rgb is #r0g0b0 not a doubled CSS short hex.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1183 Part 1 §19.5.89, to"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.wheelSpokesSnap",
+          "kind": "behavior",
+          "subject": "wheel/@spokes",
+          "value": {
+            "supported": [
+              1,
+              2,
+              3,
+              4,
+              8
+            ],
+            "other": "mapped to the nearest of those five values"
+          },
+          "viewer_relevance": "Play a wheel transition with 1, 2, 3, 4, or 8 spokes; snap any other spokes count to the closest of those.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1186 Part 1 §19.5.95, wheel"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.photoAlbumFrameDualMeaning",
+          "kind": "mapping",
+          "subject": "ST_PhotoAlbumFrameShape",
+          "value": {
+            "legacy_trigger": "if any shape has a blip fill and nvPr/@isPhoto true, each enumeration uses its legacy picture-frame meaning",
+            "standard": "otherwise each enumeration uses its ordinary meaning",
+            "values": [
+              "frameStyle1",
+              "frameStyle2",
+              "frameStyle3",
+              "frameStyle4",
+              "frameStyle5",
+              "frameStyle6",
+              "frameStyle7"
+            ]
+          },
+          "viewer_relevance": "Pick the legacy photo-mask reading of frameStyle1–7 when the deck has an isPhoto blip-filled shape; otherwise use the ordinary frame reading.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1187 Part 1 §19.7.7, ST_PhotoAlbumFrameShape"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "pml.oi29500TimingNodes.timingSimpleTypes",
+          "kind": "value-space",
+          "subject": [
+            "ST_TLAnimateEffectTransition",
+            "ST_TLAnimateMotionBehaviorOrigin",
+            "ST_TLBehaviorAdditiveType",
+            "ST_TLBehaviorTransformType",
+            "ST_TLTime",
+            "ST_TLTimeNodeFillType",
+            "ST_TLTimeNodeMasterRelation",
+            "ST_TLTimeNodeRestartType",
+            "ST_TLTriggerEvent",
+            "ST_ViewType"
+          ],
+          "value": {
+            "effect_transition_none": "treated as in",
+            "motion_origin": {
+              "layout": "centre of the object",
+              "parent": "upper-left corner of the slide"
+            },
+            "additive_unsupported": [
+              "base",
+              "mult",
+              "none"
+            ],
+            "transform_pt": "a property transform, not a point transform",
+            "ST_TLTime": "the parent element decides how the value is used",
+            "fill": {
+              "transition": "restore original property values once the node is inactive",
+              "freeze": "keep ending values while the parent still runs or holds, or until a sibling under seq or excl starts",
+              "hold": "keep ending values while the parent still runs or holds",
+              "remove": "restore original property values once the node is inactive"
+            },
+            "master_relation": {
+              "lastClick": "not supported",
+              "playback_scope": "playback behaviour applies only when the node sits inside subTnLst",
+              "sameClick": "the node starts together with its master",
+              "nextClick": "the node starts when the next time-node group starts"
+            },
+            "restart": "says when a time node may restart, not merely whether an effect can play twice",
+            "trigger": {
+              "begin": "fire when the named time node begins",
+              "onBegin": "fire when onBegin occurs on the named target",
+              "end": "fire when the named time node ends",
+              "onEnd": "fire when onEnd occurs on the named target",
+              "onNext": "fire when onNext occurs on the named target",
+              "onPrev": "fire when onPrevious occurs on the named target",
+              "onStopAudio": "fire when a cmd time node issues onstopaudio"
+            },
+            "outlineView": "Office uses this as normal slide view, not outline view"
+          },
+          "viewer_relevance": "Map none transitions to in, layout origin to the object centre and parent origin to the slide's top-left, skip unsupported additive tokens, treat pt as a property transform, and apply the listed fill, master-relation, restart, trigger, and view-type readings.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1188 Part 1 §19.7.24, ST_TLAnimateEffectTransition"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1189 Part 1 §19.7.25, ST_TLAnimateMotionBehaviorOrigin"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1190 Part 1 §19.7.28, ST_TLBehaviorAdditiveType"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1191 Part 1 §19.7.30, ST_TLBehaviorTransformType"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1192 Part 1 §19.7.38, ST_TLTime"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1193 Part 1 §19.7.41, ST_TLTimeNodeFillType"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1194 Part 1 §19.7.43, ST_TLTimeNodeMasterRelation"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1195 Part 1 §19.7.45, ST_TLTimeNodeRestartType"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1196 Part 1 §19.7.48, ST_TLTriggerEvent"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1197 Part 1 §19.7.55, ST_ViewType"
             }
           ],
           "confidence": "spec-stated"
