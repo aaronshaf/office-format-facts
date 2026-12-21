@@ -65,7 +65,7 @@ def scanParens : Nat → List Char → Option Nat
     else scanParens d rest
 
 def isParensBalanced (s : String) : Bool :=
-  scanParens 0 s.data == some 0
+  scanParens 0 s.toList == some 0
 
 theorem unmatched_close_fails (rest : List Char) :
     scanParens 0 (')' :: rest) = none := rfl
@@ -84,7 +84,7 @@ theorem scanParens_append (cs ds : List Char) (d1 d2 : Nat)
     · simp only [hopen, ↓reduceIte] at h ⊢
       exact ih (d1 + 1) h
     · by_cases hclose : c = ')'
-      · simp only [hopen, ↓reduceIte, hclose] at h ⊢
+      · simp only [↓reduceIte, hclose] at h ⊢
         cases d1 with
         | zero => contradiction
         | succ k => exact ih k h

@@ -147,6 +147,7 @@ open OfficeFormatFacts.ConnectorsLines
 open OfficeFormatFacts.SortedNodup
 
 -- Sorted so uniqueness is an O(n) adjacent check (see SortedNodup.lean).
+set_option maxRecDepth 100000 in
 def factIds : List String := ${fmtList([...factIds].sort())}
 
 def onOffTrueTokens : List String := ${fmtList(tokensTrue)}
@@ -163,8 +164,9 @@ theorem onOff_true_tokens_valid :
 theorem onOff_false_tokens_valid :
     onOffFalseTokens.all (fun s => parseOnOff s == some false) = true := by decide
 
-set_option maxRecDepth 100000 in
-theorem factIds_sorted : isStrictlySorted factIds = true := by decide
+-- Checked by kernel reduction alone (no compiled-code trust, no added axioms); the
+-- elaborator's whnf exceeds its heartbeat budget on a list this long.
+theorem factIds_sorted : isStrictlySorted factIds = true := by decide +kernel
 
 theorem factIds_unique : factIds.Nodup :=
   strictly_sorted_implies_nodup factIds factIds_sorted

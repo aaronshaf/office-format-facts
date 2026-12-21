@@ -57,7 +57,7 @@ def appendToSec (sec : Nat) (ch : Char) (l c r : List Char) : List Char × List 
   | _ => (l, ch :: c, r)
 
 def parseSmlHeaderSections.go : List Char → Nat → List Char → List Char → List Char → String × String × String
-  | [], _, l, c, r => (String.mk l.reverse, String.mk c.reverse, String.mk r.reverse)
+  | [], _, l, c, r => (String.ofList l.reverse, String.ofList c.reverse, String.ofList r.reverse)
   | '&' :: 'L' :: rest, _, l, c, r => parseSmlHeaderSections.go rest 0 l c r
   | '&' :: 'C' :: rest, _, l, c, r => parseSmlHeaderSections.go rest 1 l c r
   | '&' :: 'R' :: rest, _, l, c, r => parseSmlHeaderSections.go rest 2 l c r

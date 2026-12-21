@@ -22,9 +22,7 @@ def decodeIwaChunkHeader (b0 b1 b2 b3 : Nat) : Option Nat :=
 theorem iwa_chunk_nonzero_type_none (b0 b1 b2 b3 : Nat) (h : b0 ≠ 0) :
     decodeIwaChunkHeader b0 b1 b2 b3 = none := by
   unfold decodeIwaChunkHeader
-  rw [if_neg]
-  intro hc
-  exact h hc.1
+  simp [h]
 
 theorem iwa_chunk_header_valid_example :
     decodeIwaChunkHeader 0 44 1 0 = some 300 := by decide

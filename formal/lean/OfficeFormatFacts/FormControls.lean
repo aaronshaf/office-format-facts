@@ -60,7 +60,7 @@ def truncateTextInput (s : String) (maxLen? : Option Nat) : String :=
   match maxLen? with
   | none   => s
   | some 0 => s
-  | some n => s.take n
+  | some n => (s.take n).toString
 
 theorem truncate_zero_unbounded (s : String) :
     truncateTextInput s (some 0) = s := rfl

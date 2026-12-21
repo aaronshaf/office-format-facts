@@ -72,7 +72,7 @@ def storeItemStripBraces (s : String) : String :=
   let trail := match lead.reverse with
     | '}' :: rest => rest.reverse
     | _ => lead
-  String.mk trail
+  String.ofList trail
 
 /-- Uppercase ASCII hex letters `a`..`f`; other characters are unchanged. -/
 def storeItemUpperHex (c : Char) : Char :=
@@ -81,7 +81,7 @@ def storeItemUpperHex (c : Char) : Char :=
 
 /-- Canonical form of a `storeItemID` / `ds:itemID` GUID: braces stripped, hex uppercased. -/
 def normalizeStoreItemGuid (s : String) : String :=
-  String.mk ((storeItemStripBraces s).toList.map storeItemUpperHex)
+  String.ofList ((storeItemStripBraces s).toList.map storeItemUpperHex)
 
 def storeItemGuidsMatch (a b : String) : Bool :=
   normalizeStoreItemGuid a == normalizeStoreItemGuid b

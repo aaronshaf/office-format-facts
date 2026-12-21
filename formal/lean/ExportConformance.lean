@@ -154,7 +154,7 @@ def parseComplexPieces (raw : List String) : List ComplexPiece :=
       else if s == "separate" then acc ++ [.marker .separate]
       else if s == "end" then acc ++ [.marker .end]
       else if s.startsWith "instr" then acc ++ [.hiddenInstr s]
-      else if s.startsWith "result:" then acc ++ [.resultText (s.drop 7)]
+      else if s.startsWith "result:" then acc ++ [.resultText (s.drop 7).toString]
       else acc)
     []
 

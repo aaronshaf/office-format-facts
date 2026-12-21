@@ -46,10 +46,10 @@ theorem resolveCommentAuthor_oob (authors : List String) (idx : Nat)
   List.getElem?_eq_none h
 
 def trimOuterQuotes (s : String) : String :=
-  let s1 := if s.startsWith "\"" then s.drop 1 else s
-  if s1.endsWith "\"" then s1.dropRight 1 else s1
+  let s1 := if s.startsWith "\"" then (s.drop 1).toString else s
+  if s1.endsWith "\"" then (s1.dropEnd 1).toString else s1
 
 def parseListValidationItems (raw : String) : List String :=
-  ((trimOuterQuotes raw).splitOn ",").map String.trim
+  ((trimOuterQuotes raw).splitOn ",").map (·.trimAscii.toString)
 
 end OfficeFormatFacts.SpreadsheetValidation

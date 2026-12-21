@@ -11,7 +11,7 @@ def isAbsolutePartName (name : String) : Bool :=
   name.length > 0 && name.front == '/'
 
 def segments (name : String) : List String :=
-  if startsWithK name "/" then splitOnCharK '/' (name.drop 1) else splitOnCharK '/' name
+  if startsWithK name "/" then splitOnCharK '/' (name.drop 1).toString else splitOnCharK '/' name
 
 def isInvalidPartChar (c : Char) : Bool :=
   c == '\\' || c == '#' || c == '?' || c.isWhitespace || c.toNat < 32 || c.toNat == 127
@@ -29,7 +29,7 @@ def validSegment (seg : String) : Bool :=
   seg.length > 0 &&
   seg != ".." &&
   seg != "." &&
-  seg.back != '.' &&
+  seg.toList.getLast? != some '.' &&
   !seg.toList.any isInvalidPartChar &&
   !hasForbiddenPctEscape seg.toList
 
@@ -41,7 +41,7 @@ def joinPath (segs : List String) : String :=
 def isValidPartName (name : String) : Bool :=
   isAbsolutePartName name &&
   (segments name).all validSegment &&
-  !(name.length > 1 && name.back == '/')
+  !(name.length > 1 && name.toList.getLast? == some '/')
 
 structure ContentTypes where
   defaults : List (String × String)
@@ -66,7 +66,7 @@ def partNamesEquivalent (a b : String) : Bool :=
 
 def extFromCharsRev : List Char → List Char → Option String
   | [], _ => none
-  | '.' :: _, acc => if acc.isEmpty then none else some (String.mk acc).toLower
+  | '.' :: _, acc => if acc.isEmpty then none else some (String.ofList acc).toLower
   | c :: rest, acc => extFromCharsRev rest (c :: acc)
 
 def partExtension (partName : String) : Option String :=

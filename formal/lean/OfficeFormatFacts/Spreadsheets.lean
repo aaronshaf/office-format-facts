@@ -25,7 +25,7 @@ def indexToColName.go : Nat → Nat → List Char → List Char
 
 def indexToColName (n : Nat) : Option String :=
   if n == 0 then none
-  else some (String.mk (indexToColName.go n n []))
+  else some (String.ofList (indexToColName.go n n []))
 
 def serial1900To1904 (d : Nat) : Option Nat :=
   if d ≥ EXCEL_1904_OFFSET_DAYS then some (d - EXCEL_1904_OFFSET_DAYS) else none

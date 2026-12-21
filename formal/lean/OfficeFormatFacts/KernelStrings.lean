@@ -19,14 +19,14 @@ def splitCharAux (c : Char) : List Char → List Char → List (List Char)
     else splitCharAux c xs (x :: acc)
 
 def splitOnCharK (c : Char) (s : String) : List String :=
-  (splitCharAux c s.toList []).map String.mk
+  (splitCharAux c s.toList []).map String.ofList
 
 /-- Equivalent to `String.takeWhile s p`. -/
 def takeWhileK (s : String) (p : Char → Bool) : String :=
-  String.mk (s.toList.takeWhile p)
+  String.ofList (s.toList.takeWhile p)
 
 /-- Equivalent to `String.toLower` (per-character `Char.toLower`). -/
 def toLowerK (s : String) : String :=
-  String.mk (s.toList.map Char.toLower)
+  String.ofList (s.toList.map Char.toLower)
 
 end OfficeFormatFacts.KernelStrings
