@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "24bb9fcc58bcc973be0273eaf330691bd2f8db87625052d52151d6ad29958fb0",
+  "sources_sha256": "50ce22469543af4c996c89fb575312a1372b51118ae821f6222311d99539b3ce",
   "counts": {
-    "fact_sets": 341,
-    "facts": 5414,
+    "fact_sets": 343,
+    "facts": 5454,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -9478,6 +9478,674 @@
         }
       ]
     },
+    "dml-oi29500-diagram-layout-colors": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "dml-oi29500-diagram-layout-colors",
+      "facts": [
+        {
+          "id": "dml.oi29500DiagramLayoutColors.adjIdxAndRotationVal",
+          "kind": "behavior",
+          "subject": [
+            "adj/@idx",
+            "adj/@val"
+          ],
+          "value": {
+            "idx": "selects a guide in the parent shape's avLst, taken from the preset-geometry annex",
+            "val_when_rotation_handle": "an angle in degrees"
+          },
+          "viewer_relevance": "Resolve adj idx against the parent shape's avLst, and treat val as degrees when the handle rotates.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1615 Part 1 §21.4.2.1, adj (a, b)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.extLstRequiresChild",
+          "kind": "content-model",
+          "subject": "extLst",
+          "value": {
+            "min_children": 1
+          },
+          "viewer_relevance": "Reject a diagram extLst that has no child extensions.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1617 Part 1 §21.4.2.13, extLst (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.forEachWalkAndName",
+          "kind": "behavior",
+          "subject": "forEach",
+          "value": {
+            "name": "identifies this walk, not a layout node",
+            "role": "a pattern for walking data-model elements",
+            "list_valued_attributes": [
+              "axis",
+              "cnt",
+              "hideLastTrans",
+              "ptType",
+              "st",
+              "step"
+            ],
+            "list_meaning": "a sequence on those attributes is a stack of walks, equivalent to nested forEach elements"
+          },
+          "viewer_relevance": "Treat forEach/@name as the walk's id, and expand list-valued axis attributes into nested iterations.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1618 Part 1 §21.4.2.14, forEach (a, b)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.paramValOptional",
+          "kind": "attributes",
+          "subject": "param/@val",
+          "value": {
+            "required": false,
+            "when_omitted": "fill from the type token using the ST_ParameterId Office defaults"
+          },
+          "viewer_relevance": "Allow a param with no val and substitute the default listed for that type.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1619 Part 1 §21.4.2.20, param (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.useDefReadsStyleData",
+          "kind": "behavior",
+          "subject": [
+            "sampData/@useDef",
+            "clrData/@useDef",
+            "styleData/@useDef"
+          ],
+          "value": {
+            "points_at": "the data model inside styleData, not the model inside clrData"
+          },
+          "viewer_relevance": "When useDef is set on sampData, clrData, or styleData, load the styleData model rather than clrData.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1616 Part 1 §21.4.2.7, clrData"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1620 Part 1 §21.4.2.26, sampData (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1622 Part 1 §21.4.2.29, styleData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.shapeLkTxEntryIgnored",
+          "kind": "behavior",
+          "subject": "shape/@lkTxEntry",
+          "value": {
+            "ignored": true
+          },
+          "viewer_relevance": "Do not lock diagram shape text from lkTxEntry.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1621 Part 1 §21.4.2.27, shape (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.cxnSingleParentAndRequiredIds",
+          "kind": "invariant",
+          "subject": [
+            "cxn/@destId",
+            "cxn/@destOrd",
+            "cxn/@parTransId",
+            "cxn/@sibTransId",
+            "cxn/@presId",
+            "cxn/@type"
+          ],
+          "value": {
+            "parents_per_node": "at most one parOf or presParOf connection targeting a given destId",
+            "destOrd": "ignored",
+            "parTransId_and_sibTransId": "required when type is parOf; ignored otherwise",
+            "presId": "required when type is presOf; ignored otherwise"
+          },
+          "viewer_relevance": "Allow only one parent edge per node, skip destOrd, and demand parTransId/sibTransId on parOf and presId on presOf.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1623 Part 1 §21.4.3.2, cxn (a–d)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.prSetRequiredNames",
+          "kind": "attributes",
+          "subject": [
+            "prSet/@presAssocID",
+            "prSet/@presName"
+          ],
+          "value": {
+            "presAssocID": "required",
+            "presName": "required on the root presentation point"
+          },
+          "viewer_relevance": "Reject a property set that omits presAssocID, and require presName on the presentation root.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1624 Part 1 §21.4.3.4, prSet (a, b)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.ptCxnIdForTransitionPoints",
+          "kind": "attributes",
+          "subject": "pt/@cxnId",
+          "value": {
+            "required_when_type": [
+              "parTrans",
+              "sibTrans"
+            ],
+            "otherwise": "ignored"
+          },
+          "viewer_relevance": "Require cxnId on parent-transition and sibling-transition points; ignore it on other point types.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1625 Part 1 §21.4.3.5, pt (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.diagramSpPrGrpFillInvisible",
+          "kind": "behavior",
+          "subject": "spPr/grpFill",
+          "value": {
+            "diagram_shape": "render an empty, invisible fill even when the parent group has a fill"
+          },
+          "viewer_relevance": "On a diagram shape, grpFill clears the fill instead of inheriting the group's paint.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1626 Part 1 §21.4.3.7, spPr (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.diagramTextBodyAllowsRuns",
+          "kind": "content-model",
+          "subject": "t",
+          "value": {
+            "enforced_single_paragraph_no_runs": false
+          },
+          "viewer_relevance": "Accept multiple paragraphs and text runs inside a diagram point's t element.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1627 Part 1 §21.4.3.8, t (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.colorsDefMinVer",
+          "kind": "value-space",
+          "subject": "colorsDef/@minVer",
+          "value": {
+            "required_literal": "12.0"
+          },
+          "viewer_relevance": "Accept only 12.0 as colorsDef minVer.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1628 Part 1 §21.4.4.3, colorsDef (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.fillClrLstPresentationFills",
+          "kind": "behavior",
+          "subject": "fillClrLst",
+          "value": {
+            "applies_to": "fills of the diagram's associated presentation shapes, as a repeating color sequence"
+          },
+          "viewer_relevance": "Walk fillClrLst as the fill palette for presentation elements, not as node identity colors.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1630 Part 1 §21.4.4.8, fillClrLst (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.hueDirIgnoredOnColorLists",
+          "kind": "behavior",
+          "subject": [
+            "fillClrLst/@hueDir",
+            "effectClrLst/@hueDir",
+            "linClrLst/@hueDir",
+            "txEffectClrLst/@hueDir",
+            "txFillClrLst/@hueDir",
+            "txLinClrLst/@hueDir"
+          ],
+          "value": {
+            "ignored": true
+          },
+          "viewer_relevance": "Skip hueDir on every diagram color list.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1629 Part 1 §21.4.4.7, effectClrLst"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1630 Part 1 §21.4.4.8, fillClrLst (b)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1631 Part 1 §21.4.4.9, linClrLst"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1632 Part 1 §21.4.4.12, txEffectClrLst"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1633 Part 1 §21.4.4.13, txFillClrLst"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1634 Part 1 §21.4.4.14, txLinClrLst"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.linClrLstPresentationLines",
+          "kind": "behavior",
+          "subject": "linClrLst",
+          "value": {
+            "applies_to": "strokes of the diagram's associated presentation shapes, as a repeating color sequence"
+          },
+          "viewer_relevance": "Walk linClrLst as the line palette for presentation elements, not as per-node outline identity.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1631 Part 1 §21.4.4.9, linClrLst (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.sp3dIgnoredOnPresetStyleLbl",
+          "kind": "behavior",
+          "subject": [
+            "sp3d",
+            "styleLbl"
+          ],
+          "value": {
+            "when_parent_styleLbl_matches_preset": "all sp3d properties are skipped"
+          },
+          "viewer_relevance": "Drop sp3d on a style label that already matches a built-in preset in every other respect.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1635 Part 1 §21.4.5.6, sp3d (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.styleLblNameMapsLayoutNodes",
+          "kind": "behavior",
+          "subject": "styleLbl/@name",
+          "value": {
+            "role": "key that binds the label to layout nodes"
+          },
+          "viewer_relevance": "Match styleLbl name to layout nodes rather than treating it as UI tooltip text.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1636 Part 1 §21.4.5.10, styleLbl (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.animOneStrHasNoDefault",
+          "kind": "default",
+          "subject": "ST_AnimOneStr",
+          "value": {
+            "when_omitted": "no Office default; do not assume one"
+          },
+          "viewer_relevance": "Require an explicit ST_AnimOneStr token; do not fill in one.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1637 Part 1 §21.4.7.3, ST_AnimOneStr (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.axisTypeReferencedByAxisTypes",
+          "kind": "behavior",
+          "subject": "ST_AxisType",
+          "value": {
+            "referenced_by": "ST_AxisTypes",
+            "not_self_referential": true
+          },
+          "viewer_relevance": "Treat ST_AxisType as an item type of ST_AxisTypes, not as a type that mentions itself.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1638 Part 1 §21.4.7.6, ST_AxisType (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.parameterIdLayoutGeometryDefaults",
+          "kind": "mapping",
+          "subject": "ST_ParameterId",
+          "value": {
+            "alignTx": {
+              "when_omitted": true,
+              "value_space": "boolean"
+            },
+            "ar": {
+              "when_omitted": 0,
+              "value_space": "double"
+            },
+            "autoTxRot": {
+              "when_omitted": "upr",
+              "value_space": "ST_AutoTextRotation"
+            },
+            "chAlign": {
+              "when_omitted": "l",
+              "value_space": "ST_ChildAlignment"
+            },
+            "chDir": {
+              "when_omitted": "horz",
+              "value_space": "ST_ChildDirection"
+            },
+            "ctrShpMap": {
+              "when_omitted": "none",
+              "value_space": "ST_CenterShapeMapping"
+            },
+            "flowDir": {
+              "when_omitted": "row",
+              "value_space": "ST_FlowDirection"
+            },
+            "grDir": {
+              "when_omitted": "tL",
+              "value_space": "ST_GrowDirection"
+            },
+            "hierAlign": {
+              "when_omitted": "tCtrCh",
+              "value_space": "ST_HierarchyAlignment"
+            },
+            "horzAlign": {
+              "when_omitted": "ctr",
+              "value_space": "ST_HorizontalAlignment"
+            },
+            "linDir": {
+              "when_omitted": "fromL",
+              "value_space": "ST_LinearDirection"
+            },
+            "nodeHorzAlign": {
+              "when_omitted": "ctr",
+              "value_space": "ST_NodeHorizontalAlignment"
+            },
+            "nodeVertAlign": {
+              "when_omitted": "mid",
+              "value_space": "ST_NodeVerticalAlignment"
+            },
+            "off": {
+              "when_omitted": "off",
+              "value_space": "ST_Offset"
+            },
+            "rotPath": {
+              "when_omitted": "none",
+              "value_space": "ST_RotationPath"
+            },
+            "secChAlign": {
+              "when_omitted": "none",
+              "value_space": "ST_SecondaryChildAlignment"
+            },
+            "secLinDir": {
+              "when_omitted": "none",
+              "value_space": "ST_SecondaryLinearDirection"
+            },
+            "spanAng": {
+              "when_omitted": 360,
+              "value_space": "double in [-360, 360]"
+            },
+            "stAng": {
+              "when_omitted": 0,
+              "value_space": "double"
+            },
+            "stElem": {
+              "when_omitted": "node",
+              "value_space": "ST_StartingElement"
+            },
+            "vertAlign": {
+              "when_omitted": "mid",
+              "value_space": "ST_VerticalAlignment"
+            }
+          },
+          "viewer_relevance": "Fill omitted layout-geometry parameters from this table, clamping spanAng to plus or minus 360 degrees.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1639 Part 1 §21.4.7.49, ST_ParameterId (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.parameterIdConnectorSpacingDefaults",
+          "kind": "mapping",
+          "subject": "ST_ParameterId",
+          "value": {
+            "begPts": {
+              "value_space": "string"
+            },
+            "begSty": {
+              "when_omitted": "noArr",
+              "value_space": "ST_ArrowheadStyle"
+            },
+            "bendPt": {
+              "when_omitted": "def",
+              "value_space": "ST_BendPoint"
+            },
+            "bkPtFixedVal": {
+              "when_omitted": 2,
+              "value_space": "integer in [1, 32766]"
+            },
+            "bkpt": {
+              "when_omitted": "endCnv",
+              "value_space": "ST_Breakpoint"
+            },
+            "connRout": {
+              "when_omitted": "stra",
+              "value_space": "ST_ConnectorRouting"
+            },
+            "contDir": {
+              "when_omitted": "sameDir",
+              "value_space": "ST_ContinueDirection"
+            },
+            "dim": {
+              "when_omitted": "2D",
+              "value_space": "ST_ConnectorDimension"
+            },
+            "dstNode": {
+              "value_space": "string"
+            },
+            "endPts": {
+              "value_space": "string"
+            },
+            "endSty": {
+              "when_omitted": "arr",
+              "value_space": "ST_ArrowheadStyle"
+            },
+            "fallback": {
+              "when_omitted": "1D",
+              "value_space": "ST_FallbackDimension"
+            },
+            "lnSpAfChP": {
+              "when_omitted": 15,
+              "value_space": "double in [0, 1000]"
+            },
+            "lnSpAfParP": {
+              "when_omitted": 35,
+              "value_space": "double in [0, 1000]"
+            },
+            "lnSpCh": {
+              "when_omitted": 90,
+              "value_space": "double in [0, 1000]"
+            },
+            "lnSpPar": {
+              "when_omitted": 90,
+              "value_space": "double in [0, 1000]"
+            },
+            "rtShortDist": {
+              "when_omitted": true,
+              "value_space": "boolean"
+            },
+            "srcNode": {
+              "value_space": "string"
+            }
+          },
+          "viewer_relevance": "Fill omitted connector, breakpoint, and line-spacing parameters from this table; leave the string node and point lists without a fallback.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1639 Part 1 §21.4.7.49, ST_ParameterId (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.parameterIdTextPyramidDefaults",
+          "kind": "mapping",
+          "subject": "ST_ParameterId",
+          "value": {
+            "parTxLTRAlign": {
+              "when_omitted": "ctr",
+              "value_space": "ST_TextAlignment"
+            },
+            "parTxRTLAlign": {
+              "when_omitted": "ctr",
+              "value_space": "ST_TextAlignment"
+            },
+            "pyraAcctBkgdNode": {
+              "value_space": "string"
+            },
+            "pyraAcctPos": {
+              "when_omitted": "bef",
+              "value_space": "ST_PyramidAccentPosition"
+            },
+            "pyraAcctTxMar": {
+              "when_omitted": "step",
+              "value_space": "ST_PyramidAccentTextMargin"
+            },
+            "pyraAcctTxNode": {
+              "value_space": "string"
+            },
+            "pyraLvlNode": {
+              "value_space": "string"
+            },
+            "shpTxLTRAlignCh": {
+              "when_omitted": "l",
+              "value_space": "ST_TextAlignment"
+            },
+            "shpTxRTLAlignCh": {
+              "when_omitted": "r",
+              "value_space": "ST_TextAlignment"
+            },
+            "stBulletLvl": {
+              "when_omitted": 2,
+              "value_space": "integer in [1, 2]"
+            },
+            "txAnchorHorz": {
+              "when_omitted": "none",
+              "value_space": "ST_TextAnchorHorizontal"
+            },
+            "txAnchorHorzCh": {
+              "when_omitted": "none",
+              "value_space": "ST_TextAnchorHorizontal"
+            },
+            "txAnchorVert": {
+              "when_omitted": "mid",
+              "value_space": "ST_TextAnchorVertical"
+            },
+            "txAnchorVertCh": {
+              "when_omitted": "t",
+              "value_space": "ST_TextAnchorVertical"
+            },
+            "txBlDir": {
+              "when_omitted": "horz",
+              "value_space": "ST_TextBlockDirection"
+            },
+            "txDir": {
+              "when_omitted": "fromT",
+              "value_space": "ST_TextDirection"
+            }
+          },
+          "viewer_relevance": "Fill omitted text-anchor, alignment, and pyramid parameters from this table; leave the pyramid node name strings without a fallback.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1639 Part 1 §21.4.7.49, ST_ParameterId (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500DiagramLayoutColors.secondaryAlignAndLinearDirScope",
+          "kind": "behavior",
+          "subject": [
+            "ST_SecondaryChildAlignment",
+            "ST_SecondaryLinearDirection"
+          ],
+          "value": {
+            "ST_SecondaryChildAlignment": "secondary alignment choices consumed by a layout algorithm",
+            "ST_SecondaryLinearDirection": "secondary travel directions consumed by a layout algorithm"
+          },
+          "viewer_relevance": "Apply these tokens as extra alignment and direction inputs for any layout algorithm, not only both-hanging hierarchy.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1640 Part 1 §21.4.7.56, ST_SecondaryChildAlignment (a)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1641 Part 1 §21.4.7.57, ST_SecondaryLinearDirection (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "dml-oi29500-fills-effects": {
       "$schema": "./facts.schema.json",
       "fact_set": "dml-oi29500-fills-effects",
@@ -13195,6 +13863,586 @@
             {
               "spec": "MS-OI29500",
               "ref": "§2.1.1427 Part 1 §21.1.3.18, tr (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "dml-oi29500-text-paragraph-runs": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "dml-oi29500-text-paragraph-runs",
+      "facts": [
+        {
+          "id": "dml.oi29500TextParagraphRuns.normAutofitOmissionByApp",
+          "kind": "behavior",
+          "subject": "normAutofit",
+          "value": {
+            "powerpoint_when_omitted": "autofit is off",
+            "word_and_excel_when_omitted": "walk the text-style hierarchy instead of treating omission as off"
+          },
+          "viewer_relevance": "In PowerPoint, missing normAutofit means no autofit; in Word and Excel, resolve autofit through the style chain.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1381 Part 1 §21.1.2.1.3, normAutofit (1)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.spcAftAnyAxisGap",
+          "kind": "behavior",
+          "subject": "spcAft",
+          "value": {
+            "office_reading": "whitespace after the paragraph, not limited to a vertical gap"
+          },
+          "viewer_relevance": "Apply spcAft as trailing paragraph spacing on the line-stacking axis, including when text runs vertically.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1389 Part 1 §21.1.2.2.9, spcAft (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.spcBefAnyAxisGap",
+          "kind": "behavior",
+          "subject": "spcBef",
+          "value": {
+            "office_reading": "whitespace before the paragraph, not limited to a vertical gap"
+          },
+          "viewer_relevance": "Apply spcBef as leading paragraph spacing on the line-stacking axis, including when text runs vertically.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1390 Part 1 §21.1.2.2.10, spcBef (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.endParaRPrDefRPrOfficeDefaults",
+          "kind": "default",
+          "subject": [
+            "endParaRPr/@kern",
+            "endParaRPr/@smtClean",
+            "endParaRPr/@sz",
+            "endParaRPr/@noProof",
+            "endParaRPr/@cap",
+            "endParaRPr/@baseline",
+            "defRPr/@kern",
+            "defRPr/@smtClean",
+            "defRPr/@sz",
+            "defRPr/@noProof",
+            "defRPr/@cap",
+            "defRPr/@baseline"
+          ],
+          "value": {
+            "kern_when_omitted": "no kerning",
+            "smtClean_when_omitted": true,
+            "sz_when_omitted": 1800,
+            "noProof_when_omitted": false,
+            "cap_when_omitted": "none",
+            "baseline_when_omitted": 0,
+            "baseline_sign": "negative for subscript, positive for superscript",
+            "sz_not_looked_up_from_defRPr": true
+          },
+          "viewer_relevance": "When endParaRPr or defRPr omits these attributes, use no kerning, smart-clean on, size 1800, proofing allowed, cap none, and baseline 0.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1384 Part 1 §21.1.2.2.3, endParaRPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1393 Part 1 §21.1.2.3.2, defRPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1399 Part 1 §21.1.2.3.9, rPr (a, b, d–g)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.endParaRPrDefRPrSkipLstStyleWalk",
+          "kind": "behavior",
+          "subject": [
+            "endParaRPr",
+            "defRPr"
+          ],
+          "value": {
+            "shared_rPr_notes": "a, b, d through g only",
+            "rPr_inheritance_note_c": "not applied through these elements"
+          },
+          "viewer_relevance": "Reuse rPr omitted-attribute defaults on endParaRPr and defRPr, but do not walk lstStyle or the slide master for them.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1384 Part 1 §21.1.2.2.3, endParaRPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1393 Part 1 §21.1.2.3.2, defRPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.scriptAndBulletFontPanoseIgnored",
+          "kind": "behavior",
+          "subject": [
+            "cs/@panose",
+            "ea/@panose",
+            "sym/@panose",
+            "buFont/@panose"
+          ],
+          "value": {
+            "panose": "not implemented; ignored on read and not written"
+          },
+          "viewer_relevance": "Drop panose on complex-script, East Asian, symbol, and bullet fonts.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1392 Part 1 §21.1.2.3.1, cs"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1394 Part 1 §21.1.2.3.3, ea"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1400 Part 1 §21.1.2.3.10, sym"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1403 Part 1 §21.1.2.4.6, buFont"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1397 Part 1 §21.1.2.3.7, latin (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.scriptAndBulletFontTypeface",
+          "kind": "behavior",
+          "subject": [
+            "cs/@typeface",
+            "ea/@typeface",
+            "sym/@typeface",
+            "buFont/@typeface"
+          ],
+          "value": {
+            "when_installed": "used for the run or bullet",
+            "when_missing": "substitution logic"
+          },
+          "viewer_relevance": "Honor typeface on cs, ea, sym, and buFont when that face is present; substitute only when it is not.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1392 Part 1 §21.1.2.3.1, cs"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1394 Part 1 §21.1.2.3.3, ea"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1400 Part 1 §21.1.2.3.10, sym"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1403 Part 1 §21.1.2.4.6, buFont"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1397 Part 1 §21.1.2.3.7, latin (d)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.scriptAndBulletFontCharsetHint",
+          "kind": "behavior",
+          "subject": [
+            "cs/@charset",
+            "ea/@charset",
+            "sym/@charset",
+            "buFont/@charset"
+          ],
+          "value": {
+            "role": "substitution hint naming the character set the face claims to support",
+            "stored_value_rule": "read from the installed font; left unchanged when the font is missing",
+            "byte_map": "same table as dml.oi29500TextBody.fontCharsetValues"
+          },
+          "viewer_relevance": "Use charset on these font elements as a substitution hint, keeping the stored byte when the face is absent.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1392 Part 1 §21.1.2.3.1, cs"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1394 Part 1 §21.1.2.3.3, ea"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1400 Part 1 §21.1.2.3.10, sym"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1403 Part 1 §21.1.2.4.6, buFont"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1397 Part 1 §21.1.2.3.7, latin (b)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.scriptAndBulletFontPitchFamilyHint",
+          "kind": "behavior",
+          "subject": [
+            "cs/@pitchFamily",
+            "ea/@pitchFamily",
+            "sym/@pitchFamily",
+            "buFont/@pitchFamily"
+          ],
+          "value": {
+            "layout": "high nibble is family, low nibble is pitch",
+            "stored_value_rule": "read from the installed font; left unchanged when the font is missing",
+            "nibble_map": "same table as dml.oi29500TextBody.fontPitchFamilyValues"
+          },
+          "viewer_relevance": "Split pitchFamily on these font elements into family and pitch nibbles when choosing a substitute.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1392 Part 1 §21.1.2.3.1, cs"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1394 Part 1 §21.1.2.3.3, ea"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1400 Part 1 §21.1.2.3.10, sym"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1403 Part 1 §21.1.2.4.6, buFont"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1397 Part 1 §21.1.2.3.7, latin (c)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.lvl3Through8OmittedDefaults",
+          "kind": "default",
+          "subject": [
+            "lvl3pPr",
+            "lvl4pPr",
+            "lvl5pPr",
+            "lvl6pPr",
+            "lvl7pPr",
+            "lvl8pPr"
+          ],
+          "value": {
+            "marL_when_omitted": 0,
+            "indent_when_omitted": 0,
+            "defTabSz_when_omitted": 914400,
+            "eaLnBrk_when_omitted": true,
+            "hangingPunct_when_omitted": true,
+            "latinLnBrk_when_omitted": false
+          },
+          "viewer_relevance": "For list levels 3 through 8, use zero margin and indent, a 914400 EMU default tab, East Asian breaking on, hanging punctuation on, and Latin breaking off.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1408 Part 1 §21.1.2.4.15, lvl3pPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1409 Part 1 §21.1.2.4.16, lvl4pPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1410 Part 1 §21.1.2.4.17, lvl5pPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1411 Part 1 §21.1.2.4.18, lvl6pPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1412 Part 1 §21.1.2.4.19, lvl7pPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1413 Part 1 §21.1.2.4.20, lvl8pPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1406 Part 1 §21.1.2.4.13, lvl1pPr (a, c–g)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.lvl3Through8LvlAttributeIgnored",
+          "kind": "behavior",
+          "subject": [
+            "lvl3pPr/@lvl",
+            "lvl4pPr/@lvl",
+            "lvl5pPr/@lvl",
+            "lvl6pPr/@lvl",
+            "lvl7pPr/@lvl",
+            "lvl8pPr/@lvl"
+          ],
+          "value": {
+            "ignored": true
+          },
+          "viewer_relevance": "Ignore lvl when it appears on lvl3pPr through lvl8pPr; the element name already selects the level.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1408 Part 1 §21.1.2.4.15, lvl3pPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1409 Part 1 §21.1.2.4.16, lvl4pPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1410 Part 1 §21.1.2.4.17, lvl5pPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1411 Part 1 §21.1.2.4.18, lvl6pPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1412 Part 1 §21.1.2.4.19, lvl7pPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1413 Part 1 §21.1.2.4.20, lvl8pPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1406 Part 1 §21.1.2.4.13, lvl1pPr (b)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.tableBorderAlignDefault",
+          "kind": "default",
+          "subject": [
+            "lnB/@algn",
+            "lnBlToTr/@algn",
+            "lnL/@algn",
+            "lnR/@algn",
+            "lnT/@algn",
+            "lnTlToBr/@algn"
+          ],
+          "value": {
+            "algn_when_omitted": "ctr"
+          },
+          "viewer_relevance": "Center an omitted algn on every DrawingML table-cell border, including the diagonals.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1417 Part 1 §21.1.3.5, lnB"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1418 Part 1 §21.1.3.6, lnBlToTr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1419 Part 1 §21.1.3.7, lnL"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1420 Part 1 §21.1.3.8, lnR"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1421 Part 1 §21.1.3.9, lnT"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1422 Part 1 §21.1.3.10, lnTlToBr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1212 Part 1 §20.1.2.2.24, ln (a)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.tableBorderCapDefault",
+          "kind": "default",
+          "subject": [
+            "lnB/@cap",
+            "lnBlToTr/@cap",
+            "lnL/@cap",
+            "lnR/@cap",
+            "lnT/@cap",
+            "lnTlToBr/@cap"
+          ],
+          "value": {
+            "cap_when_omitted": "flat"
+          },
+          "viewer_relevance": "Use flat caps when cap is omitted on a table-cell border, not square caps.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1417 Part 1 §21.1.3.5, lnB"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1418 Part 1 §21.1.3.6, lnBlToTr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1419 Part 1 §21.1.3.7, lnL"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1420 Part 1 §21.1.3.8, lnR"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1421 Part 1 §21.1.3.9, lnT"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1422 Part 1 §21.1.3.10, lnTlToBr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1212 Part 1 §20.1.2.2.24, ln (b)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.tableOuterBordersShareLnNotes",
+          "kind": "behavior",
+          "subject": [
+            "lnB",
+            "lnL",
+            "lnR",
+            "lnT"
+          ],
+          "value": {
+            "shared_ln_notes": "a and b only",
+            "not_applied": [
+              "tailEnd/headEnd/cap ignore inside rPr",
+              "chartex data-point outline swap",
+              "zero-width hairline",
+              "omitted fill as solidFill"
+            ]
+          },
+          "viewer_relevance": "On outer table-cell borders, apply only the outline algn and cap defaults; do not import the other ln notes.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1417 Part 1 §21.1.3.5, lnB"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1419 Part 1 §21.1.3.7, lnL"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1420 Part 1 §21.1.3.8, lnR"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1421 Part 1 §21.1.3.9, lnT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.tableDiagonalBordersShareLnNotes",
+          "kind": "behavior",
+          "subject": [
+            "lnBlToTr",
+            "lnTlToBr"
+          ],
+          "value": {
+            "shared_ln_notes": "a and b only",
+            "not_applied": [
+              "tailEnd/headEnd/cap ignore inside rPr",
+              "chartex data-point outline swap",
+              "zero-width hairline",
+              "omitted fill as solidFill"
+            ]
+          },
+          "viewer_relevance": "On diagonal table-cell borders, apply only the outline algn and cap defaults.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1418 Part 1 §21.1.3.6, lnBlToTr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1422 Part 1 §21.1.3.10, lnTlToBr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.defRPrSzIsLiteral1800",
+          "kind": "default",
+          "subject": "defRPr/@sz",
+          "value": {
+            "when_omitted": 1800,
+            "not_a_second_lookup": "do not resolve a missing sz on defRPr by searching another defRPr"
+          },
+          "viewer_relevance": "Treat a missing sz on defRPr as 1800 hundredths of a point rather than chasing another default-run element.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1393 Part 1 §21.1.2.3.2, defRPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1399 Part 1 §21.1.2.3.9, rPr (e)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "dml.oi29500TextParagraphRuns.endParaRPrBaselineSign",
+          "kind": "value-space",
+          "subject": "endParaRPr/@baseline",
+          "value": {
+            "negative": "subscript",
+            "positive": "superscript",
+            "when_omitted": 0
+          },
+          "viewer_relevance": "Read a negative endParaRPr baseline as subscript and a positive one as superscript; omit means 0.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1384 Part 1 §21.1.2.2.3, endParaRPr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1399 Part 1 §21.1.2.3.9, rPr (d)"
             }
           ],
           "confidence": "spec-stated"
