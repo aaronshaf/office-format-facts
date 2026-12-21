@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 57e88979d1e2
+facts-digest: e5307a73765d
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 336 |
-| Unique facts | 5295 |
+| Fact sets | 337 |
+| Unique facts | 5321 |
 | Mappings | 52 |
-| Pages | 337 |
+| Pages | 338 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -39,6 +39,7 @@ facts-digest: 57e88979d1e2
 | dml-oi29500-chart-trendlines-layout | 24 | 24 | 0 | 0 | 0 |
 | dml-oi29500-chart-types | 26 | 26 | 0 | 0 | 0 |
 | dml-oi29500-core-colors | 27 | 27 | 0 | 0 | 0 |
+| dml-oi29500-fills-effects | 26 | 26 | 0 | 0 | 0 |
 | dml-oi29500-spreadsheet-drawing | 17 | 17 | 0 | 0 | 0 |
 | dml-oi29500-text-body | 28 | 28 | 0 | 0 | 1 |
 | dml-oi29500-wordprocessing-drawing | 8 | 8 | 0 | 0 | 0 |
@@ -366,8 +367,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 336 |
-| Unique facts | 5295 |
+| Fact sets (total) | 337 |
+| Unique facts | 5321 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -396,6 +397,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | dml-oi29500-chart-trendlines-layout | 24 | — | — | — |
 | dml-oi29500-chart-types | 26 | — | — | — |
 | dml-oi29500-core-colors | 27 | — | — | — |
+| dml-oi29500-fills-effects | 26 | — | — | — |
 | dml-oi29500-spreadsheet-drawing | 17 | — | — | — |
 | dml-oi29500-text-body | 28 | — | — | — |
 | dml-oi29500-wordprocessing-drawing | 8 | — | — | — |
