@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: c444e541e01e
+facts-digest: 7d57bb8553cc
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 339 |
-| Unique facts | 5372 |
+| Fact sets | 341 |
+| Unique facts | 5414 |
 | Mappings | 52 |
-| Pages | 340 |
+| Pages | 342 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -263,6 +263,7 @@ facts-digest: c444e541e01e
 | sml-xlsx-feature-property-bag-part | 9 | 9 | 0 | 0 | 0 |
 | sml-xlsx-feature-property-bag-xf-controls | 9 | 9 | 0 | 0 | 0 |
 | sml-xlsx-formula-grammar-functions | 18 | 17 | 0 | 1 | 0 |
+| sml-xlsx-ignored-errors-protected-ranges | 19 | 19 | 0 | 0 | 0 |
 | sml-xlsx-named-sheet-views-packaging | 20 | 20 | 0 | 0 | 0 |
 | sml-xlsx-named-sheet-views-reconciliation | 20 | 20 | 0 | 0 | 0 |
 | sml-xlsx-non-worksheet-pivot-chart-slicer-deps | 20 | 19 | 0 | 1 | 0 |
@@ -303,6 +304,7 @@ facts-digest: c444e541e01e
 | sml-xlsx-slicer-styles | 17 | 17 | 0 | 0 | 0 |
 | sml-xlsx-slicer-view-slicer-cache | 20 | 17 | 0 | 3 | 0 |
 | sml-xlsx-slicers-cube-functions | 19 | 13 | 0 | 6 | 0 |
+| sml-xlsx-sparklines-ext | 23 | 23 | 0 | 0 | 0 |
 | sml-xlsx-supporting-property-bag-data-part | 9 | 9 | 0 | 0 | 0 |
 | sml-xlsx-supporting-property-bag-structure-part | 9 | 9 | 0 | 0 | 0 |
 | sml-xlsx-survey-part | 9 | 9 | 0 | 0 | 0 |
@@ -369,8 +371,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 339 |
-| Unique facts | 5372 |
+| Fact sets (total) | 341 |
+| Unique facts | 5414 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -623,6 +625,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-xlsx-feature-property-bag-part | 9 | — | — | — |
 | sml-xlsx-feature-property-bag-xf-controls | 9 | — | — | — |
 | sml-xlsx-formula-grammar-functions | 18 | — | — | — |
+| sml-xlsx-ignored-errors-protected-ranges | 19 | — | — | — |
 | sml-xlsx-named-sheet-views-packaging | 20 | — | — | — |
 | sml-xlsx-named-sheet-views-reconciliation | 20 | — | — | — |
 | sml-xlsx-non-worksheet-pivot-chart-slicer-deps | 20 | — | — | — |
@@ -663,6 +666,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-xlsx-slicer-styles | 17 | — | — | — |
 | sml-xlsx-slicer-view-slicer-cache | 20 | — | — | — |
 | sml-xlsx-slicers-cube-functions | 19 | — | — | — |
+| sml-xlsx-sparklines-ext | 23 | — | — | — |
 | sml-xlsx-supporting-property-bag-data-part | 9 | — | — | — |
 | sml-xlsx-supporting-property-bag-structure-part | 9 | — | — | — |
 | sml-xlsx-survey-part | 9 | — | — | — |

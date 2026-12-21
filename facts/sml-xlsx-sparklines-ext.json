@@ -1,0 +1,276 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-sparklines-ext",
+  "facts": [
+    {
+      "id": "sml.xlsxSpark.chapterRole",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.4.8", "MS-XLSX §2.6.6 to §2.6.9", "sparklines"],
+      "value": "Sparklines are small in-cell charts. The sparkline model is a four-level tree: a sparklineGroups container holds sparklineGroup records, each group carries display settings and a sparklines list, and each sparklines list holds individual sparkline records bound to one cell.",
+      "viewer_relevance": "Build the sheet's sparkline model from this tree before drawing anything inside cells; group settings cascade to every member sparkline.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.4.8 sparklineGroups, §2.6.6 CT_SparklineGroups, §2.6.7 CT_SparklineGroup, §2.6.8 CT_Sparklines, §2.6.9 CT_Sparkline" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.extPlacement",
+      "kind": "packaging",
+      "subject": ["worksheet extLst", "sparklineGroups"],
+      "value": {
+        "host_element": "worksheet extLst",
+        "ext_uri": "{05C60535-1F16-4FD2-B633-F4F36F0B64E0}",
+        "child_element": "sparklineGroups"
+      },
+      "viewer_relevance": "Sparkline groups do not sit in the main worksheet body. Look for the ext entry carrying this identifier inside the worksheet extension list.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.2.4.12 Worksheet, §2.4.8 sparklineGroups" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.vocabNamespace",
+      "kind": "namespace",
+      "subject": ["target namespace", "sparklineGroups vocabulary"],
+      "value": {
+        "namespace_host": "schemas.microsoft.com",
+        "namespace_path": "office/spreadsheetml/2009/9/main"
+      },
+      "viewer_relevance": "Sparkline elements sit in the 2009 Excel extension vocabulary, which is distinct from the base SpreadsheetML main namespace. Match on this namespace when reading the extension payload.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.4.8 sparklineGroups, §2.6.6 CT_SparklineGroups" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.groupsContainer",
+      "kind": "content-model",
+      "subject": ["CT_SparklineGroups", "sparklineGroup"],
+      "value": "The container holds at least one sparklineGroup child, each typed CT_SparklineGroup, and the total child count is capped by a ceiling stated in the schema notes as 231 (rendered without its exponent in the source text).",
+      "viewer_relevance": "An empty sparklineGroups container is invalid; a valid part has one or more groups. Treat the count ceiling as a sanity limit rather than a typical size.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.6 CT_SparklineGroups" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.groupChildOrder",
+      "kind": "content-model",
+      "subject": ["CT_SparklineGroup", "child sequence"],
+      "value": "Within a sparkline group, the children appear in a fixed order: the eight optional color children first, then an optional formula element for the date range, then exactly one sparklines element.",
+      "viewer_relevance": "Parse by position: colors and the date-range formula are optional and may be absent, but the sparklines list is always present in a group.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.7 CT_SparklineGroup" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.colorChildren",
+      "kind": "content-model",
+      "subject": ["CT_SparklineGroup", "colorSeries", "colorNegative", "colorAxis", "colorMarkers", "colorFirst", "colorLast", "colorHigh", "colorLow"],
+      "value": "Eight optional color children, each a color element of the shared CT_Color kind, set the series, negative-point, axis, marker, first-point, last-point, high-point and low-point colors for every sparkline in the group. None of these color elements may carry the auto attribute.",
+      "viewer_relevance": "Resolve each highlight color from its child element; an automatic color choice is not expressible here, so supply an explicit color or fall back to the application palette.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.7 CT_SparklineGroup" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.groupFormula",
+      "kind": "value-space",
+      "subject": ["CT_SparklineGroup", "xm:f", "date range"],
+      "value": "The optional formula child for a group names the date range used by the group. It takes either a single-sheet area or a sheet- or workbook-qualified defined name, and a single-sheet area used here must cover cells from one row or from one column.",
+      "viewer_relevance": "Resolve the formula with the group's own sheet context and reject two-dimensional areas for the date range.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.7 CT_SparklineGroup, §2.2.2 formula syntax" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.manualAxisBounds",
+      "kind": "attribute",
+      "subject": ["CT_SparklineGroup", "manualMin", "manualMax", "minAxisType", "maxAxisType"],
+      "value": "manualMin and manualMax are double-precision bounds for the shared vertical axis. Each may appear only when the matching axis type attribute is set to custom; otherwise the bound attribute must be absent.",
+      "viewer_relevance": "Ignore a stored manual bound when its axis type is individual or group, and apply it only when the axis type is custom.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.7 CT_SparklineGroup" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.lineWeight",
+      "kind": "value-space",
+      "subject": ["CT_SparklineGroup", "lineWeight"],
+      "value": {
+        "type": "double",
+        "unit": "points",
+        "min_inclusive": 0,
+        "max_inclusive": 1584,
+        "default": 0.75
+      },
+      "viewer_relevance": "Clamp or reject line weights outside the zero to 1584 point band; when the attribute is missing, draw lines at 0.75 points.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.7 CT_SparklineGroup" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.groupType",
+      "kind": "value-space",
+      "subject": ["CT_SparklineGroup", "type", "ST_SparklineType"],
+      "value": {
+        "enumeration": ["line", "column", "stacked"],
+        "meanings": {
+          "line": "line sparklines",
+          "column": "column sparklines",
+          "stacked": "100% stacked column sparklines"
+        },
+        "default": "line"
+      },
+      "viewer_relevance": "Choose the drawing routine per group from this three-value enumeration; absence of the type attribute selects line rendering.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.7 CT_SparklineGroup, §2.7.5 ST_SparklineType" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.emptyCellPolicy",
+      "kind": "value-space",
+      "subject": ["CT_SparklineGroup", "displayEmptyCellsAs", "ST_DispBlanksAs"],
+      "value": {
+        "enumeration": ["span", "gap", "zero"],
+        "meanings": {
+          "span": "empty cells are interpolated across",
+          "gap": "empty cells are left unplotted",
+          "zero": "empty cells are plotted as zero"
+        },
+        "default": "zero"
+      },
+      "viewer_relevance": "Apply the empty-cell policy to every sparkline in the group; the default when absent is to plot blanks as zero.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.7 CT_SparklineGroup, §2.7.3 ST_DispBlanksAs" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.dateAxis",
+      "kind": "default",
+      "subject": ["CT_SparklineGroup", "dateAxis"],
+      "value": {
+        "type": "boolean",
+        "default": false,
+        "true_meaning": "the group uses a date axis"
+      },
+      "viewer_relevance": "Only enable time-scaled x positioning when the flag is true and a date range formula is present.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.7 CT_SparklineGroup" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.markerFlag",
+      "kind": "default",
+      "subject": ["CT_SparklineGroup", "markers"],
+      "value": {
+        "type": "boolean",
+        "default": false,
+        "true_meaning": "data markers are drawn for each sparkline in the group"
+      },
+      "viewer_relevance": "Draw point markers only when this flag is on; the colorMarkers child supplies their color.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.7 CT_SparklineGroup" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.pointHighlightFlags",
+      "kind": "attribute",
+      "subject": ["CT_SparklineGroup", "high", "low", "first", "last", "negative"],
+      "value": {
+        "type": "boolean",
+        "all_default": false,
+        "meanings": {
+          "high": "highest-value point is formatted differently",
+          "low": "lowest-value point is formatted differently",
+          "first": "first point is formatted differently",
+          "last": "last point is formatted differently",
+          "negative": "negative points are formatted differently"
+        }
+      },
+      "viewer_relevance": "Each flag pairs with a color child: high with colorHigh, low with colorLow, first with colorFirst, last with colorLast, negative with colorNegative.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.7 CT_SparklineGroup" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.axisVisibilityFlags",
+      "kind": "default",
+      "subject": ["CT_SparklineGroup", "displayXAxis", "displayHidden", "rightToLeft"],
+      "value": {
+        "type": "boolean",
+        "all_default": false,
+        "meanings": {
+          "displayXAxis": "horizontal axis line is drawn per sparkline",
+          "displayHidden": "values in hidden cells are plotted",
+          "rightToLeft": "each sparkline is laid out right to left"
+        }
+      },
+      "viewer_relevance": "Keep the horizontal axis hidden, exclude hidden-row and hidden-column data, and lay out left to right unless the matching flag says otherwise.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.7 CT_SparklineGroup" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.axisMinMaxEnum",
+      "kind": "value-space",
+      "subject": ["ST_SparklineAxisMinMax", "minAxisType", "maxAxisType"],
+      "value": {
+        "enumeration": ["individual", "group", "custom"],
+        "meanings": {
+          "individual": "each sparkline scales its own axis automatically",
+          "group": "all sparklines in the group share one automatically computed axis",
+          "custom": "the bound comes from manualMin or manualMax"
+        },
+        "default": "individual"
+      },
+      "viewer_relevance": "Compute per-sparkline, shared, or fixed scaling from this enumeration; both minAxisType and maxAxisType default to individual when absent.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.4 ST_SparklineAxisMinMax, §2.6.7 CT_SparklineGroup" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.groupUid",
+      "kind": "attribute",
+      "subject": ["CT_SparklineGroup", "xr2:uid"],
+      "value": "An optional GUID-form identifier per group. The rule is all-or-none across siblings: if one group carries it, every group in the same container must carry it, and each value must be distinct.",
+      "viewer_relevance": "Use the uid as a stable key for selection and undo; do not rely on it when some sibling groups lack it.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.7 CT_SparklineGroup" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.sparklinesContainer",
+      "kind": "content-model",
+      "subject": ["CT_Sparklines", "sparkline"],
+      "value": "The sparklines element holds one or more sparkline children, each typed CT_Sparkline, under the same upper-bound ceiling written as 231 in the source.",
+      "viewer_relevance": "A group with an empty sparklines list is invalid; each child maps to one cell and is rendered independently.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.8 CT_Sparklines" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.sparklineChildren",
+      "kind": "content-model",
+      "subject": ["CT_Sparkline", "xm:f", "xm:sqref"],
+      "value": "Each sparkline holds an optional data-source formula and a required location element. The formula names the data range (a single-sheet area or a qualified defined name, with a single-row or single-column area constraint). The location element must contain exactly one reference, and that reference must name exactly one cell.",
+      "viewer_relevance": "The location cell is where the sparkline is painted; the formula supplies its data. A missing formula leaves the sparkline with no data to draw.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.9 CT_Sparkline, §2.2.2 formula syntax, §2.4.5 sqref" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.cellPlacementSingleCell",
+      "kind": "invariant",
+      "subject": ["CT_Sparkline", "xm:sqref", "single cell"],
+      "value": "The sparkline location reference must resolve to one cell only; a range or multi-cell list in the location element is not valid for a single sparkline.",
+      "viewer_relevance": "Reject or flag a sparkline whose location spans several cells, since the single-cell anchor is what the renderer relies on.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.9 CT_Sparkline, §2.4.4 ref, §2.4.5 sqref" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.groupScopeBehavior",
+      "kind": "behavior",
+      "subject": ["sparkline group", "member sparklines"],
+      "value": "Display settings, color children and axis policy are declared once at the group level and govern every member sparkline. The per-sparkline record has no display fields of its own, only a data source and a location.",
+      "viewer_relevance": "The schema offers no per-member style override, so a viewer should not look for one on the member record.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.7 CT_SparklineGroup, §2.6.9 CT_Sparkline" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.sharedAxisBehavior",
+      "kind": "behavior",
+      "subject": ["minAxisType", "maxAxisType", "sparkline group"],
+      "value": "When an axis type is group, the vertical scale is computed across the whole group so that all sparklines in it share one range. When it is individual, each sparkline is scaled on its own data.",
+      "viewer_relevance": "Compare sparklines visually only when their group uses group scaling; individual scaling makes equal-height bars non-comparable across cells.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.4 ST_SparklineAxisMinMax" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSpark.groupSheetScope",
+      "kind": "packaging",
+      "subject": ["worksheet", "sparklineGroups"],
+      "value": "The sparkline groups element describes all sparkline groups on the sheet that carries it. Each worksheet contributes its own sparkline groups container, and there is no cross-sheet grouping in this element.",
+      "viewer_relevance": "Load sparkline groups per sheet, attaching them to that sheet's cells; a group's data formula may still reference other sheets.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.4.8 sparklineGroups" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}
