@@ -1,0 +1,121 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-formatted-number",
+  "facts": [
+    {
+      "id": "sml.xlsxRichFmtNum.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.6.1.4", "_formattednumber", "typed numeric display"],
+      "value": "The Formatted Number rich-value type keeps the arithmetic magnitude on the rich-value fallback while binding display formatting through a supporting property bag referenced from a special _Format key.",
+      "viewer_relevance": "Paint numeric cells from fallback values but consult _Format before applying locale or style masks.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.4 Formatted Number Type" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtNum.typeToken",
+      "kind": "content-model",
+      "subject": ["_formattednumber", "CT_RichValueStructure/@t"],
+      "value": "Formatted Number records use structure/@t equal to _formattednumber on CT_RichValueStructure.",
+      "viewer_relevance": "Only run the format-bag pipeline when this token is present.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.4 Formatted Number Type, §2.6.180 CT_RichValueStructure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtNum.numericOnFallback",
+      "kind": "attributes",
+      "subject": ["CT_RichValueFallback", "numeric magnitude"],
+      "value": "The numeric value for a formatted-number card is stored as the rich-value fallback on CT_RichValueFallback rather than as a mandatory inner KVP on the structure row.",
+      "viewer_relevance": "Read fallback before scanning optional extension keys on the structure.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.4 Formatted Number Type, §2.6.178 CT_RichValueFallback" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtNum.requiredFormatKey",
+      "kind": "attributes",
+      "subject": ["_Format KVP", "CT_Key/@t spb"],
+      "value": {
+        "key_name": "_Format",
+        "required": true,
+        "value_type": "spb",
+        "meaning": "Zero-based index into a supporting property bag that lists CT_RichStyle indices keyed by the rich-value field they decorate"
+      },
+      "viewer_relevance": "Treat missing _Format as a malformed formatted-number row even when fallback parses as a number.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.4 Formatted Number Type, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtNum.formatBagSemantics",
+      "kind": "mapping",
+      "subject": ["_Format", "supporting property bag", "CT_RichStyle"],
+      "value": "The _Format special key MUST reference a supporting property bag whose entries map inner rich-value key names to indices of CT_RichStyle rows, enabling per-field formatting on the same structure.",
+      "viewer_relevance": "Walk spbStructures and supportingPropertyBags parts before loading richStyleSheet styles.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags, §2.3.6.4 Rich Styles and Properties, §2.6.170 CT_RichStyle" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtNum.specialKeyPrefixRule",
+      "kind": "default",
+      "subject": ["_Format", "non-alphanumeric-leading keys"],
+      "value": "Keys whose names begin with a non-alphanumeric ASCII character, including _Format, participate in the special-key registry in §2.3.6.3 and may impose spb or string reference typing on producers.",
+      "viewer_relevance": "Do not treat _Format as a generic user field; validate spb typing at decode time.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtNum.extraKeysAllowed",
+      "kind": "content-model",
+      "subject": ["_formattednumber", "extension KVPs"],
+      "value": "Producers may attach additional key rows on formatted-number structures beyond _Format; those keys follow generic §2.3.6.3 flag defaults unless a per-type table overrides them.",
+      "viewer_relevance": "Preserve extension metadata for round-trip while prioritizing fallback plus _Format for display.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.4 Formatted Number Type, §2.3.6 Rich Data" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtNum.otherKeyFlagDefaults",
+      "kind": "default",
+      "subject": ["non-listed KVPs on _formattednumber"],
+      "value": {
+        "ShowInCardView": true,
+        "ShowInDotNotation": true,
+        "ShowInAutoComplete": true
+      },
+      "viewer_relevance": "Surface vendor-specific numeric annotations in card UI unless type metadata narrows visibility.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtNum.distinctFromPlainNumber",
+      "kind": "mapping",
+      "subject": ["classic numeric cell", "_formattednumber"],
+      "value": "Plain worksheet numbers and formatted-number rich values can coexist; the rich form always pairs a fallback magnitude with _Format rather than relying solely on xf indices on the worksheet cell record.",
+      "viewer_relevance": "When rvData supplies _formattednumber, prefer rich formatting over duplicating xf logic from the sheet grid.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.4 Formatted Number Type, §2.3.6.1 Rich Values" }],
+      "confidence": "inferred"
+    },
+    {
+      "id": "sml.xlsxRichFmtNum.spbPartWiring",
+      "kind": "mapping",
+      "subject": ["spbStructures", "supportingPropertyBags", "_Format index"],
+      "value": "Supporting property bag indices resolve through the SpreadsheetML supporting-property-bag tables (structures map keys; bags hold values) before dereferencing CT_RichStyle positions on richStyleSheet.",
+      "viewer_relevance": "Load Metadata parts in dependency order: spb structure, bag payload, then rich styles.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.14 Supporting Property Bag Data, §2.1.15 Supporting Property Bag Structure, §2.3.6.2 Supporting Property Bags, §2.4.80 spbStructures, §2.4.81 supportingPropertyBags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtNum.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["formatted number pipeline"],
+      "value": [
+        "Confirm structure/@t is _formattednumber",
+        "Read numeric magnitude from CT_RichValueFallback for the same rich-value index",
+        "Require _Format typed spb and resolve the supporting property bag",
+        "Map bag keys to CT_RichStyle indices on richStyleSheet",
+        "Apply styles to the fallback number (and extension KVPs when keyed)",
+        "Honor §2.3.6.3 visibility defaults for non-_Format keys"
+      ],
+      "viewer_relevance": "Keeps connected numeric cards aligned with rich-style packaging used elsewhere in §2.3.6.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.1.4 Formatted Number Type, §2.3.6.4 Rich Styles and Properties" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}

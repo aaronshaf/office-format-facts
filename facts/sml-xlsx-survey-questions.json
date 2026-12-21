@@ -1,0 +1,145 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-survey-questions",
+  "facts": [
+    {
+      "id": "sml.xlsxSurveyQ.overview",
+      "kind": "content-model",
+      "subject": ["CT_SurveyQuestions", "CT_SurveyQuestion", "MS-XLSX §2.6.143"],
+      "value": "Survey questions are declared in document order under a required questions wrapper. Each entry describes one prompt, the table column it feeds, input widget kind, display formatting, validation flags, and optional choice lists.",
+      "viewer_relevance": "Walk question elements sequentially to build the form flow; order in XML is the author-intended field sequence, not worksheet column order.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.143 CT_SurveyQuestions, §2.6.144 CT_SurveyQuestion" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSurveyQ.questionsContainer",
+      "kind": "content-model",
+      "subject": ["CT_SurveyQuestions", "questionsPr", "question"],
+      "value": {
+        "questionsPr": "optional CT_SurveyElementPr styling the whole question list",
+        "question": "one or more CT_SurveyQuestion children, each required",
+        "ordering": "question elements appear in sequence; at least one child is mandatory"
+      },
+      "viewer_relevance": "Reject empty question lists; optional questionsPr only affects list chrome.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.143 CT_SurveyQuestions" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSurveyQ.columnBinding",
+      "kind": "mapping",
+      "subject": ["CT_SurveyQuestion/@binding", "Table Column"],
+      "value": "The required binding attribute stores the unsigned id of a table column on the associated table. It must equal the id attribute of an existing tableColumn element for that table; answers land in cells under that column index.",
+      "viewer_relevance": "Map binding to physical column offset via the table column id table before reading or writing cell values.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.144 CT_SurveyQuestion, ISO/IEC29500-1 §18.5.1.3 tableColumn" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSurveyQ.promptAttributes",
+      "kind": "attributes",
+      "subject": ["CT_SurveyQuestion", "text", "helpText", "required", "defaultValue"],
+      "value": {
+        "text": "optional shared-string primary prompt label",
+        "helpText": "optional shared-string supplementary guidance",
+        "required": "optional boolean defaulting to false; when true the response must be provided",
+        "defaultValue": "optional shared-string prefilled answer"
+      },
+      "viewer_relevance": "Surface helpText as secondary UI copy; enforce required on submit even when the worksheet cell allows blanks.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.144 CT_SurveyQuestion" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSurveyQ.numericAndChoiceHints",
+      "kind": "attributes",
+      "subject": ["CT_SurveyQuestion", "decimalPlaces", "rowSource"],
+      "value": {
+        "decimalPlaces": "optional unsigned precision for numeric answers; values above 15 are invalid",
+        "rowSource": "optional shared-string enumerating allowed answers as semicolon-separated tokens, with quoting rules so values may contain separators or quotes"
+      },
+      "viewer_relevance": "Use decimalPlaces when type is number; parse rowSource for choice widgets instead of inferring lists from worksheet data validation.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.144 CT_SurveyQuestion" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSurveyQ.questionTypeSpace",
+      "kind": "value-space",
+      "subject": ["ST_QuestionType", "CT_SurveyQuestion/@type"],
+      "value": {
+        "checkBox": "boolean toggle input",
+        "choice": "pick one value from rowSource or equivalent list",
+        "date": "calendar date entry",
+        "time": "clock time entry",
+        "multipleLinesOfText": "multi-line text area",
+        "number": "numeric entry, often paired with decimalPlaces",
+        "singleLineOfText": "single-line text field"
+      },
+      "viewer_relevance": "Select control templates from type; combine with format for locale-specific masks on date, time, and number answers.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.27 ST_QuestionType, §2.6.144 CT_SurveyQuestion" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSurveyQ.questionFormatSpace",
+      "kind": "value-space",
+      "subject": ["ST_QuestionFormat", "CT_SurveyQuestion/@format"],
+      "value": {
+        "generalDate": "generic date display",
+        "longDate": "long-form date display",
+        "shortDate": "short-form date display",
+        "longTime": "long-form time display",
+        "shortTime": "short-form time display",
+        "generalNumber": "generic numeric display",
+        "standard": "number with grouping separators",
+        "fixed": "fixed decimal precision",
+        "percent": "percentage display",
+        "currency": "currency display"
+      },
+      "viewer_relevance": "Apply format when rendering collected values back into cells or confirmation summaries.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.28 ST_QuestionFormat, §2.6.144 CT_SurveyQuestion" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSurveyQ.perQuestionChrome",
+      "kind": "content-model",
+      "subject": ["CT_SurveyQuestion", "questionPr", "extLst"],
+      "value": {
+        "questionPr": "optional CT_SurveyElementPr layout or CSS class for this prompt",
+        "extLst": "optional future extensions at the question level"
+      },
+      "viewer_relevance": "Per-question layout overrides list-level questionsPr when both supply bounds.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.144 CT_SurveyQuestion, §2.6.145 CT_SurveyElementPr" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSurveyQ.orderVsColumns",
+      "kind": "behavior",
+      "subject": ["question order", "table columns", "binding"],
+      "value": "XML question order defines the user-facing step sequence only. Storage columns are selected exclusively through binding ids, so the nth question need not target the nth table column.",
+      "viewer_relevance": "Do not assume monotonic column indices; always resolve binding to column id before inserting a new response row.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.143 CT_SurveyQuestions, §2.6.144 CT_SurveyQuestion" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxSurveyQ.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["viewer", "survey questions"],
+      "value": [
+        "Iterate question children in document order",
+        "Resolve binding to a live tableColumn id on the paired table",
+        "Instantiate controls from type and optional format",
+        "Apply decimalPlaces, rowSource, required, and defaultValue constraints",
+        "Honor questionPr layout when drawing the prompt",
+        "Commit validated answers to the bound column cells for each new row"
+      ],
+      "viewer_relevance": "Question-level validation pipeline complementing the Survey part packaging checklist.",
+      "provenance": [
+        { "spec": "MS-XLSX", "ref": "§2.6.143 CT_SurveyQuestions, §2.6.144 CT_SurveyQuestion, §2.7.27 ST_QuestionType, §2.7.28 ST_QuestionFormat" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}

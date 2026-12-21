@@ -1,0 +1,113 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-styles-part",
+  "facts": [
+    {
+      "id": "sml.xlsxRichStyles.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.1.13", "Rich Styles part", "richStyleSheet"],
+      "value": "The Rich Styles package part stores workbook-wide style sheets for rich-value card rendering: differential formats, a property dictionary, and per-field style rows that producers reference through _Format supporting bags.",
+      "viewer_relevance": "Treat richStyleSheet as a shared lookup table; individual rich values only carry indices into it via supporting-bag wiring.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.13 Rich Styles, §2.4.75 richStyleSheet, §2.6.173 CT_RichStylesheet" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStyles.partPackaging",
+      "kind": "packaging",
+      "subject": ["application/vnd.ms-excel.richStyles+xml", "richStyles relationship"],
+      "value": {
+        "content_type": "application/vnd.ms-excel.richStyles+xml",
+        "relationship": "office/2017/06/relationships/richStyles",
+        "root": "richStyleSheet (CT_RichStylesheet)",
+        "vocab_path": "office/spreadsheetml/2017/richdata2",
+        "namespace_host": "schemas.microsoft.com"
+      },
+      "viewer_relevance": "Locate the part by OPC content type and follow the implicit relationship from supporting-bag data before parsing rSty rows.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.13 Rich Styles, §2.4.75 richStyleSheet" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStyles.prerequisiteParts",
+      "kind": "packaging",
+      "subject": ["Rich Value Data", "Rich Value Structure", "Supporting Property Bag Data", "Supporting Property Bag Structure"],
+      "value": "Shipping a Rich Styles part implies the workbook already contains the core rich-value data and structure pair plus both supporting-property-bag parts; consumers should fail closed when any prerequisite part is missing.",
+      "viewer_relevance": "Do not load richStyleSheet until rvData, rvStructures, supportingPropertyBags, and spbStructures resolve.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.13 Rich Styles, §2.1.10 Rich Value Data, §2.1.11 Rich Value Structure, §2.1.14 Supporting Property Bag Data, §2.1.15 Supporting Property Bag Structure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStyles.implicitRelationship",
+      "kind": "packaging",
+      "subject": ["Supporting Property Bag Data", "implicit relationship"],
+      "value": "The Rich Styles part is reached through an implicit OPC relationship whose source is the Supporting Property Bag Data part, matching how special underscore keys such as _Format expect style metadata to hang off bag payloads.",
+      "viewer_relevance": "Walk supportingPropertyBags relationships before opening richStyleSheet; do not expect a direct edge from worksheet or rvData alone.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.13 Rich Styles, §2.3.6.3 Special Keys and Key Flags, §2.6.192 CT_SupportingPropertyBag" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStyles.stylesheetChildren",
+      "kind": "content-model",
+      "subject": ["CT_RichStylesheet", "dxfs", "richProperties", "richStyles"],
+      "value": {
+        "dxfs": "optional CT_Dxfs block reused for differential formatting on rich fields",
+        "richProperties": "optional CT_RichFormatProperties dictionary of named format properties",
+        "richStyles": "optional CT_RichStyles collection of CT_RichStyle rows",
+        "extLst": "optional future extensions"
+      },
+      "viewer_relevance": "Parse dxfs before resolving dxfid on CT_RichStyle; parse richProperties before interpreting rpv/@i indices.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.4.75 richStyleSheet, §2.6.173 CT_RichStylesheet" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStyles.richStylesCollection",
+      "kind": "content-model",
+      "subject": ["CT_RichStyles", "rSty", "CT_RichStyle"],
+      "value": "The richStyles child holds one or more rSty elements, each describing how a rich-value field should be painted, including optional differential format links and property value bindings.",
+      "viewer_relevance": "Use zero-based positions within CT_RichStyles when _Format bags store style indices.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.172 CT_RichStyles, §2.6.170 CT_RichStyle" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStyles.dxfIndex",
+      "kind": "content-model",
+      "subject": ["CT_RichStyle", "dxfid", "CT_Dxfs"],
+      "value": "Each CT_RichStyle may optionally carry dxfid, a zero-based index into the dxfs table on the same richStyleSheet or the workbook styles part, supplying SpreadsheetML differential formatting for that field.",
+      "viewer_relevance": "Merge dxfs on richStyleSheet with workbook styles when dxfid is present before painting text or fills.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.170 CT_RichStyle, §2.4.55 dxfs" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStyles.formatBagWiring",
+      "kind": "behavior",
+      "subject": ["_Format", "supporting property bag", "CT_RichStyle index"],
+      "value": "_Format bags list which inner rich-value key names map to which CT_RichStyle row; the bag key names the target field while bag values carry zero-based style indices into richStyles.",
+      "viewer_relevance": "Resolve _Format spb first, then for each mapped field load the referenced rSty and apply its dxfid and property values.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags, §2.3.6.4 Rich Styles and Properties" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStyles.propertyValueBinding",
+      "kind": "content-model",
+      "subject": ["CT_RichStylePropertyValue", "rpv", "CT_RichFormatProperty"],
+      "value": "CT_RichStyle may include rpv children whose @i attribute names a CT_RichFormatProperty row and whose text body supplies the concrete property value for that style instance.",
+      "viewer_relevance": "Join rpv/@i to richProperties/rPr order; coerce values using each property's declared type token.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.170 CT_RichStyle, §2.6.171 CT_RichStylePropertyValue, §2.6.168 CT_RichFormatProperty" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichStyles.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["viewer", "rich styles"],
+      "value": [
+        "Confirm all prerequisite rich-value and supporting-bag parts exist",
+        "Open richStyleSheet via the supporting-bag data implicit relationship",
+        "Load dxfs and richProperties before iterating rSty rows",
+        "For each rich value, resolve _Format bags to map fields to style indices",
+        "Apply dxfid and boolean layout flags when rendering cards or in-cell previews"
+      ],
+      "viewer_relevance": "End-to-end rich-style rendering path for conformant MS-XLSX packages.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.13 Rich Styles, §2.3.6.4 Rich Styles and Properties" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}

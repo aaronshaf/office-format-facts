@@ -1,21 +1,21 @@
 # Generated inventory (do not edit)
 
-facts-digest: 101facfd620e
+facts-digest: 4abe62069702
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 264 |
-| Unique facts | 4130 |
+| Fact sets | 328 |
+| Unique facts | 5164 |
 | Mappings | 52 |
-| Pages | 265 |
+| Pages | 329 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
 | Corpus fixtures (paired) | 134 |
 | Corpus fixtures (Alloy) | 50 |
-| Word-pending facts | 44 |
+| Word-pending facts | 45 |
 
 ## Fact sets
 
@@ -34,6 +34,10 @@ facts-digest: 101facfd620e
 | dml-locked-canvases-and-contentparts | 17 | 16 | 0 | 1 | 0 |
 | dml-model3d-svg-sketchy-extensions | 18 | 17 | 0 | 1 | 0 |
 | dml-odrawxml-part-structures-security | 18 | 18 | 0 | 0 | 0 |
+| dml-oi29500-chart-axes | 18 | 18 | 0 | 0 | 0 |
+| dml-oi29500-chart-types | 26 | 26 | 0 | 0 | 0 |
+| dml-oi29500-core-colors | 27 | 27 | 0 | 0 | 0 |
+| dml-oi29500-text-body | 28 | 28 | 0 | 0 | 1 |
 | dml-preset-guides-effects | 15 | 14 | 0 | 1 | 0 |
 | dml-shapes-transforms | 13 | 12 | 0 | 1 | 1 |
 | dml-smartart-diagram-extensions | 17 | 16 | 0 | 1 | 0 |
@@ -72,6 +76,7 @@ facts-digest: 101facfd620e
 | odf-datapilot | 13 | 11 | 1 | 1 | 0 |
 | odf-decorations-borders | 12 | 10 | 1 | 1 | 0 |
 | odf-draw-connectors-lines | 12 | 11 | 0 | 1 | 0 |
+| odf-draw-name-contexts | 11 | 10 | 0 | 1 | 0 |
 | odf-draw-shapes-tables | 11 | 9 | 1 | 1 | 0 |
 | odf-enhanced-geometry-3d | 17 | 16 | 0 | 1 | 0 |
 | odf-fields-basic | 12 | 10 | 0 | 2 | 0 |
@@ -117,10 +122,13 @@ facts-digest: 101facfd620e
 | odf-tables-advanced | 12 | 11 | 0 | 1 | 0 |
 | odf-tables-basic | 12 | 12 | 0 | 0 | 0 |
 | odf-tabs-breaks | 13 | 11 | 1 | 1 | 0 |
+| odf-text-name-contexts | 12 | 10 | 0 | 2 | 0 |
 | odf-text-p-span-basic | 12 | 9 | 3 | 0 | 0 |
 | ole2-cfb-binary-layout | 17 | 14 | 0 | 3 | 0 |
 | ole2-cfb-embedded-objects | 12 | 9 | 0 | 3 | 0 |
 | omml-math | 14 | 13 | 0 | 1 | 0 |
+| omml-oi29500-math-objects | 18 | 18 | 0 | 0 | 0 |
+| omml-oi29500-math-paragraphs-settings | 14 | 14 | 0 | 0 | 0 |
 | ooxml-oe376-app-parts-formulas | 20 | 20 | 0 | 0 | 0 |
 | ooxml-oe376-customxml-signatures-math | 20 | 20 | 0 | 0 | 0 |
 | ooxml-oe376-normative-variations-part1 | 21 | 21 | 0 | 0 | 0 |
@@ -197,6 +205,12 @@ facts-digest: 101facfd620e
 | pml-media-smartart-effects | 16 | 14 | 1 | 1 | 0 |
 | pml-modern-comments-tasks-reactions | 17 | 17 | 0 | 0 | 0 |
 | pml-odp-animations-timing | 12 | 10 | 0 | 2 | 0 |
+| pml-oi29500-animation-behaviors | 25 | 25 | 0 | 0 | 0 |
+| pml-oi29500-presentation | 22 | 22 | 0 | 0 | 0 |
+| pml-oi29500-slides | 15 | 15 | 0 | 0 | 0 |
+| pml-oi29500-timing-nodes | 28 | 28 | 0 | 0 | 0 |
+| pml-pptx-command-change-bits | 8 | 8 | 0 | 0 | 0 |
+| pml-pptx-command-changes-monikers | 11 | 11 | 0 | 0 | 0 |
 | pml-pptx-media-structure-example | 20 | 18 | 0 | 2 | 0 |
 | pml-pptx-part-extensions-registry | 18 | 18 | 0 | 0 | 0 |
 | pml-pptx-sections-structure-example | 20 | 16 | 0 | 4 | 0 |
@@ -216,6 +230,16 @@ facts-digest: 101facfd620e
 | sml-formats-formulas | 15 | 14 | 0 | 1 | 1 |
 | sml-formulas-errors-arrays | 13 | 12 | 0 | 1 | 1 |
 | sml-modern-excel-extensions | 15 | 14 | 0 | 1 | 0 |
+| sml-oi29500-date-time-functions | 13 | 13 | 0 | 0 | 0 |
+| sml-oi29500-formula-syntax | 17 | 17 | 0 | 0 | 0 |
+| sml-oi29500-lookup-text-functions | 20 | 20 | 0 | 0 | 0 |
+| sml-oi29500-page-layout | 14 | 14 | 0 | 0 | 0 |
+| sml-oi29500-pivot-cache | 20 | 20 | 0 | 0 | 0 |
+| sml-oi29500-pivot-table-definition | 19 | 19 | 0 | 0 | 0 |
+| sml-oi29500-securities-functions | 18 | 18 | 0 | 0 | 0 |
+| sml-oi29500-styles | 18 | 18 | 0 | 0 | 0 |
+| sml-oi29500-workbook | 18 | 18 | 0 | 0 | 0 |
+| sml-oi29500-worksheet-cells | 19 | 19 | 0 | 0 | 0 |
 | sml-page-setup-breaks | 13 | 12 | 0 | 1 | 1 |
 | sml-pivottables | 13 | 12 | 0 | 1 | 1 |
 | sml-rich-data-and-feature-bags | 18 | 18 | 0 | 0 | 0 |
@@ -225,6 +249,8 @@ facts-digest: 101facfd620e
 | sml-views-outlines | 14 | 13 | 0 | 1 | 1 |
 | sml-volatile-deps-and-xml-mappings | 17 | 16 | 0 | 1 | 0 |
 | sml-workbook-cells | 12 | 10 | 0 | 2 | 1 |
+| sml-xlsx-feature-property-bag-part | 9 | 9 | 0 | 0 | 0 |
+| sml-xlsx-feature-property-bag-xf-controls | 9 | 9 | 0 | 0 | 0 |
 | sml-xlsx-formula-grammar-functions | 18 | 17 | 0 | 1 | 0 |
 | sml-xlsx-named-sheet-views-packaging | 20 | 20 | 0 | 0 | 0 |
 | sml-xlsx-named-sheet-views-reconciliation | 20 | 20 | 0 | 0 | 0 |
@@ -234,13 +260,25 @@ facts-digest: 101facfd620e
 | sml-xlsx-pivot-whatif-changes-allocation | 20 | 19 | 0 | 1 | 0 |
 | sml-xlsx-pivot-whatif-edits-structure | 20 | 19 | 0 | 1 | 0 |
 | sml-xlsx-pivotvalues-server-formatting | 20 | 19 | 0 | 1 | 0 |
+| sml-xlsx-python-formula-binding | 9 | 9 | 0 | 0 | 0 |
+| sml-xlsx-python-part | 9 | 9 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-array-entity | 14 | 11 | 0 | 3 | 0 |
+| sml-xlsx-rich-value-data-part | 9 | 9 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-error-types | 17 | 16 | 0 | 1 | 0 |
+| sml-xlsx-rich-value-format-properties | 12 | 12 | 0 | 0 | 0 |
+| sml-xlsx-rich-value-formatted-number | 11 | 10 | 0 | 1 | 0 |
+| sml-xlsx-rich-value-hyperlink | 11 | 10 | 0 | 1 | 0 |
 | sml-xlsx-rich-value-image-url-local | 26 | 17 | 0 | 9 | 0 |
 | sml-xlsx-rich-value-linked-entity-variants | 17 | 17 | 0 | 0 | 0 |
+| sml-xlsx-rich-value-rels-part | 9 | 9 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-service-custom-function-types | 17 | 17 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-source-attribution | 12 | 12 | 0 | 0 | 0 |
+| sml-xlsx-rich-value-special-keys-flags | 13 | 13 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-stock-history-cache | 8 | 7 | 0 | 1 | 0 |
+| sml-xlsx-rich-value-structure-part | 9 | 9 | 0 | 0 | 0 |
+| sml-xlsx-rich-value-styles-part | 10 | 10 | 0 | 0 | 0 |
+| sml-xlsx-rich-value-supporting-property-bags | 11 | 10 | 0 | 1 | 0 |
+| sml-xlsx-rich-value-types-part | 9 | 9 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-web-image | 19 | 16 | 0 | 3 | 0 |
 | sml-xlsx-slicer-cache-pivot-view | 20 | 20 | 0 | 0 | 0 |
 | sml-xlsx-slicer-cache-pivotcache | 20 | 20 | 0 | 0 | 0 |
@@ -254,12 +292,18 @@ facts-digest: 101facfd620e
 | sml-xlsx-slicer-styles | 17 | 17 | 0 | 0 | 0 |
 | sml-xlsx-slicer-view-slicer-cache | 20 | 17 | 0 | 3 | 0 |
 | sml-xlsx-slicers-cube-functions | 19 | 13 | 0 | 6 | 0 |
+| sml-xlsx-supporting-property-bag-data-part | 9 | 9 | 0 | 0 | 0 |
+| sml-xlsx-supporting-property-bag-structure-part | 9 | 9 | 0 | 0 | 0 |
+| sml-xlsx-survey-part | 9 | 9 | 0 | 0 | 0 |
+| sml-xlsx-survey-questions | 10 | 10 | 0 | 0 | 0 |
 | sml-xlsx-threaded-comments-persons-mentions | 18 | 17 | 0 | 1 | 0 |
 | sml-xlsx-threaded-comments-reconciliation | 18 | 15 | 0 | 3 | 0 |
 | sml-xlsx-timeline-state | 18 | 18 | 0 | 0 | 0 |
 | sml-xlsx-timeline-styles | 18 | 18 | 0 | 0 | 0 |
 | style-resolution | 13 | 12 | 1 | 0 | 0 |
 | units-measures | 16 | 16 | 0 | 0 | 0 |
+| vml-oi29500-core-shapes | 19 | 19 | 0 | 0 | 0 |
+| vml-oi29500-office-extensions | 20 | 20 | 0 | 0 | 0 |
 | vml-shapes-drawings | 15 | 14 | 0 | 1 | 0 |
 | wml-columns-bidi-sdt | 13 | 12 | 0 | 1 | 0 |
 | wml-compat-flags | 15 | 14 | 0 | 1 | 0 |
@@ -276,6 +320,26 @@ facts-digest: 101facfd620e
 | wml-modern-extensions-subparts | 15 | 14 | 0 | 1 | 0 |
 | wml-modern-sdt-conflicts-settings | 18 | 17 | 0 | 1 | 4 |
 | wml-numbering-basic | 12 | 10 | 1 | 1 | 2 |
+| wml-oi29500-comments-bookmarks | 20 | 20 | 0 | 0 | 0 |
+| wml-oi29500-custom-xml-smart-tags | 6 | 6 | 0 | 0 | 0 |
+| wml-oi29500-document-settings | 26 | 26 | 0 | 0 | 0 |
+| wml-oi29500-field-syntax | 16 | 16 | 0 | 0 | 0 |
+| wml-oi29500-fonts | 15 | 15 | 0 | 0 | 0 |
+| wml-oi29500-headers-footers-notes | 20 | 20 | 0 | 0 | 0 |
+| wml-oi29500-mail-merge | 24 | 24 | 0 | 0 | 0 |
+| wml-oi29500-numbering | 22 | 22 | 0 | 0 | 0 |
+| wml-oi29500-paragraph-properties | 18 | 18 | 0 | 0 | 0 |
+| wml-oi29500-revisions | 23 | 23 | 0 | 0 | 0 |
+| wml-oi29500-run-content | 11 | 11 | 0 | 0 | 0 |
+| wml-oi29500-run-properties | 18 | 18 | 0 | 0 | 0 |
+| wml-oi29500-section-properties | 15 | 15 | 0 | 0 | 0 |
+| wml-oi29500-simple-types | 39 | 39 | 0 | 0 | 0 |
+| wml-oi29500-structured-document-tags | 12 | 12 | 0 | 0 | 0 |
+| wml-oi29500-style-definitions | 22 | 22 | 0 | 0 | 0 |
+| wml-oi29500-table-borders-grid-shading | 15 | 15 | 0 | 0 | 0 |
+| wml-oi29500-table-layout-widths-cells | 18 | 18 | 0 | 0 | 0 |
+| wml-oi29500-table-styles | 17 | 17 | 0 | 0 | 0 |
+| wml-oi29500-web-settings | 22 | 22 | 0 | 0 | 0 |
 | wml-paragraph-layout | 26 | 20 | 3 | 3 | 4 |
 | wml-paragraph-run-basic | 14 | 8 | 6 | 0 | 1 |
 | wml-revisions-comments | 13 | 11 | 0 | 2 | 1 |
@@ -294,8 +358,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 264 |
-| Unique facts | 4130 |
+| Fact sets (total) | 328 |
+| Unique facts | 5164 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -319,6 +383,10 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | dml-locked-canvases-and-contentparts | 17 | — | — | — |
 | dml-model3d-svg-sketchy-extensions | 18 | — | — | — |
 | dml-odrawxml-part-structures-security | 18 | — | — | — |
+| dml-oi29500-chart-axes | 18 | — | — | — |
+| dml-oi29500-chart-types | 26 | — | — | — |
+| dml-oi29500-core-colors | 27 | — | — | — |
+| dml-oi29500-text-body | 28 | — | — | — |
 | dml-preset-guides-effects | 15 | dml-guides-effects (12) | — | 2 paired |
 | dml-shapes-transforms | 13 | drawing-transforms (11), presentation-visuals-media (7) | slide_tables | 1 paired |
 | dml-smartart-diagram-extensions | 17 | — | — | — |
@@ -357,6 +425,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-datapilot | 13 | spreadsheet-pivottables (10) | — | 1 paired |
 | odf-decorations-borders | 12 | decorations-borders (12) | — | 1 paired |
 | odf-draw-connectors-lines | 12 | connectors-lines (10) | — | 1 paired |
+| odf-draw-name-contexts | 11 | — | — | — |
 | odf-draw-shapes-tables | 11 | drawing-transforms (11) | — | 1 paired |
 | odf-enhanced-geometry-3d | 17 | dml-guides-effects (12), odf-pdf-deep (14) | — | 2 paired |
 | odf-fields-basic | 12 | fields (10) | — | 2 paired |
@@ -402,10 +471,13 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-tables-advanced | 12 | tables-advanced (12) | — | 1 paired |
 | odf-tables-basic | 12 | tables (10) | — | 3 paired |
 | odf-tabs-breaks | 13 | tabs-breaks (12) | — | 1 paired |
+| odf-text-name-contexts | 12 | — | — | — |
 | odf-text-p-span-basic | 12 | — | — | 5 paired |
 | ole2-cfb-binary-layout | 17 | — | — | — |
 | ole2-cfb-embedded-objects | 12 | — | — | — |
 | omml-math | 14 | math-equations (11) | math_delims | 1 paired |
+| omml-oi29500-math-objects | 18 | — | — | — |
+| omml-oi29500-math-paragraphs-settings | 14 | — | — | — |
 | ooxml-oe376-app-parts-formulas | 20 | — | — | — |
 | ooxml-oe376-customxml-signatures-math | 20 | — | — | — |
 | ooxml-oe376-normative-variations-part1 | 21 | — | — | — |
@@ -482,6 +554,12 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | pml-media-smartart-effects | 16 | presentation-visuals-media (7) | — | 5 paired, 1 alloy |
 | pml-modern-comments-tasks-reactions | 17 | — | — | — |
 | pml-odp-animations-timing | 12 | animations-timing (6), presentation-slides (11) | — | — |
+| pml-oi29500-animation-behaviors | 25 | — | — | — |
+| pml-oi29500-presentation | 22 | — | — | — |
+| pml-oi29500-slides | 15 | — | — | — |
+| pml-oi29500-timing-nodes | 28 | — | — | — |
+| pml-pptx-command-change-bits | 8 | — | — | — |
+| pml-pptx-command-changes-monikers | 11 | — | — | — |
 | pml-pptx-media-structure-example | 20 | — | — | — |
 | pml-pptx-part-extensions-registry | 18 | — | — | — |
 | pml-pptx-sections-structure-example | 20 | — | — | — |
@@ -501,6 +579,16 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-formats-formulas | 15 | spreadsheet-formats (12) | sheet_styles | 2 paired |
 | sml-formulas-errors-arrays | 13 | formula-semantics (22) | — | 1 paired |
 | sml-modern-excel-extensions | 15 | formula-semantics (22) | sml_dynamic_arrays | 2 paired, 1 alloy |
+| sml-oi29500-date-time-functions | 13 | — | — | — |
+| sml-oi29500-formula-syntax | 17 | — | — | — |
+| sml-oi29500-lookup-text-functions | 20 | — | — | — |
+| sml-oi29500-page-layout | 14 | — | — | — |
+| sml-oi29500-pivot-cache | 20 | — | — | — |
+| sml-oi29500-pivot-table-definition | 19 | — | — | — |
+| sml-oi29500-securities-functions | 18 | — | — | — |
+| sml-oi29500-styles | 18 | — | — | — |
+| sml-oi29500-workbook | 18 | — | — | — |
+| sml-oi29500-worksheet-cells | 19 | — | — | — |
 | sml-page-setup-breaks | 13 | spreadsheet-page-setup (10) | sheet_breaks | 1 paired, 1 alloy |
 | sml-pivottables | 13 | spreadsheet-pivottables (10) | pivot_caches | 1 paired, 1 alloy |
 | sml-rich-data-and-feature-bags | 18 | — | — | — |
@@ -510,6 +598,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-views-outlines | 14 | spreadsheet-views-outlines (10) | sheet_outlines | 1 paired, 1 alloy |
 | sml-volatile-deps-and-xml-mappings | 17 | — | — | — |
 | sml-workbook-cells | 12 | spreadsheet-cells (11) | charts, sheet_merges, spreadsheets | 2 paired, 1 alloy |
+| sml-xlsx-feature-property-bag-part | 9 | — | — | — |
+| sml-xlsx-feature-property-bag-xf-controls | 9 | — | — | — |
 | sml-xlsx-formula-grammar-functions | 18 | — | — | — |
 | sml-xlsx-named-sheet-views-packaging | 20 | — | — | — |
 | sml-xlsx-named-sheet-views-reconciliation | 20 | — | — | — |
@@ -519,13 +609,25 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-xlsx-pivot-whatif-changes-allocation | 20 | — | — | — |
 | sml-xlsx-pivot-whatif-edits-structure | 20 | — | — | — |
 | sml-xlsx-pivotvalues-server-formatting | 20 | — | — | — |
+| sml-xlsx-python-formula-binding | 9 | — | — | — |
+| sml-xlsx-python-part | 9 | — | — | — |
 | sml-xlsx-rich-value-array-entity | 14 | — | — | — |
+| sml-xlsx-rich-value-data-part | 9 | — | — | — |
 | sml-xlsx-rich-value-error-types | 17 | — | — | — |
+| sml-xlsx-rich-value-format-properties | 12 | — | — | — |
+| sml-xlsx-rich-value-formatted-number | 11 | — | — | — |
+| sml-xlsx-rich-value-hyperlink | 11 | — | — | — |
 | sml-xlsx-rich-value-image-url-local | 26 | — | — | — |
 | sml-xlsx-rich-value-linked-entity-variants | 17 | — | — | — |
+| sml-xlsx-rich-value-rels-part | 9 | — | — | — |
 | sml-xlsx-rich-value-service-custom-function-types | 17 | — | — | — |
 | sml-xlsx-rich-value-source-attribution | 12 | — | — | — |
+| sml-xlsx-rich-value-special-keys-flags | 13 | — | — | — |
 | sml-xlsx-rich-value-stock-history-cache | 8 | — | — | — |
+| sml-xlsx-rich-value-structure-part | 9 | — | — | — |
+| sml-xlsx-rich-value-styles-part | 10 | — | — | — |
+| sml-xlsx-rich-value-supporting-property-bags | 11 | — | — | — |
+| sml-xlsx-rich-value-types-part | 9 | — | — | — |
 | sml-xlsx-rich-value-web-image | 19 | — | — | — |
 | sml-xlsx-slicer-cache-pivot-view | 20 | — | — | — |
 | sml-xlsx-slicer-cache-pivotcache | 20 | — | — | — |
@@ -539,12 +641,18 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | sml-xlsx-slicer-styles | 17 | — | — | — |
 | sml-xlsx-slicer-view-slicer-cache | 20 | — | — | — |
 | sml-xlsx-slicers-cube-functions | 19 | — | — | — |
+| sml-xlsx-supporting-property-bag-data-part | 9 | — | — | — |
+| sml-xlsx-supporting-property-bag-structure-part | 9 | — | — | — |
+| sml-xlsx-survey-part | 9 | — | — | — |
+| sml-xlsx-survey-questions | 10 | — | — | — |
 | sml-xlsx-threaded-comments-persons-mentions | 18 | — | — | — |
 | sml-xlsx-threaded-comments-reconciliation | 18 | — | — | — |
 | sml-xlsx-timeline-state | 18 | — | — | — |
 | sml-xlsx-timeline-styles | 18 | — | — | — |
 | style-resolution | 13 | style-resolution (11) | odf_style_cycles, styles | 2 paired, 2 alloy |
 | units-measures | 16 | units (12) | — | 2 paired |
+| vml-oi29500-core-shapes | 19 | — | — | — |
+| vml-oi29500-office-extensions | 20 | — | — | — |
 | vml-shapes-drawings | 15 | vml-metafiles (10) | vml_drawings | 1 alloy |
 | wml-columns-bidi-sdt | 13 | columns-bidi-sdt (12) | — | 1 paired |
 | wml-compat-flags | 15 | — | — | 1 paired |
@@ -561,6 +669,26 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | wml-modern-extensions-subparts | 15 | wml-modern (8) | wml_comments_ext, wml_customxml | 2 paired, 2 alloy |
 | wml-modern-sdt-conflicts-settings | 18 | — | — | — |
 | wml-numbering-basic | 12 | numbering (10) | numbering | 2 paired |
+| wml-oi29500-comments-bookmarks | 20 | — | — | — |
+| wml-oi29500-custom-xml-smart-tags | 6 | — | — | — |
+| wml-oi29500-document-settings | 26 | — | — | — |
+| wml-oi29500-field-syntax | 16 | — | — | — |
+| wml-oi29500-fonts | 15 | — | — | — |
+| wml-oi29500-headers-footers-notes | 20 | — | — | — |
+| wml-oi29500-mail-merge | 24 | — | — | — |
+| wml-oi29500-numbering | 22 | — | — | — |
+| wml-oi29500-paragraph-properties | 18 | — | — | — |
+| wml-oi29500-revisions | 23 | — | — | — |
+| wml-oi29500-run-content | 11 | — | — | — |
+| wml-oi29500-run-properties | 18 | — | — | — |
+| wml-oi29500-section-properties | 15 | — | — | — |
+| wml-oi29500-simple-types | 39 | — | — | — |
+| wml-oi29500-structured-document-tags | 12 | — | — | — |
+| wml-oi29500-style-definitions | 22 | — | — | — |
+| wml-oi29500-table-borders-grid-shading | 15 | — | — | — |
+| wml-oi29500-table-layout-widths-cells | 18 | — | — | — |
+| wml-oi29500-table-styles | 17 | — | — | — |
+| wml-oi29500-web-settings | 22 | — | — | — |
 | wml-paragraph-layout | 26 | paragraph-layout (24) | — | 2 paired |
 | wml-paragraph-run-basic | 14 | — | styles | 5 paired |
 | wml-revisions-comments | 13 | revisions-comments (10) | comments | 1 paired |

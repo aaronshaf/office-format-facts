@@ -1,0 +1,103 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-types-part",
+  "facts": [
+    {
+      "id": "sml.xlsxRichTypes.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.1.16", "Rich Value Types part", "rvTypesInfo"],
+      "value": "The Rich Value Types package part is an optional registry of global and per-type key-flag metadata. It tells consumers which underscore keys and display flags apply when interpreting CT_RichValueStructure rows.",
+      "viewer_relevance": "Load this part after structures resolve; merge its flag tables with runtime type behavior before painting cards or exposing dot notation.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.16 Rich Value Types, §2.4.79 rvTypesInfo, §2.6.187 CT_RichValueTypesInfo" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichTypes.partPackaging",
+      "kind": "packaging",
+      "subject": ["application/vnd.ms-excel.rdRichValuetypes+xml", "rdRichValueTypes relationship"],
+      "value": {
+        "content_type": "application/vnd.ms-excel.rdRichValuetypes+xml",
+        "relationship": "office/2017/06/relationships/rdRichValueTypes",
+        "root": "rvTypesInfo (CT_RichValueTypesInfo)",
+        "vocab_path": "office/spreadsheetml/2017/richdata2",
+        "namespace_host": "schemas.microsoft.com"
+      },
+      "viewer_relevance": "The part is optional; absence does not remove rich values but means only built-in defaults and structure tokens govern key visibility.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.16 Rich Value Types, §2.4.79 rvTypesInfo" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichTypes.prerequisiteParts",
+      "kind": "packaging",
+      "subject": ["Rich Value Data", "Rich Value Structure"],
+      "value": "Shipping a Rich Value Types part implies the workbook already contains paired Rich Value Data and Rich Value Structure parts; the structure part may host the optional implicit link to rvTypesInfo.",
+      "viewer_relevance": "Do not open rvTypesInfo until rvData and rvStructures succeed; type names are matched against structure/@t on the structure part.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.16 Rich Value Types, §2.1.10 Rich Value Data, §2.1.11 Rich Value Structure, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichTypes.implicitRelationship",
+      "kind": "packaging",
+      "subject": ["Rich Value Structure part", "optional implicit relationship"],
+      "value": "When present, the types part is reached through an optional implicit OPC relationship whose source is the Rich Value Structure part, keeping the type registry adjacent to the structure table it annotates.",
+      "viewer_relevance": "Follow rvStructures outgoing relationships after loading structures; do not assume Metadata or worksheet parts link directly to rvTypesInfo.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.16 Rich Value Types, §2.1.11 Rich Value Structure, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichTypes.rootShape",
+      "kind": "content-model",
+      "subject": ["CT_RichValueTypesInfo", "global", "types"],
+      "value": {
+        "global": "optional CT_RichValueGlobalType block for flags that apply to every rich value type",
+        "types": "optional CT_RichValueTypes collection of per-type CT_RichValueType rows",
+        "extLst": "optional future extensions"
+      },
+      "viewer_relevance": "Parse global before per-type rows so workbook-wide flag overrides are in place when iterating individual type names.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.187 CT_RichValueTypesInfo, §2.6.179 CT_RichValueGlobalType, §2.6.186 CT_RichValueTypes" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichTypes.typeNameMatch",
+      "kind": "behavior",
+      "subject": ["CT_RichValueType/@name", "CT_RichValueStructure/@t"],
+      "value": "Per-type metadata applies only when CT_RichValueType name equals the structure/@t token on the matching CT_RichValueStructure row, including underscore-prefixed built-in type names.",
+      "viewer_relevance": "Build a map from structure/@t to CT_RichValueType before evaluating reserved keys on each cell instance.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags, §2.6.182 CT_RichValueType, §2.6.180 CT_RichValueStructure" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichTypes.keyFlagHierarchy",
+      "kind": "behavior",
+      "subject": ["CT_RichValueTypeKeyFlags", "CT_RichValueTypeReservedKey", "defaults"],
+      "value": "Each type or global block lists reserved key names with explicit flag overrides; any flag not mentioned defaults to false unless a type definition in section 2.3.6.1 sets a different baseline for that key.",
+      "viewer_relevance": "Union global and per-type flag rows for a field, then consult the type-specific §2.3.6.1 rules for underscore tokens such as _array or _webimage.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags, §2.6.183 CT_RichValueTypeKeyFlags, §2.6.184 CT_RichValueTypeReservedKey" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichTypes.persistenceSemantics",
+      "kind": "behavior",
+      "subject": ["unknown CT_RichValueType", "contradictory metadata"],
+      "value": "Unrecognized type-registry rows should be round-tripped on save, while rows that contradict active runtime type behavior may be ignored without persisting the conflicting flags.",
+      "viewer_relevance": "Prefer structure-driven decoding for rendering; treat rvTypesInfo as hints that must not override incompatible live keys on the rich value itself.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags, §2.6.182 CT_RichValueType" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichTypes.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["viewer", "rich value types part"],
+      "value": [
+        "Resolve rvData and rvStructures",
+        "Optionally load rvTypesInfo via structure-part relationships",
+        "Apply CT_RichValueGlobalType flag overrides",
+        "Index CT_RichValueType rows by matching structure/@t",
+        "Combine type metadata with §2.3.6.1 type behaviors before UI and formula exposure"
+      ],
+      "viewer_relevance": "Ordered load path for conformant rich-value type registries in MS-XLSX workbooks.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.16 Rich Value Types, §2.3.6.3 Special Keys and Key Flags" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}

@@ -1,0 +1,357 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-oi29500-worksheet-cells",
+  "facts": [
+    {
+      "id": "sml.oi29500WorksheetCells.anchorMoveSizeAndZOrder",
+      "kind": "behavior",
+      "subject": ["worksheet/drawing/anchor/@sizeWithCells", "worksheet/drawing/anchor/@moveWithCells", "worksheet/drawing/anchor/@z-order"],
+      "value": {
+        "unsupported_combo": "Excel never applies size-with-cells while move-with-cells is off; every other pairing of those two flags is accepted",
+        "z_order": "a z-order attribute on anchor is read and discarded"
+      },
+      "viewer_relevance": "Do not expect an object to resize with cells unless it also moves with them, and ignore z-order on the cell anchor.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.588 Part 1 §18.3.1.1 anchor (Object Cell Anchor)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.cellRefStyleAndMetadata",
+      "kind": "value-space",
+      "subject": [
+        "worksheet/sheetData/row/c/@r",
+        "worksheet/sheetData/row/c/@s",
+        "worksheet/sheetData/row/c/@cm",
+        "worksheet/sheetData/row/c/@vm"
+      ],
+      "value": {
+        "implicit_r": "when r is omitted, the cell occupies the next column after the previous c in that row, or column 1 when it is the first c of the row",
+        "s": "an unsigned index from 0 through 65490 into the styles part's cellXfs table",
+        "cm": "a 1-based index (not 0-based) into the metadata part's cellMetadata list, and must stay below 2147483648",
+        "vm": "likewise a 1-based index into that same cellMetadata list, also below 2147483648"
+      },
+      "viewer_relevance": "Advance omitted cell refs column-by-column, resolve s from cellXfs, and treat cm and vm as 1-based metadata indexes rather than 0-based.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.590 Part 1 §18.3.1.4 c (Cell)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.cellSmartTagType",
+      "kind": "value-space",
+      "subject": ["worksheet/sheetData/row/c/cellSmartTags/cellSmartTag/@type"],
+      "value": {
+        "type": "from 0 through 32768 inclusive",
+        "workbook_link": "every cellSmartTag type must also appear as a smartTagType in the workbook's smartTagTypes list"
+      },
+      "viewer_relevance": "Reject a cell smart tag whose type is missing from the workbook catalog, and clamp type to 0 through 32768.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.591 Part 1 §18.3.1.5 cellSmartTag (Cell Smart Tag)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.colWidthBoundsAndFormula",
+      "kind": "value-space",
+      "subject": [
+        "worksheet/cols/col/@min",
+        "worksheet/cols/col/@max",
+        "worksheet/cols/col/@width",
+        "worksheet/cols/col/@style",
+        "worksheet/cols/col/@outlineLevel"
+      ],
+      "value": {
+        "min": "from 1 through 16384",
+        "max": "from 1 through 16384",
+        "width": "from 0 through 255",
+        "style": "from 0 through 65429",
+        "outlineLevel": "at most 7",
+        "width_measure": "stored width is a truncated character unit: character count times the Normal font's widest digit (0-9), plus padding, snapped up onto an 8-pixel boundary, then converted back into 1/256-character units"
+      },
+      "viewer_relevance": "Clamp column min/max to the XFD range, width to 255, style to 65429, and outlineLevel to 7, and decode width with Excel's padded digit-width formula rather than a raw character count.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.598 Part 1 §18.3.1.13 col (Column Width & Formatting)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.formulaDataTableGeometry",
+      "kind": "behavior",
+      "subject": [
+        "worksheet/sheetData/row/c/f",
+        "worksheet/sheetData/row/c/f/@ref",
+        "worksheet/sheetData/row/c/f/@del1",
+        "worksheet/sheetData/row/c/f/@del2"
+      ],
+      "value": {
+        "input_cells": "a data-table input cell must sit outside the ref block and outside the master row and master column, unless that cell is marked deleted via del1",
+        "two_d": "a two-way table also forbids the corner cell as an input unless the matching del1 or del2 flag is set, and del2 applies only to two-way tables",
+        "master_cell": "the northwest corner of ref (lowest row and column) is the master cell",
+        "master_column": "the column immediately left of that corner, covering the same rows as ref",
+        "master_row": "the row immediately above that corner, covering the same columns as ref",
+        "corner_cell": "the cell one row up and one column left of the master cell"
+      },
+      "viewer_relevance": "Locate data-table input cells outside ref, the master row/column, and (for two-way tables) the corner cell, unless the corresponding delete flag is set.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.620 Part 1 §18.3.1.40 f (Formula)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.formulaSharedArrayFlags",
+      "kind": "behavior",
+      "subject": [
+        "worksheet/sheetData/row/c/f/@t",
+        "worksheet/sheetData/row/c/f/@si",
+        "worksheet/sheetData/row/c/f/@bx",
+        "worksheet/sheetData/row/c/f/@aca",
+        "workbook/calcPr/@calcMode"
+      ],
+      "value": {
+        "bx": "always written as false; Excel does not use bx to assign a name",
+        "array": "an array formula is marked by t equal to array; aca is ignored unless the formula is already an array",
+        "shared": "si is required when t is shared and is ignored for every other t",
+        "recalc": "data tables refresh according to calcPr calcMode, not on every worksheet recalc",
+        "xml_space": "an xml:space attribute on f is honored for whitespace, though the standard does not mention it"
+      },
+      "viewer_relevance": "Require si on shared formulas, ignore aca unless t is array, keep bx false, and schedule data-table recalc from calcMode.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.620 Part 1 §18.3.1.40 f (Formula)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.hyperlinkStringLimits",
+      "kind": "value-space",
+      "subject": [
+        "worksheet/hyperlinks/hyperlink/@location",
+        "worksheet/hyperlinks/hyperlink/@display",
+        "worksheet/hyperlinks/hyperlink/@tooltip"
+      ],
+      "value": {
+        "location": "from 0 through 2084 characters",
+        "display": "from 0 through 2084 characters",
+        "tooltip": "at most 255 characters"
+      },
+      "viewer_relevance": "Truncate or reject hyperlink location and display beyond 2084 characters, and tooltips beyond 255.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.626 Part 1 §18.3.1.47 hyperlink (Hyperlink)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.ignoredErrorCaps",
+      "kind": "value-space",
+      "subject": ["worksheet/ignoredErrors/ignoredError/@sqref", "worksheet/ignoredErrors/ignoredError"],
+      "value": {
+        "sqref_items": "at most 2147483647 references in sqref",
+        "ignoredError_count": "at most 9 ignoredError children under ignoredErrors"
+      },
+      "viewer_relevance": "Cap ignored-error records at 9 per sheet and sqref lists at 2147483647 items.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.627 Part 1 §18.3.1.50 ignoredError (Ignored Error)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.628 Part 1 §18.3.1.51 ignoredErrors (Ignored Errors)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.inlineRichTextCaps",
+      "kind": "value-space",
+      "subject": ["worksheet/sheetData/row/c/is/r", "worksheet/sheetData/row/c/is/rPh"],
+      "value": {
+        "r": "at most 32767 run children",
+        "rPh": "at most 32767 phonetic-run children"
+      },
+      "viewer_relevance": "Stop reading inline rich-text runs after 32767 r or rPh children.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.630 Part 1 §18.3.1.53 is (Rich Text Inline)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.mergeCellOccurrenceCap",
+      "kind": "value-space",
+      "subject": "worksheet/mergeCells/mergeCell",
+      "value": {
+        "count": "mergeCell children are capped at 4294967294"
+      },
+      "viewer_relevance": "Accept a very large merge list, but stop at 4294967294 mergeCell entries.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.631 Part 1 §18.3.1.55 mergeCells (Merge Cells)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.paneSplitAttributes",
+      "kind": "behavior",
+      "subject": [
+        "worksheet/sheetViews/sheetView/pane/@state",
+        "worksheet/sheetViews/sheetView/pane/@topLeftCell",
+        "worksheet/sheetViews/sheetView/pane/@xSplit",
+        "worksheet/sheetViews/sheetView/pane/@ySplit",
+        "worksheet/customSheetViews/customSheetView/pane"
+      ],
+      "value": {
+        "topLeftCell": "optional only while state is split; required for frozen and frozenSplit",
+        "custom_units": "under customSheetView, xSplit is always a column count and ySplit is always a row count, freeze or not",
+        "axes": "xSplit is the vertical divider and the columns shown in the left pane; ySplit is the horizontal divider and the rows shown in the top pane (the standard swaps those meanings)",
+        "nonzero": "a sheetView pane cannot use a zero xSplit or ySplit"
+      },
+      "viewer_relevance": "Require topLeftCell unless the pane is split, treat xSplit as the vertical divider, and reject a zero split on sheetView.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.640 Part 1 §18.3.1.66 pane (View Pane)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.rowIndexStyleOutline",
+      "kind": "value-space",
+      "subject": ["worksheet/sheetData/row/@r", "worksheet/sheetData/row/@outlineLevel", "worksheet/sheetData/row/@s"],
+      "value": {
+        "r": "from 1 through 1048576, and successive row r values must not decrease",
+        "outlineLevel": "from 0 through 7",
+        "s": "from 0 through 65490"
+      },
+      "viewer_relevance": "Reject a row index of 0 or above 1048576, require nondecreasing r, and clamp outlineLevel to 7 and s to 65490.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.644 Part 1 §18.3.1.73 row (Row)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.selectionActiveCell",
+      "kind": "default",
+      "subject": ["worksheet/sheetViews/sheetView/selection/@activeCell", "worksheet/sheetViews/sheetView/selection/@activeCellId"],
+      "value": {
+        "activeCell": "when absent, treat as A1",
+        "activeCellId": "at most 8191"
+      },
+      "viewer_relevance": "Default a missing activeCell to A1, and reject activeCellId above 8191.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.649 Part 1 §18.3.1.78 selection (Selection)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.sheetFormatPrWidths",
+      "kind": "value-space",
+      "subject": [
+        "worksheet/sheetFormatPr/@outlineLevelRow",
+        "worksheet/sheetFormatPr/@outlineLevelCol",
+        "worksheet/sheetFormatPr/@baseColWidth",
+        "worksheet/sheetFormatPr/@defaultColWidth"
+      ],
+      "value": {
+        "outlineLevelRow": "from 0 through 7",
+        "outlineLevelCol": "from 0 through 7",
+        "baseColWidth": "at most 255",
+        "defaultColWidth": "from 0 up to but not including 65536"
+      },
+      "viewer_relevance": "Clamp sheet-level outline levels to 7, baseColWidth to 255, and defaultColWidth below 65536.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.650 Part 1 §18.3.1.81 sheetFormatPr (Sheet Format Properties)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.sheetPrCodeNameAndSync",
+      "kind": "behavior",
+      "subject": [
+        "worksheet/sheetPr/@syncRef",
+        "worksheet/sheetPr/@syncHorizontal",
+        "worksheet/sheetPr/@syncVertical",
+        "worksheet/sheetPr/@codeName",
+        "chartsheet/sheetPr/@codeName"
+      ],
+      "value": {
+        "syncRef": "a cell reference is valid only when syncHorizontal or syncVertical is true",
+        "codeName": "at most 31 characters; starts with a letter or a non-ASCII character and continues with letters, digits, underscores, or non-ASCII characters",
+        "codeName_parent": "on a worksheet sheetPr, codeName is accepted; Excel does not treat it as valid on every parent that the schema allows",
+        "chart_sheet": "chart-sheet sheetPr uses the same 31-character identifier rule for codeName"
+      },
+      "viewer_relevance": "Ignore syncRef unless a sync axis is on, and validate codeName as a 31-character identifier on worksheet (and chart-sheet) sheetPr only.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.651 Part 1 §18.3.1.82 sheetPr (Sheet Properties)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.652 Part 1 §18.3.1.83 sheetPr (Chart Sheet Properties)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.sheetViewColorAndCount",
+      "kind": "value-space",
+      "subject": [
+        "worksheet/sheetViews/sheetView/@colorId",
+        "worksheet/sheetViews/sheetView",
+        "chartsheet/sheetViews/sheetView"
+      ],
+      "value": {
+        "colorId": "an unsigned value at most 64",
+        "colorId_meaning": "colorId tints gridlines only; it does not color row or column headings",
+        "sheetView_count": "sheetView children under sheetViews are capped at 2147483647 on both worksheets and chart sheets"
+      },
+      "viewer_relevance": "Apply colorId only to gridlines, keep it at or below 64, and cap sheetView lists at 2147483647.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.655 Part 1 §18.3.1.87 sheetView (Worksheet View)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.656 Part 1 §18.3.1.88 sheetViews (Sheet Views)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.657 Part 1 §18.3.1.89 sheetViews (Chart Sheet Views)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.tabColorTypeChoice",
+      "kind": "behavior",
+      "subject": [
+        "worksheet/sheetPr/tabColor/@auto",
+        "worksheet/sheetPr/tabColor/@indexed",
+        "worksheet/sheetPr/tabColor/@rgb",
+        "worksheet/sheetPr/tabColor/@theme"
+      ],
+      "value": {
+        "auto_default": "when auto is absent, treat it as false",
+        "exclusive": "exactly one of auto, indexed, rgb, or theme must be present",
+        "theme": "a 0-based index into the theme's clrScheme list"
+      },
+      "viewer_relevance": "Pick a single tabColor type, default auto to false, and read theme as a 0-based scheme index.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.659 Part 1 §18.3.1.93 tabColor (Sheet Tab Color)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.cellValueTypeAndLength",
+      "kind": "value-space",
+      "subject": ["worksheet/sheetData/row/c/v", "worksheet/sheetData/row/c/@t", "worksheet/sheetData/row/c/is"],
+      "value": {
+        "length": "at most 32767 characters",
+        "shared_string": "a string-typed cell stores a 0-based shared-string table index, not the string itself",
+        "number": "a numeric cell stores a textual IEEE double",
+        "boolean": "true is 1 and false is 0",
+        "error": "allowed tokens are #N/A, #NUM!, #NAME?, #REF!, #VALUE!, #DIV/0!, and #NULL!",
+        "formula": "a formula cell's v holds the most recently computed result",
+        "inline": "inline strings live under is instead of v, using the same run model as the shared string table",
+        "xml_space": "an xml:space attribute on v is honored for whitespace, though the standard does not mention it",
+        "date": "date-typed values accept only a subset of ISO 8601 layouts"
+      },
+      "viewer_relevance": "Decode v by cell type with these token rules, cap the text at 32767 characters, and look under is for inline strings.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.660 Part 1 §18.3.1.96 v (Cell Value)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500WorksheetCells.worksheetChildLimits",
+      "kind": "value-space",
+      "subject": ["worksheet/conditionalFormatting", "worksheet/drawingHF"],
+      "value": {
+        "conditionalFormatting": "at most 2147483647 conditionalFormatting children",
+        "drawingHF": "a drawingHF child is ignored"
+      },
+      "viewer_relevance": "Cap conditional-format blocks at 2147483647 and skip drawingHF on the worksheet.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.662 Part 1 §18.3.1.99 worksheet (Worksheet)" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}

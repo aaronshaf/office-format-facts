@@ -1,0 +1,99 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-python-formula-binding",
+  "facts": [
+    {
+      "id": "sml.xlsxPyBind.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.10", "PY function", "Python in Excel"],
+      "value": "A Python cell entry couples a worksheet PY formula with a script row stored in the Python part; optional arguments flow into the script through a fixed placeholder encoding.",
+      "viewer_relevance": "Never treat PY as a self-contained formula string—the workbook part graph supplies the program body.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.10 Python in Excel, §2.2.3 PY" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPyBind.pyArity",
+      "kind": "behavior",
+      "subject": ["PY function", "required parameters"],
+      "value": {
+        "first": "required 0-based index selecting a CT_PythonScript inside CT_PythonScripts",
+        "second": "required literal 0 or 1",
+        "following": "zero or more optional values the selected script may consume"
+      },
+      "viewer_relevance": "Validate at least two arguments before resolving script text; reject malformed calls early.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.10.2 Python Function" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPyBind.scriptIndexContract",
+      "kind": "behavior",
+      "subject": ["script index", "CT_PythonScripts"],
+      "value": "The first PY argument MUST reference the script list position, not a workbook-defined id; out-of-range indexes imply a corrupt package relative to pythonScripts length.",
+      "viewer_relevance": "Bounds-check against the parsed script array before dereferencing implicit worksheet relationships.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.10.2 Python Function, §2.3.10.3 Python Script" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPyBind.secondArgSemantics",
+      "kind": "behavior",
+      "subject": ["PY second argument", "0 or 1"],
+      "value": "The second PY parameter is constrained to the integers zero or one; hosts use it as part of the Excel-side calling convention paired with the script index.",
+      "viewer_relevance": "Flag non-binary second arguments as invalid even when script text is present.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.10.2 Python Function" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPyBind.implicitWorksheetLink",
+      "kind": "packaging",
+      "subject": ["worksheet part", "implicit relationship", "script target"],
+      "value": "Every PY formula on a worksheet MUST be the source of an implicit OPC relationship whose target is the CT_PythonScript backing that call.",
+      "viewer_relevance": "Use worksheet relationship targets to reconcile formula indexes with concrete script elements when multiple PY calls share one workbook.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.23 Python, §2.3.10.2 Python Function" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPyBind.placeholderEncoding",
+      "kind": "behavior",
+      "subject": ["parameter reference encoding", "%Px% tokens"],
+      "value": "Optional PY arguments referenced inside script text use a percent-delimited Px token where x is the 0-based index of the formula argument; the third formula argument maps to token P2.",
+      "viewer_relevance": "Substitute spreadsheet values into script previews by scanning for Px patterns without executing Python.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.10.4 Parameter reference encoding" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPyBind.environmentExecution",
+      "kind": "behavior",
+      "subject": ["Python environment", "runtime availability"],
+      "value": "Hosts that cannot honor the environment GUID MUST keep the last calculated cell result and preserve script XML for round-tripping instead of failing the workbook load.",
+      "viewer_relevance": "Read-only viewers display stale numeric or text results with a clear non-executing state.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.10.1 Python environment, §2.6.250 CT_PythonEnvironmentDefinition" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPyBind.crossDocNote",
+      "kind": "behavior",
+      "subject": ["Feature Property Bags", "rich data"],
+      "value": "Python packaging is independent from Feature Property Bag and rich-value parts; only PY presence triggers the Python part even when other MS-XLSX extensions coexist.",
+      "viewer_relevance": "Do not infer Python parts from rich-value metadata alone—scan worksheet formulas for PY.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.1.23 Python, §2.1.22 Feature Property Bag" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxPyBind.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["viewer", "PY binding"],
+      "value": [
+        "Locate PY tokens in sheet formulas",
+        "Parse required index and 0|1 flag arguments",
+        "Load pythonScripts table from the Python part",
+        "Match worksheet implicit rel to script element",
+        "Expand %Px% using trailing formula args",
+        "Compare environment GUID to supported runtimes",
+        "Show cached v/@ value when execution is skipped"
+      ],
+      "viewer_relevance": "Formula-side steps that complete the Python part packaging checklist.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.10 Python in Excel" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}

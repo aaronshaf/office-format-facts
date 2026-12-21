@@ -1,0 +1,266 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-oi29500-page-layout",
+  "facts": [
+    {
+      "id": "sml.oi29500PageLayout.brkIdAndSpan",
+      "kind": "value-space",
+      "subject": ["worksheet/rowBreaks/brk/@id", "worksheet/colBreaks/brk/@id", "worksheet/rowBreaks/brk/@min", "worksheet/colBreaks/brk/@max"],
+      "value": {
+        "id": "from 1 through 1048576; Excel does not supply a 0 default",
+        "max": "from 1 through 1048576; Excel does not supply a 0 default",
+        "min_cap": "at most 1048576, and should not exceed the sheet's row or column count"
+      },
+      "viewer_relevance": "Reject a brk id or max of 0, keep both in 1 through 1048576, and do not invent a 0 default.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.589 Part 1 §18.3.1.3 brk (Break)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PageLayout.brkFullWidth",
+      "kind": "behavior",
+      "subject": ["worksheet/rowBreaks/brk/@min", "worksheet/rowBreaks/brk/@max", "worksheet/colBreaks/brk/@min", "worksheet/colBreaks/brk/@max"],
+      "value": {
+        "span": "Excel discards min and max and draws the break across the whole row or column band"
+      },
+      "viewer_relevance": "Ignore brk min and max when laying out pages; treat every break as sheet-wide.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.589 Part 1 §18.3.1.3 brk (Break)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PageLayout.colBreaksCount",
+      "kind": "value-space",
+      "subject": ["worksheet/colBreaks/@count", "worksheet/colBreaks/@manualBreakCount"],
+      "value": {
+        "count": "at most 1023",
+        "manualBreakCount": "at most 1023"
+      },
+      "viewer_relevance": "Keep vertical page-break lists at or below 1023 entries, including the manual subset.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.599 Part 1 §18.3.1.14 colBreaks (Vertical Page Breaks)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PageLayout.drawingHFIgnored",
+      "kind": "behavior",
+      "subject": "worksheet/drawingHF",
+      "value": {
+        "rule": "Excel skips a drawingHF element entirely"
+      },
+      "viewer_relevance": "Do not look to drawingHF for header or footer pictures; Excel will not load it.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.617 Part 1 §18.3.1.37 drawingHF (Drawing Reference in Header Footer)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PageLayout.headerFooterFallbackAndLength",
+      "kind": "behavior",
+      "subject": [
+        "worksheet/headerFooter/@differentOddEven",
+        "worksheet/headerFooter/evenFooter",
+        "worksheet/headerFooter/evenHeader",
+        "worksheet/headerFooter/oddFooter",
+        "worksheet/headerFooter/oddHeader",
+        "worksheet/headerFooter/firstFooter",
+        "worksheet/headerFooter/firstHeader"
+      ],
+      "value": {
+        "even_fallback": "the odd header or footer is used for even pages only when differentOddEven is false, not merely because the even element is missing",
+        "length": "even, odd, and first header and footer text is at most 255 characters; firstFooter is measured after escape sequences are expanded",
+        "xml_space": "an xml:space attribute on these elements is honored for whitespace, though the standard does not mention it"
+      },
+      "viewer_relevance": "Fall back from even to odd only when differentOddEven is false, cap each string at 255 characters, and honor xml:space.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.618 Part 1 §18.3.1.38 evenFooter (Even Page Footer)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.619 Part 1 §18.3.1.39 evenHeader (Even Page Header)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.621 Part 1 §18.3.1.41 firstFooter (First Page Footer)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.622 Part 1 §18.3.1.42 firstHeader (First Page Header)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.633 Part 1 §18.3.1.57 oddFooter (Odd Page Footer)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.634 Part 1 §18.3.1.58 oddHeader (Odd Header)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PageLayout.headerFooterFormatCodes",
+      "kind": "mapping",
+      "subject": [
+        "worksheet/headerFooter/oddHeader",
+        "worksheet/headerFooter/oddFooter",
+        "worksheet/headerFooter/evenHeader",
+        "worksheet/headerFooter/evenFooter",
+        "worksheet/headerFooter/firstHeader",
+        "worksheet/headerFooter/firstFooter"
+      ],
+      "value": {
+        "fields": "&P current page; &N page count with an optional plus or minus digit suffix; &D date; &T time; &G picture; &Z workbook path; &F workbook file name; &A sheet name",
+        "style_toggles": "&S strike, &U single underline, &E double underline, &B bold, and &I italic each flip on then off; &X superscript and &Y subscript likewise, but only the earlier of those two stays on",
+        "font": "ampersand plus a quoted name and style (regular, italic, bold, or mixed; names may be localized); a hyphen name means no font; size is ampersand plus one to three point digits",
+        "ampersand": "&& writes a literal ampersand; a lone ampersand or an unrecognized ampersand token is dropped"
+      },
+      "viewer_relevance": "Parse header and footer strings with these field, toggle, and font codes rather than treating them as literal text.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.619 Part 1 §18.3.1.39 evenHeader (Even Page Header)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PageLayout.headerFooterSectionMarkers",
+      "kind": "behavior",
+      "subject": [
+        "worksheet/headerFooter/oddHeader",
+        "worksheet/headerFooter/oddFooter",
+        "worksheet/headerFooter/evenHeader",
+        "worksheet/headerFooter/evenFooter"
+      ],
+      "value": {
+        "markers": "&L, &C, and &R open the left, center, and right bands",
+        "repeat": "if the same marker appears more than once, Excel concatenates those fragments in document order into that band"
+      },
+      "viewer_relevance": "Split header and footer text on &L, &C, and &R, and join repeated markers instead of keeping only the last one.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.619 Part 1 §18.3.1.39 evenHeader (Even Page Header)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PageLayout.pageMarginsRange",
+      "kind": "value-space",
+      "subject": [
+        "worksheet/pageMargins/@left",
+        "worksheet/pageMargins/@right",
+        "worksheet/pageMargins/@top",
+        "worksheet/pageMargins/@bottom",
+        "worksheet/pageMargins/@header",
+        "worksheet/pageMargins/@footer"
+      ],
+      "value": {
+        "left": "from 0 up to but not including 49",
+        "right": "from 0 up to but not including 49",
+        "top": "from 0 up to but not including 49",
+        "bottom": "from 0 up to but not including 49",
+        "header": "from 0 up to but not including 49",
+        "footer": "from 0 up to but not including 49"
+      },
+      "viewer_relevance": "Clamp every pageMargins inch value to the half-open range [0, 49).",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.637 Part 1 §18.3.1.62 pageMargins (Page Margins)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PageLayout.worksheetPageSetupNumeric",
+      "kind": "value-space",
+      "subject": [
+        "worksheet/pageSetup/@scale",
+        "worksheet/pageSetup/@horizontalDpi",
+        "worksheet/pageSetup/@verticalDpi",
+        "worksheet/pageSetup/@copies",
+        "worksheet/pageSetup/@fitToWidth",
+        "worksheet/pageSetup/@fitToHeight"
+      ],
+      "value": {
+        "scale": "10 through 400, plus 0 meaning automatic",
+        "dpi": "horizontalDpi and verticalDpi are at least 1",
+        "copies": "from 1 through 32767",
+        "fit": "fitToWidth and fitToHeight are each at most 32767"
+      },
+      "viewer_relevance": "Treat scale 0 as auto, require DPI and copies of at least 1, and cap copies and fit axes at 32767.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.638 Part 1 §18.3.1.63 pageSetup (Page Setup Settings)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PageLayout.worksheetFirstPageNumber",
+      "kind": "value-space",
+      "subject": "worksheet/pageSetup/@firstPageNumber",
+      "value": {
+        "positive": "at most 32767",
+        "negative": "negative starting pages are stored as unsigned wrap of -1 through -32767 (4294967295 down through 4294934531)"
+      },
+      "viewer_relevance": "Accept a signed first-page index in that positive or wrapped-negative range rather than any unsignedInt.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.638 Part 1 §18.3.1.63 pageSetup (Page Setup Settings)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PageLayout.paperSizeCatalog",
+      "kind": "mapping",
+      "subject": ["worksheet/pageSetup/@paperSize", "chartsheet/pageSetup/@paperSize"],
+      "value": {
+        "named": "codes 1 through 118 name stock sizes (1 is US Letter, 9 is A4, plus envelopes, ISO/JIS, Japanese, and PRC families, including rotated forms)",
+        "reserved": "codes from 118 up to but not including 256 are reserved",
+        "custom": "256 and above name printer-defined sizes; on a chart sheet, 0 is also custom",
+        "default": "the implied size depends on locale and the active printer",
+        "worksheet_cap": "on a worksheet, paperSize is at most 2147483647"
+      },
+      "viewer_relevance": "Map 1-118 to the named stock catalog, treat 256+ (and chart-sheet 0) as printer custom, and skip the reserved band.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.638 Part 1 §18.3.1.63 pageSetup (Page Setup Settings)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.639 Part 1 §18.3.1.64 pageSetup (Chart Sheet Page Setup)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PageLayout.paperSizeVsCustomDimensions",
+      "kind": "behavior",
+      "subject": [
+        "worksheet/pageSetup/@paperSize",
+        "worksheet/pageSetup/@paperWidth",
+        "worksheet/pageSetup/@paperHeight",
+        "chartsheet/pageSetup/@paperSize",
+        "chartsheet/pageSetup/@paperWidth",
+        "chartsheet/pageSetup/@paperHeight"
+      ],
+      "value": {
+        "rule": "Excel discards paperWidth and paperHeight when they are present and still honors paperSize, on both worksheets and chart sheets"
+      },
+      "viewer_relevance": "Prefer paperSize even when paperWidth or paperHeight is also set; do not let those attributes override the size code.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.638 Part 1 §18.3.1.63 pageSetup (Page Setup Settings)" },
+        { "spec": "MS-OI29500", "ref": "§2.1.639 Part 1 §18.3.1.64 pageSetup (Chart Sheet Page Setup)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PageLayout.chartSheetPageSetupNumeric",
+      "kind": "value-space",
+      "subject": [
+        "chartsheet/pageSetup/@firstPageNumber",
+        "chartsheet/pageSetup/@copies",
+        "chartsheet/pageSetup/@horizontalDpi",
+        "chartsheet/pageSetup/@verticalDpi"
+      ],
+      "value": {
+        "firstPageNumber": "at most 65534",
+        "copies": "from 1 through 32767",
+        "dpi": "horizontalDpi and verticalDpi are at least 1"
+      },
+      "viewer_relevance": "On a chart sheet, cap firstPageNumber at 65534, copies at 32767, and require DPI of at least 1.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.639 Part 1 §18.3.1.64 pageSetup (Chart Sheet Page Setup)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PageLayout.rowBreaksCount",
+      "kind": "value-space",
+      "subject": ["worksheet/rowBreaks/@count", "worksheet/rowBreaks/@manualBreakCount"],
+      "value": {
+        "count": "strictly below 1023",
+        "manualBreakCount": "strictly below 1023"
+      },
+      "viewer_relevance": "Keep horizontal page-break lists below 1023 entries, which is one tighter than the vertical-break cap.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.645 Part 1 §18.3.1.74 rowBreaks (Horizontal Page Breaks (Row))" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}

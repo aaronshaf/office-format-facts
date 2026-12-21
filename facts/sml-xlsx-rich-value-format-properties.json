@@ -1,0 +1,125 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-rich-value-format-properties",
+  "facts": [
+    {
+      "id": "sml.xlsxRichFmtProp.overview",
+      "kind": "content-model",
+      "subject": ["MS-XLSX §2.3.6.4", "rich value format properties"],
+      "value": "Rich-value fields may carry layout metadata beyond cell xf records: boolean format properties describe which key–value pair acts as hero image, title, primary emphasis, footer, or in-cell display source.",
+      "viewer_relevance": "Interpret format properties when building card layouts even if differential formats are absent.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.4 Rich Styles and Properties" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtProp.formatKeyLinkage",
+      "kind": "behavior",
+      "subject": ["_Format", "CT_RichFormatProperties"],
+      "value": "Format properties attach to specific rich-value keys through the _Format supporting bag, which binds field names to CT_RichStyle rows whose rpv entries reference named properties in CT_RichFormatProperties.",
+      "viewer_relevance": "Never read layout flags directly on rvData; always walk _Format → CT_RichStyle → rpv → richProperties.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.3 Special Keys and Key Flags, §2.3.6.4 Rich Styles and Properties, §2.6.167 CT_RichFormatProperties" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtProp.propertyRegistry",
+      "kind": "content-model",
+      "subject": ["CT_RichFormatProperties", "rPr"],
+      "value": "richProperties holds an unbounded sequence of rPr elements, each declaring a property name and a typed schema for values that rpv rows may supply on CT_RichStyle instances.",
+      "viewer_relevance": "Treat richProperties as the canonical dictionary; rpv/@i indexes into this list in document order starting at zero.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.167 CT_RichFormatProperties, §2.6.168 CT_RichFormatProperty" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtProp.propertyShape",
+      "kind": "content-model",
+      "subject": ["CT_RichFormatProperty", "n", "t"],
+      "value": "Each registry row carries a required name attribute n and a required type token t drawn from ST_RichFormatPropertyType, telling consumers how to parse the rpv text body tied to that index.",
+      "viewer_relevance": "Reject or coerce rpv values when the text body does not match the declared type token.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.168 CT_RichFormatProperty, §2.7.33 ST_RichFormatPropertyType" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtProp.typeTokens",
+      "kind": "content-model",
+      "subject": ["ST_RichFormatPropertyType"],
+      "value": {
+        "b": "boolean",
+        "n": "real number",
+        "i": "integer",
+        "s": "text"
+      },
+      "viewer_relevance": "Use the token on rPr/@t when decoding rpv string payloads for layout flags and measurements.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.33 ST_RichFormatPropertyType" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtProp.isHeroFlag",
+      "kind": "behavior",
+      "subject": ["IsHeroFlag", "hero image"],
+      "value": "When IsHeroFlag is true for a field's format properties, that key–value pair is designated the hero image and MAY receive prominent placement in card views.",
+      "viewer_relevance": "Prefer the hero-flagged image field for thumbnails and header artwork.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.4 Rich Styles and Properties" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtProp.isTitleFlag",
+      "kind": "behavior",
+      "subject": ["IsTitleFlag", "title field"],
+      "value": "IsTitleFlag marks the rich-value key that supplies the human-visible title string for card chrome.",
+      "viewer_relevance": "Surface IsTitleFlag fields as the primary heading even when other text keys exist.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.4 Rich Styles and Properties" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtProp.isPrimaryFlag",
+      "kind": "behavior",
+      "subject": ["IsPrimaryFlag", "primary emphasis"],
+      "value": "IsPrimaryFlag identifies the primary body field that MAY be typographically emphasized relative to sibling keys.",
+      "viewer_relevance": "Apply stronger weight or size to primary-flagged values in stacked card layouts.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.4 Rich Styles and Properties" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtProp.isSecondaryFlag",
+      "kind": "behavior",
+      "subject": ["IsSecondaryFlag", "secondary emphasis"],
+      "value": "IsSecondaryFlag marks a supporting field that MAY be emphasized below the primary line in card visualizations.",
+      "viewer_relevance": "Render secondary-flagged keys with subdued but distinct styling from tertiary metadata.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.4 Rich Styles and Properties" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtProp.isFooterFlag",
+      "kind": "behavior",
+      "subject": ["IsFooterFlag", "footer field"],
+      "value": "IsFooterFlag designates the key whose value anchors footer or attribution rows at the bottom of a rich card.",
+      "viewer_relevance": "Pin footer-flagged text beneath the main body and above action affordances.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.4 Rich Styles and Properties" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtProp.isCellDisplayFlag",
+      "kind": "behavior",
+      "subject": ["IsCellDisplayFlag", "in-cell preview"],
+      "value": "IsCellDisplayFlag authorizes using the linked rich-value data as the worksheet cell's visible content instead of only inside expanded cards.",
+      "viewer_relevance": "When true, mirror the flagged field into grid rendering while still honoring card layout for drill-in views.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.4 Rich Styles and Properties" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxRichFmtProp.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["viewer", "format properties"],
+      "value": [
+        "Load richProperties before interpreting rpv rows on CT_RichStyle",
+        "Resolve _Format bags to learn which rich-value keys participate in styling",
+        "Evaluate boolean layout flags per field using Is*Flag property names",
+        "Combine dxfid differential formats with property-driven emphasis",
+        "Fall back to neutral layout when flags are absent or false"
+      ],
+      "viewer_relevance": "Consistent card and in-cell rendering using MS-XLSX rich format metadata.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.3.6.4 Rich Styles and Properties, §2.6.167 CT_RichFormatProperties" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}

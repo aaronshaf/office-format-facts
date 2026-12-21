@@ -1,0 +1,352 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-oi29500-pivot-table-definition",
+  "facts": [
+    {
+      "id": "sml.oi29500PivotTableDefinition.pivotTableDefaultsAndFlags",
+      "kind": "behavior",
+      "subject": "pivotTableDefinition",
+      "value": {
+        "defaults": "dataPosition defaults to 0, autoFormatId defaults to 1 (valid values: 0..20 or 4097..4117), and the six apply*Formats flags all default to 0",
+        "inverted_flags": "asteriskTotals=1 suppresses asterisks, preserveFormatting=1 retains formatting on refresh, and immersive=1 leaves the immersive UI active",
+        "scope_and_unused": "mdxSubqueries is unused; published marks web-browser publication; subtotalHiddenItems applies solely to non-OLAP page-area hidden items; showEmptyCol and showEmptyRow apply solely to OLAP",
+        "page_filtering": "Office supports multi-item filtering on page fields rather than only single-item or all-item selection"
+      },
+      "viewer_relevance": "Apply the three Office-inverted booleans (asteriskTotals, preserveFormatting, immersive) in Excel's sense and default all six apply*Formats flags to 0.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.787 Part 1 §18.10.1.73, pivotTableDefinition" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.pivotTableStringCapsAndIndent",
+      "kind": "value-space",
+      "subject": [
+        "pivotTableDefinition/@name",
+        "pivotTableDefinition/@rowHeaderCaption",
+        "pivotTableDefinition/@colHeaderCaption",
+        "pivotTableDefinition/@indent",
+        "pivotTableDefinition/@pageWrap"
+      ],
+      "value": {
+        "fixed_255_caps": "name, dataCaption, grandTotalCaption, errorCaption, missingCaption, pageStyle, pivotTableStyle, vacatedStyle, and tag are each capped at 255 characters",
+        "versioned_headers": "rowHeaderCaption and colHeaderCaption cap at 255 chars when createdVersion is under 3, else 32767; absent rowHeaderCaption uses an app-chosen fallback",
+        "indent": "0 through 127, meaning one less than the indent step count except 127 disables indentation",
+        "pageWrap": "capped at 255"
+      },
+      "viewer_relevance": "Interpret indent=127 as zero indentation (otherwise indent+1 steps) and enforce 255-character limits on table names, captions, and style names.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.787 Part 1 §18.10.1.73, pivotTableDefinition" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.pivotTableStyleInfoDefaults",
+      "kind": "default",
+      "subject": "pivotTableDefinition/pivotTableStyleInfo",
+      "value": {
+        "defaults": "showRowHeaders, showRowStripes, showColStripes, and showColHeaders each default to 0",
+        "ignored": "showLastColumn has no effect in Office",
+        "name_max": "255 characters at most"
+      },
+      "viewer_relevance": "Default the four PivotTable style display flags to false/0 and ignore showLastColumn when rendering table styling.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.788 Part 1 §18.10.1.74, pivotTableStyleInfo" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.locationBoundsAndRef",
+      "kind": "value-space",
+      "subject": "pivotTableDefinition/location",
+      "value": {
+        "firstHeaderRow": "cannot exceed firstDataRow",
+        "ref": "gives the entire PivotTable cell range excluding page fields, rather than just the first row"
+      },
+      "viewer_relevance": "Treat location/@ref as the body-plus-header grid excluding page fields, and ensure firstHeaderRow does not surpass firstDataRow.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.770 Part 1 §18.10.1.49, location" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.pivotFieldsAndCoreBehavior",
+      "kind": "behavior",
+      "subject": [
+        "pivotTableDefinition/pivotFields",
+        "pivotTableDefinition/pivotFields/pivotField"
+      ],
+      "value": {
+        "field_count": "must equal cacheFields count on non-OLAP tables, and stay less than or equal to cacheFields count on OLAP tables",
+        "axis_rules": "omitting axis hides the field from row, column, and page areas; axisValues is disallowed",
+        "defaults": "numFmtId defaults to 0; dataSourceSort defaults to false and cannot be 1 on non-OLAP tables; dataField=false keeps the field out of the data area",
+        "sort_and_autoshow": "nonAutoSortDefault=true triggers a simple data sort rather than AutoSort; absent rankBy disables AutoShow ranking; when autoShow is true, itemPageCount counts AutoShow items and either itemPageCount is 1..255 or 0 <= rankBy < dataFields count"
+      },
+      "viewer_relevance": "Reject axisValues, treat nonAutoSortDefault as simple sorting, and validate pivotFields cardinality against the cache by OLAP versus non-OLAP mode.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.783 Part 1 §18.10.1.69, pivotField" },
+        { "spec": "MS-OI29500", "ref": "§2.1.784 Part 1 §18.10.1.70, pivotFields" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.pivotFieldCrossReferences",
+      "kind": "invariant",
+      "subject": [
+        "pivotField/@axis",
+        "pivotField/@dataField",
+        "pivotField/@serverField"
+      ],
+      "value": {
+        "non_olap_links": "dataField=true requires a matching dataField/@fld; axisRow requires a matching rowFields/field/@x; axisCol requires a matching colFields/field/@x; axisPage requires a matching pageField/@fld",
+        "olap_links": "dataField=1 requires same-index cacheField/@hierarchy pointing to a measure=1 cacheHierarchy; any present axis requires it to point to a measure=0 cacheHierarchy",
+        "serverField": "true demands cacheField/@serverField=1 and an external cache; false indicates a local field compatible with any valid axis"
+      },
+      "viewer_relevance": "Verify axis and dataField flags on each pivotField against the axis collections (non-OLAP) or cacheHierarchy/@measure (OLAP).",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.783 Part 1 §18.10.1.69, pivotField" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.pivotFieldOlapAndUiCaps",
+      "kind": "attributes",
+      "subject": "pivotTableDefinition/pivotFields/pivotField",
+      "value": {
+        "string_caps": "name, subtotalCaption, and uniqueMemberProperty cap at 255 chars (cache createdVersion < 3) or 32767; name must be unique on non-OLAP tables; ? inside subtotalCaption expands to the field name in UI",
+        "non_olap_bans": "hideNewItems, showPropAsCaption, showPropCell, and showPropTip must all be false; uniqueMemberProperty is OLAP-only",
+        "olap_ignores": "showAll must be false; includeNewItemsInFilter and the four dragTo* flags (Data, Row, Col, Page) are ignored; hiddenLevel scopes to this field's level",
+        "mp_precedence": "mp/@showTip overrides showPropTip and mp/@showCell overrides showPropCell when present"
+      },
+      "viewer_relevance": "Substitute the field name for ? in subtotalCaption, let mp property display flags override pivotField defaults, and ignore drag/new-item flags on OLAP fields.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.783 Part 1 §18.10.1.69, pivotField" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.pivotFieldSubtotalItems",
+      "kind": "invariant",
+      "subject": "pivotField/items/item",
+      "value": {
+        "explicit_subtotals": "setting avgSubtotal, countASubtotal, countSubtotal, maxSubtotal, minSubtotal, productSubtotal, stdDevPSubtotal, stdDevSubtotal, sumSubtotal, varPSubtotal, or varSubtotal to true mandates a matching item child with t set to that function",
+        "default_subtotal": "when defaultSubtotal is true or omitted, items must include a child item with t='default'"
+      },
+      "viewer_relevance": "Ensure every enabled subtotal flag on pivotField has its corresponding subtotal item entry in items.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.783 Part 1 §18.10.1.69, pivotField" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.itemsAndItemSemantics",
+      "kind": "behavior",
+      "subject": [
+        "pivotField/items",
+        "pivotField/items/item"
+      ],
+      "value": {
+        "items_count": "items/@count tracks the item count in this pivotField, not the PivotTable's field count",
+        "type_and_order": "t='default' items must precede all other items; blank and grand are forbidden for t; any t other than data forces f, h, m, and d to their defaults",
+        "olap_split": "c, d, e, and s (manual filter flag) are OLAP-only; f, h, m (item missing from source), and sd (true means expanded/details shown) are non-OLAP-only",
+        "x_and_n": "x is valid on both OLAP and non-OLAP, mandatory when t='data', unique within items, and indexes sharedItems (not pivotFields); n is unique per non-OLAP field and caps at 255 chars (version < 3) else 32767"
+      },
+      "viewer_relevance": "Resolve item/@x against sharedItems, treat item/@sd as expanded (true shows details) and item/@s as manual filter, and keep default items first.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.767 Part 1 §18.10.1.45, item" },
+        { "spec": "MS-OI29500", "ref": "§2.1.768 Part 1 §18.10.1.46, items" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.autoSortScopeRules",
+      "kind": "behavior",
+      "subject": "pivotField/autoSortScope",
+      "value": {
+        "absent_default": "omitting autoSortScope sorts according to the items of the enclosing pivotField",
+        "manual_ban": "autoSortScope must be omitted whenever pivotField/@sortType equals manual"
+      },
+      "viewer_relevance": "Fall back to sorting by the field's own items when autoSortScope is absent, and reject autoSortScope on manually sorted fields.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.737 Part 1 §18.10.1.1, autoSortScope" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.dataFieldIndexingAndBase",
+      "kind": "attributes",
+      "subject": "pivotTableDefinition/dataFields/dataField",
+      "value": {
+        "name_max": "255 characters for createdVersion under 3, otherwise 32767",
+        "fld_target": "indexes pivotFields rather than pivotCacheRecords",
+        "numFmtId_and_showDataAs": "omitted numFmtId uses an application default format; showDataAs follows ST_ShowDataAs rules rather than the standard's formatting note",
+        "baseField": "when showDataAs is difference, percent, percentDiff, or runTotal, baseField must be 0..(pivotFields count - 1)",
+        "baseItem": "for difference, percent, or percentDiff, must be 1048828 (previous), 1048829 (next), or below the items count of the baseField pivotField"
+      },
+      "viewer_relevance": "Resolve dataField/@fld into pivotFields and interpret baseItem sentinels 1048828 and 1048829 as previous and next items.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.752 Part 1 §18.10.1.22, dataField" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.pageFieldsAndPageItem",
+      "kind": "behavior",
+      "subject": [
+        "pivotTableDefinition/pageFields",
+        "pivotTableDefinition/pageFields/pageField",
+        "pivotTableDefinition/pageFields/pageField/pageItem"
+      ],
+      "value": {
+        "caps": "at most 256 pageField children; name and cap on pageField and pageItem/@name cap at 255 chars (createdVersion < 3) or 32767",
+        "fld_and_hier": "fld (0..pivotFields count - 1) must refer to an axisPage field; hier is -1 for non-OLAP, else 0..(pivotHierarchies count - 1) with pivotHierarchies non-empty",
+        "item_selection": "item indexes pivotField/items (omitted means all items on single-select non-OLAP), and is forbidden on OLAP or when multipleItemSelectionAllowed=true",
+        "olap_name": "name is mandatory on OLAP tables, carries the displayed member uniqueName, and filters only when pivotHierarchy/@multipleItemSelectionAllowed is 0; multi-item filtering lives on pivotField/pivotHierarchy"
+      },
+      "viewer_relevance": "Enforce the 256 page-field cap, honor pageItem/pageField/@item only on single-select non-OLAP fields, and read OLAP member filters from pivotHierarchy when multi-select is active.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.779 Part 1 §18.10.1.62, pageField" },
+        { "spec": "MS-OI29500", "ref": "§2.1.780 Part 1 §18.10.1.63, pageFields" },
+        { "spec": "MS-OI29500", "ref": "§2.1.781 Part 1 §18.10.1.64, pageItem" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.axisFieldsAndRowColItems",
+      "kind": "mapping",
+      "subject": [
+        "pivotTableDefinition/colItems",
+        "rowFields/field",
+        "colFields/field",
+        "rowItems/i",
+        "colItems/i"
+      ],
+      "value": {
+        "colItems_cap": "at most 1048576 i children under colItems",
+        "field_elements": "always explicit, one per axis field, with unique required x equal to -2 or 0..(pivotFields count - 1)",
+        "i_metadata": "i/@i is 0 when dataFields is empty, else below dataFields count; t='default' follows ST_ItemType; non-zero r cannot exceed the prior i's item count and r + child x count cannot exceed rowFields/colFields count",
+        "i_child_x": "x/@v is 1048832 (blank/no item) or an index resolved via axis slot (r + x_index): if the axis field has x=-2, v indexes dataFields, else it indexes items of pivotFields[field/@x]"
+      },
+      "viewer_relevance": "Resolve rowItems and colItems tuples using r-offset indexing into rowFields/colFields, mapping -2 to dataFields and 1048832 to omitted item cells.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.749 Part 1 §18.10.1.17, colItems" },
+        { "spec": "MS-OI29500", "ref": "§2.1.756 Part 1 §18.10.1.29, field" },
+        { "spec": "MS-OI29500", "ref": "§2.1.766 Part 1 §18.10.1.44, i" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.pivotHierarchiesAndHierarchy",
+      "kind": "behavior",
+      "subject": [
+        "pivotTableDefinition/pivotHierarchies",
+        "pivotTableDefinition/pivotHierarchies/pivotHierarchy"
+      ],
+      "value": {
+        "count_invariant": "pivotHierarchies child count must equal the cacheHierarchy count plus the kpi count in the paired pivotCacheDefinition",
+        "caption_max": "65535 characters at most",
+        "drag_flags": "dragToData, dragToRow, dragToCol, and dragToPage=1 permit placing the hierarchy in that zone; dragToCol=0 prevents column placement",
+        "includeNewItemsInFilter": "governs members/member children and item[@s=1] entries on linked pivotFields: 1 excludes those members/items and descendants, while 0 includes them with ascendants and descendants"
+      },
+      "viewer_relevance": "Align pivotHierarchies count to cacheHierarchy+kpi totals and invert member inclusion logic based on includeNewItemsInFilter.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.785 Part 1 §18.10.1.71, pivotHierarchies" },
+        { "spec": "MS-OI29500", "ref": "§2.1.786 Part 1 §18.10.1.72, pivotHierarchy" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.axisHierarchiesUsage",
+      "kind": "value-space",
+      "subject": [
+        "pivotTableDefinition/colHierarchiesUsage",
+        "colHierarchiesUsage/colHierarchyUsage",
+        "rowHierarchiesUsage/rowHierarchyUsage"
+      ],
+      "value": {
+        "col_cap": "colHierarchiesUsage allows at most 16384 colHierarchyUsage children",
+        "uniqueness": "hierarchyUsage values cannot repeat within rowHierarchiesUsage or colHierarchiesUsage",
+        "valid_values": "hierarchyUsage must be -2 (data hierarchy) or 0..(pivotHierarchy count - 1)"
+      },
+      "viewer_relevance": "Deduplicate axis hierarchy usages, map -2 to the data hierarchy, and cap column hierarchy usages at 16384.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.747 Part 1 §18.10.1.15, colHierarchiesUsage" },
+        { "spec": "MS-OI29500", "ref": "§2.1.748 Part 1 §18.10.1.16, colHierarchyUsage" },
+        { "spec": "MS-OI29500", "ref": "§2.1.793 Part 1 §18.10.1.83, rowHierarchyUsage" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.filterAndSortByTuple",
+      "kind": "behavior",
+      "subject": [
+        "pivotTableDefinition/filters/filter",
+        "set/sortByTuple"
+      ],
+      "value": {
+        "filter_indices": "fld and OLAP-only mpFld stay below pivotFields count; iMeasureHier stays below pivotHierarchies count",
+        "filter_measure_fld": "iMeasureFld defaults to 0 and must be below dataFields count; values >= pivotFields count prevent loading",
+        "filter_evalOrder": "-1 signals that filter evaluation order does not matter",
+        "sortByTuple": "any sorting performed on the enclosing set consults this tuple for sort values"
+      },
+      "viewer_relevance": "Bound filter indices against pivotFields, pivotHierarchies, and dataFields (rejecting out-of-range iMeasureFld), and apply sortByTuple during set sorting.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.760 Part 1 §18.10.1.33, filter" },
+        { "spec": "MS-OI29500", "ref": "§2.1.798 Part 1 §18.10.1.91, sortByTuple" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.formatsAndConditionalFormatting",
+      "kind": "behavior",
+      "subject": [
+        "pivotTableDefinition/chartFormats/chartFormat",
+        "pivotTableDefinition/conditionalFormats/conditionalFormat",
+        "pivotTableDefinition/formats/format"
+      ],
+      "value": {
+        "chartFormat": "format indexes a pivotFmt element inside the Chart part rather than a dxf entry in Styles",
+        "conditionalFormat_link": "priority must match a cfRule/@priority inside a worksheet conditionalFormatting element with pivot=true",
+        "conditionalFormat_scope": "when scope is data or selection, type is restricted to all or none",
+        "format_action": "Drill and Formula values on format/@action are unsupported by Excel"
+      },
+      "viewer_relevance": "Look up chartFormat/@format in the Chart part's pivotFmt table, pair conditionalFormat priorities with worksheet pivot=true rules, and drop unsupported Drill/Formula actions.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.746 Part 1 §18.10.1.12, chartFormat" },
+        { "spec": "MS-OI29500", "ref": "§2.1.750 Part 1 §18.10.1.18, conditionalFormat" },
+        { "spec": "MS-OI29500", "ref": "§2.1.761 Part 1 §18.10.1.35, format" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.pivotAreaReference",
+      "kind": "mapping",
+      "subject": "pivotArea/references/reference",
+      "value": {
+        "data_field_sentinel": "4294967294 represents the data field (-2 in unsignedInt form), and child x/@v entries index dataFields",
+        "table_mode": "when pivotArea/@cacheIndex is 0, field indexes pivotFields and child x/@v entries index that pivotField's items unless byPosition=1",
+        "cache_mode": "when pivotArea/@cacheIndex is 1, field indexes cacheFields and child x/@v entries index that cacheField's sharedItems"
+      },
+      "viewer_relevance": "Switch reference/@field and x/@v lookup tables between pivotFields/items, cacheFields/sharedItems, and dataFields using cacheIndex and sentinel 4294967294.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.803 Part 1 §18.10.2.1, reference" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500PivotTableDefinition.serverFormatCultureAndLimits",
+      "kind": "value-space",
+      "subject": "pivotTableDefinition/serverFormats/serverFormat",
+      "value": {
+        "mutual_exclusion": "only one of culture or format may appear on serverFormat, never both",
+        "lengths": "culture caps at 31 characters; format caps at 65535 characters",
+        "culture_tags": "unrecognized culture tags cause load failure; accepted tags cover OS-known locales and Office's built-in BCP-47 list spanning af-ZA through yo-NG (including regional variants like en-US, zh-TW, es-419 alternatives and script subtags like az-AZ-Cyrl, iu-CA-Cans, sr-BA-Latn)"
+      },
+      "viewer_relevance": "Reject serverFormat elements specifying both culture and format, enforce length caps, and validate culture against recognized BCP-47 language/region/script tags.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.795 Part 1 §18.10.1.86, serverFormat" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
