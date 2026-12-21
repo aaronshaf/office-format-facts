@@ -1,0 +1,395 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-ignored-errors-protected-ranges",
+  "facts": [
+    {
+      "id": "sml.xlsxIgnProt.chapterRole",
+      "kind": "content-model",
+      "subject": [
+        "MS-XLSX §2.4.10",
+        "MS-XLSX §2.4.11",
+        "MS-XLSX §2.6.53 to §2.6.56"
+      ],
+      "value": "Two worksheet-level metadata lists sit beside the cell grid. The protectedRanges list names cell areas that stay editable when sheet protection is active. The ignoredErrors list names cell areas where particular error indicators are suppressed.",
+      "viewer_relevance": "Treat both lists as sheet metadata that changes editing and warning behavior, not as cell content. Load them after the cell grid so their ranges can be resolved.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.4.10 protectedRanges, §2.4.11 ignoredErrors, §2.6.53 CT_IgnoredErrors, §2.6.54 CT_IgnoredError, §2.6.55 CT_ProtectedRanges, §2.6.56 CT_ProtectedRange"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.extPlacement",
+      "kind": "packaging",
+      "subject": [
+        "worksheet extLst",
+        "protectedRanges",
+        "ignoredErrors"
+      ],
+      "value": [
+        {
+          "child_element": "protectedRanges",
+          "ext_uri": "{FC87AEE6-9EDD-4A0A-B7FB-166176984837}"
+        },
+        {
+          "child_element": "ignoredErrors",
+          "ext_uri": "{01252117-D84E-4E92-8308-4BE1C098FCBB}"
+        }
+      ],
+      "viewer_relevance": "Both lists are carried inside the worksheet extension list under their own identifiers. Match the identifier before dispatching the payload to a parser.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.2.4.12 Worksheet, §2.4.10 protectedRanges, §2.4.11 ignoredErrors"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.vocabNamespace",
+      "kind": "namespace",
+      "subject": [
+        "target namespace",
+        "protectedRanges",
+        "ignoredErrors"
+      ],
+      "value": {
+        "namespace_host": "schemas.microsoft.com",
+        "namespace_path": "office/spreadsheetml/2009/9/main"
+      },
+      "viewer_relevance": "Both element families share the 2009 Excel extension vocabulary. Validate the namespace on the container before reading child records.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.4.10 protectedRanges, §2.4.11 ignoredErrors"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.protectedRangesContainer",
+      "kind": "content-model",
+      "subject": [
+        "CT_ProtectedRanges",
+        "protectedRange"
+      ],
+      "value": "The protectedRanges container holds one or more protectedRange children, each typed CT_ProtectedRange. The child count is bounded by a schema ceiling written as 231 in the source text, with its exponent lost in extraction.",
+      "viewer_relevance": "An empty protectedRanges container is not valid; when no ranges exist, the list should be absent rather than present and empty.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.55 CT_ProtectedRanges"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.protectedRangeLocation",
+      "kind": "content-model",
+      "subject": [
+        "CT_ProtectedRange",
+        "xm:sqref"
+      ],
+      "value": "Each protected range carries exactly one required location element holding the cell area it covers. That area is a set of references, so one protected range may span several disjoint cells.",
+      "viewer_relevance": "Build a per-cell lookup from the sqref when checking edit permission; a single entry can cover a non-contiguous set.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.56 CT_ProtectedRange, §2.4.5 sqref"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.protectedRangeName",
+      "kind": "attribute",
+      "subject": [
+        "CT_ProtectedRange",
+        "name"
+      ],
+      "value": {
+        "type": "ST_Xstring",
+        "required": true,
+        "role": "label identifying the protected range"
+      },
+      "viewer_relevance": "Use name as the display label in the protection dialog; it is required, so a range without it is malformed.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.56 CT_ProtectedRange"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.passwordAttribute",
+      "kind": "attribute",
+      "subject": [
+        "CT_ProtectedRange",
+        "password"
+      ],
+      "value": {
+        "type": "ST_UnsignedShortHex",
+        "required": false,
+        "role": "optional short hexadecimal password value for the range"
+      },
+      "viewer_relevance": "Treat the attribute as optional; a range without it is governed by the other protection attributes present.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.56 CT_ProtectedRange"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.hashAttributes",
+      "kind": "attribute",
+      "subject": [
+        "CT_ProtectedRange",
+        "algorithmName",
+        "hashValue",
+        "saltValue",
+        "spinCount"
+      ],
+      "value": {
+        "algorithmName": "ST_Xstring, optional, names the hash algorithm",
+        "hashValue": "base64 binary, optional",
+        "saltValue": "base64 binary, optional",
+        "spinCount": "unsigned int, optional"
+      },
+      "viewer_relevance": "Read the four attributes as a set when checking a range credential; their exact use is defined by the referenced hashing rules, not by this element.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.56 CT_ProtectedRange"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.securityDescriptorAttribute",
+      "kind": "attribute",
+      "subject": [
+        "CT_ProtectedRange",
+        "securityDescriptor"
+      ],
+      "value": {
+        "type": "string",
+        "required": false,
+        "role": "optional free-form string attached to the range"
+      },
+      "viewer_relevance": "Carry the string through unchanged; this element does not define its content.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.56 CT_ProtectedRange"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.editingBehavior",
+      "kind": "behavior",
+      "subject": [
+        "protected range",
+        "sheet protection",
+        "locked cell"
+      ],
+      "value": "Edits to a locked cell inside a protected range are unlocked by supplying the range password or matching credentials, but only while the sheet is in its protected state.",
+      "viewer_relevance": "Gate edits per cell: a locked cell inside a protected range requires the range credential; the element itself does not define rules for cells outside any range.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.56 CT_ProtectedRange"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.localizationNote",
+      "kind": "behavior",
+      "subject": [
+        "CT_ProtectedRange",
+        "locale"
+      ],
+      "value": "Some fields of the protected range structure carry meaning that depends on the locale of the application that wrote them.",
+      "viewer_relevance": "Do not compare the name or security descriptor across workbooks produced in different locales as if they were language-neutral strings.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§1.6, §2.6.56 CT_ProtectedRange"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.ignoredErrorsContainer",
+      "kind": "content-model",
+      "subject": [
+        "CT_IgnoredErrors",
+        "ignoredError",
+        "extLst"
+      ],
+      "value": "The ignoredErrors container holds zero or more ignoredError children, each typed CT_IgnoredError, followed by an optional extension list for future extensibility.",
+      "viewer_relevance": "An empty container is permitted here, unlike the protected-range container. Iterate children in order and honor the trailing extension list if present.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.53 CT_IgnoredErrors"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.ignoredErrorLocation",
+      "kind": "content-model",
+      "subject": [
+        "CT_IgnoredError",
+        "xm:sqref"
+      ],
+      "value": "Each ignored-error entry has exactly one required location element listing the cells whose indicators are suppressed. This location element is allowed to carry 8,192 or more reference children, which is the point where this type departs from the base-standard equivalent.",
+      "viewer_relevance": "Expect very large reference lists from sheets where an indicator was suppressed column-wide; index them rather than scanning linearly.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.54 CT_IgnoredError, §2.4.5 sqref"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.ignoredErrorBaseEquivalence",
+      "kind": "invariant",
+      "subject": [
+        "CT_IgnoredError",
+        "base-standard type"
+      ],
+      "value": "CT_IgnoredError is structurally equivalent to the base-standard ignored-error type, with the sole relaxation that the location element may hold a very large number of references.",
+      "viewer_relevance": "Parse ignored-error entries with the same code path used for the base standard, adding only a large-list allowance for the location element.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.54 CT_IgnoredError"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.evalErrorFlag",
+      "kind": "default",
+      "subject": [
+        "CT_IgnoredError",
+        "evalError"
+      ],
+      "value": {
+        "type": "boolean",
+        "default": false,
+        "true_meaning": "calculation errors in the listed cells are ignored"
+      },
+      "viewer_relevance": "When true, suppress the calculation-error indicator for the listed cells only; absence means the indicator is shown.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.54 CT_IgnoredError"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.contentErrorFlags",
+      "kind": "default",
+      "subject": [
+        "CT_IgnoredError",
+        "twoDigitTextYear",
+        "numberStoredAsText",
+        "emptyCellReference",
+        "listDataValidation"
+      ],
+      "value": {
+        "type": "boolean",
+        "all_default": false,
+        "meanings": {
+          "twoDigitTextYear": "two-digit year text is not flagged",
+          "numberStoredAsText": "numbers held as text are not flagged",
+          "emptyCellReference": "references to empty cells are not flagged",
+          "listDataValidation": "list-validation mismatches are not flagged"
+        }
+      },
+      "viewer_relevance": "Each flag suppresses one content-level indicator for the listed cells; flags left at their default keep the indicator active.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.54 CT_IgnoredError"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.formulaErrorFlags",
+      "kind": "default",
+      "subject": [
+        "CT_IgnoredError",
+        "formula",
+        "formulaRange",
+        "unlockedFormula",
+        "calculatedColumn"
+      ],
+      "value": {
+        "type": "boolean",
+        "all_default": false,
+        "meanings": {
+          "formula": "formula inconsistency indicator is suppressed",
+          "formulaRange": "formula omitting adjacent cells is not flagged",
+          "unlockedFormula": "formula in an unlocked cell is not flagged",
+          "calculatedColumn": "inconsistent calculated-column formula is not flagged"
+        }
+      },
+      "viewer_relevance": "Apply these flags to the formula-consistency indicators only; they do not change how the formula itself evaluates.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.54 CT_IgnoredError"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.flagScope",
+      "kind": "behavior",
+      "subject": [
+        "CT_IgnoredError",
+        "flag set",
+        "listed ranges"
+      ],
+      "value": "Each ignored-error entry applies its flag set only to the cells it lists. Flags do not carry over to neighboring cells or to other ignored-error entries in the same container.",
+      "viewer_relevance": "Evaluate suppression per entry and per cell; a cell outside every listed range shows all indicators it would normally show.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.4.11 ignoredErrors, §2.6.54 CT_IgnoredError"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxIgnProt.attributeDefaultsSummary",
+      "kind": "default",
+      "subject": [
+        "CT_IgnoredError",
+        "boolean attributes"
+      ],
+      "value": "All nine boolean suppression attributes on an ignored-error entry default to false when omitted.",
+      "viewer_relevance": "A bare ignored-error entry with only a location element suppresses nothing; treat missing flags as off rather than inferring a preset.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.54 CT_IgnoredError"
+        }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
