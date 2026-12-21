@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 7d57bb8553cc
+facts-digest: e67b1e6795c5
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 341 |
-| Unique facts | 5414 |
+| Fact sets | 343 |
+| Unique facts | 5454 |
 | Mappings | 52 |
-| Pages | 342 |
+| Pages | 344 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -39,11 +39,13 @@ facts-digest: 7d57bb8553cc
 | dml-oi29500-chart-trendlines-layout | 24 | 24 | 0 | 0 | 0 |
 | dml-oi29500-chart-types | 26 | 26 | 0 | 0 | 0 |
 | dml-oi29500-core-colors | 27 | 27 | 0 | 0 | 0 |
+| dml-oi29500-diagram-layout-colors | 23 | 23 | 0 | 0 | 0 |
 | dml-oi29500-fills-effects | 26 | 26 | 0 | 0 | 0 |
 | dml-oi29500-geometry-3d-media | 23 | 23 | 0 | 0 | 0 |
 | dml-oi29500-simple-types | 28 | 28 | 0 | 0 | 0 |
 | dml-oi29500-spreadsheet-drawing | 17 | 17 | 0 | 0 | 0 |
 | dml-oi29500-text-body | 28 | 28 | 0 | 0 | 1 |
+| dml-oi29500-text-paragraph-runs | 17 | 17 | 0 | 0 | 0 |
 | dml-oi29500-wordprocessing-drawing | 8 | 8 | 0 | 0 | 0 |
 | dml-preset-guides-effects | 15 | 14 | 0 | 1 | 0 |
 | dml-shapes-transforms | 13 | 12 | 0 | 1 | 1 |
@@ -371,8 +373,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 341 |
-| Unique facts | 5414 |
+| Fact sets (total) | 343 |
+| Unique facts | 5454 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -401,11 +403,13 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | dml-oi29500-chart-trendlines-layout | 24 | — | — | — |
 | dml-oi29500-chart-types | 26 | — | — | — |
 | dml-oi29500-core-colors | 27 | — | — | — |
+| dml-oi29500-diagram-layout-colors | 23 | — | — | — |
 | dml-oi29500-fills-effects | 26 | — | — | — |
 | dml-oi29500-geometry-3d-media | 23 | — | — | — |
 | dml-oi29500-simple-types | 28 | — | — | — |
 | dml-oi29500-spreadsheet-drawing | 17 | — | — | — |
 | dml-oi29500-text-body | 28 | — | — | — |
+| dml-oi29500-text-paragraph-runs | 17 | — | — | — |
 | dml-oi29500-wordprocessing-drawing | 8 | — | — | — |
 | dml-preset-guides-effects | 15 | dml-guides-effects (12) | — | 2 paired |
 | dml-shapes-transforms | 13 | drawing-transforms (11), presentation-visuals-media (7) | slide_tables | 1 paired |
