@@ -1,6 +1,6 @@
 # Generated inventory (do not edit)
 
-facts-digest: 7fd80a5a99fa
+facts-digest: 4abe62069702
 
 ## Repository totals
 
@@ -262,7 +262,7 @@ facts-digest: 7fd80a5a99fa
 | sml-xlsx-pivotvalues-server-formatting | 20 | 19 | 0 | 1 | 0 |
 | sml-xlsx-python-formula-binding | 9 | 9 | 0 | 0 | 0 |
 | sml-xlsx-python-part | 9 | 9 | 0 | 0 | 0 |
-| sml-xlsx-rich-value-array-entity | 14 | 13 | 0 | 1 | 0 |
+| sml-xlsx-rich-value-array-entity | 14 | 11 | 0 | 3 | 0 |
 | sml-xlsx-rich-value-data-part | 9 | 9 | 0 | 0 | 0 |
 | sml-xlsx-rich-value-error-types | 17 | 16 | 0 | 1 | 0 |
 | sml-xlsx-rich-value-format-properties | 12 | 12 | 0 | 0 | 0 |
