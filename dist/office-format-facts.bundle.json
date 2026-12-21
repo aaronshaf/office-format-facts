@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "d443571e709d7a8ef46b161b75dadd92739523c25f329b76277b6f8f005eed63",
+  "sources_sha256": "56bb597d2ad1c1b22de8056b84f7bd02a0429c72eb2b152fa655e6fa2936d027",
   "counts": {
-    "fact_sets": 326,
-    "facts": 5125,
+    "fact_sets": 328,
+    "facts": 5164,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -83875,6 +83875,1004 @@
             {
               "spec": "MS-OI29500",
               "ref": "§2.1.645 Part 1 §18.3.1.74 rowBreaks (Horizontal Page Breaks (Row))"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-oi29500-pivot-cache": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-oi29500-pivot-cache",
+      "facts": [
+        {
+          "id": "sml.oi29500PivotCache.pivotCacheDefinitionRules",
+          "kind": "behavior",
+          "subject": "pivotCacheDefinition",
+          "value": {
+            "refreshedBy_max": "255 characters at most",
+            "backgroundQuery": "must be 0 on non-external caches and must match the linked connection/@background flag",
+            "optimizeMemory": "must be 0 or false unless the source is external or ODBC",
+            "version_order": "refreshedVersion must be greater than or equal to minRefreshableVersion",
+            "id_required": "id cannot be empty when saveData is 1 and invalid is 0",
+            "tupleCache_guard": "a tupleCache value of 0 forbids a tupleCache child element",
+            "missingItemsLimit": "when omitted, Excel picks an item threshold dynamically from item cardinality"
+          },
+          "viewer_relevance": "Validate cache header flags against the data source type and connection settings, and compute missing-item pruning limits when absent.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.782 Part 1 §18.10.1.67, pivotCacheDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.cacheSourceAndWorksheetSource",
+          "kind": "behavior",
+          "subject": [
+            "pivotCacheDefinition/cacheSource",
+            "pivotCacheDefinition/cacheSource/worksheetSource"
+          ],
+          "value": {
+            "connectionId": "used solely for external caches; holds a positive unique connection/@id rather than a positional index",
+            "required_children": "type='worksheet' demands a worksheetSource child; type='consolidation' demands a consolidation child",
+            "worksheetSource_xor": "supply either ref or name, never both together",
+            "worksheetSource_rel": "id points to an external workbook relationship instead of a worksheet part",
+            "worksheetSource_caps": "name must be 1 to 255 characters; sheet is capped at 31 characters"
+          },
+          "viewer_relevance": "Resolve cacheSource/@connectionId by matching connection/@id, resolve worksheetSource/@id against external workbook relationships, and reject sources carrying both ref and name.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.743 Part 1 §18.10.1.7, cacheSource"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.800 Part 1 §18.10.1.95, worksheetSource"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.rangeSetValidation",
+          "kind": "value-space",
+          "subject": "pivotCacheDefinition/cacheSource/consolidation/rangeSets/rangeSet",
+          "value": {
+            "page_indices": "i1 through i4 are disallowed unless pages/@count reaches 1 through 4 respectively, and each present index must stay below the corresponding page/@count",
+            "name_or_ref": "name and ref are mutually exclusive",
+            "sheet_name": "1 to 31 characters; cannot start or end with an apostrophe and forbids null, EOT (0x0003), *, /, :, ?, [, \\, and ]"
+          },
+          "viewer_relevance": "Gate i1–i4 indices on pages/@count, reject rangeSet entries with both name and ref, and enforce Excel sheet-name character bans.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.792 Part 1 §18.10.1.79, rangeSet"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.cacheFieldsAndRecordCounts",
+          "kind": "content-model",
+          "subject": [
+            "pivotCacheDefinition/cacheFields",
+            "pivotCacheRecords/r"
+          ],
+          "value": {
+            "cacheFields_min": "non-OLAP caches must include at least one cacheField child",
+            "cacheFields_max": "at most 1024 cacheField children when createdVersion is under 3, otherwise up to 16384",
+            "record_children": "each r element in pivotCacheRecords must hold as many child items as there are cacheField entries with databaseField set to 1 or true"
+          },
+          "viewer_relevance": "Enforce version-dependent column ceilings on cacheFields and align pivotCacheRecords child slots strictly with databaseField=true cache fields.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.740 Part 1 §18.10.1.4, cacheFields"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.790 Part 1 §18.10.1.77, r"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.cacheFieldNamesAndFormulas",
+          "kind": "value-space",
+          "subject": "pivotCacheDefinition/cacheFields/cacheField",
+          "value": {
+            "name": "case-insensitively unique; 1 to 255 characters for createdVersion under 3, or up to 32767 otherwise",
+            "caption": "disallowed if createdVersion is under 3; otherwise capped at 32767 characters",
+            "propertyName": "1 to 32767 characters when present",
+            "formula": "must follow the Pivot formula grammar and is forbidden on OLAP caches",
+            "databaseField": "always true for the very first cacheField and for every field in an OLAP cache"
+          },
+          "viewer_relevance": "Deduplicate cacheField names without case sensitivity, gate caption by createdVersion, and exclude formula fields on OLAP caches.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.739 Part 1 §18.10.1.3, cacheField"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.cacheFieldHierarchyAndMapping",
+          "kind": "attributes",
+          "subject": [
+            "cacheField/@hierarchy",
+            "cacheField/@level",
+            "cacheField/@mappingCount",
+            "cacheField/@memberPropertyField"
+          ],
+          "value": {
+            "hierarchy": "OLAP-only non-negative index strictly below the cacheHierarchies element count",
+            "level": "OLAP-only; when memberPropertyField is 0, must be 0x7fff (all levels) or below the fieldUsage count inside fieldsUsage",
+            "mappingCount": "cannot exceed the total cacheField count",
+            "memberPropertyField": "must be 1 when propertyName is non-empty and must be false or 0 on non-OLAP caches"
+          },
+          "viewer_relevance": "Treat 0x7fff as the all-levels sentinel on non-property OLAP cache fields and verify mappingCount against cacheFields length.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.739 Part 1 §18.10.1.3, cacheField"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.sharedItemsTypingAndRanges",
+          "kind": "behavior",
+          "subject": "pivotCacheDefinition/cacheFields/cacheField/sharedItems",
+          "value": {
+            "child_limit": "choice items (m, n, b, e, s, d) cap at 32500 for createdVersion under 3, or 1048576 otherwise",
+            "longText": "false covers strings up to and including 255 characters",
+            "type_flags": "containsString, containsMixedTypes, and containsSemiMixedTypes treat booleans and errors as strings (semi-mixed also counts blanks); containsInteger=true means integers exclusively and implies containsNumber=true",
+            "numeric_bounds": "minValue and maxValue reject NaN, INF, and -INF, must satisfy minValue <= maxValue, require each other plus an n child, imply containsNumber=true, and cannot coexist with minDate or maxDate",
+            "date_bounds": "minDate and maxDate require each other plus a d child, and cannot coexist with minValue or maxValue",
+            "validation_scope": "Excel checks constraints per attribute rather than discarding all flags together"
+          },
+          "viewer_relevance": "Classify boolean and error values under string-mixing flags, enforce paired numeric/date bounds, and apply the 255-character inclusive boundary for longText=false.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.797 Part 1 §18.10.1.90, sharedItems"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.sharedItemCommonAttributes",
+          "kind": "attributes",
+          "subject": [
+            "sharedItems/b",
+            "sharedItems/d",
+            "sharedItems/e",
+            "sharedItems/m",
+            "sharedItems/n",
+            "sharedItems/s"
+          ],
+          "value": {
+            "defaults": "u and f both default to false on b, d, e, m, n, and s",
+            "parent_scope": "u, f, and cp are meaningful only when the direct parent is sharedItems",
+            "olap_only": "cp applies solely to OLAP sources; c applies solely to OLAP sources with createdVersion 3 or higher and is capped at 65535 characters",
+            "cp_invariant": "cp must match the count of child x elements and stay at or below the owning cacheField/@mappingCount"
+          },
+          "viewer_relevance": "Default u and f to false, ignore property-mapping attributes outside OLAP sharedItems, and check cp against child x counts.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.738 Part 1 §18.10.1.2, b"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.751 Part 1 §18.10.1.21, d"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.755 Part 1 §18.10.1.27, e"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.771 Part 1 §18.10.1.50, m"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.778 Part 1 §18.10.1.60, n"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.794 Part 1 §18.10.1.85, s"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.sharedItemValueAndFormatSemantics",
+          "kind": "value-space",
+          "subject": [
+            "e/@v",
+            "m/@i",
+            "m/@st",
+            "n/@b",
+            "n/@v",
+            "s/@v"
+          ],
+          "value": {
+            "error_literals": "e/@v permits only Excel's eight error tokens: #N/A, #REF!, #VALUE!, #NAME?, #DIV/0!, #NUM!, #NULL!, and #GETTING_DATA",
+            "numeric_exclusion": "n/@v forbids INF, -INF, and NaN",
+            "string_cap": "s/@v is capped at 255 characters for createdVersion under 3, else 32767",
+            "format_swaps": "m/@i denotes italic rather than underline, m/@st denotes strikethrough rather than underline, and n/@b denotes bold rather than italic"
+          },
+          "viewer_relevance": "Map m/@i, m/@st, and n/@b to italic, strikethrough, and bold rather than the standard text, and reject non-finite numbers or unknown error codes.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.755 Part 1 §18.10.1.27, e"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.771 Part 1 §18.10.1.50, m"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.778 Part 1 §18.10.1.60, n"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.794 Part 1 §18.10.1.85, s"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.fieldGroupAndDiscretePr",
+          "kind": "content-model",
+          "subject": [
+            "cacheField/fieldGroup",
+            "cacheField/fieldGroup/discretePr"
+          ],
+          "value": {
+            "mutual_exclusion": "fieldGroup may hold rangePr or discretePr, never both simultaneously",
+            "groupItems_required": "having either rangePr or discretePr mandates a non-empty groupItems collection",
+            "base_index": "base must be below the cacheFields count and point to a field with databaseField equal to 1",
+            "parent_link": "with rangePr, groupBy='range' forbids par; otherwise par points to a cacheField whose fieldGroup also holds rangePr with the same base",
+            "discrete_mapping": "each discretePr child corresponds 1-to-1 (same count) with the base field's sharedItems entries via 0-based indices into groupItems"
+          },
+          "viewer_relevance": "Ensure field groups choose either range or discrete grouping, keep a populated groupItems list, and map discrete items positionally from base sharedItems.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.754 Part 1 §18.10.1.26, discretePr"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.757 Part 1 §18.10.1.30, fieldGroup"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.rangePrBoundsAndGrouping",
+          "kind": "value-space",
+          "subject": "cacheField/fieldGroup/rangePr",
+          "value": {
+            "interval": "groupInterval must be positive, and an integer below 32768 whenever groupBy is not range",
+            "bound_pairs": "startNum must be less than endNum; startDate must be less than endDate; date bounds cannot appear alongside startNum or endNum",
+            "omitted_bounds": "missing startNum, endNum, startDate, or endDate values are computed from the enclosing cacheField's sharedItems",
+            "parent_hierarchy": "a parent group field's rangePr/@groupBy must be strictly coarser (greater) than the child's groupBy",
+            "type_coupling": "non-range groupBy demands startDate or endDate and date-only sharedItems; range groupBy forbids strings/mixed types, whereas containsMixedTypes=1 mandates groupBy='range'"
+          },
+          "viewer_relevance": "Infer missing range endpoints from sharedItems and enforce strict separation between numeric/mixed ranges and calendar date-band groupings.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.791 Part 1 §18.10.1.78, rangePr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.cacheHierarchiesAndFieldsUsage",
+          "kind": "content-model",
+          "subject": [
+            "pivotCacheDefinition/cacheHierarchies",
+            "cacheHierarchy/fieldsUsage",
+            "cacheHierarchy/fieldsUsage/fieldUsage"
+          ],
+          "value": {
+            "hierarchies_min": "cacheHierarchies requires at least one cacheHierarchy child",
+            "measure_singleton": "when the parent cacheHierarchy has measure=1, fieldsUsage must hold exactly one fieldUsage item",
+            "fieldUsage_index": "x must be -1 or a valid index into cacheFields; when >= 0, that cacheField must point back to this hierarchy and carry @level equal to this fieldUsage's position"
+          },
+          "viewer_relevance": "Require non-empty cacheHierarchies, restrict measure hierarchies to a single fieldUsage, and cross-check fieldUsage positions against cacheField/@level.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.741 Part 1 §18.10.1.5, cacheHierarchies"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.758 Part 1 §18.10.1.31, fieldsUsage"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.759 Part 1 §18.10.1.32, fieldUsage"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.cacheHierarchyAttributes",
+          "kind": "attributes",
+          "subject": "pivotCacheDefinition/cacheHierarchies/cacheHierarchy",
+          "value": {
+            "required_and_caps": "caption is required; uniqueName, caption, and dimensionUniqueName span 1 to 255 chars (createdVersion < 3) or 32767; defaultMemberUniqueName, allUniqueName, and allCaption cap at 255 or 32767; displayFolder and measureGroup cap at 65535",
+            "enums_and_flags": "iconSet ranges from 0 through 11; parentSet stays below cacheHierarchies count; measure and set cannot both be 1; oneField is emitted when fieldsUsage holds one entry",
+            "dimension_link": "dimensionUniqueName must match a dimension/@uniqueName (mandatory if set=0, measure=0, hidden=0); measure=0 forbids a measure=1 dimension, whereas measure=1 needs at least one measure=1 dimension when dimensions are present"
+          },
+          "viewer_relevance": "Require caption on every cacheHierarchy, keep measure and set mutually exclusive, and validate dimensionUniqueName against the dimensions list.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.742 Part 1 §18.10.1.6, cacheHierarchy"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.calculatedItemAndMember",
+          "kind": "behavior",
+          "subject": [
+            "pivotCacheDefinition/calculatedItems/calculatedItem",
+            "pivotCacheDefinition/calculatedMembers/calculatedMember"
+          ],
+          "value": {
+            "calculatedItem": "field indexes cacheFields (not pivotFields) strictly below count; pivotArea locates target cells; formula follows Calculated Item Formula syntax",
+            "calculatedMember_roles": "represents named sets as well as OLAP calculated hierarchies, and Excel allows adding calculated items",
+            "calculatedMember_caps": "name is 1 to 63999 chars; mdx is non-empty and under 2049 chars (createdVersion < 3) else up to 32767; memberName, hierarchy, and parent are 1 to 65535 chars",
+            "set_dependencies": "set=0 mandates memberName and hierarchy; set=1 forbids memberName, hierarchy, and parent"
+          },
+          "viewer_relevance": "Resolve calculatedItem/@field against cacheFields, accept named sets in calculatedMember, and enforce set=0 versus set=1 attribute presence.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.744 Part 1 §18.10.1.8, calculatedItem"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.745 Part 1 §18.10.1.10, calculatedMember"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.dimensionMeasureGroupAndMap",
+          "kind": "attributes",
+          "subject": [
+            "pivotCacheDefinition/dimensions/dimension",
+            "pivotCacheDefinition/measureGroups/measureGroup",
+            "pivotCacheDefinition/maps/map"
+          ],
+          "value": {
+            "dimension": "caption and name are 1 to 65535 chars; uniqueName is 1 to 32767 chars",
+            "measureGroup": "caption and name are 1 to 65535 chars",
+            "map": "both dimension and measureGroup attributes are mandatory 0-based indices strictly below the dimensions and measureGroups collection counts"
+          },
+          "viewer_relevance": "Require both dimension and measureGroup attributes on map entries and treat both as zero-based collection indices.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.753 Part 1 §18.10.1.24, dimension"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.772 Part 1 §18.10.1.51, map"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.773 Part 1 §18.10.1.53, measureGroup"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.olapGroupElements",
+          "kind": "value-space",
+          "subject": [
+            "groupLevel/groups/group",
+            "cacheField/fieldGroup/groupItems",
+            "cacheHierarchy/groupLevels/groupLevel",
+            "group/groupMembers/groupMember"
+          ],
+          "value": {
+            "group": "id must exceed 0; uniqueParent caps at 65535 chars; caption, name, and uniqueName cap at 255 chars when createdVersion is below 3",
+            "groupItems": "unused for OLAP PivotTables despite the schema naming",
+            "groupLevel": "caption and uniqueName cap at 255 chars (createdVersion < 3) or 32767",
+            "groupMember": "uniqueName spans 1 to 65535 chars"
+          },
+          "viewer_relevance": "Keep group/@id positive, ignore groupItems on OLAP caches, and apply version-scaled string limits to group and groupLevel metadata.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.762 Part 1 §18.10.1.37, group"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.763 Part 1 §18.10.1.38, groupItems"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.764 Part 1 §18.10.1.39, groupLevel"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.765 Part 1 §18.10.1.41, groupMember"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.olapKpiAndQuery",
+          "kind": "behavior",
+          "subject": [
+            "pivotCacheDefinition/kpis/kpi",
+            "cacheHierarchy/queries/query"
+          ],
+          "value": {
+            "kpi_caps": "caption is required (1–32767); uniqueName and value are 1–255 or 1–32767; goal, status, trend, weight cap at 255 or 32767; displayFolder and measureGroup cap at 65535; parent caps at 32767",
+            "kpi_time_ban": "including the time attribute on kpi causes Excel to treat the workbook as corrupt",
+            "kpi_refs": "value, goal, status, trend, and non-empty weight must match uniqueName of a cacheHierarchy with measure=1; non-null parent must equal this kpi's own uniqueName",
+            "query_mdx": "mdx must be shorter than 65535 characters"
+          },
+          "viewer_relevance": "Reject kpi elements carrying a time attribute and verify all kpi measure references against measure=1 cache hierarchies.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.769 Part 1 §18.10.1.47, kpi"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.789 Part 1 §18.10.1.75, query"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.olapSetAndTuple",
+          "kind": "value-space",
+          "subject": [
+            "pivotCacheDefinition/tupleCache/sets/set",
+            "tupleCache/entries/tpls/tpl"
+          ],
+          "value": {
+            "set_count": "defaults to 4294967295 (unknown), must be under 2147483648 or 4294967295, and counts tuples in the evaluated result set rather than tpls children",
+            "set_limits": "setDefinition caps at 65535 chars; maxRank ranges from 0 through 1048576",
+            "tpl_xor": "fld and hier cannot appear together on the same tpl",
+            "tpl_indices": "0-based fld (< cacheFields count) pairs with item < sharedItems count; 0-based hier (< cacheHierarchies count) pairs with item < sets count, 4294967294 (all member), or 4294967295 (default member)"
+          },
+          "viewer_relevance": "Handle 4294967295 as unknown set count and default member sentinel, 4294967294 as all-member sentinel, and enforce fld/hier mutual exclusion on tpl.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.796 Part 1 §18.10.1.88, set"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.799 Part 1 §18.10.1.92, tpl"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.olapMembersAndMemberProperties",
+          "kind": "behavior",
+          "subject": [
+            "members/member",
+            "pivotHierarchy/members",
+            "pivotHierarchy/mps/mp",
+            "pivotHierarchy/mpMaps/mpMap"
+          ],
+          "value": {
+            "members_filter": "member/@name names an included or excluded item; omitting members/@level allows members from every level, otherwise 0 < level < matching cacheHierarchy/@count",
+            "mp_versions": "pPos, pLen, and nameLen default to 0; createdVersion < 3 mandates name alongside nameLen, pLen, and pPos, whereas createdVersion >= 3 requires field != 4294967295 and omits all other mp attributes",
+            "mp_field_link": "when field != 4294967295, it indexes a pivotField whose cacheField has memberPropertyField=1 and (if mp/@name exists) a matching name prefixed by the hierarchy uniqueName; level matches cacheField/@level or 32767 (all levels)",
+            "mp_caption_and_map": "showAsCaption is ignored without mp/@name and pivotField/@uniqueMemberProperty; mpMap/@v is a 0-based cacheFields index (0..count) pointing to a memberPropertyField=true field"
+          },
+          "viewer_relevance": "Read member names as include/exclude sets governed by includeNewItemsInFilter, switch mp attribute expectations at createdVersion 3, and resolve mpMap/@v against cacheFields.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.774 Part 1 §18.10.1.55, member"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.775 Part 1 §18.10.1.56, members"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.776 Part 1 §18.10.1.57, mp"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.777 Part 1 §18.10.1.58, mpMap"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotCache.indexElementXSemantics",
+          "kind": "mapping",
+          "subject": [
+            "r/x",
+            "sharedItems/b/x",
+            "sharedItems/d/x",
+            "sharedItems/e/x",
+            "sharedItems/m/x",
+            "sharedItems/n/x",
+            "sharedItems/s/x",
+            "reference/x",
+            "tables/x"
+          ],
+          "value": {
+            "member_prop_x": "under §18.10.1.96, v is -1 (missing property value) or 0..(sharedItems count - 1) of the cacheField named by the Nth mpMap; when the parent is i, i's axis rules govern v",
+            "shared_item_x": "under §18.10.1.97, v stays below sharedItems count in general, follows reference/@field rules inside reference, and indexes the table tag position in @url inside tables"
+          },
+          "viewer_relevance": "Disambiguate x elements by parent context: Nth mpMap sharedItems under records/member values, pivotField/dataFields under row/col i, reference/@field under pivotArea, and @url tables under cacheSource.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.801 Part 1 §18.10.1.96, x"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.802 Part 1 §18.10.1.97, x"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-oi29500-pivot-table-definition": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-oi29500-pivot-table-definition",
+      "facts": [
+        {
+          "id": "sml.oi29500PivotTableDefinition.pivotTableDefaultsAndFlags",
+          "kind": "behavior",
+          "subject": "pivotTableDefinition",
+          "value": {
+            "defaults": "dataPosition defaults to 0, autoFormatId defaults to 1 (valid values: 0..20 or 4097..4117), and the six apply*Formats flags all default to 0",
+            "inverted_flags": "asteriskTotals=1 suppresses asterisks, preserveFormatting=1 retains formatting on refresh, and immersive=1 leaves the immersive UI active",
+            "scope_and_unused": "mdxSubqueries is unused; published marks web-browser publication; subtotalHiddenItems applies solely to non-OLAP page-area hidden items; showEmptyCol and showEmptyRow apply solely to OLAP",
+            "page_filtering": "Office supports multi-item filtering on page fields rather than only single-item or all-item selection"
+          },
+          "viewer_relevance": "Apply the three Office-inverted booleans (asteriskTotals, preserveFormatting, immersive) in Excel's sense and default all six apply*Formats flags to 0.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.787 Part 1 §18.10.1.73, pivotTableDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.pivotTableStringCapsAndIndent",
+          "kind": "value-space",
+          "subject": [
+            "pivotTableDefinition/@name",
+            "pivotTableDefinition/@rowHeaderCaption",
+            "pivotTableDefinition/@colHeaderCaption",
+            "pivotTableDefinition/@indent",
+            "pivotTableDefinition/@pageWrap"
+          ],
+          "value": {
+            "fixed_255_caps": "name, dataCaption, grandTotalCaption, errorCaption, missingCaption, pageStyle, pivotTableStyle, vacatedStyle, and tag are each capped at 255 characters",
+            "versioned_headers": "rowHeaderCaption and colHeaderCaption cap at 255 chars when createdVersion is under 3, else 32767; absent rowHeaderCaption uses an app-chosen fallback",
+            "indent": "0 through 127, meaning one less than the indent step count except 127 disables indentation",
+            "pageWrap": "capped at 255"
+          },
+          "viewer_relevance": "Interpret indent=127 as zero indentation (otherwise indent+1 steps) and enforce 255-character limits on table names, captions, and style names.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.787 Part 1 §18.10.1.73, pivotTableDefinition"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.pivotTableStyleInfoDefaults",
+          "kind": "default",
+          "subject": "pivotTableDefinition/pivotTableStyleInfo",
+          "value": {
+            "defaults": "showRowHeaders, showRowStripes, showColStripes, and showColHeaders each default to 0",
+            "ignored": "showLastColumn has no effect in Office",
+            "name_max": "255 characters at most"
+          },
+          "viewer_relevance": "Default the four PivotTable style display flags to false/0 and ignore showLastColumn when rendering table styling.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.788 Part 1 §18.10.1.74, pivotTableStyleInfo"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.locationBoundsAndRef",
+          "kind": "value-space",
+          "subject": "pivotTableDefinition/location",
+          "value": {
+            "firstHeaderRow": "cannot exceed firstDataRow",
+            "ref": "gives the entire PivotTable cell range excluding page fields, rather than just the first row"
+          },
+          "viewer_relevance": "Treat location/@ref as the body-plus-header grid excluding page fields, and ensure firstHeaderRow does not surpass firstDataRow.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.770 Part 1 §18.10.1.49, location"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.pivotFieldsAndCoreBehavior",
+          "kind": "behavior",
+          "subject": [
+            "pivotTableDefinition/pivotFields",
+            "pivotTableDefinition/pivotFields/pivotField"
+          ],
+          "value": {
+            "field_count": "must equal cacheFields count on non-OLAP tables, and stay less than or equal to cacheFields count on OLAP tables",
+            "axis_rules": "omitting axis hides the field from row, column, and page areas; axisValues is disallowed",
+            "defaults": "numFmtId defaults to 0; dataSourceSort defaults to false and cannot be 1 on non-OLAP tables; dataField=false keeps the field out of the data area",
+            "sort_and_autoshow": "nonAutoSortDefault=true triggers a simple data sort rather than AutoSort; absent rankBy disables AutoShow ranking; when autoShow is true, itemPageCount counts AutoShow items and either itemPageCount is 1..255 or 0 <= rankBy < dataFields count"
+          },
+          "viewer_relevance": "Reject axisValues, treat nonAutoSortDefault as simple sorting, and validate pivotFields cardinality against the cache by OLAP versus non-OLAP mode.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.783 Part 1 §18.10.1.69, pivotField"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.784 Part 1 §18.10.1.70, pivotFields"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.pivotFieldCrossReferences",
+          "kind": "invariant",
+          "subject": [
+            "pivotField/@axis",
+            "pivotField/@dataField",
+            "pivotField/@serverField"
+          ],
+          "value": {
+            "non_olap_links": "dataField=true requires a matching dataField/@fld; axisRow requires a matching rowFields/field/@x; axisCol requires a matching colFields/field/@x; axisPage requires a matching pageField/@fld",
+            "olap_links": "dataField=1 requires same-index cacheField/@hierarchy pointing to a measure=1 cacheHierarchy; any present axis requires it to point to a measure=0 cacheHierarchy",
+            "serverField": "true demands cacheField/@serverField=1 and an external cache; false indicates a local field compatible with any valid axis"
+          },
+          "viewer_relevance": "Verify axis and dataField flags on each pivotField against the axis collections (non-OLAP) or cacheHierarchy/@measure (OLAP).",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.783 Part 1 §18.10.1.69, pivotField"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.pivotFieldOlapAndUiCaps",
+          "kind": "attributes",
+          "subject": "pivotTableDefinition/pivotFields/pivotField",
+          "value": {
+            "string_caps": "name, subtotalCaption, and uniqueMemberProperty cap at 255 chars (cache createdVersion < 3) or 32767; name must be unique on non-OLAP tables; ? inside subtotalCaption expands to the field name in UI",
+            "non_olap_bans": "hideNewItems, showPropAsCaption, showPropCell, and showPropTip must all be false; uniqueMemberProperty is OLAP-only",
+            "olap_ignores": "showAll must be false; includeNewItemsInFilter and the four dragTo* flags (Data, Row, Col, Page) are ignored; hiddenLevel scopes to this field's level",
+            "mp_precedence": "mp/@showTip overrides showPropTip and mp/@showCell overrides showPropCell when present"
+          },
+          "viewer_relevance": "Substitute the field name for ? in subtotalCaption, let mp property display flags override pivotField defaults, and ignore drag/new-item flags on OLAP fields.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.783 Part 1 §18.10.1.69, pivotField"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.pivotFieldSubtotalItems",
+          "kind": "invariant",
+          "subject": "pivotField/items/item",
+          "value": {
+            "explicit_subtotals": "setting avgSubtotal, countASubtotal, countSubtotal, maxSubtotal, minSubtotal, productSubtotal, stdDevPSubtotal, stdDevSubtotal, sumSubtotal, varPSubtotal, or varSubtotal to true mandates a matching item child with t set to that function",
+            "default_subtotal": "when defaultSubtotal is true or omitted, items must include a child item with t='default'"
+          },
+          "viewer_relevance": "Ensure every enabled subtotal flag on pivotField has its corresponding subtotal item entry in items.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.783 Part 1 §18.10.1.69, pivotField"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.itemsAndItemSemantics",
+          "kind": "behavior",
+          "subject": [
+            "pivotField/items",
+            "pivotField/items/item"
+          ],
+          "value": {
+            "items_count": "items/@count tracks the item count in this pivotField, not the PivotTable's field count",
+            "type_and_order": "t='default' items must precede all other items; blank and grand are forbidden for t; any t other than data forces f, h, m, and d to their defaults",
+            "olap_split": "c, d, e, and s (manual filter flag) are OLAP-only; f, h, m (item missing from source), and sd (true means expanded/details shown) are non-OLAP-only",
+            "x_and_n": "x is valid on both OLAP and non-OLAP, mandatory when t='data', unique within items, and indexes sharedItems (not pivotFields); n is unique per non-OLAP field and caps at 255 chars (version < 3) else 32767"
+          },
+          "viewer_relevance": "Resolve item/@x against sharedItems, treat item/@sd as expanded (true shows details) and item/@s as manual filter, and keep default items first.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.767 Part 1 §18.10.1.45, item"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.768 Part 1 §18.10.1.46, items"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.autoSortScopeRules",
+          "kind": "behavior",
+          "subject": "pivotField/autoSortScope",
+          "value": {
+            "absent_default": "omitting autoSortScope sorts according to the items of the enclosing pivotField",
+            "manual_ban": "autoSortScope must be omitted whenever pivotField/@sortType equals manual"
+          },
+          "viewer_relevance": "Fall back to sorting by the field's own items when autoSortScope is absent, and reject autoSortScope on manually sorted fields.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.737 Part 1 §18.10.1.1, autoSortScope"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.dataFieldIndexingAndBase",
+          "kind": "attributes",
+          "subject": "pivotTableDefinition/dataFields/dataField",
+          "value": {
+            "name_max": "255 characters for createdVersion under 3, otherwise 32767",
+            "fld_target": "indexes pivotFields rather than pivotCacheRecords",
+            "numFmtId_and_showDataAs": "omitted numFmtId uses an application default format; showDataAs follows ST_ShowDataAs rules rather than the standard's formatting note",
+            "baseField": "when showDataAs is difference, percent, percentDiff, or runTotal, baseField must be 0..(pivotFields count - 1)",
+            "baseItem": "for difference, percent, or percentDiff, must be 1048828 (previous), 1048829 (next), or below the items count of the baseField pivotField"
+          },
+          "viewer_relevance": "Resolve dataField/@fld into pivotFields and interpret baseItem sentinels 1048828 and 1048829 as previous and next items.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.752 Part 1 §18.10.1.22, dataField"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.pageFieldsAndPageItem",
+          "kind": "behavior",
+          "subject": [
+            "pivotTableDefinition/pageFields",
+            "pivotTableDefinition/pageFields/pageField",
+            "pivotTableDefinition/pageFields/pageField/pageItem"
+          ],
+          "value": {
+            "caps": "at most 256 pageField children; name and cap on pageField and pageItem/@name cap at 255 chars (createdVersion < 3) or 32767",
+            "fld_and_hier": "fld (0..pivotFields count - 1) must refer to an axisPage field; hier is -1 for non-OLAP, else 0..(pivotHierarchies count - 1) with pivotHierarchies non-empty",
+            "item_selection": "item indexes pivotField/items (omitted means all items on single-select non-OLAP), and is forbidden on OLAP or when multipleItemSelectionAllowed=true",
+            "olap_name": "name is mandatory on OLAP tables, carries the displayed member uniqueName, and filters only when pivotHierarchy/@multipleItemSelectionAllowed is 0; multi-item filtering lives on pivotField/pivotHierarchy"
+          },
+          "viewer_relevance": "Enforce the 256 page-field cap, honor pageItem/pageField/@item only on single-select non-OLAP fields, and read OLAP member filters from pivotHierarchy when multi-select is active.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.779 Part 1 §18.10.1.62, pageField"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.780 Part 1 §18.10.1.63, pageFields"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.781 Part 1 §18.10.1.64, pageItem"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.axisFieldsAndRowColItems",
+          "kind": "mapping",
+          "subject": [
+            "pivotTableDefinition/colItems",
+            "rowFields/field",
+            "colFields/field",
+            "rowItems/i",
+            "colItems/i"
+          ],
+          "value": {
+            "colItems_cap": "at most 1048576 i children under colItems",
+            "field_elements": "always explicit, one per axis field, with unique required x equal to -2 or 0..(pivotFields count - 1)",
+            "i_metadata": "i/@i is 0 when dataFields is empty, else below dataFields count; t='default' follows ST_ItemType; non-zero r cannot exceed the prior i's item count and r + child x count cannot exceed rowFields/colFields count",
+            "i_child_x": "x/@v is 1048832 (blank/no item) or an index resolved via axis slot (r + x_index): if the axis field has x=-2, v indexes dataFields, else it indexes items of pivotFields[field/@x]"
+          },
+          "viewer_relevance": "Resolve rowItems and colItems tuples using r-offset indexing into rowFields/colFields, mapping -2 to dataFields and 1048832 to omitted item cells.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.749 Part 1 §18.10.1.17, colItems"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.756 Part 1 §18.10.1.29, field"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.766 Part 1 §18.10.1.44, i"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.pivotHierarchiesAndHierarchy",
+          "kind": "behavior",
+          "subject": [
+            "pivotTableDefinition/pivotHierarchies",
+            "pivotTableDefinition/pivotHierarchies/pivotHierarchy"
+          ],
+          "value": {
+            "count_invariant": "pivotHierarchies child count must equal the cacheHierarchy count plus the kpi count in the paired pivotCacheDefinition",
+            "caption_max": "65535 characters at most",
+            "drag_flags": "dragToData, dragToRow, dragToCol, and dragToPage=1 permit placing the hierarchy in that zone; dragToCol=0 prevents column placement",
+            "includeNewItemsInFilter": "governs members/member children and item[@s=1] entries on linked pivotFields: 1 excludes those members/items and descendants, while 0 includes them with ascendants and descendants"
+          },
+          "viewer_relevance": "Align pivotHierarchies count to cacheHierarchy+kpi totals and invert member inclusion logic based on includeNewItemsInFilter.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.785 Part 1 §18.10.1.71, pivotHierarchies"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.786 Part 1 §18.10.1.72, pivotHierarchy"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.axisHierarchiesUsage",
+          "kind": "value-space",
+          "subject": [
+            "pivotTableDefinition/colHierarchiesUsage",
+            "colHierarchiesUsage/colHierarchyUsage",
+            "rowHierarchiesUsage/rowHierarchyUsage"
+          ],
+          "value": {
+            "col_cap": "colHierarchiesUsage allows at most 16384 colHierarchyUsage children",
+            "uniqueness": "hierarchyUsage values cannot repeat within rowHierarchiesUsage or colHierarchiesUsage",
+            "valid_values": "hierarchyUsage must be -2 (data hierarchy) or 0..(pivotHierarchy count - 1)"
+          },
+          "viewer_relevance": "Deduplicate axis hierarchy usages, map -2 to the data hierarchy, and cap column hierarchy usages at 16384.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.747 Part 1 §18.10.1.15, colHierarchiesUsage"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.748 Part 1 §18.10.1.16, colHierarchyUsage"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.793 Part 1 §18.10.1.83, rowHierarchyUsage"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.filterAndSortByTuple",
+          "kind": "behavior",
+          "subject": [
+            "pivotTableDefinition/filters/filter",
+            "set/sortByTuple"
+          ],
+          "value": {
+            "filter_indices": "fld and OLAP-only mpFld stay below pivotFields count; iMeasureHier stays below pivotHierarchies count",
+            "filter_measure_fld": "iMeasureFld defaults to 0 and must be below dataFields count; values >= pivotFields count prevent loading",
+            "filter_evalOrder": "-1 signals that filter evaluation order does not matter",
+            "sortByTuple": "any sorting performed on the enclosing set consults this tuple for sort values"
+          },
+          "viewer_relevance": "Bound filter indices against pivotFields, pivotHierarchies, and dataFields (rejecting out-of-range iMeasureFld), and apply sortByTuple during set sorting.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.760 Part 1 §18.10.1.33, filter"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.798 Part 1 §18.10.1.91, sortByTuple"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.formatsAndConditionalFormatting",
+          "kind": "behavior",
+          "subject": [
+            "pivotTableDefinition/chartFormats/chartFormat",
+            "pivotTableDefinition/conditionalFormats/conditionalFormat",
+            "pivotTableDefinition/formats/format"
+          ],
+          "value": {
+            "chartFormat": "format indexes a pivotFmt element inside the Chart part rather than a dxf entry in Styles",
+            "conditionalFormat_link": "priority must match a cfRule/@priority inside a worksheet conditionalFormatting element with pivot=true",
+            "conditionalFormat_scope": "when scope is data or selection, type is restricted to all or none",
+            "format_action": "Drill and Formula values on format/@action are unsupported by Excel"
+          },
+          "viewer_relevance": "Look up chartFormat/@format in the Chart part's pivotFmt table, pair conditionalFormat priorities with worksheet pivot=true rules, and drop unsupported Drill/Formula actions.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.746 Part 1 §18.10.1.12, chartFormat"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.750 Part 1 §18.10.1.18, conditionalFormat"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.761 Part 1 §18.10.1.35, format"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.pivotAreaReference",
+          "kind": "mapping",
+          "subject": "pivotArea/references/reference",
+          "value": {
+            "data_field_sentinel": "4294967294 represents the data field (-2 in unsignedInt form), and child x/@v entries index dataFields",
+            "table_mode": "when pivotArea/@cacheIndex is 0, field indexes pivotFields and child x/@v entries index that pivotField's items unless byPosition=1",
+            "cache_mode": "when pivotArea/@cacheIndex is 1, field indexes cacheFields and child x/@v entries index that cacheField's sharedItems"
+          },
+          "viewer_relevance": "Switch reference/@field and x/@v lookup tables between pivotFields/items, cacheFields/sharedItems, and dataFields using cacheIndex and sentinel 4294967294.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.803 Part 1 §18.10.2.1, reference"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500PivotTableDefinition.serverFormatCultureAndLimits",
+          "kind": "value-space",
+          "subject": "pivotTableDefinition/serverFormats/serverFormat",
+          "value": {
+            "mutual_exclusion": "only one of culture or format may appear on serverFormat, never both",
+            "lengths": "culture caps at 31 characters; format caps at 65535 characters",
+            "culture_tags": "unrecognized culture tags cause load failure; accepted tags cover OS-known locales and Office's built-in BCP-47 list spanning af-ZA through yo-NG (including regional variants like en-US, zh-TW, es-419 alternatives and script subtags like az-AZ-Cyrl, iu-CA-Cans, sr-BA-Latn)"
+          },
+          "viewer_relevance": "Reject serverFormat elements specifying both culture and format, enforce length caps, and validate culture against recognized BCP-47 language/region/script tags.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.795 Part 1 §18.10.1.86, serverFormat"
             }
           ],
           "confidence": "spec-stated"
