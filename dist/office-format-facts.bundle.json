@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "56bb597d2ad1c1b22de8056b84f7bd02a0429c72eb2b152fa655e6fa2936d027",
+  "sources_sha256": "656ad4f3f780f54ce25a6fca25c4004ffd56f0b7aef017f8d2e8c1fd9430ac74",
   "counts": {
-    "fact_sets": 328,
-    "facts": 5164,
+    "fact_sets": 330,
+    "facts": 5197,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -82754,6 +82754,303 @@
         }
       ]
     },
+    "sml-oi29500-external-links": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-oi29500-external-links",
+      "facts": [
+        {
+          "id": "sml.oi29500ExternalLinks.externalLinkContentModel",
+          "kind": "content-model",
+          "subject": "externalLink",
+          "value": {
+            "required_payload": "must hold one of externalBook, ddeLink, or oleLink rather than staying empty",
+            "trailing_extLst": "Excel allows an extLst child immediately after externalBook, ddeLink, or oleLink instead of treating them as mutually exclusive"
+          },
+          "viewer_relevance": "Accept a trailing extLst alongside the link payload and reject empty externalLink roots.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.842 Part 1 §18.14.8, externalLink"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.sheetNamesAndSheetNameCaps",
+          "kind": "value-space",
+          "subject": [
+            "externalLink/externalBook/sheetNames",
+            "externalLink/externalBook/sheetNames/sheetName"
+          ],
+          "value": {
+            "sheet_count_cap": "65534 sheetName children maximum inside sheetNames",
+            "val_length": "31 characters maximum enforced on load, though certain save paths emit up to 252 characters"
+          },
+          "viewer_relevance": "Cap cached external sheet lists at 65534 entries and tolerate up to 252-character saved names while validating load paths at 31 characters.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.847 Part 1 §18.14.15, sheetName"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.848 Part 1 §18.14.16, sheetNames"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.externalDefinedNameRules",
+          "kind": "attributes",
+          "subject": "externalLink/externalBook/definedNames/definedName",
+          "value": {
+            "name_syntax": "@name follows SpreadsheetML defined-name rules (Part 1 §18.17.2.5)",
+            "refersTo_formula": "@refersTo must parse as a valid formula limited to cell addresses in that same external workbook",
+            "sheetId_bounds": "0 through 65533 inclusive"
+          },
+          "viewer_relevance": "Parse external definedName/@refersTo as a formula scoped to the linked workbook and keep @sheetId within 0..65533.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.841 Part 1 §18.14.5, definedName"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.externalSheetDataAndRowOrder",
+          "kind": "invariant",
+          "subject": [
+            "externalLink/externalBook/sheetDataSet/sheetData",
+            "externalLink/externalBook/sheetDataSet/sheetData/row"
+          ],
+          "value": {
+            "sheetId_range": "0 through 65533 inclusive (zero-based index, not unbounded 1-based)",
+            "ascending_rows": "row children must be ordered ascending, with @row <= 1048576"
+          },
+          "viewer_relevance": "Index cached external sheets from 0..65533, require ascending row elements, and clamp @row to 1048576.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.845 Part 1 §18.14.12, row"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.846 Part 1 §18.14.13, sheetData"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.externalCellConstraints",
+          "kind": "attributes",
+          "subject": "externalLink/externalBook/sheetDataSet/sheetData/row/cell",
+          "value": {
+            "required_row_local_ref": "@r is mandatory and must reference a cell located inside its enclosing row element",
+            "no_shared_string_type": "@t cannot be 's' because external caches do not reference a shared string table",
+            "vm_index": "one-based index targeting valueMetadata entries inside the metadata part"
+          },
+          "viewer_relevance": "Require cell/@r matching the parent row, reject shared-string typing (@t='s'), and resolve @vm as 1-based into valueMetadata.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.838 Part 1 §18.14.1, cell"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.ddeLinkServiceAndTopicBounds",
+          "kind": "value-space",
+          "subject": "externalLink/ddeLink",
+          "value": {
+            "individual_and_combined_caps": "@ddeService spans 1..255 characters, @ddeTopic allows up to 255 characters, and combined length stays strictly below 255 (<= 254)",
+            "bracket_pairing": "joining @ddeService before @ddeTopic permits at most one '[' and ']' pair, opening before closing"
+          },
+          "viewer_relevance": "Check both per-attribute and combined DDE identifier limits (total <= 254) and reject unmatched or repeated square brackets.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.840 Part 1 §18.14.4, ddeLink"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.ddeItemNameAndOleTopic",
+          "kind": "behavior",
+          "subject": "externalLink/ddeLink/ddeItems/ddeItem",
+          "value": {
+            "name_bounds": "non-empty string, 1 through 255 characters",
+            "ole_topic_role": "@ole marks a ddeItem supplying the source topic name; when true, @name should equal 'StdDocumentName'"
+          },
+          "viewer_relevance": "Enforce non-empty 1..255 character names on ddeItem and recognize StdDocumentName as the topic item when @ole is true.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.839 Part 1 §18.14.2, ddeItem"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.ddeValuesMatrixBounds",
+          "kind": "invariant",
+          "subject": "externalLink/ddeLink/ddeItems/ddeItem/values",
+          "value": {
+            "grid_bounds": "@cols spans 1..16384 inclusive; @rows spans 1..1048576 inclusive",
+            "row_major_count": "child value count must equal @rows * @cols, ordered row by row"
+          },
+          "viewer_relevance": "Bound DDE value matrices to Excel grid dimensions and unpack value children in row-major order matching rows times cols.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.851 Part 1 §18.14.19, values"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.ddeValueAndValCaps",
+          "kind": "value-space",
+          "subject": [
+            "externalLink/ddeLink/ddeItems/ddeItem/values/value",
+            "externalLink/ddeLink/ddeItems/ddeItem/values/value/val"
+          ],
+          "value": {
+            "max_chars": "32767 characters maximum for val text inside value",
+            "whitespace_attr": "val supports xml:space following XML 1.0 whitespace preservation semantics"
+          },
+          "viewer_relevance": "Honor xml:space on DDE val nodes and cap cached text values at 32767 characters.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.849 Part 1 §18.14.17, val"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.850 Part 1 §18.14.18, value"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.oleLinkProgIdAndTargetCap",
+          "kind": "value-space",
+          "subject": "externalLink/oleLink",
+          "value": {
+            "progId_bounds": "1 through 255 characters",
+            "combined_target_cap": "@progId combined with the linked relationship target string cannot exceed 254 characters"
+          },
+          "viewer_relevance": "Validate oleLink/@progId both independently (1..255) and together with its relationship target (<= 254 total).",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.844 Part 1 §18.14.11, oleLink"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.oleItemNonEmptyName",
+          "kind": "value-space",
+          "subject": "externalLink/oleLink/oleItems/oleItem",
+          "value": {
+            "name_load_gate": "upper cap is 255 characters; zero-length @name prevents Office from opening the workbook, requiring 1..255 characters"
+          },
+          "viewer_relevance": "Reject empty oleItem/@name strings during validation so files remain loadable in Excel.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.843 Part 1 §18.14.9, oleItem"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.volMainFirstLength",
+          "kind": "value-space",
+          "subject": "volTypes/volType/main",
+          "value": {
+            "first_bounds": "1 through 255 characters for main/@first"
+          },
+          "viewer_relevance": "Enforce non-empty 1..255 character bounds on volatile dependency main/@first identifiers.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.852 Part 1 §18.15.1, main"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.volStpLengthAndWhitespace",
+          "kind": "attributes",
+          "subject": "volTypes/volType/main/tp/stp",
+          "value": {
+            "max_length": "255 characters maximum",
+            "whitespace_attr": "xml:space is honored per XML 1.0 whitespace rules"
+          },
+          "viewer_relevance": "Preserve significant whitespace on stp elements when xml:space requests it and cap text length at 255 characters.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.853 Part 1 §18.15.2, stp"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.volStpCubeAndRtdRoles",
+          "kind": "behavior",
+          "subject": "volTypes/volType/main/tp/stp",
+          "value": {
+            "cube_refresh_flag": "each Cube function uses exactly one stp; '0' in the first stp signals unrefreshed dependent Cube cells",
+            "rtd_server_and_topics": "for RTD, an empty string first stp means local execution while non-empty names the server; subsequent stp elements carry topic strings"
+          },
+          "viewer_relevance": "Interpret single-stp Cube entries as refresh flags ('0' pending) and split RTD stp lists into host server (empty = local) plus topic arguments.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.853 Part 1 §18.15.2, stp"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.volTopicValueLength",
+          "kind": "value-space",
+          "subject": "volTypes/volType/main/tp/v",
+          "value": {
+            "v_max_chars": "32767 characters maximum for cached topic value text"
+          },
+          "viewer_relevance": "Cap cached volatile topic values (tp/v) at 32767 characters.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.854 Part 1 §18.15.3, tp"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ExternalLinks.volReferenceSheetIdBounds",
+          "kind": "value-space",
+          "subject": "volTypes/volType/main/tp/tr",
+          "value": {
+            "s_range": "1 through 65534 inclusive for tr/@s"
+          },
+          "viewer_relevance": "Validate sheet identifiers on volatile dependency references within 1..65534.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.855 Part 1 §18.15.4, tr"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "sml-oi29500-formula-syntax": {
       "$schema": "./facts.schema.json",
       "fact_set": "sml-oi29500-formula-syntax",
@@ -84873,6 +85170,309 @@
             {
               "spec": "MS-OI29500",
               "ref": "§2.1.795 Part 1 §18.10.1.86, serverFormat"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-oi29500-query-tables-connections": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-oi29500-query-tables-connections",
+      "facts": [
+        {
+          "id": "sml.oi29500QueryTablesConnections.deletedFieldNameLength",
+          "kind": "value-space",
+          "subject": "queryTable/queryTableRefresh/queryTableDeletedFields/deletedField",
+          "value": {
+            "name_length": "1 to 255 characters inclusive"
+          },
+          "viewer_relevance": "Reject deletedField entries with empty names or lengths above 255 characters.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.825 Part 1 §18.12.1, deletedField"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.queryTableIdentityAndRangeBinding",
+          "kind": "behavior",
+          "subject": "queryTable",
+          "value": {
+            "name": "mandatory unique non-empty label spanning 1..255 characters (under 256)",
+            "connectionId": "positive integer (> 0) targeting an existing external data connection",
+            "defined_name_range": "a definedName matching @name after swapping spaces in @name for underscores marks the query table cell area",
+            "table_alignment": "when attached to a Table object, that paired definedName must exist and span the exact same range as the Table"
+          },
+          "viewer_relevance": "Look up a query table's sheet footprint via its underscore-normalized definedName, verify parity with any attached Table range, and resolve connectionId to a positive external connection ID.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.826 Part 1 §18.12.2, queryTable"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.queryTableRefreshFlags",
+          "kind": "invariant",
+          "subject": "queryTable",
+          "value": {
+            "firstBackgroundRefresh": "setting this flag true mandates @backgroundRefresh=true",
+            "removeDataOnSave": "ignored whenever @refreshOnLoad is false"
+          },
+          "viewer_relevance": "Enforce @backgroundRefresh when @firstBackgroundRefresh is enabled, and treat @removeDataOnSave as inactive unless @refreshOnLoad is true.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.826 Part 1 §18.12.2, queryTable"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.queryTableFieldRules",
+          "kind": "invariant",
+          "subject": "queryTable/queryTableRefresh/queryTableFields/queryTableField",
+          "value": {
+            "tableColumnId": "must be 0 whenever the query table binds to a standalone worksheet range instead of a Table object",
+            "name_cap": "0 to 255 characters inclusive",
+            "dataBound_couplings": "@clipped=true and @rowNumbers=true each demand @dataBound=true; @fillFormulas=true demands @dataBound=false"
+          },
+          "viewer_relevance": "Validate queryTableField flags against @dataBound and require tableColumnId=0 on non-Table ranges.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.827 Part 1 §18.12.4, queryTableField"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.queryTableRefreshBounds",
+          "kind": "value-space",
+          "subject": "queryTable/queryTableRefresh",
+          "value": {
+            "unbound_columns": "@unboundColumnsLeft and @unboundColumnsRight must each stay strictly below 16384",
+            "nextId_and_wrap": "@nextId cannot exceed 65535; while @fieldWrappedId is false, every queryTableField/@id in queryTableFields stays below @nextId",
+            "minimumVersion": "0 through 31 inclusive"
+          },
+          "viewer_relevance": "Clamp refresh column counters below 16384, cap @nextId at 65535, and check child field IDs against @nextId when wraparound has not occurred.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.828 Part 1 §18.12.6, queryTableRefresh"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.connectionRequiredAndStringCaps",
+          "kind": "attributes",
+          "subject": "connections/connection",
+          "value": {
+            "required_attrs": "Excel mandates both @name and @type despite the schema leaving them optional",
+            "string_caps": "@name spans 1..255 characters; @description, @singleSignOnId, @odcFile, and @sourceFile each cap at 255 characters"
+          },
+          "viewer_relevance": "Treat connection/@name and connection/@type as required and enforce the 255-character ceiling on metadata and file-path attributes.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.829 Part 1 §18.13.1, connection"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.connectionTypeAndInterval",
+          "kind": "value-space",
+          "subject": "connections/connection",
+          "value": {
+            "interval": "0 disables scheduled auto-refresh just like omitting the attribute; upper bound is 32767",
+            "type_codes": "Office allocates 9 type slots where codes 8 and 9 remain reserved/unused and code 3 (file-based database) is unused"
+          },
+          "viewer_relevance": "Suppress periodic refresh when @interval is absent or 0, reject values above 32767, and flag reserved connection type codes 3, 8, and 9.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.829 Part 1 §18.13.1, connection"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.connectionVersioningAndSaveData",
+          "kind": "behavior",
+          "subject": "connections/connection",
+          "value": {
+            "reconnectionMethod": "disregarded whenever @onlyUseConnectionFile is true",
+            "version_scope": "@refreshedVersion and @minRefreshableVersion both cover PivotCaches as well as QueryTables",
+            "saveData": "applies solely to query tables (ignored for PivotTables); setting @saveData=false demands @refreshFileOnLoad=true"
+          },
+          "viewer_relevance": "Track connection refresh versions for PivotCaches too, ignore @reconnectionMethod under @onlyUseConnectionFile, and pair @saveData=false with @refreshFileOnLoad=true on query tables.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.829 Part 1 §18.13.1, connection"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.dbPrConnectionCap",
+          "kind": "value-space",
+          "subject": "connections/connection/dbPr",
+          "value": {
+            "connection_max": "65535 characters maximum for dbPr/@connection"
+          },
+          "viewer_relevance": "Enforce a 65535-character cap when parsing or exporting database connection strings.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.830 Part 1 §18.13.3, dbPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.olapPrLocalAndDrillCount",
+          "kind": "attributes",
+          "subject": "connections/connection/olapPr",
+          "value": {
+            "localConnection": "required whenever @local equals true",
+            "rowDrillCount": "1 through 1048576 inclusive"
+          },
+          "viewer_relevance": "Demand @localConnection on local OLAP connections and bound @rowDrillCount to the worksheet row limit (1..1048576).",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.831 Part 1 §18.13.5, olapPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.parameterFormulaAndCaps",
+          "kind": "attributes",
+          "subject": "connections/connection/parameters/parameter",
+          "value": {
+            "cell_formula": "@cell must hold a non-empty ST_Formula expression and becomes mandatory when @parameterType=\"cell\"",
+            "string_limits": "@name and @string each cap at 255 characters; @prompt caps at 65535 characters"
+          },
+          "viewer_relevance": "Parse parameter/@cell with formula grammar rather than raw text, mandate it for cell-typed parameters, and apply per-attribute character ceilings.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.832 Part 1 §18.13.6, parameter"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.characterValueByParent",
+          "kind": "mapping",
+          "subject": [
+            "tables/s",
+            "metadataStrings/s"
+          ],
+          "value": {
+            "under_tables": "identifies an HTML table targeted for web import; @v caps at 255 characters",
+            "under_metadataStrings": "stores an entry in the metadata string table; @v caps at 65535 characters"
+          },
+          "viewer_relevance": "Distinguish s/@v meaning and length limit by parent element: HTML table name (<= 255) under tables versus metadata string (<= 65535) under metadataStrings.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.833 Part 1 §18.13.8, s"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.textFieldsOccurrenceCap",
+          "kind": "content-model",
+          "subject": "connections/connection/textPr/textFields",
+          "value": {
+            "max_children": "at most 2001 textField child elements"
+          },
+          "viewer_relevance": "Limit parsed textField column definitions inside textFields to 2001 items.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.835 Part 1 §18.13.11, textFields"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.textFieldMonotonicPositions",
+          "kind": "value-space",
+          "subject": "connections/connection/textPr/textFields/textField",
+          "value": {
+            "position_range": "0 through 2147483647 inclusive",
+            "monotonic_order": "every sibling's @position must be >= the preceding sibling's @position"
+          },
+          "viewer_relevance": "Check non-decreasing @position values across textField siblings within signed 32-bit non-negative bounds.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.834 Part 1 §18.13.10, textField"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.textPrSourceAndEncoding",
+          "kind": "behavior",
+          "subject": "connections/connection/textPr",
+          "value": {
+            "required_child_and_row": "textFields child element is mandatory; @firstRow caps at 2147483647",
+            "sourceFile": "no empty-string default exists; spans 1..218 characters and becomes mandatory when @prompt is false",
+            "characterSet_2010": "Office 2010 (including Server and SP1) disregards @characterSet and continues honoring @codePage even alongside @characterSet"
+          },
+          "viewer_relevance": "Require a textFields element, enforce the 218-character path cap on @sourceFile without defaulting to empty, and keep @codePage active for Office 2010 compatibility.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.836 Part 1 §18.13.12, textPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.textPrDelimitersAndSeparators",
+          "kind": "behavior",
+          "subject": "connections/connection/textPr",
+          "value": {
+            "fixed_width_ignores": "@delimited=false causes Excel to disregard @comma, @delimiter, @semicolon, @space, and @tab",
+            "separator_chars": "@decimal and @thousands each expect one character with ANSI code <= 255",
+            "comma_decimal_clash": "when both system locale and text-import settings assign comma as decimal mark and period as thousands mark, '123,123.45' parses as text instead of numeric"
+          },
+          "viewer_relevance": "Skip delimiter flags on fixed-width text imports, restrict number separators to single ANSI bytes, and match Excel's text fallback for matching comma-decimal/dot-thousands settings.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.836 Part 1 §18.13.12, textPr"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500QueryTablesConnections.webPrUrlAndXmlRules",
+          "kind": "behavior",
+          "subject": "connections/connection/webPr",
+          "value": {
+            "sourceData_href": "enabling @sourceData directs Office to fetch XML from the WebQuerySourceHRef target inside the HTML page",
+            "url_bounds": "non-empty string up to 230 characters (1..230)",
+            "deleted_and_xml_coupling": "when @xml=true and parent connection/@deleted=false, a non-empty @url is mandatory; when @xml=false, @url is required only if connection/@deleted=false and disallowed if connection/@deleted=true"
+          },
+          "viewer_relevance": "Validate webPr/@url presence against parent connection/@deleted and @xml, cap URL length at 230 characters, and resolve @sourceData via WebQuerySourceHRef.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.837 Part 1 §18.13.13, webPr"
             }
           ],
           "confidence": "spec-stated"
