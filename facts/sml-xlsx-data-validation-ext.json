@@ -1,0 +1,569 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-data-validation-ext",
+  "facts": [
+    {
+      "id": "sml.xlsxDvExt.chapterRole",
+      "kind": "content-model",
+      "subject": [
+        "dataValidations",
+        "CT_DataValidations",
+        "CT_DataValidation",
+        "data validation"
+      ],
+      "value": "Data validation is modeled as a per-sheet container of rules. Each rule (dataValidation) binds one or more ranges to a validation type, an operator, up to two formulas, and prompt and error-alert settings. The container also carries sheet-level prompt display options.",
+      "viewer_relevance": "Build the sheet's validation table from the container first, then attach each rule to its target ranges before evaluating any input against it.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.4.7 dataValidations, §2.6.3 CT_DataValidations, §2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.namespace",
+      "kind": "namespace",
+      "subject": [
+        "target namespace",
+        "dataValidations vocabulary"
+      ],
+      "value": {
+        "namespace_host": "schemas.microsoft.com",
+        "namespace_path": "office/spreadsheetml/2009/9/main"
+      },
+      "viewer_relevance": "The dataValidations container and its rule children use this 2009 Excel extension vocabulary. Match on this namespace for those elements.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.4.7 dataValidations, §2.6.3 CT_DataValidations"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.listNamespace",
+      "kind": "namespace",
+      "subject": [
+        "list element",
+        "2011 vocabulary"
+      ],
+      "value": {
+        "namespace_host": "schemas.microsoft.com",
+        "namespace_path": "office/spreadsheetml/2011/1/ac"
+      },
+      "viewer_relevance": "The list element that supplies a validation formula for dropdown items sits in a separate 2011 vocabulary. Do not read it with the 2009 namespace.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.4.66 list"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.containerCardinality",
+      "kind": "content-model",
+      "subject": [
+        "CT_DataValidations",
+        "dataValidation"
+      ],
+      "value": {
+        "min_children": 1,
+        "max_children": 65534,
+        "child": "dataValidation (CT_DataValidation)"
+      },
+      "viewer_relevance": "A container with no rules is malformed. Treat more than 65,534 rules as out of range and flag the sheet rather than silently truncating.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.3 CT_DataValidations"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.containerCountAttribute",
+      "kind": "invariant",
+      "subject": [
+        "CT_DataValidations",
+        "count"
+      ],
+      "value": {
+        "type": "unsignedInt",
+        "optional": true,
+        "meaning": "the number of dataValidation children the container should hold"
+      },
+      "viewer_relevance": "Use count as a cross-check against the parsed child total. Trust the actual child elements when the two disagree.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.3 CT_DataValidations"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.containerDisablePrompts",
+      "kind": "default",
+      "subject": [
+        "CT_DataValidations",
+        "disablePrompts"
+      ],
+      "value": {
+        "type": "boolean",
+        "default": false,
+        "true_meaning": "every input prompt on this sheet is suppressed",
+        "false_meaning": "input prompts are shown for rules that enable them"
+      },
+      "viewer_relevance": "A sheet-wide switch that overrides per-rule showInputMessage. When it is true, do not display any prompt on this sheet, regardless of the rule settings.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.3 CT_DataValidations"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.containerPromptPosition",
+      "kind": "attribute",
+      "subject": [
+        "CT_DataValidations",
+        "xWindow",
+        "yWindow"
+      ],
+      "value": {
+        "xWindow": {
+          "type": "unsignedInt",
+          "unit": "pixels",
+          "optional": true
+        },
+        "yWindow": {
+          "type": "unsignedInt",
+          "unit": "pixels",
+          "optional": true
+        },
+        "origin": "upper-left corner of the input prompt, relative to the application window",
+        "soft_max": 65535
+      },
+      "viewer_relevance": "Use these as the prompt's preferred screen anchor. Values above 65,535 are out of the expected range and should be clamped or ignored.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.3 CT_DataValidations"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.ruleChildOrder",
+      "kind": "content-model",
+      "subject": [
+        "CT_DataValidation",
+        "child sequence"
+      ],
+      "value": "A rule's children follow a fixed order: an optional formula1, an optional formula2, then exactly one sqref element naming the target ranges.",
+      "viewer_relevance": "Parse by position. The target range element always comes last, and the formulas are optional at the schema level, so their presence depends on the type and operator rules below.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.formulaWrapper",
+      "kind": "content-model",
+      "subject": [
+        "CT_DataValidationFormula",
+        "xm:f"
+      ],
+      "value": "A formula wrapper holds exactly one f element and nothing else.",
+      "viewer_relevance": "Read the formula text from the single f child of formula1 or formula2. Any other child content is unexpected.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.4 CT_DataValidationFormula"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.formulaGrammar",
+      "kind": "invariant",
+      "subject": [
+        "CT_DataValidationFormula",
+        "xm:f",
+        "formula grammar"
+      ],
+      "value": {
+        "must_follow": "the general formula grammar of this specification",
+        "excluded_productions": [
+          "ref-infix-operator",
+          "local-cell-reference",
+          "bang-reference",
+          "bang-name",
+          "array-constant",
+          "sheet-range-reference",
+          "py-params",
+          "lambda-params",
+          "structure-reference"
+        ]
+      },
+      "viewer_relevance": "Reject validation formulas that use these forms.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.4 CT_DataValidationFormula, §2.2.2 formula syntax"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.formulaExternalReference",
+      "kind": "invariant",
+      "subject": [
+        "CT_DataValidationFormula",
+        "external-cell-reference",
+        "formula1",
+        "formula2",
+        "list"
+      ],
+      "value": {
+        "list_type_formula1": "if formula1 uses the external-cell-reference production, the inner f must itself be an external-cell-reference",
+        "non_list_formula1": "must not be an external-cell-reference spanning more than one cell",
+        "formula2": "must not be an external-cell-reference spanning more than one cell"
+      },
+      "viewer_relevance": "For external sources, resolve list items only from a single external cell. Multi-cell external bounds are not valid for numeric or date rules.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.4 CT_DataValidationFormula, §2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.formula1Presence",
+      "kind": "invariant",
+      "subject": [
+        "CT_DataValidation",
+        "formula1",
+        "type",
+        "operator"
+      ],
+      "value": {
+        "type_none": "formula1 must not exist",
+        "type_between_style": "range-style operators (between, notBetween) on a typed rule (anything but custom, list, none): formula1 is mandatory and acts as the low bound",
+        "type_custom_or_other_operators": "when the operator is not between or notBetween, or the type is custom, formula1 is the only formula and must exist",
+        "type_list": "formula1 may be replaced by a list child element; if neither exists, the rule is invalid"
+      },
+      "viewer_relevance": "Before evaluating a rule, check which formula slot the type requires. A list rule with no formula1 must get its items from the list child instead.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.5 CT_DataValidation, §2.4.66 list"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.formula2Presence",
+      "kind": "invariant",
+      "subject": [
+        "CT_DataValidation",
+        "formula2",
+        "type",
+        "operator"
+      ],
+      "value": {
+        "required": "range-style operators (between, notBetween) on a typed rule (anything but custom, list, none)",
+        "forbidden": "for every other operator and for the custom, list and none types"
+      },
+      "viewer_relevance": "formula2 exists only for two-bound rules. Treat its presence elsewhere as malformed and ignore it.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.boundsSemantics",
+      "kind": "behavior",
+      "subject": [
+        "CT_DataValidation",
+        "formula1",
+        "formula2",
+        "operator"
+      ],
+      "value": "For the between and notBetween operators with a bounding type, formula1 supplies the lesser bound and formula2 supplies the greater bound. For the other operators, formula1 alone supplies the comparison operand.",
+      "viewer_relevance": "Order the two bounds by position, not by value, when reading a between rule. The first formula is always the lower bound.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.listAlternative",
+      "kind": "behavior",
+      "subject": [
+        "list element",
+        "CT_DataValidation",
+        "formula1"
+      ],
+      "value": "The list child of a dataValidation holds a string that gives the first formula for a dropdown. It is used for custom or list rules, and only when the items need quoting. It can stand in for formula1 on a list rule.",
+      "viewer_relevance": "For a list rule without formula1, read the dropdown source from this list child. Its content is a formula string, not a plain item list.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.4.66 list, §2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.attributeEnumDefaults",
+      "kind": "default",
+      "subject": [
+        "CT_DataValidation",
+        "type",
+        "errorStyle",
+        "imeMode",
+        "operator"
+      ],
+      "value": {
+        "type": "none",
+        "errorStyle": "stop",
+        "imeMode": "noControl",
+        "operator": "between"
+      },
+      "viewer_relevance": "Apply these defaults for any omitted enumerated attribute. A rule with no type attribute is a non-restricting rule and needs no formula.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.operatorIgnoredTypes",
+      "kind": "invariant",
+      "subject": [
+        "CT_DataValidation",
+        "operator",
+        "type"
+      ],
+      "value": "When type is custom, list or none, the operator attribute has no meaning and must be ignored, even when it is present.",
+      "viewer_relevance": "Do not evaluate an operator for custom, list or none rules. Use the formula result or list membership instead.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.booleanFlagDefaults",
+      "kind": "default",
+      "subject": [
+        "CT_DataValidation",
+        "allowBlank",
+        "showDropDown",
+        "showInputMessage",
+        "showErrorMessage"
+      ],
+      "value": {
+        "allowBlank": false,
+        "showDropDown": false,
+        "showInputMessage": false,
+        "showErrorMessage": false
+      },
+      "viewer_relevance": "When a flag is omitted, its feature is off. Empty cells fail validation unless allowBlank is true, and no error alert appears unless showErrorMessage is true.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.showDropDownSense",
+      "kind": "behavior",
+      "subject": [
+        "CT_DataValidation",
+        "showDropDown",
+        "type list"
+      ],
+      "value": "For list rules, a true showDropDown value displays the dropdown combo box, and a false value suppresses it. The attribute has no effect on other types.",
+      "viewer_relevance": "The attribute name reads as if it hides the dropdown when true, but the spec gives the opposite sense: true means show. Check the value against this meaning.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.errorTitleLimit",
+      "kind": "value-space",
+      "subject": [
+        "CT_DataValidation",
+        "errorTitle"
+      ],
+      "value": {
+        "type": "ST_Xstring",
+        "max_length_chars": 32
+      },
+      "viewer_relevance": "Truncate or flag error titles longer than 32 characters before showing them in the alert title bar.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.errorMessageLimit",
+      "kind": "value-space",
+      "subject": [
+        "CT_DataValidation",
+        "error"
+      ],
+      "value": {
+        "type": "ST_Xstring",
+        "max_length_chars": 225
+      },
+      "viewer_relevance": "Cap the error alert body at 225 characters. Longer text is out of spec.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.promptTitleLimit",
+      "kind": "value-space",
+      "subject": [
+        "CT_DataValidation",
+        "promptTitle"
+      ],
+      "value": {
+        "type": "ST_Xstring",
+        "max_length_chars": 32
+      },
+      "viewer_relevance": "Cap the input prompt's title bar text at 32 characters.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.promptLimit",
+      "kind": "value-space",
+      "subject": [
+        "CT_DataValidation",
+        "prompt"
+      ],
+      "value": {
+        "type": "ST_Xstring",
+        "max_length_chars": 255
+      },
+      "viewer_relevance": "Cap the input prompt body at 255 characters.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.uidAttribute",
+      "kind": "attribute",
+      "subject": [
+        "CT_DataValidation",
+        "xr:uid"
+      ],
+      "value": {
+        "type": "ST_Guid",
+        "meaning": "a unique identifier for this validation rule"
+      },
+      "viewer_relevance": "Use the GUID as the rule's stable key across edits. The fragment does not state the requirement level, so tolerate its absence.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.5 CT_DataValidation"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.listItemElement",
+      "kind": "attribute",
+      "subject": [
+        "CT_ListItem",
+        "val"
+      ],
+      "value": {
+        "attribute": "val",
+        "type": "string",
+        "required": true,
+        "context": "a row entry of a list-box or combo-box form control; unrelated to validation rules"
+      },
+      "viewer_relevance": "Each form-control list item stores its text in the val attribute. This is a separate feature from data validation dropdowns, so do not merge the two.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.63 CT_ListItem"
+        }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxDvExt.listItemsContainer",
+      "kind": "content-model",
+      "subject": [
+        "CT_ListItems",
+        "item",
+        "extLst",
+        "FmlaRange"
+      ],
+      "value": {
+        "children": [
+          "item (zero or more)",
+          "extLst (optional)"
+        ],
+        "valid_only_for": [
+          "list box form control",
+          "drop-down form control"
+        ],
+        "precedence": "when the form control's FmlaRange attribute is present, it takes priority over this list of items"
+      },
+      "viewer_relevance": "Read form-control items from this container only when no FmlaRange source is set on the control. An empty item list is allowed.",
+      "provenance": [
+        {
+          "spec": "MS-XLSX",
+          "ref": "§2.6.64 CT_ListItems, §2.6.65 CT_FormControlPr"
+        }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
