@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: b1457776cbea
+facts-digest: 2408853a70df
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 347 |
-| Unique facts | 5527 |
+| Fact sets | 348 |
+| Unique facts | 5551 |
 | Mappings | 52 |
-| Pages | 348 |
+| Pages | 349 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -322,6 +322,7 @@ facts-digest: b1457776cbea
 | style-resolution | 13 | 12 | 1 | 0 | 0 |
 | units-measures | 16 | 16 | 0 | 0 | 0 |
 | vml-oi29500-core-shapes | 19 | 19 | 0 | 0 | 0 |
+| vml-oi29500-excel-client-data | 24 | 24 | 0 | 0 | 0 |
 | vml-oi29500-office-extensions | 20 | 20 | 0 | 0 | 0 |
 | vml-shapes-drawings | 15 | 14 | 0 | 1 | 0 |
 | wml-columns-bidi-sdt | 13 | 12 | 0 | 1 | 0 |
@@ -377,8 +378,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 347 |
-| Unique facts | 5527 |
+| Fact sets (total) | 348 |
+| Unique facts | 5551 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -690,6 +691,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | style-resolution | 13 | style-resolution (11) | odf_style_cycles, styles | 2 paired, 2 alloy |
 | units-measures | 16 | units (12) | — | 2 paired |
 | vml-oi29500-core-shapes | 19 | — | — | — |
+| vml-oi29500-excel-client-data | 24 | — | — | — |
 | vml-oi29500-office-extensions | 20 | — | — | — |
 | vml-shapes-drawings | 15 | vml-metafiles (10) | vml_drawings | 1 alloy |
 | wml-columns-bidi-sdt | 13 | columns-bidi-sdt (12) | — | 1 paired |
