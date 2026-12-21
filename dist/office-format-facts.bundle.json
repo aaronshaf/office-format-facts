@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "40165df95799850e331fad4ad86672ef8d10e13e335e8eafceb07be73059cbc2",
+  "sources_sha256": "59f01f45a1d77b9956f4ff86bab08afe39fc4e5e9f5dcb3d376878107eed266f",
   "counts": {
-    "fact_sets": 334,
-    "facts": 5270,
+    "fact_sets": 336,
+    "facts": 5295,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -85631,6 +85631,412 @@
         }
       ]
     },
+    "sml-oi29500-math-engineering-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-oi29500-math-engineering-functions",
+      "facts": [
+        {
+          "id": "sml.oi29500MathEngineering.inverseTrigRadians",
+          "kind": "behavior",
+          "subject": [
+            "formula/ACOS",
+            "formula/ASIN",
+            "formula/ATAN",
+            "formula/SIN",
+            "formula/TAN"
+          ],
+          "value": {
+            "units": "inverse trigonometric results and sine and tangent inputs are treated in radians even when the base function text is silent on units"
+          },
+          "viewer_relevance": "Evaluate ACOS, ASIN, ATAN, SIN, and TAN with radian measure like Excel.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.876 Part 1 §18.17.7.4, ACOS"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.881 Part 1 §18.17.7.12, ASIN"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.883 Part 1 §18.17.7.14, ATAN"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1040 Part 1 §18.17.7.290, SIN"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1051 Part 1 §18.17.7.316, TAN"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500MathEngineering.asinhHyperbolicSine",
+          "kind": "behavior",
+          "subject": "formula/ASINH",
+          "value": {
+            "definition": "implements inverse hyperbolic sine of x, not inverse hyperbolic cosine as the published formula line suggests"
+          },
+          "viewer_relevance": "Treat ASINH as inverse hyperbolic sine when matching Office.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.882 Part 1 §18.17.7.13, ASINH"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500MathEngineering.atan2QuadrantAngle",
+          "kind": "behavior",
+          "subject": "formula/ATAN2",
+          "value": {
+            "two_arg_angle": "returns the angle in radians from the positive x-axis to the vector (x, y), constrained to (-pi, pi], not the single-argument arc tangent of x alone",
+            "axis_cases": "on the y-axis away from the origin the result is half pi times the sign of y; quadrant-specific adjustments add or subtract pi when x is negative"
+          },
+          "viewer_relevance": "Implement ATAN2 as a true two-argument polar angle in radians.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.884 Part 1 §18.17.7.15, ATAN2"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500MathEngineering.ceilingFloorRounding",
+          "kind": "behavior",
+          "subject": [
+            "formula/CEILING",
+            "formula/FLOOR"
+          ],
+          "value": {
+            "ceiling_signs": "when x and significance have opposite signs, yield #NUM! instead of rounding negative x up toward zero",
+            "floor_direction": "adjusts x toward zero rather than always rounding down in the classical floor sense"
+          },
+          "viewer_relevance": "Reject mixed-sign CEILING inputs and aim FLOOR-style steps toward zero.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.895 Part 1 §18.17.7.33, CEILING"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.954 Part 1 §18.17.7.125, FLOOR"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500MathEngineering.logPowerEdgeCases",
+          "kind": "value-space",
+          "subject": [
+            "formula/LOG",
+            "formula/POWER"
+          ],
+          "value": {
+            "log_base_one": "base equal to 1 yields #DIV/0!",
+            "zero_to_zero": "POWER(0,0) yields #NUM!, not #DIV/0!"
+          },
+          "viewer_relevance": "Map LOG(,,1) and 0^0 in POWER to Excel error choices.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.986 Part 1 §18.17.7.197, LOG"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1018 Part 1 §18.17.7.255, POWER"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500MathEngineering.aggregateSumProductFamily",
+          "kind": "behavior",
+          "subject": [
+            "formula/SUM",
+            "formula/PRODUCT",
+            "formula/SUMSQ",
+            "formula/SUMIFS",
+            "formula/SUMPRODUCT"
+          ],
+          "value": {
+            "sum": "numeric arguments are added, not merely counted",
+            "product": "numeric arguments are multiplied, not merely counted",
+            "sumsq": "squares of valid numbers are summed",
+            "sumifs_shape": "every criteria range must match sum-range in size and shape; non-numeric cells in sum-range contribute 0, not forced 1/0 from TRUE/FALSE",
+            "sumproduct_mismatch": "dimension mismatches across arrays yield #VALUE! rather than #NUM!"
+          },
+          "viewer_relevance": "Align variadic aggregates and conditional sums with Excel coercions and error codes.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1047 Part 1 §18.17.7.306, SUM"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1024 Part 1 §18.17.7.261, PRODUCT"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1050 Part 1 §18.17.7.310, SUMSQ"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1048 Part 1 §18.17.7.308, SUMIFS"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1049 Part 1 §18.17.7.309, SUMPRODUCT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500MathEngineering.roundRomanTruncSeries",
+          "kind": "behavior",
+          "subject": [
+            "formula/ROUND",
+            "formula/ROMAN",
+            "formula/TRUNC",
+            "formula/SERIESSUM"
+          ],
+          "value": {
+            "round": "returns conventional rounded x, not a rounded-down value",
+            "roman_zero": "argument zero produces empty text",
+            "trunc_type": "x must be numeric; arrays or references alone are not accepted",
+            "seriessum_coefficients": "coefficients may be supplied as an array or a reference, not only as a reference"
+          },
+          "viewer_relevance": "Honor ROUND/ROMAN/TRUNC typing rules and flexible SERIESSUM coefficient shapes.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1034 Part 1 §18.17.7.278, ROUND"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1033 Part 1 §18.17.7.277, ROMAN"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1057 Part 1 §18.17.7.332, TRUNC"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1039 Part 1 §18.17.7.288, SERIESSUM"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500MathEngineering.minverseMultinomial",
+          "kind": "behavior",
+          "subject": [
+            "formula/MINVERSE",
+            "formula/MULTINOMIAL"
+          ],
+          "value": {
+            "minverse_precision": "matrix inversion targets at least 15-digit accuracy, which can leave tiny residuals after cancellation",
+            "multinomial_args": "accepts a variable-length argument list a1 through an mapped to arg-1 through arg-n, not only three fixed symbols"
+          },
+          "viewer_relevance": "Expect numeric tolerance in MINVERSE and variadic MULTINOMIAL inputs.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.996 Part 1 §18.17.7.215, MINVERSE"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.997 Part 1 §18.17.7.222, MULTINOMIAL"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500MathEngineering.besselFunctions",
+          "kind": "mapping",
+          "subject": [
+            "formula/BESSELI",
+            "formula/BESSELJ",
+            "formula/BESSELK",
+            "formula/BESSELY"
+          ],
+          "value": {
+            "ij_arguments": "formula variables x and n map to the homonymous function arguments",
+            "k_formula": "uses pi/2 in the modified Bessel-K definition and maps J and Y to the J and Y Bessel helpers with arguments n and x",
+            "y_arguments": "second Bessel variant: order is the order parameter, point is the evaluation input"
+          },
+          "viewer_relevance": "Wire Bessel function parameters and the pi-based K definition like Office.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.889 Part 1 §18.17.7.23, BESSELI"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.890 Part 1 §18.17.7.24, BESSELJ"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.891 Part 1 §18.17.7.25, BESSELK"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.892 Part 1 §18.17.7.26, BESSELY"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500MathEngineering.radixConversions",
+          "kind": "behavior",
+          "subject": [
+            "formula/BIN2DEC",
+            "formula/DEC2BIN",
+            "formula/DEC2HEX",
+            "formula/DEC2OCT",
+            "formula/OCT2BIN",
+            "formula/OCT2DEC"
+          ],
+          "value": {
+            "bin2dec": "10-digit binary input converts to a decimal number, not a decimal text string",
+            "dec_truncation": "decimal inputs are truncated toward an integer before radix conversion",
+            "oct2bin_negative": "num-bin-digits is still honored for negative octal values; it is not ignored",
+            "oct2dec_type": "octal input is treated as text"
+          },
+          "viewer_relevance": "Match Excel binary/octal/decimal coercion and width rules on negative values.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.894 Part 1 §18.17.7.29, BIN2DEC"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.928 Part 1 §18.17.7.84, DEC2BIN"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.929 Part 1 §18.17.7.85, DEC2HEX"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.930 Part 1 §18.17.7.86, DEC2OCT"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1006 Part 1 §18.17.7.237, OCT2BIN"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1007 Part 1 §18.17.7.238, OCT2DEC"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500MathEngineering.complexConvert",
+          "kind": "behavior",
+          "subject": [
+            "formula/COMPLEX",
+            "formula/CONVERT"
+          ],
+          "value": {
+            "complex_zero_real": "when the real part is 0 and the imaginary part is non-zero, the string omits the real term and keeps imaginary text plus suffix",
+            "pascal_units": "Pascal accepts Pa or p, not P or p alone as in the table",
+            "horsepower_units": "horsepower expects h or HP",
+            "us_measures": "cup, fluid ounce, tablespoon, and teaspoon use traditional US sizing; US pint uses pt or us_pt",
+            "unsupported_liquid": "many locale-specific gallon, cup, tablespoon, teaspoon, and ounce conversion tokens are not implemented"
+          },
+          "viewer_relevance": "Format COMPLEX strings without a leading zero real term and accept Office CONVERT unit aliases.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.899 Part 1 §18.17.7.45, COMPLEX"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.901 Part 1 §18.17.7.48, CONVERT"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500MathEngineering.erfComplexEngineering",
+          "kind": "behavior",
+          "subject": [
+            "formula/ERF",
+            "formula/ERFC",
+            "formula/IMARGUMENT",
+            "formula/IMDIV",
+            "formula/IMLN",
+            "formula/IMLOG10",
+            "formula/IMLOG2",
+            "formula/IMPOWER",
+            "formula/IMSIN",
+            "formula/IMSQRT"
+          ],
+          "value": {
+            "erf_bounds": "lower-bound maps to z and also to a; upper-bound maps to b in the two-integral form",
+            "erfc_x": "lower-bound maps to x in the complementary form",
+            "im_angle": "polar angle theta uses ATAN2(x,y); complex literals accept i or j suffix",
+            "im_div_zero": "division by zero complex divisor yields #NUM!",
+            "im_log_zero": "log family on zero yields #NUM!",
+            "im_power_zero_exp": "zero base with non-positive exponent yields #NUM!",
+            "im_power_exp_n": "exponent parameter is n, not a duplicate coefficient name",
+            "im_sin_sign": "hyperbolic sine term is added, not subtracted, in the published sine formula",
+            "im_sqrt_angle": "square root phase also uses ATAN2(x,y)"
+          },
+          "viewer_relevance": "Map ERF argument names, IM angle conventions, and Excel complex error guards.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.947 Part 1 §18.17.7.108, ERF"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.948 Part 1 §18.17.7.109, ERFC"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.965 Part 1 §18.17.7.151, IMARGUMENT"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.966 Part 1 §18.17.7.154, IMDIV"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.967 Part 1 §18.17.7.156, IMLN"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.968 Part 1 §18.17.7.157, IMLOG10"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.969 Part 1 §18.17.7.158, IMLOG2"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.970 Part 1 §18.17.7.159, IMPOWER"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.971 Part 1 §18.17.7.162, IMSIN"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.972 Part 1 §18.17.7.163, IMSQRT"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "sml-oi29500-page-layout": {
       "$schema": "./facts.schema.json",
       "fact_set": "sml-oi29500-page-layout",
@@ -87934,6 +88340,584 @@
             {
               "spec": "MS-OI29500",
               "ref": "§2.1.860 Part 1 §18.17.2, Syntax (f)"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-oi29500-statistical-database-functions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-oi29500-statistical-database-functions",
+      "facts": [
+        {
+          "id": "sml.oi29500StatisticalDatabase.avedevAverageVariants",
+          "kind": "behavior",
+          "subject": [
+            "formula/AVEDEV",
+            "formula/AVERAGEA",
+            "formula/AVERAGEIF",
+            "formula/AVERAGEIFS"
+          ],
+          "value": {
+            "avedev_mean": "uses mean absolute deviation (1/n) sum of |x - mean| with n, x, and mean tied to the argument list and AVERAGE over that list, not a multinomial coefficient formula",
+            "averagea_text": "text in referenced arrays counts as numeric zero",
+            "averageif_empty": "when every cell averaged is empty or non-numeric, return #DIV/0!",
+            "averageifs_shape": "each criteria range must match average-range in size and shape",
+            "averageifs_types": "criteria ranges are references while criteria values may be number, expression, reference, or text"
+          },
+          "viewer_relevance": "Mirror Excel averaging semantics, empty-range errors, and aligned AVERAGEIFS grids.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.885 Part 1 §18.17.7.17, AVEDEV"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.886 Part 1 §18.17.7.19, AVERAGEA"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.887 Part 1 §18.17.7.20, AVERAGEIF"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.888 Part 1 §18.17.7.21, AVERAGEIFS"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500StatisticalDatabase.inverseDistributionFns",
+          "kind": "value-space",
+          "subject": [
+            "formula/BETAINV",
+            "formula/CHIINV",
+            "formula/FINV",
+            "formula/GAMMAINV",
+            "formula/LOGINV",
+            "formula/NORMINV",
+            "formula/NORMSINV"
+          ],
+          "value": {
+            "probability_endpoints": "several inverses use closed endpoint rejection (<=0 or >=1) where the base text only excludes strict interior violations",
+            "betainv_ab_order": "returns #NUM! when shape parameter A is not strictly less than B",
+            "iterative_optional": "Office need not use iterative search for CHIINV, FINV, GAMMAINV, NORMINV, or NORMSINV despite base wording"
+          },
+          "viewer_relevance": "Tighten inverse distribution domain checks and do not assume mandated iteration.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.893 Part 1 §18.17.7.28, BETAINV"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.897 Part 1 §18.17.7.37, CHIINV"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.952 Part 1 §18.17.7.121, FINV"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.957 Part 1 §18.17.7.132, GAMMAINV"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.988 Part 1 §18.17.7.200, LOGINV"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1001 Part 1 §18.17.7.230, NORMINV"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1003 Part 1 §18.17.7.232, NORMSINV"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500StatisticalDatabase.confidenceCorrelCounts",
+          "kind": "behavior",
+          "subject": [
+            "formula/CONFIDENCE",
+            "formula/CORREL",
+            "formula/COUNT",
+            "formula/COUNTA",
+            "formula/COUNTIFS"
+          ],
+          "value": {
+            "confidence_normal": "CONFIDENCE uses a normal distribution basis",
+            "correl_means": "array values map to x and y while array averages map to x-bar and y-bar",
+            "count_arg_types": "COUNT accepts logical, number, name, text, array, or reference arguments, not text-only lists",
+            "counta_arg_types": "COUNTA accepts the same broad argument kinds as COUNT",
+            "countifs_no_count_range": "no separate count-range parameter; first selection criterion defines which cells qualify"
+          },
+          "viewer_relevance": "Apply normal CONFIDENCE, correct CORREL means, flexible COUNT types, and COUNTIFS without count-range.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.900 Part 1 §18.17.7.47, CONFIDENCE"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.902 Part 1 §18.17.7.49, CORREL"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.904 Part 1 §18.17.7.52, COUNT"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.905 Part 1 §18.17.7.53, COUNTA"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.906 Part 1 §18.17.7.56, COUNTIFS"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500StatisticalDatabase.discreteDistributions",
+          "kind": "value-space",
+          "subject": [
+            "formula/CRITBINOM",
+            "formula/NEGBINOMDIST",
+            "formula/POISSON",
+            "formula/PROB",
+            "formula/LOGNORMDIST",
+            "formula/NORMSDIST"
+          ],
+          "value": {
+            "critbinom_int": "number-trials is truncated to an integer",
+            "negbinom_p_endpoints": "success probability at 0 or 1 yields #NUM! under closed bounds",
+            "poisson_mean": "mean below zero yields #NUM! while zero mean is allowed; cumulative Poisson sum uses lambda^k in the factorial term",
+            "prob_sum": "probability masses must sum to exactly 1, not merely be below 1; individual probabilities may be outside 0-1",
+            "lognormdist": "returns lognormal cumulative probability, not an inverse cumulative value",
+            "normsdist": "returns cumulative standard normal probability for z, not a density with mean and sigma parameters"
+          },
+          "viewer_relevance": "Honor Excel discrete distribution truncation, Poisson series index, PROB normalization, and NORMSDIST cumulative behavior.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.913 Part 1 §18.17.7.64, CRITBINOM"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.999 Part 1 §18.17.7.225, NEGBINOMDIST"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1017 Part 1 §18.17.7.254, POISSON"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1023 Part 1 §18.17.7.260, PROB"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.989 Part 1 §18.17.7.201, LOGNORMDIST"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1002 Part 1 §18.17.7.231, NORMSDIST"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500StatisticalDatabase.devsqMeansMin",
+          "kind": "behavior",
+          "subject": [
+            "formula/DEVSQ",
+            "formula/GEOMEAN",
+            "formula/HARMEAN",
+            "formula/MIN",
+            "formula/MINA"
+          ],
+          "value": {
+            "devsq_nonnumeric": "arrays or references with only text, logicals, or blanks yield #NUM!",
+            "geomean_nonpos": "any value less than or equal to zero yields #NUM!",
+            "harmean_nonpos": "any value less than or equal to zero yields #NUM!",
+            "min_smallest": "computes the smallest value in the list despite base wording about the largest"
+          },
+          "viewer_relevance": "Reject empty DEVSQ inputs, guard geometric and harmonic means, and treat MIN/MINA as minimum finders.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.931 Part 1 §18.17.7.89, DEVSQ"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.958 Part 1 §18.17.7.135, GEOMEAN"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.960 Part 1 §18.17.7.139, HARMEAN"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.994 Part 1 §18.17.7.212, MIN"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.995 Part 1 §18.17.7.213, MINA"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500StatisticalDatabase.regressionTrendLine",
+          "kind": "behavior",
+          "subject": [
+            "formula/FORECAST",
+            "formula/INTERCEPT",
+            "formula/LINEST",
+            "formula/LOGEST",
+            "formula/SLOPE",
+            "formula/PEARSON"
+          ],
+          "value": {
+            "forecast_means": "FORECAST uses sample values for x and y while bars denote means",
+            "intercept_vertical": "returns #DIV/0! when the regression line does not cross the y-axis; sample values vs means distinction matches FORECAST",
+            "linest_means_collinearity": "known-xs and known-ys sizes must match; collinear predictors receive zero coefficients and zero standard errors; intercept standard error is #N/A when const-flag forces zero intercept",
+            "logest_curve": "exponential curve uses b*(m^x) products, not b*m^x with mis-placed exponents; mismatched known arrays yield #REF!",
+            "slope_pearson_means": "SLOPE and PEARSON map bars to AVERAGE of known axes and points to individual observations"
+          },
+          "viewer_relevance": "Keep linear and log-linear regression statistics aligned with Excel mean versus observation mapping.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.955 Part 1 §18.17.7.126, FORECAST"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.976 Part 1 §18.17.7.170, INTERCEPT"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.985 Part 1 §18.17.7.195, LINEST"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.987 Part 1 §18.17.7.199, LOGEST"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1041 Part 1 §18.17.7.294, SLOPE"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1013 Part 1 §18.17.7.247, PEARSON"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500StatisticalDatabase.percentileRankRank",
+          "kind": "behavior",
+          "subject": [
+            "formula/PERCENTILE",
+            "formula/PERCENTRANK",
+            "formula/RANK"
+          ],
+          "value": {
+            "percentile_empty": "empty array returns 0 instead of an undefined result",
+            "percentrank_sig": "significance is truncated to integer; values above 308 yield #DIV/0!",
+            "rank_missing": "returns #N/A when number is absent from number-list"
+          },
+          "viewer_relevance": "Return zero PERCENTILE on empty input, cap PERCENTRANK precision, and guard RANK membership.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1014 Part 1 §18.17.7.248, PERCENTILE"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1015 Part 1 §18.17.7.249, PERCENTRANK"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1026 Part 1 §18.17.7.269, RANK"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500StatisticalDatabase.stdevVarFamily",
+          "kind": "behavior",
+          "subject": [
+            "formula/STDEV",
+            "formula/STDEVA",
+            "formula/STDEVP",
+            "formula/STDEVPA",
+            "formula/VAR",
+            "formula/VARA",
+            "formula/VARP",
+            "formula/VARPA"
+          ],
+          "value": {
+            "sample_size_guard": "sample dispersion functions return #DIV/0! when sample size is at most one",
+            "population_size_guard": "population dispersion functions return #DIV/0! when population size is zero",
+            "variable_mapping": "x denotes individual points, x-bar denotes AVERAGE over arguments, n denotes sample or population size as appropriate",
+            "stdevp_vs_stdeva_note": "for sample data use STDEV rather than STDEVP even when base text suggests STDEVA"
+          },
+          "viewer_relevance": "Map dispersion function symbols to means and sizes and surface Excel divide-by-zero guards.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1042 Part 1 §18.17.7.299, STDEV"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1043 Part 1 §18.17.7.300, STDEVA"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1044 Part 1 §18.17.7.301, STDEVP"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1045 Part 1 §18.17.7.302, STDEVPA"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1062 Part 1 §18.17.7.338, VAR"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1063 Part 1 §18.17.7.339, VARA"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1064 Part 1 §18.17.7.340, VARP"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1065 Part 1 §18.17.7.341, VARPA"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500StatisticalDatabase.trimTestWeibullZ",
+          "kind": "value-space",
+          "subject": [
+            "formula/TRIMMEAN",
+            "formula/TTEST",
+            "formula/WEIBULL",
+            "formula/ZTEST"
+          ],
+          "value": {
+            "trimmean_percent": "percent at or above 1 yields #NUM!, not only above 1",
+            "ttest_type": "test-type must be 1, 2, or 3 or #NUM! results",
+            "weibull_name": "cumulative flag selects cumulative or density for WEIBULL itself, not GAMMADIST",
+            "ztest_sigma": "sigma less than or equal to zero yields #NUM!; sample mean maps to x-bar and hypothesized mean to test-value"
+          },
+          "viewer_relevance": "Apply Excel TRIMMEAN endpoint rule, TTEST type guard, WEIBULL naming, and ZTEST sigma checks.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1056 Part 1 §18.17.7.330, TRIMMEAN"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1058 Part 1 §18.17.7.333, TTEST"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1068 Part 1 §18.17.7.346, WEIBULL"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1076 Part 1 §18.17.7.356, ZTEST"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500StatisticalDatabase.databaseFieldColumns",
+          "kind": "mapping",
+          "subject": [
+            "formula/DAVERAGE",
+            "formula/DCOUNT",
+            "formula/DCOUNTA",
+            "formula/DGET",
+            "formula/DMAX",
+            "formula/DMIN",
+            "formula/DPRODUCT",
+            "formula/DSTDEV",
+            "formula/DSTDEVP",
+            "formula/DSUM",
+            "formula/DVAR",
+            "formula/DVARP"
+          ],
+          "value": {
+            "field_role": "field names the data column to aggregate (average, count, extremum, product, sum, or dispersion), not merely the column receiving criteria"
+          },
+          "viewer_relevance": "Point D* functions at value columns when computing aggregates over filtered database rows.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.921 Part 1 §18.17.7.77, DAVERAGE"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.925 Part 1 §18.17.7.81, DCOUNT"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.926 Part 1 §18.17.7.82, DCOUNTA"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.932 Part 1 §18.17.7.90, DGET"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.934 Part 1 §18.17.7.92, DMAX"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.935 Part 1 §18.17.7.93, DMIN"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.939 Part 1 §18.17.7.97, DPRODUCT"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.940 Part 1 §18.17.7.98, DSTDEV"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.941 Part 1 §18.17.7.99, DSTDEVP"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.942 Part 1 §18.17.7.100, DSUM"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.944 Part 1 §18.17.7.102, DVAR"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.945 Part 1 §18.17.7.103, DVARP"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500StatisticalDatabase.dbDollarFracYear",
+          "kind": "behavior",
+          "subject": [
+            "formula/DB",
+            "formula/DOLLARDE",
+            "formula/DOLLARFR",
+            "formula/YEARFRAC"
+          ],
+          "value": {
+            "db_period_bounds": "returns #NUM! when period exceeds life with omitted or December month, or when period exceeds life plus one",
+            "db_month_arg": "optional month is a single bracketed argument without nested optional brackets",
+            "dollarde_scaling": "converts fractional-dollar securities by scaling fractional digits to the denominator then adding the integer part",
+            "dollarfr_scaling": "fractional part digit count follows denominator width; may use lowest power-of-ten numerator when exact ratio missing",
+            "yearfrac_basis": "uses embedded 30/360 and actual-day basis tables without a separate basis argument; clamps out-of-range serial dates to #NUM!; actual basis uses average year length across spanned years"
+          },
+          "viewer_relevance": "Implement declining-balance period limits, securities fractional dollars, and Excel YEARFRAC without a basis parameter.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.924 Part 1 §18.17.7.80, DB"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.937 Part 1 §18.17.7.95, DOLLARDE"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.938 Part 1 §18.17.7.96, DOLLARFR"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1072 Part 1 §18.17.7.352, YEARFRAC"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500StatisticalDatabase.fvPvPaymentTiming",
+          "kind": "behavior",
+          "subject": [
+            "formula/FV",
+            "formula/PV"
+          ],
+          "value": {
+            "type_truncation": "payment-timing type is not truncated to integer",
+            "type_nonzero": "any nonzero type acts like end-of-period flag 1",
+            "nper_truncation": "FV does not truncate nper to integer",
+            "optional_cashflows": "both payment and present value may be omitted on FV and yield zero future value",
+            "pv_type_default": "omitted type defaults to 0; nonzero type is allowed without forcing #NUM!"
+          },
+          "viewer_relevance": "Match Excel tolerant type handling and optional cashflow arguments in FV and PV.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.956 Part 1 §18.17.7.129, FV"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.1025 Part 1 §18.17.7.263, PV"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500StatisticalDatabase.ifNCubePivot",
+          "kind": "behavior",
+          "subject": [
+            "formula/IF",
+            "formula/N",
+            "formula/GETPIVOTDATA",
+            "formula/CUBEKPIMEMBER",
+            "formula/CUBESET",
+            "formula/CUBESETCOUNT"
+          ],
+          "value": {
+            "if_nesting": "true and false branches may nest IF without the seven-level limit",
+            "n_coercion": "arrays are not special-cased to zero; other non-numeric inputs still coerce to 0",
+            "getpivotdata_optional": "first field and item pair are optional",
+            "cube_kpi_properties": "KPI property 5 exposes server-side weight; property 6 returns the time-dimension member name for temporal context",
+            "cubeset_sort": "missing sort-by member when sort order demands it yields #N/A",
+            "cubesetcount_set": "non-set expression for set argument yields #N/A"
+          },
+          "viewer_relevance": "Support deep IF trees, N coercion, relaxed GETPIVOTDATA, and OLAP cube error paths.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.963 Part 1 §18.17.7.147, IF"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.998 Part 1 §18.17.7.223, N"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.959 Part 1 §18.17.7.137, GETPIVOTDATA"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.914 Part 1 §18.17.7.65, CUBEKPIMEMBER"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.915 Part 1 §18.17.7.69, CUBESET"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.916 Part 1 §18.17.7.70, CUBESETCOUNT"
             }
           ],
           "confidence": "spec-stated"
