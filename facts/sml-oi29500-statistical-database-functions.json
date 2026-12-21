@@ -1,0 +1,277 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-oi29500-statistical-database-functions",
+  "facts": [
+    {
+      "id": "sml.oi29500StatisticalDatabase.avedevAverageVariants",
+      "kind": "behavior",
+      "subject": ["formula/AVEDEV", "formula/AVERAGEA", "formula/AVERAGEIF", "formula/AVERAGEIFS"],
+      "value": {
+        "avedev_mean": "uses mean absolute deviation (1/n) sum of |x - mean| with n, x, and mean tied to the argument list and AVERAGE over that list, not a multinomial coefficient formula",
+        "averagea_text": "text in referenced arrays counts as numeric zero",
+        "averageif_empty": "when every cell averaged is empty or non-numeric, return #DIV/0!",
+        "averageifs_shape": "each criteria range must match average-range in size and shape",
+        "averageifs_types": "criteria ranges are references while criteria values may be number, expression, reference, or text"
+      },
+      "viewer_relevance": "Mirror Excel averaging semantics, empty-range errors, and aligned AVERAGEIFS grids.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.885 Part 1 §18.17.7.17, AVEDEV" },
+        { "spec": "MS-OI29500", "ref": "§2.1.886 Part 1 §18.17.7.19, AVERAGEA" },
+        { "spec": "MS-OI29500", "ref": "§2.1.887 Part 1 §18.17.7.20, AVERAGEIF" },
+        { "spec": "MS-OI29500", "ref": "§2.1.888 Part 1 §18.17.7.21, AVERAGEIFS" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500StatisticalDatabase.inverseDistributionFns",
+      "kind": "value-space",
+      "subject": ["formula/BETAINV", "formula/CHIINV", "formula/FINV", "formula/GAMMAINV", "formula/LOGINV", "formula/NORMINV", "formula/NORMSINV"],
+      "value": {
+        "probability_endpoints": "several inverses use closed endpoint rejection (<=0 or >=1) where the base text only excludes strict interior violations",
+        "betainv_ab_order": "returns #NUM! when shape parameter A is not strictly less than B",
+        "iterative_optional": "Office need not use iterative search for CHIINV, FINV, GAMMAINV, NORMINV, or NORMSINV despite base wording"
+      },
+      "viewer_relevance": "Tighten inverse distribution domain checks and do not assume mandated iteration.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.893 Part 1 §18.17.7.28, BETAINV" },
+        { "spec": "MS-OI29500", "ref": "§2.1.897 Part 1 §18.17.7.37, CHIINV" },
+        { "spec": "MS-OI29500", "ref": "§2.1.952 Part 1 §18.17.7.121, FINV" },
+        { "spec": "MS-OI29500", "ref": "§2.1.957 Part 1 §18.17.7.132, GAMMAINV" },
+        { "spec": "MS-OI29500", "ref": "§2.1.988 Part 1 §18.17.7.200, LOGINV" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1001 Part 1 §18.17.7.230, NORMINV" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1003 Part 1 §18.17.7.232, NORMSINV" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500StatisticalDatabase.confidenceCorrelCounts",
+      "kind": "behavior",
+      "subject": ["formula/CONFIDENCE", "formula/CORREL", "formula/COUNT", "formula/COUNTA", "formula/COUNTIFS"],
+      "value": {
+        "confidence_normal": "CONFIDENCE uses a normal distribution basis",
+        "correl_means": "array values map to x and y while array averages map to x-bar and y-bar",
+        "count_arg_types": "COUNT accepts logical, number, name, text, array, or reference arguments, not text-only lists",
+        "counta_arg_types": "COUNTA accepts the same broad argument kinds as COUNT",
+        "countifs_no_count_range": "no separate count-range parameter; first selection criterion defines which cells qualify"
+      },
+      "viewer_relevance": "Apply normal CONFIDENCE, correct CORREL means, flexible COUNT types, and COUNTIFS without count-range.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.900 Part 1 §18.17.7.47, CONFIDENCE" },
+        { "spec": "MS-OI29500", "ref": "§2.1.902 Part 1 §18.17.7.49, CORREL" },
+        { "spec": "MS-OI29500", "ref": "§2.1.904 Part 1 §18.17.7.52, COUNT" },
+        { "spec": "MS-OI29500", "ref": "§2.1.905 Part 1 §18.17.7.53, COUNTA" },
+        { "spec": "MS-OI29500", "ref": "§2.1.906 Part 1 §18.17.7.56, COUNTIFS" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500StatisticalDatabase.discreteDistributions",
+      "kind": "value-space",
+      "subject": ["formula/CRITBINOM", "formula/NEGBINOMDIST", "formula/POISSON", "formula/PROB", "formula/LOGNORMDIST", "formula/NORMSDIST"],
+      "value": {
+        "critbinom_int": "number-trials is truncated to an integer",
+        "negbinom_p_endpoints": "success probability at 0 or 1 yields #NUM! under closed bounds",
+        "poisson_mean": "mean below zero yields #NUM! while zero mean is allowed; cumulative Poisson sum uses lambda^k in the factorial term",
+        "prob_sum": "probability masses must sum to exactly 1, not merely be below 1; individual probabilities may be outside 0-1",
+        "lognormdist": "returns lognormal cumulative probability, not an inverse cumulative value",
+        "normsdist": "returns cumulative standard normal probability for z, not a density with mean and sigma parameters"
+      },
+      "viewer_relevance": "Honor Excel discrete distribution truncation, Poisson series index, PROB normalization, and NORMSDIST cumulative behavior.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.913 Part 1 §18.17.7.64, CRITBINOM" },
+        { "spec": "MS-OI29500", "ref": "§2.1.999 Part 1 §18.17.7.225, NEGBINOMDIST" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1017 Part 1 §18.17.7.254, POISSON" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1023 Part 1 §18.17.7.260, PROB" },
+        { "spec": "MS-OI29500", "ref": "§2.1.989 Part 1 §18.17.7.201, LOGNORMDIST" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1002 Part 1 §18.17.7.231, NORMSDIST" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500StatisticalDatabase.devsqMeansMin",
+      "kind": "behavior",
+      "subject": ["formula/DEVSQ", "formula/GEOMEAN", "formula/HARMEAN", "formula/MIN", "formula/MINA"],
+      "value": {
+        "devsq_nonnumeric": "arrays or references with only text, logicals, or blanks yield #NUM!",
+        "geomean_nonpos": "any value less than or equal to zero yields #NUM!",
+        "harmean_nonpos": "any value less than or equal to zero yields #NUM!",
+        "min_smallest": "computes the smallest value in the list despite base wording about the largest"
+      },
+      "viewer_relevance": "Reject empty DEVSQ inputs, guard geometric and harmonic means, and treat MIN/MINA as minimum finders.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.931 Part 1 §18.17.7.89, DEVSQ" },
+        { "spec": "MS-OI29500", "ref": "§2.1.958 Part 1 §18.17.7.135, GEOMEAN" },
+        { "spec": "MS-OI29500", "ref": "§2.1.960 Part 1 §18.17.7.139, HARMEAN" },
+        { "spec": "MS-OI29500", "ref": "§2.1.994 Part 1 §18.17.7.212, MIN" },
+        { "spec": "MS-OI29500", "ref": "§2.1.995 Part 1 §18.17.7.213, MINA" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500StatisticalDatabase.regressionTrendLine",
+      "kind": "behavior",
+      "subject": ["formula/FORECAST", "formula/INTERCEPT", "formula/LINEST", "formula/LOGEST", "formula/SLOPE", "formula/PEARSON"],
+      "value": {
+        "forecast_means": "FORECAST uses sample values for x and y while bars denote means",
+        "intercept_vertical": "returns #DIV/0! when the regression line does not cross the y-axis; sample values vs means distinction matches FORECAST",
+        "linest_means_collinearity": "known-xs and known-ys sizes must match; collinear predictors receive zero coefficients and zero standard errors; intercept standard error is #N/A when const-flag forces zero intercept",
+        "logest_curve": "exponential curve uses b*(m^x) products, not b*m^x with mis-placed exponents; mismatched known arrays yield #REF!",
+        "slope_pearson_means": "SLOPE and PEARSON map bars to AVERAGE of known axes and points to individual observations"
+      },
+      "viewer_relevance": "Keep linear and log-linear regression statistics aligned with Excel mean versus observation mapping.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.955 Part 1 §18.17.7.126, FORECAST" },
+        { "spec": "MS-OI29500", "ref": "§2.1.976 Part 1 §18.17.7.170, INTERCEPT" },
+        { "spec": "MS-OI29500", "ref": "§2.1.985 Part 1 §18.17.7.195, LINEST" },
+        { "spec": "MS-OI29500", "ref": "§2.1.987 Part 1 §18.17.7.199, LOGEST" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1041 Part 1 §18.17.7.294, SLOPE" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1013 Part 1 §18.17.7.247, PEARSON" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500StatisticalDatabase.percentileRankRank",
+      "kind": "behavior",
+      "subject": ["formula/PERCENTILE", "formula/PERCENTRANK", "formula/RANK"],
+      "value": {
+        "percentile_empty": "empty array returns 0 instead of an undefined result",
+        "percentrank_sig": "significance is truncated to integer; values above 308 yield #DIV/0!",
+        "rank_missing": "returns #N/A when number is absent from number-list"
+      },
+      "viewer_relevance": "Return zero PERCENTILE on empty input, cap PERCENTRANK precision, and guard RANK membership.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.1014 Part 1 §18.17.7.248, PERCENTILE" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1015 Part 1 §18.17.7.249, PERCENTRANK" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1026 Part 1 §18.17.7.269, RANK" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500StatisticalDatabase.stdevVarFamily",
+      "kind": "behavior",
+      "subject": ["formula/STDEV", "formula/STDEVA", "formula/STDEVP", "formula/STDEVPA", "formula/VAR", "formula/VARA", "formula/VARP", "formula/VARPA"],
+      "value": {
+        "sample_size_guard": "sample dispersion functions return #DIV/0! when sample size is at most one",
+        "population_size_guard": "population dispersion functions return #DIV/0! when population size is zero",
+        "variable_mapping": "x denotes individual points, x-bar denotes AVERAGE over arguments, n denotes sample or population size as appropriate",
+        "stdevp_vs_stdeva_note": "for sample data use STDEV rather than STDEVP even when base text suggests STDEVA"
+      },
+      "viewer_relevance": "Map dispersion function symbols to means and sizes and surface Excel divide-by-zero guards.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.1042 Part 1 §18.17.7.299, STDEV" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1043 Part 1 §18.17.7.300, STDEVA" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1044 Part 1 §18.17.7.301, STDEVP" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1045 Part 1 §18.17.7.302, STDEVPA" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1062 Part 1 §18.17.7.338, VAR" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1063 Part 1 §18.17.7.339, VARA" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1064 Part 1 §18.17.7.340, VARP" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1065 Part 1 §18.17.7.341, VARPA" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500StatisticalDatabase.trimTestWeibullZ",
+      "kind": "value-space",
+      "subject": ["formula/TRIMMEAN", "formula/TTEST", "formula/WEIBULL", "formula/ZTEST"],
+      "value": {
+        "trimmean_percent": "percent at or above 1 yields #NUM!, not only above 1",
+        "ttest_type": "test-type must be 1, 2, or 3 or #NUM! results",
+        "weibull_name": "cumulative flag selects cumulative or density for WEIBULL itself, not GAMMADIST",
+        "ztest_sigma": "sigma less than or equal to zero yields #NUM!; sample mean maps to x-bar and hypothesized mean to test-value"
+      },
+      "viewer_relevance": "Apply Excel TRIMMEAN endpoint rule, TTEST type guard, WEIBULL naming, and ZTEST sigma checks.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.1056 Part 1 §18.17.7.330, TRIMMEAN" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1058 Part 1 §18.17.7.333, TTEST" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1068 Part 1 §18.17.7.346, WEIBULL" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1076 Part 1 §18.17.7.356, ZTEST" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500StatisticalDatabase.databaseFieldColumns",
+      "kind": "mapping",
+      "subject": ["formula/DAVERAGE", "formula/DCOUNT", "formula/DCOUNTA", "formula/DGET", "formula/DMAX", "formula/DMIN", "formula/DPRODUCT", "formula/DSTDEV", "formula/DSTDEVP", "formula/DSUM", "formula/DVAR", "formula/DVARP"],
+      "value": {
+        "field_role": "field names the data column to aggregate (average, count, extremum, product, sum, or dispersion), not merely the column receiving criteria"
+      },
+      "viewer_relevance": "Point D* functions at value columns when computing aggregates over filtered database rows.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.921 Part 1 §18.17.7.77, DAVERAGE" },
+        { "spec": "MS-OI29500", "ref": "§2.1.925 Part 1 §18.17.7.81, DCOUNT" },
+        { "spec": "MS-OI29500", "ref": "§2.1.926 Part 1 §18.17.7.82, DCOUNTA" },
+        { "spec": "MS-OI29500", "ref": "§2.1.932 Part 1 §18.17.7.90, DGET" },
+        { "spec": "MS-OI29500", "ref": "§2.1.934 Part 1 §18.17.7.92, DMAX" },
+        { "spec": "MS-OI29500", "ref": "§2.1.935 Part 1 §18.17.7.93, DMIN" },
+        { "spec": "MS-OI29500", "ref": "§2.1.939 Part 1 §18.17.7.97, DPRODUCT" },
+        { "spec": "MS-OI29500", "ref": "§2.1.940 Part 1 §18.17.7.98, DSTDEV" },
+        { "spec": "MS-OI29500", "ref": "§2.1.941 Part 1 §18.17.7.99, DSTDEVP" },
+        { "spec": "MS-OI29500", "ref": "§2.1.942 Part 1 §18.17.7.100, DSUM" },
+        { "spec": "MS-OI29500", "ref": "§2.1.944 Part 1 §18.17.7.102, DVAR" },
+        { "spec": "MS-OI29500", "ref": "§2.1.945 Part 1 §18.17.7.103, DVARP" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500StatisticalDatabase.dbDollarFracYear",
+      "kind": "behavior",
+      "subject": ["formula/DB", "formula/DOLLARDE", "formula/DOLLARFR", "formula/YEARFRAC"],
+      "value": {
+        "db_period_bounds": "returns #NUM! when period exceeds life with omitted or December month, or when period exceeds life plus one",
+        "db_month_arg": "optional month is a single bracketed argument without nested optional brackets",
+        "dollarde_scaling": "converts fractional-dollar securities by scaling fractional digits to the denominator then adding the integer part",
+        "dollarfr_scaling": "fractional part digit count follows denominator width; may use lowest power-of-ten numerator when exact ratio missing",
+        "yearfrac_basis": "uses embedded 30/360 and actual-day basis tables without a separate basis argument; clamps out-of-range serial dates to #NUM!; actual basis uses average year length across spanned years"
+      },
+      "viewer_relevance": "Implement declining-balance period limits, securities fractional dollars, and Excel YEARFRAC without a basis parameter.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.924 Part 1 §18.17.7.80, DB" },
+        { "spec": "MS-OI29500", "ref": "§2.1.937 Part 1 §18.17.7.95, DOLLARDE" },
+        { "spec": "MS-OI29500", "ref": "§2.1.938 Part 1 §18.17.7.96, DOLLARFR" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1072 Part 1 §18.17.7.352, YEARFRAC" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500StatisticalDatabase.fvPvPaymentTiming",
+      "kind": "behavior",
+      "subject": ["formula/FV", "formula/PV"],
+      "value": {
+        "type_truncation": "payment-timing type is not truncated to integer",
+        "type_nonzero": "any nonzero type acts like end-of-period flag 1",
+        "nper_truncation": "FV does not truncate nper to integer",
+        "optional_cashflows": "both payment and present value may be omitted on FV and yield zero future value",
+        "pv_type_default": "omitted type defaults to 0; nonzero type is allowed without forcing #NUM!"
+      },
+      "viewer_relevance": "Match Excel tolerant type handling and optional cashflow arguments in FV and PV.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.956 Part 1 §18.17.7.129, FV" },
+        { "spec": "MS-OI29500", "ref": "§2.1.1025 Part 1 §18.17.7.263, PV" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500StatisticalDatabase.ifNCubePivot",
+      "kind": "behavior",
+      "subject": ["formula/IF", "formula/N", "formula/GETPIVOTDATA", "formula/CUBEKPIMEMBER", "formula/CUBESET", "formula/CUBESETCOUNT"],
+      "value": {
+        "if_nesting": "true and false branches may nest IF without the seven-level limit",
+        "n_coercion": "arrays are not special-cased to zero; other non-numeric inputs still coerce to 0",
+        "getpivotdata_optional": "first field and item pair are optional",
+        "cube_kpi_properties": "KPI property 5 exposes server-side weight; property 6 returns the time-dimension member name for temporal context",
+        "cubeset_sort": "missing sort-by member when sort order demands it yields #N/A",
+        "cubesetcount_set": "non-set expression for set argument yields #N/A"
+      },
+      "viewer_relevance": "Support deep IF trees, N coercion, relaxed GETPIVOTDATA, and OLAP cube error paths.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.963 Part 1 §18.17.7.147, IF" },
+        { "spec": "MS-OI29500", "ref": "§2.1.998 Part 1 §18.17.7.223, N" },
+        { "spec": "MS-OI29500", "ref": "§2.1.959 Part 1 §18.17.7.137, GETPIVOTDATA" },
+        { "spec": "MS-OI29500", "ref": "§2.1.914 Part 1 §18.17.7.65, CUBEKPIMEMBER" },
+        { "spec": "MS-OI29500", "ref": "§2.1.915 Part 1 §18.17.7.69, CUBESET" },
+        { "spec": "MS-OI29500", "ref": "§2.1.916 Part 1 §18.17.7.70, CUBESETCOUNT" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
