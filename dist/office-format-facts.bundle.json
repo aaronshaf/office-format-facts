@@ -1,6 +1,6 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "5d59d524213e0800b5070d8ffbc6f11eb392ea2a153569d66233f2a40ac288f6",
+  "sources_sha256": "e09d2e01daefd0e1e485d00367208e4ff5faa5a7913a1db0d5eee1f860095251",
   "counts": {
     "fact_sets": 356,
     "facts": 5708,
@@ -35761,7 +35761,7 @@
               "text:illustration-index-entry-template (§8.4.3)",
               "text:object-index-entry-template (§8.6.3)",
               "text:table-index-entry-template (§8.5.3)",
-              "the table-of-contents entry template, text:table-of-content-entry-template (§8.3.3)",
+              "text:table-of-content-entry-template",
               "text:user-index-entry-template (§8.7.3)"
             ],
             "chapter_text_page": "text:index-entry-chapter, text:index-entry-text, and text:index-entry-page-number accept only the core six parents; they never appear in a bibliography template",
