@@ -42,7 +42,7 @@ def isSafeZipEntryChars : List Char → Bool
   | cs => hasNoBackslash cs && (splitSlashAux [] cs).all isSafeSegChars
 
 def isSafeZipEntryPath (p : String) : Bool :=
-  isSafeZipEntryChars p.data
+  isSafeZipEntryChars p.toList
 
 theorem hasNoBackslash_rejects (cs : List Char) (h : cs.contains '\\' = true) :
     hasNoBackslash cs = false := by

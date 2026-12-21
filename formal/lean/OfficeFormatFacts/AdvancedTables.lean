@@ -15,7 +15,7 @@ theorem nil_clears_inherited (tblBdr : Option String) :
 
 theorem direct_cell_border_wins (b : String) (h : b ≠ "nil") (tblBdr : Option String) :
     resolveEdgeBorder (some b) tblBdr = some b := by
-  simp [resolveEdgeBorder, h]
+  simp [resolveEdgeBorder]
 
 def resolveRowHeight (hRule : String) (specTwips contentTwips : Nat) : Nat :=
   match hRule with

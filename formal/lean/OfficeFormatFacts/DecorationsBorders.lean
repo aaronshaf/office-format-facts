@@ -25,7 +25,7 @@ def normalizeOoxmlColor (val : String) : Option String :=
   let cs := val.toList
   if val == "auto" then none
   else if cs.length == 6 && cs.all isHexDigit then
-    some ("#" ++ String.mk (cs.map upperHexChar))
+    some ("#" ++ String.ofList (cs.map upperHexChar))
   else none
 
 theorem auto_color_none : normalizeOoxmlColor "auto" = none := by decide

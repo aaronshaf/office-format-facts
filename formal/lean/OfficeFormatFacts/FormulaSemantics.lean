@@ -62,9 +62,9 @@ theorem epoch_1904_aligns_with_1900 (d : Nat) :
 /-- Strips a future-function prefix (`_xlfn._xlws.`, `_xlfn.`, or `_xlpm.`) from a stored
     function name. The longer `_xlfn._xlws.` prefix is tested first. -/
 def stripXlfnPrefix (fnName : String) : String :=
-  if startsWithK fnName "_xlfn._xlws." then fnName.drop 12
-  else if startsWithK fnName "_xlfn." then fnName.drop 6
-  else if startsWithK fnName "_xlpm." then fnName.drop 6
+  if startsWithK fnName "_xlfn._xlws." then (fnName.drop 12).toString
+  else if startsWithK fnName "_xlfn." then (fnName.drop 6).toString
+  else if startsWithK fnName "_xlpm." then (fnName.drop 6).toString
   else fnName
 
 theorem strip_xlfn_xlookup : stripXlfnPrefix "_xlfn.XLOOKUP" = "XLOOKUP" := by
