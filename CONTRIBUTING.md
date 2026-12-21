@@ -67,7 +67,7 @@ The hook compiles `tools/` and runs unit tests when `tools/src/*.ts` changes, va
 |---|---|
 | Node 22+ | Validation, generators, corpus/differential checks, similarity gate, TS harness |
 | Rust toolchain (optional) | Rust conformance harness |
-| [elan](https://github.com/leanprover/elan) + Lean 4.20 | `formal/lean` proofs |
+| [elan](https://github.com/leanprover/elan) + Lean 4 (version in `formal/lean/lean-toolchain`) | `formal/lean` proofs |
 | Java 17+ | Alloy analyzer |
 
 ## Corpus
