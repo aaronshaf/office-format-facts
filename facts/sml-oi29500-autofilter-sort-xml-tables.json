@@ -1,0 +1,218 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-oi29500-autofilter-sort-xml-tables",
+  "facts": [
+    {
+      "id": "sml.oi29500AutofilterSortXmlTables.dateGroupItemDefaults",
+      "kind": "default",
+      "subject": [
+        "worksheet/autoFilter/filterColumn/filters/dateGroupItem/@month",
+        "worksheet/autoFilter/filterColumn/filters/dateGroupItem/@day",
+        "worksheet/autoFilter/filterColumn/filters/dateGroupItem/@hour",
+        "worksheet/autoFilter/filterColumn/filters/dateGroupItem/@minute",
+        "worksheet/autoFilter/filterColumn/filters/dateGroupItem/@second"
+      ],
+      "value": {
+        "month": "1 when omitted",
+        "day": "1 when omitted",
+        "hour": "0 when omitted",
+        "minute": "0 when omitted",
+        "second": "0 when omitted"
+      },
+      "viewer_relevance": "Fill omitted date-group fields with month/day 1 and time fields 0 before evaluating filters.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.664 Part 1 §18.3.2.4 dateGroupItem (Date Grouping)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500AutofilterSortXmlTables.dynamicFilterValPair",
+      "kind": "behavior",
+      "subject": [
+        "worksheet/autoFilter/filterColumn/dynamicFilter/@val",
+        "worksheet/autoFilter/filterColumn/dynamicFilter/@maxVal"
+      ],
+      "value": {
+        "ordering": "val must be strictly less than maxVal when both are used",
+        "pairing": "val is required whenever maxVal is required",
+        "optional_maxVal": "when maxVal is not required it must be omitted from the file"
+      },
+      "viewer_relevance": "Reject dynamic filters where val is not below maxVal, require val with maxVal, and do not emit optional maxVal.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.665 Part 1 §18.3.2.5 dynamicFilter (Dynamic Filter)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500AutofilterSortXmlTables.filterValRequired",
+      "kind": "attributes",
+      "subject": "worksheet/autoFilter/filterColumn/filters/filter/@val",
+      "value": {
+        "val": "Excel requires the val attribute on each filter element"
+      },
+      "viewer_relevance": "Treat a filter entry without val as invalid for AutoFilter criteria.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.666 Part 1 §18.3.2.6 filter (Filter)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500AutofilterSortXmlTables.filterColumnColId",
+      "kind": "value-space",
+      "subject": "worksheet/autoFilter/filterColumn/@colId",
+      "value": {
+        "colId": "from 0 up to but not including the column count of the autoFilter ref region"
+      },
+      "viewer_relevance": "Bind colId to a zero-based index within the filtered ref width.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.667 Part 1 §18.3.2.7 filterColumn (AutoFilter Column)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500AutofilterSortXmlTables.filtersChoiceAndCalendar",
+      "kind": "behavior",
+      "subject": [
+        "worksheet/autoFilter/filterColumn/filters/filter",
+        "worksheet/autoFilter/filterColumn/filters/dateGroupItem",
+        "worksheet/autoFilter/filterColumn/filters/@calendarType"
+      ],
+      "value": {
+        "children": "each filters element uses either filter children or dateGroupItem children, not both in sequence",
+        "calendarType": "calendarType is ignored",
+        "saka": "calendarType value saka is treated like none"
+      },
+      "viewer_relevance": "Parse filters as a choice between value filters and date groups, ignore calendarType, and map saka to none.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.668 Part 1 §18.3.2.8 filters (Filter Criteria)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500AutofilterSortXmlTables.iconFilterIconId",
+      "kind": "value-space",
+      "subject": "worksheet/autoFilter/filterColumn/iconFilter/@iconId",
+      "value": {
+        "iconId": "must be less than the icon count defined by the parent icon set"
+      },
+      "viewer_relevance": "Clamp or reject iconId values that would index past the end of the chosen icon set.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.669 Part 1 §18.3.2.9 iconFilter (Icon Filter)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500AutofilterSortXmlTables.sortConditionCustomList",
+      "kind": "value-space",
+      "subject": "worksheet/sortState/sortCondition/@customList",
+      "value": {
+        "customList": "after expanding ST_Xstring escapes, the custom list text may occupy at most 255 UTF-16 code units"
+      },
+      "viewer_relevance": "Unescape customList before counting length and refuse sort keys longer than 255 UTF-16 units.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.658 Part 1 §18.3.1.91 sortCondition (Sort Condition)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500AutofilterSortXmlTables.tableStyleInfoNameAndStripes",
+      "kind": "default",
+      "subject": [
+        "table/tableStyleInfo/@name",
+        "table/tableStyleInfo/@showColumnStripes",
+        "table/tableStyleInfo/@showFirstColumn",
+        "table/tableStyleInfo/@showLastColumn",
+        "table/tableStyleInfo/@showRowStripes"
+      ],
+      "value": {
+        "name": "1 through 255 characters",
+        "showColumnStripes": "false when omitted",
+        "showFirstColumn": "false when omitted",
+        "showLastColumn": "false when omitted",
+        "showRowStripes": "false when omitted"
+      },
+      "viewer_relevance": "Default all tableStyleInfo stripe flags to off and keep the style name within 255 characters.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.682 Part 1 §18.5.1.5 tableStyleInfo (Table Style)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500AutofilterSortXmlTables.xmlColumnPrPaths",
+      "kind": "value-space",
+      "subject": [
+        "table/tableColumns/tableColumn/xmlColumnPr/@xpath",
+        "table/tableColumns/tableColumn/xmlColumnPr/@mapId"
+      ],
+      "value": {
+        "xpath": "decoded xpath shorter than 32000 characters",
+        "mapId": "greater than 0 and less than 2147483647"
+      },
+      "viewer_relevance": "Cap table-column xpath length after decoding and keep mapId in the open interval below 2147483647.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.684 Part 1 §18.5.1.7 xmlColumnPr (XML Column Properties)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500AutofilterSortXmlTables.xmlColumnPrDenormalized",
+      "kind": "behavior",
+      "subject": "table/tableColumns/tableColumn/xmlColumnPr/@denormalized",
+      "value": {
+        "denormalized": "the flag does not change behavior; Excel always repeats non-repeating mapped nodes down the column"
+      },
+      "viewer_relevance": "Always denormalize non-repeating XML nodes in table columns regardless of denormalized.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.684 Part 1 §18.5.1.7 xmlColumnPr (XML Column Properties)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500AutofilterSortXmlTables.singleXmlCellIds",
+      "kind": "value-space",
+      "subject": [
+        "worksheet/singleXmlCells/singleXmlCell/@id",
+        "worksheet/singleXmlCells/singleXmlCell/@connectionId"
+      ],
+      "value": {
+        "id": "from 1 through 4294967294 inclusive",
+        "connectionId": "at most 2147483647"
+      },
+      "viewer_relevance": "Keep singleXmlCell id in the unsigned range below 4294967295 and cap connectionId at 2147483647.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.685 Part 1 §18.5.2.1 singleXmlCell (Table Properties)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500AutofilterSortXmlTables.xmlCellPrUniqueName",
+      "kind": "attributes",
+      "subject": "worksheet/singleXmlCells/singleXmlCell/xmlCellPr/@uniqueName",
+      "value": {
+        "uniqueName": "required, 1 through 255 characters"
+      },
+      "viewer_relevance": "Require xmlCellPr uniqueName and reject empty or overlong values.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.686 Part 1 §18.5.2.3 xmlCellPr (Cell Properties)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.oi29500AutofilterSortXmlTables.xmlPrPathAndMap",
+      "kind": "value-space",
+      "subject": [
+        "worksheet/singleXmlCells/singleXmlCell/xmlPr/@xpath",
+        "worksheet/singleXmlCells/singleXmlCell/xmlPr/@mapId"
+      ],
+      "value": {
+        "xpath": "non-empty ST_Xstring with character count strictly below 32000",
+        "mapId": "from 1 through 2147483647 inclusive"
+      },
+      "viewer_relevance": "Reject blank xmlPr xpath strings, cap length below 32000, and keep mapId inside 1 through 2147483647.",
+      "provenance": [
+        { "spec": "MS-OI29500", "ref": "§2.1.687 Part 1 §18.5.2.4 xmlPr (Column XML Properties)" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}

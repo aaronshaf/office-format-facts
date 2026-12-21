@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "50ce22469543af4c996c89fb575312a1372b51118ae821f6222311d99539b3ce",
+  "sources_sha256": "d273e75fe91d84f729a9440229e64ef65449e6c5a2c4281e496be38d3a65704d",
   "counts": {
-    "fact_sets": 343,
-    "facts": 5454,
+    "fact_sets": 345,
+    "facts": 5492,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -88190,6 +88190,263 @@
         }
       ]
     },
+    "sml-oi29500-autofilter-sort-xml-tables": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-oi29500-autofilter-sort-xml-tables",
+      "facts": [
+        {
+          "id": "sml.oi29500AutofilterSortXmlTables.dateGroupItemDefaults",
+          "kind": "default",
+          "subject": [
+            "worksheet/autoFilter/filterColumn/filters/dateGroupItem/@month",
+            "worksheet/autoFilter/filterColumn/filters/dateGroupItem/@day",
+            "worksheet/autoFilter/filterColumn/filters/dateGroupItem/@hour",
+            "worksheet/autoFilter/filterColumn/filters/dateGroupItem/@minute",
+            "worksheet/autoFilter/filterColumn/filters/dateGroupItem/@second"
+          ],
+          "value": {
+            "month": "1 when omitted",
+            "day": "1 when omitted",
+            "hour": "0 when omitted",
+            "minute": "0 when omitted",
+            "second": "0 when omitted"
+          },
+          "viewer_relevance": "Fill omitted date-group fields with month/day 1 and time fields 0 before evaluating filters.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.664 Part 1 §18.3.2.4 dateGroupItem (Date Grouping)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500AutofilterSortXmlTables.dynamicFilterValPair",
+          "kind": "behavior",
+          "subject": [
+            "worksheet/autoFilter/filterColumn/dynamicFilter/@val",
+            "worksheet/autoFilter/filterColumn/dynamicFilter/@maxVal"
+          ],
+          "value": {
+            "ordering": "val must be strictly less than maxVal when both are used",
+            "pairing": "val is required whenever maxVal is required",
+            "optional_maxVal": "when maxVal is not required it must be omitted from the file"
+          },
+          "viewer_relevance": "Reject dynamic filters where val is not below maxVal, require val with maxVal, and do not emit optional maxVal.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.665 Part 1 §18.3.2.5 dynamicFilter (Dynamic Filter)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500AutofilterSortXmlTables.filterValRequired",
+          "kind": "attributes",
+          "subject": "worksheet/autoFilter/filterColumn/filters/filter/@val",
+          "value": {
+            "val": "Excel requires the val attribute on each filter element"
+          },
+          "viewer_relevance": "Treat a filter entry without val as invalid for AutoFilter criteria.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.666 Part 1 §18.3.2.6 filter (Filter)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500AutofilterSortXmlTables.filterColumnColId",
+          "kind": "value-space",
+          "subject": "worksheet/autoFilter/filterColumn/@colId",
+          "value": {
+            "colId": "from 0 up to but not including the column count of the autoFilter ref region"
+          },
+          "viewer_relevance": "Bind colId to a zero-based index within the filtered ref width.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.667 Part 1 §18.3.2.7 filterColumn (AutoFilter Column)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500AutofilterSortXmlTables.filtersChoiceAndCalendar",
+          "kind": "behavior",
+          "subject": [
+            "worksheet/autoFilter/filterColumn/filters/filter",
+            "worksheet/autoFilter/filterColumn/filters/dateGroupItem",
+            "worksheet/autoFilter/filterColumn/filters/@calendarType"
+          ],
+          "value": {
+            "children": "each filters element uses either filter children or dateGroupItem children, not both in sequence",
+            "calendarType": "calendarType is ignored",
+            "saka": "calendarType value saka is treated like none"
+          },
+          "viewer_relevance": "Parse filters as a choice between value filters and date groups, ignore calendarType, and map saka to none.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.668 Part 1 §18.3.2.8 filters (Filter Criteria)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500AutofilterSortXmlTables.iconFilterIconId",
+          "kind": "value-space",
+          "subject": "worksheet/autoFilter/filterColumn/iconFilter/@iconId",
+          "value": {
+            "iconId": "must be less than the icon count defined by the parent icon set"
+          },
+          "viewer_relevance": "Clamp or reject iconId values that would index past the end of the chosen icon set.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.669 Part 1 §18.3.2.9 iconFilter (Icon Filter)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500AutofilterSortXmlTables.sortConditionCustomList",
+          "kind": "value-space",
+          "subject": "worksheet/sortState/sortCondition/@customList",
+          "value": {
+            "customList": "after expanding ST_Xstring escapes, the custom list text may occupy at most 255 UTF-16 code units"
+          },
+          "viewer_relevance": "Unescape customList before counting length and refuse sort keys longer than 255 UTF-16 units.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.658 Part 1 §18.3.1.91 sortCondition (Sort Condition)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500AutofilterSortXmlTables.tableStyleInfoNameAndStripes",
+          "kind": "default",
+          "subject": [
+            "table/tableStyleInfo/@name",
+            "table/tableStyleInfo/@showColumnStripes",
+            "table/tableStyleInfo/@showFirstColumn",
+            "table/tableStyleInfo/@showLastColumn",
+            "table/tableStyleInfo/@showRowStripes"
+          ],
+          "value": {
+            "name": "1 through 255 characters",
+            "showColumnStripes": "false when omitted",
+            "showFirstColumn": "false when omitted",
+            "showLastColumn": "false when omitted",
+            "showRowStripes": "false when omitted"
+          },
+          "viewer_relevance": "Default all tableStyleInfo stripe flags to off and keep the style name within 255 characters.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.682 Part 1 §18.5.1.5 tableStyleInfo (Table Style)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500AutofilterSortXmlTables.xmlColumnPrPaths",
+          "kind": "value-space",
+          "subject": [
+            "table/tableColumns/tableColumn/xmlColumnPr/@xpath",
+            "table/tableColumns/tableColumn/xmlColumnPr/@mapId"
+          ],
+          "value": {
+            "xpath": "decoded xpath shorter than 32000 characters",
+            "mapId": "greater than 0 and less than 2147483647"
+          },
+          "viewer_relevance": "Cap table-column xpath length after decoding and keep mapId in the open interval below 2147483647.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.684 Part 1 §18.5.1.7 xmlColumnPr (XML Column Properties)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500AutofilterSortXmlTables.xmlColumnPrDenormalized",
+          "kind": "behavior",
+          "subject": "table/tableColumns/tableColumn/xmlColumnPr/@denormalized",
+          "value": {
+            "denormalized": "the flag does not change behavior; Excel always repeats non-repeating mapped nodes down the column"
+          },
+          "viewer_relevance": "Always denormalize non-repeating XML nodes in table columns regardless of denormalized.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.684 Part 1 §18.5.1.7 xmlColumnPr (XML Column Properties)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500AutofilterSortXmlTables.singleXmlCellIds",
+          "kind": "value-space",
+          "subject": [
+            "worksheet/singleXmlCells/singleXmlCell/@id",
+            "worksheet/singleXmlCells/singleXmlCell/@connectionId"
+          ],
+          "value": {
+            "id": "from 1 through 4294967294 inclusive",
+            "connectionId": "at most 2147483647"
+          },
+          "viewer_relevance": "Keep singleXmlCell id in the unsigned range below 4294967295 and cap connectionId at 2147483647.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.685 Part 1 §18.5.2.1 singleXmlCell (Table Properties)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500AutofilterSortXmlTables.xmlCellPrUniqueName",
+          "kind": "attributes",
+          "subject": "worksheet/singleXmlCells/singleXmlCell/xmlCellPr/@uniqueName",
+          "value": {
+            "uniqueName": "required, 1 through 255 characters"
+          },
+          "viewer_relevance": "Require xmlCellPr uniqueName and reject empty or overlong values.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.686 Part 1 §18.5.2.3 xmlCellPr (Cell Properties)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500AutofilterSortXmlTables.xmlPrPathAndMap",
+          "kind": "value-space",
+          "subject": [
+            "worksheet/singleXmlCells/singleXmlCell/xmlPr/@xpath",
+            "worksheet/singleXmlCells/singleXmlCell/xmlPr/@mapId"
+          ],
+          "value": {
+            "xpath": "non-empty ST_Xstring with character count strictly below 32000",
+            "mapId": "from 1 through 2147483647 inclusive"
+          },
+          "viewer_relevance": "Reject blank xmlPr xpath strings, cap length below 32000, and keep mapId inside 1 through 2147483647.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.687 Part 1 §18.5.2.4 xmlPr (Column XML Properties)"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "sml-oi29500-date-time-functions": {
       "$schema": "./facts.schema.json",
       "fact_set": "sml-oi29500-date-time-functions",
@@ -93313,6 +93570,517 @@
             {
               "spec": "MS-OI29500",
               "ref": "§2.1.720 Part 1 §18.8.42 tableStyles (Table Styles)"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "sml-oi29500-views-protection-scenarios-ole": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "sml-oi29500-views-protection-scenarios-ole",
+      "facts": [
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.cellSmartTagPrStringCaps",
+          "kind": "value-space",
+          "subject": [
+            "worksheet/sheetData/row/c/cellSmartTags/cellSmartTag/cellSmartTagPr/@key",
+            "worksheet/sheetData/row/c/cellSmartTags/cellSmartTag/cellSmartTagPr/@val"
+          ],
+          "value": {
+            "key": "at most 255 characters",
+            "val": "at most 255 characters"
+          },
+          "viewer_relevance": "Truncate or reject smart-tag property key and val strings beyond 255 characters.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.592 Part 1 §18.3.1.6 cellSmartTagPr (Smart Tag Properties)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.cellSmartTagsSingleChild",
+          "kind": "value-space",
+          "subject": "worksheet/sheetData/row/c/cellSmartTags/cellSmartTag",
+          "value": {
+            "count": "Excel keeps at most one cellSmartTag under cellSmartTags"
+          },
+          "viewer_relevance": "After the first cellSmartTag on a cell, ignore any additional siblings.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.593 Part 1 §18.3.1.7 cellSmartTags (Cell Smart Tags)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.cellWatchUniqueRef",
+          "kind": "behavior",
+          "subject": "worksheet/cellWatches/cellWatch/@r",
+          "value": {
+            "uniqueness": "every cellWatch r value must differ within the cellWatches list"
+          },
+          "viewer_relevance": "Treat duplicate cell-watch references as invalid or dedupe to a single watch per address.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.594 Part 1 §18.3.1.8 cellWatch (Cell Watch Item)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.chartsheetDrawingHFSkipped",
+          "kind": "behavior",
+          "subject": "chartsheet/drawingHF",
+          "value": {
+            "rule": "Excel does not load a drawingHF child on a chart sheet"
+          },
+          "viewer_relevance": "Skip drawingHF on chartsheet; it has no effect in Excel.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.597 Part 1 §18.3.1.12 chartsheet (Chart Sheet)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.colorAttributeBounds",
+          "kind": "value-space",
+          "subject": [
+            "worksheet/conditionalFormatting/*/color/@indexed",
+            "worksheet/conditionalFormatting/*/color/@tint",
+            "worksheet/conditionalFormatting/*/color/@theme"
+          ],
+          "value": {
+            "usage": "the color element appears wherever the parent formatting model allows it, not only on data bars and color scales",
+            "indexed": "at most 255",
+            "tint": "from -1 through 1 inclusive",
+            "theme": "zero-based clrScheme index at most 255"
+          },
+          "viewer_relevance": "Clamp color indexed and theme indexes to 255, keep tint in [-1, 1], and accept color outside data-bar contexts.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.600 Part 1 §18.3.1.15 color (Data Bar Color)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.controlPrActiveXIgnores",
+          "kind": "behavior",
+          "subject": "worksheet/controls/control/controlPr",
+          "value": {
+            "read_write": "recalcAlways is never read or written for ActiveX hosts",
+            "no_effect": "autoFill, autoLine, autoPict, defaultSize, disabled, macro, and uiObject do not change ActiveX control behavior",
+            "cf_attribute": "cf is ignored at load and omitted on save for ActiveX"
+          },
+          "viewer_relevance": "Treat most controlPr switches as inert on ActiveX, and do not expect cf or recalcAlways to survive round trip.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.604 Part 1 §18.3.1.20 controlPr (Embedded Control Properties)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.controlPrFormIgnores",
+          "kind": "behavior",
+          "subject": "worksheet/controls/control/controlPr",
+          "value": {
+            "runtime_inert": "autoFill, autoLine, defaultSize, disabled, recalcAlways, and uiObject never affect form-control rendering or macro dispatch",
+            "linking_inert": "id, linkedCell, and listFillRange are ignored for form controls",
+            "save_drops": "autoPict, cf, id, linkedCell, listFillRange, and recalcAlways are stripped when saving form-control controlPr"
+          },
+          "viewer_relevance": "Ignore linking and chrome flags on form-control controlPr, and expect several attributes to vanish on export.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.604 Part 1 §18.3.1.20 controlPr (Embedded Control Properties)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.customPrNameUniqueness",
+          "kind": "behavior",
+          "subject": "worksheet/customProperties/customPr/@name",
+          "value": {
+            "uniqueness": "name values must be unique when compared without case"
+          },
+          "viewer_relevance": "Reject a second customPr whose name only differs by letter case.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.606 Part 1 §18.3.1.22 customPr (Custom Property)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.customSheetViewScaleAsZoom",
+          "kind": "behavior",
+          "subject": [
+            "worksheet/customSheetViews/customSheetView/@scale",
+            "chartsheet/customSheetViews/customSheetView/@scale"
+          ],
+          "value": {
+            "scale": "the scale attribute drives on-screen zoom, not print scale, on both worksheet and chart-sheet custom views"
+          },
+          "viewer_relevance": "Map customSheetView scale to zoom percentage rather than print scaling.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.607 Part 1 §18.3.1.24 customSheetView (Custom Chart Sheet View)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.608 Part 1 §18.3.1.25 customSheetView (Custom Sheet View)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.customSheetViewWorksheetExtras",
+          "kind": "value-space",
+          "subject": [
+            "worksheet/customSheetViews/customSheetView/@colorId",
+            "worksheet/customSheetViews/customSheetView/@scale",
+            "worksheet/customSheetViews/customSheetView/@guid"
+          ],
+          "value": {
+            "colorId": "unsigned value at most 64, tinting gridlines only in the custom view",
+            "scale": "normally 10 through 400, but zero means automatic zoom",
+            "guid": "must be a non-null GUID (not all-zero)"
+          },
+          "viewer_relevance": "Cap worksheet custom-view colorId at 64 for gridlines, accept scale 0 as auto, and require a real guid.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.608 Part 1 §18.3.1.25 customSheetView (Custom Sheet View)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.customSheetViewsChildCap",
+          "kind": "value-space",
+          "subject": [
+            "worksheet/customSheetViews/customSheetView",
+            "chartsheet/customSheetViews/customSheetView"
+          ],
+          "value": {
+            "count": "at most 2147483647 customSheetView children"
+          },
+          "viewer_relevance": "Stop reading custom sheet views after 2147483647 entries on worksheet or chart sheet.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.609 Part 1 §18.3.1.26 customSheetViews (Custom Chart Sheet Views)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.610 Part 1 §18.3.1.27 customSheetViews (Custom Sheet Views)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.dataConsolidateLeftLabels",
+          "kind": "behavior",
+          "subject": "worksheet/dataConsolidate/@startLabels",
+          "value": {
+            "attribute": "Excel reads and writes leftLabels instead of the startLabels attribute name"
+          },
+          "viewer_relevance": "When consolidating, bind the left-label flag to leftLabels rather than startLabels.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.612 Part 1 §18.3.1.29 dataConsolidate (Data Consolidate)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.dialogsheetChildRules",
+          "kind": "behavior",
+          "subject": [
+            "dialogsheet/drawing",
+            "dialogsheet/legacyDrawing",
+            "dialogsheet/drawingHF"
+          ],
+          "value": {
+            "drawing": "Excel never persists a drawing element on a dialog sheet",
+            "legacyDrawing": "legacyDrawing is required even though the schema marks it optional",
+            "drawingHF": "drawingHF is ignored on dialog sheets"
+          },
+          "viewer_relevance": "Expect legacyDrawing on dialogsheet, omit drawing on save, and ignore drawingHF.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.615 Part 1 §18.3.1.34 dialogsheet (Dialog Sheet)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.dataValidationFormulaGrammar",
+          "kind": "behavior",
+          "subject": [
+            "worksheet/dataValidations/dataValidation/formula1",
+            "worksheet/dataValidations/dataValidation/formula2"
+          ],
+          "value": {
+            "grammar": "formula1 and formula2 text must follow the data-validation formula grammar rather than a generic formula string",
+            "xml_space": "xml:space on either element follows XML 1.0 whitespace preservation rules"
+          },
+          "viewer_relevance": "Parse validation formulas with the dedicated data-validation grammar and honor xml:space on formula1 and formula2.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.624 Part 1 §18.3.1.44 formula1 (Formula 1)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.625 Part 1 §18.3.1.45 formula2 (Formula 2)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.inputCellsScenarioBehavior",
+          "kind": "behavior",
+          "subject": [
+            "worksheet/scenarios/scenario/inputCells/@val",
+            "worksheet/scenarios/scenario/inputCells/@numFmtId",
+            "worksheet/scenarios/scenario/inputCells/@deleted"
+          ],
+          "value": {
+            "val": "at most 255 characters after decoding",
+            "numFmtId_default": "missing numFmtId is 0",
+            "numFmtId_role": "stores the number format that was shown when the scenario input was captured",
+            "deleted": "cells marked deleted=true still participate when a scenario runs"
+          },
+          "viewer_relevance": "Cap scenario input values at 255 decoded characters, default numFmtId to 0, and include deleted input cells at run time.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.629 Part 1 §18.3.1.52 inputCells (Input Cells)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.objectPrDisabledIgnored",
+          "kind": "behavior",
+          "subject": "worksheet/oleObjects/oleObject/objectPr/@disabled",
+          "value": {
+            "disabled": "macros may still run even when disabled is true"
+          },
+          "viewer_relevance": "Do not block embedded-object macros based solely on objectPr disabled.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.632 Part 1 §18.3.1.56 objectPr (Embedded Object Properties)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.oleObjectShapeAndIds",
+          "kind": "value-space",
+          "subject": [
+            "worksheet/oleObjects/oleObject/@progId",
+            "worksheet/oleObjects/oleObject/@link",
+            "worksheet/oleObjects/oleObject/@shapeId"
+          ],
+          "value": {
+            "progId": "fewer than 39 characters, must not start with a digit, and may contain only letters, digits, and periods",
+            "link": "must be a worksheet formula with decoded length at most 8192",
+            "shapeId": "from 1 through 67098623 and must reference a Picture drawing shape"
+          },
+          "viewer_relevance": "Validate progId like an OLE program id, parse link as a formula, and bind shapeId to a picture in the drawing part.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.635 Part 1 §18.3.1.59 oleObject (Embedded Object)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.oleObjectOfficeExtensions",
+          "kind": "attributes",
+          "subject": [
+            "worksheet/oleObjects/oleObject/@ObjectID",
+            "worksheet/oleObjects/oleObject/@DrawAspect",
+            "worksheet/oleObjects/oleObject/@Type"
+          ],
+          "value": {
+            "ObjectID": "unique string id for the embedded object",
+            "DrawAspect": "Office name for dvAspect, using ST_OLEDrawAspect values",
+            "Type": "defines whether the OLE payload is embedded in the package or linked externally (ST_OLEType)"
+          },
+          "viewer_relevance": "Honor ObjectID, DrawAspect, and Type alongside standard oleObject attributes when present.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.635 Part 1 §18.3.1.59 oleObject (Embedded Object)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.oleObjectsCountCap",
+          "kind": "value-space",
+          "subject": "worksheet/oleObjects/oleObject",
+          "value": {
+            "count": "at most 65535 oleObject children"
+          },
+          "viewer_relevance": "Stop loading embedded objects after 65535 oleObject entries per sheet.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.636 Part 1 §18.3.1.60 oleObjects (Embedded Objects)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.protectedRangeNameRules",
+          "kind": "value-space",
+          "subject": [
+            "worksheet/protectedRanges/protectedRange/@name",
+            "worksheet/protectedRanges/protectedRange/@sqref"
+          ],
+          "value": {
+            "name_uniqueness": "unique within the protectedRanges list",
+            "name_lexical": "starts with a letter; otherwise letters, digits, spaces, underscore, period, backslash, or question mark only",
+            "name_length": "1 through 255 characters in Excel",
+            "sqref": "at least one reference is required in sqref"
+          },
+          "viewer_relevance": "Enforce Excel naming rules on protected-range titles and reject an empty sqref list.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.643 Part 1 §18.3.1.71 protectedRange (Protected Range)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.protectedRangeSecurityDescriptor",
+          "kind": "behavior",
+          "subject": "worksheet/protectedRanges/protectedRange/securityDescriptor",
+          "value": {
+            "support": "securityDescriptor under protectedRange is unsupported and ignored"
+          },
+          "viewer_relevance": "Drop securityDescriptor children on protectedRange; Excel does not apply them.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.643 Part 1 §18.3.1.71 protectedRange (Protected Range)"
+            },
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.648 Part 1 §18.3.1.77 securityDescriptor (Security Descriptor)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.scenarioLimits",
+          "kind": "value-space",
+          "subject": [
+            "worksheet/scenarios/scenario/@count",
+            "worksheet/scenarios/scenario/inputCells",
+            "worksheet/scenarios/scenario/@name",
+            "worksheet/scenarios/scenario/@user",
+            "worksheet/scenarios/scenario/@comment"
+          ],
+          "value": {
+            "count": "from 1 through 32",
+            "inputCells": "at most 32 inputCells children per scenario",
+            "name": "at most 255 decoded characters, unique per worksheet (duplicates allowed across sheets)",
+            "user": "1 through 54 decoded characters",
+            "comment": "at most 255 decoded characters"
+          },
+          "viewer_relevance": "Cap scenarios at 32 input cells, enforce per-sheet name uniqueness, and clamp user and comment lengths.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.646 Part 1 §18.3.1.75 scenario (Scenario)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.scenariosCurrentShow",
+          "kind": "value-space",
+          "subject": [
+            "worksheet/scenarios/@current",
+            "worksheet/scenarios/@show"
+          ],
+          "value": {
+            "current": "must be less than the number of scenario children",
+            "show": "must be less than the number of scenario children"
+          },
+          "viewer_relevance": "Treat current and show indexes as invalid when they reach or exceed the scenario count.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.647 Part 1 §18.3.1.76 scenarios (Scenarios)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.chartSheetProtectionContent",
+          "kind": "behavior",
+          "subject": "chartsheet/sheetProtection/@content",
+          "value": {
+            "content": "chart elements remain editable even when content equals true"
+          },
+          "viewer_relevance": "Do not lock chart object editing on a chart sheet based only on sheetProtection content=true.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.653 Part 1 §18.3.1.84 sheetProtection (Chart Sheet Protection)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "sml.oi29500ViewsProtectionScenariosOle.webPublishItemFields",
+          "kind": "value-space",
+          "subject": [
+            "worksheet/webPublishItems/webPublishItem/@title",
+            "worksheet/webPublishItems/webPublishItem/@destinationFile",
+            "worksheet/webPublishItems/webPublishItem/@divId",
+            "worksheet/webPublishItems/webPublishItem/@id",
+            "worksheet/webPublishItems/webPublishItem/@sourceObject",
+            "worksheet/webPublishItems/webPublishItem/@sourceRef"
+          ],
+          "value": {
+            "title": "fewer than 255 characters",
+            "destinationFile": "non-empty string shorter than 255 characters",
+            "divId": "non-empty string shorter than 255 characters",
+            "id": "from 1 through 2147483647",
+            "sourceObject": "required and must follow defined-name rules when sourceType is pivotTable, query, or label; absent for other source types",
+            "sourceRef": "required when sourceType is range, absent otherwise",
+            "sourceObject_name_rules": "when present, sourceObject obeys defined-name naming rules"
+          },
+          "viewer_relevance": "Clamp web-publish string fields, gate sourceObject and sourceRef by sourceType, and validate sourceObject like a defined name.",
+          "provenance": [
+            {
+              "spec": "MS-OI29500",
+              "ref": "§2.1.661 Part 1 §18.3.1.97 webPublishItem (Web Publishing Item)"
             }
           ],
           "confidence": "spec-stated"
