@@ -1,0 +1,479 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "sml-xlsx-conditional-format-ext",
+  "facts": [
+    {
+      "id": "sml.xlsxCfExt.chapterRole",
+      "kind": "content-model",
+      "subject": ["CT_ConditionalFormattings", "CT_ConditionalFormatting", "CT_CfRule", "conditional formatting extension"],
+      "value": "The conditional formatting extension is a three-tier tree: a container lists per-range blocks, each block binds one range to an ordered list of rules, and each rule selects one presentation kind (color scale, data bar, icon set, or a differential format). Pivot-scoped formatting uses a separate block type that points back into the same rule list.",
+      "viewer_relevance": "Build the sheet's conditional formatting model from this tree: resolve ranges at the block level and evaluate rules in priority order within it.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.1 CT_ConditionalFormattings, §2.6.2 CT_ConditionalFormatting, §2.6.27 CT_CfRule, §2.6.50 CT_ConditionalFormat" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.namespace",
+      "kind": "namespace",
+      "subject": ["target namespace", "conditional formatting vocabulary"],
+      "value": {
+        "namespace_host": "schemas.microsoft.com",
+        "namespace_path": "office/spreadsheetml/2009/9/main"
+      },
+      "viewer_relevance": "These conditional formatting elements live in the 2009 Excel extension vocabulary. Match on this namespace rather than the base SpreadsheetML main namespace.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.1 CT_ConditionalFormattings, §2.6.2 CT_ConditionalFormatting" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.containerCardinality",
+      "kind": "content-model",
+      "subject": ["CT_ConditionalFormattings", "conditionalFormatting"],
+      "value": "The container must hold at least one conditionalFormatting child and places no upper limit on how many it holds.",
+      "viewer_relevance": "An empty container is malformed. Treat any number of blocks as valid and iterate all of them.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.1 CT_ConditionalFormattings" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.blockChildOrder",
+      "kind": "content-model",
+      "subject": ["CT_ConditionalFormatting", "child sequence"],
+      "value": "A block's children follow a fixed sequence: zero or more cfRule elements, then at most one sqref element naming the target range, then at most one extLst element for extensibility.",
+      "viewer_relevance": "Parse by position: rules come first and the range element follows them. A block with no rules is structurally legal but has nothing to draw.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.2 CT_ConditionalFormatting" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.blockPivotFlag",
+      "kind": "attribute",
+      "subject": ["CT_ConditionalFormatting", "pivot"],
+      "value": {
+        "type": "boolean",
+        "default": false,
+        "true_meaning": "the range only covers cells inside a PivotTable data area",
+        "false_meaning": "the range may cover cells outside any PivotTable data area"
+      },
+      "viewer_relevance": "When the flag is true, intersect the block's range with the PivotTable data area before painting. Without the flag, paint the range as ordinary cells.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.2 CT_ConditionalFormatting" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.ruleChildOrder",
+      "kind": "content-model",
+      "subject": ["CT_CfRule", "child sequence"],
+      "value": "A rule's children, in order, are: up to three f formula elements, then at most one colorScale, at most one dataBar, at most one iconSet, at most one dxf differential format, and at most one extLst.",
+      "viewer_relevance": "A rule carries at most one visual payload. Read its formulas first, then the single payload element that matches its type.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.27 CT_CfRule" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.ruleFormulaGrammar",
+      "kind": "invariant",
+      "subject": ["CT_CfRule", "xm:f", "formula grammar"],
+      "value": {
+        "must_follow": "the general formula grammar",
+        "excluded_productions": ["ref-infix-operator", "book-prefix", "local-cell-reference", "array-constant", "bang-reference", "bang-name", "sheet-range-reference", "structure-reference"],
+        "also_forbidden": "a formula that matches the single-sheet-area production"
+      },
+      "viewer_relevance": "Rule formulas are evaluated in the context of the block's range, so reject any formula that depends on book-level prefixes, array literals, structured table references or a bare single-sheet area. Such formulas are not valid in a rule.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.27 CT_CfRule" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.ruleFormulaSemantics",
+      "kind": "behavior",
+      "subject": ["CT_CfRule", "type", "formula truthiness"],
+      "value": {
+        "cellIs": "takes one formula, or two when the operator is between or notBetween; the result compares each cell against the operand or operands",
+        "expression_and_text_types": "a formula that yields zero hides the formatting and a nonzero result shows it",
+        "colorScale_dataBar_iconSet": "a zero result hides the formatting; a nonzero result, or the absence of any formula, shows it"
+      },
+      "viewer_relevance": "Only the cellIs type binds its formula count to the comparison operator. For the formula-driven types, the truthiness of the formula result decides visibility; for the visual types, a missing formula means the formatting always applies.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.27 CT_CfRule" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.ruleTypeChildBinding",
+      "kind": "invariant",
+      "subject": ["CT_CfRule", "type", "colorScale", "dataBar", "iconSet", "dxf"],
+      "value": {
+        "colorScale": "colorScale child present exactly when type is colorScale",
+        "dataBar": "dataBar child present exactly when type is dataBar",
+        "iconSet": "iconSet child present exactly when type is iconSet",
+        "dxf": "dxf child must be absent when type is colorScale, dataBar or iconSet, and must be absent when the rule has no priority attribute"
+      },
+      "viewer_relevance": "Use the type attribute to pick the payload. A mismatch between type and payload element means the rule is inconsistent and should be skipped.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.27 CT_CfRule" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.rulePriority",
+      "kind": "invariant",
+      "subject": ["CT_CfRule", "priority"],
+      "value": {
+        "type": "int",
+        "min_exclusive": 0,
+        "unique_across": "every rule in the same worksheet part, including extension records",
+        "order": "ascending; the smallest value is applied first"
+      },
+      "viewer_relevance": "Sort a sheet's rules by this value to get evaluation order. Duplicated values in one worksheet make the priority order ambiguous.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.27 CT_CfRule" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.ruleExtensionRecord",
+      "kind": "behavior",
+      "subject": ["CT_CfRule", "priority", "id", "dataBar", "extension record"],
+      "value": "A rule without a priority attribute is an extension record that supplies extra data-bar settings for the main rule whose id matches. Such a record must carry a dataBar child. If neither priority nor id is present, or the id matches no main rule, the record and its dataBar child are ignored. When priority is present, the id attribute is ignored.",
+      "viewer_relevance": "Join data-bar extension records to their main rules by id before reading data-bar geometry. Drop orphaned records instead of guessing.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.27 CT_CfRule, §2.6.30 CT_DataBar" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.ruleIdAttribute",
+      "kind": "attribute",
+      "subject": ["CT_CfRule", "id"],
+      "value": {
+        "type": "ST_Guid",
+        "optional": true,
+        "role": "identifier used to link extension records to main rules, and to link pivot formatting blocks to their rule"
+      },
+      "viewer_relevance": "Store the GUID as the rule's stable key when it is present. Absence is normal for ordinary rules that carry a priority.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.27 CT_CfRule, §2.6.50 CT_ConditionalFormat" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.ruleDefaults",
+      "kind": "default",
+      "subject": ["CT_CfRule", "stopIfTrue", "aboveAverage", "percent", "bottom", "equalAverage", "activePresent"],
+      "value": {
+        "stopIfTrue": false,
+        "aboveAverage": true,
+        "percent": false,
+        "bottom": false,
+        "equalAverage": false,
+        "activePresent": false
+      },
+      "viewer_relevance": "When these attributes are omitted, use the listed values. Note that aboveAverage defaults to true, so an aboveAverage rule without the attribute still means above-average.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.27 CT_CfRule" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.ruleStopIfTrueBehavior",
+      "kind": "behavior",
+      "subject": ["CT_CfRule", "stopIfTrue"],
+      "value": "When stopIfTrue is true and this rule matches a cell, evaluation of lower-priority rules for that cell is skipped. When it is false, lower-priority rules keep being evaluated for that cell.",
+      "viewer_relevance": "Implement the short-circuit per cell, not per range, so that other cells still see every rule.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.27 CT_CfRule" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.ruleActivePresentInvariant",
+      "kind": "invariant",
+      "subject": ["CT_CfRule", "activePresent", "formula", "type"],
+      "value": "activePresent must be true if and only if the rule has a formula and its type is colorScale, dataBar or iconSet.",
+      "viewer_relevance": "Use this flag as a consistency check on visual rules whose formula is optional. It does not change how the rule is drawn.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.27 CT_CfRule" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.ruleTypeGatedAttributes",
+      "kind": "invariant",
+      "subject": ["CT_CfRule", "operator", "text", "timePeriod", "rank", "percent", "bottom", "aboveAverage", "stdDev", "equalAverage"],
+      "value": {
+        "operator": "only when type is cellIs",
+        "text": "only when type is beginsWith, containsText, endsWith or notContainsText",
+        "timePeriod": "only when type is timePeriod",
+        "rank_percent_bottom": "only when type is top10",
+        "aboveAverage": "only when type is aboveAverage",
+        "equalAverage_stdDev": "only when type is aboveAverage; stdDev is additionally forbidden when equalAverage is true"
+      },
+      "viewer_relevance": "Read each type-specific attribute only for its matching type. An attribute present on a different type is stray and should be ignored.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.27 CT_CfRule" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.ruleTop10Rank",
+      "kind": "value-space",
+      "subject": ["CT_CfRule", "type top10", "rank", "percent", "bottom"],
+      "value": {
+        "rank_when_percent_true": { "min_inclusive": 0, "max_inclusive": 100, "unit": "percent of cells in range" },
+        "rank_when_percent_false": { "min_inclusive": 1, "max_inclusive": 1000, "unit": "number of cells" },
+        "bottom_true": "formats the lowest values",
+        "bottom_false": "formats the highest values"
+      },
+      "viewer_relevance": "Interpret rank as a percentage or a count depending on percent, then select the high or low end depending on bottom. Clamp or reject ranks outside the band for the chosen unit.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.27 CT_CfRule" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.ruleAboveAverageMatrix",
+      "kind": "value-space",
+      "subject": ["CT_CfRule", "type aboveAverage", "aboveAverage", "equalAverage", "stdDev"],
+      "value": {
+        "aboveAverage_true_equalAverage_true": "cells at or above the range average",
+        "aboveAverage_false_equalAverage_true": "cells at or below the range average",
+        "aboveAverage_true_equalAverage_false": "cells above the average plus stdDev times the standard deviation",
+        "aboveAverage_false_equalAverage_false": "cells below the average minus stdDev times the standard deviation",
+        "stdDev": { "type": "int", "used_when": "equalAverage is false" }
+      },
+      "viewer_relevance": "Choose the comparison from the pair of booleans; stdDev only matters in the two non-equal cases.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.27 CT_CfRule" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.cfvoTypeEnum",
+      "kind": "value-space",
+      "subject": ["CT_Cfvo", "type", "ST_CfvoType"],
+      "value": {
+        "enumeration": ["num", "percent", "max", "min", "formula", "percentile", "autoMin", "autoMax"],
+        "meanings": {
+          "num": "a fixed number X",
+          "percent": "the range minimum plus X percent of the span between minimum and maximum",
+          "max": "the largest value in the range",
+          "min": "the smallest value in the range",
+          "formula": "the value of the formula, with X taken from the formula result",
+          "percentile": "the value at the X-th percentile of the range",
+          "autoMin": "the smaller of zero and the range minimum",
+          "autoMax": "the larger of zero and the range maximum"
+        }
+      },
+      "viewer_relevance": "Resolve each threshold by its type. Only the autoMin and autoMax types depend on zero, and they apply only inside data bars.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.9 ST_CfvoType" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.cfvoXParameterAndFormulaPresence",
+      "kind": "behavior",
+      "subject": ["CT_Cfvo", "xm:f", "X parameter"],
+      "value": "X is the number produced by the cfvo's formula. When the formula element is absent, X is zero. When the formula is a bare numeric constant, the formula is ignored and X is zero. For the max, min, autoMin and autoMax types, the formula element must be absent.",
+      "viewer_relevance": "Read X from the formula only for num, percent, formula and percentile. Ignore any formula on max, min, autoMin or autoMax thresholds, which the schema forbids in the first place.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.26 CT_Cfvo, §2.7.9 ST_CfvoType" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.cfvoFormulaGrammar",
+      "kind": "invariant",
+      "subject": ["CT_Cfvo", "xm:f", "formula grammar"],
+      "value": {
+        "excluded_productions": ["ref-infix-operator", "book-prefix", "local-cell-reference", "bang-reference", "bangname", "array-constant", "sheet-range-reference", "structure-reference"],
+        "relative_addressing": "relative-column and relative-row address forms may appear only inside the corresponding absolute-column and absolute-row forms",
+        "also_forbidden": "a formula matching the single-sheet-area production"
+      },
+      "viewer_relevance": "Accept only single-cell or constant-style threshold formulas. Reject anything that refers to other workbooks, uses structured references, or is a bare area.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.26 CT_Cfvo" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.cfvoContextLimits",
+      "kind": "invariant",
+      "subject": ["CT_Cfvo", "type", "parent container"],
+      "value": {
+        "outside_dataBar": "autoMin and autoMax are forbidden",
+        "colorScale_first_threshold": "must not be max",
+        "colorScale_last_threshold": "must not be min",
+        "colorScale_middle_threshold": "must be neither max nor min",
+        "dataBar_min_length_threshold": "must not be max or autoMax",
+        "dataBar_max_length_threshold": "must not be min or autoMin",
+        "iconSet_threshold": "must be neither max nor min"
+      },
+      "viewer_relevance": "Validate each threshold against its parent container before resolving it. A threshold type that is not allowed in its position is a malformed rule.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.26 CT_Cfvo" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.cfvoGteAttribute",
+      "kind": "attribute",
+      "subject": ["CT_Cfvo", "gte"],
+      "value": {
+        "type": "boolean",
+        "default": true,
+        "allowed_only_inside": "iconSet",
+        "true_meaning": "the threshold uses greater-than-or-equal-to",
+        "false_meaning": "the threshold uses strictly greater-than"
+      },
+      "viewer_relevance": "Honor gte only for icon set thresholds. Elsewhere the attribute must be absent, and comparisons do not need it.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.26 CT_Cfvo" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.colorScaleStructure",
+      "kind": "content-model",
+      "subject": ["CT_ColorScale", "cfvo", "color"],
+      "value": "A color scale holds a run of cfvo children followed by a run of color children of the same count. The count is two or three. Thresholds and colors pair by position: first is the beginning, second is the end when there are two or the midpoint when there are three, and the last is the end.",
+      "viewer_relevance": "Pair the i-th threshold with the i-th color. For a three-stop scale, interpret the middle stop as the midpoint.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.29 CT_ColorScale" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.iconSetChildren",
+      "kind": "content-model",
+      "subject": ["CT_IconSet", "cfvo", "cfIcon"],
+      "value": {
+        "cfvo": "the schema allows two or more; the prose requires three to five, and the first threshold is ignored",
+        "cfIcon": "zero to five, present only in a custom set",
+        "note": "The schema minimum (two) and the prose minimum (three) disagree; the prose stricter reading is the safer one to enforce."
+      },
+      "viewer_relevance": "Skip the first threshold when computing icon bands, since it is ignored. Remaining thresholds divide the value range between icons.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.28 CT_IconSet" }],
+      "confidence": "spec-stated",
+      "note": "Schema and prose disagree on the minimum cfvo count (2 in the schema, 3 in the prose)."
+    },
+    {
+      "id": "sml.xlsxCfExt.iconSetDefaults",
+      "kind": "default",
+      "subject": ["CT_IconSet", "iconSet", "showValue", "percent", "reverse", "custom"],
+      "value": {
+        "iconSet": "3TrafficLights1",
+        "showValue": true,
+        "percent": true,
+        "percent_note": "undefined and must be ignored",
+        "reverse": false,
+        "custom": false
+      },
+      "viewer_relevance": "Fall back to the three-light traffic icon set and show both icon and value when attributes are omitted. Ignore percent entirely.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.28 CT_IconSet" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.iconSetTypeEnum",
+      "kind": "value-space",
+      "subject": ["CT_IconSet", "iconSet", "ST_IconSetType"],
+      "value": {
+        "enumeration": ["3Arrows", "3ArrowsGray", "3Flags", "3TrafficLights1", "3TrafficLights2", "3Signs", "3Symbols", "3Symbols2", "4Arrows", "4ArrowsGray", "4RedToBlack", "4Rating", "4TrafficLights", "5Arrows", "5ArrowsGray", "5Rating", "5Quarters", "3Stars", "3Triangles", "5Boxes", "NoIcons"],
+        "no_icons": "NoIcons means no icon set is drawn"
+      },
+      "viewer_relevance": "Map each set name to its icon artwork. The leading digit of the name gives the icon count, so the valid iconId range follows from it (see cfIcon rules).",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.10 ST_IconSetType" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.iconSetCustomRule",
+      "kind": "invariant",
+      "subject": ["CT_IconSet", "custom", "cfIcon", "reverse"],
+      "value": {
+        "custom_true": "cfIcon count equals the cfvo count and the listed icons replace the named set; the reverse attribute is ignored",
+        "custom_false": "zero cfIcon children"
+      },
+      "viewer_relevance": "When custom is set, take each icon from its cfIcon child rather than the named set. When it is not set, ignore any stray cfIcon children and use the named set in its normal order.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.28 CT_IconSet" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.cfIconAttributes",
+      "kind": "attribute",
+      "subject": ["CT_CfIcon", "iconSet", "iconId"],
+      "value": {
+        "iconSet": "required, ST_IconSetType",
+        "iconId": {
+          "type": "unsignedInt",
+          "required": true,
+          "max_for_three_icon_sets": 2,
+          "max_for_four_icon_sets": 3,
+          "max_for_five_icon_sets": 4,
+          "for_NoIcons": 0
+        }
+      },
+      "viewer_relevance": "Index icons from zero. Reject an iconId that exceeds the icon count of its set.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.36 CT_CfIcon" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.dataBarChildOrder",
+      "kind": "content-model",
+      "subject": ["CT_DataBar", "child sequence"],
+      "value": "A data bar holds exactly two cfvo children, the first for the minimum bar length and the second for the maximum, followed by optional fillColor, borderColor, negativeFillColor, negativeBorderColor and axisColor children in that order.",
+      "viewer_relevance": "Read the two thresholds by position. Then read color children by name, since each is optional.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.30 CT_DataBar" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.dataBarColorPresence",
+      "kind": "invariant",
+      "subject": ["CT_DataBar", "fillColor", "borderColor", "negativeFillColor", "negativeBorderColor", "axisColor"],
+      "value": {
+        "fillColor": "present if and only if the parent rule has a priority attribute",
+        "borderColor": "present if and only if border is true",
+        "negativeFillColor": "present if and only if negativeBarColorSameAsPositive is false",
+        "negativeBorderColor": "present if and only if border is true and negativeBarBorderColorSameAsPositive is false",
+        "axisColor": "present if and only if axisPosition is not none"
+      },
+      "viewer_relevance": "Each optional color is tied to a flag. Use the flag to decide whether a color is expected, and fall back to the positive color when a negative color is absent.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.30 CT_DataBar, §2.6.27 CT_CfRule" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.dataBarLengthBounds",
+      "kind": "value-space",
+      "subject": ["CT_DataBar", "minLength", "maxLength"],
+      "value": {
+        "type": "unsignedInt",
+        "unit": "percent of the cell width",
+        "minLength_default": 10,
+        "maxLength_default": 90,
+        "ordering": "0 <= minLength <= maxLength <= 100",
+        "extension_pairing": "when an extension record exists for the rule and the main record uses the pair 0 and 100, the extension copy uses 10 and 90; otherwise the extension copy repeats the main values"
+      },
+      "viewer_relevance": "Clamp bar lengths to the band between minLength and maxLength, using the extension copy's values when a paired extension record is present.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.30 CT_DataBar, §2.6.27 CT_CfRule" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.dataBarFlagDefaults",
+      "kind": "default",
+      "subject": ["CT_DataBar", "showValue", "border", "gradient", "negativeBarColorSameAsPositive", "negativeBarBorderColorSameAsPositive"],
+      "value": {
+        "showValue": true,
+        "border": false,
+        "gradient": true,
+        "negativeBarColorSameAsPositive": false,
+        "negativeBarBorderColorSameAsPositive": true
+      },
+      "viewer_relevance": "A data bar with no flags set shows its value, has no border, uses a gradient fill, and has a distinct negative fill color.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.30 CT_DataBar" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.dataBarEnums",
+      "kind": "value-space",
+      "subject": ["CT_DataBar", "direction", "axisPosition", "ST_DataBarDirection", "ST_DataBarAxisPosition"],
+      "value": {
+        "direction": {
+          "enumeration": ["context", "leftToRight", "rightToLeft"],
+          "default": "context",
+          "meaning": "context lets the surrounding layout decide"
+        },
+        "axisPosition": {
+          "enumeration": ["automatic", "middle", "none"],
+          "default": "automatic",
+          "meaning": "automatic computes the zero line, middle places it at the cell midpoint, none draws no axis"
+        }
+      },
+      "viewer_relevance": "Choose bar orientation and axis placement from these enumerations. An axis color child exists only when the axis position is not none.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.7.7 ST_DataBarDirection, §2.7.8 ST_DataBarAxisPosition, §2.6.30 CT_DataBar" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.pivotCfBlock",
+      "kind": "content-model",
+      "subject": ["CT_ConditionalFormat", "pivotAreas", "scope", "type", "priority", "id"],
+      "value": {
+        "children": ["pivotAreas (optional)", "extLst (optional)"],
+        "scope": { "default": "selection" },
+        "type": { "default": "none", "allowed": "absent or none" },
+        "priority": { "type": "unsignedInt", "min_inclusive": 1, "optional": true },
+        "id": { "type": "ST_Guid", "required": true }
+      },
+      "viewer_relevance": "A pivot formatting block points at its target through pivotAreas and must carry an id. The type attribute is effectively unused, since only none is permitted.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.50 CT_ConditionalFormat" }],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "sml.xlsxCfExt.pivotCfLinkage",
+      "kind": "invariant",
+      "subject": ["CT_ConditionalFormat", "CT_CfRule", "priority", "id", "pivot"],
+      "value": "When a pivot formatting block sets priority, a rule with that priority must exist and must be the same rule identified by the block's id. That rule must sit under a conditional formatting block whose pivot attribute is true.",
+      "viewer_relevance": "Resolve a pivot formatting block to its rule by matching both keys, then confirm the rule belongs to a pivot-scoped block before applying pivot formatting.",
+      "provenance": [{ "spec": "MS-XLSX", "ref": "§2.6.50 CT_ConditionalFormat, §2.6.2 CT_ConditionalFormatting" }],
+      "confidence": "spec-stated"
+    }
+  ]
+}
