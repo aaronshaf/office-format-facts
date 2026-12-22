@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 03ee9284e869
+facts-digest: fcbdce33cd99
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 382 |
-| Unique facts | 5976 |
+| Fact sets | 384 |
+| Unique facts | 5995 |
 | Mappings | 52 |
-| Pages | 383 |
+| Pages | 385 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -106,6 +106,7 @@ facts-digest: 03ee9284e869
 | odf-draw-shapes-tables | 11 | 9 | 1 | 1 | 0 |
 | odf-enhanced-geometry-3d | 17 | 16 | 0 | 1 | 0 |
 | odf-fields-basic | 12 | 10 | 0 | 2 | 0 |
+| odf-fo-attributes | 10 | 10 | 0 | 0 | 0 |
 | odf-fonts-scripts | 17 | 15 | 1 | 1 | 0 |
 | odf-foreign-fallback | 13 | 10 | 2 | 1 | 0 |
 | odf-form-model-properties | 8 | 8 | 0 | 0 | 0 |
@@ -118,6 +119,7 @@ facts-digest: 03ee9284e869
 | odf-links-notes | 12 | 11 | 0 | 1 | 0 |
 | odf-master-docs-linked-sections | 12 | 10 | 1 | 1 | 0 |
 | odf-math | 11 | 8 | 2 | 1 | 0 |
+| odf-meta-attributes | 9 | 9 | 0 | 0 | 0 |
 | odf-numbering-basic | 12 | 10 | 1 | 1 | 0 |
 | odf-openformula-bytetext-external-numconv | 15 | 15 | 0 | 0 | 0 |
 | odf-openformula-calc-settings | 14 | 3 | 0 | 11 | 0 |
@@ -412,8 +414,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 382 |
-| Unique facts | 5976 |
+| Fact sets (total) | 384 |
+| Unique facts | 5995 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -509,6 +511,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-draw-shapes-tables | 11 | drawing-transforms (11) | — | 1 paired |
 | odf-enhanced-geometry-3d | 17 | dml-guides-effects (12), odf-pdf-deep (14) | — | 2 paired |
 | odf-fields-basic | 12 | fields (10) | — | 2 paired |
+| odf-fo-attributes | 10 | — | — | — |
 | odf-fonts-scripts | 17 | fonts-scripts (22) | — | 1 paired |
 | odf-foreign-fallback | 13 | markup-compat (14) | — | 1 paired |
 | odf-form-model-properties | 8 | — | — | — |
@@ -521,6 +524,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-links-notes | 12 | links-notes (12) | — | 2 paired |
 | odf-master-docs-linked-sections | 12 | — | — | — |
 | odf-math | 11 | math-equations (11) | — | 1 paired |
+| odf-meta-attributes | 9 | — | — | — |
 | odf-numbering-basic | 12 | numbering (10) | — | 2 paired |
 | odf-openformula-bytetext-external-numconv | 15 | — | — | — |
 | odf-openformula-calc-settings | 14 | — | — | — |
