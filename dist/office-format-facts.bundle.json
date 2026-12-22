@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "9458b5cffa409f5e469ec36ae287d6f5f9cebfe40e2bb00fe95135e3cbf01e6c",
+  "sources_sha256": "5bdae0c26a5fadbfb7f0a9987c0eb3fdf56add1fcd273a4f521b1ed922b06655",
   "counts": {
-    "fact_sets": 385,
-    "facts": 6004,
+    "fact_sets": 387,
+    "facts": 6024,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -45604,6 +45604,495 @@
         }
       ]
     },
+    "odf-number-attributes": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-number-attributes",
+      "facts": [
+        {
+          "id": "odf.numberAttributes.hostMap",
+          "kind": "behavior",
+          "subject": [
+            "number:automatic-order",
+            "number:calendar",
+            "number:country",
+            "number:decimal-places",
+            "number:decimal-replacement",
+            "number:denominator-value",
+            "number:display-factor",
+            "number:exponent-interval",
+            "number:format-source",
+            "number:forced-exponent-sign",
+            "number:grouping",
+            "number:language",
+            "number:max-denominator-value",
+            "number:min-denominator-digits",
+            "number:min-exponent-digits",
+            "number:min-integer-digits",
+            "number:min-decimal-places",
+            "number:min-numerator-digits",
+            "number:position",
+            "number:possessive-form",
+            "number:rfc-language-tag",
+            "number:script",
+            "number:style",
+            "number:textual",
+            "number:title",
+            "number:transliteration-country",
+            "number:transliteration-format",
+            "number:transliteration-language",
+            "number:transliteration-style",
+            "number:truncate-on-overflow",
+            "number:boolean-style",
+            "number:currency-style",
+            "number:currency-symbol",
+            "number:date-style",
+            "number:number-style",
+            "number:percentage-style",
+            "number:text-style",
+            "number:time-style",
+            "number:number",
+            "number:scientific-number",
+            "number:fraction",
+            "number:seconds",
+            "number:embedded-text",
+            "number:month",
+            "number:day",
+            "number:day-of-week",
+            "number:era",
+            "number:year",
+            "number:quarter",
+            "number:week-of-year",
+            "number:hours",
+            "number:minutes"
+          ],
+          "value": {
+            "style_locale_shell": "number:language, number:country, number:script, number:rfc-language-tag, number:title, and transliteration-* on boolean, currency, date, number, percentage, text, and time styles; number:country also on number:currency-symbol",
+            "currency_and_date_order": "number:automatic-order on currency-style and date-style; number:format-source on date-style and time-style",
+            "plain_number_parts": "decimal, grouping, display-factor, min-integer-digits, min-decimal-places, and decimal-replacement on number:number; overlapping digit controls on number:scientific-number and number:fraction",
+            "date_piece_calendar": "number:calendar on day, month, year, era, quarter, week-of-year, and day-of-week; number:textual and number:possessive-form on month",
+            "time_overflow": "number:truncate-on-overflow on time-style only",
+            "embedded_literal": "number:position on number:embedded-text"
+          },
+          "viewer_relevance": "Resolve each number: name by its enclosing style or format token before interpreting locale, digit width, calendar, or overflow rules; the same attribute on a style root versus a number:number child has different scope.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.340 number:automatic-order"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.351 number:language"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.369 number:truncate-on-overflow"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.numberAttributes.booleanFlags",
+          "kind": "attributes",
+          "subject": [
+            "number:automatic-order",
+            "number:forced-exponent-sign",
+            "number:grouping",
+            "number:possessive-form",
+            "number:textual",
+            "number:truncate-on-overflow"
+          ],
+          "value": {
+            "datatype": "boolean (§18.3.3) for each flag",
+            "number:automatic-order": {
+              "hosts": "number:currency-style and number:date-style",
+              "default": false,
+              "true": "field order follows the default for the style language and country",
+              "false": "field order is not forced to that locale default"
+            },
+            "number:grouping": {
+              "hosts": "number:number, number:fraction, and number:scientific-number",
+              "default": false,
+              "true": "integer digits use a locale-dependent group separator and group size",
+              "false": "integer digits are not grouped"
+            },
+            "number:forced-exponent-sign": {
+              "host": "number:scientific-number",
+              "default": true,
+              "true": "always show a plus or minus on the exponent",
+              "false": "show a sign only when the exponent is negative"
+            },
+            "number:textual": {
+              "host": "number:month",
+              "default": false,
+              "true": "show the month name from the calendar on the parent date part",
+              "false": "show the month number"
+            },
+            "number:possessive-form": {
+              "host": "number:month",
+              "applies_when": "number:textual is true",
+              "false": "month name in nominative form",
+              "true": "month name in possessive form"
+            },
+            "number:truncate-on-overflow": {
+              "host": "number:time-style",
+              "default": true,
+              "true": "hours, minutes, or seconds that exceed the usual 0–23 or 0–59 range are reduced modulo 24 or 60",
+              "false": "allow displaying values above 23 or 59 in the affected component"
+            }
+          },
+          "viewer_relevance": "Apply grouping and exponent-sign rules while formatting numbers; use automatic-order only when rendering currency or date styles; treat month textual and possessive flags together; modulo or extend time fields per truncate-on-overflow on time styles.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.340 number:automatic-order"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.349 number:forced-exponent-sign"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.350 number:grouping"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.363 number:textual"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.369 number:truncate-on-overflow"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.numberAttributes.localeLanguageCountryScript",
+          "kind": "attributes",
+          "subject": [
+            "number:language",
+            "number:country",
+            "number:script",
+            "number:rfc-language-tag",
+            "number:title",
+            "number:currency-symbol"
+          ],
+          "value": {
+            "shared_hosts": "boolean, currency, date, number, percentage, text, and time style roots, plus number:currency-symbol for language, country, script, and rfc-language-tag",
+            "number:language": "languageCode (§18.3.18); drives locale-dependent separators, names, and grouping; if omitted, system language or system settings apply per property",
+            "number:country": "countryCode (§18.3.11); on styles sets locale country; on currency-symbol picks which country's currency glyph to use; if omitted, system settings apply",
+            "number:script": "scriptCode (§18.3.30); use only when script must be distinguished under BCP 47 rules",
+            "number:rfc-language-tag": "language (§18.3.17) BCP 47 tag when language+script+country cannot express the locale; producers may mirror with the three simpler attributes for older consumers and must not contradict the tag",
+            "number:title": "string (§18.2) human title on each named data style root"
+          },
+          "viewer_relevance": "Pick separators, month names, and grouping from the style's locale tags before painting cells; prefer rfc-language-tag when present and consistent; fall back to language, country, and script for legacy files.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.342 number:country"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.351 number:language"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.360 number:rfc-language-tag"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.361 number:script"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.numberAttributes.transliteration",
+          "kind": "behavior",
+          "subject": [
+            "number:transliteration-country",
+            "number:transliteration-format",
+            "number:transliteration-language",
+            "number:transliteration-style"
+          ],
+          "value": {
+            "hosts": "boolean, currency, date, number, percentage, text, and time style roots",
+            "number:transliteration-language": "countryCode-typed language tag for the digit transliteration locale; defaults to the data style locale when omitted",
+            "number:transliteration-country": "countryCode for transliteration locale; defaults to the data style locale when omitted",
+            "number:transliteration-format": "string (§18.2) whose first character is a Unicode decimal digit one (Nd, numeric value 1); selects which digit glyphs to emit; default 1 uses ASCII Latin digits and ignores other transliteration attributes",
+            "number:transliteration-style": "short, medium, or long; semantics are locale- and implementation-dependent; default short"
+          },
+          "viewer_relevance": "When transliteration-format is not the default digit one, map displayed digits through the chosen glyph set and transliteration locale; otherwise render with ordinary locale formatting and skip transliteration-style.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.365 number:transliteration-country"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.366 number:transliteration-format"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.368 number:transliteration-style"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.numberAttributes.calendarsAndFormatSource",
+          "kind": "value-space",
+          "subject": [
+            "number:calendar",
+            "number:format-source"
+          ],
+          "value": {
+            "number:calendar": {
+              "hosts": "number:day, number:month, number:year, number:era, number:quarter, number:week-of-year, number:day-of-week",
+              "named": [
+                "gregorian",
+                "gengou",
+                "ROC",
+                "hanja_yoil",
+                "hanja",
+                "hijri",
+                "jewish",
+                "buddhist"
+              ],
+              "hanja_yoil": "legacy alias for hanja",
+              "custom": "any string selects a calendar system by name",
+              "default": "locale default calendar for the data style when omitted",
+              "notes": "gregorian dates before 1582-10-15 are implementation-defined; gengou consumers may limit to eras from 1868 onward"
+            },
+            "number:format-source": {
+              "hosts": "number:date-style and number:time-style",
+              "allowed": [
+                "fixed",
+                "language"
+              ],
+              "default": "fixed",
+              "fixed": "short and long tokens on child date/time parts follow this standard's tables",
+              "language": "short and long meanings come from the style's language and country, or the consumer default locale when those are absent"
+            }
+          },
+          "viewer_relevance": "Convert stored dates through the calendar on each date part before formatting; branch short versus long field widths using format-source on the parent date or time style.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.341 number:calendar"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.348 number:format-source"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.numberAttributes.shortLongStyle",
+          "kind": "value-space",
+          "subject": [
+            "number:style",
+            "number:format-source"
+          ],
+          "value": {
+            "allowed": [
+              "short",
+              "long"
+            ],
+            "meaning_depends_on": "number:format-source on the parent date-style or time-style",
+            "fixed_examples": {
+              "number:day": {
+                "short": "one or two digit day of month",
+                "long": "two digit day of month"
+              },
+              "number:day-of-week": {
+                "short": "abbreviated weekday name",
+                "long": "full weekday name"
+              },
+              "number:era": {
+                "short": "abbreviated era",
+                "long": "full era name"
+              },
+              "number:hours": {
+                "short": "at least one hour digit",
+                "long": "at least two hour digits"
+              }
+            },
+            "language_mode": "when format-source is language, short and long widths and names follow the active locale rather than the fixed tables"
+          },
+          "viewer_relevance": "Pad or abbreviate each date or time component according to number:style on that token, using fixed tables or locale rules from the parent style's format-source.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.348 number:format-source"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.362 number:style"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.numberAttributes.decimalGroupingAndScale",
+          "kind": "value-space",
+          "subject": [
+            "number:decimal-places",
+            "number:min-decimal-places",
+            "number:decimal-replacement",
+            "number:display-factor",
+            "number:min-integer-digits",
+            "number:position"
+          ],
+          "value": {
+            "number:decimal-places": {
+              "number:number_and_scientific": "integer (§18.2) fraction digits; on number:number falls back to default table cell style when omitted",
+              "number:seconds": "integer; default 0 and zero means do not show seconds"
+            },
+            "number:min-decimal-places": {
+              "cap": "shall not exceed number:decimal-places",
+              "trailing_zeros": "zeros after the minimum position may be hidden",
+              "number:number_defaults": "0 when decimal-replacement is empty; otherwise equals decimal-places",
+              "integer_display": "when decimal-replacement is set and the value is integral, show the replacement text instead of decimals",
+              "number:scientific-number": "defaults to decimal-places when omitted"
+            },
+            "number:decimal-replacement": "string (§18.2) filler when decimals are configured but the value is integral; supported glyphs are implementation-dependent",
+            "number:display-factor": "double (§18.2) divisor applied before display on number:number; default 1",
+            "number:min-integer-digits": "integer minimum width for integer portion on number, scientific-number, and fraction; absent on fraction means no integer part is shown",
+            "number:position": "integer index from the rightmost integer digit on embedded-text; 1-based; text inserts before that digit, or prepends when the index exceeds min-integer-digits and the digit count"
+          },
+          "viewer_relevance": "Scale values by display-factor, pad integer digits, round or pad fractional digits per decimal-places and min-decimal-places, substitute decimal-replacement for whole numbers when configured, and splice embedded-text at the declared position.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.343 number:decimal-places"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.346 number:display-factor"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.356 number:min-decimal-places"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.358 number:position"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.numberAttributes.fractionAndScientific",
+          "kind": "attributes",
+          "subject": [
+            "number:denominator-value",
+            "number:max-denominator-value",
+            "number:min-denominator-digits",
+            "number:min-numerator-digits",
+            "number:min-exponent-digits",
+            "number:exponent-interval",
+            "number:forced-exponent-sign",
+            "number:grouping"
+          ],
+          "value": {
+            "fraction": {
+              "hosts": "number:fraction",
+              "number:denominator-value": "fixed integer denominator; when absent the renderer picks a suitable denominator",
+              "number:max-denominator-value": "positiveInteger cap on an auto-chosen denominator; ignored when denominator-value is set; absent means no cap; 99 allows up to two-digit denominators, 999 up to three digits",
+              "number:min-denominator-digits": "integer minimum width for denominator digits",
+              "number:min-numerator-digits": "integer minimum width for numerator digits",
+              "number:min-integer-digits": "optional integer part width; omitted means suppress integer part",
+              "number:grouping": "boolean grouping on numerator or integer digits per locale"
+            },
+            "scientific": {
+              "host": "number:scientific-number",
+              "number:min-exponent-digits": "integer minimum exponent width",
+              "number:exponent-interval": "positiveInteger (§18.2) step for allowed exponents; default 1",
+              "number:forced-exponent-sign": "boolean default true",
+              "digit_controls": "decimal-places, min-decimal-places, min-integer-digits, and grouping mirror number:number rules"
+            }
+          },
+          "viewer_relevance": "Render vulgar fractions with the chosen or capped denominator and minimum digit pads; format scientific notation with exponent multiples of exponent-interval and the requested exponent width and sign display.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.345 number:denominator-value"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.347 number:exponent-interval"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.352 number:max-denominator-value"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.354 number:min-exponent-digits"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.numberAttributes.timeComponentOverflow",
+          "kind": "behavior",
+          "subject": [
+            "number:truncate-on-overflow",
+            "number:time-style",
+            "number:hours",
+            "number:minutes",
+            "number:seconds"
+          ],
+          "value": {
+            "scope": "number:truncate-on-overflow on number:time-style only",
+            "component_ranges": "hours normally 0–23; minutes and seconds 0–59",
+            "largest_component": "the time part whose single step spans the longest duration drives overflow handling",
+            "truncate_true_default": "display overflow using modulo 24 on hours or modulo 60 on minutes and seconds",
+            "truncate_false": "keep the full value even when it exceeds 23 or 59 in that field",
+            "interaction": "pairs with number:decimal-places on number:seconds to hide or show fractional seconds"
+          },
+          "viewer_relevance": "When painting durations or clock times, either wrap overflowing hour, minute, or second fields modulo their nominal range or widen the field, according to truncate-on-overflow on the parent time style.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.343 number:decimal-places"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.369 number:truncate-on-overflow"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.numberAttributes.viewerGuidance",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "route every number: attribute by host style element or child format token before applying locale or digit rules",
+            "derive separators, names, grouping, and automatic field order from language, country, script, and rfc-language-tag on the active data style",
+            "honour transliteration-format when not the default digit one; otherwise ignore transliteration-style",
+            "select calendar conversion per date part; interpret short versus long widths through format-source on date-style and time-style",
+            "apply display-factor before rounding; respect decimal-places, min-decimal-places, decimal-replacement, and min-integer-digits on number tokens",
+            "format fractions and scientific numbers with their dedicated denominator, exponent, and grouping attributes",
+            "modulo or extend time components per truncate-on-overflow on time-style"
+          ],
+          "viewer_relevance": "Consolidated read-only rules for ODF 1.4 number: data-style attributes that govern locale, digit layout, calendars, fractions, scientific notation, and time overflow.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.340 number:automatic-order"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.369 number:truncate-on-overflow"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "odf-numbering": {
       "$schema": "./facts.schema.json",
       "fact_set": "odf-numbering-basic",
@@ -45918,6 +46407,409 @@
             }
           ],
           "confidence": "observed-in-LibreOffice"
+        }
+      ]
+    },
+    "odf-office-attributes": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-office-attributes",
+      "facts": [
+        {
+          "id": "odf.officeAttributes.hostMap",
+          "kind": "behavior",
+          "subject": [
+            "office:automatic-update",
+            "office:boolean-value",
+            "office:conversion-mode",
+            "office:currency",
+            "office:date-value",
+            "office:dde-application",
+            "office:dde-item",
+            "office:dde-topic",
+            "office:display",
+            "office:mimetype",
+            "office:name",
+            "office:server-map",
+            "office:string-value",
+            "office:target-frame",
+            "office:target-frame-name",
+            "office:time-value",
+            "office:title",
+            "office:value",
+            "office:value-type",
+            "office:version"
+          ],
+          "value": {
+            "document_roots": "the format-revision stamp (office:version) sits on the flat root and on each of the four split parts (content, styles, meta, settings), while the declared media type (office:mimetype) belongs solely to the flat single-file root",
+            "dde_links": "office:automatic-update, office:dde-application, office:dde-item, office:dde-topic, and office:name on office:dde-source and text:dde-connection-decl; conversion-mode only on office:dde-source",
+            "typed_values": "office:value-type with matching payload attributes on table cells, text fields, form properties, and database columns",
+            "hyperlinks_and_forms": "office:target-frame-name and office:title on text and drawing anchors; office:target-frame on form containers and buttons; office:server-map on draw:a",
+            "annotations": "office:display and paired office:name on office:annotation and office:annotation-end",
+            "misc_names": "office:name also names hyperlinks, image-map areas, shapes, and DDE declarations per host rules in §19.380"
+          },
+          "viewer_relevance": "Dispatch each office: attribute by its element first; version and value-type handling apply at document roots and data carriers, while DDE, hyperlink, and annotation names are unrelated subsystems.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.370 office:automatic-update"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.389 office:value-type"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.390 office:version"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.officeAttributes.ddeAutomaticUpdate",
+          "kind": "attributes",
+          "subject": [
+            "office:automatic-update",
+            "office:dde-source",
+            "text:dde-connection-decl"
+          ],
+          "value": {
+            "datatype": "boolean (§18.3.3)",
+            "default": true,
+            "true": "refresh linked DDE data without waiting for an explicit user command",
+            "false": "refresh DDE links only when the user requests an update",
+            "hosts": "office:dde-source and text:dde-connection-decl"
+          },
+          "viewer_relevance": "Honor automatic-update on each DDE source or connection declaration when deciding whether to poll external data on open or on a timer versus only after user action.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.370 office:automatic-update"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.officeAttributes.ddeConnectionFields",
+          "kind": "attributes",
+          "subject": [
+            "office:dde-application",
+            "office:dde-item",
+            "office:dde-topic",
+            "office:name",
+            "office:dde-source",
+            "text:dde-connection-decl"
+          ],
+          "value": {
+            "office:dde-application": "string (§18.2) name of the external application that serves the link",
+            "office:dde-topic": "string conversation or document topic for the link",
+            "office:dde-item": "string selecting which data item the server returns",
+            "office:name": "string declaration name shared by dde-source and text:dde-connection-decl entries",
+            "triple": "application, topic, and item together identify the server endpoint for a DDE link"
+          },
+          "viewer_relevance": "Resolve DDE refreshes through the application/topic/item triple on each source or connection declaration; match fields that share the same office:name when pairing declarations with sources.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.375 office:dde-application"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.376 office:dde-item"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.377 office:dde-topic"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.380 office:name"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.officeAttributes.conversionMode",
+          "kind": "value-space",
+          "subject": [
+            "office:conversion-mode",
+            "office:dde-source"
+          ],
+          "value": {
+            "host": "office:dde-source only",
+            "allowed": [
+              "into-default-style-data-style",
+              "into-english-number",
+              "keep-text"
+            ],
+            "default": "into-default-style-data-style",
+            "into-default-style-data-style": "parse numeric DDE payloads with the document default data style",
+            "into-english-number": "parse numbers using English conventions",
+            "keep-text": "leave the payload as plain text without numeric conversion"
+          },
+          "viewer_relevance": "When ingesting DDE results, convert or not according to conversion-mode before binding numbers into cells or fields.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.372 office:conversion-mode"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.officeAttributes.typedValueCarriers",
+          "kind": "attributes",
+          "subject": [
+            "office:boolean-value",
+            "office:currency",
+            "office:date-value",
+            "office:string-value",
+            "office:time-value",
+            "office:value",
+            "table:table-cell",
+            "text:variable-set",
+            "form:property"
+          ],
+          "value": {
+            "shared_hosts": "table cells (including covered and change-track), text fields (expression, user-defined, user-field-decl, variable-set), form properties and list values, and database columns or column definitions",
+            "office:boolean-value": "boolean (§18.3.3); for text:user-defined only when meta:user-defined says boolean",
+            "office:date-value": "dateOrDateTime (§18.3.14); user-defined only when metadata type is date",
+            "office:time-value": "duration (§18.2); user-defined only when metadata type is time",
+            "office:string-value": "string (§18.2); user-defined defaults to string metadata type",
+            "office:value": "numeric payload for float, currency, or percentage interpretations via value-type",
+            "office:currency": "string (§18.2) currency code paired with office:value for currency cells"
+          },
+          "viewer_relevance": "Read the payload attribute that matches the declared office:value-type on each cell, field, or property; ignore boolean, date, time, or float payloads when the corresponding metadata type on user-defined fields disagrees.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.371 office:boolean-value"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.374 office:date-value"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.388 office:value"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.officeAttributes.valueTypeDispatch",
+          "kind": "mapping",
+          "subject": [
+            "office:value-type",
+            "office:boolean-value",
+            "office:currency",
+            "office:date-value",
+            "office:string-value",
+            "office:time-value",
+            "office:value"
+          ],
+          "value": {
+            "required": "value-type shall be present on every carrier listed in §19.389",
+            "allowed_types": [
+              "boolean",
+              "currency",
+              "date",
+              "error",
+              "float",
+              "percentage",
+              "string",
+              "time",
+              "void"
+            ],
+            "pairings": {
+              "boolean": "office:boolean-value true or false",
+              "currency": "office:value numeric token plus office:currency code",
+              "date": "office:date-value date or date-time lexical form",
+              "error": "office:error string (error token)",
+              "float": "office:value numeric token",
+              "percentage": "office:value numeric token (stored fraction, not localized percent text)",
+              "string": "office:string-value or, when that attribute is absent, element text content",
+              "time": "office:time-value duration lexical form",
+              "void": "no payload attributes"
+            },
+            "content_mismatch": "when value-type is not string or element text differs from the logical value, the paired office: attributes must hold the authoritative value"
+          },
+          "viewer_relevance": "Select which office: payload to parse for display and recalculation from value-type; prefer attributes over inner XML when the type is not plain string or when text and value disagree.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.388 office:value"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.389 office:value-type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.officeAttributes.documentVersionAndMimetype",
+          "kind": "invariant",
+          "subject": [
+            "office:version",
+            "office:mimetype",
+            "office:document",
+            "office:document-content",
+            "office:document-styles",
+            "office:document-meta",
+            "office:document-settings"
+          ],
+          "value": {
+            "office:version": {
+              "required_on": "every root part of an OpenDocument 1.4 package",
+              "only_value": "1.4",
+              "role": "labels which OpenDocument edition governs schema and interpretation for that XML part"
+            },
+            "office:mimetype": {
+              "host": "office:document in flat single-file representation",
+              "datatype": "string (§18.2)",
+              "role": "states the document class using the same MIME tokens as the packaged mimetype stream"
+            },
+            "historical_note": "version was optional before OpenDocument 1.2; 1.4 consumers should still accept older tokens on other producers"
+          },
+          "viewer_relevance": "Verify office:version on each top-level document part before applying 1.4-specific rules; read office:mimetype on flat files to choose the document handler when no ZIP mimetype part is present.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.379 office:mimetype"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.390 office:version"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.officeAttributes.hyperlinkFramesAndTitles",
+          "kind": "behavior",
+          "subject": [
+            "office:target-frame-name",
+            "office:target-frame",
+            "office:title",
+            "office:server-map",
+            "draw:a",
+            "text:a",
+            "form:form",
+            "form:button",
+            "form:image"
+          ],
+          "value": {
+            "office:target-frame-name": {
+              "hosts": "text:a, draw:a, draw area shapes, meta:hyperlink-behaviour",
+              "allowed": [
+                "_blank",
+                "_parent",
+                "_self",
+                "_top",
+                "named frame"
+              ],
+              "xlink_pairing": "when present with xlink:show, _blank pairs with show=new and other targets pair with show=replace"
+            },
+            "office:target-frame": {
+              "hosts": "form:form, form:button, form:image",
+              "allowed": [
+                "_blank",
+                "_parent",
+                "_self",
+                "_top",
+                "named frame"
+              ],
+              "default": "_blank"
+            },
+            "office:title": {
+              "hosts": "text:a and draw:a",
+              "datatype": "string (§18.2) short accessible description, often exposed as tooltip text"
+            },
+            "office:server-map": {
+              "host": "draw:a",
+              "datatype": "boolean (§18.3.3)",
+              "default": false,
+              "true": "append click coordinates to the link target so a server-side image map can choose a hotspot"
+            }
+          },
+          "viewer_relevance": "Open hyperlinks and form submissions in the requested frame; expose title as the accessible name; append pointer coordinates to server-map links before navigation.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.382 office:server-map"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.384 office:target-frame"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.385 office:target-frame-name"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.387 office:title"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.officeAttributes.annotationDisplayAndNames",
+          "kind": "attributes",
+          "subject": [
+            "office:display",
+            "office:name",
+            "office:annotation",
+            "office:annotation-end"
+          ],
+          "value": {
+            "office:display": {
+              "host": "office:annotation",
+              "datatype": "boolean (§18.3.3)",
+              "role": "whether the annotation chrome is shown"
+            },
+            "office:name_pairing": {
+              "annotation_start_end": "office:name on office:annotation must match the paired office:annotation-end name, unique within the document instance",
+              "other_hosts": "hyperlink, image-map, and shape names need not be globally unique except for annotation pairs"
+            }
+          },
+          "viewer_relevance": "Hide annotations whose display flag is false; connect annotation markers to their end markers via matching office:name values.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.378 office:display"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.380 office:name"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.officeAttributes.viewerGuidance",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "require office:version 1.4 on every document root part in a 1.4 package; read office:mimetype on flat office:document files",
+            "refresh DDE data per office:automatic-update; parse payloads using office:conversion-mode on office:dde-source",
+            "identify DDE endpoints with office:dde-application, office:dde-topic, and office:dde-item",
+            "read office:value-type first, then the paired boolean, date, time, string, value, or currency attributes on cells, fields, and properties",
+            "route office:target-frame-name, office:target-frame, office:title, and office:server-map only on their hyperlink or form hosts",
+            "pair office:annotation and office:annotation-end through matching office:name; respect office:display on annotations"
+          ],
+          "viewer_relevance": "Consolidated read-only rules for ODF 1.4 office: attributes covering document identity, DDE, typed values, hyperlinks, and annotations.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.370 office:automatic-update"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.390 office:version"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
