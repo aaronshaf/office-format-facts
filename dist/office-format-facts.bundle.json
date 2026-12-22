@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "8a7614617061087c7ec15d6fdd35f4a7a980e97d033731c0892ff65319fdcfea",
+  "sources_sha256": "d9cc995427673be775c91f4af8730c9367fdcf38e166f93be3415fb645d95a49",
   "counts": {
-    "fact_sets": 371,
-    "facts": 5861,
+    "fact_sets": 372,
+    "facts": 5869,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -50281,6 +50281,314 @@
             }
           ],
           "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-spreadsheet-filter-elements": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-spreadsheet-filter-elements",
+      "facts": [
+        {
+          "id": "odf.filterElements.filterElement",
+          "kind": "element-type",
+          "subject": "table:filter",
+          "value": {
+            "role": "container for filter criteria applied to every row of a database range or a data-pilot source range",
+            "allowed_parent": [
+              "table:database-range (§9.4.15)",
+              "table:source-cell-range (§9.6.5)"
+            ],
+            "attributes": [
+              "table:condition-source",
+              "table:condition-source-range-address",
+              "table:display-duplicates",
+              "table:target-range-address"
+            ],
+            "child_elements": [
+              "table:filter-and",
+              "table:filter-condition",
+              "table:filter-or"
+            ],
+            "row_visibility": "rows where any filter condition evaluates to false are hidden; filter elements express conditions that leave non-matching table portions invisible"
+          },
+          "viewer_relevance": "Locate table:filter under table:database-range or table:source-cell-range, honor its source and target attributes, then evaluate the boolean tree of child conditions when deciding which rows stay visible.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.5.1 Filters general"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.5.2 table:filter"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.filterElements.filterAndOrElements",
+          "kind": "content-model",
+          "subject": [
+            "table:filter",
+            "table:filter-and",
+            "table:filter-or"
+          ],
+          "value": {
+            "filter_and_role": "logical AND across its child conditions",
+            "filter_or_role": "logical OR across its child conditions",
+            "filter_children": "table:filter-and, table:filter-condition, or table:filter-or",
+            "filter_and_parents": "table:filter or table:filter-or",
+            "filter_and_children": "table:filter-condition or table:filter-or",
+            "filter_or_parents": "table:filter or table:filter-and",
+            "filter_or_children": "table:filter-and or table:filter-condition",
+            "nesting": "boolean trees combine AND and OR nodes with leaf table:filter-condition elements"
+          },
+          "viewer_relevance": "Walk the filter tree depth-first: evaluate AND nodes only when every child is true, OR nodes when any child is true, and treat table:filter-condition leaves as atomic predicates.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.5.3 table:filter-and"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.5.4 table:filter-or"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.filterElements.filterConditionElement",
+          "kind": "element-type",
+          "subject": "table:filter-condition",
+          "value": {
+            "role": "single predicate within a filter operation",
+            "allowed_parent": [
+              "table:filter (§9.5.2)",
+              "table:filter-and (§9.5.3)",
+              "table:filter-or (§9.5.4)"
+            ],
+            "attributes": [
+              "table:case-sensitive",
+              "table:data-type",
+              "table:field-number",
+              "table:operator",
+              "table:value"
+            ],
+            "child_elements": [
+              "table:filter-set-item"
+            ],
+            "attribute_mode": "predicate from table:operator, table:value, and table:data-type when no set-item children are present",
+            "set_item_override": "when one or more table:filter-set-item children exist, ignore table:operator, table:value, and table:data-type on the parent",
+            "odf11_compat_note": "for interoperability with OpenDocument 1.1, producers that emit set items should also set table:operator to '=', table:value to the first set item's value, and table:data-type to text even though viewers ignore those fields when set items are present",
+            "data_pilot_color_ignore": "data-pilot sources skip any filter condition whose data type targets text, style, or background colors"
+          },
+          "viewer_relevance": "For each leaf, pick the column via table:field-number; if set items exist treat the cell as matching when it equals any set value, otherwise compare with table:operator, table:value, and table:data-type; skip color-based conditions inside data-pilot filters.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.5.5 table:filter-condition"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.615 table:data-type (filter-condition)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.filterElements.filterSetItemElement",
+          "kind": "element-type",
+          "subject": "table:filter-set-item",
+          "value": {
+            "role": "one allowed value in a membership test for a filter condition",
+            "allowed_parent": "table:filter-condition (§9.5.5)",
+            "attributes": [
+              "table:value"
+            ],
+            "child_elements": "none",
+            "semantics": "with set items active the condition behaves like equality on text: the sub-condition is true for a cell only when the cell value equals one of the set values defined under the enclosing table:filter tree"
+          },
+          "viewer_relevance": "Collect every table:filter-set-item/@table:value under a condition and mark the row visible only when the field's cell matches at least one listed value.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.5.6 table:filter-set-item"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.752 table:value (filter-set-item)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.filterElements.conditionSourceModes",
+          "kind": "behavior",
+          "subject": [
+            "table:filter",
+            "table:condition-source",
+            "table:condition-source-range-address"
+          ],
+          "value": {
+            "self_mode": "table:condition-source self (default): criteria live in table:filter child elements",
+            "cell_range_mode": "table:condition-source cell-range: criteria are encoded in the range named by table:condition-source-range-address",
+            "label_row": "first row of the condition-source range lists column labels identifying which columns to filter",
+            "condition_rows": "following rows hold predicates that must succeed for cells in those columns",
+            "within_row_logic": "conditions on one row combine with AND",
+            "across_row_logic": "rows combine with OR; a source row is shown when at least one condition row passes every predicate in that row for the labeled columns"
+          },
+          "viewer_relevance": "When table:condition-source is cell-range, read predicates from the external range (AND within each row, OR across rows) instead of from filter child elements; otherwise evaluate the XML boolean tree.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.5.2 table:filter"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.601 table:condition-source"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.602 table:condition-source-range-address"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.filterElements.displayDuplicatesAndTarget",
+          "kind": "behavior",
+          "subject": [
+            "table:filter",
+            "table:display-duplicates",
+            "table:target-range-address"
+          ],
+          "value": {
+            "display_duplicates_default": "table:display-duplicates defaults to true so duplicate matches appear in results",
+            "display_duplicates_false": "when false, duplicate matches are omitted from the result presentation",
+            "target_absent": "without table:target-range-address, rows that fail filter conditions are hidden in place",
+            "target_present": "with table:target-range-address, matching output is written to that absolute range (sheet name required) while every source row stays visible",
+            "address_form": "target address must be absolute and include a table name; leading dollar signs marking absoluteness may be omitted"
+          },
+          "viewer_relevance": "Apply table:display-duplicates when shaping result rows; if table:target-range-address is set copy matches there without hiding non-matching source rows, otherwise hide failing rows on the source range.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.5.2 table:filter"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.623 table:display-duplicates"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.736.4 table:target-range-address (table:filter)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.filterElements.operatorsAndDataTypes",
+          "kind": "value-space",
+          "subject": [
+            "table:filter-condition",
+            "table:operator",
+            "table:data-type",
+            "table:value",
+            "table:case-sensitive"
+          ],
+          "value": {
+            "field_binding": "table:field-number selects the database-range column; each cell in that column is compared to table:value using table:operator",
+            "regex_operators": [
+              "match",
+              "!match"
+            ],
+            "regex_value": "table:value carries the regular expression for match and !match operators",
+            "non_regex_operators": [
+              "=",
+              "!=",
+              "<",
+              ">",
+              "<=",
+              ">=",
+              "begins",
+              "!begins",
+              "ends",
+              "!ends",
+              "contains",
+              "!contains",
+              "empty",
+              "!empty",
+              "top values",
+              "bottom values",
+              "top percent",
+              "bottom percent"
+            ],
+            "rank_operators": "top values and bottom values mark the n largest or smallest cells where n comes from table:value; top percent and bottom percent use table:value as a percentage count instead",
+            "data_types_text_number": "text and number choose string versus numeric comparison",
+            "data_types_color": "text-color, data-style-color, and background-color compare display colors; window-font-color names the default text color from window font settings",
+            "color_operators_only": "only = and != are valid when table:data-type is a color kind",
+            "case_sensitive_default": "table:case-sensitive on filter-condition defaults to false and applies only to string operations"
+          },
+          "viewer_relevance": "Resolve table:operator and table:data-type together: honor rank and regex operators with the right table:value interpretation, restrict color filters to = and !=, and apply table:case-sensitive only for string compares.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.5.5 table:filter-condition"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.594 table:case-sensitive"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.615 table:data-type (filter-condition)"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.641 table:field-number"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.688 table:operator"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.752 table:value (filter-condition)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.filterElements.viewerGuidance",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "find table:filter under table:database-range or table:source-cell-range and decide whether criteria come from child elements (condition-source self) or from table:condition-source-range-address (cell-range mode with AND per row and OR across rows)",
+            "evaluate the boolean tree: table:filter-and requires all children, table:filter-or any child, and table:filter-condition leaves bound to table:field-number",
+            "when table:filter-set-item children exist, use set membership and ignore the parent operator, value, and data-type attributes",
+            "apply operators with the correct table:data-type, using only = and != for color comparisons, match and !match with regex values, and top or bottom values or percent with numeric table:value counts",
+            "honor table:display-duplicates (default true); hide non-matching rows unless table:target-range-address directs output elsewhere while keeping all source rows visible",
+            "ignore color-based filter-condition elements that sit under table:data-pilot-table"
+          ],
+          "viewer_relevance": "Consolidated rendering invariants for ODF 1.4 Part 3 §9.5 Filters.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.5.1–§9.5.6 Filters"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.601–§19.602 condition source"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.623 display-duplicates"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.736.4 table:target-range-address (table:filter)"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
