@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 0ba4b411d199
+facts-digest: eb398879ca19
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 387 |
-| Unique facts | 6024 |
+| Fact sets | 389 |
+| Unique facts | 6044 |
 | Mappings | 52 |
-| Pages | 388 |
+| Pages | 390 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -146,12 +146,14 @@ facts-digest: 0ba4b411d199
 | odf-presentation-layout-text-hf | 14 | 13 | 0 | 1 | 0 |
 | odf-presentation-masters-anim-views | 16 | 14 | 1 | 1 | 0 |
 | odf-presentation-media-tables-effects | 13 | 12 | 0 | 1 | 0 |
+| odf-presentation-script-attributes | 10 | 10 | 0 | 0 | 0 |
 | odf-presentation-slides | 12 | 11 | 0 | 1 | 0 |
 | odf-presentation-transitions | 12 | 11 | 0 | 1 | 0 |
 | odf-rdf-metadata-xmldsig | 13 | 12 | 0 | 1 | 0 |
 | odf-revisions-comments | 12 | 9 | 2 | 1 | 0 |
 | odf-security-encryption | 11 | 10 | 0 | 1 | 0 |
 | odf-settings-metadata | 13 | 10 | 2 | 1 | 0 |
+| odf-smil-attributes | 10 | 10 | 0 | 0 | 0 |
 | odf-spreadsheet-annotations-validation | 12 | 10 | 1 | 1 | 0 |
 | odf-spreadsheet-cells | 13 | 12 | 0 | 1 | 0 |
 | odf-spreadsheet-filter-elements | 8 | 8 | 0 | 0 | 0 |
@@ -417,8 +419,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 387 |
-| Unique facts | 6024 |
+| Fact sets (total) | 389 |
+| Unique facts | 6044 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -554,12 +556,14 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-presentation-layout-text-hf | 14 | presentation-text-layout (10) | — | 1 paired |
 | odf-presentation-masters-anim-views | 16 | presentation-masters-anim (7) | — | 4 paired |
 | odf-presentation-media-tables-effects | 13 | presentation-visuals-media (7) | — | 6 paired |
+| odf-presentation-script-attributes | 10 | — | — | — |
 | odf-presentation-slides | 12 | presentation-slides (11) | — | 2 paired |
 | odf-presentation-transitions | 12 | presentation-transitions (10) | — | 1 paired |
 | odf-rdf-metadata-xmldsig | 13 | — | — | — |
 | odf-revisions-comments | 12 | revisions-comments (10) | — | 1 paired |
 | odf-security-encryption | 11 | security-packaging (16) | odf_manifest, odf_manifest_crypto | 2 alloy |
 | odf-settings-metadata | 13 | settings-metadata (12) | — | 1 paired |
+| odf-smil-attributes | 10 | — | — | — |
 | odf-spreadsheet-annotations-validation | 12 | spreadsheet-validation (10) | — | 1 paired |
 | odf-spreadsheet-cells | 13 | spreadsheet-cells (11) | — | 2 paired |
 | odf-spreadsheet-filter-elements | 8 | — | — | — |
