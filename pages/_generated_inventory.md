@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 22cefd42b073
+facts-digest: a16b31a9fa06
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 368 |
-| Unique facts | 5832 |
+| Fact sets | 370 |
+| Unique facts | 5854 |
 | Mappings | 52 |
-| Pages | 369 |
+| Pages | 371 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -117,9 +117,11 @@ facts-digest: 22cefd42b073
 | odf-openformula-errors-arrays | 12 | 11 | 0 | 1 | 0 |
 | odf-openformula-financial-functions | 20 | 19 | 0 | 1 | 0 |
 | odf-openformula-info-text-functions | 19 | 18 | 0 | 1 | 0 |
+| odf-openformula-labels-intersection | 10 | 9 | 0 | 1 | 0 |
 | odf-openformula-logical-functions | 9 | 8 | 0 | 1 | 0 |
 | odf-openformula-lookup-functions | 17 | 16 | 0 | 1 | 0 |
 | odf-openformula-mathematical-functions | 17 | 16 | 0 | 1 | 0 |
+| odf-openformula-matrix-bit-functions | 12 | 11 | 0 | 1 | 0 |
 | odf-openformula-rounding-functions | 9 | 8 | 0 | 1 | 0 |
 | odf-openformula-statistical-functions | 18 | 17 | 0 | 1 | 0 |
 | odf-page-layout | 18 | 14 | 3 | 1 | 0 |
@@ -398,8 +400,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 368 |
-| Unique facts | 5832 |
+| Fact sets (total) | 370 |
+| Unique facts | 5854 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -506,9 +508,11 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-openformula-errors-arrays | 12 | formula-semantics (22) | — | 1 paired |
 | odf-openformula-financial-functions | 20 | — | — | — |
 | odf-openformula-info-text-functions | 19 | — | — | — |
+| odf-openformula-labels-intersection | 10 | — | — | — |
 | odf-openformula-logical-functions | 9 | — | — | — |
 | odf-openformula-lookup-functions | 17 | — | — | — |
 | odf-openformula-mathematical-functions | 17 | — | — | — |
+| odf-openformula-matrix-bit-functions | 12 | — | — | — |
 | odf-openformula-rounding-functions | 9 | — | — | — |
 | odf-openformula-statistical-functions | 18 | — | — | — |
 | odf-page-layout | 18 | page-layout (23) | — | 2 paired |
