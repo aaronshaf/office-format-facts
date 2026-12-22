@@ -1,0 +1,264 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-openformula-bytetext-external-numconv",
+  "facts": [
+    {
+      "id": "odf.openformula.bytetext.encodingDependency",
+      "kind": "content-model",
+      "subject": ["byte-position text functions", "ByteLength", "BytePosition"],
+      "value": "Seven functions (FINDB, LEFTB, LENB, MIDB, REPLACEB, RIGHTB, SEARCHB) mirror ordinary text functions while indexing bytes instead of characters. Both ByteLength and BytePosition are Integer subtypes whose unit sizes depend on an implementation's internal string encoding, making these functions non-portable across hosts; all seven belong to the Large evaluator conformance group.",
+      "viewer_relevance": "Expect different byte offsets between UTF-8, UTF-16, and single-byte encodings; avoid relying on byte-position formulas for cross-host portability.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.7.1 General" },
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §2.3.4 OpenDocument Formula Large Group Evaluator" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.bytetext.extractAndMeasure",
+      "kind": "behavior",
+      "subject": ["LEFTB", "LENB", "MIDB", "RIGHTB"],
+      "value": {
+        "LEFTB": "LEFTB(Text T [; ByteLength Length]) -> Text; extracts leading characters up to Length bytes (Length optional), matching LEFT in byte units",
+        "RIGHTB": "RIGHTB(Text T [; ByteLength Length]) -> Text; extracts trailing characters up to Length bytes (Length optional), matching RIGHT in byte units",
+        "MIDB": "MIDB(Text T; BytePosition Start; ByteLength Length) -> Text; all three parameters required, requires Length >= 0, matching MID in byte units",
+        "LENB": "LENB(Text T) -> ByteLength; no constraints, returns length in units compatible with BytePosition"
+      },
+      "viewer_relevance": "Enforce Length >= 0 on MIDB and keep Length optional on LEFTB and RIGHTB while measuring offsets in the host's byte representation.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.7.3 LEFTB, §6.7.4 LENB, §6.7.5 MIDB, §6.7.7 RIGHTB" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.bytetext.searchAndReplace",
+      "kind": "behavior",
+      "subject": ["FINDB", "REPLACEB", "SEARCHB"],
+      "value": {
+        "FINDB": "FINDB(Text Search; Text T [; BytePosition Start]) -> BytePosition; optional Start, byte-indexed analog of FIND (case-sensitive literal search)",
+        "SEARCHB": "SEARCHB(Text Search; Text T [; BytePosition Start]) -> BytePosition; optional Start, byte-indexed analog of SEARCH (case-insensitive/pattern-capable search)",
+        "REPLACEB": "REPLACEB(T: Text; Start: BytePosition; Len: ByteLength; New: Text) -> Text; all four parameters required, byte-indexed analog of REPLACE"
+      },
+      "viewer_relevance": "Route FINDB, SEARCHB, and REPLACEB through the same matching and replacement rules as FIND, SEARCH, and REPLACE, substituting byte offsets and byte lengths.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.7.2 FINDB, §6.7.6 REPLACEB, §6.7.8 SEARCHB" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.external.dde",
+      "kind": "behavior",
+      "subject": ["DDE"],
+      "value": {
+        "signature": "DDE(Server: Text; Topic: Text; Item: Text [; Mode: Integer = 0])",
+        "returns": "Number|Text",
+        "evaluator_group": "Large",
+        "modes": {
+          "0_or_omitted": "converts retrieved string via VALUE using the locale from the default table cell style (table:default-cell-style-name -> style:data-style-name -> number:number-style)",
+          "1": "converts retrieved string via VALUE using the en_US locale",
+          "2": "keeps retrieved data as Text without numeric conversion"
+        },
+        "evaluation_policy": "runs on document load when security policy allows; hosts may cache answers across recalculations and require explicit refresh; inherently non-portable because external Server availability and Topic/Item meanings are host-specific"
+      },
+      "viewer_relevance": "Gate DDE execution behind document security prompts and display cached values in viewers without live IPC servers; respect Mode 2 for raw text vs Mode 0/1 locale parsing.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.11.2 DDE" },
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §2.3.4 OpenDocument Formula Large Group Evaluator" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.external.hyperlink",
+      "kind": "behavior",
+      "subject": ["HYPERLINK"],
+      "value": {
+        "signature": "HYPERLINK(Text IRI [; Text|Number FunctionResult])",
+        "returns": "Text or Number",
+        "evaluator_group": "Large",
+        "semantics": "returns FunctionResult when supplied, or IRI when omitted; hosts may also render an interactive link attached to the expression",
+        "volatility": "commonly treated as a volatile function during recalculation"
+      },
+      "viewer_relevance": "Display FunctionResult (or IRI when the second argument is absent) as the cell value while wiring IRI as the clickable target.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.11.3 HYPERLINK" },
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §3.2.3 Operator and Function Evaluation" },
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §2.3.4 OpenDocument Formula Large Group Evaluator" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.numconv.familyOverview",
+      "kind": "content-model",
+      "subject": ["number representation conversion functions"],
+      "value": {
+        "members": "16 functions: general base converters (BASE, DECIMAL), Roman converters (ARABIC, ROMAN), and 12 fixed-width converters between binary, octal, decimal, and hexadecimal (BIN2*, OCT2*, DEC2*, HEX2*)",
+        "return_types": "ARABIC, DECIMAL, BIN2DEC, OCT2DEC, and HEX2DEC return Number; BASE, ROMAN, and all *2BIN, *2OCT, and *2HEX functions return Text",
+        "evaluator_groups": "ROMAN is required at Medium group; the other 15 functions are required at Large group"
+      },
+      "viewer_relevance": "Use BASE and DECIMAL for arbitrary-precision radices 2–36; treat the 12 xxx2yyy functions as fixed-width two's-complement converters with narrow domain bounds.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.19.1 General" },
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §2.3.3 OpenDocument Formula Medium Group Evaluator, §2.3.4 OpenDocument Formula Large Group Evaluator" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.numconv.arabic",
+      "kind": "behavior",
+      "subject": ["ARABIC"],
+      "value": {
+        "signature": "ARABIC(Text X)",
+        "returns": "Number",
+        "evaluator_group": "Large",
+        "constraints": "X must consist solely of Roman numeral characters (case-insensitive M, D, C, L, X, V, I) or be empty",
+        "semantics": "a symbol placed before any larger-valued symbol subtracts its value while others add; empty text evaluates to 0; satisfies ARABIC(ROMAN(x; any)) = x whenever ROMAN succeeds"
+      },
+      "viewer_relevance": "Accept mixed-case Roman input and return 0 for empty strings rather than raising an error.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.19.2 ARABIC" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.numconv.roman",
+      "kind": "behavior",
+      "subject": ["ROMAN"],
+      "value": {
+        "signature": "ROMAN(Integer N [; Integer Format = 0])",
+        "returns": "Text",
+        "evaluator_group": "Medium",
+        "constraints": "0 <= N < 4000, 0 <= Format <= 4, and ISLOGICAL(1) or NOT(ISLOGICAL(Format)); hosts with separate Logical types may still accept TRUE as format 0 and FALSE as format 4",
+        "zero_and_negative": "standard behavior returns an empty string for N = 0; extensions that accept 0 or negative N should output \"0\" or prepend \"-\"",
+        "formats": {
+          "0_or_TRUE": "classic: subtract only powers of 10 within a factor of 10, followed by smaller symbols",
+          "1": "subtract powers of 10 plus L and V within a factor of 10",
+          "2": "subtract powers of 10 and L even across gaps larger than 10x",
+          "3": "subtract powers of 10, L, and V even across gaps larger than 10x",
+          "4_or_FALSE": "simplified: emit the fewest possible symbols (still satisfies ARABIC round-trip)"
+        }
+      },
+      "viewer_relevance": "Handle Format 0–4 conciseness modes plus legacy TRUE/FALSE logical arguments, and keep N = 0 returning empty text under strict conformance.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.19.17 ROMAN" },
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §2.3.3 OpenDocument Formula Medium Group Evaluator" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.numconv.base",
+      "kind": "behavior",
+      "subject": ["BASE"],
+      "value": {
+        "signature": "BASE(Integer X; Integer Radix [; Integer MinimumLength])",
+        "returns": "Text",
+        "evaluator_group": "Large",
+        "constraints": "X >= 0, 2 <= Radix <= 36, MinimumLength >= 0",
+        "semantics": "formats non-negative integer X in base Radix using digits 0–9 and uppercase A–Z; omits leading zeros unless MinimumLength exceeds the unpadded length, in which case leading \"0\" characters are prepended; MinimumLength is ignored if the unpadded text is already at least as long"
+      },
+      "viewer_relevance": "Validate Radix in [2, 36] and non-negative X and MinimumLength; never truncate output when MinimumLength is smaller than the formatted digit count.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.19.3 BASE" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.numconv.decimal",
+      "kind": "behavior",
+      "subject": ["DECIMAL"],
+      "value": {
+        "signature": "DECIMAL(Text X; Integer Radix)",
+        "returns": "Number",
+        "evaluator_group": "Large",
+        "constraints": "2 <= Radix <= 36",
+        "semantics": "parses text X in base Radix case-insensitively (A–Z and a–z equivalent above base 10), ignoring leading spaces and tabs; when Radix is 16 strips optional leading 0x/0X/x/X and trailing h/H; when Radix is 2 strips trailing b/B; returns Error on any disallowed character"
+      },
+      "viewer_relevance": "Remember the radix-specific affixes (leading 0x/x and trailing h for hex, trailing b for binary) alongside leading space/tab trimming.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.19.10 DECIMAL" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.numconv.fixedWidthInputCoercion",
+      "kind": "behavior",
+      "subject": ["BIN2DEC", "BIN2HEX", "BIN2OCT", "DEC2BIN", "DEC2HEX", "DEC2OCT", "HEX2BIN", "HEX2DEC", "HEX2OCT", "OCT2BIN", "OCT2DEC", "OCT2HEX"],
+      "value": {
+        "text_input": "must hold at least one valid digit in the source base with no spaces or extra characters (DEC2* also allows a leading minus sign); empty string handling on binary converters is implementation-defined (Error or 0)",
+        "number_input": "must satisfy INT(X) = X; its base-10 printed digits are reinterpreted directly as digits in the source base (e.g., numeric 101 to BIN2DEC means binary 101)",
+        "logical_input": "implementation-defined across all 12 functions: evaluators may return Error or coerce Logical to Number first"
+      },
+      "viewer_relevance": "Reinterpret numeric X via its base-10 digit representation for binary, octal, and hex source functions rather than converting numeric value directly, and reject whitespace.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.19.1 General, §6.19.4–§6.19.9, §6.19.11–§6.19.16" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.numconv.fixedWidthSignedLimits",
+      "kind": "value-space",
+      "subject": ["BIN2DEC", "DEC2BIN", "OCT2DEC", "DEC2OCT", "HEX2DEC", "DEC2HEX"],
+      "value": {
+        "binary_10bit": "up to 10 binary digits; 10th bit is two's-complement sign bit, covering decimal range -512 to 511",
+        "octal_30bit": "up to 10 octal digits; 30th bit is two's-complement sign bit, covering decimal range -2^29 to 2^29 - 1",
+        "hex_40bit": "up to 10 hex digits; 40th bit is two's-complement sign bit, covering decimal range -2^39 to 2^39 - 1"
+      },
+      "viewer_relevance": "Use 64-bit integers internally because 40-bit hex conversions exceed 32-bit signed integers, and apply two's-complement sign extension at bit 10, 30, or 40.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.19.1 General, §6.19.4–§6.19.9, §6.19.11–§6.19.16" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.numconv.fixedWidthDigitsParam",
+      "kind": "behavior",
+      "subject": ["BIN2HEX", "BIN2OCT", "DEC2BIN", "DEC2HEX", "DEC2OCT", "HEX2BIN", "HEX2OCT", "OCT2BIN", "OCT2HEX"],
+      "value": {
+        "parameter": "optional Number Digits on all nine *2BIN, *2OCT, and *2HEX functions",
+        "negative_input": "ignored when the input is negative (sign bit 1 or negative decimal); full 10-digit two's-complement output is emitted",
+        "non_negative_input": "pads output on the left with leading zeros up to Digits characters; if the non-negative result already needs more digits than Digits, behavior is implementation-defined"
+      },
+      "viewer_relevance": "Suppress zero-padding when the sign bit is set, and expect divergence across hosts when Digits is smaller than the unpadded positive output.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.19.5–§6.19.9, §6.19.11, §6.19.13–§6.19.14, §6.19.16" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.numconv.binConverters",
+      "kind": "behavior",
+      "subject": ["BIN2DEC", "BIN2HEX", "BIN2OCT", "DEC2BIN", "HEX2BIN", "OCT2BIN"],
+      "value": {
+        "BIN2DEC": "BIN2DEC(TextOrNumber X) -> Number; 10-bit signed binary to decimal; digits 2–9 must produce Error",
+        "BIN2OCT": "BIN2OCT(TextOrNumber X [; Number Digits]) -> Text; 10-bit signed binary to 30-bit signed octal; digits 2–9 must produce Error",
+        "BIN2HEX": "BIN2HEX(TextOrNumber X [; Number Digits]) -> Text; 10-bit signed binary to 40-bit signed uppercase hex; digits 2–9 must produce Error",
+        "DEC2BIN": "DEC2BIN(TextOrNumber X [; Number Digits]) -> Text; decimal in [-512, 511] to 10-bit signed binary",
+        "OCT2BIN": "OCT2BIN(TextOrNumber X [; Number Digits]) -> Text; 30-bit octal in [-512, 511] to 10-bit signed binary",
+        "HEX2BIN": "HEX2BIN(TextOrNumber X [; Number Digits]) -> Text; 40-bit hex in [-512, 511] to 10-bit signed binary"
+      },
+      "viewer_relevance": "Verify binary input strictly against {0, 1} and enforce the [-512, 511] target range when converting into 10-bit binary.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.19.4–§6.19.7, §6.19.11, §6.19.14" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.numconv.octHexConverters",
+      "kind": "behavior",
+      "subject": ["DEC2HEX", "DEC2OCT", "HEX2DEC", "HEX2OCT", "OCT2DEC", "OCT2HEX"],
+      "value": {
+        "DEC2OCT": "DEC2OCT(TextOrNumber X [; Number Digits]) -> Text; decimal in [-2^29, 2^29 - 1] to 30-bit signed octal",
+        "DEC2HEX": "DEC2HEX(TextOrNumber X [; Number Digits]) -> Text; decimal in [-2^39, 2^39 - 1] to 40-bit signed hex",
+        "OCT2DEC": "OCT2DEC(TextOrNumber X) -> Number; 1–10 octal digits (30th bit sign) to decimal",
+        "OCT2HEX": "OCT2HEX(TextOrNumber X [; Number Digits]) -> Text; 1–10 octal digits (30th bit sign) to 40-bit signed hex",
+        "HEX2DEC": "HEX2DEC(TextOrNumber X) -> Number; 1–10 hex digits (40th bit sign) to decimal",
+        "HEX2OCT": "HEX2OCT(TextOrNumber X [; Number Digits]) -> Text; 1–10 hex digits (40th bit sign) within 30-bit signed octal bounds to 30-bit signed octal",
+        "hex_casing": "hex inputs accept 0–9, a–f, and A–F; hex outputs must contain only hex digits and should use uppercase A–F"
+      },
+      "viewer_relevance": "Sign-extend 30-bit negative octal inputs to 40-bit negative hex outputs in OCT2HEX, and emit uppercase A–F in hex results.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.19.1 General, §6.19.8–§6.19.9, §6.19.12–§6.19.13, §6.19.15–§6.19.16" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}

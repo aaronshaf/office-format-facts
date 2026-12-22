@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 933ae244103e
+facts-digest: 4536b929dd84
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 372 |
-| Unique facts | 5869 |
+| Fact sets | 374 |
+| Unique facts | 5898 |
 | Mappings | 52 |
-| Pages | 373 |
+| Pages | 375 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -112,8 +112,10 @@ facts-digest: 933ae244103e
 | odf-master-docs-linked-sections | 12 | 10 | 1 | 1 | 0 |
 | odf-math | 11 | 8 | 2 | 1 | 0 |
 | odf-numbering-basic | 12 | 10 | 1 | 1 | 0 |
+| odf-openformula-bytetext-external-numconv | 15 | 15 | 0 | 0 | 0 |
 | odf-openformula-calc-settings | 14 | 3 | 0 | 11 | 0 |
 | odf-openformula-complex-database-functions | 17 | 16 | 0 | 1 | 0 |
+| odf-openformula-conversions-pseudotypes-evaluators | 14 | 14 | 0 | 0 | 0 |
 | odf-openformula-datetime-functions | 22 | 21 | 0 | 1 | 0 |
 | odf-openformula-errors-arrays | 12 | 11 | 0 | 1 | 0 |
 | odf-openformula-financial-functions | 20 | 19 | 0 | 1 | 0 |
@@ -402,8 +404,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 372 |
-| Unique facts | 5869 |
+| Fact sets (total) | 374 |
+| Unique facts | 5898 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -505,8 +507,10 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-master-docs-linked-sections | 12 | — | — | — |
 | odf-math | 11 | math-equations (11) | — | 1 paired |
 | odf-numbering-basic | 12 | numbering (10) | — | 2 paired |
+| odf-openformula-bytetext-external-numconv | 15 | — | — | — |
 | odf-openformula-calc-settings | 14 | — | — | — |
 | odf-openformula-complex-database-functions | 17 | — | — | — |
+| odf-openformula-conversions-pseudotypes-evaluators | 14 | — | — | — |
 | odf-openformula-datetime-functions | 22 | — | — | — |
 | odf-openformula-errors-arrays | 12 | formula-semantics (22) | — | 1 paired |
 | odf-openformula-financial-functions | 20 | — | — | — |

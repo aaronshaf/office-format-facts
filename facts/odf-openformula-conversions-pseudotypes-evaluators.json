@@ -1,0 +1,226 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-openformula-conversions-pseudotypes-evaluators",
+  "facts": [
+    {
+      "id": "odf.openformula.conv.scalarIntersectionArray",
+      "kind": "behavior",
+      "subject": ["implicit conversion", "Conversion to Scalar", "Implied intersection", "ForceArray"],
+      "value": {
+        "general_rule": "parameters whose argument type mismatches the expected type undergo automatic conversion; failed conversions yield Error (never fails for Any); Error inputs pass through unchanged unless noted",
+        "to_scalar": "Number, Logical, and Text stay unchanged; single-cell Reference dereferences to its cell value; multi-cell Reference runs implied intersection first",
+        "implied_intersection": "intersects the formula cell's row-plus-column union with the multi-cell Reference; returns the single matched cell or Error if zero or multiple cells match",
+        "force_array": "ForceArray suppresses implied intersection and evaluates across all cells of a multi-cell Reference, returning an array of results"
+      },
+      "viewer_relevance": "Apply implied intersection before scalar coercion unless a parameter carries ForceArray, and propagate Error values short-circuit.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.3.1 General, §6.3.2 Conversion to Scalar, §6.3.3 Implied intersection, §6.3.4 Force to array context (ForceArray)" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.conv.numberAndInteger",
+      "kind": "behavior",
+      "subject": ["Conversion to Number", "Conversion to Integer"],
+      "value": {
+        "to_number": {
+          "Number": "returned directly",
+          "Logical": "FALSE becomes 0; TRUE becomes 1",
+          "Text": "implementation-defined (may return 0, Error, or locale-aware parse via VALUE; hosts may treat inline text literals differently from text stored in a referenced cell)",
+          "Reference": "uses implied intersection if multi-cell; empty cell becomes 0; honors precision-as-shown by rounding to displayed precision"
+        },
+        "to_integer": "runs Conversion to Number first; fractional results apply the function's named integer conversion (INT rounds toward -infinity, ROUND rounds nearest with ties away from zero, TRUNC rounds toward 0) or an implementation-defined rounding if unnamed"
+      },
+      "viewer_relevance": "Do not assume uniform string-to-number coercion across hosts, and respect INT vs TRUNC vs ROUND when functions expect Integer.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.3.5 Conversion to Number, §6.3.6 Conversion to Integer" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.conv.numberAndDateSequences",
+      "kind": "behavior",
+      "subject": ["Conversion to NumberSequence", "Conversion to NumberSequenceList", "Conversion to DateSequence"],
+      "value": {
+        "NumberSequence": "scalar Number, Text, or Logical converts via Conversion to Number into a 1-element sequence; Reference keeps only Number and Error cells (skipping empty cells and Text, plus skipping Logical when Logical is distinct from Number)",
+        "NumberSequenceList": "extends NumberSequence by also accepting ReferenceList arguments, converting each Reference sequentially",
+        "DateSequence": "same rules as NumberSequence, treating each item as a serial Date value"
+      },
+      "viewer_relevance": "Ensure range aggregators skip blank and text cells while scalar arguments to the same functions still undergo numeric coercion.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.3.7 Conversion to NumberSequence, §6.3.8 Conversion to NumberSequenceList, §6.3.9 Conversion to DateSequence" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.conv.complexAndLogical",
+      "kind": "behavior",
+      "subject": ["Conversion to Complex Number", "Conversion to ComplexSequence", "Conversion to Logical", "Conversion to LogicalSequence"],
+      "value": {
+        "ComplexNumber": "real Number gets 0 imaginary part; Text tries VALUE then complex patterns ([+-]?Number[+-])?Number[ij] or [+-]?Number[ij]; Logical converts via Number; Reference converts to scalar with empty cell equal to 0",
+        "ComplexSequence": "scalar Number, Text, or Logical yields a 1-element sequence; Reference retains Number, Text, and Error cells (skipping empty cells and distinct Logical values)",
+        "Logical": "0 becomes FALSE and nonzero Number becomes TRUE; Text parsing is implementation-defined (locale-sensitive case-insensitive parse, FALSE, or Error); Reference converts to scalar with empty cell treated as FALSE",
+        "LogicalSequence": "scalar Number or Logical yields a 1-element sequence; Reference retains Logical and Error cells (plus Number converted to Logical when Logical is not distinct), skipping empty cells"
+      },
+      "viewer_relevance": "Note that ComplexSequence retains Text cells inside ranges (to parse imaginary literals) whereas NumberSequence skips Text cells.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.3.10 Conversion to Complex Number, §6.3.11 Conversion to ComplexSequence, §6.3.12 Conversion to Logical, §6.3.13 Conversion to LogicalSequence" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.conv.textDateParamTimeParam",
+      "kind": "behavior",
+      "subject": ["Conversion to Text", "Conversion to DateParam", "Conversion to TimeParam"],
+      "value": {
+        "Text": "Number formats as text without whitespace; Logical converts to \"TRUE\" or \"FALSE\"; Reference converts to scalar with empty cell becoming \"\"",
+        "DateParam": "Number stays as-is; Text uses DATEVALUE (on error, implementation-defined fallback such as VALUE, else Error); Logical is implementation-defined (Number or Error); Reference converts to scalar with empty cell becoming 0",
+        "TimeParam": "Number stays as-is; Text uses TIMEVALUE (on error, implementation-defined fallback such as VALUE, else Error); Logical is implementation-defined (Number or Error); Reference converts to scalar with empty cell becoming 0"
+      },
+      "viewer_relevance": "Route DateParam and TimeParam strings through DATEVALUE and TIMEVALUE before any fallback numeric parse, and map empty cells to 0.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.3.14 Conversion to Text, §6.3.15 Conversion to DateParam, §6.3.16 Conversion to TimeParam" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.pseudo.scalarDateTimeIntTextNum",
+      "kind": "element-type",
+      "subject": ["Scalar", "DateParam", "TimeParam", "Integer", "TextOrNumber"],
+      "value": {
+        "Scalar": "a single non-aggregate value: Number (including complex), Logical, or Text; excludes multi-cell references and multi-element arrays",
+        "DateParam": "Number serial date or Text automatically parsed to a date serial",
+        "TimeParam": "Number serial time or Text automatically parsed to a fractional day",
+        "Integer": "Number subtype satisfying X = INT(X); integer division can yield a non-integer",
+        "TextOrNumber": "union accepting either Text or Number"
+      },
+      "viewer_relevance": "Treat these pseudotypes as parameter-coercion contracts rather than distinct runtime storage types.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §4.11.1 General, §4.11.2 Scalar, §4.11.3 DateParam, §4.11.4 TimeParam, §4.11.5 Integer, §4.11.6 TextOrNumber" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.pseudo.basis",
+      "kind": "value-space",
+      "subject": ["Basis"],
+      "value": {
+        "codes": {
+          "0": "US (NASD) 30/360: day-count Procedure A, year-length Procedure D (360)",
+          "1": "Actual/Actual: day-count Procedure B, year-length Procedure E (365, 366, or multi-year average)",
+          "2": "Actual/360: day-count Procedure B, year-length Procedure D (360)",
+          "3": "Actual/365: day-count Procedure B, year-length Procedure F (365)",
+          "4": "European 30/360: day-count Procedure C, year-length Procedure D (360)"
+        },
+        "intermediate_dates": "30/360 procedures intentionally construct synthetic dates such as February 30 during adjustment steps without raising errors"
+      },
+      "viewer_relevance": "Implement Procedures A–F literally for financial basis codes 0–4 and allow synthetic intermediate dates like Feb 30 inside day-count helpers.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §4.11.7 Basis" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.pseudo.criterion",
+      "kind": "behavior",
+      "subject": ["Criterion", "table:search-criteria-must-apply-to-whole-cell"],
+      "value": {
+        "accepted_inputs": "single-cell Reference (empty cell resolves to numeric 0), Number, or Text",
+        "matching_rules": "Number/Logical matches equal values; comparator prefixes (<, <=, >, >=, =, <>) compare cell values, where bare \"=\" matches empty cells (\"=0\" does not), bare \"<>\" matches non-empty cells, and \"<>val\" matches both empty cells and non-equal values",
+        "whole_cell_flag": "for non-numeric text (plain or after = / <>), the host whole-cell criteria property (@table:search-criteria-must-apply-to-whole-cell) selects whole-cell equality vs substring matching"
+      },
+      "viewer_relevance": "Distinguish \"=\" from \"=0\" against blank cells in COUNTIF/SUMIF/AVERAGEIF, and let \"<>val\" match blank cells too.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §4.11.8 Criterion" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.pseudo.databaseFieldCriteria",
+      "kind": "content-model",
+      "subject": ["Database", "Field", "Criteria"],
+      "value": {
+        "Database": "rectangular table with row 1 as field headers and 0 or more subsequent record rows; range references must be supported by any host implementing database functions; a single text cell forms a 1-field, 0-record database",
+        "Field": "column selector given either as Text header name (should match case-insensitively) or 1-based positive integer; non-existent field must return Error",
+        "Criteria": "rectangular range with >= 1 column and >= 2 rows (row 1 = Field selectors, rows 2+ = Criterion expressions); a record matches a criteria row when all expressions in that row match; empty referenced cells evaluate as 0"
+      },
+      "viewer_relevance": "Validate Criteria ranges to have at least two rows and return an Error whenever a Field selector misses all header cells.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §4.11.9 Database, §4.11.10 Field, §4.11.11 Criteria" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.pseudo.sequencesAndAny",
+      "kind": "element-type",
+      "subject": ["NumberSequence", "NumberSequenceList", "DateSequence", "LogicalSequence", "ComplexSequence", "Any"],
+      "value": {
+        "sequences": "five sequence pseudotypes: NumberSequence, NumberSequenceList, DateSequence, LogicalSequence, and ComplexSequence",
+        "traversal_order": "ReferenceList items are visited in list order; 3D cuboids iterate sheet by sheet in tab order; within a sheet, traversal must be strictly row-major or column-major (choice is implementation-defined)",
+        "Any": "accepts any OpenFormula value type, including Error values"
+      },
+      "viewer_relevance": "Keep sheet traversal consistently row-major or column-major across sequence consumers, and never strip Error values passed to Any parameters.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §4.11.12 Sequences, §4.11.13 Any" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.evaluator.generalConformance",
+      "kind": "invariant",
+      "subject": ["OpenDocument Formula Evaluator"],
+      "value": {
+        "groups": "every conforming evaluator parses and recalculates OpenFormula expressions and conforms to Small, Medium, or Large group",
+        "extensions": "implementations may add functions, syntax, operators, or optional parameters (even relaxing required parameters), and should document non-standard extensions for users",
+        "character_encoding": "string and character literals operate in Unicode code point value space"
+      },
+      "viewer_relevance": "Treat Small, Medium, and Large as nested minimum capability baselines rather than closed allow-lists.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §2.3.1 OpenDocument Formula Evaluator" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.evaluator.smallGroup",
+      "kind": "content-model",
+      "subject": ["OpenDocument Formula Small Group Evaluator"],
+      "value": {
+        "required": "Basic Limits (§3.7); core syntax (Criteria, Basic Expressions, Constant Numbers/Strings, Operators, Functions/Parameters, Nonstandard Function Names, References, Simple Named Expressions, Errors, Whitespace); implicit conversions for supported types (at least Text, Number, Reference, Logical, and Error return); all standard operators except reference union (~); and 110 core functions across math, trig, stats, financial, date/time, database, text, logical, lookup, and info",
+        "not_required": "omits inline array literals (§5.13), the complex number type (§4.4), the reference union operator ~ (§6.4.13), and multi-area references"
+      },
+      "viewer_relevance": "Target the 110 Small-group functions and 14 core operator rules first when building a minimal or resource-constrained ODS evaluator.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §2.3.2 OpenDocument Formula Small Group Evaluator" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.evaluator.mediumGroup",
+      "kind": "content-model",
+      "subject": ["OpenDocument Formula Medium Group Evaluator"],
+      "value": {
+        "required": "everything in Small group plus multi-area reference evaluation, the reference union operator ~ (§6.4.13), and 162 additional functions (272 total) spanning bond/financial, distributions and legacy statistical tests, matrix operations (MINVERSE, MMULT, TRANSPOSE), Bessel/hyperbolic math, rounding, date/time, and ROMAN",
+        "not_required": "inline arrays, complex numbers, array formulas, external/sheet-local named expressions, and Large-group functions"
+      },
+      "viewer_relevance": "Medium group unlocks multi-area references with `~`, core matrix math, and full legacy financial/statistical coverage.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §2.3.3 OpenDocument Formula Medium Group Evaluator" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.openformula.evaluator.largeGroup",
+      "kind": "content-model",
+      "subject": ["OpenDocument Formula Large Group Evaluator"],
+      "value": {
+        "required": "includes all Medium group capabilities plus array formulas, the Complex Number type (§4.4), inline arrays (§5.13), sheet-local and external named expressions (§5.11), automatic label intersection (§5.10.6), and 116 additional functions (388 total) covering complex math (IM*), bitwise ops (BIT*), byte-position text (*B), DDE/HYPERLINK, base conversions (ARABIC, BASE, DECIMAL, xxx2yyy), *IFS, IFERROR/IFNA, TEXT, UNICHAR/UNICODE, and XOR",
+        "excluded_from_large": "CELL (§6.13.3) and DOLLAR (§6.20.7) are specified in Part 4 but omitted even from Large group"
+      },
+      "viewer_relevance": "Check desktop spreadsheet compatibility against Large group (388 functions) plus optional CELL and DOLLAR support.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §2.3.4 OpenDocument Formula Large Group Evaluator" }
+      ],
+      "confidence": "spec-stated"
+    }
+  ]
+}
