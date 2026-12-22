@@ -1,0 +1,194 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-openformula-matrix-bit-functions",
+  "facts": [
+    {
+      "id": "odf.of.matrix.familyRole",
+      "kind": "content-model",
+      "subject": ["matrix functions"],
+      "value": "The matrix family covers MDETERM, MINVERSE, MMULT, MUNIT and TRANSPOSE. A matrix has M rows and N columns; the dimension subscript may be dropped when context makes it clear, and a square matrix has equal row and column counts.",
+      "viewer_relevance": "Validate row and column counts before any matrix arithmetic; a non-square input is a constraint violation for MDETERM and MINVERSE.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.5.1 General" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.matrix.mdeterm",
+      "kind": "behavior",
+      "subject": ["MDETERM"],
+      "value": {
+        "signature": "MDETERM(ForceArray Array A)",
+        "returns": "Number",
+        "constraint": "square matrices only",
+        "definition": "the determinant is the sum over all permutations of the index set of the permutation's sign multiplied by the product of the entries selected by that permutation; the sign is +1 for an even permutation and -1 for an odd one"
+      },
+      "viewer_relevance": "Expansion over permutations grows factorially; hosts should use an elimination method for large inputs while returning the same value.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.5.2 MDETERM" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.matrix.minverse",
+      "kind": "behavior",
+      "subject": ["MINVERSE"],
+      "value": {
+        "signature": "MINVERSE(ForceArray Array A)",
+        "returns": "Array",
+        "constraint": "square matrices only",
+        "identity": "the product of A with its inverse is the identity matrix of the same dimension",
+        "non_invertible": "a matrix with zero determinant has no inverse; the function should return an Error value"
+      },
+      "viewer_relevance": "Check the determinant (or pivot) before inverting; a singular input must surface as an Error, not as a numeric approximation.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.5.3 MINVERSE" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.matrix.mmult",
+      "kind": "behavior",
+      "subject": ["MMULT"],
+      "value": {
+        "signature": "MMULT(ForceArray Array A; ForceArray Array B)",
+        "returns": "Array",
+        "constraint": "COLUMNS(A) = ROWS(B)",
+        "product": "an M-by-K matrix times a K-by-N matrix gives an M-by-N result, where each entry is the sum over k of a(m,k) times b(k,n)"
+      },
+      "viewer_relevance": "A dimension mismatch between the inner counts is a constraint failure; the result shape is the outer counts, not the inner one.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.5.4 MMULT" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.matrix.munit",
+      "kind": "behavior",
+      "subject": ["MUNIT"],
+      "value": {
+        "signature": "MUNIT(Integer N)",
+        "returns": "Array",
+        "constraint": "N must be greater than zero",
+        "result": "the N-by-N identity matrix: ones on the main diagonal, zeros elsewhere"
+      },
+      "viewer_relevance": "A zero or negative dimension is an invalid argument; MUNIT(N) can be used to verify MMULT and MINVERSE results.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.5.5 MUNIT" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.matrix.transpose",
+      "kind": "behavior",
+      "subject": ["TRANSPOSE"],
+      "value": {
+        "signature": "TRANSPOSE(Array A)",
+        "returns": "Array",
+        "constraint": "none",
+        "result": "an M-by-N input yields an N-by-M output with rows and columns exchanged"
+      },
+      "viewer_relevance": "TRANSPOSE is the only function in this family without a square or dimension constraint, so it is safe on any rectangular range.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.5.6 TRANSPOSE" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.bit.unsigned48",
+      "kind": "value-space",
+      "subject": ["bit operation functions"],
+      "value": "Evaluators must handle unsigned integers and results of at least 48 bits, that is 0 through 2^48 - 1 inclusive. Inputs or results outside that range are implementation-defined.",
+      "viewer_relevance": "Store bit-operation operands as at least 64-bit unsigned integers in the viewer; values beyond 48 bits may differ between hosts.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.6.1 General" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.bit.logicalOps",
+      "kind": "behavior",
+      "subject": ["BITAND", "BITOR", "BITXOR"],
+      "value": {
+        "signature": "BITAND(Integer X; Integer Y), BITOR(Integer X; Integer Y), BITXOR(Integer X; Integer Y)",
+        "returns": "Number",
+        "constraint": "X >= 0 and Y >= 0",
+        "per_bit": "BITAND sets a bit only when both operands have it; BITOR sets it when either has it; BITXOR sets it when exactly one has it"
+      },
+      "viewer_relevance": "These are integer bitwise operators and must not be confused with the logical AND, OR and XOR functions, which operate on truth values.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.6.2 BITAND, §6.6.4 BITOR, §6.6.6 BITXOR" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.bit.shiftLeft",
+      "kind": "behavior",
+      "subject": ["BITLSHIFT"],
+      "value": {
+        "signature": "BITLSHIFT(Integer X; Integer N)",
+        "returns": "Number",
+        "constraint": "X >= 0",
+        "cases": {
+          "N_negative": "returns BITRSHIFT(X, -N)",
+          "N_zero": "returns X",
+          "N_positive": "returns X * 2^N"
+        }
+      },
+      "viewer_relevance": "A left shift is multiplication by a power of two, so results can exceed 48 bits and fall into the implementation-defined range.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.6.3 BITLSHIFT" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.bit.shiftRight",
+      "kind": "behavior",
+      "subject": ["BITRSHIFT"],
+      "value": {
+        "signature": "BITRSHIFT(Integer X; Integer N)",
+        "returns": "Number",
+        "constraint": "X >= 0",
+        "cases": {
+          "N_negative": "returns BITLSHIFT(X, -N)",
+          "N_zero": "returns X",
+          "N_positive": "returns INT(X / 2^N)"
+        }
+      },
+      "viewer_relevance": "Right shift is floor division by 2^N for non-negative X, not a bit mask; use INT semantics (truncation toward zero, equal to floor here) when computing it.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.6.5 BITRSHIFT, §6.17.2 INT" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.bit.negativeShiftFlip",
+      "kind": "behavior",
+      "subject": ["BITLSHIFT", "BITRSHIFT"],
+      "value": "A negative shift count reverses direction: BITLSHIFT with negative N performs a right shift by the magnitude, and BITRSHIFT with negative N performs a left shift by the magnitude. Zero returns X unchanged in both.",
+      "viewer_relevance": "Do not reject negative shift counts; route them to the opposite function with the sign removed.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.6.3 BITLSHIFT, §6.6.5 BITRSHIFT" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.matrix.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["matrix functions", "bit operation functions"],
+      "value": [
+        "1. Enforce square-only input for MDETERM and MINVERSE, and return Error for singular inputs to MINVERSE.",
+        "2. Enforce COLUMNS(A) = ROWS(B) for MMULT and return an M-by-N result.",
+        "3. Require N > 0 for MUNIT; TRANSPOSE has no shape constraint.",
+        "4. Keep BITAND/BITOR/BITXOR separate from logical AND/OR/XOR.",
+        "5. Treat operands as unsigned 48-bit values as the minimum; flag larger values as implementation-defined.",
+        "6. Route negative shift counts to the opposite shift with the sign removed, and use X / 2^N floor semantics for right shifts."
+      ],
+      "viewer_relevance": "Checklist for ODF matrix and bit-operation parity in ODS hosts.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §6.5 Matrix Functions and §6.6 Bit operation functions (synthesized)" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}

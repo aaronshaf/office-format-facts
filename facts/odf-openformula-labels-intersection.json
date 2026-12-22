@@ -1,0 +1,149 @@
+{
+  "$schema": "./facts.schema.json",
+  "fact_set": "odf-openformula-labels-intersection",
+  "facts": [
+    {
+      "id": "odf.of.labels.quotedLabelRole",
+      "kind": "content-model",
+      "subject": ["QuotedLabel"],
+      "value": "A quoted label is text stored as cell content, either typed literally or produced as a formula result. It names a column or a row, and which one is determined by the label range that contains the text.",
+      "viewer_relevance": "Treat the label text as a lookup key, not as a string literal; the same text can resolve to a column or a row depending on where it sits.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §5.10.1 General" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.labels.definedLookupOrder",
+      "kind": "behavior",
+      "subject": ["QuotedLabel", "table:label-range", "table:orientation"],
+      "value": {
+        "first": "search column label ranges (label ranges whose orientation is column) for the label text, with the quotes removed",
+        "then": "if no column label matches, search row label ranges (orientation row)",
+        "resolution": "a column match yields that column of the data cell range; a row match yields that row of the data cell range",
+        "sheet_precedence": "when the same name is defined in label ranges on several sheets, the label range on the formula's own sheet wins"
+      },
+      "viewer_relevance": "Resolve defined labels before attempting any automatic search, and check the formula's own sheet first when names collide.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §5.10.2 Lookup of Defined Labels" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.labels.automaticLookupGate",
+      "kind": "behavior",
+      "subject": ["QuotedLabel", "HOST-AUTOMATIC-FIND-LABELS"],
+      "value": "Automatic lookup runs only for a quoted label that no defined label matched, and only when the document setting HOST-AUTOMATIC-FIND-LABELS is true. The search covers the sheet that contains the formula cell.",
+      "viewer_relevance": "When the setting is false, an unmatched quoted label should stay unresolved rather than being searched for heuristically.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §5.10.3 Automatic Lookup of Labels" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.labels.automaticLookupScan",
+      "kind": "behavior",
+      "subject": ["QuotedLabel", "automatic lookup"],
+      "value": {
+        "scan_order": "cells on the formula's sheet are examined column by column, left to right, and each cell whose text equals the label (quotes removed) is a candidate",
+        "distance": "for each candidate, distance = (column difference)^2 + (row difference)^2, computed on an idealized grid of square cells; the squared form is used, so no square root is taken",
+        "single_match": "a lone candidate, or the first match found, is always a valid fallback"
+      },
+      "viewer_relevance": "Implement the scan in column-major order; a row-major scan can pick a different match when distances tie.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §5.10.3 Automatic Lookup of Labels" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.labels.automaticLookupDirection",
+      "kind": "behavior",
+      "subject": ["QuotedLabel", "automatic lookup"],
+      "value": {
+        "tracked_matches": "while scanning, two running best matches are kept, each updated when a new candidate has a smaller distance than the stored best: Match1 for candidates that are neither right of nor below the formula cell, and Match2 for candidates that are right of and/or below it",
+        "preference_1": "if Match1 has the smallest distance, it wins",
+        "preference_2": "otherwise, a candidate at or above and to the left of the formula cell beats candidates in other directions",
+        "preference_3": "otherwise, when Match1 lies to the right of the formula, the choice depends on whether Match2 sits above the formula row (then Match2 wins, being upper-right and nearer or equal) or below it (then Match1 wins)",
+        "preference_4": "when both candidates lie below the formula, the smaller distance wins"
+      },
+      "viewer_relevance": "This is a multi-step tie-breaking procedure; implement it literally, including the Match1/Match2 bookkeeping, or automatic label results will diverge from other hosts.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §5.10.3 Automatic Lookup of Labels" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.labels.rowOrColumnInference",
+      "kind": "behavior",
+      "subject": ["QuotedLabel", "automatic lookup"],
+      "value": "After an automatic match is chosen, the host decides whether the label is a row label or a column label by looking at the neighbouring cells: if the matched cell is directly above or below another cell holding text, it is treated as a row label; otherwise it is treated as a column label.",
+      "note": "The specification warns that depending on automatically looked-up labels inside expressions reduces interoperability between hosts.",
+      "viewer_relevance": "Expect automatic labels to be a portability risk; prefer defined label ranges when a document is meant to open elsewhere.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §5.10.3 Automatic Lookup of Labels" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.labels.implicitIntersection",
+      "kind": "behavior",
+      "subject": ["QuotedLabel", "implicit intersection"],
+      "value": "When a single quoted label's reference is used where a scalar is expected, an implicit intersection is applied at the formula cell's position: a column label is intersected with the formula cell's row, and a row label is intersected with the formula cell's column.",
+      "viewer_relevance": "A bare label in a scalar slot collapses to one cell relative to the formula, so the same formula text can yield different values in different cells.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §5.10.4 Implicit Intersection" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.labels.automaticRange",
+      "kind": "behavior",
+      "subject": ["QuotedLabel", "automatic range"],
+      "value": {
+        "applies_when": "an automatically looked-up label (not a defined label range) is passed as a non-scalar argument such as an array or a number sequence",
+        "extent": "a column label stands for the column beneath it; a row label stands for the row to its right; the range is the contiguous run of non-empty cells starting there",
+        "empty_cells": "a single empty cell directly beneath a column label, or directly right of a row label, is skipped; any other empty cell ends the range",
+        "re_evaluation": "the range is recomputed every time the formula is interpreted, so edits to the table change the result"
+      },
+      "viewer_relevance": "The one-blank-cell skip is a real rule: a gap of exactly one empty cell right after the label does not terminate the range, but a second consecutive gap does.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §5.10.5 Automatic Range" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.labels.automaticIntersection",
+      "kind": "behavior",
+      "subject": ["AutomaticIntersection", "!!"],
+      "value": {
+        "syntax": "QuotedLabel, optional whitespace, the double-bang operator, optional whitespace, QuotedLabel",
+        "roles": "one label must resolve to a row and the other to a column; their order in the expression does not matter",
+        "resolution": "each label is resolved by defined-label lookup first and automatic lookup second; the result is the cell range where the column's data range and the row's data range meet",
+        "error": "if that intersection is not exactly one cell, the result is an Error"
+      },
+      "viewer_relevance": "Distinguish the double-bang label intersection from the space-separated reference intersection operator, which takes two references rather than two labels.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §5.10.6 Automatic Intersection" }
+      ],
+      "confidence": "spec-stated"
+    },
+    {
+      "id": "odf.of.labels.viewerChecklist",
+      "kind": "behavior",
+      "subject": ["quoted labels", "label intersection"],
+      "value": [
+        "1. Resolve defined label ranges (column first, then row, own sheet first) before any automatic search.",
+        "2. Gate automatic lookup on HOST-AUTOMATIC-FIND-LABELS and scan column-major for same-sheet matches.",
+        "3. Implement the distance and Match1/Match2 direction rules literally, including the upper-left preference.",
+        "4. Infer row versus column from adjacent text cells for automatic matches.",
+        "5. Apply implicit intersection for scalar use and an automatic range for non-scalar arguments, skipping one empty cell after the label.",
+        "6. Resolve !! intersections to exactly one cell or an Error."
+      ],
+      "viewer_relevance": "Checklist for ODF quoted-label and automatic-intersection parity in ODS hosts.",
+      "provenance": [
+        { "spec": "OASIS-ODF-1.4", "edition": "1.4", "ref": "Part 4 §5.10 Quoted Label (synthesized)" }
+      ],
+      "confidence": "inferred"
+    }
+  ]
+}
