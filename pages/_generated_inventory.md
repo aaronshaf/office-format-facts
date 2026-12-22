@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: a16b31a9fa06
+facts-digest: e9020109d5d4
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 370 |
-| Unique facts | 5854 |
+| Fact sets | 371 |
+| Unique facts | 5861 |
 | Mappings | 52 |
-| Pages | 371 |
+| Pages | 372 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -84,6 +84,7 @@ facts-digest: a16b31a9fa06
 | odf-attribute-element-contexts | 14 | 13 | 0 | 1 | 0 |
 | odf-chart-axes-series-regression | 10 | 10 | 0 | 0 | 0 |
 | odf-chart-plot-area-walls-stock | 9 | 9 | 0 | 0 | 0 |
+| odf-chart-root-titles-legend | 7 | 7 | 0 | 0 | 0 |
 | odf-charts | 11 | 10 | 0 | 1 | 0 |
 | odf-colors-gradients | 13 | 10 | 2 | 1 | 0 |
 | odf-columns-bidi-sections | 12 | 11 | 0 | 1 | 0 |
@@ -400,8 +401,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 370 |
-| Unique facts | 5854 |
+| Fact sets (total) | 371 |
+| Unique facts | 5861 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -475,6 +476,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-attribute-element-contexts-3 | 18 | — | — | — |
 | odf-chart-axes-series-regression | 10 | — | — | — |
 | odf-chart-plot-area-walls-stock | 9 | — | — | — |
+| odf-chart-root-titles-legend | 7 | — | — | — |
 | odf-charts | 11 | charts (26) | — | 1 paired |
 | odf-colors-gradients | 13 | theme-colors (15) | — | 2 paired |
 | odf-columns-bidi-sections | 12 | columns-bidi-sdt (12) | — | 1 paired |
