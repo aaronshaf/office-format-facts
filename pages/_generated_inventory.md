@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 1c2a6b29e9c9
+facts-digest: 2d743cdefb98
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 376 |
-| Unique facts | 5915 |
+| Fact sets | 378 |
+| Unique facts | 5930 |
 | Mappings | 52 |
-| Pages | 377 |
+| Pages | 379 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -104,6 +104,7 @@ facts-digest: 1c2a6b29e9c9
 | odf-fields-basic | 12 | 10 | 0 | 2 | 0 |
 | odf-fonts-scripts | 17 | 15 | 1 | 1 | 0 |
 | odf-foreign-fallback | 13 | 10 | 2 | 1 | 0 |
+| odf-form-model-properties | 8 | 8 | 0 | 0 | 0 |
 | odf-forms-controls | 12 | 11 | 0 | 1 | 0 |
 | odf-frames-images | 14 | 13 | 0 | 1 | 0 |
 | odf-index-marks | 15 | 15 | 0 | 0 | 0 |
@@ -129,6 +130,7 @@ facts-digest: 1c2a6b29e9c9
 | odf-openformula-matrix-bit-functions | 12 | 11 | 0 | 1 | 0 |
 | odf-openformula-rounding-functions | 9 | 8 | 0 | 1 | 0 |
 | odf-openformula-statistical-functions | 18 | 17 | 0 | 1 | 0 |
+| odf-page-header-footer-regions | 7 | 7 | 0 | 0 | 0 |
 | odf-page-layout | 18 | 14 | 3 | 1 | 0 |
 | odf-paragraph-layout | 20 | 16 | 3 | 1 | 0 |
 | odf-presentation-comments-shows | 12 | 11 | 0 | 1 | 0 |
@@ -406,8 +408,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 376 |
-| Unique facts | 5915 |
+| Fact sets (total) | 378 |
+| Unique facts | 5930 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -501,6 +503,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-fields-basic | 12 | fields (10) | — | 2 paired |
 | odf-fonts-scripts | 17 | fonts-scripts (22) | — | 1 paired |
 | odf-foreign-fallback | 13 | markup-compat (14) | — | 1 paired |
+| odf-form-model-properties | 8 | — | — | — |
 | odf-forms-controls | 12 | form-controls (10) | — | 1 paired |
 | odf-frames-images | 14 | drawings (13) | — | 1 paired |
 | odf-index-marks | 15 | — | — | — |
@@ -526,6 +529,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-openformula-matrix-bit-functions | 12 | — | — | — |
 | odf-openformula-rounding-functions | 9 | — | — | — |
 | odf-openformula-statistical-functions | 18 | — | — | — |
+| odf-page-header-footer-regions | 7 | — | — | — |
 | odf-page-layout | 18 | page-layout (23) | — | 2 paired |
 | odf-paragraph-layout | 20 | paragraph-layout (24) | — | 2 paired |
 | odf-presentation-comments-shows | 12 | presentation-comments-shows (10) | — | 1 paired |
