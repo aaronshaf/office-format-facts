@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "38323f5da2decdad4e89258ae3209586af6fd7173cc4a9ba182a6518de7bda21",
+  "sources_sha256": "25a05f5d0c41dc77dc7d2581af4332d3bfd03269b606a0e8b1006d5ff6c0219e",
   "counts": {
-    "fact_sets": 362,
-    "facts": 5772,
+    "fact_sets": 364,
+    "facts": 5793,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -33656,6 +33656,382 @@
         }
       ]
     },
+    "odf-declarations-dde-connections": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-declarations-dde-connections",
+      "facts": [
+        {
+          "id": "odf.declarationsDde.documentDeclarationList",
+          "kind": "behavior",
+          "subject": [
+            "text:variable-decl",
+            "text:user-field-decl",
+            "text:sequence-decl",
+            "text:dde-connection",
+            "text:alphabetical-index-auto-mark-file"
+          ],
+          "value": {
+            "placement": "named declaration elements are expected before the main document body content",
+            "variable_fields": "text:variable-decl registers simple variables (§7.4.3)",
+            "user_fields": "text:user-field-decl registers user-defined fields (§7.4.8)",
+            "sequence_fields": "text:sequence-decl registers sequence counters (§7.4.12)",
+            "dde_field_stub": "text:dde-connection may appear as a top-level declaration for DDE-backed fields and sections (§7.7.12)",
+            "index_auto_marks": "text:alphabetical-index-auto-mark-file points at a term list for automatic alphabetical index marks (§8.8.3)"
+          },
+          "viewer_relevance": "Scan the prologue of office:* roots for these declarations before interpreting inline fields or generated indexes.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §5.7 Document Declarations"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.declarationsDde.fieldDeclarationContainers",
+          "kind": "element-type",
+          "subject": [
+            "text:variable-decls",
+            "text:variable-decl",
+            "text:user-field-decls",
+            "text:user-field-decl",
+            "text:sequence-decls",
+            "text:sequence-decl"
+          ],
+          "value": {
+            "text:variable-decls": {
+              "child": "text:variable-decl",
+              "decl_attributes": [
+                "office:value-type",
+                "text:name"
+              ]
+            },
+            "text:user-field-decls": {
+              "child": "text:user-field-decl",
+              "decl_attributes": [
+                "office:boolean-value",
+                "office:currency",
+                "office:date-value",
+                "office:string-value",
+                "office:time-value",
+                "office:value",
+                "office:value-type",
+                "text:formula",
+                "text:name"
+              ]
+            },
+            "text:sequence-decls": {
+              "child": "text:sequence-decl",
+              "decl_attributes": [
+                "text:display-outline-level",
+                "text:name",
+                "text:separation-character"
+              ]
+            },
+            "shared_parents": "office:text, office:spreadsheet, office:presentation, office:drawing, office:chart, and common style:header or style:footer variants (§7.4.2, §7.4.7, §7.4.11)"
+          },
+          "viewer_relevance": "Individual decl elements only appear inside their *-decls wrapper in the schema, even though §5.7 names the leaf elements.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §7.4.2 text:variable-decls"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §7.4.3 text:variable-decl"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §7.4.7 text:user-field-decls"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §7.4.8 text:user-field-decl"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §7.4.11 text:sequence-decls"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §7.4.12 text:sequence-decl"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.declarationsDde.alphabeticalIndexAutoMarkFile",
+          "kind": "element-type",
+          "subject": "text:alphabetical-index-auto-mark-file",
+          "value": {
+            "role": "names an external auto mark file whose terms consumers may use to insert alphabetical index marks automatically",
+            "attributes": [
+              "xlink:href",
+              "xlink:type"
+            ],
+            "child_elements": "none",
+            "format_note": "the on-disk format of an auto mark file is implementation-defined",
+            "allowed_parents": "office:text, office:spreadsheet, office:presentation, office:drawing, office:chart, and style header or footer elements (§8.8.3)"
+          },
+          "viewer_relevance": "Treat as metadata only; a read-only viewer can ignore auto-generation but should retain the link for index builders.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §8.8.3 text:alphabetical-index-auto-mark-file"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.declarationsDde.ddeConnectionGeneralRules",
+          "kind": "behavior",
+          "subject": "DDE connection",
+          "value": {
+            "parameters": "each connection names a target application, file, and command string plus an automatic-update flag",
+            "naming": "every DDE connection carries a distinct name",
+            "fallback_content": "elements that use DDE must still store displayable content so documents render when DDE is unavailable",
+            "preservation": "consumers should keep DDE metadata even when they cannot refresh live data",
+            "portability_warning": "DDE depends on platform support; authors should use it sparingly for portable documents"
+          },
+          "viewer_relevance": "Prefer cached element text or table cell values for display; never require a live DDE session to show a document.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14.7.1 DDE Connections General"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.declarationsDde.ddeConnectionDeclElements",
+          "kind": "element-type",
+          "subject": [
+            "text:dde-connection-decls",
+            "text:dde-connection-decl"
+          ],
+          "value": {
+            "text:dde-connection-decls": {
+              "role": "container for named DDE connections used by text fields",
+              "attributes": "none",
+              "child": "text:dde-connection-decl"
+            },
+            "text:dde-connection-decl": {
+              "attributes": [
+                "office:automatic-update",
+                "office:dde-application",
+                "office:dde-item",
+                "office:dde-topic",
+                "office:name"
+              ],
+              "sharing": "multiple text:dde-connection fields may reference one declaration through the same connection name"
+            }
+          },
+          "viewer_relevance": "Build a map from office:name on each decl to connection parameters before resolving inline text:dde-connection fields.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14.7.2 text:dde-connection-decls"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14.7.3 text:dde-connection-decl"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.declarationsDde.ddeSourceAndTableLink",
+          "kind": "element-type",
+          "subject": [
+            "office:dde-source",
+            "table:dde-link",
+            "table:dde-links"
+          ],
+          "value": {
+            "office:dde-source": {
+              "attributes": [
+                "office:automatic-update",
+                "office:conversion-mode",
+                "office:dde-application",
+                "office:dde-item",
+                "office:dde-topic",
+                "office:name"
+              ],
+              "table_parent": "a table element that carries a source child of this kind is populated from the external DDE feed",
+              "section_parent": "when nested under text:section, the section is DDE-linked",
+              "dde_link_parent": "when nested under table:dde-link, supplies connection data for spreadsheet formulas"
+            },
+            "table:dde-link": {
+              "children": [
+                "office:dde-source",
+                "table:table"
+              ],
+              "cache_note": "the embedded table may cache DDE values in cell attributes while leaving cells empty of character data"
+            },
+            "table:dde-links": {
+              "child": "table:dde-link"
+            }
+          },
+          "viewer_relevance": "For spreadsheets, read cached table:table cell attribute values when live DDE is absent; for text sections, keep section body as fallback.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14.7.4 table:dde-link"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14.7.5 office:dde-source"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §9.8 table:dde-links"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.declarationsDde.inlineDdeConnectionField",
+          "kind": "element-type",
+          "subject": "text:dde-connection",
+          "value": {
+            "role": "inline field showing DDE data with character content as last-known value when the link fails",
+            "attributes": [
+              "text:connection-name"
+            ],
+            "child_elements": "none",
+            "character_data": "holds fallback presentation text",
+            "inline_parents": "text:a, text:h, text:meta, text:meta-field, text:p, text:ruby-base, text:span"
+          },
+          "viewer_relevance": "Match text:connection-name to a text:dde-connection-decl office:name; display element text if refresh is impossible.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §7.7.12 text:dde-connection"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.783 text:connection-name"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.declarationsDde.eventListenerTableModel",
+          "kind": "behavior",
+          "subject": [
+            "office:event-listeners",
+            "script:event-listener",
+            "presentation:event-listener"
+          ],
+          "value": {
+            "container": "office:event-listeners groups every event binding on an object",
+            "one_binding_per_child": "each child element records one event-to-action pair",
+            "script_listener": "script:event-listener binds macro or script actions (§14.5.2)",
+            "presentation_listener": "presentation:event-listener binds presentation-specific actions (§10.9.2)",
+            "attachment_scope": "events may be attached to controls, images, text boxes, drawing shapes, and document-level script containers"
+          },
+          "viewer_relevance": "A read-only viewer should ignore listener tables for layout but may preserve them for round-tripping.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14.5.1 Event Listener Tables General"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §10.3.19 office:event-listeners"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.declarationsDde.scriptEventListenerElement",
+          "kind": "element-type",
+          "subject": "script:event-listener",
+          "value": {
+            "parent": "office:event-listeners (§10.3.19)",
+            "attributes": [
+              "script:event-name",
+              "script:language",
+              "script:macro-name",
+              "xlink:actuate",
+              "xlink:href",
+              "xlink:type"
+            ],
+            "child_elements": "none"
+          },
+          "viewer_relevance": "Do not execute macros during passive rendering; record attributes if scripts might be replayed later.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14.5.2 script:event-listener"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.declarationsDde.eventTypesAndMacroLocation",
+          "kind": "value-space",
+          "subject": [
+            "script:event-name",
+            "script:macro-name",
+            "xlink:href"
+          ],
+          "value": {
+            "script:event-name": "event type strings are implementation-defined (see §19.433)",
+            "macro_location": "macro code may be identified by script:macro-name or by xlink:href",
+            "language_binding": "acceptable macro names and link schemes depend on script:language"
+          },
+          "viewer_relevance": "Without an application event model, treat script:event-name values as opaque keys and keep both macro reference forms intact.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14.5.3 Event Types"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14.5.4 Macro Name and Location"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.433 script:event-name"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.declarationsDde.viewerGuidance",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "load field declaration blocks (variable, user, sequence, DDE, auto-mark) from the document prologue before resolving inline fields",
+            "display text:dde-connection and DDE-linked sections or tables using stored character or cell-attribute fallback when live DDE is unavailable",
+            "preserve text:dde-connection-decl and office:dde-source metadata even when refresh is not supported",
+            "ignore office:event-listeners for layout, but retain script:event-listener rows without running macros",
+            "treat script:event-name values as implementation-defined; do not assume a fixed catalog of event strings"
+          ],
+          "viewer_relevance": "Consolidated read-only rules for ODF 1.4 Part 3 §5.7 declarations, §8.8.3 auto mark files, §14.5 events, and §14.7 DDE.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §5.7 Document Declarations"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §8.8.3 text:alphabetical-index-auto-mark-file"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14.5 Event Listener Tables"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14.7 DDE Connections"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "odf-decorations-borders": {
       "$schema": "./facts.schema.json",
       "fact_set": "odf-decorations-borders",
@@ -52761,6 +53137,244 @@
               "spec": "OASIS-ODF-1.3",
               "edition": "1.3",
               "ref": "Part 3 §6.1.2 White Space Characters"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
+    "odf-text-page-sequence-ruby": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-text-page-sequence-ruby",
+      "facts": [
+        {
+          "id": "odf.textPageSequenceRuby.pageSequenceRole",
+          "kind": "behavior",
+          "subject": [
+            "text:page-sequence",
+            "text:page"
+          ],
+          "value": {
+            "placement": "a page sequence sits directly under office:text and groups one or more page markers",
+            "minimum_pages": "the sequence must contain at least one text:page child",
+            "default_master": "when several page children exist, the first page's text:master-page-name names the document-wide default master page style"
+          },
+          "viewer_relevance": "Treat the sequence as layout metadata: empty page elements anchor master styles rather than holding body content.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §5.2.1 text:page-sequence General"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §5.2.2 text:page"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textPageSequenceRuby.pageSequenceElement",
+          "kind": "element-type",
+          "subject": "text:page-sequence",
+          "value": {
+            "attributes": "none",
+            "child_elements": [
+              "text:page"
+            ],
+            "allowed_parent": "office:text (§3.4)"
+          },
+          "viewer_relevance": "Skip rendering the wrapper; only the referenced master page styles affect pagination.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §5.2.1 text:page-sequence"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textPageSequenceRuby.pageElement",
+          "kind": "element-type",
+          "subject": "text:page",
+          "value": {
+            "attributes": [
+              "text:master-page-name"
+            ],
+            "child_elements": "none",
+            "allowed_parent": "text:page-sequence (§5.2)",
+            "role": "names one page slot inside a sequence"
+          },
+          "viewer_relevance": "An empty marker element; resolve text:master-page-name against style:master-page definitions for layout.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §5.2.2 text:page"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textPageSequenceRuby.masterPageNameAttribute",
+          "kind": "value-space",
+          "subject": [
+            "text:page",
+            "text:master-page-name"
+          ],
+          "value": {
+            "attribute": "text:master-page-name",
+            "datatype": "styleNameRef",
+            "meaning": "selects a master page style by name"
+          },
+          "viewer_relevance": "Look up the name in automatic styles; it drives headers, footers, and page geometry for that page slot.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.839 text:master-page-name"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §5.2.2 text:page"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textPageSequenceRuby.rubyPurposeAndLayout",
+          "kind": "behavior",
+          "subject": "text:ruby",
+          "value": {
+            "annotation": "ruby pairs a base string with supplementary text shown above or below it, often for pronunciation hints",
+            "style_binding": "text:style-name on text:ruby points at a ruby style that controls ruby formatting"
+          },
+          "viewer_relevance": "Lay out ruby-base as normal inline text and position ruby-text according to the referenced ruby style.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §6.4.1 text:ruby General"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textPageSequenceRuby.rubyElement",
+          "kind": "element-type",
+          "subject": "text:ruby",
+          "value": {
+            "attributes": [
+              "text:style-name"
+            ],
+            "child_elements": [
+              "text:ruby-base",
+              "text:ruby-text"
+            ],
+            "allowed_parents": [
+              "text:a (§6.1.8)",
+              "text:h (§5.1.2)",
+              "text:meta (§6.1.9)",
+              "text:meta-field (§7.5.19)",
+              "text:p (§5.1.3)",
+              "text:ruby-base (§6.4.2)",
+              "text:span (§6.1.7)"
+            ]
+          },
+          "viewer_relevance": "Walk inline parents; nested ruby inside ruby-base is permitted by the parent list.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §6.4.1 text:ruby"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textPageSequenceRuby.rubyBaseElement",
+          "kind": "element-type",
+          "subject": "text:ruby-base",
+          "value": {
+            "attributes": "none",
+            "content_model": "full paragraph inline content, including nested ruby elements",
+            "allowed_parent": "text:ruby (§6.4)",
+            "role": "carries the text being annotated"
+          },
+          "viewer_relevance": "Render ruby-base children like ordinary inline markup inside a paragraph.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §6.4.2 text:ruby-base"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textPageSequenceRuby.rubyTextElement",
+          "kind": "element-type",
+          "subject": "text:ruby-text",
+          "value": {
+            "attributes": [
+              "text:style-name"
+            ],
+            "child_elements": "none",
+            "character_data": "plain annotation text only",
+            "allowed_parent": "text:ruby (§6.4)",
+            "style_note": "text:style-name references a text style for further annotation formatting"
+          },
+          "viewer_relevance": "Show ruby-text near the base using the ruby and text styles; it is not part of flattened paragraph character content.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §6.4.3 text:ruby-text"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §6.1.1 character content exceptions"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textPageSequenceRuby.rubyInParagraphAlgorithms",
+          "kind": "content-model",
+          "subject": [
+            "text:ruby",
+            "text:ruby-base",
+            "text:ruby-text"
+          ],
+          "value": {
+            "character_content": "text inside ruby-text is excluded when computing a paragraph's character content",
+            "whitespace_collapse": "during white-space collapsing, each ruby element is replaced by its ruby-base subtree before further steps run"
+          },
+          "viewer_relevance": "Do not count ruby-text toward plain-text extraction; search and copy operations should read ruby-base instead.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §6.1.1 Paragraph character content"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §6.1.2 white-space collapse step 1"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.textPageSequenceRuby.viewerGuidance",
+          "kind": "invariant",
+          "subject": "viewer checklist",
+          "value": [
+            "resolve text:master-page-name on each text:page against master page styles; honor the first page as the default master when several pages appear in one sequence",
+            "render ruby-base inline content normally and place ruby-text according to the ruby style referenced from text:ruby",
+            "omit ruby-text from plain paragraph character extraction and from white-space collapse totals",
+            "treat text:page-sequence and text:page as non-visual structure unless the viewer models master-page switching explicitly"
+          ],
+          "viewer_relevance": "Consolidated read-only rendering rules for ODF 1.4 Part 3 §5.2 page sequences and §6.4 ruby.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §5.2 text:page-sequence"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §6.4 text:ruby"
             }
           ],
           "confidence": "spec-stated"
