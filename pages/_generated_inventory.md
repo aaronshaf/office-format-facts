@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: ba0d29e0ccb7
+facts-digest: be695d7c7d4b
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 362 |
-| Unique facts | 5772 |
+| Fact sets | 364 |
+| Unique facts | 5793 |
 | Mappings | 52 |
-| Pages | 363 |
+| Pages | 365 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -90,6 +90,7 @@ facts-digest: ba0d29e0ccb7
 | odf-database-schema-definition | 10 | 10 | 0 | 0 | 0 |
 | odf-database-xforms | 13 | 11 | 1 | 1 | 0 |
 | odf-datapilot | 13 | 11 | 1 | 1 | 0 |
+| odf-declarations-dde-connections | 11 | 11 | 0 | 0 | 0 |
 | odf-decorations-borders | 12 | 10 | 1 | 1 | 0 |
 | odf-draw-connectors-lines | 12 | 11 | 0 | 1 | 0 |
 | odf-draw-name-contexts | 11 | 10 | 0 | 1 | 0 |
@@ -145,6 +146,7 @@ facts-digest: ba0d29e0ccb7
 | odf-text-database-fields | 17 | 17 | 0 | 0 | 0 |
 | odf-text-name-contexts | 12 | 10 | 0 | 2 | 0 |
 | odf-text-p-span-basic | 12 | 9 | 3 | 0 | 0 |
+| odf-text-page-sequence-ruby | 10 | 10 | 0 | 0 | 0 |
 | ole2-cfb-binary-layout | 17 | 14 | 0 | 3 | 0 |
 | ole2-cfb-embedded-objects | 12 | 9 | 0 | 3 | 0 |
 | omml-math | 14 | 13 | 0 | 1 | 0 |
@@ -392,8 +394,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 362 |
-| Unique facts | 5772 |
+| Fact sets (total) | 364 |
+| Unique facts | 5793 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -473,6 +475,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-database-schema-definition | 10 | — | — | — |
 | odf-database-xforms | 13 | — | — | — |
 | odf-datapilot | 13 | spreadsheet-pivottables (10) | — | 1 paired |
+| odf-declarations-dde-connections | 11 | — | — | — |
 | odf-decorations-borders | 12 | decorations-borders (12) | — | 1 paired |
 | odf-draw-connectors-lines | 12 | connectors-lines (10) | — | 1 paired |
 | odf-draw-name-contexts | 11 | — | — | — |
@@ -528,6 +531,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-text-database-fields | 17 | — | — | — |
 | odf-text-name-contexts | 12 | — | — | — |
 | odf-text-p-span-basic | 12 | — | — | 5 paired |
+| odf-text-page-sequence-ruby | 10 | — | — | — |
 | ole2-cfb-binary-layout | 17 | — | — | — |
 | ole2-cfb-embedded-objects | 12 | — | — | — |
 | omml-math | 14 | math-equations (11) | math_delims | 1 paired |
