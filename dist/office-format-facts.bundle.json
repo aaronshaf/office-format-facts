@@ -1,9 +1,9 @@
 {
   "bundle_version": 1,
-  "sources_sha256": "93748f3c7ca5a2bdfa55af99dab20775df24ef48f674a3e54790dd2614924a56",
+  "sources_sha256": "ce02919af9e96914b3e3a4c0e1e14b2fd26986d2e8364b19927d3095fb98c361",
   "counts": {
-    "fact_sets": 376,
-    "facts": 5915,
+    "fact_sets": 378,
+    "facts": 5930,
     "mappings": 52,
     "conformance_suites": 59,
     "conformance_cases": 684
@@ -38965,6 +38965,295 @@
         }
       ]
     },
+    "odf-form-model-properties": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-form-model-properties",
+      "facts": [
+        {
+          "id": "odf.formModelProperties.formGeneralRules",
+          "kind": "invariant",
+          "subject": [
+            "office:forms",
+            "form:form",
+            "xforms:model"
+          ],
+          "value": {
+            "container_rule": "every user-interface control must sit inside a form",
+            "position_rule": "each control that is not hidden carries an absolute or relative position, expressed through drawing shapes that reference the control",
+            "nesting": "forms may nest; the containing form supplies context to the contained form",
+            "text_flow": "forms are independent of the text flow and layout of the surrounding document",
+            "naming": "a control is identified by a name, and that name need not be unique within its form"
+          },
+          "viewer_relevance": "Before rendering a control, confirm it has an enclosing form and a placement reached through a drawing shape; treat nested forms as inheriting context from their parent and do not let form placement reflow document text.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.1 General"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.5.1 General (controls)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.formModelProperties.dataAwareForms",
+          "kind": "behavior",
+          "subject": [
+            "form:form",
+            "form:datasource",
+            "form:command",
+            "form:command-type"
+          ],
+          "value": {
+            "data_aware_definition": "a form is data-aware when the values behind its controls are filled from and written back to a database",
+            "result_set": "the form's controls act on a result set identified by form:datasource, form:command, and form:command-type",
+            "cursor_model": "at any moment exactly one row of that result set is the one the controls display and edit",
+            "scope_limit": "submission and data-source connection behavior is defined only for forms built from form:form; it is not defined for forms built from xforms:model"
+          },
+          "viewer_relevance": "Only attempt database cursor semantics, row navigation, or submission for form:form trees, reading the datasource and command attributes to find the active row; for xforms:model trees, skip those behaviors entirely.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.1 General"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.3 <form:form>"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.formModelProperties.formVersusXformsModel",
+          "kind": "behavior",
+          "subject": [
+            "form:form",
+            "xforms:model",
+            "office:forms"
+          ],
+          "value": {
+            "form_form": "form:form is a native OpenDocument form whose submission and data-source behavior the format defines",
+            "xforms_model": "xforms:model embeds an XForms model (form logic plus form data) in office:forms; the format leaves its form behavior undefined and delegates the model to the XForms specification",
+            "shared_container": "both kinds are allowed as children of office:forms, and both may appear in the same office:forms container",
+            "control_binding": "OpenDocument controls may bind to an XForms model through an xforms:bind attribute"
+          },
+          "viewer_relevance": "Dispatch by child tag under office:forms: native form:form trees get OpenDocument form semantics; xforms:model subtrees get XForms processing, with controls optionally wired by xforms:bind rather than by form data attributes.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.1 General"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.2 <office:forms>"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.4 <xforms:model>"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.formModelProperties.xformsModelElement",
+          "kind": "element-type",
+          "subject": "xforms:model",
+          "value": {
+            "role": "embeds an XForms model that holds form logic and form data, in a document that also carries OpenDocument controls",
+            "allowed_parent": "office:forms (§13.2)",
+            "attributes": "those defined by the XForms model element in the XForms specification (the ODF text defers to its section 3.3.1)",
+            "child_elements": "defined by the XForms specification",
+            "bound_controls": "OpenDocument controls reference the model through the xforms:bind attribute, which control elements such as form:grid, form:generic-control, form:hidden, form:frame, and form:fixed-text accept"
+          },
+          "viewer_relevance": "Treat xforms:model as an opaque XForms island: parse its logic per XForms rules, and resolve xforms:bind references on controls to find the model node that backs each control.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.4 <xforms:model>"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.formModelProperties.eventListenerNames",
+          "kind": "value-space",
+          "subject": [
+            "form:form",
+            "office:event-listeners",
+            "script:event-name"
+          ],
+          "value": {
+            "attachment": "forms and form controls carry event listeners through an event-listener element, which sits inside the form or control element; the event name is given by script:event-name",
+            "name_source": "besides the general event-name guidelines, forms and form controls accept the form-specific names in the form control event table",
+            "button_events": [
+              "form:approveaction",
+              "form:performaction"
+            ],
+            "control_text_events": [
+              "form:textchange"
+            ],
+            "toggle_events": [
+              "form:itemstatechange"
+            ],
+            "pointer_events": [
+              "form:mousedrag"
+            ],
+            "reset_events": [
+              "form:approvereset"
+            ],
+            "bound_value_events": [
+              "form:approveupdate",
+              "form:update"
+            ],
+            "form_lifecycle_events": [
+              "form:load",
+              "form:startreload",
+              "form:reload",
+              "form:startunload",
+              "form:unload",
+              "form:confirmdelete",
+              "form:approverowchange",
+              "form:rowchange",
+              "form:approvecursormove",
+              "form:cursormove",
+              "form:supplyparameter",
+              "form:error"
+            ],
+            "value_range_events": [
+              "form:adjust"
+            ],
+            "veto_events": "names prefixed with approve fire before the matching action and let the handler cancel it",
+            "applicability_hint": "each event name lists the control kinds it can fire on, such as buttons, text-capable controls, check boxes and radio buttons, bound controls, forms, combo boxes and list boxes, or value ranges"
+          },
+          "viewer_relevance": "When a form or control carries an event listener, match script:event-name against this catalogue, run approve-prefixed handlers before the action so a veto can cancel it, and only fire the event on control kinds the table lists for it.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.6 Event Listeners"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §14.5 event-listener element"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.formModelProperties.propertiesContainer",
+          "kind": "element-type",
+          "subject": "form:properties",
+          "value": {
+            "role": "holds implementation-dependent attributes of a control or form as name, type and value entries",
+            "allowed_parent": "form:form and every control element that allows form:properties (for example form:text, form:checkbox, form:combobox, form:grid, form:button, form:frame, and form:generic-control)",
+            "attributes": "none",
+            "child_elements": [
+              "form:property",
+              "form:list-property"
+            ],
+            "content_note": "implementation-specific attributes that the standard does not otherwise define live here rather than on the control element"
+          },
+          "viewer_relevance": "Read form:properties after the control's standard attributes; each child entry adds a named, typed setting that a viewer may honor or ignore since the values are implementation-dependent.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.7 <form:properties>"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.5.1 General (controls)"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.formModelProperties.propertyElement",
+          "kind": "element-type",
+          "subject": "form:property",
+          "value": {
+            "role": "one named scalar property with a declared value type",
+            "allowed_parent": "form:properties (§13.7)",
+            "attributes": [
+              "form:property-name",
+              "office:value-type",
+              "office:boolean-value",
+              "office:currency",
+              "office:date-value",
+              "office:string-value",
+              "office:time-value",
+              "office:value"
+            ],
+            "child_elements": "none",
+            "value_selection": "office:value-type determines which value attribute carries the content; the other value attributes are not used for that entry"
+          },
+          "viewer_relevance": "Read form:property-name as the key, use office:value-type to pick the matching office:*-value attribute, and convert it to the typed value the viewer needs.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.8 <form:property>"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.300 form:property-name"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.389 office:value-type"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.formModelProperties.listPropertyAndListValue",
+          "kind": "content-model",
+          "subject": [
+            "form:list-property",
+            "form:list-value",
+            "office:value-type"
+          ],
+          "value": {
+            "list_property": {
+              "role": "a named list whose entries share one value type",
+              "allowed_parent": "form:properties (§13.7)",
+              "attributes": [
+                "form:property-name",
+                "office:value-type"
+              ],
+              "child_elements": [
+                "form:list-value"
+              ],
+              "constraint": "office:value-type on the list property restricts which value attributes its child entries may carry"
+            },
+            "list_value": {
+              "role": "one entry in a list property",
+              "allowed_parent": "form:list-property (§13.9)",
+              "attributes": [
+                "office:boolean-value",
+                "office:currency",
+                "office:date-value",
+                "office:string-value",
+                "office:time-value",
+                "office:value"
+              ],
+              "child_elements": "none"
+            }
+          },
+          "viewer_relevance": "For each form:list-property, take the declared office:value-type as the type of every child form:list-value, read the matching office:*-value attribute from each entry, and keep the resulting values together under the property name.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.9 <form:list-property>"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §13.10 <form:list-value>"
+            }
+          ],
+          "confidence": "spec-stated"
+        }
+      ]
+    },
     "odf-forms-controls": {
       "$schema": "./facts.schema.json",
       "fact_set": "odf-forms-controls",
@@ -47722,6 +48011,266 @@
             }
           ],
           "confidence": "inferred"
+        }
+      ]
+    },
+    "odf-page-header-footer-regions": {
+      "$schema": "./facts.schema.json",
+      "fact_set": "odf-page-header-footer-regions",
+      "facts": [
+        {
+          "id": "odf.pageHeaderFooterRegions.formattingInStyles",
+          "kind": "behavior",
+          "subject": [
+            "style:style",
+            "style:name",
+            "style:master-page"
+          ],
+          "value": {
+            "separation": "formatting properties live in styles rather than in document content, so content and appearance stay separate",
+            "consistency": "styles let one formatting change propagate to every object that references the style",
+            "reference_key": "named style and font-face entries are looked up through the name attribute on each declaration",
+            "scope": "a referenced style should be declared in the same part as the reference or in the styles part"
+          },
+          "viewer_relevance": "Resolve every style:name reference used by header and footer content first against the current content part and then against the styles part, since the format expects the definition in one of those two places.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.1 General"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.pageHeaderFooterRegions.footerElement",
+          "kind": "element-type",
+          "subject": "style:footer",
+          "value": {
+            "role": "content of the default footer inside a page master",
+            "allowed_parent": "style:master-page (§16.9)",
+            "attributes": [
+              "style:display"
+            ],
+            "child_elements": {
+              "regions": [
+                "style:region-left",
+                "style:region-center",
+                "style:region-right"
+              ],
+              "block_content": [
+                "table:table",
+                "text:p",
+                "text:h",
+                "text:list",
+                "text:section",
+                "text:change",
+                "text:change-start",
+                "text:change-end",
+                "text:tracked-changes"
+              ],
+              "index_and_field_declarations": [
+                "text:alphabetical-index",
+                "text:bibliography",
+                "text:illustration-index",
+                "text:object-index",
+                "text:table-index",
+                "text:table-of-content",
+                "text:user-index",
+                "text:sequence-decls",
+                "text:user-field-decls",
+                "text:variable-decls",
+                "text:dde-connection-decls",
+                "text:index-title",
+                "text:alphabetical-index-auto-mark-file"
+              ]
+            }
+          },
+          "viewer_relevance": "Use style:footer as the fallback footer of a page master; when the page has a left or first variant and that variant is absent, fall back to this default. Lay out its three aligned regions, and honor style:display to decide whether the footer shows at all.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.12 <style:footer>"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.475 style:display"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.pageHeaderFooterRegions.footerFirstElement",
+          "kind": "element-type",
+          "subject": "style:footer-first",
+          "value": {
+            "role": "footer content for the first page that a page style applies to, when that differs from the left and right footers",
+            "allowed_parent": "style:master-page (§16.9)",
+            "attributes": [
+              "style:display"
+            ],
+            "child_elements": "same content model as style:footer, including the region-left, region-center, and region-right elements and the block and index children listed for style:footer",
+            "first_page_definition": "first page means the first page the page style is applied to, ignoring page numbering; if a different page style with its own first-page footer applies in between, each application of the page style gets its own first page"
+          },
+          "viewer_relevance": "Identify the first page of each run of a page style by application order, not by page number, and show style:footer-first on that page when it exists; otherwise use the left or default footer.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.13 <style:footer-first>"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.475 style:display"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.pageHeaderFooterRegions.leftPageHeaderFooter",
+          "kind": "element-type",
+          "subject": [
+            "style:header-left",
+            "style:footer-left"
+          ],
+          "value": {
+            "role": "header or footer content used on left-hand pages when it differs from the right-hand page content",
+            "allowed_parent": "style:master-page (§16.9)",
+            "attributes": [
+              "style:display"
+            ],
+            "child_elements": "same content model as style:footer, including the region-left, region-center, and region-right elements",
+            "pairing": "style:header-left pairs with the header content elements and style:footer-left pairs with the footer content elements; both are optional"
+          },
+          "viewer_relevance": "On each left page, use style:header-left or style:footer-left when present; if absent, reuse the default header or footer that applies to the page.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.14 <style:header-left>"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.15 <style:footer-left>"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.475 style:display"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.pageHeaderFooterRegions.leftAndCenterRegions",
+          "kind": "element-type",
+          "subject": [
+            "style:region-left",
+            "style:region-center"
+          ],
+          "value": {
+            "region_left": {
+              "role": "slot holding content pinned to the leading edge of a header or footer band",
+              "allowed_parent": [
+                "style:footer",
+                "style:footer-first",
+                "style:footer-left",
+                "style:header",
+                "style:header-first",
+                "style:header-left"
+              ],
+              "attributes": "none",
+              "child_elements": [
+                "text:p"
+              ]
+            },
+            "region_center": {
+              "role": "slot holding content centered between the leading and trailing slots of a header or footer band",
+              "allowed_parent": [
+                "style:footer",
+                "style:footer-first",
+                "style:footer-left",
+                "style:header",
+                "style:header-first",
+                "style:header-left"
+              ],
+              "attributes": "none",
+              "child_elements": [
+                "text:p"
+              ]
+            },
+            "paragraph_content": "each region holds a sequence of text:p paragraphs and nothing else"
+          },
+          "viewer_relevance": "Lay out the text:p paragraphs of style:region-left flush left and those of style:region-center centered within the header or footer band; the right-aligned counterpart is a separate region element.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.16 <style:region-left>"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.17 <style:region-center>"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.pageHeaderFooterRegions.tableBackground",
+          "kind": "element-type",
+          "subject": "table:background",
+          "value": {
+            "role": "table style that paints a background behind a table wherever the table cells are transparent",
+            "allowed_parent": "table:table-template (§16.20)",
+            "attributes": [
+              "table:style-name"
+            ],
+            "child_elements": "none",
+            "visibility": "the background is visible through any part of the table that is transparent"
+          },
+          "viewer_relevance": "When a table template contains table:background, resolve table:style-name to a table style and paint it under the table; cells with transparent fills let it show through.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.22 <table:background>"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.730 table:style-name"
+            }
+          ],
+          "confidence": "spec-stated"
+        },
+        {
+          "id": "odf.pageHeaderFooterRegions.svgDefinitionSource",
+          "kind": "element-type",
+          "subject": "svg:definition-src",
+          "value": {
+            "role": "points to an external font definition file for a font face",
+            "delegation": "the element and its semantics are defined by the SVG font section referenced by the ODF text",
+            "allowed_parent": "style:font-face (§16.23)",
+            "attributes": [
+              "xlink:actuate",
+              "xlink:href",
+              "xlink:type"
+            ],
+            "child_elements": "none"
+          },
+          "viewer_relevance": "Under style:font-face, follow xlink:href to load an SVG font definition only when the viewer supports SVG fonts; use xlink:actuate and xlink:type as the XLink linking hints, and otherwise fall back to the font face's other metadata.",
+          "provenance": [
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §16.27 <svg:definition-src>"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.915 xlink:actuate"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.916 xlink:href"
+            },
+            {
+              "spec": "OASIS-ODF-1.4",
+              "ref": "Part 3 §19.919 xlink:type"
+            }
+          ],
+          "confidence": "spec-stated"
         }
       ]
     },
