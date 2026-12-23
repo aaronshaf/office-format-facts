@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: b8fa82142ca3
+facts-digest: 81417b659703
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 404 |
-| Unique facts | 6238 |
+| Fact sets | 405 |
+| Unique facts | 6257 |
 | Mappings | 52 |
-| Pages | 405 |
+| Pages | 406 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -33,6 +33,7 @@ facts-digest: b8fa82142ca3
 | dml-ink-extensions-and-actions | 16 | 15 | 0 | 1 | 0 |
 | dml-locked-canvases-and-contentparts | 17 | 16 | 0 | 1 | 0 |
 | dml-model3d-svg-sketchy-extensions | 18 | 17 | 0 | 1 | 0 |
+| dml-odrawxml-hidden-gvml-picture-effects | 19 | 19 | 0 | 0 | 0 |
 | dml-odrawxml-part-structures-security | 18 | 18 | 0 | 0 | 0 |
 | dml-oi29500-chart-axes | 18 | 18 | 0 | 0 | 0 |
 | dml-oi29500-chart-series-labels | 24 | 24 | 0 | 0 | 0 |
@@ -434,8 +435,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 404 |
-| Unique facts | 6238 |
+| Fact sets (total) | 405 |
+| Unique facts | 6257 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -458,6 +459,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | dml-ink-extensions-and-actions | 16 | — | — | — |
 | dml-locked-canvases-and-contentparts | 17 | — | — | — |
 | dml-model3d-svg-sketchy-extensions | 18 | — | — | — |
+| dml-odrawxml-hidden-gvml-picture-effects | 19 | — | — | — |
 | dml-odrawxml-part-structures-security | 18 | — | — | — |
 | dml-oi29500-chart-axes | 18 | — | — | — |
 | dml-oi29500-chart-series-labels | 24 | — | — | — |
