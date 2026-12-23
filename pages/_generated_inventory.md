@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: 9173c3f04042
+facts-digest: 79752dd6ee25
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 399 |
-| Unique facts | 6170 |
+| Fact sets | 401 |
+| Unique facts | 6199 |
 | Mappings | 52 |
-| Pages | 400 |
+| Pages | 402 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -109,6 +109,7 @@ facts-digest: 9173c3f04042
 | odf-enhanced-geometry-3d | 17 | 16 | 0 | 1 | 0 |
 | odf-fields-basic | 12 | 10 | 0 | 2 | 0 |
 | odf-fo-attributes | 10 | 10 | 0 | 0 | 0 |
+| odf-fo-style-properties-a | 14 | 14 | 0 | 0 | 0 |
 | odf-fonts-scripts | 17 | 15 | 1 | 1 | 0 |
 | odf-foreign-fallback | 13 | 10 | 2 | 1 | 0 |
 | odf-form-attributes | 9 | 9 | 0 | 0 | 0 |
@@ -150,6 +151,7 @@ facts-digest: 9173c3f04042
 | odf-presentation-media-tables-effects | 13 | 12 | 0 | 1 | 0 |
 | odf-presentation-script-attributes | 10 | 10 | 0 | 0 | 0 |
 | odf-presentation-slides | 12 | 11 | 0 | 1 | 0 |
+| odf-presentation-smil-style-properties | 15 | 15 | 0 | 0 | 0 |
 | odf-presentation-transitions | 12 | 11 | 0 | 1 | 0 |
 | odf-rdf-metadata-xmldsig | 13 | 12 | 0 | 1 | 0 |
 | odf-revisions-comments | 12 | 9 | 2 | 1 | 0 |
@@ -429,8 +431,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 399 |
-| Unique facts | 6170 |
+| Fact sets (total) | 401 |
+| Unique facts | 6199 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -529,6 +531,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-enhanced-geometry-3d | 17 | dml-guides-effects (12), odf-pdf-deep (14) | — | 2 paired |
 | odf-fields-basic | 12 | fields (10) | — | 2 paired |
 | odf-fo-attributes | 10 | — | — | — |
+| odf-fo-style-properties-a | 14 | — | — | — |
 | odf-fonts-scripts | 17 | fonts-scripts (22) | — | 1 paired |
 | odf-foreign-fallback | 13 | markup-compat (14) | — | 1 paired |
 | odf-form-attributes | 9 | — | — | — |
@@ -570,6 +573,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | odf-presentation-media-tables-effects | 13 | presentation-visuals-media (7) | — | 6 paired |
 | odf-presentation-script-attributes | 10 | — | — | — |
 | odf-presentation-slides | 12 | presentation-slides (11) | — | 2 paired |
+| odf-presentation-smil-style-properties | 15 | — | — | — |
 | odf-presentation-transitions | 12 | presentation-transitions (10) | — | 1 paired |
 | odf-rdf-metadata-xmldsig | 13 | — | — | — |
 | odf-revisions-comments | 12 | revisions-comments (10) | — | 1 paired |
