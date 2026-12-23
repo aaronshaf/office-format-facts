@@ -1,15 +1,15 @@
 # Generated inventory (do not edit)
 
-facts-digest: d05bcad1a86c
+facts-digest: 505c96c5c2c5
 
 ## Repository totals
 
 | Metric | Count |
 |---|---:|
-| Fact sets | 406 |
-| Unique facts | 6275 |
+| Fact sets | 407 |
+| Unique facts | 6287 |
 | Mappings | 52 |
-| Pages | 407 |
+| Pages | 408 |
 | Conformance suites | 59 |
 | Conformance cases | 684 |
 | Alloy models | 51 |
@@ -77,6 +77,7 @@ facts-digest: d05bcad1a86c
 | metafile-wmf-emf | 15 | 14 | 0 | 1 | 0 |
 | ms-offcrypto-agile-standard | 18 | 17 | 0 | 1 | 0 |
 | ms-offcrypto-dataspaces-irm-labels | 15 | 15 | 0 | 0 | 0 |
+| ms-offcrypto-signatures-write-protection | 12 | 12 | 0 | 0 | 0 |
 | ms-oi29500-office-metadata-signatures | 18 | 17 | 0 | 1 | 0 |
 | ms-oi29500-word-excel-extensions | 17 | 16 | 0 | 1 | 0 |
 | odf-14-normative-delta | 14 | 0 | 0 | 14 | 0 |
@@ -436,8 +437,8 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 
 | Metric | Count |
 |---|---:|
-| Fact sets (total) | 406 |
-| Unique facts | 6275 |
+| Fact sets (total) | 407 |
+| Unique facts | 6287 |
 | Fact sets with Lean conformance suite(s) | 118 |
 | Fact sets with Alloy structural model(s) | 46 |
 | Fact sets with paired corpus fixture(s) | 136 |
@@ -504,6 +505,7 @@ Lean conformance vector suites (`conformance/*.json`, emitted from `formal/lean`
 | metafile-wmf-emf-drawing-state | 17 | — | — | — |
 | ms-offcrypto-agile-standard | 18 | — | — | — |
 | ms-offcrypto-dataspaces-irm-labels | 15 | — | — | — |
+| ms-offcrypto-signatures-write-protection | 12 | — | — | — |
 | ms-oi29500-office-metadata-signatures | 18 | — | — | — |
 | ms-oi29500-word-excel-extensions | 17 | — | — | — |
 | odf-14-normative-delta | 14 | — | — | — |
